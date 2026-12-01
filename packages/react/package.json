@@ -179,7 +179,7 @@
     "sonner": "^2.0.8"
   },
   "devDependencies": {
-    "@storybook/react-vite": "^10.6.5",
+    "@storybook/react-vite": "^10.6.9",
     "@tiptap/core": "3.32.1",
     "@tiptap/extension-image": "3.32.1",
     "@tiptap/extension-text-align": "3.32.1",
@@ -197,7 +197,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "shiki": "4.5.0",
-    "storybook": "^10.6.5",
+    "storybook": "^10.6.9",
     "topojson-client": "3.1.0",
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",
