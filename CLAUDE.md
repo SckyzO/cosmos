@@ -220,44 +220,10 @@ charts ───────────── storybook      (charts imports ne
   `/locales/fr` (`frenchLabels`, `src/locales/fr/`) is one too, with no peer: the French dictionary,
   an entry of its own so an app loads it with `import()` when it shows French and ships it to no
   one else. `charts` has the same entry (`frenchChartLabels`, its `LOCALES` in `tsup.config.ts`).
-- **`packages/charts`** — chart wrappers drawn with Recharts 3 (`recharts` pinned in `package.json`; a
-  consumer who adds Recharts for `children` must use the same version, two copies don't share a chart's
-  context). **Deliberately standalone** so `cosmos-react` consumers who don't need charts don't ship a
-  chart library: it imports neither `theme` nor `react`. One build entry per wrapper and
-  `sideEffects: false`; `recharts` stays a dependency, not a peer, and so do `d3-geo` and
-  `topojson-client`, which only `WorldMap` imports: a consumer who doesn't use it ships neither.
-  `d3-geo` ships ESM only: the CJS build bundles it into `WorldMap.cjs` (`noExternal` plus a plugin
-  that keeps it external in the ESM pass, `tsup.config.ts`), and `THIRD_PARTY_NOTICES.md` carries the
-  licences of what it bundles. `tests/e2e/specs/charts-dist.spec.ts` checks both.
-  Built on the internal `src/core/`:
-  - **Colours are CSS variables** with a hex fallback (`var(--color-brand-500, #465fff)`), only through
-    `core/colors.ts`, handed to `fill` / `stroke` / `stopColor` / `cursor`. No `getComputedStyle`, no
-    `MutationObserver`, no colour in JS state: a theme, accent or text size switch repaints on its own.
-    `theme` emits every variable the charts read (`@theme static` for the brand, status and semantic
-    colours; `--color-chart-2` to `--color-chart-8` for the series after the accent, one list per accent
-    that skips the hues looking like it), so the fallbacks are a safety net. A colour a chart reads
-    goes there first. Status thresholds come from `--color-status-warn/crit`.
-  - **Text** is `var(--text-xs, 0.75rem)` (ticks, titles, legend, tooltip); the font is inherited.
-    **Words are labels**, with a provider of charts' own (`core/labels.ts`, `useChartLabels`, `ChartLabelsProvider`:
-    an entry sharing one context chunk with the wrappers); `repo-policy.spec.ts` refuses English in place.
-  - **The frame lives in `core/`**: `frameProps` (responsive size from `height` / `width`, `ariaLabel`,
-    `accessibilityLayer`, `maxWidth: 100%`) and `ChartEmpty` (`labels.empty`), `ChartTooltip` /
-    `TooltipCard` (React, `role="status"`, `formatValue`), `ChartLegend` via `legendProps` (buttons that
-    hide a series, `legendPosition`, series order kept with `itemSorter={null}`), `AXIS` / `GRID_PROPS` /
-    `xAxisTitle` / `yAxisTitle`, `ANIMATION` (500 ms, `'auto'` off for reduced motion). A wrapper with a
-    `width="auto"` axis takes its axis props from `useAxis()` (they change once when a web font has
-    loaded, so the axis measures its labels again), and a chart with its categories on the vertical axis
-    takes `ref={useCategoryKeys(layout)}` (Recharts 3.10.1 reads the arrow keys backwards there; remove it
-    once a release fixes it).
-  - **Series are keyed `s0`, `s1`…** (`seriesKey`, `toRows`): a name with a dot is a path to Recharts.
-  - **`children`** (`ChartProps`): Recharts elements rendered inside the chart (reference line, brush,
-    extra axis), except on `HeatmapChart`, `CalendarChart`, `FunnelChart`, `SunburstChart` and
-    `WorldMap`, drawn in HTML and SVG of their own. Tooltip and legend are React text, so nothing is escaped by hand. Every
-    wrapper takes `ariaLabel` and `labels`; the series charts add an empty state, the ones with a legend
-    `legendPosition` (`src/types.ts`).
-  - **Stories**: one `<Name>.stories.tsx` per wrapper, helpers in `src/storybook-recharts.tsx` (the
-    Recharts DOM, `HOSTILE`, theme and colour checks). Each wrapper keeps an `HtmlInLabelsRendersAsText`
-    story, a theme-repaint story and an empty-state story.
+- **`packages/charts`** — chart wrappers drawn with Recharts 3. **Deliberately standalone** so
+  `cosmos-react` consumers who don't need charts don't ship a chart library: it imports neither
+  `theme` nor `react`. How it is built, the `src/core/` frame its wrappers are built on and their
+  stories: `packages/charts/CLAUDE.md`, loaded once a file of the package is read.
 - **`apps/storybook`** — the canonical component reference; typechecks the packages **from source**,
   never from `dist`.
 
