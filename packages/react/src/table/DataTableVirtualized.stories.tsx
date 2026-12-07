@@ -485,7 +485,8 @@ export const EndColumnIsJustifiedInTheWindow: Story = {
     const table = canvas.getByRole('table', { name: 'Nodes' });
     const cells = within(bodyRows(table)[0]).getAllByRole('cell');
     const box = (cell: HTMLElement) => getComputedStyle(cell.firstElementChild!).justifyContent;
-    await expect(box(cells[2])).toBe('flex-end');
+    // Chromium 159 (Playwright 1.65) serialises `flex-end` as `flow-end`.
+    await expect(box(cells[2])).toMatch(/^(flex|flow)-end$/);
     await expect(box(cells[1])).toBe('normal');
   },
 };
