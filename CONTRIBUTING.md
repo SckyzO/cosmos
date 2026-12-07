@@ -118,7 +118,7 @@ A11Y_THEME=sand make test-contrast    # one theme
 The direction pass renders every story again under `dir="rtl"` on `<html>` (the Direction menu of
 the toolbar, `&globals=direction:rtl`), with every axe rule and the play functions, and fails a
 story whose page scrolls sideways in right to left and not in left to right. A story that pins
-`globals.direction` keeps its own. CI runs it as its own job, "Story tests (right to left)", and
+`globals.direction` keeps its own. CI runs it as its own job, "Story tests (right to left)" (split in three shards), and
 `make ci` as its last step:
 
 ```bash
