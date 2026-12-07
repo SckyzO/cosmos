@@ -2087,7 +2087,8 @@ export const LoadingPlaceholderFollowsTheColumnAlign: Story = {
     const row = canvas.getByRole('table', { name: 'Loading' }).querySelector('tbody > tr')!;
     const justify = (i: number) =>
       getComputedStyle(row.children[i].firstElementChild!).justifyContent;
-    expect(justify(1)).toBe('flex-end');
+    // Chromium 159 (Playwright 1.65) serialises `flex-end` as `flow-end`.
+    expect(justify(1)).toMatch(/^(flex|flow)-end$/);
     expect(justify(0)).toBe('normal');
   },
 };
