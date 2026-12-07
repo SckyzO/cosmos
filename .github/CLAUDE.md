@@ -1,0 +1,45 @@
+# .github
+
+Read with the root `CLAUDE.md` once a file under `.github` is open: the workflows and Dependabot's
+configuration.
+
+## CI
+
+`make ci` runs every step one after the other (root `CLAUDE.md`, Commands). This
+mirrors `.github/workflows/ci.yml`, which runs the same steps as parallel jobs (`static`,
+`build-e2e`, `stories`, `contrast` once per theme, `direction`) plus an aggregator job, `ci`, named "Lint + typecheck + test + build": that name is the
+required check, so keep it when touching the workflow. The jobs that open a browser run in
+Playwright's image, pinned by digest, at the version the dev image's `install-deps` uses: CI runs
+no apt. A Playwright bump moves the Dockerfile and the image together (`repo-policy.spec.ts`).
+
+`make ci` stays the sequential, authoritative pipeline. GitHub's CI stays the merge gate: its
+first job, `changes`, lists the files of a pull request with `docs-only.sh` and skips `static`,
+`build-e2e`, `stories`, `contrast` and `direction` when only documentation changed (never by a
+`paths` filter on the workflow, which would leave the required check missing). The `ci` aggregator
+accepts `skipped` for those jobs only then, and fails on `changes` failing and on any other
+result; `repo-policy.spec.ts` runs its script against each case. A push to `main` always runs
+everything.
+
+- CI pins pnpm via `packageManager` in `package.json` only — `pnpm/action-setup` deliberately has no
+  `version:` input, since specifying both errors out.
+
+## Release
+
+Publishing is **npm OIDC trusted publishing** — tokenless, no `NPM_TOKEN`. `publish.yml` runs only by
+manual dispatch on `main` (the `npm-publish` environment accepts nothing else): a `build` job installs,
+builds and packs with read-only permissions, then a `publish` job, the only one with `id-token: write`,
+unpacks the tarball and publishes the directory. Constraints that are easy to break:
+
+- Node **24** in that workflow (not 22) — OIDC needs npm ≥ 11.5.1.
+- `registry-url` must stay set; npm reads the empty `${NODE_AUTH_TOKEN}` and falls through to OIDC.
+- `npm publish` runs from the **package directory** — OIDC does not engage on tarball publish.
+- npm can't read pnpm's `workspace:*`, so react's theme dep is rewritten to a real range at publish.
+
+Version bumps go through release-please (`release.yml`, `release-please-config.json`,
+`.release-please-manifest.json`): it maintains a release PR on every push to `main`. The three
+packages share one version number (`linked-versions` plugin): a release of one releases the three.
+`bump-minor-pre-major` keeps breaking changes on minor bumps while the packages are below 1.0;
+going 1.0 is a deliberate decision. The release PR is opened with `GITHUB_TOKEN`, so no workflow
+runs on it and the required checks never appear: close and reopen it to trigger CI. Tags pushed by
+its `GITHUB_TOKEN` don't re-trigger `publish.yml` either, so after merging the release PR run
+`gh workflow run publish.yml -f package=cosmos-theme` (then `cosmos-react`, `cosmos-charts`) on `main`.
