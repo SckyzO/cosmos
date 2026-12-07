@@ -14,10 +14,18 @@ concurrency:
   cancel-in-progress: true
 
 # `changes` lists what the change touches. When it is documentation only, the five
-# jobs after it are skipped; otherwise they run side by side (`contrast` once per
-# theme). Then `ci` checks they all passed, or were skipped for a docs-only change.
-# `make ci` runs the same commands one after the other in the dev container. Each
-# job builds what it tests: no artifact passes between jobs, so none can be swapped.
+# jobs after it are skipped; otherwise they run side by side, the three story jobs
+# split into shards (`contrast` once per theme too). Then `ci` checks they all
+# passed, or were skipped for a docs-only change. `make ci` runs the same commands
+# one after the other in the dev container, unsplit. Each job builds what it tests:
+# no artifact passes between jobs, so none can be swapped.
+#
+# A story job's shards each run `--shard=<i>/<n>` of Vitest, which splits the test
+# files by count, on a hash of their path: the same split on every run, not a
+# balanced one. The shard counts bring the longest job near `Build + e2e` (about
+# 5 minutes); each shard adds about 45 s of container start and install. Every
+# shard from 1/n to n/n must be listed, or files go untested: `repo-policy.spec.ts`
+# checks the lists.
 #
 # The jobs that open a browser run in Playwright's image, pinned by digest like
 # the actions. It holds Chromium's system libraries, the ones the dev image gets
@@ -155,16 +163,20 @@ jobs:
           retention-days: 14
 
   stories:
-    name: Unit + story tests
+    name: Unit + story tests (${{ matrix.shard }})
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
-    # The story jobs run every story: 6 to 13 minutes in November 2026, and growing with them.
-    # Splitting them across runners is #659.
-    timeout-minutes: 25
+    timeout-minutes: 15
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
       options: --user 1001
+    strategy:
+      # Report every shard, not only the first one that fails.
+      fail-fast: false
+      matrix:
+        # Unsplit, about 11 minutes in December 2026.
+        shard: ['1/3', '2/3', '3/3']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -190,25 +202,29 @@ jobs:
       # Both Vitest projects: the `node` unit tests and the stories in Chromium,
       # axe included. They compile the packages from source: no build needed.
       - name: Unit and story tests
-        run: pnpm --filter @cosmos/storybook test
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: pnpm --filter @cosmos/storybook test --shard="$SHARD"
 
   contrast:
     # `stories` runs axe in the default theme (dark). This pass renders every
     # story in another theme and runs axe's color-contrast rule alone, with no
     # todo list.
-    name: Story contrast (${{ matrix.theme }})
+    name: Story contrast (${{ matrix.theme }}, ${{ matrix.shard }})
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
       options: --user 1001
     strategy:
-      # Report every theme, not only the first one that fails.
+      # Report every theme and shard, not only the first one that fails.
       fail-fast: false
       matrix:
         theme: [light, sand, deep-blue]
+        # Unsplit, 6 to 9 minutes per theme in December 2026.
+        shard: ['1/2', '2/2']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -229,23 +245,32 @@ jobs:
       - name: Install Playwright browsers
         run: pnpm --filter @cosmos/storybook exec playwright install chromium
 
+      # `a11y:contrast` for this theme only: its script loops over the themes and takes no
+      # arguments, so the shard goes to Vitest directly.
       - name: Story contrast pass
         env:
           A11Y_THEME: ${{ matrix.theme }}
-        run: pnpm --filter @cosmos/storybook a11y:contrast
+          SHARD: ${{ matrix.shard }}
+        run: pnpm --filter @cosmos/storybook exec vitest run --project=storybook --shard="$SHARD"
 
   direction:
     # `stories` renders every story left to right. This pass renders each one again
     # under `dir="rtl"` on `<html>`, with every axe rule and the play functions, and
     # fails a story that scrolls sideways in right to left and not in left to right.
-    name: Story tests (right to left)
+    name: Story tests (right to left, ${{ matrix.shard }})
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
       options: --user 1001
+    strategy:
+      # Report every shard, not only the first one that fails.
+      fail-fast: false
+      matrix:
+        # Unsplit, 8 to 17 minutes in December 2026.
+        shard: ['1/3', '2/3', '3/3']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -267,7 +292,9 @@ jobs:
         run: pnpm --filter @cosmos/storybook exec playwright install chromium
 
       - name: Story direction pass
-        run: pnpm --filter @cosmos/storybook a11y:rtl
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: pnpm --filter @cosmos/storybook a11y:rtl --shard="$SHARD"
 
   ci:
     # Branch protection requires this check name: keep it.

@@ -313,6 +313,33 @@ test('the aggregator accepts a skipped job only after a documentation-only chang
   expect(passes('cancelled', 'false', 'cancelled', ...skipped), 'changes cancelled').toBe(false);
 });
 
+test('a sharded CI job runs every shard of its test files', () => {
+  // Vitest's `--shard=<i>/<n>` runs one part of the files: a matrix that skipped a shard, or two
+  // lists that disagreed on n, would leave stories untested with every job green. A matrix job is
+  // one entry of the aggregator's `needs`, failed when any of its shards failed.
+  const workflow = read('.github/workflows/ci.yml');
+  const jobs = workflow
+    .slice(workflow.indexOf('\njobs:\n'))
+    .split(/\n(?= {2}[\w-]+:\n)/)
+    .filter((job) => job.includes('--shard'));
+  expect(jobs.length, 'sharded jobs').toBeGreaterThan(0);
+  for (const job of jobs) {
+    const name = job.match(/^ {2}([\w-]+):/)?.[1];
+    const shards = job
+      .match(/^ {8}shard: \[([^\]]*)\]$/m)?.[1]
+      ?.split(',')
+      .map((shard) => shard.trim().replace(/^'(.*)'$/, '$1'));
+    expect(shards, `${name}: matrix shard list`).toBeTruthy();
+    const count = shards?.length ?? 0;
+    expect(count, `${name}: shard count`).toBeGreaterThan(1);
+    expect(shards, `${name}: shards`).toEqual(
+      Array.from({ length: count }, (_, i) => `${i + 1}/${count}`)
+    );
+    expect(job, `${name}: shard env`).toMatch(/^ {10}SHARD: \$\{\{ matrix\.shard \}\}$/m);
+    expect(job, `${name}: shard flag`).toMatch(/ --shard="\$SHARD"$/m);
+  }
+});
+
 test('the dev container cannot write the repo metadata', () => {
   // Code running in the container could otherwise plant a hook in .git that
   // git runs on the host.

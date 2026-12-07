@@ -8,7 +8,11 @@ configuration.
 `make ci` runs every step one after the other (root `CLAUDE.md`, Commands). This
 mirrors `.github/workflows/ci.yml`, which runs the same steps as parallel jobs (`static`,
 `build-e2e`, `stories`, `contrast` once per theme, `direction`) plus an aggregator job, `ci`, named "Lint + typecheck + test + build": that name is the
-required check, so keep it when touching the workflow. The jobs that open a browser run in
+required check, so keep it when touching the workflow. The three story jobs are matrices split
+with Vitest's `--shard=<i>/<n>` (3 shards for `stories` and `direction`, 2 per theme for
+`contrast`; the reasons are at the top of the workflow): a matrix stays one entry of the
+aggregator's `needs`, failed when any shard fails, and `repo-policy.spec.ts` checks every shard
+from 1/n to n/n is listed. Add a shard when a job's longest shard goes past about 6 minutes. The jobs that open a browser run in
 Playwright's image, pinned by digest, at the version the dev image's `install-deps` uses: CI runs
 no apt. A Playwright bump moves the Dockerfile and the image together (`repo-policy.spec.ts`).
 
