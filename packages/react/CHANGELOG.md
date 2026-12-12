@@ -5,6 +5,13 @@ All notable changes to `@sckyzo/cosmos-react` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.1](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.10.0...@sckyzo/cosmos-react@0.10.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **react:** keep a selected palette card's label on one line ([49eff68](https://github.com/SckyzO/cosmos/commit/49eff68331c7f85c7443f695c9e57ab447d4e8e8))
+
 ## [0.10.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.9.0...@sckyzo/cosmos-react@0.10.0) (2026-12-12)
 
 
