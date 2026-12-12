@@ -1,7 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { createRef, useState } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
-import { expectPickerSelected, expectRefFocuses, keyToEnd, keyToStart } from '../storybook-helpers';
+import {
+  bothDirections,
+  directionBox,
+  endOffset,
+  expectMirrored,
+  expectPickerSelected,
+  expectRefFocuses,
+  keyToEnd,
+  keyToStart,
+  startOffset,
+} from '../storybook-helpers';
 import {
   expectKeepsItsPlace,
   expectLiftsOnHover,
@@ -298,6 +308,75 @@ export const SelectedSharesThePickerTreatment: Story = {
   ),
   play: async ({ canvas }) => {
     expectPickerSelected(canvas.getByRole('radiogroup', { name: 'Palette' }));
+  },
+};
+
+/**
+ * In a grid as narrow as the Customizer's theme row (four columns in its `lg` drawer), picking a
+ * card changes neither its label nor its height: the check badge sits on the preview, so the
+ * label keeps the whole width of its row and "Deep Blue" stays on one line.
+ */
+export const PickingACardKeepsItsHeight: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: { viewport: { value: 'tw-sm', isRotated: false } },
+  render: () => (
+    <Wrap>
+      {/* About the width the Customizer's `lg` drawer (28rem) leaves once its padding and a
+          scrollbar are taken: the unpicked labels fit on one line, with room to spare. */}
+      <div className="w-96 max-w-full">
+        <PalettePicker aria-label="Theme" palettes={COSMOS_THEMES} defaultValue="light" cols={4} />
+      </div>
+    </Wrap>
+  ),
+  play: async ({ canvas }) => {
+    await document.fonts.ready;
+    const group = canvas.getByRole('radiogroup', { name: 'Theme' });
+    await expect(getComputedStyle(group).gridTemplateColumns.split(' ')).toHaveLength(4);
+    const cards = canvas.getAllByRole('radio');
+    const height = (element: Element) => element.getBoundingClientRect().height;
+    const label = (name: string) => within(canvas.getByRole('radio', { name })).getByText(name);
+    const cardHeight = height(cards[0]);
+    const oneLine = height(label('Sand'));
+    await expect(height(label('Deep Blue')), 'Deep Blue, unpicked, on one line').toBe(oneLine);
+
+    await userEvent.click(canvas.getByRole('radio', { name: 'Deep Blue' }));
+    await expect(canvas.getByRole('radio', { name: 'Deep Blue' })).toBeChecked();
+    await expect(height(label('Deep Blue')), 'Deep Blue, picked, on one line').toBe(oneLine);
+    for (const card of cards) {
+      await expect(height(card), `${card.getAttribute('aria-label')} card height`).toBe(cardHeight);
+    }
+  },
+};
+
+// ── Right to left ───────────────────────────────────────────────────────────
+
+/**
+ * The check badge sits in the end corner of the picked card's preview: top right in left to
+ * right, top left in right to left.
+ */
+export const SelectedMarkFollowsTheReadingDirection: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () =>
+    bothDirections(() => (
+      <PalettePicker aria-label="Theme" palettes={COSMOS_THEMES} defaultValue="deep-blue" />
+    )),
+  play: async ({ canvasElement }) => {
+    const card = (box: HTMLElement) => within(box).getByRole('radio', { name: 'Deep Blue' });
+    const mark = (box: HTMLElement) => card(box).querySelector<HTMLElement>('.bg-brand-500');
+    expectMirrored(canvasElement, mark);
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const box = directionBox(canvasElement, dir);
+      const badge = mark(box)!;
+      const preview = card(box).firstElementChild!.getBoundingClientRect();
+      const { top, bottom } = badge.getBoundingClientRect();
+      await expect(endOffset(badge, card(box)), `${dir}: on the end side`).toBeLessThan(
+        startOffset(badge, card(box))
+      );
+      await expect(bottom, `${dir}: on the preview`).toBeLessThanOrEqual(preview.bottom);
+      await expect(top - preview.top, `${dir}: in its top corner`).toBeLessThan(
+        preview.bottom - bottom
+      );
+    }
   },
 };
 
