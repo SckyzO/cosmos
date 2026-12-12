@@ -75,9 +75,10 @@ export const PaletteCard = ({
         className
       )}
     >
-      {/* Mini mockup */}
+      {/* Mini mockup. The check badge sits in its top end corner, not in the label row, where it
+          would take width from the label: picking a card must not wrap its label. */}
       <div
-        className="flex h-16 w-full flex-col gap-0.5 overflow-hidden rounded-t-[calc(var(--radius-xl)-2px)] p-2"
+        className="relative flex h-16 w-full flex-col gap-0.5 overflow-hidden rounded-t-[calc(var(--radius-xl)-2px)] p-2"
         style={{ backgroundColor: meta.preview.bg }}
       >
         <span className="h-2 w-8 rounded-sm" style={{ backgroundColor: meta.preview.border }} />
@@ -88,11 +89,12 @@ export const PaletteCard = ({
             border: `1px solid ${meta.preview.border}`,
           }}
         />
+        {active && <SelectedMark className="inset-e-1.5 absolute top-1.5" />}
       </div>
 
       {/* Label row — flex-1 fills the card when a taller neighbor stretches the grid row. */}
       <div
-        className="flex flex-1 items-center justify-between overflow-hidden rounded-b-[calc(var(--radius-xl)-2px)] px-2.5 py-1.5"
+        className="flex flex-1 items-center overflow-hidden rounded-b-[calc(var(--radius-xl)-2px)] px-2.5 py-1.5"
         style={{
           backgroundColor: meta.preview.surface,
           borderTop: `1px solid ${meta.preview.border}`,
@@ -108,7 +110,6 @@ export const PaletteCard = ({
             </span>
           )}
         </span>
-        {active && <SelectedMark />}
       </div>
     </button>
   );
