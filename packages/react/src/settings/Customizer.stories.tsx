@@ -6,7 +6,12 @@ import { Shell } from '../layout/Shell';
 import { Sidebar } from '../layout/Sidebar';
 import { Topbar } from '../layout/Topbar';
 import { Navbar } from '../navigation/Navbar';
-import { expectNoHorizontalOverflow, mobileViewport, portalDocsParams } from '../storybook-helpers';
+import {
+  expectNoHorizontalOverflow,
+  keyToEnd,
+  mobileViewport,
+  portalDocsParams,
+} from '../storybook-helpers';
 import { scrimLook, themeColor } from '../storybook-motion';
 import { Button } from '../ui/Button';
 import {
@@ -18,6 +23,8 @@ import {
 } from './Customizer';
 import {
   applyAppearance,
+  COSMOS_SYSTEM_THEME,
+  COSMOS_THEMES,
   type CosmosAccent,
   type CosmosRadius,
   type CosmosTextSize,
@@ -76,6 +83,38 @@ export const WithSectionsHidden: Story = {
   args: { sections: ['theme', 'accent', 'font', 'textSize', 'density', 'radius', 'direction'] },
 };
 
+/** `help` adds a `?` after each section heading, whose tooltip says what the section changes. */
+export const WithHelp: Story = {
+  args: { help: true },
+  // The first tooltip open, to show it.
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Customize' });
+    await userEvent.hover(within(dialog).getAllByRole('button', { name: 'Help' })[0]);
+  },
+};
+
+/**
+ * `variant="sliders"` picks the text size, the density and the corner radius on a slider with a
+ * stop per value: the heading's row shows the current one, the track marks the one Reset returns
+ * to. With `COSMOS_SYSTEM_THEME` in `themes`, System is a switch on the Theme row.
+ */
+export const Sliders: Story = {
+  args: {
+    variant: 'sliders',
+    help: true,
+    themes: [COSMOS_SYSTEM_THEME, ...COSMOS_THEMES],
+    value: { ...base, textSize: 'lg', density: 'compact', radius: 'sm' },
+  },
+};
+
+/**
+ * With System on, the card of the theme the device resolves to is marked (from `systemThemes`,
+ * light and dark by default), and follows the device; picking a card turns System off.
+ */
+export const SlidersFollowingTheSystem: Story = {
+  args: { ...Sliders.args, value: { ...base, theme: 'system' } },
+};
+
 /** On a phone the panel takes the whole width. */
 const mobile: Story = {
   args: { presets: PRESETS },
@@ -86,6 +125,16 @@ export const MobileChecks: Story = {
   ...mobile,
   tags: ['!dev', '!autodocs'],
   play: async () => {
+    expectNoHorizontalOverflow();
+  },
+};
+
+export const SlidersMobileChecks: Story = {
+  ...Sliders,
+  globals: mobileViewport,
+  tags: ['!dev', '!autodocs'],
+  play: async () => {
+    await within(document.body).findByRole('dialog', { name: 'Customize' });
     expectNoHorizontalOverflow();
   },
 };
@@ -440,6 +489,337 @@ export const SectionsHidesTheOnesLeftOut: Story = {
       .getAllByRole('radiogroup')
       .map((el) => document.getElementById(el.getAttribute('aria-labelledby') ?? '')?.textContent);
     await expect(shown).toEqual(['Theme', 'Accent color', 'Direction']);
+  },
+};
+
+// ── Help ─────────────────────────────────────────────────────────────────────
+
+const HELP: [section: string, text: string][] = [
+  ['Presets', 'Starting points that set several choices at once.'],
+  [
+    'Theme',
+    'The colors of the whole interface. System follows the light or dark mode of your device.',
+  ],
+  ['Accent color', 'The color of buttons, links, the current page and selections.'],
+  ['Font', 'The typeface of the whole interface.'],
+  ['Text size', 'Scales every text of the interface, menus and tables included.'],
+  ['Density', 'The space inside rows, fields and buttons. Compact fits more on the screen.'],
+  ['Corner radius', 'How round the corners of cards, buttons and fields are.'],
+  ['Animations', 'Animations and transitions. Reduced keeps only what helps you follow a change.'],
+  ['Direction', 'The reading direction: left to right, or right to left for Arabic or Hebrew.'],
+  ['Layout', 'Where the navigation sits: a sidebar down the side, or a bar across the top.'],
+  [
+    'Sidebar',
+    'How the sidebar shows: open, folded to its icons, opening on hover, or icons over labels.',
+  ],
+  [
+    'Container',
+    'Whether pages use the whole width of the window or a centered column of a fixed width.',
+  ],
+];
+
+const helpButtons = () => within(panel()).queryAllByRole('button', { name: 'Help' });
+
+/**
+ * Each section has one help button after its heading, in the panel's order, whose tooltip holds
+ * the section's text; the heading alone still names the picker.
+ */
+export const WithHelpChecks: Story = {
+  ...WithHelp,
+  args: { help: true, presets: PRESETS },
+  tags: ['!dev', '!autodocs'],
+  play: async () => {
+    await within(document.body).findByRole('dialog', { name: 'Customize' });
+    const buttons = helpButtons();
+    await expect(buttons).toHaveLength(HELP.length);
+    for (const [index, [section, text]] of HELP.entries()) {
+      const button = buttons[index];
+      await expect(button).toHaveAccessibleDescription(text);
+      // The heading on the button's row is the section's.
+      const row = button.closest('div.flex')!.parentElement!;
+      await expect(row.querySelector('p')).toHaveTextContent(section);
+    }
+    await expect(group('Theme')).toBeVisible();
+    await expect(within(panel()).getByRole('combobox', { name: 'Font' })).toBeVisible();
+
+    await userEvent.hover(buttons[5]);
+    const tooltip = within(document.body)
+      .getAllByRole('tooltip')
+      .find((tip) => tip.textContent === HELP[5][1])!;
+    await waitFor(() => expect(tooltip).toBeVisible());
+  },
+};
+
+/** A hidden section shows no help: only the shown ones have a `?`. */
+export const HelpOfHiddenSectionsIsNotShown: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { help: true, sections: ['theme', 'accent', 'direction'] },
+  play: async () => {
+    await within(document.body).findByRole('dialog', { name: 'Customize' });
+    const descriptions = helpButtons().map(
+      (button) =>
+        document.getElementById(button.getAttribute('aria-describedby') ?? '')?.textContent
+    );
+    await expect(descriptions).toEqual(
+      HELP.filter(([section]) => ['Theme', 'Accent color', 'Direction'].includes(section)).map(
+        ([, text]) => text
+      )
+    );
+  },
+};
+
+/** Without `help`, no section has a `?`. */
+export const NoHelpByDefault: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { presets: PRESETS },
+  play: async () => {
+    await within(document.body).findByRole('dialog', { name: 'Customize' });
+    await expect(helpButtons()).toHaveLength(0);
+  },
+};
+
+// ── Sliders ──────────────────────────────────────────────────────────────────
+
+const slider = (name: string) => within(panel()).getByRole('slider', { name });
+// The Slider's own box: the handle, its positioning span, the Radix root, the box.
+const sliderBox = (name: string) => slider(name).parentElement!.parentElement!.parentElement!;
+// The current stop, on the heading's row.
+const shownStop = (name: string) => sliderBox(name).querySelector('bdi')!.textContent;
+const referenceLabel = (name: string) =>
+  sliderBox(name).querySelector('span[data-slider-reference]:not([data-slider-tick])');
+
+/**
+ * Text size, density and corner radius are sliders named by their heading, the heading's row shows
+ * the current stop and the track marks the default; animations and direction stay segmented.
+ */
+export const SlidersChecks: Story = {
+  ...Sliders,
+  tags: ['!dev', '!autodocs'],
+  play: async () => {
+    await within(document.body).findByRole('dialog', { name: 'Customize' });
+    for (const [name, stop, reference] of [
+      ['Text size', 'Large', 'Default'],
+      ['Density', 'Compact', 'Default'],
+      ['Corner radius', 'Small', 'Default'],
+    ]) {
+      await expect(slider(name)).toHaveAttribute('aria-valuetext', stop);
+      await expect(shownStop(name)).toBe(stop);
+      await expect(referenceLabel(name)).toHaveTextContent(reference);
+      await expect(within(panel()).queryByRole('radiogroup', { name })).toBeNull();
+    }
+    // Every stop has its tick: four text sizes, three densities, four radii.
+    await expect(sliderBox('Text size').querySelectorAll('[data-slider-tick]')).toHaveLength(4);
+    await expect(sliderBox('Density').querySelectorAll('[data-slider-tick]')).toHaveLength(3);
+    await expect(group('Animations')).toBeVisible();
+    await expect(group('Direction')).toBeVisible();
+    // The sliders take their help, after the heading.
+    await expect(helpButtons()).toHaveLength(11);
+    // Their headings take the color of the other section headings.
+    const heading = document.getElementById(group('Theme').getAttribute('aria-labelledby') ?? '')!;
+    for (const name of ['Text size', 'Density', 'Corner radius']) {
+      const title = within(sliderBox(name)).getByText(name);
+      await expect(getComputedStyle(title).color).toBe(getComputedStyle(heading).color);
+    }
+  },
+};
+
+/** The arrow keys move one stop, and `onChange` gets the stop's id; Reset moves the handle back. */
+export const SlidersMoveByStopAndReset: Story = {
+  ...Sliders,
+  tags: ['!dev', '!autodocs'],
+  args: { ...Sliders.args, onChange: fn() },
+  play: async ({ args }) => {
+    await within(document.body).findByRole('dialog', { name: 'Customize' });
+    const handle = slider('Text size');
+    handle.focus();
+    await userEvent.keyboard(`{${keyToEnd()}}`);
+    await expect(args.onChange).toHaveBeenLastCalledWith({ ...args.value, textSize: 'xl' });
+    await expect(handle).toHaveAttribute('aria-valuetext', 'Extra large');
+    await expect(shownStop('Text size')).toBe('Extra large');
+
+    slider('Density').focus();
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(args.onChange).toHaveBeenLastCalledWith({
+      ...args.value,
+      textSize: 'xl',
+      density: 'default',
+    });
+
+    await userEvent.click(within(panel()).getByRole('button', { name: 'Reset' }));
+    await expect(args.onChange).toHaveBeenLastCalledWith(CUSTOMIZER_DEFAULT_VALUE);
+    for (const name of ['Text size', 'Density', 'Corner radius']) {
+      await expect(slider(name)).toHaveAttribute('aria-valuetext', 'Default');
+    }
+  },
+};
+
+/** The stop the track marks is `defaultValue`'s, then the Cosmos default's. */
+export const SlidersMarkTheDefaultValue: Story = {
+  ...Sliders,
+  tags: ['!dev', '!autodocs'],
+  args: {
+    ...Sliders.args,
+    defaultValue: { theme: 'light', accent: 'blue', textSize: 'lg', radius: 'none' },
+  },
+  play: async () => {
+    await within(document.body).findByRole('dialog', { name: 'Customize' });
+    await expect(referenceLabel('Text size')).toHaveTextContent('Large');
+    // At an end of the track, the end label is the reference's.
+    await expect(referenceLabel('Corner radius')).toHaveTextContent('None');
+    await expect(referenceLabel('Density')).toHaveTextContent('Default');
+  },
+};
+
+// What the device asks for in the test browser, as the switch reads it.
+const resolvedSystemTheme = () =>
+  window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+
+/**
+ * The System switch sets `system`; off, it sets the theme the system resolves to, so the page does
+ * not change; picking a card turns it off. System is no longer a card.
+ */
+export const SlidersSystemSwitch: Story = {
+  ...Sliders,
+  tags: ['!dev', '!autodocs'],
+  args: { ...Sliders.args, onChange: fn() },
+  play: async ({ args }) => {
+    await within(document.body).findByRole('dialog', { name: 'Customize' });
+    const system = within(panel()).getByRole('switch', { name: 'System' });
+    await expect(within(group('Theme')).queryByRole('radio', { name: 'System' })).toBeNull();
+    await expect(within(group('Theme')).getAllByRole('radio')).toHaveLength(4);
+    await expect(system).not.toBeChecked();
+
+    await userEvent.click(system);
+    await expect(args.onChange).toHaveBeenLastCalledWith({ ...args.value, theme: 'system' });
+    await expect(system).toBeChecked();
+    // The card of the theme the system resolves to is the marked one.
+    await expect(within(group('Theme')).getByRole('radio', { checked: true })).toHaveAccessibleName(
+      resolvedSystemTheme() === 'dark' ? 'Dark' : 'Light'
+    );
+
+    await userEvent.click(system);
+    await expect(args.onChange).toHaveBeenLastCalledWith({
+      ...args.value,
+      theme: resolvedSystemTheme(),
+    });
+    await expect(system).not.toBeChecked();
+
+    await userEvent.click(system);
+    await expect(system).toBeChecked();
+    await choose('Theme', 'Sand');
+    await expect(args.onChange).toHaveBeenLastCalledWith({ ...args.value, theme: 'sand' });
+    await expect(system).not.toBeChecked();
+  },
+};
+
+// A device color scheme the story sets: `window.matchMedia` answers the `prefers-color-scheme`
+// queries from it, and tells their listeners when it changes. The other queries go through.
+const fakeColorScheme = () => {
+  const real = window.matchMedia.bind(window);
+  const listeners = new Set<EventListener>();
+  let dark = false;
+  window.matchMedia = (query: string) =>
+    query.includes('prefers-color-scheme')
+      ? ({
+          media: query,
+          matches: query.includes('dark') ? dark : !dark,
+          addEventListener: (_type: string, listener: EventListener) => listeners.add(listener),
+          removeEventListener: (_type: string, listener: EventListener) =>
+            listeners.delete(listener),
+        } as unknown as MediaQueryList)
+      : real(query);
+  return {
+    setDark: (next: boolean) => {
+      dark = next;
+      listeners.forEach((listener) => listener(new Event('change')));
+    },
+    restore: () => {
+      window.matchMedia = real;
+    },
+  };
+};
+let colorScheme: ReturnType<typeof fakeColorScheme> | undefined;
+
+/**
+ * System on marks the card `systemThemes` resolves to, and the mark follows the device; off sets
+ * that theme; picking the marked card turns System off too.
+ */
+export const SlidersFollowingTheSystemChecks: Story = {
+  ...SlidersFollowingTheSystem,
+  tags: ['!dev', '!autodocs'],
+  args: {
+    ...SlidersFollowingTheSystem.args,
+    value: { ...base, theme: 'system', systemThemes: { light: 'sand', dark: 'deep-blue' } },
+    onChange: fn(),
+  },
+  beforeEach: () => {
+    colorScheme = fakeColorScheme();
+    return () => colorScheme?.restore();
+  },
+  play: async ({ args }) => {
+    await within(document.body).findByRole('dialog', { name: 'Customize' });
+    const system = within(panel()).getByRole('switch', { name: 'System' });
+    const marked = () => within(group('Theme')).getAllByRole('radio', { checked: true });
+    await expect(system).toBeChecked();
+    await expect(marked()).toEqual([within(group('Theme')).getByRole('radio', { name: 'Sand' })]);
+
+    // The device turns dark: the mark moves, and the value stays `system`.
+    colorScheme!.setDark(true);
+    await waitFor(() => expect(marked()[0]).toHaveAccessibleName('Deep Blue'));
+    await expect(marked()).toHaveLength(1);
+    await expect(args.onChange).not.toHaveBeenCalled();
+
+    // Off: the theme on screen, so the page does not change.
+    await userEvent.click(system);
+    await expect(args.onChange).toHaveBeenLastCalledWith({ ...args.value, theme: 'deep-blue' });
+    await expect(system).not.toBeChecked();
+
+    // On again, then a click on the marked card: that theme, and System off.
+    await userEvent.click(system);
+    await expect(system).toBeChecked();
+    await choose('Theme', 'Deep Blue');
+    await expect(args.onChange).toHaveBeenLastCalledWith({ ...args.value, theme: 'deep-blue' });
+    await expect(system).not.toBeChecked();
+  },
+};
+
+/** Without `COSMOS_SYSTEM_THEME` in `themes` there is no switch; `segments` keeps System a card. */
+export const SystemSwitchOnlyUnderSlidersWithSystem: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { variant: 'sliders', themes: COSMOS_THEMES },
+  play: async () => {
+    await within(document.body).findByRole('dialog', { name: 'Customize' });
+    await expect(within(panel()).queryByRole('switch')).toBeNull();
+    await expect(within(group('Theme')).getAllByRole('radio')).toHaveLength(4);
+  },
+};
+
+export const SegmentsKeepSystemACard: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { themes: [COSMOS_SYSTEM_THEME, ...COSMOS_THEMES] },
+  play: async () => {
+    await within(document.body).findByRole('dialog', { name: 'Customize' });
+    await expect(within(panel()).queryByRole('switch')).toBeNull();
+    await expect(within(group('Theme')).getByRole('radio', { name: 'System' })).toBeVisible();
+  },
+};
+
+/** In right to left the sliders run from the end side, and the marked default follows. */
+export const SlidersRunFromTheRightInRightToLeft: Story = {
+  ...Sliders,
+  tags: ['!dev', '!autodocs'],
+  globals: { direction: 'rtl' },
+  play: async () => {
+    await within(document.body).findByRole('dialog', { name: 'Customize' });
+    const box = sliderBox('Text size');
+    const track = box.querySelector('[data-orientation="horizontal"]')!.getBoundingClientRect();
+    const small = within(box).getByText('Small').getBoundingClientRect();
+    const reference = referenceLabel('Text size')!.getBoundingClientRect();
+    // The smallest stop is on the right, the default a third of the way from it.
+    await expect(Math.abs(small.right - track.right)).toBeLessThan(1);
+    const center = (rect: DOMRect) => rect.left + rect.width / 2;
+    await expect(center(reference)).toBeGreaterThan(center(track));
+    await expect(center(reference)).toBeLessThan(small.left);
   },
 };
 

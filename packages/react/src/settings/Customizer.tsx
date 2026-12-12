@@ -5,9 +5,14 @@ import { useLabels } from '../labels/labelsContext';
 import type { BackdropVariant } from '../ui/Backdrop';
 import { Drawer, type DrawerSize } from '../ui/Drawer';
 import { Button } from '../ui/Button';
+import { TooltipHelp } from '../ui/Tooltip';
 import { SegmentedControl } from '../forms/SegmentedControl';
 import { Select } from '../forms/Select';
+import { Slider } from '../forms/Slider';
+import { SliderHeadingContext } from '../forms/sliderHeading';
+import { Toggle } from '../forms/Toggle';
 import type { ShellContainer } from '../layout/Shell';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { AccentPicker } from './AccentPicker';
 import { OptionPicker, type OptionItem } from './OptionPicker';
 import { PalettePicker } from './PalettePicker';
@@ -19,6 +24,7 @@ import {
   COSMOS_RADII,
   COSMOS_TEXT_SIZES,
   COSMOS_THEMES,
+  resolveTheme,
   type CosmosAccent,
   type CosmosAccentMeta,
   type CosmosAppearance,
@@ -42,6 +48,7 @@ import {
   nameTextSizes,
   nameThemes,
 } from './appearanceNames';
+import { sliderStops, systemSwitchTheme } from './customizerModel';
 import { APPEARANCE_LABELS, CUSTOMIZER_LABELS, type CustomizerLabels } from './labels';
 
 /** The shell's navigation: a sidebar down the side, or a navbar across the top. */
@@ -78,6 +85,12 @@ export type CustomizerSection =
   | 'layout'
   | 'sidebar'
   | 'container';
+
+/**
+ * How the ordinal settings are picked: `segments`, a SegmentedControl per setting, or `sliders`, a
+ * slider with a stop per value.
+ */
+export type CustomizerVariant = 'segments' | 'sliders';
 
 /** A named value the host offers as a one-click starting point. */
 export type CustomizerPreset = {
@@ -174,6 +187,18 @@ export type CustomizerProps = {
    * 8px under a light veil, `blur-dark` under a dark one. See `Backdrop`.
    */
   backdrop?: BackdropVariant;
+  /**
+   * Shows a `?` after each section heading; its tooltip says what the section changes (the
+   * `<section>Help` labels). Default `false`.
+   */
+  help?: boolean;
+  /**
+   * How the ordinal settings are picked. `segments` (default): a SegmentedControl per setting.
+   * `sliders`: text size, density and corner radius are sliders with a stop per value (the
+   * heading's row shows the current one, the track marks the one Reset returns to), and the
+   * System theme, when `themes` holds it, is a switch on the Theme row instead of a card.
+   */
+  variant?: CustomizerVariant;
 };
 
 // ── Previews ─────────────────────────────────────────────────────────────────
@@ -294,22 +319,80 @@ const presetPreview = (
 
 // ── Structure ────────────────────────────────────────────────────────────────
 
-// A heading and the picker it names, linked by `aria-labelledby`.
+// A heading and the picker it names, linked by `aria-labelledby`. `help` adds a `?` after the
+// heading, `end` a control at the end of its row; both stay out of the heading, so out of the
+// picker's name.
 const Group = ({
   title,
+  help,
+  end,
   children,
 }: {
   title: string;
+  help?: string;
+  end?: ReactNode;
   children: (labelledBy: string) => ReactNode;
 }) => {
   const id = useId();
+  const heading = (
+    <p id={id} className="text-sm font-medium text-gray-700 dark:text-gray-300">
+      {title}
+    </p>
+  );
   return (
     <div>
-      <p id={id} className="text-sm font-medium text-gray-700 dark:text-gray-300">
-        {title}
-      </p>
+      {help || end ? (
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-1.5">
+            {heading}
+            {help && <TooltipHelp text={help} />}
+          </div>
+          {end}
+        </div>
+      ) : (
+        heading
+      )}
       <div className="mt-3">{children(id)}</div>
     </div>
+  );
+};
+
+// An ordinal setting under `sliders`: a Slider with a stop per value, named by the section
+// heading (in the color of the other headings), its stops named by `formatValue`, the stop Reset
+// returns to marked under the track.
+const StopSlider = <T extends string>({
+  title,
+  help,
+  stops,
+  value,
+  reference,
+  onChange,
+}: {
+  title: string;
+  help?: string;
+  stops: { id: T; label: string }[];
+  value: T;
+  reference: T | undefined;
+  onChange: (id: T) => void;
+}) => {
+  const at = sliderStops(stops, value, reference);
+  return (
+    <SliderHeadingContext value="section">
+      <Slider
+        label={title}
+        tooltip={help}
+        min={0}
+        max={stops.length - 1}
+        step={1}
+        marks
+        value={at.at}
+        reference={at.reference}
+        formatValue={(stop) => stops[stop]?.label ?? ''}
+        onChange={(stop) => {
+          if (typeof stop === 'number' && stops[stop]) onChange(stops[stop].id);
+        }}
+      />
+    </SliderHeadingContext>
   );
 };
 
@@ -385,6 +468,8 @@ export const Customizer = ({
   subtitle: subtitleProp,
   size = 'lg',
   backdrop,
+  help = false,
+  variant = 'segments',
 }: CustomizerProps) => {
   const labels = useLabels('customizer', CUSTOMIZER_LABELS, ownLabels);
   const names = useLabels('appearance', APPEARANCE_LABELS);
@@ -413,8 +498,23 @@ export const Customizer = ({
 
   const shown = (section: CustomizerSection) => sections.includes(section);
   const label = (section: CustomizerSection) => labels[section];
+  const helpOf = (section: CustomizerSection) =>
+    help ? labels[`${section}Help` as const] : undefined;
   const current = { ...CUSTOMIZER_DEFAULT_VALUE, ...value };
   const set = (patch: Partial<CustomizerValue>) => onChange({ ...value, ...patch });
+  const sliders = variant === 'sliders';
+  // Under `sliders`, System is a switch on the Theme row, and the cards are the other themes.
+  const systemSwitch = sliders && themes.some((t) => t.id === 'system');
+  const themeCards = systemSwitch ? themes.filter((t) => t.id !== 'system') : themes;
+  // While the switch is on, the card of the theme the system resolves to is marked, and follows
+  // the device as it changes.
+  const followsSystem = systemSwitch && current.theme === 'system';
+  const prefersDark = useMediaQuery(followsSystem ? '(prefers-color-scheme: dark)' : null, false);
+  const shownTheme = followsSystem
+    ? resolveTheme('system', prefersDark, value.systemThemes)
+    : current.theme;
+  // The stop each slider marks: the one Reset returns to.
+  const resetTo = { ...CUSTOMIZER_DEFAULT_VALUE, ...defaultValue };
 
   const matching = presets.find((preset) =>
     (Object.keys(preset.value) as (keyof CustomizerValue)[]).every((key) =>
@@ -443,7 +543,7 @@ export const Customizer = ({
       <Drawer.Header title={title} description={subtitle} onClose={onClose} />
       <Drawer.Body className="space-y-6">
         {shown('presets') && presets.length > 0 && (
-          <Group title={label('presets')}>
+          <Group title={label('presets')} help={helpOf('presets')}>
             {(labelledBy) => (
               <OptionPicker
                 aria-labelledby={labelledBy}
@@ -463,12 +563,28 @@ export const Customizer = ({
           </Group>
         )}
         {shown('theme') && (
-          <Group title={label('theme')}>
+          <Group
+            title={label('theme')}
+            help={helpOf('theme')}
+            end={
+              systemSwitch && (
+                <Toggle
+                  size="sm"
+                  labelPosition="start"
+                  label={labels.system}
+                  checked={followsSystem}
+                  onChange={(on) =>
+                    set({ theme: systemSwitchTheme(on, prefersDark, value.systemThemes) })
+                  }
+                />
+              )
+            }
+          >
             {(labelledBy) => (
               <PalettePicker
                 aria-labelledby={labelledBy}
-                palettes={themes}
-                value={current.theme}
+                palettes={themeCards}
+                value={shownTheme}
                 cols={4}
                 // ids come from `themes`, so they are theme choices.
                 onChange={(id) => set({ theme: id as CosmosThemeChoice })}
@@ -477,7 +593,7 @@ export const Customizer = ({
           </Group>
         )}
         {shown('accent') && (
-          <Group title={label('accent')}>
+          <Group title={label('accent')} help={helpOf('accent')}>
             {(labelledBy) => (
               <AccentPicker
                 aria-labelledby={labelledBy}
@@ -490,7 +606,7 @@ export const Customizer = ({
           </Group>
         )}
         {shown('font') && (
-          <Group title={label('font')}>
+          <Group title={label('font')} help={helpOf('font')}>
             {(labelledBy) => (
               <Select
                 aria-labelledby={labelledBy}
@@ -503,8 +619,18 @@ export const Customizer = ({
             )}
           </Group>
         )}
-        {shown('textSize') && (
-          <Group title={label('textSize')}>
+        {shown('textSize') && sliders && (
+          <StopSlider
+            title={label('textSize')}
+            help={helpOf('textSize')}
+            stops={textSizes}
+            value={current.textSize}
+            reference={resetTo.textSize}
+            onChange={(id) => set({ textSize: id })}
+          />
+        )}
+        {shown('textSize') && !sliders && (
+          <Group title={label('textSize')} help={helpOf('textSize')}>
             {(labelledBy) => (
               <SegmentedControl
                 aria-labelledby={labelledBy}
@@ -516,8 +642,18 @@ export const Customizer = ({
             )}
           </Group>
         )}
-        {shown('density') && (
-          <Group title={label('density')}>
+        {shown('density') && sliders && (
+          <StopSlider
+            title={label('density')}
+            help={helpOf('density')}
+            stops={densities}
+            value={current.density}
+            reference={resetTo.density}
+            onChange={(id) => set({ density: id })}
+          />
+        )}
+        {shown('density') && !sliders && (
+          <Group title={label('density')} help={helpOf('density')}>
             {(labelledBy) => (
               <SegmentedControl
                 aria-labelledby={labelledBy}
@@ -529,8 +665,18 @@ export const Customizer = ({
             )}
           </Group>
         )}
-        {shown('radius') && (
-          <Group title={label('radius')}>
+        {shown('radius') && sliders && (
+          <StopSlider
+            title={label('radius')}
+            help={helpOf('radius')}
+            stops={radii}
+            value={current.radius}
+            reference={resetTo.radius}
+            onChange={(id) => set({ radius: id })}
+          />
+        )}
+        {shown('radius') && !sliders && (
+          <Group title={label('radius')} help={helpOf('radius')}>
             {(labelledBy) => (
               <SegmentedControl
                 aria-labelledby={labelledBy}
@@ -543,7 +689,7 @@ export const Customizer = ({
           </Group>
         )}
         {shown('motion') && (
-          <Group title={label('motion')}>
+          <Group title={label('motion')} help={helpOf('motion')}>
             {(labelledBy) => (
               <SegmentedControl
                 aria-labelledby={labelledBy}
@@ -556,7 +702,7 @@ export const Customizer = ({
           </Group>
         )}
         {shown('direction') && (
-          <Group title={label('direction')}>
+          <Group title={label('direction')} help={helpOf('direction')}>
             {(labelledBy) => (
               <SegmentedControl
                 aria-labelledby={labelledBy}
@@ -569,7 +715,7 @@ export const Customizer = ({
           </Group>
         )}
         {shown('layout') && (
-          <Group title={label('layout')}>
+          <Group title={label('layout')} help={helpOf('layout')}>
             {(labelledBy) => (
               <OptionPicker
                 aria-labelledby={labelledBy}
@@ -582,7 +728,7 @@ export const Customizer = ({
           </Group>
         )}
         {shown('sidebar') && (
-          <Group title={label('sidebar')}>
+          <Group title={label('sidebar')} help={helpOf('sidebar')}>
             {(labelledBy) => (
               <OptionPicker
                 aria-labelledby={labelledBy}
@@ -595,7 +741,7 @@ export const Customizer = ({
           </Group>
         )}
         {shown('container') && (
-          <Group title={label('container')}>
+          <Group title={label('container')} help={helpOf('container')}>
             {(labelledBy) => (
               <OptionPicker
                 aria-labelledby={labelledBy}

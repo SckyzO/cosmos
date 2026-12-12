@@ -1,11 +1,13 @@
 import * as RadixSlider from '@radix-ui/react-slider';
 import { clsx } from 'clsx';
-import { useMemo } from 'react';
+import { useContext, useMemo } from 'react';
 import { useParentDirection } from '../hooks/direction';
 import { useControllableState } from '../hooks/useControllableState';
 import { useLabels } from '../labels/labelsContext';
 import type { Intent } from '../ui/intent';
+import { TooltipHelp } from '../ui/Tooltip';
 import { SLIDER_LABELS, type SliderLabels } from './labels';
+import { SliderHeadingContext } from './sliderHeading';
 
 export type SliderIntent = Extract<Intent, 'brand' | 'success' | 'warning' | 'danger'>;
 
@@ -37,6 +39,8 @@ export type SliderProps = {
    * "<label> maximum").
    */
   label?: string;
+  /** A help text, shown by a `?` after the label (`TooltipHelp`), as on `FormRow`. */
+  tooltip?: string;
   /** Names the handles when there is no visible `label`. It wins over `label` as the name. */
   'aria-label'?: string;
   /**
@@ -51,6 +55,12 @@ export type SliderProps = {
    * with a coarse one.
    */
   marks?: boolean;
+  /**
+   * A value to point out under the track, such as the default a reset returns to: its tick and its
+   * label (`formatValue`) take the value's color, between the two end labels. A value off the scale
+   * is not drawn.
+   */
+  reference?: number;
   /** The texts it writes (the names of a range's two handles), over `LabelsProvider`'s `slider` and the English defaults. */
   labels?: Partial<SliderLabels>;
   disabled?: boolean;
@@ -79,6 +89,10 @@ const HANDLE_REM = 1.25;
 const tickPosition = (percent: number) =>
   `calc(${percent}% + ${(0.5 - percent / 100) * HANDLE_REM}rem)`;
 
+// The reference's tick and label take the header value's color.
+const REFERENCE_TICK = 'bg-brand-600 dark:bg-brand-400';
+const REFERENCE_TEXT = 'text-brand-600 dark:text-brand-400 font-semibold';
+
 /** The values a tick is drawn at: `min`, then every `step` up to `max`. */
 const markValues = (min: number, max: number, step: number) => {
   if (!(step > 0) || !(max > min)) return [];
@@ -92,8 +106,9 @@ const markValues = (min: number, max: number, step: number) => {
  * and with the keyboard (arrows by `step`, Page Up and Page Down by ten, Home and End to the ends),
  * and the two handles of a range can meet but never cross.
  *
- * The header shows the `label` and the current value; the end labels under the track show `min`
- * and `max`. `formatValue` writes all of them.
+ * The header shows the `label`, its `tooltip` and the current value; the end labels under the
+ * track show `min` and `max`, and `reference` points out one more value between them.
+ * `formatValue` writes all of them.
  */
 export const Slider = ({
   value: valueProp,
@@ -103,15 +118,18 @@ export const Slider = ({
   max = 100,
   step = 1,
   label,
+  tooltip,
   'aria-label': ariaLabel,
   formatValue,
   intent = 'brand',
   marks = false,
+  reference: referenceProp,
   labels: ownLabels,
   disabled = false,
   className,
 }: SliderProps) => {
   const labels = useLabels('slider', SLIDER_LABELS, ownLabels);
+  const heading = useContext(SliderHeadingContext);
   const [value, setValue] = useControllableState<SliderValue>({
     value: valueProp,
     defaultValue: defaultValue ?? min,
@@ -136,7 +154,32 @@ export const Slider = ({
         ? (index === 0 ? labels.minimum : labels.maximum)(name)
         : name;
   const styles = INTENT_CLASSES[intent];
-  const ticks = marks ? markValues(min, max, step) : [];
+  // A reference off the scale has no place to be drawn.
+  const reference =
+    referenceProp !== undefined && max > min && referenceProp >= min && referenceProp <= max
+      ? referenceProp
+      : undefined;
+  const percentOf = (n: number) => ((n - min) / (max - min)) * 100;
+  const steps = marks ? markValues(min, max, step) : [];
+  // The reference gets its tick even without `marks`, or off the steps.
+  const ticks =
+    reference === undefined || steps.includes(reference)
+      ? steps
+      : [...steps, reference].sort((a, b) => a - b);
+  // At an end, the end label itself is the reference's; between them, a label of its own.
+  const middleReference = reference !== undefined && reference !== min && reference !== max;
+  const labelText = label && (
+    <span
+      className={clsx(
+        'min-w-0 text-sm font-medium',
+        heading === 'section'
+          ? 'text-gray-700 dark:text-gray-300'
+          : 'text-[var(--color-text-primary)]'
+      )}
+    >
+      {label}
+    </span>
+  );
 
   return (
     <div
@@ -146,10 +189,14 @@ export const Slider = ({
       className={clsx('w-full', disabled && 'opacity-50', className)}
     >
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        {label && (
-          <span className="min-w-0 text-sm font-medium text-[var(--color-text-primary)]">
-            {label}
+        {tooltip ? (
+          // One box, so the header's baseline stays the label's.
+          <span className="flex min-w-0 items-center gap-1.5">
+            {labelText}
+            <TooltipHelp text={tooltip} />
           </span>
+        ) : (
+          labelText
         )}
         <span className="text-brand-600 dark:text-brand-400 ms-auto shrink-0 text-sm font-semibold tabular-nums">
           <bdi>{values.map((n) => format(n)).join(' – ')}</bdi>
@@ -193,15 +240,46 @@ export const Slider = ({
             <span
               key={tick}
               data-slider-tick=""
-              style={{ insetInlineStart: tickPosition(((tick - min) / (max - min)) * 100) }}
-              className="absolute top-0 -ms-px h-full w-0.5 rounded-full bg-gray-400 dark:bg-gray-500"
+              data-slider-reference={tick === reference ? '' : undefined}
+              style={{ insetInlineStart: tickPosition(percentOf(tick)) }}
+              className={clsx(
+                'absolute top-0 -ms-px h-full w-0.5 rounded-full',
+                tick === reference ? REFERENCE_TICK : 'bg-gray-400 dark:bg-gray-500'
+              )}
             />
           ))}
         </div>
       )}
-      <div className="mt-1 flex justify-between gap-3 text-xs text-[var(--color-text-muted)] tabular-nums">
-        <span>{format(min)}</span>
-        <span>{format(max)}</span>
+      <div
+        className={clsx(
+          'mt-1 flex justify-between gap-3 text-xs text-[var(--color-text-muted)] tabular-nums',
+          middleReference && 'relative'
+        )}
+      >
+        <span
+          data-slider-reference={reference === min ? '' : undefined}
+          className={reference === min ? REFERENCE_TEXT : undefined}
+        >
+          {format(min)}
+        </span>
+        {middleReference && (
+          // A box of no width at the tick's place, so the label centers on the tick whatever its
+          // width and whichever side the line starts on.
+          <span
+            className="absolute top-0 flex w-0 justify-center"
+            style={{ insetInlineStart: tickPosition(percentOf(reference)) }}
+          >
+            <span data-slider-reference="" className={clsx('whitespace-nowrap', REFERENCE_TEXT)}>
+              {format(reference)}
+            </span>
+          </span>
+        )}
+        <span
+          data-slider-reference={reference === max ? '' : undefined}
+          className={reference === max ? REFERENCE_TEXT : undefined}
+        >
+          {format(max)}
+        </span>
       </div>
     </div>
   );
