@@ -32,7 +32,9 @@ and the drawer keep their own widths.
 Rows are 32px tall and 4px apart, with 16px icons; the `data-density` setting moves their height.
 A `Sidebar.Section` or `Sidebar.Group` sets its block apart with 22px above its title, which is
 written as given (not upper-cased) and starts on the column of the row icons, as the logo of
-`Sidebar.Brand` is centred on it. The rows stand 20px from the sidebar's edges; `gutter="tight"`
+`Sidebar.Brand` is centred on it. A `Sidebar.Section` takes a `badge` (a count, a word: any node)
+at the end of its title's line, ending where the rows' badges end; it shows with the title only,
+so not without a `label` nor in the collapsed or compact rail. The rows stand 20px from the sidebar's edges; `gutter="tight"`
 brings them to 10px, the logo, the titles and the footer following. Both go through
 `--cosmos-sidebar-gutter`, which an app can set for another distance. An open `Sidebar.SubMenu`
 draws a thin line along its rows, under the parent's icon or just before its label;
