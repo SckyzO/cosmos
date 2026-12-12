@@ -304,7 +304,39 @@ a part of the whole) to show the section. `sections` lists the sections to show 
 fixed layout leaves out `layout`, `sidebar` and `container`), `defaultValue` is what Reset
 restores, and `themes`, `accents`, `fonts`, `textSizes`, `densities`, `radii` and `motions` narrow
 the choices as they do on `AppearanceSettings`. `backdrop` picks the scrim behind the panel
-(`dim`, `blur` or `blur-dark`, see [Scrims](tokens.md#scrims)). The
+(`dim`, `blur` or `blur-dark`, see [Scrims](tokens.md#scrims)).
+
+`help` puts a `?` after each section heading, whose tooltip says in one sentence what the section
+changes (the `<section>Help` keys of the `customizer` labels: pass `labels` for your own words). A
+section the host hides shows no help.
+
+`variant` picks how the ordinal settings are chosen. `segments`, the default, gives each one a row
+of segments. `sliders` makes the text size, the density and the corner radius a `Slider` with a stop
+per value: the heading's row shows the current stop, and the track marks the stop Reset returns to
+(`defaultValue`'s, then `CUSTOMIZER_DEFAULT_VALUE`'s). Animations and direction stay segmented in
+both. Under `sliders`, when `themes` holds `COSMOS_SYSTEM_THEME`, System is a switch on the Theme
+row instead of a card: on, it sets `theme: 'system'`; off, it sets the theme the system resolves to
+at that moment, so the page does not change. While it is on, the card of the theme the system
+resolves to (`systemThemes`, light and dark by default) shows as selected and follows the device;
+picking a card, that one included, turns the switch off.
+
+```tsx
+<Customizer
+  open={open}
+  onClose={() => setOpen(false)}
+  value={value}
+  onChange={setValue}
+  themes={[COSMOS_SYSTEM_THEME, ...COSMOS_THEMES]}
+  variant="sliders"
+  help
+/>
+```
+
+| `segments` (default)                                                                                           | `sliders`                                                                                                                                                   |
+| -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![The Customizer with a row of segments for text size, density and radius](../images/customizer-segments.webp) | ![The Customizer with a slider per setting, the default marked under each track, and the System switch on the Theme row](../images/customizer-sliders.webp) |
+
+The
 [Settings/Customizer](https://sckyzo.github.io/cosmos/?path=/docs/settings-customizer--docs)
 stories wire all of it, with local storage.
 

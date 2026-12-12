@@ -363,6 +363,26 @@ export const frenchLabels: CosmosLabels = {
     containerBoxed: 'Encadré',
     directionLtr: 'De gauche à droite',
     directionRtl: 'De droite à gauche',
+    system: 'Système',
+    presetsHelp: 'Des points de départ qui règlent plusieurs choix à la fois.',
+    themeHelp:
+      'Les couleurs de toute l’interface. Système suit le mode clair ou sombre de votre appareil.',
+    accentHelp: 'La couleur des boutons, des liens, de la page en cours et des sélections.',
+    fontHelp: 'La police de toute l’interface.',
+    textSizeHelp: 'Agrandit ou réduit tous les textes de l’interface, menus et tableaux compris.',
+    densityHelp:
+      'L’espace dans les lignes, les champs et les boutons. Compacte en affiche davantage à l’écran.',
+    radiusHelp: 'L’arrondi des angles des cartes, des boutons et des champs.',
+    motionHelp:
+      'Les animations et les transitions. Réduites ne garde que ce qui aide à suivre un changement.',
+    directionHelp:
+      'Le sens de lecture\u202f: de gauche à droite, ou de droite à gauche pour l’arabe ou l’hébreu.',
+    layoutHelp:
+      'La place de la navigation\u202f: une barre latérale sur le côté, ou une barre en haut.',
+    sidebarHelp:
+      'L’affichage de la barre latérale\u202f: ouverte, réduite à ses icônes, ouverte au survol, ou icônes au-dessus des libellés.',
+    containerHelp:
+      'Les pages occupent toute la largeur de la fenêtre, ou une colonne centrée de largeur fixe.',
   },
   dataTable: {
     emptyTitle: 'Aucun résultat',

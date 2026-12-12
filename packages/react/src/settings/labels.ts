@@ -135,6 +135,32 @@ export type CustomizerLabels = Record<CustomizerSection, string> & {
   directionLtr: string;
   /** Default `Right to left`. */
   directionRtl: string;
+  /** The System switch on the Theme row of the `sliders` variant. Default `System`. */
+  system: string;
+  /** What the Presets section does, in the tooltip of its `?` (`help`). */
+  presetsHelp: string;
+  /** What the Theme section changes, in the tooltip of its `?` (`help`). */
+  themeHelp: string;
+  /** What the Accent color section changes, in the tooltip of its `?` (`help`). */
+  accentHelp: string;
+  /** What the Font section changes, in the tooltip of its `?` (`help`). */
+  fontHelp: string;
+  /** What the Text size section changes, in the tooltip of its `?` (`help`). */
+  textSizeHelp: string;
+  /** What the Density section changes, in the tooltip of its `?` (`help`). */
+  densityHelp: string;
+  /** What the Corner radius section changes, in the tooltip of its `?` (`help`). */
+  radiusHelp: string;
+  /** What the Animations section changes, in the tooltip of its `?` (`help`). */
+  motionHelp: string;
+  /** What the Direction section changes, in the tooltip of its `?` (`help`). */
+  directionHelp: string;
+  /** What the Layout section changes, in the tooltip of its `?` (`help`). */
+  layoutHelp: string;
+  /** What the Sidebar section changes, in the tooltip of its `?` (`help`). */
+  sidebarHelp: string;
+  /** What the Container section changes, in the tooltip of its `?` (`help`). */
+  containerHelp: string;
 };
 
 export const APPEARANCE_LABELS: AppearanceLabels = {
@@ -219,4 +245,20 @@ export const CUSTOMIZER_LABELS: CustomizerLabels = {
   containerBoxed: 'Boxed',
   directionLtr: 'Left to right',
   directionRtl: 'Right to left',
+  system: 'System',
+  presetsHelp: 'Starting points that set several choices at once.',
+  themeHelp:
+    'The colors of the whole interface. System follows the light or dark mode of your device.',
+  accentHelp: 'The color of buttons, links, the current page and selections.',
+  fontHelp: 'The typeface of the whole interface.',
+  textSizeHelp: 'Scales every text of the interface, menus and tables included.',
+  densityHelp: 'The space inside rows, fields and buttons. Compact fits more on the screen.',
+  radiusHelp: 'How round the corners of cards, buttons and fields are.',
+  motionHelp: 'Animations and transitions. Reduced keeps only what helps you follow a change.',
+  directionHelp: 'The reading direction: left to right, or right to left for Arabic or Hebrew.',
+  layoutHelp: 'Where the navigation sits: a sidebar down the side, or a bar across the top.',
+  sidebarHelp:
+    'How the sidebar shows: open, folded to its icons, opening on hover, or icons over labels.',
+  containerHelp:
+    'Whether pages use the whole width of the window or a centered column of a fixed width.',
 };
