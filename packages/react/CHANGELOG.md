@@ -5,6 +5,15 @@ All notable changes to `@sckyzo/cosmos-react` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.9.0...@sckyzo/cosmos-react@0.10.0) (2026-12-12)
+
+
+### Features
+
+* **react:** add a help per section and a sliders variant to Customizer ([cc65b77](https://github.com/SckyzO/cosmos/commit/cc65b77e842cfd3b5f730caee56bf29ead23afee))
+* **react:** give Sidebar.Section a badge at the end of its label ([d6af38f](https://github.com/SckyzO/cosmos/commit/d6af38ff89f669a0b3e87ce7de5ec9e53bbb3a07))
+* **react:** give Slider a help tooltip and a reference mark ([d6bed7a](https://github.com/SckyzO/cosmos/commit/d6bed7a67988c3b9a49fac4202d5252039fe82c2))
+
 ## [0.9.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.8.1...@sckyzo/cosmos-react@0.9.0) (2026-11-06)
 
 
