@@ -27,6 +27,7 @@ import {
   startOffset,
   transitionsEnd,
 } from '../storybook-helpers';
+import { Badge } from '../ui/Badge';
 import { Popover } from '../ui/Popover';
 import { Shell } from './Shell';
 import { Sidebar, type SidebarExpandOnHover } from './Sidebar';
@@ -424,6 +425,176 @@ export const SectionsCollapsedChecks: Story = {
     }
     const row = canvas.getByRole('button', { name: 'World Map' });
     await expect(startOffset(row, nav)).toBe((nav.clientWidth - 36) / 2);
+  },
+};
+
+const BadgedNav = () => (
+  <>
+    <Sidebar.Section label="Main">
+      <Sidebar.Item icon={LayoutDashboard} label="Dashboard" />
+    </Sidebar.Section>
+    <Sidebar.Section label="Watch list" badge={<Badge size="sm">227</Badge>}>
+      <Sidebar.Item
+        icon={Bell}
+        label="Notifications"
+        badge={
+          <Badge size="sm" intent="brand">
+            3
+          </Badge>
+        }
+      />
+      <Sidebar.Item icon={Globe} label="World Map" />
+    </Sidebar.Section>
+    <Sidebar.Section
+      label="Account"
+      divider
+      badge={
+        <Badge size="sm" intent="brand">
+          New
+        </Badge>
+      }
+    >
+      <Sidebar.Item icon={Settings} label="Settings" />
+    </Sidebar.Section>
+  </>
+);
+
+/**
+ * `badge` puts a count, or a word, at the end of a section's title line, where the rows' badges
+ * end. It shows with the title only: not in the collapsed or compact rail.
+ */
+export const SectionWithBadge: Story = {
+  render: () => (
+    <Wrap>
+      <Sidebar>
+        <Sidebar.Brand logo={<Box className="h-5 w-5" />} title="Cosmos" subtitle="Design system" />
+        <BadgedNav />
+      </Sidebar>
+    </Wrap>
+  ),
+};
+
+// The badge of the section titled `title`, with the title's line and its label.
+const sectionBadge = (canvasElement: HTMLElement, title: string) => {
+  const label = within(canvasElement).getByText(title);
+  const line = label.parentElement!;
+  return { label, line, badge: line.querySelector<HTMLElement>('[data-sidebar-section-badge]')! };
+};
+
+const centerY = (element: Element) => {
+  const box = element.getBoundingClientRect();
+  return box.top + box.height / 2;
+};
+
+const expectSectionBadges = async (canvasElement: HTMLElement) => {
+  const canvas = within(canvasElement);
+  const nav = canvas.getByRole('navigation', { name: 'Main navigation' });
+  // The box a row puts its badge in, the last of the row.
+  const rowBadge = canvas.getByRole('button', { name: /Notifications/ }).lastElementChild!;
+  for (const [title, text] of [
+    ['Watch list', '227'],
+    ['Account', 'New'],
+  ]) {
+    const { label, line, badge } = sectionBadge(canvasElement, title);
+    await expect(badge).toHaveTextContent(text);
+    // On the title's line, after the label, and ending where the rows' badges end.
+    await expect(
+      label.compareDocumentPosition(badge) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    await expect(Math.abs(centerY(badge) - centerY(label))).toBeLessThan(2);
+    await expect(endOffset(badge, nav)).toBeCloseTo(endOffset(rowBadge, nav), 0);
+    // The label keeps its place, on the column of the row icons.
+    const icon = canvas.getByRole('button', { name: /Notifications/ }).querySelector('svg')!;
+    await expect(startOffset(label, nav)).toBe(startOffset(icon, nav));
+    // The same title as before: a plain paragraph, no role, nothing to focus in it.
+    await expect(line.tagName).toBe('P');
+    await expect(line).not.toHaveAttribute('role');
+    await expect(line.querySelectorAll('a, button, [role], [tabindex]')).toHaveLength(0);
+  }
+  // The rows are the same rows.
+  await expect(within(nav).getAllByRole('button')).toHaveLength(4);
+  // A title without a badge is drawn as it always was.
+  await expect(canvas.getByText('Main').querySelector('*')).toBeNull();
+  expectNoHorizontalOverflow();
+};
+
+export const SectionWithBadgeChecks: Story = {
+  ...SectionWithBadge,
+  tags: ['!dev', '!autodocs'],
+  play: ({ canvasElement }) => expectSectionBadges(canvasElement),
+};
+
+/** In right to left the badge ends the line on the left, where the rows' badges end. */
+export const SectionWithBadgeRightToLeft: Story = {
+  ...SectionWithBadge,
+  tags: ['!dev', '!autodocs'],
+  globals: { direction: 'rtl' },
+  play: async ({ canvas, canvasElement }) => {
+    await expectSectionBadges(canvasElement);
+    const nav = canvas.getByRole('navigation', { name: 'Main navigation' });
+    const { badge } = sectionBadge(canvasElement, 'Watch list');
+    await expect(
+      badge.getBoundingClientRect().left - nav.getBoundingClientRect().left
+    ).toBeLessThan(nav.getBoundingClientRect().right - badge.getBoundingClientRect().right);
+  },
+};
+
+/** Collapsed, the title gives way to a mark, and its badge goes with it. */
+export const SectionBadgeHiddenWhenCollapsed: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Wrap>
+      <Sidebar collapsed>
+        <Sidebar.Brand logo={<Box className="h-5 w-5" />} title="Cosmos" />
+        <BadgedNav />
+      </Sidebar>
+    </Wrap>
+  ),
+  play: async ({ canvas }) => {
+    const nav = canvas.getByRole('navigation', { name: 'Main navigation' });
+    await expect(nav.querySelector('[data-sidebar-section-badge]')).toBeNull();
+    await expect(canvas.queryByText('227')).toBeNull();
+    await expect(canvas.queryByText('New')).toBeNull();
+  },
+};
+
+/** The compact rail has no titles, so no badge either. */
+export const SectionBadgeHiddenInCompact: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Wrap>
+      <Sidebar variant="compact">
+        <Sidebar.Brand logo={<Box className="h-5 w-5" />} title="Cosmos" />
+        <BadgedNav />
+      </Sidebar>
+    </Wrap>
+  ),
+  play: async ({ canvas }) => {
+    const nav = canvas.getByRole('navigation', { name: 'Main navigation' });
+    await expect(nav.querySelector('[data-sidebar-section-badge]')).toBeNull();
+    await expect(canvas.queryByText('227')).toBeNull();
+    await expect(canvas.queryByText('New')).toBeNull();
+  },
+};
+
+/** A section without a `label` has no title line, so it shows no badge. */
+export const SectionBadgeNeedsALabel: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Wrap>
+      <Sidebar>
+        <Sidebar.Section badge={<Badge size="sm">9</Badge>}>
+          <Sidebar.Item icon={LayoutDashboard} label="Dashboard" />
+        </Sidebar.Section>
+        <Sidebar.Section divider badge={<Badge size="sm">8</Badge>}>
+          <Sidebar.Item icon={Settings} label="Settings" />
+        </Sidebar.Section>
+      </Sidebar>
+    </Wrap>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByText('9')).toBeNull();
+    await expect(canvas.queryByText('8')).toBeNull();
   },
 };
 

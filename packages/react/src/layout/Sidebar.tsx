@@ -1409,11 +1409,17 @@ const SidebarGroup = ({
 // ─── Sidebar.Section ──────────────────────────────────────────────────────────
 // A titled block of rows, set apart by space (16 px) rather than a line. The title hides when the
 // sidebar is collapsed, where a "···" mark keeps the blocks apart. With `divider`, a line opens the
-// section instead and stays alone when collapsed. Right under a Brand that draws its own line, a
+// section instead and stays alone when collapsed. A `badge` goes at the end of the title's line,
+// and hides with the title. Right under a Brand that draws its own line, a
 // divided section leaves its line out: two lines 8px apart would sit there otherwise.
 
 export type SidebarSectionProps = {
   label?: string;
+  /**
+   * Optional badge (a count, "new"…) at the end of the title's line. Shown only with the title: not
+   * without a `label`, nor in the collapsed or compact rail.
+   */
+  badge?: ReactNode;
   /**
    * Opens the section with a line, which stays alone when the sidebar is collapsed. Default
    * `false`: space sets the section apart, and a "···" mark when collapsed.
@@ -1425,12 +1431,16 @@ export type SidebarSectionProps = {
 
 // The title of a block: quiet, as the label the reader finds the block by, and on the column of the
 // row icons.
+// A badge sits at the end of the line, the label taking the rest and ending in an ellipsis, as on
+// a row; it fades with the title.
 const SectionTitle = ({
   label,
+  badge,
   faded,
   className,
 }: {
   label: string;
+  badge?: ReactNode;
   faded: boolean;
   className: string;
 }) => (
@@ -1439,16 +1449,32 @@ const SectionTitle = ({
     className={clsx(
       'text-xs font-medium text-[var(--color-text-muted)]',
       labelFade(faded),
-      className
+      className,
+      badge && 'flex items-center gap-2'
     )}
-    style={{ paddingInline: `calc(${GUTTER} + ${ROW_PADDING}px) ${GUTTER}` }}
+    // With a badge, the end matches the start, so the badge ends where the rows' badges do.
+    style={{
+      paddingInline: badge
+        ? `calc(${GUTTER} + ${ROW_PADDING}px)`
+        : `calc(${GUTTER} + ${ROW_PADDING}px) ${GUTTER}`,
+    }}
   >
-    {label}
+    {badge ? (
+      <>
+        <span className="min-w-0 flex-1 truncate">{label}</span>
+        <span data-sidebar-section-badge="" className="shrink-0">
+          {badge}
+        </span>
+      </>
+    ) : (
+      label
+    )}
   </p>
 );
 
 const SidebarSection = ({
   label,
+  badge,
   divider = false,
   collapsed: collapsedProp,
   children,
@@ -1460,7 +1486,9 @@ const SidebarSection = ({
   if (divider) {
     return (
       <div className="my-2 border-t border-[var(--color-border)] pt-2 [[data-sidebar-brand]+&]:mt-0 [[data-sidebar-brand]+&]:border-t-0">
-        {label && !collapsed && <SectionTitle label={label} faded={faded} className="py-1.5" />}
+        {label && !collapsed && (
+          <SectionTitle label={label} badge={badge} faded={faded} className="py-1.5" />
+        )}
         <div>{children}</div>
       </div>
     );
@@ -1494,7 +1522,7 @@ const SidebarSection = ({
               </svg>
             </div>
           )
-        : label && <SectionTitle label={label} faded={faded} className="mb-1.5" />}
+        : label && <SectionTitle label={label} badge={badge} faded={faded} className="mb-1.5" />}
       <div>{children}</div>
     </div>
   );
