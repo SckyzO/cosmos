@@ -26,7 +26,25 @@ but never cross. `min`, `max` and `step` default to 0, 100 and 1. `label` sits o
 header, the current value on the right, and `min` and `max` under the track; `formatValue(n)` writes
 all of them and the value a screen reader announces. `label` also names the handles ("Price minimum"
 and "Price maximum" for a range): without a visible label, give `aria-label`. `marks` draws a tick at
-every `step`, `intent` colors the fill (`brand`, `success`, `warning` or `danger`).
+every `step`, `intent` colors the fill (`brand`, `success`, `warning` or `danger`). `tooltip` adds a
+`?` after the label whose tooltip holds the text, as on `FormRow`. `reference` points out one value
+under the track, such as the default a reset returns to: its tick, drawn with or without `marks`,
+and its label (`formatValue`) take the color of the header's value, between the two end labels (at
+an end, the end label takes it). A value off the scale is not drawn.
+
+```tsx
+<Slider
+  label="Text size"
+  tooltip="Scales every text of the interface."
+  min={0}
+  max={3}
+  marks
+  reference={1}
+  formatValue={(n) => ['Small', 'Default', 'Large', 'Extra large'][n]}
+  value={stop}
+  onChange={(n) => setStop(n as number)}
+/>
+```
 
 ```tsx
 <Slider

@@ -17,6 +17,7 @@ import {
   startOffset,
 } from '../storybook-helpers';
 import { Slider, type SliderIntent, type SliderValue } from './Slider';
+import { SliderHeadingContext } from './sliderHeading';
 
 const meta = {
   title: 'Forms/Slider',
@@ -65,6 +66,35 @@ export const StepWithMarks: Story = {
     step: 25,
     marks: true,
     formatValue: (n) => `${n}%`,
+  },
+};
+
+/** `tooltip` adds a `?` after the label, whose tooltip says what the setting changes. */
+export const WithTooltip: Story = {
+  args: {
+    label: 'Alert volume',
+    tooltip: 'How loud the alert sounds play, on every page.',
+    defaultValue: 40,
+  },
+  // The tooltip open, to show it.
+  play: ({ canvas }) => userEvent.hover(canvas.getByRole('button', { name: 'Help' })),
+};
+
+const TEXT_SIZES = ['Small', 'Default', 'Large', 'Extra large'];
+
+/**
+ * `reference` points out one value under the track, such as the default a reset returns to: its
+ * tick and its label take the value's color. Here a stop per value, the labels written by
+ * `formatValue`.
+ */
+export const WithReference: Story = {
+  args: {
+    label: 'Text size',
+    defaultValue: 3,
+    max: 3,
+    marks: true,
+    reference: 1,
+    formatValue: (n) => TEXT_SIZES[n],
   },
 };
 
@@ -556,7 +586,186 @@ export const FocusShowsRingInLight: Story = {
   globals: { theme: 'light' },
 };
 
+// ── Tooltip and reference ───────────────────────────────────────────────────
+
+const centerX = (el: Element) => {
+  const box = el.getBoundingClientRect();
+  return box.left + box.width / 2;
+};
+const centerY = (el: Element) => {
+  const box = el.getBoundingClientRect();
+  return box.top + box.height / 2;
+};
+
+/** The help button sits after the label on the header's row, and its tooltip holds the text. */
+export const WithTooltipChecks: Story = {
+  ...WithTooltip,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const text = 'How loud the alert sounds play, on every page.';
+    const help = canvas.getByRole('button', { name: 'Help' });
+    const label = canvas.getByText('Alert volume');
+    await expect(help).toHaveAccessibleDescription(text);
+    await expect(
+      label.compareDocumentPosition(help) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    await expect(Math.abs(centerY(help) - centerY(label))).toBeLessThan(4);
+    // The handle keeps the label alone as its name.
+    await expect(canvas.getByRole('slider', { name: 'Alert volume' })).toBeVisible();
+
+    await userEvent.hover(help);
+    const tooltip = within(document.body).getByRole('tooltip');
+    await waitFor(() => expect(tooltip).toBeVisible());
+    await expect(tooltip).toHaveTextContent(text);
+    await userEvent.unhover(help);
+    await expectFocusRing(help);
+  },
+};
+
+/** Without `tooltip`, no help button: the header is the label and the value. */
+export const NoTooltipNoHelp: Story = {
+  ...Default,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('button')).toBeNull();
+  },
+};
+
+/**
+ * The reference's tick is the one at its value, and its label sits centered under it, between the
+ * two end labels, in the header value's color in every theme; the end labels stay muted.
+ */
+export const WithReferenceChecks: Story = {
+  ...WithReference,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas, canvasElement }) => {
+    const handle = canvas.getByRole('slider', { name: 'Text size' });
+    await expect(handle).toHaveAttribute('aria-valuetext', 'Extra large');
+    const box = boxOf(handle);
+    const ticks = [...box.querySelectorAll('[data-slider-tick]')];
+    await expect(ticks).toHaveLength(4);
+    const marked = box.querySelectorAll('[data-slider-tick][data-slider-reference]');
+    await expect([...marked]).toEqual([ticks[1]]);
+
+    const reference = canvas.getByText('Default');
+    await expect(reference).toHaveAttribute('data-slider-reference');
+    await waitFor(() => expect(centerX(reference)).toBeCloseTo(centerX(ticks[1]), 0));
+    const small = canvas.getByText('Small');
+    const ends = [
+      small,
+      ...canvas.getAllByText('Extra large').filter((el) => el !== box.querySelector('bdi')),
+    ];
+    await expect(ends).toHaveLength(2);
+    const row = reference.getBoundingClientRect();
+    for (const end of ends) {
+      await expect(Math.abs(end.getBoundingClientRect().top - row.top)).toBeLessThan(1);
+      await expect(end).not.toHaveAttribute('data-slider-reference');
+    }
+    // Past the start label, whichever side the line starts on.
+    await expect(startOffset(reference, box)).toBeGreaterThan(
+      startOffset(small, box) + small.getBoundingClientRect().width
+    );
+
+    const value = box.querySelector('bdi')!.parentElement!;
+    inEachTheme(() => {
+      const color = getComputedStyle(value).color;
+      expect(getComputedStyle(reference).color, 'the reference label').toBe(color);
+      expect(getComputedStyle(ticks[1]).backgroundColor, 'the reference tick').toBe(color);
+      expect(getComputedStyle(small).color, 'an end label').not.toBe(color);
+      expect(getComputedStyle(ticks[0]).backgroundColor, 'another tick').not.toBe(color);
+    });
+    expectNoHorizontalOverflow(canvasElement);
+  },
+};
+
+/**
+ * Without `marks` the reference still gets its tick; at an end, the end label is the reference's;
+ * off the scale it is not drawn.
+ */
+export const ReferenceWithoutMarksAtAnEndOrOffTheScale: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="space-y-6">
+      <Slider label="No marks" value={30} reference={50} onChange={() => {}} />
+      <Slider label="At the minimum" value={30} reference={0} onChange={() => {}} />
+      <Slider label="Off the scale" value={30} reference={150} onChange={() => {}} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const parts = (name: string) => {
+      const box = boxOf(canvas.getByRole('slider', { name }));
+      return {
+        ticks: [...box.querySelectorAll('[data-slider-tick]')],
+        marked: [...box.querySelectorAll('[data-slider-reference]')],
+        scope: within(box),
+      };
+    };
+
+    const noMarks = parts('No marks');
+    await expect(noMarks.ticks).toHaveLength(1);
+    await expect(noMarks.ticks[0]).toHaveAttribute('data-slider-reference');
+    await expect(noMarks.marked).toEqual([noMarks.ticks[0], noMarks.scope.getByText('50')]);
+
+    const atMin = parts('At the minimum');
+    await expect(atMin.ticks).toHaveLength(1);
+    await expect(atMin.marked).toEqual([atMin.ticks[0], atMin.scope.getByText('0')]);
+
+    const off = parts('Off the scale');
+    await expect(off.ticks).toHaveLength(0);
+    await expect(off.marked).toHaveLength(0);
+    await expect(off.scope.queryByText('150')).toBeNull();
+  },
+};
+
+/**
+ * Inside a settings section (the internal `SliderHeadingContext`, which the Customizer provides),
+ * the label takes the color of the section headings around it; on its own, the field label's.
+ */
+export const SectionHeadingTakesTheHeadingColor: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="space-y-6">
+      <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Heading</p>
+      <SliderHeadingContext value="section">
+        <Slider label="In a section" defaultValue={40} />
+      </SliderHeadingContext>
+      <Slider label="On its own" defaultValue={40} />
+      <span className="text-[var(--color-text-primary)]">Field label</span>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const color = (text: string) => getComputedStyle(canvas.getByText(text)).color;
+    inEachTheme(() => {
+      expect(color('In a section')).toBe(color('Heading'));
+      expect(color('On its own')).toBe(color('Field label'));
+    });
+  },
+};
+
 // ── Right to left ───────────────────────────────────────────────────────────
+
+/** The reference's tick and label follow the slider: at the same distance from the start edge. */
+export const ReferenceMirrorsInRightToLeft: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () =>
+    bothDirections(() => (
+      <Slider
+        label="Text size"
+        value={3}
+        max={3}
+        marks
+        reference={1}
+        formatValue={(n) => TEXT_SIZES[n]}
+        onChange={() => {}}
+      />
+    )),
+  play: async ({ canvasElement }) => {
+    expectMirrored(canvasElement, (box) =>
+      box.querySelector('[data-slider-tick][data-slider-reference]')
+    );
+    expectMirrored(canvasElement, (box) => within(box).getByText('Default'));
+  },
+};
 
 /**
  * The minimum is at the start: on the right in right to left. The filled part grows from there,
