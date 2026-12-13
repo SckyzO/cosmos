@@ -26,6 +26,12 @@ export type NodeGridGroup = {
   id: string;
   label: string;
   nodes: NodeGridNode[];
+  /**
+   * With `groupLayout="wrap"`, the group takes a line of its own, across the whole width: the
+   * big groups of a fleet, which the small ones should not share a line with. Without it, the
+   * group shares its line with the next ones at an equal width. No effect with `stack`.
+   */
+  wide?: boolean;
 };
 
 /** Which nodes are drawn. */

@@ -68,7 +68,7 @@ type NodeGridProps = {
   showGroupCounts?: boolean;
   /**
    * `stack` (default): one group under the other, each across the whole width, as in 0.10.1.
-   * `wrap`: groups share a line when they fit; a group too wide for one takes the full width.
+   * `wrap`: a group marked `wide` takes a line of its own; the others share lines at equal widths.
    */
   groupLayout?: 'stack' | 'wrap';
   /**
@@ -156,11 +156,15 @@ line) is written as the header writes "40 CRIT" today, in a `<bdi>`.
   `statusBadge` words, for the nodes without one), each with its mark. Like the header, they count
   the group as given, whatever `show` hides. A state of OK nodes is quiet and not listed: the rule
   of `show="alerting"`. The list keeps its name, the group's label.
-- **Wrap layout.** A group is as wide as its marks on one line, up to the full width, and grows to
-  share what is left of its line. A group whose marks cannot fit on one line takes a line of its
-  own and wraps them, so the big groups run full width and the small ones sit side by side, with no
-  list of "big" ids to keep. The keyboard is unchanged: left and right in reading order, on to the
-  next group; up and down by the column as drawn, which can lead into the group beside.
+- **Wrap layout.** A group marked `wide` (`NodeGridGroup.wide`) takes a line of its own, across the
+  whole width: the big groups of a fleet. Every other group shares lines at equal widths (flex
+  `1 1 0`), as many to a line as fit at 9rem or more each, the room for its label, its size and a
+  few marks, and wraps its marks inside its share. Each group is as tall as what it holds. 0.11.0
+  sized a group by its marks on one line instead: in a 707px map body the four small groups of
+  the BlueBanquise cluster (2, 4, 26 and 8 hosts) then took two lines, and at 1920px one of them
+  still sat alone on a line. Equal shares keep them on one line, as `ClusterMap` did. The keyboard
+  is unchanged: left and right in reading order, on to the next group; up and down by the column
+  as drawn, which can lead into the group beside.
 - **`card={false}`.** The header, the groups, the legend and the tooltip stay; only the frame goes.
   The marks keep 4px around them, the reach of the focus ring and its halo, which the groups' scroll
   box would clip otherwise.
@@ -259,7 +263,7 @@ is `--color-text-secondary`, under axe like the rest.
 | A dot for an error under maintenance                                                      | —                                                            | `markers` and `marker`, the dot still at the centre. Closed                                                     |
 | Legend: every state of the layer with its count of hosts drawn, 0 included, and the dot's | The statuses drawn, no counts                                | `legend` with `states`. Closed; under the groups instead of above                                               |
 | Group header: name, host count, notable states with count and swatch                      | The name                                                     | `showGroupCounts`, `labels.groupSize` for "384 hosts". Closed; "3 Maintenance" where it wrote "3 maintenance"   |
-| Big groups full width, small ones side by side, each in a box                             | One under the other                                          | `groupLayout="wrap"`, sized by the marks. Closed, without the boxes                                             |
+| Big groups full width, small ones side by side, each in a box                             | One under the other                                          | `groupLayout="wrap"`, the big groups `wide`, the others at equal widths. Closed, without the boxes              |
 | Inside the app's card, under a header with a layer switch and a subtitle                  | A card of its own; `title` is a `<p>`, no place for a switch | `card={false}`. Closed                                                                                          |
 | One tooltip, a row per source, then "fn_gpu · rack 3 · click to open"                     | Label, status, `detail`                                      | The rows go in `detail`, as spans in two columns. In the app; anchored above the node, dark, not at the pointer |
 | One tab stop, arrows, Home, End                                                           | Yes, right to left too                                       | Unchanged. Closed                                                                                               |
@@ -291,7 +295,8 @@ Once 0.11.0 is out:
    Off is INFO: not a fault, still worth a line.
 
 2. `ClusterMap.tsx` becomes an adapter: hosts to nodes (`status`, `state`, `marker`, and `detail`
-   from `hostRows`), the groups in order, the role-aware click in `onNodeSelect`, and
+   from `hostRows`), the groups in order with the big ones `wide`, the role-aware click in
+   `onNodeSelect`, and
    `<NodeGrid states markers legend showGroupCounts groupLayout="wrap" card={false} showCounts={false} labels={{ groupSize }} ariaLabel={…} />`.
    The cells, the roving tab stop, the arrow keys, the tooltip and its placement, the legend and the
    group headers go: most of its 291 lines.

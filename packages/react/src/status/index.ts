@@ -11,6 +11,7 @@ export {
   type HealthMatrixRow,
 } from './HealthMatrix';
 export { NodeGrid, type NodeGridProps } from './NodeGrid';
+export { nodeGridStateClass } from './nodeGridLook';
 export type {
   HealthMatrixLabels,
   HealthStatusLabels,

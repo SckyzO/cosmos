@@ -162,11 +162,12 @@ const groups: NodeGridGroup[] = [
   order ("3 Maintenance"). The OK nodes are left out, as `show="alerting"` leaves them out, and the
   counts cover the group as you gave it, whatever `show` hides. The list keeps the group's label as
   its name.
-- `groupLayout="wrap"` puts groups side by side when they fit, for a fleet of a few big groups and
-  many small ones: each group is as wide as its marks on one line, then takes a share of what is left
-  of its line, and a group too wide for one line takes a line of its own and wraps. The default,
-  `stack`, draws one group under the other. The arrow keys move as the marks are drawn, into the group
-  beside or below.
+- `groupLayout="wrap"` puts groups side by side, for a fleet of a few big groups and many small ones.
+  A group marked `wide` (`{ id, label, nodes, wide: true }`) takes a line of its own, across the
+  whole width. The others share lines at equal widths, as many to a line as fit at 9rem or more
+  each, and wrap their marks inside their share. The default, `stack`, draws one group under the
+  other and ignores `wide`. The arrow keys move as the marks are drawn, into the group beside or
+  below.
 - `card={false}` drops the grid's own card (its border, background, corners and outer padding) for a
   grid placed in a card of yours, under a header with a title and a switch of your own. The header,
   the groups, the legend and the tooltip stay, and the marks keep 4px around them for the focus ring.
@@ -233,6 +234,11 @@ const markers: NodeGridMarker[] = [
   and the grid warns once in the console, in development builds.
 - `labels.node(name, status, marker)` writes the name of a node, so another language orders its
   parts its own way.
+- `nodeGridStateClass(state)` returns the classes of a state's look: the fill of its intent for
+  each theme, the stripes of `hatched`, the border of `hollow`. The grid paints its marks with
+  them, so a bar or a swatch of yours that shows the same states takes the same colors from one
+  place: `<span className={clsx('h-2', nodeGridStateClass(drained))} />`. They paint the color
+  only; where the color is the data, add `forced-color-adjust-none`, as the grid does.
 
 Color is never the only cue. Under a red-green deficiency some intents look alike (`violet` and
 `info`, and `teal` and `neutral` in the dark themes): the name always says the state, and two states
