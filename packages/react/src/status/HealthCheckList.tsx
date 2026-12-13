@@ -1,6 +1,6 @@
 import { clsx } from 'clsx';
 import { ChevronRight } from 'lucide-react';
-import { useId, useMemo, useState } from 'react';
+import { Fragment, useId, useMemo, useState, type CSSProperties } from 'react';
 import { RelativeTime } from '../data/RelativeTime';
 import { useControllableState } from '../hooks/useControllableState';
 import { useLabels } from '../labels/labelsContext';
@@ -12,6 +12,7 @@ import {
   flattenChecks,
   formatLatency,
   groupWorst,
+  nameParts,
   sortChecks,
   sortGroups,
   type HealthCheck,
@@ -44,6 +45,14 @@ export type HealthCheckListProps = {
   defaultCollapsedGroups?: string[];
   /** Called with the ids of the collapsed groups, once one is opened or closed. */
   onCollapsedGroupsChange?: (collapsedGroups: string[]) => void;
+  /**
+   * The most the name column of a row takes, a CSS length (`14rem`), from 48rem wide. Each row is
+   * its own grid, so the column grows to this width whenever there is room, and the message gets
+   * what is left: raise it for long identifiers, leave it for short names. Default `10rem`. The
+   * name grows to `nameWidth` when the row has room, sharing the free space with the target. A
+   * name wider than its column wraps after `_`, `-` and `.`.
+   */
+  nameWidth?: string;
   /** Accessible name of the list. */
   ariaLabel?: string;
   /** Freezes the "last check" texts at this moment. For stories and tests. */
@@ -80,11 +89,24 @@ type CheckProps = {
   now?: Date | number;
 };
 
+// A name that may wrap after `_`, `-` and `.`: a <wbr> there, and nothing else (the text and the
+// accessible name stay the name).
+const WrappingName = ({ name }: { name: string }) => (
+  <bdi>
+    {nameParts(name).map((part, i) => (
+      <Fragment key={i}>
+        {i > 0 && <wbr />}
+        {part}
+      </Fragment>
+    ))}
+  </bdi>
+);
+
 // The name of a check, a toggle when it has an output to show.
 const CheckName = ({ check, open, onToggle, outputId }: Omit<CheckProps, 'now'>) =>
   check.output === undefined ? (
     <span className="min-w-0 font-medium break-words text-[var(--color-text-primary)]">
-      <bdi>{check.name}</bdi>
+      <WrappingName name={check.name} />
     </span>
   ) : (
     <button
@@ -96,7 +118,7 @@ const CheckName = ({ check, open, onToggle, outputId }: Omit<CheckProps, 'now'>)
     >
       <Chevron open={open} />
       <span className="min-w-0 break-words">
-        <bdi>{check.name}</bdi>
+        <WrappingName name={check.name} />
       </span>
     </button>
   );
@@ -141,7 +163,7 @@ const CheckRow = ({ check, open, onToggle, outputId, now }: CheckProps) => (
     {/* Stacked in a narrow list, one row of columns from 48rem. The name and the message keep at
         least 6rem and 12rem; the name and the target then grow to their widths and the message
         takes the rest, so in a tight row the target gives way first. */}
-    <div className="flex flex-col gap-1.5 @min-[48rem]:grid @min-[48rem]:grid-cols-[6.5rem_minmax(6rem,10rem)_minmax(0,12rem)_minmax(12rem,1fr)_5rem_7rem] @min-[48rem]:items-center @min-[48rem]:gap-3">
+    <div className="flex flex-col gap-1.5 @min-[48rem]:grid @min-[48rem]:grid-cols-[6.5rem_minmax(6rem,var(--cosmos-check-name-width,10rem))_minmax(0,12rem)_minmax(12rem,1fr)_5rem_7rem] @min-[48rem]:items-center @min-[48rem]:gap-3">
       <span>
         <NamedStatus status={check.status} />
       </span>
@@ -236,6 +258,7 @@ export const HealthCheckList = ({
   collapsedGroups,
   defaultCollapsedGroups = [],
   onCollapsedGroupsChange,
+  nameWidth,
   ariaLabel,
   now,
   className,
@@ -335,6 +358,11 @@ export const HealthCheckList = ({
     <div
       role={ariaLabel ? 'group' : undefined}
       aria-label={ariaLabel}
+      style={
+        nameWidth === undefined
+          ? undefined
+          : ({ '--cosmos-check-name-width': nameWidth } as CSSProperties)
+      }
       className={clsx(
         // The rows lay their columns out from the list's own width, not the screen's: in a card the
         // list is narrower than the screen, and a grid of fixed columns left the message nothing.

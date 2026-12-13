@@ -201,6 +201,47 @@ export const MobileLongMessageChecks: Story = {
   play: () => expectNoHorizontalOverflow(),
 };
 
+/** `nameWidth` widens the name column of a row, for check names that are long identifiers. */
+const ECC_CHECK = {
+  id: 'ecc',
+  name: 'ssh_check_ram_ecc_errors',
+  status: 'WARN' as const,
+  message: 'Corrected errors on DIMM B2',
+  latency: 120,
+  checkedAt: HEALTH_NOW - 60_000,
+};
+const LONG_IDENTIFIER = 'ssh_check_ram_ecc_errors_corrected_and_uncorrected_total';
+
+// The list measures its own width, which is the box minus its 1px border on each side: add them
+// back to get a list of exactly 48rem, where the columns start.
+const inList = (Story: () => React.ReactElement) => (
+  <div style={{ width: 'calc(48rem + 2px)' }}>
+    <Story />
+  </div>
+);
+
+// Wide enough for both maximums: the name and the target share the free space equally until each
+// reaches its own (14rem and 12rem), which takes about 56rem. In 48rem the name stops short.
+const inWideList = (Story: () => React.ReactElement) => (
+  <div style={{ width: 'calc(60rem + 2px)' }}>
+    <Story />
+  </div>
+);
+
+export const NameWidth: Story = {
+  decorators: [inWideList],
+  args: { groups: undefined, checks: [ECC_CHECK], nameWidth: '14rem' },
+};
+
+/** A name too long for its column wraps after a separator, never inside a word. */
+export const LongNameWraps: Story = {
+  decorators: [inList],
+  args: {
+    groups: undefined,
+    checks: [{ ...ECC_CHECK, name: LONG_IDENTIFIER }],
+  },
+};
+
 // ── Tests ────────────────────────────────────────────────────────────────────
 
 const rowNames = (root: HTMLElement) =>
@@ -578,5 +619,89 @@ export const TranslatedByLabels: Story = {
     await expect(canvas.getAllByText('Alerte').length).toBeGreaterThan(0);
     await expect(canvas.getAllByText('Critique').length).toBeGreaterThan(0);
     await expect(canvas.getByText(/1 Alerte/)).toBeVisible();
+  },
+};
+
+const nameBox = (root: HTMLElement, name: string) => {
+  const bdi = Array.from(root.querySelectorAll('li bdi')).find((b) => b.textContent === name);
+  if (!bdi) throw new Error(`no check named ${name}`);
+  return bdi as HTMLElement;
+};
+
+// The line each character of a name sits on: its top edge. A name cut by <wbr> is several text
+// nodes, so `textLines` would count each one.
+const charTops = (name: HTMLElement) => {
+  const walker = document.createTreeWalker(name, NodeFilter.SHOW_TEXT);
+  const char = document.createRange();
+  const tops: number[] = [];
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    for (let i = 0; i < node.textContent!.length; i++) {
+      char.setStart(node, i);
+      char.setEnd(node, i + 1);
+      tops.push(Math.round(char.getClientRects()[0]!.top));
+    }
+  }
+  return tops;
+};
+
+/** With `nameWidth="14rem"`, `ssh_check_ram_ecc_errors` fits on one line in a list 60rem wide. */
+export const NameWidthKeepsALongNameOnOneLine: Story = {
+  ...NameWidth,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement }) => {
+    const name = nameBox(canvasElement, 'ssh_check_ram_ecc_errors');
+    await expect(new Set(charTops(name)).size).toBe(1);
+  },
+};
+
+/** A name that does not fit breaks after `_`, `-` or `.`: every line but the last ends on one. */
+export const LongNameWrapsAtASeparator: Story = {
+  ...LongNameWraps,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement }) => {
+    const name = nameBox(canvasElement, LONG_IDENTIFIER);
+    const tops = charTops(name);
+    await expect(new Set(tops).size).toBeGreaterThan(1);
+    for (let i = 1; i < tops.length; i++) {
+      if (tops[i]! > tops[i - 1]!) await expect(LONG_IDENTIFIER[i - 1]).toMatch(/[_.-]/);
+    }
+  },
+};
+
+/** Without `nameWidth` the name column stops at 10rem, as it always did. */
+export const NameColumnIsCappedAt10remByDefault: Story = {
+  decorators: [inList],
+  args: { groups: undefined, checks: [ECC_CHECK] },
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement }) => {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const name = nameBox(canvasElement, 'ssh_check_ram_ecc_errors');
+    const column = name.closest('span')!.getBoundingClientRect().width;
+    await expect(column).toBeLessThanOrEqual(10 * rem + 1);
+  },
+};
+
+/** Rows are separate grids: with `nameWidth`, every message still starts at the same x. */
+export const NameWidthKeepsTheColumnsAligned: Story = {
+  decorators: [inWideList],
+  args: {
+    groups: undefined,
+    nameWidth: '14rem',
+    checks: [
+      { ...ECC_CHECK, id: 'a', name: 'ssh_check_ram_ecc_errors' },
+      { ...ECC_CHECK, id: 'b', name: 'disk_usage', target: 'node-01.example.test' },
+      { ...ECC_CHECK, id: 'c', name: 'cpu', target: 'a-very-long-hostname.cluster.example.test' },
+    ],
+  },
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement }) => {
+    const starts = Array.from(canvasElement.querySelectorAll('li')).map((row) => {
+      const message = Array.from(row.querySelectorAll('span')).find(
+        (span) => span.textContent === 'Corrected errors on DIMM B2'
+      );
+      return Math.round(message!.getBoundingClientRect().left);
+    });
+    await expect(starts).toHaveLength(3);
+    await expect(new Set(starts).size).toBe(1);
   },
 };

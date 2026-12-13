@@ -127,3 +127,11 @@ export const latestCheck = (checks: readonly HealthCheck[]): number | undefined 
 
 /** "312 ms", "1,820 ms". */
 export const formatLatency = (ms: number): string => `${Math.round(ms).toLocaleString('en-US')} ms`;
+
+/**
+ * A check name cut after each `_`, `-` and `.`, the places a long identifier may wrap. Joining the
+ * parts gives the name back.
+ */
+export const nameParts = (name: string): string[] => {
+  return name.split(/(?<=[_.-])/);
+};
