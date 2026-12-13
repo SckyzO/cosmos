@@ -1583,15 +1583,17 @@ const MountOnClick = ({ children }: { children: ReactNode }) => {
   );
 };
 
-/**
- * A node that names a state or a marker the grid does not declare is drawn and named by its
- * status, with no dot, and the grid warns once, however often it renders.
- */
-export const UndeclaredStatesFallBackToTheStatus: Story = {
-  tags: ['!dev', '!autodocs'],
-  render: () => (
-    <MountOnClick>
+// A live screen's host: every tick builds its groups again, so the grid gets a new `groups` array
+// each time, as it would from a snapshot that refreshes.
+const TickingRack = () => {
+  const [tick, setTick] = useState(0);
+  return (
+    <div className="space-y-3">
+      <button type="button" onClick={() => setTick((count) => count + 1)}>
+        Tick
+      </button>
       <NodeGrid
+        title={`Tick ${tick}`}
         states={RACK_STATES}
         markers={RACK_MARKERS}
         groups={[
@@ -1606,6 +1608,19 @@ export const UndeclaredStatesFallBackToTheStatus: Story = {
           },
         ]}
       />
+    </div>
+  );
+};
+
+/**
+ * A node that names a state or a marker the grid does not declare is drawn and named by its
+ * status, with no dot, and the grid warns once, however often its host hands it new groups.
+ */
+export const UndeclaredStatesFallBackToTheStatus: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <MountOnClick>
+      <TickingRack />
     </MountOnClick>
   ),
   play: async ({ canvas }) => {
@@ -1620,11 +1635,14 @@ export const UndeclaredStatesFallBackToTheStatus: Story = {
       await expect(dotOf(undeclared)).toBeUndefined();
       // A declared state keeps its look; only the undeclared marker is left out.
       await expect(dotOf(canvas.getByRole('img', { name: 'x3, Maintenance' }))).toBeUndefined();
-      // Renders that follow (the tooltip) do not warn again.
-      await userEvent.hover(undeclared);
-      await userEvent.hover(plain);
-      await waitFor(() => expect(warn).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(warn).toHaveBeenCalled());
       await expect(warn.mock.calls[0]![0]).toContain('state "busy", marker "muted"');
+      // Two ticks: two new `groups` arrays, which run the check again. It does not warn again.
+      await userEvent.click(canvas.getByRole('button', { name: 'Tick' }));
+      await userEvent.click(canvas.getByRole('button', { name: 'Tick' }));
+      await expect(await canvas.findByText('Tick 2')).toBeVisible();
+      await userEvent.hover(canvas.getByRole('img', { name: 'x1, Critical' }));
+      await expect(warn).toHaveBeenCalledTimes(1);
     } finally {
       warn.mockRestore();
     }
