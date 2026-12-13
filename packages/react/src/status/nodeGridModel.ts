@@ -31,6 +31,9 @@ export type NodeGridGroup = {
 /** Which nodes are drawn. */
 export type NodeGridShow = 'all' | 'alerting';
 
+/** How the groups are laid out: one under the other, or side by side when they fit. */
+export type NodeGridGroupLayout = 'stack' | 'wrap';
+
 /** The shape of a mark. */
 export type NodeGridMark = 'square' | 'diamond' | 'circle';
 

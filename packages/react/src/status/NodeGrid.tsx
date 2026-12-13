@@ -38,6 +38,7 @@ import {
   visibleGroups,
   type NodeGridEntry,
   type NodeGridGroup,
+  type NodeGridGroupLayout,
   type NodeGridIntent,
   type NodeGridLook,
   type NodeGridMark,
@@ -103,7 +104,7 @@ export type NodeGridProps = {
    * growing to fill what is left; a group too wide for one line takes a line of its own and wraps
    * its marks. The arrow keys move as the marks are drawn, into the group beside or below.
    */
-  groupLayout?: 'stack' | 'wrap';
+  groupLayout?: NodeGridGroupLayout;
   /**
    * `true` (default) draws the grid on a card of its own. `false` drops the border, the
    * background, the corners and the outer padding, for a grid placed in a card of the host's: the

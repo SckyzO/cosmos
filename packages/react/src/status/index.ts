@@ -22,6 +22,7 @@ export type {
 export type {
   NodeGridFill,
   NodeGridGroup,
+  NodeGridGroupLayout,
   NodeGridIntent,
   NodeGridMark,
   NodeGridMarker,
