@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
+import { expectGraphicContrast, inEachTheme } from '../storybook-helpers';
 import { loopStops } from '../storybook-motion';
 import { HealthDot } from './HealthDot';
 import type { HealthStatus } from './types';
@@ -69,6 +70,29 @@ export const MatchesThemePalette: Story = {
         `${s} ${getComputedStyle(probe).backgroundColor}`
       );
     }
+  },
+};
+
+// A status dot is a graphic with no text: WCAG 1.4.11 asks 3:1 against the surface behind it, in
+// every theme (axe's color-contrast only reads text).
+export const MarksReachContrast: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="flex gap-4 bg-[var(--color-bg-panel)] p-4">
+      {STATUSES.map((s) => (
+        <div key={s} data-status={s}>
+          <HealthDot status={s} size="lg" />
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const dots = STATUSES.map((s) =>
+      canvasElement.querySelector(`[data-status="${s}"] .rounded-full`)!
+    );
+    inEachTheme(() => {
+      for (const dot of dots) expectGraphicContrast(dot);
+    });
   },
 };
 
