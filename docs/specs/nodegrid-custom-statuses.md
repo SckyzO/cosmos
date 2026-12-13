@@ -143,7 +143,8 @@ line) is written as the header writes "40 CRIT" today, in a `<bdi>`.
   draws the nodes that are not OK, whatever their state.
 - **Name and tooltip.** A node reads the same in both: its label, its state (or status), its marker.
   The tooltip writes the marker's label on a line of its own under the state, then `detail`.
-- **Legend.** Without `states`, as in 0.10.1: one entry per status drawn, no counts. With `states`
+- **Legend.** Without `states` or `markers`, as in 0.10.1: one entry per status drawn, no counts.
+  With `states` or `markers` (a grid that declares only markers still needs an entry for its dot)
   and `legend`: every declared state, in its order, 0 included; then the status of any node that has
   no state, worst first; then every declared marker, its dot alone as the swatch. Each entry carries
   how many nodes are in it and reads "Maintenance 12". The counts cover every node of `groups`, like
@@ -161,6 +162,8 @@ line) is written as the header writes "40 CRIT" today, in a `<bdi>`.
   list of "big" ids to keep. The keyboard is unchanged: left and right in reading order, on to the
   next group; up and down by the column as drawn, which can lead into the group beside.
 - **`card={false}`.** The header, the groups, the legend and the tooltip stay; only the frame goes.
+  The marks keep 4px around them, the reach of the focus ring and its halo, which the groups' scroll
+  box would clip otherwise.
 
 ## Colors
 
@@ -211,7 +214,8 @@ circle, a 10px square turned for the diamond.
   stripes across a square. The gaps show what is behind (the card, the host's card with
   `card={false}`, `Canvas` in forced colors), so a stripe reads as well as the mark itself: 3:1 or
   more by the table above. The map's stripes, card color at 45% over the fill, reach 1.5:1 on its
-  drained amber. The stripes do not mirror in right to left: they carry no direction.
+  drained amber. The stripes do not mirror in right to left: they carry no direction. A diamond's
+  stripes are drawn at 90°: the mask turns with the square, so they land at 135° like the others.
 - `hollow`: no background, a 2px border of the color. A border and not an inset box shadow, which
   forced colors drop; `HealthMatrix` draws its unknown ring the same way.
 - **Marker**: a 6px dot at the centre of the box, set off from the mark by a 1.5px ring of the card
