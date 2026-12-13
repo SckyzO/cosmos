@@ -190,7 +190,8 @@ is amber, below 99 % is red, and `null` is gray ("No data"). Every component tha
 from 0 to 1 (`{ good: 0.9999, warning: 0.999 }`), and the legend of `UptimeBars` follows it. A
 `warning` limit above `good` is lowered to it. `DEFAULT_THRESHOLDS`, `resolveThresholds` and
 `uptimeLevel` are exported, to color your own figures the same way. The status colors are the
-theme's (`--color-status-ok`, `-warn`, `-crit`), so a theme or an accent repaints them.
+theme's (`--color-status-ok`, `-warn`, `-crit`), so a theme repaints them, and each reaches 3:1
+against the panel and the page in every theme, as a graphic needs.
 
 - `HeartbeatBar` draws one mark per beat, the newest at the end. `variant` is `bars` (default),
   `blocks` or `dots`; `size` is `md` (32px, default) or `sm` (24px, the height inside a `MonitorRow`).

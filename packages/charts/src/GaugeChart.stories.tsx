@@ -948,7 +948,7 @@ export const SemiCircleZonesFollowTheTheme: Story = {
       const restore = switchTheme(theme);
       try {
         await expect(fills().map(opaqueColor), theme || 'light').toEqual(
-          ['--color-success-500', '--color-status-warn', '--color-status-crit'].map(themeColor)
+          ['--color-status-ok', '--color-status-warn', '--color-status-crit'].map(themeColor)
         );
         for (const fill of fills()) {
           await expect(alphaOf(fill), theme || 'light').toBeGreaterThan(0);
@@ -1243,11 +1243,40 @@ export const SemiCircleStatusColorsComeFromTheTheme: Story = {
         resolveColor(getComputedStyle(el).fill)
       );
       expect(arcs).toEqual([
-        themeColor('--color-success-500'),
+        themeColor('--color-status-ok'),
         themeColor('--color-status-warn'),
         themeColor('--color-status-crit'),
       ]);
     });
+  },
+};
+
+/** The arc of each status is a graphic with no text: 3:1 on the card, in every theme (WCAG 1.4.11). */
+export const SemiCircleStatusArcsReachContrast: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: SemiCircleStatusColors.render,
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(canvasElement.querySelectorAll('.recharts-radial-bar-sector')).toHaveLength(3)
+    );
+    const arcs = () =>
+      [...canvasElement.querySelectorAll('.recharts-radial-bar-sector')].map((el) =>
+        opaqueColor(getComputedStyle(el).fill)
+      );
+    for (const theme of ['', 'sand', 'dark', 'deep-blue']) {
+      const restore = switchTheme(theme);
+      try {
+        const panel = themeColor('--color-bg-panel');
+        for (const [index, arc] of arcs().entries()) {
+          await expect(
+            contrastRatio(arc, panel),
+            `${theme || 'light'} ${['ok', 'warn', 'crit'][index]}`
+          ).toBeGreaterThanOrEqual(3);
+        }
+      } finally {
+        restore();
+      }
+    }
   },
 };
 

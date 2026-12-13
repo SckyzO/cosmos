@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { STATUS_CRIT, STATUS_WARN, SUCCESS } from './colors';
+import { STATUS_CRIT, STATUS_OK, STATUS_WARN } from './colors';
 import {
   arcAngle,
   arcMark,
@@ -34,7 +34,7 @@ describe('clampTo', () => {
 
 describe('statusColor', () => {
   it('is success below the warning threshold', () => {
-    expect(statusColor(69.9, 70, 90)).toBe(SUCCESS);
+    expect(statusColor(69.9, 70, 90)).toBe(STATUS_OK);
   });
 
   it('turns to warning at warnAt and to critical at critAt', () => {
@@ -45,7 +45,7 @@ describe('statusColor', () => {
 
   it('reaches only the thresholds that are set', () => {
     expect(statusColor(99, undefined, 90)).toBe(STATUS_CRIT);
-    expect(statusColor(80, undefined, 90)).toBe(SUCCESS);
+    expect(statusColor(80, undefined, 90)).toBe(STATUS_OK);
     expect(statusColor(99, 70, undefined)).toBe(STATUS_WARN);
   });
 });

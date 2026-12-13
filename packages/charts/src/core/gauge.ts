@@ -1,4 +1,4 @@
-import { STATUS_CRIT, STATUS_WARN, SUCCESS } from './colors';
+import { STATUS_CRIT, STATUS_OK, STATUS_WARN } from './colors';
 
 /** A value as a percentage, the default `formatValue` of the radial charts. */
 export const percent = (value: number) => `${value}%`;
@@ -8,7 +8,7 @@ export const clampTo = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
 
 /**
- * The arc color of a status gauge: success, then warning from `warnAt` and
+ * The arc color of a status gauge: ok, then warning from `warnAt` and
  * critical from `critAt`. A threshold left out is never reached.
  */
 export const statusColor = (value: number, warnAt?: number, critAt?: number) =>
@@ -16,7 +16,7 @@ export const statusColor = (value: number, warnAt?: number, critAt?: number) =>
     ? STATUS_CRIT
     : value >= (warnAt ?? Infinity)
       ? STATUS_WARN
-      : SUCCESS;
+      : STATUS_OK;
 
 /** Where `value` sits in `min`–`max`, from 0 (the start) to 1 (the end); one outside the range stops at an end. */
 export const rangeShare = (value: number, min: number, max: number) =>
@@ -50,7 +50,7 @@ export type ZoneSpan = { status: GaugeStatus; from: number; to: number };
 
 /** The color of each status: the one `statusColor` gives the arc. */
 export const STATUS_COLORS: Record<GaugeStatus, string> = {
-  ok: SUCCESS,
+  ok: STATUS_OK,
   warn: STATUS_WARN,
   crit: STATUS_CRIT,
 };
