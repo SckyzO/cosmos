@@ -12,12 +12,13 @@ export const STATUS_PILL: Record<HealthStatus, string> = {
 
 /**
  * Tailwind background class per status — the HealthDot fill, same hues as the pills.
- * UNKNOWN steps up to gray-400 in dark, where gray-500 sinks into the surface (a
- * non-text mark needs 3:1).
+ * A mark is not text and needs 3:1 against its surface (WCAG 1.4.11), in every theme: OK and
+ * WARN take the 600 step in the light themes, where the 500 step reaches 2.2:1, and UNKNOWN
+ * steps up to gray-400 in the dark ones, where gray-500 sinks into the surface.
  */
 export const STATUS_DOT: Record<HealthStatus, string> = {
-  OK: 'bg-green-500',
-  WARN: 'bg-amber-500',
+  OK: 'bg-green-600 dark:bg-green-500',
+  WARN: 'bg-amber-600 dark:bg-amber-500',
   CRIT: 'bg-red-500',
   UNKNOWN: 'bg-gray-500 dark:bg-gray-400',
   INFO: 'bg-blue-500',

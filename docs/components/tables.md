@@ -298,6 +298,23 @@ const [views, setViews] = useState<DataTableView[]>(() => load());
 />;
 ```
 
+Pagination: `pagination` says whether the table pages and draws its footer (the
+page info, "Show all" and the step buttons). `true`, the default, always draws
+it. `'auto'` draws it only when there is more than one page, or when
+`pageSizeOptions` gives it a "Rows per page" select, and it comes back when the
+rows grow past a page: use it for a list that is usually short. `false` does not
+page at all: every row is drawn, as "Show all" does, and there is no footer,
+whatever `pageSize` says. With `virtualize`, the rows are windowed as they are
+with "Show all". With `mobileLayout="cards"` below `sm` the cards follow the
+same value. With `manual`, `rows` is the page you fetched in every case: `'auto'`
+counts the pages from `rowCount`, and `false` hides the footer, so the reader has
+no control to ask for another page (drive `page` yourself, or pass the whole
+list).
+
+```tsx
+<DataTable rows={partitions} columns={columns} rowKey={(r) => r.name} pagination="auto" />
+```
+
 Server mode: `manual` turns the in-memory search, filters, sort and pagination
 off. `rows` is the page you fetched, drawn in its order, and the controls only
 report: `onSearchChange`, `onFiltersChange`, `onSortChange`, `onPageChange` and

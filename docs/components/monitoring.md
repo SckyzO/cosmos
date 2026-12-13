@@ -14,6 +14,11 @@ the status in words, a filled pill by default. `StatusBadge` takes the options o
 status; `<StatusBadge status="OK" shape="rounded" appearance="outline" icon size="lg" />` is the badge
 for a status that is the subject of a page or a card.
 
+The marks of a status (the `HealthDot`, the dots and squares of `HealthMatrix` and its legend, the
+marks of `NodeGrid`) reach 3:1 against the surface behind them in every theme, as a graphic needs
+(WCAG 1.4.11): OK and warning take the 600 step of green and amber in the light themes, and the 500
+step in the dark ones.
+
 A check is plain data. A group holds checks and, below them, other groups: one level per dependency
 reads as a tree. A group has no status of its own, it is the worst status under it.
 
@@ -51,15 +56,20 @@ nothing in it is `UNKNOWN`.
   `variant="compact"` is one line for a card or a topbar.
 - `HealthCheckList` draws rows with the status in words, the name, target, message, latency and last
   check. A check with an `output` has a toggle on its name. Pass `checks`, `groups` or both. A group
-  header shows the worst status and the counts under it and collapses
-  (`collapsedGroups` / `defaultCollapsedGroups` / `onCollapsedGroupsChange`, by group id).
-  `sort="severity"` puts the failing checks, and the groups holding them, first. `variant="list"` is
-  rows, `variant="grid"` one small card per check, for a wall screen. A list narrower than 48rem, on
-  a phone or in a card, stacks each check's fields instead of laying them out in columns. A check's
-  output and a group's checks unfold and fold back in 200 ms: the height runs from 0 to its size
-  while the content fades in and slides 4px, and the chevron turns with it. A closed one is out of
-  the tab order and of the accessibility tree from the moment it starts to close. A group keeps its
-  checks mounted; an output is mounted the first time it opens, and stays.
+  header shows the worst status and the counts under it and collapses (`collapsedGroups` /
+  `defaultCollapsedGroups` / `onCollapsedGroupsChange`, by group id). `sort="severity"` puts the
+  failing checks, and the groups holding them, first. `variant="list"` is rows, `variant="grid"` one
+  small card per check, for a wall screen. From 48rem the name column takes up to 10rem; `nameWidth`
+  (a CSS length, `nameWidth="14rem"`) raises that for long identifiers such as
+  `ssh_check_ram_ecc_errors`. Each row is its own grid, so the column grows to that width whenever
+  the row has room, sharing the free space with the target, and the message gets what is left: set
+  it only when the names need it. A name wider than its column wraps after `_`, `-` and `.`, and
+  breaks inside a word only as a last resort; its text and accessible name do not change. A list
+  narrower than 48rem, on a phone or in a card, stacks each check's fields instead of laying them
+  out in columns. A check's output and a group's checks unfold and fold back in 200 ms: the height
+  runs from 0 to its size while the content fades in and slides 4px, and the chevron turns with it.
+  A closed one is out of the tab order and of the accessibility tree from the moment it starts to
+  close. A group keeps its checks mounted; an output is mounted the first time it opens, and stays.
 - `HealthMatrix` is one cell per service (`rows`) and per environment, node or region (`columns`),
   with sticky headers, in a `role="grid"` that takes one tab stop: arrow keys move between cells,
   Home and End go to the ends of the row. A cell opens its detail in a popover (`message`, `latency`,

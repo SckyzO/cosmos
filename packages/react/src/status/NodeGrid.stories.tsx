@@ -6,9 +6,11 @@ import {
   directionBox,
   endOffset,
   expectFocusRing,
+  expectGraphicContrast,
   expectMirrored,
   expectNoHorizontalOverflow,
   expectReadsLeftToRight,
+  inEachTheme,
   keyToEnd,
   keyToStart,
   mobileViewport,
@@ -162,6 +164,25 @@ const EVERY_STATUS: NodeGridGroup[] = [
 
 /** The five statuses, as squares: unknown is grey and info is blue. */
 export const EveryStatus: Story = { args: { groups: EVERY_STATUS, legend: true } };
+
+/**
+ * A mark is a graphic with no text: 3:1 against the card behind it in every theme (WCAG 1.4.11),
+ * in the grid and in the legend.
+ */
+export const MarksReachContrast: Story = {
+  ...EveryStatus,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement }) => {
+    const marks = [
+      ...canvasElement.querySelectorAll<HTMLElement>('span[aria-hidden="true"].block'),
+    ];
+    // Twenty nodes and five legend entries.
+    await expect(marks).toHaveLength(25);
+    inEachTheme(() => {
+      for (const mark of marks) expectGraphicContrast(mark);
+    });
+  },
+};
 
 /**
  * The words after the counts (`statusBadge`) and the status in a node's name, its tooltip and the

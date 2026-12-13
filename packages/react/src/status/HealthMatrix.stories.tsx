@@ -7,6 +7,7 @@ import {
   endOffset,
   expectMirrored,
   expectEdgeFade,
+  expectGraphicContrast,
   expectNoHorizontalOverflow,
   expectTextContrastOnTint,
   inDirection,
@@ -107,6 +108,34 @@ export const SquaresChecks: Story = {
     const legend = canvasElement.querySelectorAll('[data-mark="square"]').length - marks.length;
     await expect(legend).toBe(5);
   },
+};
+
+// The marks of the grid and of its legend, the dots and the squares: graphics with no text, 3:1
+// against the card behind them in every theme (WCAG 1.4.11). The ring of UNKNOWN is a border.
+const expectMarksContrast = (root: HTMLElement) => {
+  const marks = [...root.querySelectorAll<HTMLElement>('span[aria-hidden="true"]')].filter(
+    (mark) => mark.getBoundingClientRect().width > 0 && mark.className.includes('shrink-0')
+  );
+  // One per status in the grid, one per status in the legend.
+  expect(marks).toHaveLength(10);
+  inEachTheme(() => {
+    for (const mark of marks) {
+      const filled = getComputedStyle(mark).backgroundColor !== 'rgba(0, 0, 0, 0)';
+      expectGraphicContrast(mark, { property: filled ? 'background-color' : 'border-color' });
+    }
+  });
+};
+
+export const DotsReachContrast: Story = {
+  ...EveryStatus,
+  tags: ['!dev', '!autodocs'],
+  play: ({ canvasElement }) => expectMarksContrast(canvasElement),
+};
+
+export const SquaresReachContrast: Story = {
+  ...EveryStatusSquares,
+  tags: ['!dev', '!autodocs'],
+  play: ({ canvasElement }) => expectMarksContrast(canvasElement),
 };
 
 /** `maxHeight` makes the grid scroll vertically, the column headers staying in view. */
