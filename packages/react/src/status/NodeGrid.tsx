@@ -105,6 +105,13 @@ export type NodeGridProps = {
    */
   groupLayout?: 'stack' | 'wrap';
   /**
+   * `true` (default) draws the grid on a card of its own. `false` drops the border, the
+   * background, the corners and the outer padding, for a grid placed in a card of the host's: the
+   * header, the groups, the legend and the tooltip stay, and the marks keep 4px around them for
+   * the focus ring.
+   */
+  card?: boolean;
+  /**
    * The texts it writes (the grid's name, the legend, the empty states, a node's name, a group's
    * size), over
    * `LabelsProvider`'s `nodeGrid` and the English defaults. The status in full ("node-07,
@@ -275,6 +282,7 @@ export const NodeGrid = ({
   legend = false,
   showGroupCounts = false,
   groupLayout = 'stack',
+  card = true,
   labels: ownLabels,
   onNodeSelect,
   emptyMessage,
@@ -386,12 +394,22 @@ export const NodeGrid = ({
       role="group"
       aria-label={ariaLabel ?? labels.grid}
       className={clsx(
-        'min-w-0 overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-panel)]',
+        'min-w-0',
+        // Without a card, the parts are spaced by the gap: 12px from a separator to the marks,
+        // with the 4px the body keeps for the focus ring.
+        card
+          ? 'overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-panel)]'
+          : 'grid gap-2',
         className
       )}
     >
       {(title || showCounts) && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-[var(--color-border)] px-4 py-3">
+        <div
+          className={clsx(
+            'flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-[var(--color-border)]',
+            card ? 'px-4 py-3' : 'px-1 pb-3'
+          )}
+        >
           {title && (
             <p className="m-0 text-sm font-semibold text-[var(--color-text-primary)]">
               <bdi>{title}</bdi>
@@ -441,7 +459,8 @@ export const NodeGrid = ({
           sync();
         }}
         className={clsx(
-          'overflow-y-auto px-4 py-3',
+          'overflow-y-auto',
+          card ? 'px-4 py-3' : 'p-1',
           groupLayout === 'wrap' ? 'flex flex-wrap gap-x-6 gap-y-3' : 'grid gap-3'
         )}
         style={{ maxHeight }}
@@ -552,7 +571,8 @@ export const NodeGrid = ({
           role="list"
           aria-label={labels.legend}
           className={clsx(
-            'm-0 flex list-none flex-wrap gap-x-4 gap-y-1 px-4 pb-3 text-xs text-[var(--color-text-secondary)]',
+            'm-0 flex list-none flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--color-text-secondary)]',
+            card ? 'px-4 pb-3' : 'px-1',
             // Under a scrolling box the legend needs a line of its own.
             maxHeight !== undefined && 'border-t border-[var(--color-border)] pt-3'
           )}

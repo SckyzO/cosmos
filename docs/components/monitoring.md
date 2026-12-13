@@ -167,6 +167,9 @@ const groups: NodeGridGroup[] = [
   of its line, and a group too wide for one line takes a line of its own and wraps. The default,
   `stack`, draws one group under the other. The arrow keys move as the marks are drawn, into the group
   beside or below.
+- `card={false}` drops the grid's own card (its border, background, corners and outer padding) for a
+  grid placed in a card of yours, under a header with a title and a switch of your own. The header,
+  the groups, the legend and the tooltip stay, and the marks keep 4px around them for the focus ring.
 
 **Keyboard and screen readers.** The grid is one tab stop. The arrow keys move across it: left and
 right in reading order (the other way round in right to left, and on to the next group at the end

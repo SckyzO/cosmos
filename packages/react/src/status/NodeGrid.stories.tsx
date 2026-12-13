@@ -16,9 +16,11 @@ import {
   keyToStart,
   mobileViewport,
   portalDocsParams,
+  startOffset,
   withCanvasPadding,
 } from '../storybook-helpers';
 import { SegmentedControl } from '../forms/SegmentedControl';
+import { Card } from '../ui/Card';
 import { NodeGrid, type NodeGridProps } from './NodeGrid';
 import type {
   NodeGridFill,
@@ -521,6 +523,60 @@ export const Fills: Story = {
     states: FILL_STATES,
     markers: [FLAG],
   },
+};
+
+const ClusterCard = (args: NodeGridProps) => {
+  const [layer, setLayer] = useState<Layer>('slurm');
+  const view = LAYERS[layer];
+  return (
+    <Card padding="none">
+      <Card.Header>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="m-0 text-sm font-semibold text-[var(--color-text-primary)]">
+              Cluster map
+            </p>
+            <p className="m-0 text-xs text-[var(--color-text-secondary)]">
+              {HOSTS.length} hosts, {view.label.toLowerCase()} layer
+            </p>
+          </div>
+          <SegmentedControl
+            aria-label="Layer"
+            size="sm"
+            options={LAYER_IDS.map((id) => ({ value: id, label: LAYERS[id].label }))}
+            value={layer}
+            onChange={setLayer}
+          />
+        </div>
+      </Card.Header>
+      <Card.Body>
+        <NodeGrid
+          {...args}
+          ariaLabel={`Cluster map, ${view.label} layer`}
+          groups={LAYER_GROUPS[layer]}
+          states={view.states}
+          markers={view.markers}
+        />
+      </Card.Body>
+    </Card>
+  );
+};
+
+/**
+ * `card={false}` drops the grid's own card (its border, background, corners and outer padding) to
+ * sit in a card of the host's, here under a header with a title, a subtitle and a layer switch. The
+ * groups, the group lines, the legend, the keyboard and the tooltip stay.
+ */
+export const WithoutCard: Story = {
+  args: {
+    card: false,
+    title: undefined,
+    showCounts: false,
+    legend: true,
+    showGroupCounts: true,
+    groupLayout: 'wrap',
+  },
+  render: (args) => <ClusterCard {...args} />,
 };
 
 /** At 375px the marks wrap in the card and the page does not scroll sideways. */
@@ -1809,5 +1865,42 @@ export const GroupSizeFollowsTheLabels: Story = {
   ),
   play: async ({ canvas }) => {
     await expect(lineOf(canvas.getByRole('list', { name: 'Rack X' }))[0]).toBe('36 hôtes');
+  },
+};
+
+// ── Without a card ───────────────────────────────────────────────────────────
+
+/**
+ * `card={false}` takes away the border, the background, the corners and the outer padding, and
+ * nothing else: the marks sit at the host card's padding, with room left for the focus ring, and
+ * the grid is still one tab stop with its tooltip, its group lines and its legend.
+ */
+export const WithoutCardDropsOnlyTheFrame: Story = {
+  ...WithoutCard,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas, canvasElement }) => {
+    const grid = canvas.getByRole('group', { name: 'Cluster map, Slurm layer' });
+    const style = getComputedStyle(grid);
+    await expect(style.borderTopWidth).toBe('0px');
+    await expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    await expect(style.borderTopLeftRadius).toBe('0px');
+    // The marks start within 4px of the host's padding: the room the focus ring needs.
+    const nodes = nodesOf(grid);
+    const inset = startOffset(nodes[0]!, grid);
+    await expect(inset).toBeGreaterThanOrEqual(2);
+    await expect(inset).toBeLessThanOrEqual(4);
+    // What the frame held stays.
+    await expect(within(grid).getByRole('list', { name: 'Legend' })).toBeVisible();
+    await expect(lineOf(within(grid).getByRole('list', { name: 'fn_compute' }))[0]).toBe(
+      '384 nodes'
+    );
+    await expect(grid.querySelectorAll('[data-node][tabindex="0"]')).toHaveLength(1);
+    await userEvent.click(canvas.getByRole('radio', { name: 'Slurm' }));
+    await userEvent.tab();
+    await expect(nodes[0]).toHaveFocus();
+    await expectFocusRing(nodes[0]!);
+    await expect(await body(canvasElement).findByRole('tooltip')).toHaveTextContent(
+      nodes[0]!.getAttribute('aria-label')!.split(', ')[0]!
+    );
   },
 };
