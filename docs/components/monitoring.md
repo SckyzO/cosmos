@@ -147,8 +147,8 @@ const groups: NodeGridGroup[] = [
   another language: the one that follows each count is the `statusBadge` label of the status
   (`CRIT`, `WARN`, `OK`, `UNKNOWN`, `INFO`), the status in full the `healthStatus` one
   (`Critical`, `Warning`, `OK`, `Unknown`, `Info`), used in a node's name, its tooltip and the
-  legend. `labels` of the grid holds its own texts (`grid`, `legend`, `allHealthy`, `noNodes`, and
-  `node`, the name of a node).
+  legend. `labels` of the grid holds its own texts (`grid`, `legend`, `allHealthy`, `noNodes`,
+  `node`, the name of a node, and `groupSize`, the size of a group).
 - `legend` adds one entry per status that is drawn, each with its mark, under the groups. With
   states of your own it counts them too (see [Custom states](#custom-states)).
 - Hovering or focusing a node shows a tooltip with its label (its `id` when it has none), its
