@@ -306,7 +306,6 @@ export const NodeGrid = ({
 
   const counts = useMemo(() => countNodes(groups), [groups]);
   const drawn = useMemo(() => visibleGroups(groups, show), [groups, show]);
-  const given = useMemo(() => new Map(groups.map((group) => [group.id, group])), [groups]);
   const entries = useMemo(
     () =>
       new Map(
@@ -320,6 +319,26 @@ export const NodeGrid = ({
   const catalog = useMemo(() => catalogOf(states, markers), [states, markers]);
   // A legend that counts: the grid names states or markers of its own.
   const declares = catalog.states.length > 0 || catalog.markers.length > 0;
+  // Without states or markers, as ever: the statuses drawn, no counts. With them, every entry
+  // with its count, over every node of `groups`. Computed when the data changes, not on a hover.
+  const legendItems = useMemo(
+    (): readonly NodeGridEntry[] =>
+      !legend
+        ? []
+        : declares
+          ? legendEntries(groups, catalog)
+          : statusesPresent(drawn).map((status) => ({ kind: 'status', status, count: 0 })),
+    [legend, declares, groups, drawn, catalog]
+  );
+  // The line of each group, by id, counted over the group as the host gave it, not over the
+  // nodes `show` kept.
+  const lines = useMemo(
+    () =>
+      showGroupCounts
+        ? new Map(groups.map((group) => [group.id, groupLine(group, catalog)]))
+        : undefined,
+    [showGroupCounts, groups, catalog]
+  );
 
   // A node that names a state or a marker the grid does not declare is the host's bug. It is
   // drawn and named by its status, so the map stays whole, and the grid says so once.
@@ -379,13 +398,6 @@ export const NodeGrid = ({
 
   const empty = drawn.length === 0;
   const healthy = show === 'alerting' && Object.values(counts).some((count) => count > 0);
-  // Without states or markers, as ever: the statuses drawn, no counts. With them, every entry
-  // with its count, over every node of `groups`.
-  const legendItems: readonly NodeGridEntry[] = !legend
-    ? []
-    : declares
-      ? legendEntries(groups, catalog)
-      : statusesPresent(drawn).map((status) => ({ kind: 'status', status, count: 0 }));
   const shownState = shownEntry && stateOf(shownEntry.node, catalog);
   const shownMarker = shownEntry && markerOf(shownEntry.node, catalog);
 
@@ -485,8 +497,7 @@ export const NodeGrid = ({
                 </span>
               </SectionLabel>
             );
-            // Counted over the group as the host gave it, not the nodes `show` kept.
-            const line = showGroupCounts && groupLine(given.get(group.id) ?? group, catalog);
+            const line = lines?.get(group.id);
             return (
               <div
                 key={group.id}
