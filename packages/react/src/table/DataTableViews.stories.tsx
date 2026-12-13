@@ -272,6 +272,31 @@ export const ApplyingAViewCallsTheChangeCallbacks: Story = {
   },
 };
 
+/** A view saved from a table with `pagination={false}` keeps the page size, not "Show all". */
+export const SaveAsKeepsThePageSizeWithoutPagination: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { onViewsChange: fn() },
+  render: (args) => (
+    <DataTable
+      rows={rows}
+      columns={columns}
+      rowKey={(r) => r.id}
+      pagination={false}
+      defaultPageSize={5}
+      defaultViews={[]}
+      onViewsChange={args.onViewsChange}
+    />
+  ),
+  play: async ({ canvas, args }) => {
+    await command(canvas, 'Save as…');
+    await within(await body.findByRole('dialog', { name: 'Save view as' }));
+    await userEvent.keyboard('Mine{Enter}');
+    await gone('dialog');
+    const [views] = firstCall(args.onViewsChange);
+    await expect((views as DataTableView[])[0].pageSize).toBe(5);
+  },
+};
+
 /** "Save as…" adds a view that holds the current state, and makes it the active one. */
 export const SaveAsAddsTheCurrentState: Story = {
   tags: ['!dev', '!autodocs'],

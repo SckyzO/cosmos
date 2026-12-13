@@ -12,6 +12,7 @@ import { ActiveFiltersBar, type ActiveFilter } from './ActiveFiltersBar';
 import { DataTableFilterTabsStrip, type DataTableFilterTabsConfig } from './DataTableFilterTabs';
 import { PageSizeSelect } from './PageSizeSelect';
 import { Pagination } from '../navigation/Pagination';
+import { showPaginationFooter } from './paginationFooter';
 import { Checkbox } from '../forms/Checkbox';
 import { Button } from '../ui/Button';
 import { Sk } from '../feedback/Skeleton';
@@ -59,6 +60,7 @@ import type {
   DataTableBulkAction,
   DataTableDensity,
   DataTableExportQuery,
+  DataTablePagination,
   DataTableSort,
   DataTableView,
 } from './types';
@@ -88,6 +90,17 @@ export type DataTableProps<T> = {
    * Rows per page, when controlled. Without `pageSizeOptions` it is the fixed size. Default 25.
    */
   pageSize?: number;
+  /**
+   * Whether the table pages its rows and draws the footer with the page info, "Show all" and the
+   * step buttons. `true` always draws it (the default). `'auto'` draws it only when there is more
+   * than one page, or when `pageSizeOptions` gives it a "Rows per page" select, and brings it back
+   * if the rows grow past a page. `false` does not page: every row is drawn, as "Show all" does,
+   * and there is no footer, whatever `pageSize` says; `virtualize` applies as it does with "Show
+   * all". With `manual` the rows are the host's page, so the footer is what changes: `'auto'` goes
+   * by the host's `rowCount`, and `false` leaves the host no way to ask for another page from the
+   * table. With `mobileLayout="cards"` below `sm` the cards follow the same value.
+   */
+  pagination?: DataTablePagination;
   /**
    * The table is waiting for rows. With none on screen yet, it keeps the header and shows
    * `loadingRows` placeholder rows in place of the body, so the columns and the page do not jump
@@ -421,6 +434,7 @@ export const DataTable = <T,>({
   renderRowAction,
   pageSize: pageSizeProp,
   manual = false,
+  pagination = true,
   rowCount,
   virtualize = false,
   loading = false,
@@ -736,9 +750,14 @@ export const DataTable = <T,>({
   // The rows the pager counts: all of them in memory, the host's total in `manual`.
   const totalRows = manual ? (rowCount ?? rows.length) : sortedRows.length;
   // "Show all" has no meaning when the host holds the rows.
-  const showAllRows = showAll && !manual;
+  const showAllRows = (showAll || pagination === false) && !manual;
   const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
   const safePage = Math.min(Math.max(page, 1), totalPages);
+  const showFooter = showPaginationFooter(
+    pagination,
+    totalPages,
+    !!pageSizeOptions && pageSizeOptions.length > 0
+  );
   const pageRows =
     manual || showAllRows
       ? sortedRows
@@ -869,7 +888,7 @@ export const DataTable = <T,>({
     filters: filtersToRecord(filters),
     sort,
     columnVisibility: shown,
-    pageSize: showAllRows ? 'all' : pageSize,
+    pageSize: showAll && !manual ? 'all' : pageSize,
     density: density ?? 'default',
   };
   const applyView = (view: DataTableView) => {
@@ -1626,7 +1645,7 @@ export const DataTable = <T,>({
         {dimRows && <LoadingVeil />}
       </div>
 
-      {hasRows && (loading || !error) && (
+      {hasRows && (loading || !error) && showFooter && (
         <Pagination
           page={safePage}
           totalPages={totalPages}
