@@ -113,10 +113,9 @@ export type NodeGridProps = {
   card?: boolean;
   /**
    * The texts it writes (the grid's name, the legend, the empty states, a node's name, a group's
-   * size), over
-   * `LabelsProvider`'s `nodeGrid` and the English defaults. The status in full ("node-07,
-   * Critical") is the provider's `healthStatus`, the word after each count ("40 CRIT") its
-   * `statusBadge`.
+   * size), over `LabelsProvider`'s `nodeGrid` and the English defaults. The status in full
+   * ("node-07, Critical") is the provider's `healthStatus`, the word after each count ("40 CRIT")
+   * its `statusBadge`.
    */
   labels?: Partial<NodeGridLabels>;
   /**
