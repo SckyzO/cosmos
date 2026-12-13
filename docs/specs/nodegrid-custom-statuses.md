@@ -1,6 +1,6 @@
 # Spec — NodeGrid: states of the app's own, fills and markers
 
-> Status: draft, for the maintainer's review (2026-12-13). Issue #685.
+> Status: approved (2026-12-13). Issue #685.
 
 ## Intent
 
@@ -186,10 +186,10 @@ measured from Tailwind 4.3's values and the themes' own grays:
 | `violet`  | violet-500  | violet-500      | 4.40  | 4.30 | 4.19 | 3.62      |
 
 `danger`, `info` and `neutral` are the `STATUS_DOT` classes of CRIT, INFO and UNKNOWN. `success` and
-`warning` are a step darker in the light themes than OK and WARN, whose `green-500` and `amber-500`
-reach 2.22 and 2.15 on white: a new API does not ship under the bar, and the defaults cannot move in
-this change (see the open question). Until they do, a `success` state and a plain OK node differ by
-a step in the light themes; the docs say to give every node a state once a grid declares states.
+`warning` take the 600 step in the light themes, where `green-500` and `amber-500` reach 2.22 and
+2.15 on white: a new API does not ship under the bar. The default OK and WARN fills move to the same
+steps in a fix of their own, released with this change (see [Decided](#decided)), so a `success`
+state and a plain OK node look the same in every theme.
 
 `teal` and `violet` are the two hues furthest from the five intents in every theme; sky and indigo,
 which the map uses today, sit close to `info`'s blue. Under a red-green deficiency some marks still
@@ -358,7 +358,8 @@ UI moves to 0.11.0 and switches its map.
 
 ## Not in this change
 
-- The default OK and WARN fills under 3:1 in the light themes (the open question below).
+- The default OK and WARN fills under 3:1 in the light themes: a fix of their own (see
+  [Decided](#decided)).
 - The same forced-colors fix for `HealthDot` and the dots of `HealthMatrix`, which vanish for the
   same reason: an issue of its own.
 - Memoized cells. The map memoizes its cells; NodeGrid renders every node again when the tooltip
@@ -368,9 +369,11 @@ UI moves to 0.11.0 and switches its map.
   reasons hold).
 - A box per group, the legend above the groups, a tooltip that follows the pointer.
 
-## Open questions for the maintainer
+## Decided
 
 1. The default OK and WARN fills (`green-500`, `amber-500`) reach 2.22 and 2.15 on white, under the
-   3:1 a mark needs. Moving them to the 600 step in the light themes fixes it and aligns them with
-   `success` and `warning`, but changes the look of `HealthDot`, `HealthMatrix` and `NodeGrid` for
-   every user. File it as a `fix`, or leave it?
+   3:1 a mark needs. They move to the 600 step in the light themes, and the dark themes keep 500,
+   which aligns them with `success` and `warning`. It changes the look of `HealthDot`,
+   `HealthMatrix` and `NodeGrid` for every user, so it is a `fix` of its own, in a separate pull
+   request released with this one in 0.11.0. This change leaves `STATUS_DOT` and the default fills
+   alone.
