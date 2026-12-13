@@ -10,6 +10,7 @@ const FILLS = 'monitoring-node-grid--fills';
 const HEALTH_DOT = 'status-health-dot--labelled';
 const MATRIX_DOTS = 'monitoring-health-matrix--every-status';
 const MATRIX_SQUARES = 'monitoring-health-matrix--every-status-squares';
+const AVATAR_STATUSES = 'atoms-avatar--statuses';
 
 const open = async (page: Page, id: string) => {
   await page.goto(`/iframe.html?viewMode=story&id=${id}`);
@@ -151,6 +152,26 @@ for (const forcedColors of ['none', 'active'] as const) {
       expect(
         distance(at[0]!, card),
         `the marker on ${state} differs from the card`
+      ).toBeGreaterThan(48);
+    }
+  });
+}
+
+for (const forcedColors of ['none', 'active'] as const) {
+  test(`an Avatar's status dot keeps its color, forced colors ${forcedColors}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors });
+    await open(page, AVATAR_STATUSES);
+    for (const status of ['online', 'away', 'busy', 'offline']) {
+      // The dot of the largest avatar of the row, at the bottom end corner of the picture.
+      const dot = page.locator(`[data-status="${status}"]`).last();
+      const box = (await dot.boundingBox())!;
+      const centre = [Math.floor(box.width / 2), Math.floor(box.height / 2)] as const;
+      const { card, at } = await sample(page, dot, [centre]);
+      expect(
+        distance(at[0]!, card),
+        `the ${status} dot differs from what is around it`
       ).toBeGreaterThan(48);
     }
   });

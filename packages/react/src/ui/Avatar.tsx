@@ -135,11 +135,13 @@ export const Avatar = ({
         <span>{initialsOf(name)}</span>
       )}
       {status && (
+        // The color is the presence: forced colors would paint the dot in the color of the
+        // picture, so it keeps its own, as the status marks do.
         <span
           aria-hidden
           data-status={status}
           className={clsx(
-            'inset-e-0 absolute bottom-0 rounded-full ring-2 ring-[var(--color-bg-panel)]',
+            'inset-e-0 absolute bottom-0 rounded-full ring-2 ring-[var(--color-bg-panel)] forced-color-adjust-none',
             DOT_SIZE_CLASS[size],
             STATUS_DOT_CLASS[status]
           )}
