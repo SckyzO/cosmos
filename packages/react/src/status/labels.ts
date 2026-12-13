@@ -63,6 +63,14 @@ export type NodeGridLabels = {
   allHealthy: string;
   /** What is said when there is no node at all. Default `No nodes`. */
   noNodes: string;
+  /**
+   * The name of a node, in its tooltip's order: its label, its state's label or its status in full,
+   * and its marker's label when it carries one. Default `node-07, Critical`,
+   * `c017, Maintenance, error under maintenance`.
+   */
+  node: (name: string, status: string, marker?: string) => string;
+  /** How many nodes a group holds, on its line with `showGroupCounts`. Default `1 node`, `24 nodes`. */
+  groupSize: (count: number) => string;
 };
 
 export type StaleBadgeLabels = {
@@ -117,6 +125,9 @@ export const NODE_GRID_LABELS: NodeGridLabels = {
   legend: 'Legend',
   allHealthy: 'All nodes healthy',
   noNodes: 'No nodes',
+  node: (name, status, marker) =>
+    marker === undefined ? `${name}, ${status}` : `${name}, ${status}, ${marker}`,
+  groupSize: (count) => `${count} ${count === 1 ? 'node' : 'nodes'}`,
 };
 
 export const STALE_BADGE_LABELS: StaleBadgeLabels = {

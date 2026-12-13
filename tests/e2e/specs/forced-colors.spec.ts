@@ -1,0 +1,177 @@
+import { test, expect, type Locator, type Page } from '@playwright/test';
+
+// Forced colors (a Windows contrast theme) in a real browser. The browser repaints backgrounds and
+// borders in the system colors at paint time, so a mark whose color is the data turns into the
+// card around it, unless it opts out with `forced-color-adjust: none`. `getComputedStyle` still
+// reports the author's colors, so this spec reads the pixels of a screenshot. The story tests
+// cannot emulate a media feature; this spec can. In CI it runs against the static build.
+const EVERY_STATUS = 'monitoring-node-grid--every-status';
+const FILLS = 'monitoring-node-grid--fills';
+const HEALTH_DOT = 'status-health-dot--labelled';
+const MATRIX_DOTS = 'monitoring-health-matrix--every-status';
+const MATRIX_SQUARES = 'monitoring-health-matrix--every-status-squares';
+const AVATAR_STATUSES = 'atoms-avatar--statuses';
+
+const open = async (page: Page, id: string) => {
+  await page.goto(`/iframe.html?viewMode=story&id=${id}`);
+  // A child, not text: a HealthDot with a name has no text of its own.
+  await expect(page.locator('#storybook-root > *').first()).toBeAttached({ timeout: 20_000 });
+};
+
+type Rgb = [number, number, number];
+
+// The pixels at `points` of a screenshot, decoded in the page so the spec needs no image library.
+const pixels = (page: Page, png: Buffer, points: readonly (readonly [number, number])[]) =>
+  page.evaluate(
+    async ({ data, points }) => {
+      const bytes = Uint8Array.from(atob(data), (char) => char.charCodeAt(0));
+      const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+      const context = canvas.getContext('2d')!;
+      context.drawImage(bitmap, 0, 0);
+      return points.map(([x, y]) => Array.from(context.getImageData(x, y, 1, 1).data.slice(0, 3)));
+    },
+    { data: png.toString('base64'), points }
+  ) as Promise<Rgb[]>;
+
+const distance = (a: Rgb, b: Rgb) =>
+  a.reduce((sum, value, index) => sum + Math.abs(value - b[index]!), 0);
+
+// A node and 2px of the card around it: half of the 4px gap to the next node, so the corner of
+// the shot is the card. Returns the color of the card and the color at each point of the node,
+// given from the node's own top left corner.
+const sample = async (
+  page: Page,
+  node: Locator,
+  points: readonly (readonly [number, number])[]
+): Promise<{ card: Rgb; at: Rgb[] }> => {
+  const box = (await node.boundingBox())!;
+  const pad = 2;
+  const png = await page.screenshot({
+    clip: {
+      x: box.x - pad,
+      y: box.y - pad,
+      width: box.width + 2 * pad,
+      height: box.height + 2 * pad,
+    },
+  });
+  const [card, ...at] = await pixels(page, png, [
+    [0, 0],
+    ...points.map(([x, y]) => [x + pad, y + pad] as const),
+  ]);
+  return { card: card!, at };
+};
+
+// Points of a 16px node box: its centre; a point on a stripe of the hatch, 3px of color every
+// 5px along 135° from the top left corner; a point on the 2px border of a hollow square.
+const CENTRE = [8, 8] as const;
+const ON_STRIPE = [8, 7] as const;
+const ON_BORDER = [1, 8] as const;
+
+const nodeOf = (page: Page, status: string) =>
+  page.locator(`[data-node][aria-label$=", ${status}"]`).first();
+
+for (const forcedColors of ['none', 'active'] as const) {
+  test(`a NodeGrid mark keeps its color, forced colors ${forcedColors}`, async ({ page }) => {
+    await page.emulateMedia({ forcedColors });
+    await open(page, EVERY_STATUS);
+    expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(
+      forcedColors === 'active'
+    );
+    for (const status of ['Critical', 'Warning', 'Unknown', 'Info', 'OK']) {
+      const { card, at } = await sample(page, nodeOf(page, status), [CENTRE]);
+      expect(distance(at[0]!, card), `the ${status} mark differs from the card`).toBeGreaterThan(
+        48
+      );
+    }
+  });
+}
+
+for (const forcedColors of ['none', 'active'] as const) {
+  test(`a HealthDot keeps its color, forced colors ${forcedColors}`, async ({ page }) => {
+    await page.emulateMedia({ forcedColors });
+    await open(page, HEALTH_DOT);
+    // The dot of 10px, the second child of the named root after an optional ping.
+    const dot = page.getByRole('img', { name: 'Database: critical' }).locator('span').last();
+    const { card, at } = await sample(page, dot, [[5, 5]]);
+    expect(distance(at[0]!, card), 'the dot differs from the page').toBeGreaterThan(48);
+  });
+
+  test(`a HealthMatrix mark keeps its color, forced colors ${forcedColors}`, async ({ page }) => {
+    await page.emulateMedia({ forcedColors });
+    // A point of each mark: the centre of a 12px dot, the border of the unknown ring, and a
+    // corner of a 14px square away from the sign drawn in it.
+    for (const [story, points] of [
+      [
+        MATRIX_DOTS,
+        { Critical: [6, 6], Warning: [7, 7], Unknown: [1, 6], Info: [6, 7], OK: [6, 6] },
+      ],
+      [
+        MATRIX_SQUARES,
+        { Critical: [3, 3], Warning: [3, 3], Unknown: [3, 3], Info: [3, 3], OK: [3, 3] },
+      ],
+    ] as const) {
+      await open(page, story);
+      for (const [status, point] of Object.entries(points)) {
+        // The columns are named by the status codes: "API on warn: Warning".
+        const column = { Critical: 'crit', Warning: 'warn' }[status] ?? status.toLowerCase();
+        const cell = page.getByRole('button', { name: `API on ${column}: ${status}` });
+        const { card, at } = await sample(page, cell.locator('span').first(), [point]);
+        expect(distance(at[0]!, card), `${story}: the ${status} mark differs`).toBeGreaterThan(48);
+      }
+    }
+  });
+}
+
+for (const forcedColors of ['none', 'active'] as const) {
+  test(`a NodeGrid state keeps its fill, and a marker its dot, forced colors ${forcedColors}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors });
+    await open(page, FILLS);
+    const named = (name: string) => page.getByRole('img', { name, exact: true });
+    for (const intent of ['success', 'warning', 'danger', 'info', 'neutral', 'teal', 'violet']) {
+      const state = intent[0]!.toUpperCase() + intent.slice(1);
+      for (const [fill, point] of [
+        ['solid', CENTRE],
+        ['hatched', ON_STRIPE],
+        ['hollow', ON_BORDER],
+      ] as const) {
+        const { card, at } = await sample(
+          page,
+          named(`${intent}-square, ${state} ${fill} square`),
+          [point]
+        );
+        expect(
+          distance(at[0]!, card),
+          `the ${state} ${fill} mark differs from the card`
+        ).toBeGreaterThan(48);
+      }
+    }
+    // The story's one marker, a `danger` dot, on a hollow square, so the card is around it: its
+    // opt-out does not depend on the mark under it.
+    const marked = named('neutral-square, Neutral hollow square, Flagged');
+    const { card, at } = await sample(page, marked, [CENTRE]);
+    expect(distance(at[0]!, card), 'the marker dot differs from the card').toBeGreaterThan(48);
+  });
+}
+
+for (const forcedColors of ['none', 'active'] as const) {
+  test(`an Avatar's status dot keeps its color, forced colors ${forcedColors}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors });
+    await open(page, AVATAR_STATUSES);
+    for (const status of ['online', 'away', 'busy', 'offline']) {
+      // The dot of the largest avatar of the row, at the bottom end corner of the picture.
+      const dot = page.locator(`[data-status="${status}"]`).last();
+      const box = (await dot.boundingBox())!;
+      const centre = [Math.floor(box.width / 2), Math.floor(box.height / 2)] as const;
+      const { card, at } = await sample(page, dot, [centre]);
+      expect(
+        distance(at[0]!, card),
+        `the ${status} dot differs from what is around it`
+      ).toBeGreaterThan(48);
+    }
+  });
+}

@@ -779,6 +779,9 @@ export const frenchLabels: CosmosLabels = {
     legend: 'Légende',
     allHealthy: 'Tous les nœuds sont en bonne santé',
     noNodes: 'Aucun nœud',
+    node: (name, status, marker) =>
+      marker === undefined ? `${name}, ${status}` : `${name}, ${status}, ${marker}`,
+    groupSize: (count) => `${count} ${count <= 1 ? 'nœud' : 'nœuds'}`,
   },
   notificationCard: { dismiss: 'Fermer la notification' },
   // The badges are codes, as the English shows them.

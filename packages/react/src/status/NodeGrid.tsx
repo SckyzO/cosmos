@@ -1,7 +1,16 @@
 import { clsx } from 'clsx';
 import { CheckCircle } from 'lucide-react';
-import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { directionOf } from '../hooks/direction';
+import { isProductionBuild } from '../hooks/useControllableState';
 import { useLabels } from '../labels/labelsContext';
 import { FloatingPanel } from '../ui/FloatingPanel';
 import { SectionLabel } from '../ui/SectionLabel';
@@ -12,16 +21,31 @@ import {
   type NodeGridLabels,
 } from './labels';
 import {
+  catalogOf,
+  groupLine,
   countNodes,
   headerStatuses,
+  legendEntries,
+  lookOf,
+  markerOf,
   nodeKey,
+  stateLook,
+  stateOf,
+  statusLook,
   statusesPresent,
   targetIndex,
+  undeclaredIds,
   visibleGroups,
+  type NodeGridEntry,
   type NodeGridGroup,
+  type NodeGridGroupLayout,
+  type NodeGridIntent,
+  type NodeGridLook,
   type NodeGridMark,
+  type NodeGridMarker,
   type NodeGridNode,
   type NodeGridShow,
+  type NodeGridState,
 } from './nodeGridModel';
 import { STATUS_DOT, type HealthStatus } from './types';
 
@@ -40,6 +64,18 @@ export type NodeGridProps = {
    * host picks shapes that tell the statuses apart without them.
    */
   marks?: Partial<Record<HealthStatus, NodeGridMark>>;
+  /**
+   * The states of the app's own that the nodes may name with `state` (maintenance, drained,
+   * powered off), in the order the legend lists them: a label, an `intent`, a `fill` and a
+   * `shape`. A node with a state takes its look and is named by its label ("c017, Maintenance");
+   * its `status` still decides the header counts, `show` and the status legend.
+   */
+  states?: readonly NodeGridState[];
+  /**
+   * The markers the nodes may carry with `marker`: a dot at the centre of the mark, on top of its
+   * state, said after it in the node's name. Listed after the states in the legend.
+   */
+  markers?: readonly NodeGridMarker[];
   /** A title at the start of the header. */
   title?: ReactNode;
   /**
@@ -48,12 +84,40 @@ export type NodeGridProps = {
    * always. Default `true`.
    */
   showCounts?: boolean;
-  /** One entry per status in the grid, each with its mark, under the groups. Default `false`. */
+  /**
+   * A legend under the groups, each entry with its mark. One entry per status drawn by default.
+   * With `states` or `markers`: every state, in its order, then the status of the nodes that have
+   * no state, worst first, then every marker, each with how many nodes are in it ("Maintenance
+   * 12"), 0 included, counted over every node as the header is. Default `false`.
+   */
   legend?: boolean;
   /**
-   * The texts it writes (the grid's name, the legend, the empty states), over `LabelsProvider`'s
-   * `nodeGrid` and the English defaults. The status in full ("node-07, Critical") is the
-   * provider's `healthStatus`, the word after each count ("40 CRIT") its `statusBadge`.
+   * After each group's label: how many nodes it holds ("384 nodes", `labels.groupSize`) and, for
+   * its nodes that are not OK, how many are in each state, in the legend's order (each status,
+   * worst first, for the nodes with no state), each with its mark: "3 Maintenance", "2 CRIT".
+   * Counted over the group as given, as the header is, whatever `show` hides. Default `false`.
+   */
+  showGroupCounts?: boolean;
+  /**
+   * `stack` (default): one group under the other, each across the whole width. `wrap`: a group is
+   * as wide as its marks on one line and shares its line with the next groups when they fit,
+   * growing to fill what is left; a group too wide for one line takes a line of its own and wraps
+   * its marks. The arrow keys move as the marks are drawn, into the group beside or below.
+   */
+  groupLayout?: NodeGridGroupLayout;
+  /**
+   * `true` (default) draws the grid on a card of its own. `false` drops the border, the
+   * background, the corners and the outer padding, for a grid placed in a card of the host's: the
+   * header, the groups, the legend and the tooltip stay, and the marks keep 4px around them for
+   * the focus ring. The host's card is expected in the panel color, `--color-bg-panel`, which is
+   * the color of the ring that sets a marker off from its mark.
+   */
+  card?: boolean;
+  /**
+   * The texts it writes (the grid's name, the legend, the empty states, a node's name, a group's
+   * size), over `LabelsProvider`'s `nodeGrid` and the English defaults. The status in full
+   * ("node-07, Critical") is the provider's `healthStatus`, the word after each count ("40 CRIT")
+   * its `statusBadge`.
    */
   labels?: Partial<NodeGridLabels>;
   /**
@@ -90,13 +154,95 @@ const MARK_SHAPE: Record<NodeGridMark, string> = {
   diamond: 'size-2.5 rotate-45 rounded-xs',
 };
 
+// The color of a state or a marker, as a fill and as a border: the step of each intent that
+// reaches 3:1 on the card in the four themes (WCAG 1.4.11). `danger`, `info` and `neutral` are
+// the status colors of CRIT, INFO and UNKNOWN.
+const INTENT_FILL: Record<NodeGridIntent, string> = {
+  success: 'bg-green-600 dark:bg-green-500',
+  warning: 'bg-amber-600 dark:bg-amber-500',
+  danger: 'bg-red-500',
+  info: 'bg-blue-500',
+  neutral: 'bg-gray-500 dark:bg-gray-400',
+  teal: 'bg-teal-600 dark:bg-teal-500',
+  violet: 'bg-violet-500',
+};
+
+const INTENT_BORDER: Record<NodeGridIntent, string> = {
+  success: 'border-green-600 dark:border-green-500',
+  warning: 'border-amber-600 dark:border-amber-500',
+  danger: 'border-red-500',
+  info: 'border-blue-500',
+  neutral: 'border-gray-500 dark:border-gray-400',
+  teal: 'border-teal-600 dark:border-teal-500',
+  violet: 'border-violet-500',
+};
+
+// Stripes at 135°, 3px of the color and 2px of what is behind the mark (the card, or Canvas in
+// forced colors), so a stripe reads as well as a solid mark. A diamond is a square turned by 45°:
+// its stripes are drawn at 90° to land at 135° too. Stripes carry no direction: they do not mirror.
+const STRIPES_135 = '[mask-image:repeating-linear-gradient(135deg,#000_0_3px,transparent_3px_5px)]';
+const HATCH: Record<NodeGridMark, string> = {
+  square: STRIPES_135,
+  circle: STRIPES_135,
+  diamond: '[mask-image:repeating-linear-gradient(90deg,#000_0_3px,transparent_3px_5px)]',
+};
+
+const paintOf = (look: NodeGridLook) => {
+  if (look.kind === 'status') return STATUS_DOT[look.status];
+  // A border and not an inset shadow, which forced colors would drop.
+  if (look.fill === 'hollow') return clsx('border-2', INTENT_BORDER[look.intent]);
+  return clsx(INTENT_FILL[look.intent], look.fill === 'hatched' && HATCH[look.shape]);
+};
+
 // A mark is decorative: the node's name, the tooltip or the text of the legend says the status.
-const Mark = ({ status, shape }: { status: HealthStatus; shape: NodeGridMark }) => (
+// Its color is the data, so forced colors leave it alone, as they leave a color swatch: they
+// would paint it in the card's color, and the system palette has no color for a status.
+const Mark = ({ look }: { look: NodeGridLook }) => (
   <span
     aria-hidden="true"
-    className={clsx('block shrink-0', MARK_SHAPE[shape], STATUS_DOT[status])}
+    className={clsx(
+      'block shrink-0 forced-color-adjust-none',
+      MARK_SHAPE[look.shape],
+      paintOf(look)
+    )}
   />
 );
+
+// A marker: a 6px dot at the centre of the 16px box, inside a 1.5px ring of the card's color that
+// sets it off from the mark under it, whatever the mark's shape and fill. The centre stays inside
+// a diamond and clear of the focus ring. In forced colors the card is Canvas, and so is the ring.
+const MarkerDot = ({ intent }: { intent: NodeGridIntent }) => (
+  <span
+    aria-hidden="true"
+    className={clsx(
+      'absolute inset-0 m-auto size-2.25 rounded-full border-[1.5px] border-[var(--color-bg-panel)] forced-color-adjust-none forced-colors:border-[Canvas]',
+      INTENT_FILL[intent]
+    )}
+  />
+);
+
+// The mark of a legend entry: what the nodes of that entry look like, a marker's dot alone.
+const Swatch = ({ entry, marks }: { entry: NodeGridEntry; marks: NodeGridProps['marks'] }) => {
+  if (entry.kind === 'marker') {
+    return (
+      <span className="relative block size-4 shrink-0">
+        <MarkerDot intent={entry.marker.intent} />
+      </span>
+    );
+  }
+  return (
+    <Mark
+      look={entry.kind === 'state' ? stateLook(entry.state) : statusLook(entry.status, marks)}
+    />
+  );
+};
+
+const entryKey = (entry: NodeGridEntry) =>
+  entry.kind === 'state'
+    ? entry.state.id
+    : entry.kind === 'marker'
+      ? entry.marker.id
+      : entry.status;
 
 const NODE_ATTR = 'data-node';
 
@@ -120,14 +266,24 @@ const NODE_BOX =
  * last node. Hovering or focusing a node shows a tooltip with its name, its status and its
  * `detail`; Escape hides it. Each node is named in words ("node-07, Critical"), so no status
  * rests on its color.
+ *
+ * An app with states of its own (maintenance, drained, powered off) declares them in `states`,
+ * each with a label, an intent, a fill (solid, hatched, hollow) and a shape, and a node names one
+ * with `state`: it takes its look and its label ("c017, Maintenance"), while its `status` still
+ * decides the counts and `show`. `markers` adds a dot at the centre of a mark, said in the name.
  */
 export const NodeGrid = ({
   groups,
   show = 'all',
   marks,
+  states,
+  markers,
   title,
   showCounts = true,
   legend = false,
+  showGroupCounts = false,
+  groupLayout = 'stack',
+  card = true,
   labels: ownLabels,
   onNodeSelect,
   emptyMessage,
@@ -161,9 +317,60 @@ export const NodeGrid = ({
     [drawn]
   );
 
+  const catalog = useMemo(() => catalogOf(states, markers), [states, markers]);
+  // A legend that counts: the grid names states or markers of its own.
+  const declares = catalog.states.length > 0 || catalog.markers.length > 0;
+  // Without states or markers, as ever: the statuses drawn, no counts. With them, every entry
+  // with its count, over every node of `groups`. Computed when the data changes, not on a hover.
+  const legendItems = useMemo(
+    (): readonly NodeGridEntry[] =>
+      !legend
+        ? []
+        : declares
+          ? legendEntries(groups, catalog)
+          : statusesPresent(drawn).map((status) => ({ kind: 'status', status, count: 0 })),
+    [legend, declares, groups, drawn, catalog]
+  );
+  // The line of each group, by id, counted over the group as the host gave it, not over the
+  // nodes `show` kept.
+  const lines = useMemo(
+    () =>
+      showGroupCounts
+        ? new Map(groups.map((group) => [group.id, groupLine(group, catalog)]))
+        : undefined,
+    [showGroupCounts, groups, catalog]
+  );
+
+  // A node that names a state or a marker the grid does not declare is the host's bug. It is
+  // drawn and named by its status, so the map stays whole, and the grid says so once.
+  const warned = useRef(false);
+  useEffect(() => {
+    if (isProductionBuild || warned.current) return;
+    const unknown = undeclaredIds(groups, catalog);
+    if (unknown.states.length === 0 && unknown.markers.length === 0) return;
+    warned.current = true;
+    const ids = [
+      ...unknown.states.map((id) => `state "${id}"`),
+      ...unknown.markers.map((id) => `marker "${id}"`),
+    ];
+    console.warn(
+      `Cosmos: NodeGrid nodes name ${ids.join(', ')}, which the grid's \`states\` and ` +
+        '`markers` do not declare. A node with an undeclared state is drawn and named by its ' +
+        'status, and an undeclared marker is left out.'
+    );
+  }, [groups, catalog]);
+
   const word = (status: HealthStatus) => statuses[status];
-  const shapeOf = (status: HealthStatus): NodeGridMark => marks?.[status] ?? 'square';
-  const nameOf = (node: NodeGridNode) => `${node.label ?? node.id}, ${word(node.status)}`;
+  // What a node is said to be: its state's label, or its status in full.
+  const stateText = (node: NodeGridNode) => stateOf(node, catalog)?.label ?? word(node.status);
+  const nameOf = (node: NodeGridNode) =>
+    labels.node(node.label ?? node.id, stateText(node), markerOf(node, catalog)?.label);
+  const entryText = (entry: NodeGridEntry) =>
+    entry.kind === 'state'
+      ? entry.state.label
+      : entry.kind === 'marker'
+        ? entry.marker.label
+        : word(entry.status);
 
   const tabStop =
     active !== null && entries.has(active) ? active : (entries.keys().next().value ?? null);
@@ -192,19 +399,30 @@ export const NodeGrid = ({
 
   const empty = drawn.length === 0;
   const healthy = show === 'alerting' && Object.values(counts).some((count) => count > 0);
-  const present = legend ? statusesPresent(drawn) : [];
+  const shownState = shownEntry && stateOf(shownEntry.node, catalog);
+  const shownMarker = shownEntry && markerOf(shownEntry.node, catalog);
 
   return (
     <div
       role="group"
       aria-label={ariaLabel ?? labels.grid}
       className={clsx(
-        'min-w-0 overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-panel)]',
+        'min-w-0',
+        // Without a card, the parts are spaced by the gap: 12px from a separator to the marks,
+        // with the 4px the body keeps for the focus ring.
+        card
+          ? 'overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-panel)]'
+          : 'grid gap-2',
         className
       )}
     >
       {(title || showCounts) && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-[var(--color-border)] px-4 py-3">
+        <div
+          className={clsx(
+            'flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-[var(--color-border)]',
+            card ? 'px-4 py-3' : 'px-1 pb-3'
+          )}
+        >
           {title && (
             <p className="m-0 text-sm font-semibold text-[var(--color-text-primary)]">
               <bdi>{title}</bdi>
@@ -253,7 +471,11 @@ export const NodeGrid = ({
           focusRef.current = null;
           sync();
         }}
-        className="grid gap-3 overflow-y-auto px-4 py-3"
+        className={clsx(
+          'overflow-y-auto',
+          card ? 'px-4 py-3' : 'p-1',
+          groupLayout === 'wrap' ? 'flex flex-wrap gap-x-6 gap-y-3' : 'grid gap-3'
+        )}
         style={{ maxHeight }}
       >
         {empty ? (
@@ -269,13 +491,45 @@ export const NodeGrid = ({
         ) : (
           drawn.map((group) => {
             const labelId = `${baseId}-${group.id}`;
+            const label = (
+              <SectionLabel>
+                <span id={labelId}>
+                  <bdi>{group.label}</bdi>
+                </span>
+              </SectionLabel>
+            );
+            const line = lines?.get(group.id);
             return (
-              <div key={group.id} className="grid gap-1.5">
-                <SectionLabel>
-                  <span id={labelId}>
-                    <bdi>{group.label}</bdi>
-                  </span>
-                </SectionLabel>
+              <div
+                key={group.id}
+                // In a wrap, as wide as the marks on one line, then a share of what is left.
+                className={clsx('grid gap-1.5', groupLayout === 'wrap' && 'min-w-0 grow')}
+              >
+                {line ? (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    {label}
+                    <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--color-text-secondary)] tabular-nums">
+                      <span>
+                        <bdi>{labels.groupSize(line.size)}</bdi>
+                      </span>
+                      {line.entries.map((entry) => (
+                        <span
+                          key={`${entry.kind}-${entryKey(entry)}`}
+                          className="inline-flex items-center gap-1.5"
+                        >
+                          <Swatch entry={entry} marks={marks} />
+                          {/* "3 Maintenance", "2 CRIT": isolated, as the header's counts are. */}
+                          <bdi>
+                            {entry.count}{' '}
+                            {entry.kind === 'status' ? counted[entry.status] : entryText(entry)}
+                          </bdi>
+                        </span>
+                      ))}
+                    </p>
+                  </div>
+                ) : (
+                  label
+                )}
                 <ul
                   role="list"
                   aria-labelledby={labelId}
@@ -290,7 +544,13 @@ export const NodeGrid = ({
                       'aria-describedby': shown === key ? tipId : undefined,
                       tabIndex: key === tabStop ? 0 : -1,
                     };
-                    const mark = <Mark status={node.status} shape={shapeOf(node.status)} />;
+                    const marker = markerOf(node, catalog);
+                    const mark = (
+                      <>
+                        <Mark look={lookOf(node, catalog, marks)} />
+                        {marker && <MarkerDot intent={marker.intent} />}
+                      </>
+                    );
                     return (
                       <li key={node.id} className="flex">
                         {onNodeSelect ? (
@@ -318,20 +578,31 @@ export const NodeGrid = ({
           })
         )}
       </div>
-      {present.length > 0 && (
+      {legendItems.length > 0 && (
         <ul
           role="list"
           aria-label={labels.legend}
           className={clsx(
-            'm-0 flex list-none flex-wrap gap-x-4 gap-y-1 px-4 pb-3 text-xs text-[var(--color-text-secondary)]',
+            'm-0 flex list-none flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--color-text-secondary)]',
+            card ? 'px-4 pb-3' : 'px-1',
             // Under a scrolling box the legend needs a line of its own.
             maxHeight !== undefined && 'border-t border-[var(--color-border)] pt-3'
           )}
         >
-          {present.map((status) => (
-            <li key={status} className="inline-flex items-center gap-1.5">
-              <Mark status={status} shape={shapeOf(status)} />
-              {word(status)}
+          {legendItems.map((entry) => (
+            <li
+              key={`${entry.kind}-${entryKey(entry)}`}
+              className="inline-flex items-center gap-1.5"
+            >
+              <Swatch entry={entry} marks={marks} />
+              {declares ? (
+                // "Maintenance 12", isolated as the header's counts are.
+                <bdi>
+                  {entryText(entry)} <span className="tabular-nums">{entry.count}</span>
+                </bdi>
+              ) : (
+                entryText(entry)
+              )}
             </li>
           ))}
         </ul>
@@ -355,7 +626,14 @@ export const NodeGrid = ({
             <span className="block font-semibold">
               <bdi>{shownEntry.node.label ?? shownEntry.node.id}</bdi>
             </span>
-            <span className="block text-gray-300">{word(shownEntry.node.status)}</span>
+            <span className="block text-gray-300">
+              {shownState ? <bdi>{shownState.label}</bdi> : word(shownEntry.node.status)}
+            </span>
+            {shownMarker && (
+              <span className="block text-gray-300">
+                <bdi>{shownMarker.label}</bdi>
+              </span>
+            )}
             {shownEntry.node.detail && (
               <span className="block text-gray-300">{shownEntry.node.detail}</span>
             )}

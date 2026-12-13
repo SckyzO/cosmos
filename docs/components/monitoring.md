@@ -89,6 +89,11 @@ nothing in it is `UNKNOWN`.
   first. Picking a chip scrolls its row into view, in the grid's own box when `maxHeight` is set,
   and moves the focus to its worst cell; on a phone the strip scrolls sideways.
 
+In forced colors (a Windows contrast theme), `HealthDot` and the dots and squares of `HealthMatrix`,
+its legend included, keep the colors of their status, as a color swatch does: the system palette
+has no color to tell a critical service from a healthy one, and would paint every mark in the color
+of the page.
+
 `HealthSummary`, `HealthMatrix` and `MonitorRow` (see [Uptime monitoring](#uptime-monitoring)) take `stale`, the time of the
 last data, for a source that has stopped answering. The status colors turn gray, the component says
 "Stale · 4 minutes ago" and the stale state is in the accessible text (the headline, each matrix
@@ -134,19 +139,39 @@ const groups: NodeGridGroup[] = [
 - `marks` is the shape of each status: `square`, `diamond` or `circle`. Every status is a **square**
   until you list it, so a grid is read by colors and names alone unless you pick shapes that tell
   the statuses apart. Each node sits in a 16px box with 4px between two; the marks take the colors of
-  the status palette, which the themes and accents repaint.
+  the status palette, which the themes and accents repaint. In forced colors (a Windows contrast
+  theme) they keep those colors, as a color swatch does: the system palette has no color to tell a
+  critical node from a healthy one, and would paint every mark in the color of the card.
 - The header holds `title` and, at the end edge, the counts (`showCounts`, on by default). Critical,
   warning, unknown and info appear only above 0, OK always, worst first. The words are labels, for
   another language: the one that follows each count is the `statusBadge` label of the status
   (`CRIT`, `WARN`, `OK`, `UNKNOWN`, `INFO`), the status in full the `healthStatus` one
   (`Critical`, `Warning`, `OK`, `Unknown`, `Info`), used in a node's name, its tooltip and the
-  legend. `labels` of the grid holds its own texts (`grid`, `legend`, `allHealthy`, `noNodes`).
-- `legend` adds one entry per status that is drawn, each with its mark, under the groups.
+  legend. `labels` of the grid holds its own texts (`grid`, `legend`, `allHealthy`, `noNodes`,
+  `node`, the name of a node, and `groupSize`, the size of a group).
+- `legend` adds one entry per status that is drawn, each with its mark, under the groups. With
+  states of your own it counts them too (see [Custom states](#custom-states)).
 - Hovering or focusing a node shows a tooltip with its label (its `id` when it has none), its
   status and its `detail`, which is plain text since the tooltip is not interactive. Escape hides it.
 - `onNodeSelect(node, group)` makes every node a button, reached with Enter, Space or a click.
   Without it a node is not interactive besides the tooltip.
 - `maxHeight` scrolls the groups in the card, the header and the legend staying in view.
+- `showGroupCounts` writes on the line of each group's label how many nodes it holds ("384 nodes",
+  `labels.groupSize`), then how many of its nodes that are not OK are in each status, worst first,
+  in the words of the header ("2 CRIT"), each with its mark; with states, by state in the legend's
+  order ("3 Maintenance"). The OK nodes are left out, as `show="alerting"` leaves them out, and the
+  counts cover the group as you gave it, whatever `show` hides. The list keeps the group's label as
+  its name.
+- `groupLayout="wrap"` puts groups side by side when they fit, for a fleet of a few big groups and
+  many small ones: each group is as wide as its marks on one line, then takes a share of what is left
+  of its line, and a group too wide for one line takes a line of its own and wraps. The default,
+  `stack`, draws one group under the other. The arrow keys move as the marks are drawn, into the group
+  beside or below.
+- `card={false}` drops the grid's own card (its border, background, corners and outer padding) for a
+  grid placed in a card of yours, under a header with a title and a switch of your own. The header,
+  the groups, the legend and the tooltip stay, and the marks keep 4px around them for the focus ring.
+  Your card is expected in the panel color (`--color-bg-panel`): the ring that sets a marker off
+  from its mark has that color.
 
 **Keyboard and screen readers.** The grid is one tab stop. The arrow keys move across it: left and
 right in reading order (the other way round in right to left, and on to the next group at the end
@@ -155,6 +180,63 @@ wrapping depends on the width; Home and End go to the first and the last node. E
 named by its label, and each node is named like "node-a-01, Critical", so no status rests on its
 color: with the default squares, the name and the tooltip still say it. It is a list and not a
 `role="grid"` because the marks wrap with the width: there are no stable rows or columns to announce.
+
+### Custom states
+
+The five statuses say how healthy a node is. An app often knows more: a host in maintenance, a
+drained Slurm node, a machine powered off on purpose, three kinds of busy. `states` declares those
+once on the grid, each with a label, an `intent`, a `fill` and a `shape`, and a node names one with
+`state`:
+
+```tsx
+const states: NodeGridState[] = [
+  { id: 'idle', label: 'Idle', intent: 'success' },
+  { id: 'mixed', label: 'Mixed', intent: 'teal' },
+  { id: 'allocated', label: 'Allocated', intent: 'violet' },
+  { id: 'drained', label: 'Drained', intent: 'warning', fill: 'hatched' },
+  { id: 'down', label: 'Down', intent: 'danger' },
+  { id: 'none', label: 'Not a Slurm node', intent: 'neutral', fill: 'hollow' },
+];
+const markers: NodeGridMarker[] = [
+  { id: 'hidden', label: 'error under maintenance', intent: 'danger' },
+];
+
+// A node: { id: 'c017', status: 'WARN', state: 'drained' }
+<NodeGrid groups={groups} states={states} markers={markers} legend />;
+```
+
+- A node with a state takes its look, and its label in place of the status word: "c017, Drained"
+  in its name and its tooltip. Its `status` stays required and still decides the header counts,
+  what `show="alerting"` draws and the status legend, so give each state the status it means for
+  the fleet (drained is `WARN`, down `CRIT`, powered off `INFO`, idle and allocated `OK`): the
+  counts and the alerting view keep their meaning. The nodes of one state should share a status;
+  the grid does not check it. `marks` does not apply to a node with a state: the state is its whole
+  look.
+- `fill` is `solid` (default), `hatched` (stripes of the color at 135°, the card showing between
+  them) or `hollow` (a 2px border of the color around nothing, the quiet one). `shape` is `square`
+  (default), `diamond` or `circle`. Every mark keeps its 16px box.
+- `intent` is a color from a closed list. `success`, `warning`, `danger`, `info` and `neutral` mean
+  what they mean on every component. `teal` and `violet` are category colors that carry no meaning,
+  for states that must be told apart without one, such as mixed and allocated next to idle. `brand`
+  is not offered: the accent can be red, green or amber, and a state in it would pass for a status.
+  Each intent takes the step that reaches 3:1 on the card in the four themes, the same as the
+  status it matches: `success` is the green of `OK`, `warning` the amber of `WARN`.
+- `markers` declares the dots a node can carry on top of its state with `marker`, such as an error
+  that a maintenance would hide: a 6px dot at the centre of the mark, set off from it by a ring of
+  the card's color, said after the state in the name ("c017, Maintenance, error under maintenance")
+  and on a line of its own in the tooltip. A node carries one marker at most.
+- With states or markers, `legend` lists every state in the order declared, then the status of the
+  nodes that have none, worst first, then every marker, each with how many nodes are in it
+  ("Maintenance 12"). The counts cover every node of `groups`, as the header does, whatever `show`
+  leaves out, and a state with no node reads 0: on a live screen the legend stays in place.
+- A node that names a state or a marker the grid does not declare is drawn and named by its status,
+  and the grid warns once in the console, in development builds.
+- `labels.node(name, status, marker)` writes the name of a node, so another language orders its
+  parts its own way.
+
+Color is never the only cue. Under a red-green deficiency some intents look alike (`violet` and
+`info`, and `teal` and `neutral` in the dark themes): the name always says the state, and two states
+of one layer that must be told apart at a glance should differ by fill or by shape as well.
 
 ## Uptime monitoring
 

@@ -138,13 +138,15 @@ const SIGN_INK: Record<HealthStatus, string> = {
 };
 
 // The mark of a status. Decorative: the text next to it, or the cell's name, says the status.
+// Its color is the status, so forced colors leave it alone, the sign in a square included: they
+// would paint it in the color of the card.
 const Shape = ({ status, marks }: { status: HealthStatus; marks: HealthMatrixMarks }) =>
   marks === 'squares' ? (
     <span
       aria-hidden="true"
       data-mark="square"
       className={clsx(
-        'inline-flex size-3.5 shrink-0 items-center justify-center rounded-[2px]',
+        'inline-flex size-3.5 shrink-0 items-center justify-center rounded-[2px] forced-color-adjust-none',
         STATUS_DOT[status],
         SIGN_INK[status]
       )}
@@ -166,7 +168,7 @@ const Shape = ({ status, marks }: { status: HealthStatus; marks: HealthMatrixMar
     <span
       aria-hidden="true"
       className={clsx(
-        'inline-block shrink-0',
+        'inline-block shrink-0 forced-color-adjust-none',
         SHAPE[status],
         status !== 'UNKNOWN' && STATUS_DOT[status]
       )}

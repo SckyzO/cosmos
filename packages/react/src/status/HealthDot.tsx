@@ -52,12 +52,18 @@ export const HealthDot = ({
       {pulse && (
         <span
           className={clsx(
-            'absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 motion-reduce:animate-none',
+            'absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 forced-color-adjust-none motion-reduce:animate-none',
             STATUS_DOT[status]
           )}
         />
       )}
-      <span className={clsx('relative inline-flex size-full rounded-full', STATUS_DOT[status])} />
+      {/* The color is the status: forced colors would paint the dot in the color of the page. */}
+      <span
+        className={clsx(
+          'relative inline-flex size-full rounded-full forced-color-adjust-none',
+          STATUS_DOT[status]
+        )}
+      />
       {!label && <span className="sr-only">{labels[status]}</span>}
     </span>
   );
