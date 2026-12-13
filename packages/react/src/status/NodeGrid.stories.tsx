@@ -92,12 +92,12 @@ const SHAPES = { CRIT: 'square', WARN: 'diamond', OK: 'circle' } as const;
 // changes with the layer. Each layer declares its states, and each host names one, keeping a
 // status for the counts.
 const FUNCTIONS = [
-  { id: 'fn_compute', size: 384, prefix: 'c', slurm: true },
-  { id: 'fn_gpu', size: 64, prefix: 'g', slurm: true },
-  { id: 'fn_storage', size: 24, prefix: 's', slurm: false },
-  { id: 'fn_login', size: 8, prefix: 'l', slurm: true },
-  { id: 'fn_management', size: 4, prefix: 'mg', slurm: false },
-  { id: 'fn_service', size: 4, prefix: 'sv', slurm: false },
+  { id: 'fn_compute', size: 384, prefix: 'c', slurm: true, wide: true },
+  { id: 'fn_gpu', size: 64, prefix: 'g', slurm: true, wide: true },
+  { id: 'fn_storage', size: 24, prefix: 's', slurm: false, wide: false },
+  { id: 'fn_login', size: 8, prefix: 'l', slurm: true, wide: false },
+  { id: 'fn_management', size: 4, prefix: 'mg', slurm: false, wide: false },
+  { id: 'fn_service', size: 4, prefix: 'sv', slurm: false, wide: false },
 ];
 
 type Host = {
@@ -277,9 +277,10 @@ const LAYER_IDS = Object.keys(LAYERS) as Layer[];
 const LAYER_GROUPS = Object.fromEntries(
   LAYER_IDS.map((layer) => [
     layer,
-    FUNCTIONS.map(({ id }) => ({
+    FUNCTIONS.map(({ id, wide }) => ({
       id,
       label: id,
+      wide,
       nodes: HOSTS.filter((host) => host.fn === id).map((host) => ({
         id: host.name,
         ...LAYERS[layer].node(host),
@@ -503,7 +504,8 @@ const ClusterMap = (args: NodeGridProps) => {
  * the counts: a powered-off host is a hollow ring, not an error; a drained node is hatched. On the
  * federated layer an error under maintenance is a dot on the hatched mark (`markers`). The legend
  * lists every state of the layer with its count, 0 included. `showGroupCounts` writes each group's
- * size and its nodes that need a look; `groupLayout="wrap"` puts the small groups side by side.
+ * size and its nodes that need a look. With `groupLayout="wrap"`, the compute and GPU groups,
+ * marked `wide`, run full width, and the four small ones share a line at equal widths.
  */
 export const States: Story = {
   args: { title: 'Cluster map', legend: true, showGroupCounts: true, groupLayout: 'wrap' },
@@ -1778,12 +1780,13 @@ export const GroupCountsListTheNodesThatNeedALook: Story = {
 // A rack of 36 nodes and two of a few, for a 400px card: the big one wraps on two rows of 18, the
 // small ones fit side by side under it.
 const WRAP_GROUPS: NodeGridGroup[] = [
-  { id: 'x', label: 'Rack X', size: 36 },
-  { id: 'y', label: 'Rack Y', size: 4 },
-  { id: 'z', label: 'Rack Z', size: 3 },
-].map(({ id, label, size }) => ({
+  { id: 'x', label: 'Rack X', size: 36, wide: true },
+  { id: 'y', label: 'Rack Y', size: 4, wide: false },
+  { id: 'z', label: 'Rack Z', size: 3, wide: false },
+].map(({ id, label, size, wide }) => ({
   id,
   label,
+  wide,
   nodes: Array.from({ length: size }, (_, index) => ({
     id: `${id}${index + 1}`,
     status: index % 7 === 3 ? ('WARN' as const) : ('OK' as const),
@@ -1791,10 +1794,9 @@ const WRAP_GROUPS: NodeGridGroup[] = [
 }));
 
 /**
- * `groupLayout="wrap"`: a group is as wide as its marks on one line and shares its line with the
- * next ones when they fit; one too wide takes a line of its own and wraps. The arrow keys move as
- * the marks are drawn: down from the big group into the small one under it, right from the end of
- * one small group to the next.
+ * `groupLayout="wrap"`: a `wide` group takes a line of its own and wraps; the others share the
+ * next lines at equal widths. The arrow keys move as the marks are drawn: down from the big group
+ * into the small one under it, right from the end of one small group to the next.
  */
 export const WrapLayoutPutsTheSmallGroupsSideBySide: Story = {
   tags: ['!dev', '!autodocs'],
@@ -1809,9 +1811,12 @@ export const WrapLayoutPutsTheSmallGroupsSideBySide: Story = {
       canvas.getByRole('list', { name })
     ) as [HTMLElement, HTMLElement, HTMLElement];
     const top = (element: Element) => Math.round(element.getBoundingClientRect().top);
-    // The small racks share the line under the big one.
+    // The small racks share the line under the big one, at the same width.
     await expect(top(y)).toBe(top(z));
     await expect(top(y)).toBeGreaterThan(top(x));
+    await expect(
+      Math.abs(y.getBoundingClientRect().width - z.getBoundingClientRect().width)
+    ).toBeLessThan(1);
     // The big one runs the full width and wraps: two rows of 18.
     const rows = new Set(nodesOf(x).map(top));
     await expect(rows.size).toBe(2);
@@ -1836,6 +1841,117 @@ export const WrapLayoutPutsTheSmallGroupsSideBySide: Story = {
   },
 };
 
+// The shape of the cluster the BlueBanquise UI maps: two big functions, wide, and four small
+// ones of 2, 4, 26 and 8 hosts.
+const CLUSTER_SHAPE: NodeGridGroup[] = [
+  { id: 'fn_compute', size: 384, wide: true },
+  { id: 'fn_gpu', size: 64, wide: true },
+  { id: 'fn_management', size: 2, wide: false },
+  { id: 'fn_service', size: 4, wide: false },
+  { id: 'fn_storage', size: 26, wide: false },
+  { id: 'fn_login', size: 8, wide: false },
+].map(({ id, size, wide }) => ({
+  id,
+  label: id,
+  wide,
+  nodes: Array.from({ length: size }, (_, index) => ({
+    id: `${id}-${index + 1}`,
+    status: index % 9 === 4 ? ('CRIT' as const) : ('OK' as const),
+  })),
+}));
+
+const SMALL = ['fn_management', 'fn_service', 'fn_storage', 'fn_login'];
+
+// The wide groups run the full width of the body, and the four small ones share one line at
+// equal widths, each wrapping its marks inside its share.
+const expectSharedLine = async (root: HTMLElement) => {
+  const list = (name: string) => within(root).getByRole('list', { name });
+  const body = list('fn_compute').closest<HTMLElement>('.overflow-y-auto')!;
+  const inner = body.clientWidth - parseFloat(getComputedStyle(body).paddingLeft) * 2;
+  for (const name of ['fn_compute', 'fn_gpu']) {
+    await expect(Math.abs(list(name).getBoundingClientRect().width - inner), name).toBeLessThan(1);
+  }
+  // The groups, label and marks: they start on one line. Their marks may not, under lines of
+  // counts that wrap differently in each share.
+  const small = SMALL.map((name) => list(name).parentElement!.getBoundingClientRect());
+  await expect(new Set(small.map((box) => Math.round(box.top))).size).toBe(1);
+  const widths = small.map((box) => box.width);
+  await expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1);
+  // Each group is as tall as what it holds, not stretched to the tallest of the line: its label
+  // sits at its top, not centred in a stretched line of counts.
+  for (const name of SMALL) {
+    const group = list(name).parentElement!.getBoundingClientRect();
+    const label = within(list(name).parentElement!).getByText(name).getBoundingClientRect();
+    await expect(label.top - group.top, name).toBeLessThan(3);
+  }
+  // The 26 storage hosts wrap inside their share.
+  const rows = new Set(
+    nodesOf(list('fn_storage')).map((node) => Math.round(node.getBoundingClientRect().top))
+  );
+  await expect(rows.size).toBeGreaterThan(1);
+};
+
+/**
+ * In a map body 707px wide, the width the BlueBanquise UI gives its map at 1600px, the two wide
+ * groups run full width and the four small ones share one line at equal widths, their marks
+ * wrapping inside. The arrow keys follow the marks as drawn, also inside a share that wraps and
+ * between shares whose marks start at different heights.
+ */
+export const WrapSharesALineAtEqualWidths: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    groups: CLUSTER_SHAPE,
+    groupLayout: 'wrap',
+    card: false,
+    showCounts: false,
+    showGroupCounts: true,
+    ariaLabel: 'Cluster map',
+  },
+  render: (args) => (
+    <div className="w-[707px]">
+      <NodeGrid {...args} />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await expectSharedLine(canvasElement);
+    const list = (name: string) => canvas.getByRole('list', { name });
+    const storage = nodesOf(list('fn_storage'));
+    const top = (element: Element) => Math.round(element.getBoundingClientRect().top);
+    const perRow = storage.filter((node) => top(node) === top(storage[0]!)).length;
+    // Down and up inside the storage share: the same column, one row lower, then back.
+    storage[1]!.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(storage[1 + perRow]).toHaveFocus();
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(storage[1]).toHaveFocus();
+    // Along the line, from the end of one share to the start of the next, in reading order.
+    const service = nodesOf(list('fn_service'));
+    service.at(-1)!.focus();
+    await userEvent.keyboard(`{${keyToEnd()}}`);
+    await expect(storage[0]).toHaveFocus();
+    // Up from the first row of a share, to the row drawn above it: the first row of a share
+    // beside, when its line of counts is shorter, else the last row of the wide group.
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(top(document.activeElement!)).toBeLessThan(top(storage[0]!));
+    const firsts = SMALL.map((name) => nodesOf(list(name))[0]!);
+    const highest = firsts.reduce((a, b) => (top(a) <= top(b) ? a : b));
+    highest.focus();
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(list('fn_gpu').contains(document.activeElement)).toBe(true);
+  },
+};
+
+/** At 1920px, with the room for many more, the four small groups still share a single line. */
+export const WrapSharesALineOnADesktop: Story = {
+  ...WrapSharesALineAtEqualWidths,
+  globals: { viewport: { value: 'desktop', isRotated: false } },
+  render: (args) => <NodeGrid {...args} />,
+  play: async ({ canvasElement }) => {
+    await expect(window.innerWidth).toBe(1920);
+    await expectSharedLine(canvasElement);
+  },
+};
+
 /** At 375px the wrapped groups and their lines stay in the card; the page does not scroll sideways. */
 export const WrapLayoutMobileChecks: Story = {
   ...States,
@@ -1848,13 +1964,16 @@ export const WrapLayoutMobileChecks: Story = {
   },
 };
 
-/** The wrapped groups and the group lines start at the start edge; each count reads left to right. */
+/**
+ * The wrapped groups and the group lines start at the start edge; each count reads left to right.
+ * The box gives each share room for its line of counts beside its label.
+ */
 export const GroupLinesMirrorInRightToLeft: Story = {
   tags: ['!dev', '!autodocs'],
   args: { groups: WRAP_GROUPS, groupLayout: 'wrap', showGroupCounts: true },
   render: (args) =>
     bothDirections(() => (
-      <div className="w-[400px]">
+      <div className="w-[560px]">
         <NodeGrid {...args} />
       </div>
     )),

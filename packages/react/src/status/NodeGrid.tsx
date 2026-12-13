@@ -99,10 +99,10 @@ export type NodeGridProps = {
    */
   showGroupCounts?: boolean;
   /**
-   * `stack` (default): one group under the other, each across the whole width. `wrap`: a group is
-   * as wide as its marks on one line and shares its line with the next groups when they fit,
-   * growing to fill what is left; a group too wide for one line takes a line of its own and wraps
-   * its marks. The arrow keys move as the marks are drawn, into the group beside or below.
+   * `stack` (default): one group under the other, each across the whole width. `wrap`: a group
+   * marked `wide` takes a line of its own, across the whole width; the others share lines at equal
+   * widths, as many to a line as their 9rem minimum allows, and wrap their marks inside their
+   * share. The arrow keys move as the marks are drawn, into the group beside or below.
    */
   groupLayout?: NodeGridGroupLayout;
   /**
@@ -243,6 +243,11 @@ const entryKey = (entry: NodeGridEntry) =>
     : entry.kind === 'marker'
       ? entry.marker.id
       : entry.status;
+
+// In a wrap, a group that is not wide takes an equal share of its line (flex 1 1 0), and no less
+// than 9rem: room for its line, a label and a size such as "fn_management 4 nodes", and for seven
+// marks on a row. Never more than the grid itself, so a narrow grid does not scroll sideways.
+const WRAP_SHARE = 'min-w-[min(9rem,100%)] flex-1';
 
 const NODE_ATTR = 'data-node';
 
@@ -474,7 +479,9 @@ export const NodeGrid = ({
         className={clsx(
           'overflow-y-auto',
           card ? 'px-4 py-3' : 'p-1',
-          groupLayout === 'wrap' ? 'flex flex-wrap gap-x-6 gap-y-3' : 'grid gap-3'
+          // `items-start`: a group as tall as its own content, not stretched to the tallest of
+          // its line, which would push its marks down under a taller line of counts.
+          groupLayout === 'wrap' ? 'flex flex-wrap items-start gap-x-6 gap-y-3' : 'grid gap-3'
         )}
         style={{ maxHeight }}
       >
@@ -502,8 +509,10 @@ export const NodeGrid = ({
             return (
               <div
                 key={group.id}
-                // In a wrap, as wide as the marks on one line, then a share of what is left.
-                className={clsx('grid gap-1.5', groupLayout === 'wrap' && 'min-w-0 grow')}
+                className={clsx(
+                  'grid gap-1.5',
+                  groupLayout === 'wrap' && (group.wide ? 'basis-full' : WRAP_SHARE)
+                )}
               >
                 {line ? (
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
