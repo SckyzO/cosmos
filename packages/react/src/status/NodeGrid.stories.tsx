@@ -1981,6 +1981,7 @@ export const WrapSharesALineAtEqualWidths: Story = {
 /** At 1920px, with the room for many more, the four small groups still share a single line. */
 export const WrapSharesALineOnADesktop: Story = {
   ...WrapSharesALineAtEqualWidths,
+  tags: ['!dev', '!autodocs'],
   globals: { viewport: { value: 'desktop', isRotated: false } },
   render: (args) => <NodeGrid {...args} />,
   play: async ({ canvasElement }) => {
