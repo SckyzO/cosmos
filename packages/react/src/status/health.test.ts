@@ -8,6 +8,7 @@ import {
   flattenChecks,
   groupWorst,
   latestCheck,
+  nameParts,
   sortChecks,
   sortGroups,
   worstStatus,
@@ -137,5 +138,29 @@ describe('latestCheck', () => {
 
   it('is undefined when no check has a time', () => {
     expect(latestCheck([check('a', 'OK')])).toBeUndefined();
+  });
+});
+
+describe('nameParts', () => {
+  it('cuts a name after each underscore, hyphen and dot', () => {
+    expect(nameParts('ssh_check_ram_ecc_errors')).toEqual([
+      'ssh_',
+      'check_',
+      'ram_',
+      'ecc_',
+      'errors',
+    ]);
+    expect(nameParts('disk-usage.root')).toEqual(['disk-', 'usage.', 'root']);
+  });
+
+  it('keeps the characters: joining the parts gives the name back', () => {
+    for (const name of ['a__b', '-lead', 'trail_', 'plain', '']) {
+      expect(nameParts(name).join('')).toBe(name);
+    }
+  });
+
+  it('leaves a name with no separator in one piece', () => {
+    expect(nameParts('Primary DB')).toEqual(['Primary DB']);
+    expect(nameParts('')).toEqual(['']);
   });
 });

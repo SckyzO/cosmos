@@ -239,6 +239,90 @@ export const PagerIsANavigation: Story = {
   },
 };
 
+const GrowingTable = ({ pagination }: { pagination: 'auto' | true }) => {
+  const [count, setCount] = useState(6);
+  return (
+    <>
+      <Button onClick={() => setCount(60)}>Add rows</Button>
+      <DataTable
+        rows={makeHosts(count)}
+        columns={columns}
+        rowKey={(r) => r.host}
+        pagination={pagination}
+      />
+    </>
+  );
+};
+
+/** `pagination="auto"` draws no footer on one page, and brings it back once the rows pass a page. */
+export const AutoPaginationDropsTheFooterOnOnePage: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <GrowingTable pagination="auto" />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole('row')).toHaveLength(7);
+    await expect(canvas.queryByRole('navigation', { name: 'Pagination' })).toBeNull();
+    await userEvent.click(canvas.getByRole('button', { name: 'Add rows' }));
+    await expect(canvas.getByRole('navigation', { name: 'Pagination' })).toBeVisible();
+    await expect(canvas.getAllByRole('row')).toHaveLength(26);
+  },
+};
+
+/** A table without the prop keeps its footer on one page, as `pagination` set to `true`. */
+export const FooterStaysWithoutThePaginationProp: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <>
+      <DataTable
+        aria-label="Default"
+        rows={makeHosts(6)}
+        columns={columns}
+        rowKey={(r) => r.host}
+      />
+      <GrowingTable pagination />
+    </>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole('navigation')).toHaveLength(2);
+  },
+};
+
+/** `pagination="auto"` keeps the footer on one page when it offers a page-size select. */
+export const AutoPaginationKeepsThePageSizeSelect: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <DataTable
+      rows={makeHosts(6)}
+      columns={columns}
+      rowKey={(r) => r.host}
+      pagination="auto"
+      pageSizeOptions={[10, 25]}
+    />
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('navigation', { name: 'Pagination' })).toBeVisible();
+  },
+};
+
+/** `pagination={false}` draws every row and no footer, whatever `pageSize` says. */
+export const NoPaginationDrawsEveryRow: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <DataTable
+      rows={makeHosts(60)}
+      columns={columns}
+      rowKey={(r) => r.host}
+      pagination={false}
+      pageSize={5}
+      pageSizeOptions={[5, 10]}
+    />
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole('row')).toHaveLength(61);
+    await expect(canvas.queryByRole('navigation', { name: 'Pagination' })).toBeNull();
+    await expect(canvas.queryByRole('button', { name: 'Show all' })).toBeNull();
+  },
+};
+
 const mobile: Story = {
   globals: mobileViewport,
   render: () => <DataTable rows={rows} columns={columns} rowKey={(r) => r.host} pageSize={10} />,
