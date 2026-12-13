@@ -5,6 +5,30 @@ All notable changes to `@sckyzo/cosmos-react` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.10.1...@sckyzo/cosmos-react@0.11.0) (2026-12-13)
+
+
+### Features
+
+* **react:** add group counts and a wrapping layout to NodeGrid ([afe2475](https://github.com/SckyzO/cosmos/commit/afe24750870fd801d4e9ca491c4a0727847baec0))
+* **react:** give NodeGrid declared states, fills and markers ([83b4af3](https://github.com/SckyzO/cosmos/commit/83b4af35ef84f8e6e93455ff00963d707b3df5a5)), closes [#685](https://github.com/SckyzO/cosmos/issues/685)
+* **react:** let a DataTable drop its pagination footer ([f610093](https://github.com/SckyzO/cosmos/commit/f610093c2f0515efc999062944c876a613b49e17)), closes [#686](https://github.com/SckyzO/cosmos/issues/686)
+* **react:** let HealthCheckList widen its name column ([bdda004](https://github.com/SckyzO/cosmos/commit/bdda004f15f4eca98b048a1d04d33b909ef0bdc5)), closes [#684](https://github.com/SckyzO/cosmos/issues/684)
+* **react:** let NodeGrid sit in a card of the host's ([6b8515f](https://github.com/SckyzO/cosmos/commit/6b8515f9d3fa65a61909201d5788a75aa64526eb))
+* **react:** name the type of NodeGrid's group layout ([73568af](https://github.com/SckyzO/cosmos/commit/73568af654bc846342f501d4ab9d0621ebb9f925))
+
+
+### Bug Fixes
+
+* **react:** bring the OK and WARN marks to 3:1 in the light themes ([e3de958](https://github.com/SckyzO/cosmos/commit/e3de9580e8ad704b5a245999ad71c86ab780b528))
+* **react:** keep Avatar's status dot in forced-colors mode ([551645a](https://github.com/SckyzO/cosmos/commit/551645ad056c5aacd37bc691c4251a8d4eb83c58))
+* **react:** keep status marks in forced-colors mode ([2fbd5d8](https://github.com/SckyzO/cosmos/commit/2fbd5d8cb78ee7b0518c036b7db2bfe6f7e9cb86))
+
+
+### Performance Improvements
+
+* **react:** count NodeGrid's legend and group lines once per change ([eca2711](https://github.com/SckyzO/cosmos/commit/eca2711cf61712b4ee2d3e22a3fd650ff5e39fe7))
+
 ## [0.10.1](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.10.0...@sckyzo/cosmos-react@0.10.1) (2026-12-12)
 
 
