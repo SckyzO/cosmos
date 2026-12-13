@@ -124,7 +124,7 @@ for (const forcedColors of ['none', 'active'] as const) {
 }
 
 for (const forcedColors of ['none', 'active'] as const) {
-  test(`a NodeGrid state keeps its fill and its marker, forced colors ${forcedColors}`, async ({
+  test(`a NodeGrid state keeps its fill, and a marker its dot, forced colors ${forcedColors}`, async ({
     page,
   }) => {
     await page.emulateMedia({ forcedColors });
@@ -147,13 +147,12 @@ for (const forcedColors of ['none', 'active'] as const) {
           `the ${state} ${fill} mark differs from the card`
         ).toBeGreaterThan(48);
       }
-      const marked = named(`${intent}-square, ${state} hollow square, Flagged`);
-      const { card, at } = await sample(page, marked, [CENTRE]);
-      expect(
-        distance(at[0]!, card),
-        `the marker on ${state} differs from the card`
-      ).toBeGreaterThan(48);
     }
+    // The story's one marker, a `danger` dot, on a hollow square, so the card is around it: its
+    // opt-out does not depend on the mark under it.
+    const marked = named('neutral-square, Neutral hollow square, Flagged');
+    const { card, at } = await sample(page, marked, [CENTRE]);
+    expect(distance(at[0]!, card), 'the marker dot differs from the card').toBeGreaterThan(48);
   });
 }
 
