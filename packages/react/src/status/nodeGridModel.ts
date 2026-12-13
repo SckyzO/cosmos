@@ -1,15 +1,24 @@
 import type { ReactNode } from 'react';
+import type { Intent } from '../ui/intent';
 import { SEVERITY_ORDER, type HealthCounts } from './health';
 import type { HealthStatus } from './types';
 
 /** One node: a host, a rack unit, a pod. Drawn as one mark. */
 export type NodeGridNode = {
   id: string;
+  /** Decides the header counts, what `show` draws and the status legend, with or without a `state`. */
   status: HealthStatus;
   /** What the node is called. Default: its `id`. */
   label?: string;
   /** More for the tooltip, under the status: a reason, a metric. Plain text, the tooltip is not interactive. */
   detail?: ReactNode;
+  /**
+   * The id of one of the grid's `states`. The node takes its look and is named by its label
+   * ("c017, Maintenance"); `status` still decides the counts, `show` and the status legend.
+   */
+  state?: string;
+  /** The id of one of the grid's `markers`: a dot at the centre of the mark, named after the state. */
+  marker?: string;
 };
 
 /** A group of nodes with a label above it: a room, a rack, a cluster. */
@@ -24,6 +33,176 @@ export type NodeGridShow = 'all' | 'alerting';
 
 /** The shape of a mark. */
 export type NodeGridMark = 'square' | 'diamond' | 'circle';
+
+/**
+ * The color of a state or a marker: a meaning from `Intent`, or `teal` or `violet`, two category
+ * colors that carry none. `brand` is left out: the accent can be red, green or amber, and a state
+ * in it would pass for a status.
+ */
+export type NodeGridIntent =
+  Extract<Intent, 'neutral' | 'info' | 'success' | 'warning' | 'danger'> | 'teal' | 'violet';
+
+/** How a mark is filled: with its color, with stripes of it, or not at all, inside a border of it. */
+export type NodeGridFill = 'solid' | 'hatched' | 'hollow';
+
+/**
+ * A state of the app's own (maintenance, drained, powered off), declared once on the grid and named
+ * by its nodes. It is the whole look of its nodes and the word of their name; their `status` still
+ * decides the counts, `show` and the status legend.
+ */
+export type NodeGridState = {
+  id: string;
+  /** Said in a node's name and tooltip, written in the legend and the group counts. */
+  label: string;
+  intent: NodeGridIntent;
+  /** Default `solid`. */
+  fill?: NodeGridFill;
+  /** Default `square`. `marks` does not apply to a node with a state: the state is its whole look. */
+  shape?: NodeGridMark;
+};
+
+/** A dot at the centre of a node's mark, on top of its state: an error under a maintenance. */
+export type NodeGridMarker = {
+  id: string;
+  /** Said after the state in a node's name: "c017, Maintenance, error under maintenance". */
+  label: string;
+  intent: NodeGridIntent;
+};
+
+/** The states and the markers a grid declares, in the order given and by id. */
+export type NodeGridCatalog = {
+  states: readonly NodeGridState[];
+  markers: readonly NodeGridMarker[];
+  stateById: ReadonlyMap<string, NodeGridState>;
+  markerById: ReadonlyMap<string, NodeGridMarker>;
+};
+
+export const catalogOf = (
+  states: readonly NodeGridState[] = [],
+  markers: readonly NodeGridMarker[] = []
+): NodeGridCatalog => ({
+  states,
+  markers,
+  stateById: new Map(states.map((state) => [state.id, state])),
+  markerById: new Map(markers.map((marker) => [marker.id, marker])),
+});
+
+/** The state a node names, when the grid declares it. */
+export const stateOf = (node: NodeGridNode, catalog: NodeGridCatalog) =>
+  node.state === undefined ? undefined : catalog.stateById.get(node.state);
+
+/** The marker a node carries, when the grid declares it. */
+export const markerOf = (node: NodeGridNode, catalog: NodeGridCatalog) =>
+  node.marker === undefined ? undefined : catalog.markerById.get(node.marker);
+
+/** How a mark is drawn: in the color of a status, or in the intent and the fill of a state. */
+export type NodeGridLook =
+  | { kind: 'status'; status: HealthStatus; shape: NodeGridMark }
+  | { kind: 'state'; intent: NodeGridIntent; fill: NodeGridFill; shape: NodeGridMark };
+
+/** The look of the nodes of a state, and of its legend entry: `solid` and `square` by default. */
+export const stateLook = (state: NodeGridState): NodeGridLook => ({
+  kind: 'state',
+  intent: state.intent,
+  fill: state.fill ?? 'solid',
+  shape: state.shape ?? 'square',
+});
+
+/** The look of a status, in the shape `marks` gives it: a square unless it is listed. */
+export const statusLook = (
+  status: HealthStatus,
+  marks?: Partial<Record<HealthStatus, NodeGridMark>>
+): NodeGridLook => ({ kind: 'status', status, shape: marks?.[status] ?? 'square' });
+
+/**
+ * The look of a node: its state's, or its status's when it names no state or one the grid does
+ * not declare. Never both, so two looks never land on one mark.
+ */
+export const lookOf = (
+  node: NodeGridNode,
+  catalog: NodeGridCatalog,
+  marks?: Partial<Record<HealthStatus, NodeGridMark>>
+): NodeGridLook => {
+  const state = stateOf(node, catalog);
+  return state ? stateLook(state) : statusLook(node.status, marks);
+};
+
+/** An entry of the legend, or of a group's line, with how many nodes are in it. */
+export type NodeGridEntry =
+  | { kind: 'state'; state: NodeGridState; count: number }
+  | { kind: 'status'; status: HealthStatus; count: number }
+  | { kind: 'marker'; marker: NodeGridMarker; count: number };
+
+// How many of `nodes` are in each declared state and carry each declared marker, and, for the
+// nodes with no declared state, how many have each status.
+const tally = (nodes: Iterable<NodeGridNode>, catalog: NodeGridCatalog) => {
+  const states = new Map(catalog.states.map((state) => [state.id, 0]));
+  const markers = new Map(catalog.markers.map((marker) => [marker.id, 0]));
+  const statuses: HealthCounts = { OK: 0, WARN: 0, CRIT: 0, UNKNOWN: 0, INFO: 0 };
+  for (const node of nodes) {
+    const state = stateOf(node, catalog);
+    if (state) states.set(state.id, (states.get(state.id) ?? 0) + 1);
+    else statuses[node.status] += 1;
+    const marker = markerOf(node, catalog);
+    if (marker) markers.set(marker.id, (markers.get(marker.id) ?? 0) + 1);
+  }
+  return { states, markers, statuses };
+};
+
+/**
+ * The entries of the legend of a grid that declares states or markers: every state in the order
+ * given, 0 included; then the status of the nodes that have no state, worst first; then every
+ * marker, 0 included. Each counts the nodes of `groups`: the host's groups, as the header counts
+ * them, whatever `show` leaves out. A legend that lists the same entries from one minute to the
+ * next stays in place on a live screen.
+ */
+export const legendEntries = (
+  groups: readonly NodeGridGroup[],
+  catalog: NodeGridCatalog
+): NodeGridEntry[] => {
+  const counts = tally(
+    groups.flatMap((group) => group.nodes),
+    catalog
+  );
+  return [
+    ...catalog.states.map((state) => ({
+      kind: 'state' as const,
+      state,
+      count: counts.states.get(state.id) ?? 0,
+    })),
+    ...SEVERITY_ORDER.filter((status) => counts.statuses[status] > 0).map((status) => ({
+      kind: 'status' as const,
+      status,
+      count: counts.statuses[status],
+    })),
+    ...catalog.markers.map((marker) => ({
+      kind: 'marker' as const,
+      marker,
+      count: counts.markers.get(marker.id) ?? 0,
+    })),
+  ];
+};
+
+/**
+ * The state and marker ids the nodes name and the grid does not declare, each once, in the order
+ * met. The host's bug: those nodes are drawn and named by their status, and the grid warns.
+ */
+export const undeclaredIds = (
+  groups: readonly NodeGridGroup[],
+  catalog: NodeGridCatalog
+): { states: string[]; markers: string[] } => {
+  const states = new Set<string>();
+  const markers = new Set<string>();
+  for (const group of groups) {
+    for (const node of group.nodes) {
+      if (node.state !== undefined && !catalog.stateById.has(node.state)) states.add(node.state);
+      if (node.marker !== undefined && !catalog.markerById.has(node.marker)) {
+        markers.add(node.marker);
+      }
+    }
+  }
+  return { states: [...states], markers: [...markers] };
+};
 
 /** How many nodes there are of each status, in every group, whatever `show` hides. */
 export const countNodes = (groups: readonly NodeGridGroup[]): HealthCounts => {

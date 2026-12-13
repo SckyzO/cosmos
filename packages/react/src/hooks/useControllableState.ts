@@ -86,9 +86,10 @@ declare const process: { env: { NODE_ENV?: string } };
 /**
  * Whether the host app is a production build. Bundlers (Vite, webpack, Next) replace
  * `process.env.NODE_ENV` at build time, as React's own warnings rely on; without a bundler
- * `process` doesn't exist, and the ReferenceError means "not a production build".
+ * `process` doesn't exist, and the ReferenceError means "not a production build". The
+ * components' development warnings read it too.
  */
-const isProductionBuild = (() => {
+export const isProductionBuild = (() => {
   try {
     return process.env.NODE_ENV === 'production';
   } catch {

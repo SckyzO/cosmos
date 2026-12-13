@@ -6,6 +6,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 // reports the author's colors, so this spec reads the pixels of a screenshot. The story tests
 // cannot emulate a media feature; this spec can. In CI it runs against the static build.
 const EVERY_STATUS = 'monitoring-node-grid--every-status';
+const FILLS = 'monitoring-node-grid--fills';
 const HEALTH_DOT = 'status-health-dot--labelled';
 const MATRIX_DOTS = 'monitoring-health-matrix--every-status';
 const MATRIX_SQUARES = 'monitoring-health-matrix--every-status-squares';
@@ -60,8 +61,11 @@ const sample = async (
   return { card: card!, at };
 };
 
-// The centre of a 16px node box.
+// Points of a 16px node box: its centre; a point on a stripe of the hatch, 3px of color every
+// 5px along 135° from the top left corner; a point on the 2px border of a hollow square.
 const CENTRE = [8, 8] as const;
+const ON_STRIPE = [8, 7] as const;
+const ON_BORDER = [1, 8] as const;
 
 const nodeOf = (page: Page, status: string) =>
   page.locator(`[data-node][aria-label$=", ${status}"]`).first();
@@ -114,6 +118,40 @@ for (const forcedColors of ['none', 'active'] as const) {
         const { card, at } = await sample(page, cell.locator('span').first(), [point]);
         expect(distance(at[0]!, card), `${story}: the ${status} mark differs`).toBeGreaterThan(48);
       }
+    }
+  });
+}
+
+for (const forcedColors of ['none', 'active'] as const) {
+  test(`a NodeGrid state keeps its fill and its marker, forced colors ${forcedColors}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors });
+    await open(page, FILLS);
+    const named = (name: string) => page.getByRole('img', { name, exact: true });
+    for (const intent of ['success', 'warning', 'danger', 'info', 'neutral', 'teal', 'violet']) {
+      const state = intent[0]!.toUpperCase() + intent.slice(1);
+      for (const [fill, point] of [
+        ['solid', CENTRE],
+        ['hatched', ON_STRIPE],
+        ['hollow', ON_BORDER],
+      ] as const) {
+        const { card, at } = await sample(
+          page,
+          named(`${intent}-square, ${state} ${fill} square`),
+          [point]
+        );
+        expect(
+          distance(at[0]!, card),
+          `the ${state} ${fill} mark differs from the card`
+        ).toBeGreaterThan(48);
+      }
+      const marked = named(`${intent}-square, ${state} hollow square, Flagged`);
+      const { card, at } = await sample(page, marked, [CENTRE]);
+      expect(
+        distance(at[0]!, card),
+        `the marker on ${state} differs from the card`
+      ).toBeGreaterThan(48);
     }
   });
 }

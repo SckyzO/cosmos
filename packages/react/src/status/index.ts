@@ -19,7 +19,16 @@ export type {
   StaleBadgeLabels,
   StatusBadgeLabels,
 } from './labels';
-export type { NodeGridGroup, NodeGridMark, NodeGridNode, NodeGridShow } from './nodeGridModel';
+export type {
+  NodeGridFill,
+  NodeGridGroup,
+  NodeGridIntent,
+  NodeGridMark,
+  NodeGridMarker,
+  NodeGridNode,
+  NodeGridShow,
+  NodeGridState,
+} from './nodeGridModel';
 export { type HealthStatus, STATUS_PILL, STATUS_DOT } from './types';
 export {
   type HealthCheck,

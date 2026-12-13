@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
-import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { useState, type ReactNode } from 'react';
+import { expect, fn, spyOn, userEvent, waitFor, within } from 'storybook/test';
 import {
   bothDirections,
   directionBox,
@@ -17,8 +17,17 @@ import {
   portalDocsParams,
   withCanvasPadding,
 } from '../storybook-helpers';
+import { SegmentedControl } from '../forms/SegmentedControl';
 import { NodeGrid, type NodeGridProps } from './NodeGrid';
-import type { NodeGridGroup } from './nodeGridModel';
+import type {
+  NodeGridFill,
+  NodeGridGroup,
+  NodeGridIntent,
+  NodeGridMark,
+  NodeGridMarker,
+  NodeGridNode,
+  NodeGridState,
+} from './nodeGridModel';
 import type { HealthStatus } from './types';
 import { LabelsProvider } from '../labels/LabelsProvider';
 
@@ -75,6 +84,260 @@ const firstWith = (status: HealthStatus) => ALL_NODES.find((node) => node.status
 const nameOf = (node: (typeof ALL_NODES)[number], word: string) => `${node.label}, ${word}`;
 
 const SHAPES = { CRIT: 'square', WARN: 'diamond', OK: 'circle' } as const;
+
+// A cluster of 488 hosts in six groups, read through five layers: what a mark says about a host
+// changes with the layer. Each layer declares its states, and each host names one, keeping a
+// status for the counts.
+const FUNCTIONS = [
+  { id: 'fn_compute', size: 384, prefix: 'c', slurm: true },
+  { id: 'fn_gpu', size: 64, prefix: 'g', slurm: true },
+  { id: 'fn_storage', size: 24, prefix: 's', slurm: false },
+  { id: 'fn_login', size: 8, prefix: 'l', slurm: true },
+  { id: 'fn_management', size: 4, prefix: 'mg', slurm: false },
+  { id: 'fn_service', size: 4, prefix: 'sv', slurm: false },
+];
+
+type Host = {
+  name: string;
+  fn: string;
+  rack: number;
+  supervision: 'ok' | 'error' | 'maintenance' | 'unknown';
+  hiddenError: boolean;
+  power: 'on' | 'off' | 'bmc' | 'unknown';
+  slurm: 'idle' | 'mixed' | 'allocated' | 'drained' | 'down' | 'unknown' | 'none';
+  alert: 'critical' | 'warning' | 'none';
+};
+
+const HOSTS: Host[] = (() => {
+  const random = seeded(11);
+  const pick = <T extends string>(odds: readonly (readonly [T, number])[], rest: T): T => {
+    let roll = random();
+    for (const [value, chance] of odds) {
+      if (roll < chance) return value;
+      roll -= chance;
+    }
+    return rest;
+  };
+  return FUNCTIONS.flatMap(({ id, size, prefix, slurm }) =>
+    Array.from({ length: size }, (_, index): Host => {
+      const supervision = pick(
+        [
+          ['maintenance', 0.03],
+          ['error', 0.02],
+          ['unknown', 0.01],
+        ] as const,
+        'ok'
+      );
+      const power = pick(
+        [
+          ['off', 0.02],
+          ['bmc', 0.005],
+          ['unknown', 0.01],
+        ] as const,
+        'on'
+      );
+      const running = pick(
+        [
+          ['drained', 0.03],
+          ['down', 0.02],
+          ['unknown', 0.01],
+          ['idle', 0.3],
+          ['mixed', 0.2],
+        ] as const,
+        'allocated'
+      );
+      return {
+        name: `${prefix}${String(index + 1).padStart(3, '0')}`,
+        fn: id,
+        rack: Math.floor(index / 32) + 1,
+        supervision,
+        // An error the maintenance hides: the federated layer keeps it as a marker.
+        hiddenError: supervision === 'maintenance' && random() < 0.4,
+        power,
+        slurm: !slurm ? 'none' : power === 'off' ? 'down' : running,
+        alert: pick(
+          [
+            ['critical', 0.03],
+            ['warning', 0.06],
+          ] as const,
+          'none'
+        ),
+      };
+    })
+  );
+})();
+
+type Layer = 'federated' | 'supervision' | 'power' | 'slurm' | 'alerts';
+
+type LayerView = {
+  label: string;
+  states: NodeGridState[];
+  markers?: NodeGridMarker[];
+  node: (host: Host) => Pick<NodeGridNode, 'status' | 'state' | 'marker'>;
+};
+
+const UNKNOWN_STATE: NodeGridState = {
+  id: 'unknown',
+  label: 'Unknown or old data',
+  intent: 'neutral',
+};
+
+const SUPERVISION_STATUS = {
+  ok: 'OK',
+  error: 'CRIT',
+  maintenance: 'INFO',
+  unknown: 'UNKNOWN',
+} as const satisfies Record<Host['supervision'], HealthStatus>;
+
+const SUPERVISION_STATES: NodeGridState[] = [
+  { id: 'ok', label: 'OK', intent: 'success' },
+  { id: 'error', label: 'Error', intent: 'danger' },
+  { id: 'maintenance', label: 'Maintenance', intent: 'info', fill: 'hatched' },
+];
+
+const LAYERS: Record<Layer, LayerView> = {
+  federated: {
+    label: 'Federated',
+    states: [...SUPERVISION_STATES, UNKNOWN_STATE],
+    markers: [{ id: 'hidden', label: 'Error under maintenance', intent: 'danger' }],
+    node: (host) => {
+      const state = host.power === 'bmc' ? 'error' : host.supervision;
+      return {
+        status: SUPERVISION_STATUS[state],
+        state,
+        ...(host.hiddenError ? { marker: 'hidden' } : {}),
+      };
+    },
+  },
+  supervision: {
+    label: 'Supervision',
+    states: [...SUPERVISION_STATES, { ...UNKNOWN_STATE, label: 'Never probed' }],
+    node: (host) => ({ status: SUPERVISION_STATUS[host.supervision], state: host.supervision }),
+  },
+  power: {
+    label: 'Power',
+    states: [
+      { id: 'on', label: 'On', intent: 'success' },
+      // Not a fault: a ring, never an error color.
+      { id: 'off', label: 'Off', intent: 'neutral', fill: 'hollow' },
+      { id: 'bmc', label: 'BMC error', intent: 'danger' },
+      UNKNOWN_STATE,
+    ],
+    node: (host) => ({
+      status: ({ on: 'OK', off: 'INFO', bmc: 'CRIT', unknown: 'UNKNOWN' } as const)[host.power],
+      state: host.power,
+    }),
+  },
+  slurm: {
+    label: 'Slurm',
+    states: [
+      { id: 'idle', label: 'Idle', intent: 'success' },
+      { id: 'mixed', label: 'Mixed', intent: 'teal' },
+      { id: 'allocated', label: 'Allocated', intent: 'violet' },
+      { id: 'drained', label: 'Drained', intent: 'warning', fill: 'hatched' },
+      { id: 'down', label: 'Down', intent: 'danger' },
+      UNKNOWN_STATE,
+      { id: 'none', label: 'Not a Slurm node', intent: 'neutral', fill: 'hollow' },
+    ],
+    node: (host) => ({
+      status: (
+        {
+          idle: 'OK',
+          mixed: 'OK',
+          allocated: 'OK',
+          drained: 'WARN',
+          down: 'CRIT',
+          unknown: 'UNKNOWN',
+          none: 'OK',
+        } as const
+      )[host.slurm],
+      state: host.slurm,
+    }),
+  },
+  alerts: {
+    label: 'Alerts',
+    states: [
+      { id: 'critical', label: 'Critical', intent: 'danger' },
+      { id: 'warning', label: 'Warning', intent: 'warning' },
+      { id: 'none', label: 'No alert', intent: 'neutral', fill: 'hollow' },
+    ],
+    node: (host) => ({
+      status: ({ critical: 'CRIT', warning: 'WARN', none: 'OK' } as const)[host.alert],
+      state: host.alert,
+    }),
+  },
+};
+
+const LAYER_IDS = Object.keys(LAYERS) as Layer[];
+
+// The groups of each layer, built once: the hosts, by function, in the order of the cluster.
+const LAYER_GROUPS = Object.fromEntries(
+  LAYER_IDS.map((layer) => [
+    layer,
+    FUNCTIONS.map(({ id }) => ({
+      id,
+      label: id,
+      nodes: HOSTS.filter((host) => host.fn === id).map((host) => ({
+        id: host.name,
+        ...LAYERS[layer].node(host),
+        detail: `${host.fn} · rack ${host.rack}`,
+      })),
+    })),
+  ])
+) as Record<Layer, NodeGridGroup[]>;
+
+// Every intent in each fill and on each shape: the states of the `Fills` story.
+const INTENTS: NodeGridIntent[] = [
+  'success',
+  'warning',
+  'danger',
+  'info',
+  'neutral',
+  'teal',
+  'violet',
+];
+const FILLS: NodeGridFill[] = ['solid', 'hatched', 'hollow'];
+const MARK_SHAPES: NodeGridMark[] = ['square', 'diamond', 'circle'];
+const INTENT_STATUS: Record<NodeGridIntent, HealthStatus> = {
+  success: 'OK',
+  warning: 'WARN',
+  danger: 'CRIT',
+  info: 'INFO',
+  neutral: 'UNKNOWN',
+  teal: 'OK',
+  violet: 'OK',
+};
+const capitalized = (word: string) => word[0]!.toUpperCase() + word.slice(1);
+
+const FILL_STATES: NodeGridState[] = FILLS.flatMap((fill) =>
+  MARK_SHAPES.flatMap((shape) =>
+    INTENTS.map((intent) => ({
+      id: `${intent}-${fill}-${shape}`,
+      label: `${capitalized(intent)} ${fill} ${shape}`,
+      intent,
+      fill,
+      shape,
+    }))
+  )
+);
+const FLAG: NodeGridMarker = { id: 'flag', label: 'Flagged', intent: 'danger' };
+
+// One group per fill: every intent on each shape, then the same with a marker.
+const FILL_GROUPS: NodeGridGroup[] = FILLS.map((fill) => ({
+  id: fill,
+  label: capitalized(fill),
+  nodes: [false, true].flatMap((flagged) =>
+    MARK_SHAPES.flatMap((shape) =>
+      INTENTS.map((intent) => ({
+        id: `${fill}-${shape}-${intent}${flagged ? '-flagged' : ''}`,
+        label: `${intent}-${shape}`,
+        status: INTENT_STATUS[intent],
+        state: `${intent}-${fill}-${shape}`,
+        ...(flagged ? { marker: FLAG.id } : {}),
+      }))
+    )
+  ),
+}));
 
 const meta = {
   title: 'Monitoring/Node Grid',
@@ -205,6 +468,56 @@ export const Translated: Story = {
     groups: GROUPS.map((group) => ({ ...group, label: group.label.replace('Room', 'Salle') })),
     marks: SHAPES,
     legend: true,
+  },
+};
+
+const ClusterMap = (args: NodeGridProps) => {
+  const [layer, setLayer] = useState<Layer>('federated');
+  const view = LAYERS[layer];
+  return (
+    <div className="space-y-3">
+      <SegmentedControl
+        aria-label="Layer"
+        size="sm"
+        options={LAYER_IDS.map((id) => ({ value: id, label: LAYERS[id].label }))}
+        value={layer}
+        onChange={setLayer}
+      />
+      <NodeGrid
+        {...args}
+        ariaLabel={`Cluster map, ${view.label} layer`}
+        groups={LAYER_GROUPS[layer]}
+        states={view.states}
+        markers={view.markers}
+      />
+    </div>
+  );
+};
+
+/**
+ * States of the app's own: a cluster of 488 hosts, read through five layers. Each layer declares
+ * its `states` (a label, an intent, a fill, a shape) and each host names one, keeping a status for
+ * the counts: a powered-off host is a hollow ring, not an error; a drained node is hatched. On the
+ * federated layer an error under maintenance is a dot on the hatched mark (`markers`). The legend
+ * lists every state of the layer with its count, 0 included.
+ */
+export const States: Story = {
+  args: { title: 'Cluster map', legend: true },
+  render: (args) => <ClusterMap {...args} />,
+};
+
+/**
+ * Every intent in each fill, on the three shapes, then the same with a marker. `teal` and
+ * `violet` are category colors; the others mean what they mean everywhere. A hatched mark lets
+ * the card show between its stripes; a hollow one is a border of its color.
+ */
+export const Fills: Story = {
+  args: {
+    title: 'Every intent in each fill',
+    showCounts: false,
+    groups: FILL_GROUPS,
+    states: FILL_STATES,
+    markers: [FLAG],
   },
 };
 
@@ -878,5 +1191,453 @@ export const TranslatedByLabels: Story = {
     ).toBeVisible();
     // The grid's own label wins over the provider's.
     await expect(canvas.getByText('Rien')).toBeVisible();
+  },
+};
+
+// ── Custom states ────────────────────────────────────────────────────────────
+
+// Two racks with a state on most nodes, a marker on one, and two nodes with none. Local rows: the
+// names and counts each check reads are easier to follow on ten nodes than on the cluster.
+const RACK_STATES: NodeGridState[] = [
+  { id: 'up', label: 'Up', intent: 'success' },
+  { id: 'error', label: 'Error', intent: 'danger' },
+  { id: 'maintenance', label: 'Maintenance', intent: 'info', fill: 'hatched' },
+  { id: 'off', label: 'Off', intent: 'neutral', fill: 'hollow', shape: 'circle' },
+  { id: 'drained', label: 'Drained', intent: 'warning', fill: 'hatched', shape: 'diamond' },
+];
+const RACK_MARKERS: NodeGridMarker[] = [
+  { id: 'hidden', label: 'error under maintenance', intent: 'danger' },
+];
+const rackNode = (id: string, status: HealthStatus, state?: string, marker?: string) => ({
+  id,
+  status,
+  detail: `${id} · rack ${id < 'c024' ? 1 : 2}`,
+  ...(state === undefined ? {} : { state }),
+  ...(marker === undefined ? {} : { marker }),
+});
+const RACKS_WITH_STATES: NodeGridGroup[] = [
+  {
+    id: 'r1',
+    label: 'Rack 1',
+    nodes: [
+      rackNode('c016', 'OK', 'up'),
+      rackNode('c017', 'INFO', 'maintenance'),
+      rackNode('c018', 'INFO', 'maintenance', 'hidden'),
+      rackNode('c019', 'CRIT', 'error'),
+      rackNode('c020', 'INFO', 'off'),
+      rackNode('c021', 'WARN', 'drained'),
+      rackNode('c022', 'OK'),
+      rackNode('c023', 'CRIT'),
+    ],
+  },
+  {
+    id: 'r2',
+    label: 'Rack 2',
+    nodes: [rackNode('c024', 'OK', 'up'), rackNode('c025', 'OK', 'up')],
+  },
+];
+const withStates = {
+  groups: RACKS_WITH_STATES,
+  states: RACK_STATES,
+  markers: RACK_MARKERS,
+  legend: true,
+} satisfies Partial<NodeGridProps>;
+
+const markOf = (node: Element) => node.firstElementChild as HTMLElement;
+const dotOf = (node: Element) => node.children[1] as HTMLElement | undefined;
+const legendTexts = (legend: HTMLElement) =>
+  within(legend)
+    .getAllByRole('listitem')
+    .map((item) => item.textContent);
+
+/** The header counts and `show="alerting"` follow `status`, whatever state a node names. */
+export const StatesKeepTheStatusCounts: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: withStates,
+  render: (args) => (
+    <div className="space-y-4">
+      <NodeGrid {...args} ariaLabel="All" />
+      <NodeGrid {...args} ariaLabel="Alerting" show="alerting" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const name of ['All', 'Alerting']) {
+      const grid = within(canvas.getByRole('group', { name }));
+      for (const text of ['2 CRIT', '1 WARN', '3 INFO', '4 OK']) {
+        await expect(grid.getByText(text)).toBeVisible();
+      }
+    }
+    // Alerting draws the nodes that are not OK: the OK ones are left out, "Up" or no state.
+    const alerting = canvas.getByRole('group', { name: 'Alerting' });
+    await expect(nodesOf(alerting).map((node) => node.getAttribute('aria-label'))).toEqual([
+      'c017, Maintenance',
+      'c018, Maintenance, error under maintenance',
+      'c019, Error',
+      'c020, Off',
+      'c021, Drained',
+      'c023, Critical',
+    ]);
+    await expect(within(alerting).queryByRole('list', { name: 'Rack 2' })).toBeNull();
+  },
+};
+
+/**
+ * A node with a state is named by the state's label in place of its status, with its marker
+ * after it; the tooltip says the same, the marker on a line of its own, then the detail.
+ */
+export const NodesAreNamedByTheirState: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: withStates,
+  play: async ({ canvas, canvasElement }) => {
+    await expect(nodesOf(canvasElement).map((node) => node.getAttribute('aria-label'))).toEqual([
+      'c016, Up',
+      'c017, Maintenance',
+      'c018, Maintenance, error under maintenance',
+      'c019, Error',
+      'c020, Off',
+      'c021, Drained',
+      'c022, OK',
+      'c023, Critical',
+      'c024, Up',
+      'c025, Up',
+    ]);
+    const marked = canvas.getByRole('img', { name: 'c018, Maintenance, error under maintenance' });
+    await userEvent.hover(marked);
+    const tip = await body(canvasElement).findByRole('tooltip');
+    await expect(Array.from(tip.children, (line) => (line as HTMLElement).textContent)).toEqual([
+      'c018',
+      'Maintenance',
+      'error under maintenance',
+      'c018 · rack 1',
+    ]);
+    await userEvent.unhover(marked);
+    // A node with no state keeps its status, in the tooltip as in its name.
+    await userEvent.hover(canvas.getByRole('img', { name: 'c023, Critical' }));
+    await waitFor(() =>
+      expect(
+        Array.from(
+          body(canvasElement).getByRole('tooltip').children,
+          (line) => (line as HTMLElement).textContent
+        )
+      ).toEqual(['c023', 'Critical', 'c023 · rack 1'])
+    );
+  },
+};
+
+/**
+ * With states, the legend lists every state with its count, 0 included, then the statuses of the
+ * nodes with none, then the markers; the counts cover every node, also under `show="alerting"`.
+ * Each swatch is drawn as its nodes are.
+ */
+export const LegendCountsEveryState: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    ...withStates,
+    states: [...RACK_STATES, { id: 'down', label: 'Down', intent: 'danger' }],
+  },
+  render: (args) => (
+    <div className="space-y-4">
+      <NodeGrid {...args} ariaLabel="All" />
+      <NodeGrid {...args} ariaLabel="Alerting" show="alerting" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const expected = [
+      'Up 3',
+      'Error 1',
+      'Maintenance 2',
+      'Off 1',
+      'Drained 1',
+      'Down 0',
+      'Critical 1',
+      'OK 1',
+      'error under maintenance 1',
+    ];
+    const all = canvas.getByRole('group', { name: 'All' });
+    const legend = within(all).getByRole('list', { name: 'Legend' });
+    await expect(legendTexts(legend)).toEqual(expected);
+    await expect(
+      legendTexts(
+        within(canvas.getByRole('group', { name: 'Alerting' })).getByRole('list', {
+          name: 'Legend',
+        })
+      )
+    ).toEqual(expected);
+
+    // Each swatch has the shape, the fill and the color of its nodes.
+    const swatch = (text: string) => markOf(within(legend).getByText(text).closest('li')!);
+    const look = (element: HTMLElement) => {
+      const style = getComputedStyle(element);
+      return [
+        element.offsetWidth,
+        style.rotate,
+        style.borderTopLeftRadius,
+        style.backgroundColor,
+        style.borderTopWidth,
+        // A border of no width takes the color of the text, which differs and draws nothing.
+        style.borderTopWidth === '0px' ? 'none' : style.borderTopColor,
+        style.maskImage,
+      ];
+    };
+    for (const [text, name] of [
+      ['Up', 'c016, Up'],
+      ['Maintenance', 'c017, Maintenance'],
+      ['Off', 'c020, Off'],
+      ['Drained', 'c021, Drained'],
+      ['Critical', 'c023, Critical'],
+    ] as const) {
+      await expect(look(swatch(text)), text).toEqual(
+        look(markOf(within(all).getByRole('img', { name })))
+      );
+    }
+    // A marker's swatch is its dot alone, as it sits on the node.
+    const markerSwatch = swatch('error under maintenance').firstElementChild as HTMLElement;
+    const dot = dotOf(
+      within(all).getByRole('img', { name: 'c018, Maintenance, error under maintenance' })
+    )!;
+    await expect(look(markerSwatch)).toEqual(look(dot));
+  },
+};
+
+/**
+ * Every node keeps its 16px box, 4px from the next, in every fill and shape. A hatched mark is
+ * masked with stripes, a hollow one is a 2px border with no background, and a marker's dot sits
+ * at the centre of the box.
+ */
+export const FillsKeepTheGrid: Story = {
+  ...Fills,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas, canvasElement }) => {
+    const nodes = nodesOf(canvasElement);
+    await expect(nodes).toHaveLength(126);
+    for (const node of nodes) {
+      const box = node.getBoundingClientRect();
+      await expect([box.width, box.height]).toEqual([16, 16]);
+    }
+    for (const group of ['Solid', 'Hatched', 'Hollow']) {
+      const [first, second] = nodesOf(canvas.getByRole('list', { name: group })).map((node) =>
+        node.getBoundingClientRect()
+      ) as [DOMRect, DOMRect];
+      await expect(
+        Math.min(Math.abs(second.left - first.right), Math.abs(first.left - second.right))
+      ).toBe(4);
+    }
+    const mark = (name: string) => markOf(canvas.getByRole('img', { name }));
+    for (const shape of ['square', 'diamond', 'circle']) {
+      const solid = getComputedStyle(mark(`danger-${shape}, Danger solid ${shape}`));
+      await expect(solid.maskImage).toBe('none');
+      await expect(solid.borderTopWidth).toBe('0px');
+      const hatched = getComputedStyle(mark(`danger-${shape}, Danger hatched ${shape}`));
+      await expect(hatched.maskImage).toMatch(/^repeating-linear-gradient/);
+      await expect(hatched.backgroundColor).toBe(solid.backgroundColor);
+      const hollow = getComputedStyle(mark(`danger-${shape}, Danger hollow ${shape}`));
+      await expect(hollow.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+      await expect(hollow.borderTopWidth).toBe('2px');
+      await expect(hollow.borderTopColor).toBe(solid.backgroundColor);
+    }
+    // A diamond's stripes are drawn at 90° and turned with it, to land at 135° as the others.
+    await expect(
+      getComputedStyle(mark('danger-diamond, Danger hatched diamond')).maskImage
+    ).toMatch(/^repeating-linear-gradient\(90deg/);
+    for (const node of nodes) {
+      const dot = dotOf(node);
+      if (!node.getAttribute('aria-label')!.endsWith(', Flagged')) {
+        await expect(dot).toBeUndefined();
+        continue;
+      }
+      const at = centre(dot!);
+      const of = centre(node);
+      await expect(Math.abs(at.x - of.x)).toBeLessThan(0.5);
+      await expect(Math.abs(at.y - of.y)).toBeLessThan(0.5);
+      await expect(dot!.offsetWidth).toBe(9);
+    }
+  },
+};
+
+// A marker of every intent, each on a hollow neutral square, after the groups of `Fills`.
+const INTENT_MARKERS: NodeGridMarker[] = INTENTS.map((intent) => ({
+  id: `dot-${intent}`,
+  label: `${capitalized(intent)} dot`,
+  intent,
+}));
+const MARKER_GROUP: NodeGridGroup = {
+  id: 'markers',
+  label: 'Markers',
+  nodes: INTENTS.map((intent) => ({
+    id: `dot-${intent}`,
+    label: `dot-${intent}`,
+    status: 'OK',
+    state: 'neutral-hollow-square',
+    marker: `dot-${intent}`,
+  })),
+};
+
+/**
+ * A mark is a graphic with no text: in every theme each solid mark and each marker's dot reach 3:1
+ * against the card (WCAG 1.4.11). A hatched mark is the solid one's color, and so is a hollow one's
+ * border, which reaches 3:1 too. Every mark and dot keeps its colors in forced colors.
+ */
+export const StatesReachContrast: Story = {
+  ...Fills,
+  tags: ['!dev', '!autodocs'],
+  args: {
+    ...Fills.args,
+    groups: [...FILL_GROUPS, MARKER_GROUP],
+    markers: [FLAG, ...INTENT_MARKERS],
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const mark = (name: string) => markOf(canvas.getByRole('img', { name }));
+    const nodes = nodesOf(canvasElement);
+    const dots = nodes.flatMap((node) => dotOf(node) ?? []);
+    // A flagged node in each fill, shape and intent, and the seven markers.
+    await expect(dots).toHaveLength(63 + 7);
+    for (const element of [...nodes.map(markOf), ...dots]) {
+      await expect(getComputedStyle(element).forcedColorAdjust).toBe('none');
+    }
+    inEachTheme(() => {
+      for (const intent of INTENTS) {
+        for (const shape of MARK_SHAPES) {
+          const name = (fill: NodeGridFill) =>
+            `${intent}-${shape}, ${capitalized(intent)} ${fill} ${shape}`;
+          const solid = mark(name('solid'));
+          const hatched = mark(name('hatched'));
+          const hollow = mark(name('hollow'));
+          expectGraphicContrast(solid);
+          const color = getComputedStyle(solid).backgroundColor;
+          expect(getComputedStyle(hatched).backgroundColor, name('hatched')).toBe(color);
+          expect(getComputedStyle(hollow).borderTopColor, name('hollow')).toBe(color);
+          expectGraphicContrast(hollow, { property: 'border-color' });
+        }
+      }
+      for (const dot of dots) expectGraphicContrast(dot);
+    });
+  },
+};
+
+const MountOnClick = ({ children }: { children: ReactNode }) => {
+  const [shown, setShown] = useState(false);
+  return shown ? (
+    children
+  ) : (
+    <button type="button" onClick={() => setShown(true)}>
+      Show the grid
+    </button>
+  );
+};
+
+/**
+ * A node that names a state or a marker the grid does not declare is drawn and named by its
+ * status, with no dot, and the grid warns once, however often it renders.
+ */
+export const UndeclaredStatesFallBackToTheStatus: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <MountOnClick>
+      <NodeGrid
+        states={RACK_STATES}
+        markers={RACK_MARKERS}
+        groups={[
+          {
+            id: 'r',
+            label: 'Rack',
+            nodes: [
+              { id: 'x1', status: 'CRIT', state: 'busy', marker: 'muted' },
+              { id: 'x2', status: 'CRIT' },
+              { id: 'x3', status: 'INFO', state: 'maintenance', marker: 'muted' },
+            ],
+          },
+        ]}
+      />
+    </MountOnClick>
+  ),
+  play: async ({ canvas }) => {
+    const warn = spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      await userEvent.click(canvas.getByRole('button', { name: 'Show the grid' }));
+      const undeclared = await canvas.findByRole('img', { name: 'x1, Critical' });
+      const plain = canvas.getByRole('img', { name: 'x2, Critical' });
+      await expect(getComputedStyle(markOf(undeclared)).backgroundColor).toBe(
+        getComputedStyle(markOf(plain)).backgroundColor
+      );
+      await expect(dotOf(undeclared)).toBeUndefined();
+      // A declared state keeps its look; only the undeclared marker is left out.
+      await expect(dotOf(canvas.getByRole('img', { name: 'x3, Maintenance' }))).toBeUndefined();
+      // Renders that follow (the tooltip) do not warn again.
+      await userEvent.hover(undeclared);
+      await userEvent.hover(plain);
+      await waitFor(() => expect(warn).toHaveBeenCalledTimes(1));
+      await expect(warn.mock.calls[0]![0]).toContain('state "busy", marker "muted"');
+    } finally {
+      warn.mockRestore();
+    }
+  },
+};
+
+/** The provider's `node` label writes the names, with the state and the marker it is handed. */
+export const NodeNamesFollowTheLabels: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <LabelsProvider
+      labels={{
+        nodeGrid: {
+          node: (name, status, marker) => `${name} : ${status}${marker ? ` (${marker})` : ''}`,
+        },
+      }}
+    >
+      <NodeGrid {...withStates} />
+    </LabelsProvider>
+  ),
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole('img', { name: 'c018 : Maintenance (error under maintenance)' })
+    ).toBeVisible();
+    await expect(canvas.getByRole('img', { name: 'c023 : Critical' })).toBeVisible();
+  },
+};
+
+/** The counted legend starts at the start edge, and each entry reads "Maintenance 2" in both directions. */
+export const CountedLegendMirrorsInRightToLeft: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: withStates,
+  render: (args) =>
+    bothDirections(() => (
+      <div className="w-[320px]">
+        <NodeGrid {...args} />
+      </div>
+    )),
+  play: async ({ canvasElement }) => {
+    expectMirrored(canvasElement, (box) => box.querySelector('ul[aria-label="Legend"] li'));
+    const { rtl } = expectMirrored(canvasElement, (box) =>
+      within(box).getByRole('img', { name: 'c018, Maintenance, error under maintenance' })
+    );
+    // The dot stays at the centre of its mark.
+    await expect(Math.abs(centre(dotOf(rtl)!).x - centre(rtl).x)).toBeLessThan(0.5);
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const legend = within(directionBox(canvasElement, dir)).getByRole('list', { name: 'Legend' });
+      expectReadsLeftToRight(within(legend).getByText('Maintenance'));
+    }
+  },
+};
+
+/** Switching the layer redraws the 488 hosts with that layer's states, every host counted once. */
+export const StatesFollowTheLayer: Story = {
+  ...States,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas, canvasElement }) => {
+    for (const layer of LAYER_IDS) {
+      const { label, states } = LAYERS[layer];
+      await userEvent.click(canvas.getByRole('radio', { name: label }));
+      const grid = await canvas.findByRole('group', { name: `Cluster map, ${label} layer` });
+      await expect(nodesOf(canvasElement)).toHaveLength(488);
+      const entries = legendTexts(within(grid).getByRole('list', { name: 'Legend' }));
+      // Every state of the layer, in its order, and every host in one of them.
+      await expect(
+        entries.slice(0, states.length).map((text) => text!.replace(/ \d+$/, ''))
+      ).toEqual(states.map((state) => state.label));
+      const total = entries
+        .slice(0, states.length)
+        .reduce((sum, text) => sum + Number(text!.match(/(\d+)$/)![1]), 0);
+      await expect(total, label).toBe(488);
+    }
   },
 };
