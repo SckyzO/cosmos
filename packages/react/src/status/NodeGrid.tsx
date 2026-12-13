@@ -109,7 +109,8 @@ export type NodeGridProps = {
    * `true` (default) draws the grid on a card of its own. `false` drops the border, the
    * background, the corners and the outer padding, for a grid placed in a card of the host's: the
    * header, the groups, the legend and the tooltip stay, and the marks keep 4px around them for
-   * the focus ring.
+   * the focus ring. The host's card is expected in the panel color, `--color-bg-panel`, which is
+   * the color of the ring that sets a marker off from its mark.
    */
   card?: boolean;
   /**

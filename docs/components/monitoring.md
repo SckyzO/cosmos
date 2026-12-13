@@ -170,6 +170,8 @@ const groups: NodeGridGroup[] = [
 - `card={false}` drops the grid's own card (its border, background, corners and outer padding) for a
   grid placed in a card of yours, under a header with a title and a switch of your own. The header,
   the groups, the legend and the tooltip stay, and the marks keep 4px around them for the focus ring.
+  Your card is expected in the panel color (`--color-bg-panel`): the ring that sets a marker off
+  from its mark has that color.
 
 **Keyboard and screen readers.** The grid is one tab stop. The arrow keys move across it: left and
 right in reading order (the other way round in right to left, and on to the next group at the end
