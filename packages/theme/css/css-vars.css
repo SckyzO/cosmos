@@ -69,6 +69,15 @@
   --color-scrim-blur: rgb(16 24 40 / 0.18);
   --color-scrim-blur-dark: rgb(2 6 23 / 0.62);
 
+  /* ── Status ────────────────────────────────────────────────────────────── */
+  /* The fill of a mark with no text (a status dot, a beat, a day of uptime) needs 3:1
+   * on the panel, the page and the tint behind it (WCAG 1.4.11). The static values of
+   * tailwind-tokens.css (500 steps) are for the dark themes, which restore them below; the
+   * light themes take these darker ones: emerald-600, and an amber a notch darker than
+   * amber-600, which stays under 3:1 on sand and on the amber tint of a state chip. */
+  --color-status-ok: #059669;
+  --color-status-warn: #d06b05;
+
   /* ── Chart series ──────────────────────────────────────────────────────── */
   /* Series 2 to 8 of the charts, after the accent (series 1 is
    * --color-brand-500, which the accents redefine). Each accent below lists its
@@ -132,6 +141,9 @@
 
   --color-border: #3d3d3d;
 
+  --color-status-ok: #10b981;
+  --color-status-warn: #f59e0b;
+
   --color-text-base: #e5e5e5;
   --color-text-primary: #fff;
   --color-text-secondary: #a3a3a3;
@@ -182,6 +194,9 @@
   --color-bg-elevated: #1d2939;
 
   --color-border: #344054;
+
+  --color-status-ok: #10b981;
+  --color-status-warn: #f59e0b;
 
   --color-text-base: #e4e7ec;
   --color-text-primary: #fff;

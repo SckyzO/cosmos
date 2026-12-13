@@ -503,7 +503,7 @@ const Nodes = ({
 
 // The status colors of the theme, for the slices: a chart that means a status passes them.
 const NODE_STATE_COLORS = [
-  'var(--color-success-500)',
+  'var(--color-status-ok)',
   'var(--color-status-warn)',
   'var(--color-status-crit)',
   'var(--color-gray-500)',
@@ -1532,7 +1532,7 @@ export const GaugesDrawZonesAndStatusArcs: Story = {
       ).toEqual(['ok', 'warn', 'crit']);
     }
     // OK, warning, OK, critical: the arc takes the color of its status.
-    const ok = themeColor('--color-success-500');
+    const ok = themeColor('--color-status-ok');
     const warn = themeColor('--color-status-warn');
     const crit = themeColor('--color-status-crit');
     await waitFor(() =>

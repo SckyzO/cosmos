@@ -391,6 +391,12 @@ const check = (theme, label, fg, bg, min) => {
 
 const rootVars = vars.get(':root');
 
+// The status colors (--color-status-*) fill marks with no text: a dot, a beat, a day of uptime.
+// They default to the @theme static values and a theme may redeclare them in css-vars.css.
+const statusTokens = Object.fromEntries(
+  Object.entries(themeTokens).filter(([name]) => name.startsWith('status-'))
+);
+
 // Syntax highlighting tokens (--color-code-*), all read by CodeBlock + Shiki.
 const CODE_TOKENS = [
   'foreground',
@@ -417,7 +423,7 @@ for (const theme of THEMES) {
   const own = vars.get(theme.selector);
   if (!own) throw new Error(`No ${theme.selector} block in css-vars.css`);
   // A theme inherits :root and Tailwind's defaults for what it doesn't set.
-  const palette = { ...TAILWIND_GRAYS, ...rootVars, ...own };
+  const palette = { ...TAILWIND_GRAYS, ...statusTokens, ...rootVars, ...own };
   const color = (name) => {
     if (!palette[name]) throw new Error(`${theme.id}: no value for ${name}`);
     return { name, value: palette[name] };
@@ -461,6 +467,13 @@ for (const theme of THEMES) {
     for (const surface of surfaces) check(theme.id, 'muted text', color('gray-500'), surface, 4.5);
     check(theme.id, 'card ↔ raised', color('gray-900'), color('gray-800'), 1.15);
     check(theme.id, 'border on card', color('gray-700'), color('gray-900'), 1.6);
+  }
+
+  // The status colors, as the fill of a graphic (WCAG 1.4.11: 3:1) on the panel and on the page.
+  for (const status of Object.keys(statusTokens)) {
+    for (const surface of ['bg-panel', 'bg-base']) {
+      check(theme.id, 'status graphic', color(status), color(surface), 3);
+    }
   }
 
   // Code tokens on the CodeBlock surface (bg-gray-50, dark:bg-gray-900).
