@@ -4,10 +4,12 @@ import { API_DAYS, daysFrom, SHAKY_DAYS } from '../storybook-uptime';
 import {
   bothDirections,
   directionBox,
+  expectGraphicContrast,
   expectMirrored,
   expectNoHorizontalOverflow,
   expectReadsLeftToRight,
   inDirection,
+  inEachTheme,
   mobileViewport,
   portalDocsParams,
 } from '../storybook-helpers';
@@ -401,5 +403,33 @@ export const TranslatedByLabels: Story = {
     await expect(canvas.getByText("Aujourd'hui")).toBeVisible();
     await expect(canvas.getByRole('list', { name: 'Légende' })).toHaveTextContent('Moins de 99%');
     await expect(canvas.getByLabelText('Rien')).toBeVisible();
+  },
+};
+
+// A day is a graphic with no text: WCAG 1.4.11 asks 3:1 between its fill and the panel it sits
+// on, in every theme (axe's color-contrast only reads text). A day with no data is left out: it is
+// the absence of a figure, a gray stub, and the bar names it in words.
+export const MarksReachContrast: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    days: daysFrom({ 3: 0.9992, 2: 0.995, 1: 0.9421, 0: null }, 4),
+    legend: true,
+  },
+  render: (args) => (
+    <div className="bg-[var(--color-bg-panel)] p-4">
+      <UptimeBars {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const days = [...canvasElement.querySelectorAll('[role="group"] [data-mark]')];
+    // The key draws one swatch per level, the one for no data last.
+    const swatches = [...canvasElement.querySelectorAll('ul[aria-label] li > span[aria-hidden]')];
+    await expect(days).toHaveLength(4);
+    await expect(swatches).toHaveLength(4);
+    inEachTheme(() => {
+      for (const mark of [...days.slice(0, 3), ...swatches.slice(0, 3)]) {
+        expectGraphicContrast(mark);
+      }
+    });
   },
 };

@@ -10,13 +10,15 @@ import {
 import {
   bothDirections,
   directionBox,
+  expectGraphicContrast,
   expectNoHorizontalOverflow,
   inDirection,
+  inEachTheme,
   mobileViewport,
   portalDocsParams,
 } from '../storybook-helpers';
 import { HeartbeatBar } from './HeartbeatBar';
-import { BEAT_NAME, type BeatStatus } from './types';
+import { BEAT_NAME, BEAT_STATUSES, type BeatStatus } from './types';
 import { beatName, fitCount, formatBeatTime } from './uptime';
 import { LabelsProvider } from '../labels/LabelsProvider';
 
@@ -480,5 +482,38 @@ export const TranslatedByLabels: Story = {
       'Hors ligne (barre plus haute)'
     );
     await expect(canvas.getByLabelText('Rien encore')).toBeVisible();
+  },
+};
+
+// A beat is a graphic with no text: WCAG 1.4.11 asks 3:1 between its fill and the panel it sits
+// on, in every theme (axe's color-contrast only reads text). A `pending` beat is left out: it is
+// the absence of an answer, a gray stub, and the bar names it in words.
+export const MarksReachContrast: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="space-y-4 bg-[var(--color-bg-panel)] p-4">
+      {(['bars', 'blocks', 'dots'] as const).map((variant) => (
+        <HeartbeatBar
+          key={variant}
+          beats={beatsFrom('uuggmmdd')}
+          variant={variant}
+          legend
+          ariaLabel={variant}
+        />
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const beats = [...canvasElement.querySelectorAll('[role="group"] [data-mark]')];
+    // Each key draws one swatch per status, in the order of BEAT_STATUSES.
+    const swatches = [...canvasElement.querySelectorAll('ul[aria-label] li > span[aria-hidden]')];
+    const used = swatches.filter(
+      (_, index) => BEAT_STATUSES[index % BEAT_STATUSES.length] !== 'pending'
+    );
+    await expect(beats).toHaveLength(24);
+    await expect(used).toHaveLength(12);
+    inEachTheme(() => {
+      for (const mark of [...beats, ...used]) expectGraphicContrast(mark);
+    });
   },
 };

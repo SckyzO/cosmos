@@ -4,9 +4,11 @@ import { beatsFrom, FLAPPING_BEATS, GAPPY_BEATS, MIXED_BEATS } from '../storyboo
 import {
   bothDirections,
   directionBox,
+  expectGraphicContrast,
   expectMirrored,
   expectNoHorizontalOverflow,
   expectReadsLeftToRight,
+  inEachTheme,
   mobileViewport,
   portalDocsParams,
   startOffset,
@@ -440,5 +442,38 @@ export const TranslatedByLabels: Story = {
     await expect(canvas.getByLabelText('API : derniers contrôles')).toBeVisible();
     // The row's own label wins over the provider's.
     await expect(canvas.getByText('Délai')).toBeVisible();
+  },
+};
+
+// The state dot sits on a tint of its status, not on the panel: WCAG 1.4.11 asks 3:1 against that
+// chip, and the beats of the row against the card, in every theme. A pending or paused row is
+// gray on purpose and left out.
+export const MarksReachContrast: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="space-y-3 bg-[var(--color-bg-panel)] p-4">
+      {(['u', 'g', 'd', 'm'] as const).map((letter) => (
+        <MonitorRow
+          key={letter}
+          name={`Monitor ${letter}`}
+          beats={beatsFrom(letter.repeat(8))}
+          variant="card"
+        />
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const chips = [
+      ...canvasElement.querySelectorAll<HTMLElement>('[role="img"][aria-label]'),
+    ].filter((el) => el.firstElementChild?.getAttribute('aria-hidden') === 'true');
+    const beats = [...canvasElement.querySelectorAll('[role="group"] [data-mark]')];
+    await expect(chips).toHaveLength(4);
+    await expect(beats).toHaveLength(32);
+    inEachTheme(() => {
+      for (const chip of chips) {
+        expectGraphicContrast(chip.firstElementChild!, { against: chip });
+      }
+      for (const beat of beats) expectGraphicContrast(beat);
+    });
   },
 };
