@@ -79,6 +79,11 @@ nothing in it is `UNKNOWN`.
   first. Picking a chip scrolls its row into view, in the grid's own box when `maxHeight` is set,
   and moves the focus to its worst cell; on a phone the strip scrolls sideways.
 
+In forced colors (a Windows contrast theme), `HealthDot` and the dots and squares of `HealthMatrix`,
+its legend included, keep the colors of their status, as a color swatch does: the system palette
+has no color to tell a critical service from a healthy one, and would paint every mark in the color
+of the page.
+
 `HealthSummary`, `HealthMatrix` and `MonitorRow` (see [Uptime monitoring](#uptime-monitoring)) take `stale`, the time of the
 last data, for a source that has stopped answering. The status colors turn gray, the component says
 "Stale · 4 minutes ago" and the stale state is in the accessible text (the headline, each matrix
@@ -124,7 +129,9 @@ const groups: NodeGridGroup[] = [
 - `marks` is the shape of each status: `square`, `diamond` or `circle`. Every status is a **square**
   until you list it, so a grid is read by colors and names alone unless you pick shapes that tell
   the statuses apart. Each node sits in a 16px box with 4px between two; the marks take the colors of
-  the status palette, which the themes and accents repaint.
+  the status palette, which the themes and accents repaint. In forced colors (a Windows contrast
+  theme) they keep those colors, as a color swatch does: the system palette has no color to tell a
+  critical node from a healthy one, and would paint every mark in the color of the card.
 - The header holds `title` and, at the end edge, the counts (`showCounts`, on by default). Critical,
   warning, unknown and info appear only above 0, OK always, worst first. The words are labels, for
   another language: the one that follows each count is the `statusBadge` label of the status

@@ -91,10 +91,16 @@ const MARK_SHAPE: Record<NodeGridMark, string> = {
 };
 
 // A mark is decorative: the node's name, the tooltip or the text of the legend says the status.
+// Its color is the data, so forced colors leave it alone, as they leave a color swatch: they
+// would paint it in the card's color, and the system palette has no color for a status.
 const Mark = ({ status, shape }: { status: HealthStatus; shape: NodeGridMark }) => (
   <span
     aria-hidden="true"
-    className={clsx('block shrink-0', MARK_SHAPE[shape], STATUS_DOT[status])}
+    className={clsx(
+      'block shrink-0 forced-color-adjust-none',
+      MARK_SHAPE[shape],
+      STATUS_DOT[status]
+    )}
   />
 );
 

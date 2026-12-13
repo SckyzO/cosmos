@@ -229,7 +229,8 @@ the system palette has no color to tell a critical node from a healthy one. The 
 `Canvas` under `forced-colors:`. The marks keep the steps of the app's theme, which hold 3:1 on a
 Canvas of the same lightness; a dark app under a light contrast theme can drop under it on its
 lightest steps, and the name still says the state. The default marks get the same fix, in its own
-`fix` commit.
+`fix` commit, and so do `HealthDot` and the dots and squares of `HealthMatrix`, legends included,
+which paint their status the same way and vanish for the same reason.
 
 ## Contrast checks
 
@@ -331,7 +332,8 @@ Each written first and seen failing, then the code.
   story tests cannot emulate a media feature: `emulateMedia({ forcedColors: 'active' })`, then in a
   screenshot of a node, the centre of a solid mark, a stripe of a hatched one and the border of a
   hollow one differ from the card. Pixels, because forced colors apply at paint time and
-  `getComputedStyle` does not see them. It fails on 0.10.1's marks.
+  `getComputedStyle` does not see them. It fails on 0.10.1's marks. The same check covers a
+  `HealthDot` story and the dots and squares of a `HealthMatrix` story.
 - `make visual-diff STORIES=monitoring-node-grid`: the existing stories do not move, the new ones
   appear.
 
@@ -347,7 +349,7 @@ prop and type. No new component, so the README counts stay.
 
 One PR, closing #685, four commits:
 
-1. `fix(react): keep NodeGrid marks in forced-colors mode`
+1. `fix(react): keep status marks in forced-colors mode`
 2. `feat(react): give NodeGrid declared states, fills and markers`
 3. `feat(react): add group counts and a wrapping layout to NodeGrid`
 4. `feat(react): let NodeGrid sit in a card of the host's`
@@ -360,8 +362,6 @@ UI moves to 0.11.0 and switches its map.
 
 - The default OK and WARN fills under 3:1 in the light themes: a fix of their own (see
   [Decided](#decided)).
-- The same forced-colors fix for `HealthDot` and the dots of `HealthMatrix`, which vanish for the
-  same reason: an issue of its own.
 - Memoized cells. The map memoizes its cells; NodeGrid renders every node again when the tooltip
   moves. The 488-node `States` story measures a hover first, and a follow-up memoizes the cell, with
   no API change, if a hover costs more than a frame.
