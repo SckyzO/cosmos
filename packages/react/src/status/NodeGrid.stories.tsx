@@ -5,6 +5,7 @@ import {
   bothDirections,
   directionBox,
   endOffset,
+  expectBeyondEnd,
   expectFocusRing,
   expectGraphicContrast,
   expectMirrored,
@@ -499,10 +500,11 @@ const ClusterMap = (args: NodeGridProps) => {
  * its `states` (a label, an intent, a fill, a shape) and each host names one, keeping a status for
  * the counts: a powered-off host is a hollow ring, not an error; a drained node is hatched. On the
  * federated layer an error under maintenance is a dot on the hatched mark (`markers`). The legend
- * lists every state of the layer with its count, 0 included.
+ * lists every state of the layer with its count, 0 included. `showGroupCounts` writes each group's
+ * size and its nodes that need a look; `groupLayout="wrap"` puts the small groups side by side.
  */
 export const States: Story = {
-  args: { title: 'Cluster map', legend: true },
+  args: { title: 'Cluster map', legend: true, showGroupCounts: true, groupLayout: 'wrap' },
   render: (args) => <ClusterMap {...args} />,
 };
 
@@ -1639,5 +1641,173 @@ export const StatesFollowTheLayer: Story = {
         .reduce((sum, text) => sum + Number(text!.match(/(\d+)$/)![1]), 0);
       await expect(total, label).toBe(488);
     }
+  },
+};
+
+// ── Group counts and the wrap layout ─────────────────────────────────────────
+
+// The line written after a group's label: its parts, as read.
+const lineOf = (list: HTMLElement) => {
+  const label = list.ownerDocument.getElementById(list.getAttribute('aria-labelledby')!)!;
+  // The label's paragraph, then the line's; the list itself when there is no line.
+  const line = label.closest('p')!.nextElementSibling;
+  return line?.tagName === 'P' ? Array.from(line.children, (part) => part.textContent) : [];
+};
+
+/**
+ * `showGroupCounts` writes after each group's label its size, then its nodes that are not OK by
+ * state in the legend's order, then by status for the ones with none, each with its mark. It counts
+ * the group as given, whatever `show` hides, and the list keeps the group's label as its name.
+ */
+export const GroupCountsListTheNodesThatNeedALook: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...withStates, showGroupCounts: true },
+  render: (args) => (
+    <div className="space-y-4">
+      <NodeGrid {...args} ariaLabel="All" />
+      <NodeGrid {...args} ariaLabel="Alerting" show="alerting" />
+      <NodeGrid ariaLabel="Statuses" groups={GROUPS.slice(0, 1)} showGroupCounts legend={false} />
+      <NodeGrid {...args} ariaLabel="Off" showGroupCounts={false} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const rack1 = ['8 nodes', '1 Error', '2 Maintenance', '1 Off', '1 Drained', '1 CRIT'];
+    for (const name of ['All', 'Alerting']) {
+      const grid = within(canvas.getByRole('group', { name }));
+      await expect(lineOf(grid.getByRole('list', { name: 'Rack 1' }))).toEqual(rack1);
+    }
+    // The OK nodes of an "Up" state are quiet: only the size.
+    const all = within(canvas.getByRole('group', { name: 'All' }));
+    await expect(lineOf(all.getByRole('list', { name: 'Rack 2' }))).toEqual(['2 nodes']);
+    // Every entry but the size carries the mark of its nodes.
+    const line = all
+      .getByText('2 Maintenance')
+      .closest('span:has(> [aria-hidden="true"])') as HTMLElement;
+    const swatch = markOf(line);
+    await expect(getComputedStyle(swatch).maskImage).toMatch(/^repeating-linear-gradient/);
+    await expect(getComputedStyle(swatch).backgroundColor).toBe(
+      getComputedStyle(markOf(all.getByRole('img', { name: 'c017, Maintenance' }))).backgroundColor
+    );
+    // Without states, by status in the words of the header, worst first.
+    const statuses = within(canvas.getByRole('group', { name: 'Statuses' }));
+    await expect(lineOf(statuses.getByRole('list', { name: 'Room A' }))).toEqual([
+      '72 nodes',
+      '30 CRIT',
+      '12 WARN',
+    ]);
+    // Off by default: the label alone.
+    const off = within(canvas.getByRole('group', { name: 'Off' }));
+    await expect(lineOf(off.getByRole('list', { name: 'Rack 1' }))).toEqual([]);
+  },
+};
+
+// A rack of 36 nodes and two of a few, for a 400px card: the big one wraps on two rows of 18, the
+// small ones fit side by side under it.
+const WRAP_GROUPS: NodeGridGroup[] = [
+  { id: 'x', label: 'Rack X', size: 36 },
+  { id: 'y', label: 'Rack Y', size: 4 },
+  { id: 'z', label: 'Rack Z', size: 3 },
+].map(({ id, label, size }) => ({
+  id,
+  label,
+  nodes: Array.from({ length: size }, (_, index) => ({
+    id: `${id}${index + 1}`,
+    status: index % 7 === 3 ? ('WARN' as const) : ('OK' as const),
+  })),
+}));
+
+/**
+ * `groupLayout="wrap"`: a group is as wide as its marks on one line and shares its line with the
+ * next ones when they fit; one too wide takes a line of its own and wraps. The arrow keys move as
+ * the marks are drawn: down from the big group into the small one under it, right from the end of
+ * one small group to the next.
+ */
+export const WrapLayoutPutsTheSmallGroupsSideBySide: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { groups: WRAP_GROUPS, groupLayout: 'wrap', title: 'Racks' },
+  render: (args) => (
+    <div className="w-[400px]">
+      <NodeGrid {...args} />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const [x, y, z] = ['Rack X', 'Rack Y', 'Rack Z'].map((name) =>
+      canvas.getByRole('list', { name })
+    ) as [HTMLElement, HTMLElement, HTMLElement];
+    const top = (element: Element) => Math.round(element.getBoundingClientRect().top);
+    // The small racks share the line under the big one.
+    await expect(top(y)).toBe(top(z));
+    await expect(top(y)).toBeGreaterThan(top(x));
+    // The big one runs the full width and wraps: two rows of 18.
+    const rows = new Set(nodesOf(x).map(top));
+    await expect(rows.size).toBe(2);
+    await expect(x.getBoundingClientRect().width).toBeGreaterThan(
+      y.getBoundingClientRect().width + z.getBoundingClientRect().width
+    );
+
+    const nodes = nodesOf(canvasElement);
+    const inList = (list: HTMLElement) => list.contains(document.activeElement);
+    nodes[18]!.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(inList(y), 'down from the start of the second row lands in Rack Y').toBe(true);
+    nodes[35]!.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(inList(z), 'down from the end of Rack X lands in Rack Z').toBe(true);
+    nodes[39]!.focus();
+    await userEvent.keyboard(`{${keyToEnd()}}`);
+    await expect(nodes[40]).toHaveFocus();
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(inList(x)).toBe(true);
+    await expect(top(document.activeElement!)).toBe(top(nodes[18]!));
+  },
+};
+
+/** At 375px the wrapped groups and their lines stay in the card; the page does not scroll sideways. */
+export const WrapLayoutMobileChecks: Story = {
+  ...States,
+  globals: mobileViewport,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    expectNoHorizontalOverflow();
+    const card = canvas.getByRole('group', { name: 'Cluster map, Federated layer' });
+    await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
+  },
+};
+
+/** The wrapped groups and the group lines start at the start edge; each count reads left to right. */
+export const GroupLinesMirrorInRightToLeft: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { groups: WRAP_GROUPS, groupLayout: 'wrap', showGroupCounts: true },
+  render: (args) =>
+    bothDirections(() => (
+      <div className="w-[400px]">
+        <NodeGrid {...args} />
+      </div>
+    )),
+  play: async ({ canvasElement }) => {
+    expectMirrored(canvasElement, (box) => within(box).getByRole('list', { name: 'Rack Z' }));
+    expectMirrored(canvasElement, (box) => within(box).getByText('Rack Y'));
+    // The line follows the label in the reading direction. Not at the same distance from the
+    // edge: the label drops its letter spacing in right to left.
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const box = within(directionBox(canvasElement, dir));
+      // The label's paragraph: its `bdi` takes the direction of its own words.
+      expectBeyondEnd(box.getByText('4 nodes'), box.getByText('Rack Y').closest('p')!);
+      expectReadsLeftToRight(box.getByText('4 nodes'));
+      expectReadsLeftToRight(box.getByText('5 WARN'));
+    }
+  },
+};
+
+/** The provider's `groupSize` writes a group's size. */
+export const GroupSizeFollowsTheLabels: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <LabelsProvider labels={{ nodeGrid: { groupSize: (count) => `${count} hôtes` } }}>
+      <NodeGrid groups={WRAP_GROUPS} showGroupCounts />
+    </LabelsProvider>
+  ),
+  play: async ({ canvas }) => {
+    await expect(lineOf(canvas.getByRole('list', { name: 'Rack X' }))[0]).toBe('36 hôtes');
   },
 };

@@ -69,6 +69,8 @@ export type NodeGridLabels = {
    * `c017, Maintenance, error under maintenance`.
    */
   node: (name: string, status: string, marker?: string) => string;
+  /** How many nodes a group holds, on its line with `showGroupCounts`. Default `1 node`, `24 nodes`. */
+  groupSize: (count: number) => string;
 };
 
 export type StaleBadgeLabels = {
@@ -125,6 +127,7 @@ export const NODE_GRID_LABELS: NodeGridLabels = {
   noNodes: 'No nodes',
   node: (name, status, marker) =>
     marker === undefined ? `${name}, ${status}` : `${name}, ${status}, ${marker}`,
+  groupSize: (count) => `${count} ${count === 1 ? 'node' : 'nodes'}`,
 };
 
 export const STALE_BADGE_LABELS: StaleBadgeLabels = {

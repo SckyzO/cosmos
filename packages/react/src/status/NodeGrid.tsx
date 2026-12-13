@@ -22,6 +22,7 @@ import {
 } from './labels';
 import {
   catalogOf,
+  groupLine,
   countNodes,
   headerStatuses,
   legendEntries,
@@ -90,7 +91,22 @@ export type NodeGridProps = {
    */
   legend?: boolean;
   /**
-   * The texts it writes (the grid's name, the legend, the empty states, a node's name), over
+   * After each group's label: how many nodes it holds ("384 nodes", `labels.groupSize`) and, for
+   * its nodes that are not OK, how many are in each state, in the legend's order (each status,
+   * worst first, for the nodes with no state), each with its mark: "3 Maintenance", "2 CRIT".
+   * Counted over the group as given, as the header is, whatever `show` hides. Default `false`.
+   */
+  showGroupCounts?: boolean;
+  /**
+   * `stack` (default): one group under the other, each across the whole width. `wrap`: a group is
+   * as wide as its marks on one line and shares its line with the next groups when they fit,
+   * growing to fill what is left; a group too wide for one line takes a line of its own and wraps
+   * its marks. The arrow keys move as the marks are drawn, into the group beside or below.
+   */
+  groupLayout?: 'stack' | 'wrap';
+  /**
+   * The texts it writes (the grid's name, the legend, the empty states, a node's name, a group's
+   * size), over
    * `LabelsProvider`'s `nodeGrid` and the English defaults. The status in full ("node-07,
    * Critical") is the provider's `healthStatus`, the word after each count ("40 CRIT") its
    * `statusBadge`.
@@ -257,6 +273,8 @@ export const NodeGrid = ({
   title,
   showCounts = true,
   legend = false,
+  showGroupCounts = false,
+  groupLayout = 'stack',
   labels: ownLabels,
   onNodeSelect,
   emptyMessage,
@@ -280,6 +298,7 @@ export const NodeGrid = ({
 
   const counts = useMemo(() => countNodes(groups), [groups]);
   const drawn = useMemo(() => visibleGroups(groups, show), [groups, show]);
+  const given = useMemo(() => new Map(groups.map((group) => [group.id, group])), [groups]);
   const entries = useMemo(
     () =>
       new Map(
@@ -421,7 +440,10 @@ export const NodeGrid = ({
           focusRef.current = null;
           sync();
         }}
-        className="grid gap-3 overflow-y-auto px-4 py-3"
+        className={clsx(
+          'overflow-y-auto px-4 py-3',
+          groupLayout === 'wrap' ? 'flex flex-wrap gap-x-6 gap-y-3' : 'grid gap-3'
+        )}
         style={{ maxHeight }}
       >
         {empty ? (
@@ -437,13 +459,46 @@ export const NodeGrid = ({
         ) : (
           drawn.map((group) => {
             const labelId = `${baseId}-${group.id}`;
+            const label = (
+              <SectionLabel>
+                <span id={labelId}>
+                  <bdi>{group.label}</bdi>
+                </span>
+              </SectionLabel>
+            );
+            // Counted over the group as the host gave it, not the nodes `show` kept.
+            const line = showGroupCounts && groupLine(given.get(group.id) ?? group, catalog);
             return (
-              <div key={group.id} className="grid gap-1.5">
-                <SectionLabel>
-                  <span id={labelId}>
-                    <bdi>{group.label}</bdi>
-                  </span>
-                </SectionLabel>
+              <div
+                key={group.id}
+                // In a wrap, as wide as the marks on one line, then a share of what is left.
+                className={clsx('grid gap-1.5', groupLayout === 'wrap' && 'min-w-0 grow')}
+              >
+                {line ? (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    {label}
+                    <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--color-text-secondary)] tabular-nums">
+                      <span>
+                        <bdi>{labels.groupSize(line.size)}</bdi>
+                      </span>
+                      {line.entries.map((entry) => (
+                        <span
+                          key={`${entry.kind}-${entryKey(entry)}`}
+                          className="inline-flex items-center gap-1.5"
+                        >
+                          <Swatch entry={entry} marks={marks} />
+                          {/* "3 Maintenance", "2 CRIT": isolated, as the header's counts are. */}
+                          <bdi>
+                            {entry.count}{' '}
+                            {entry.kind === 'status' ? counted[entry.status] : entryText(entry)}
+                          </bdi>
+                        </span>
+                      ))}
+                    </p>
+                  </div>
+                ) : (
+                  label
+                )}
                 <ul
                   role="list"
                   aria-labelledby={labelId}

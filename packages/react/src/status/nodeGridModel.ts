@@ -184,6 +184,37 @@ export const legendEntries = (
 };
 
 /**
+ * What the line of a group says after its label: how many nodes it holds, then how many of its
+ * nodes that are not OK are in each state, in the legend's order, and in each status, worst first,
+ * for the ones with no state. A state of OK nodes is quiet and not listed, as `show="alerting"`
+ * leaves OK nodes out, and an entry with no node is left out. Counted over the group as given,
+ * whatever `show` hides, as the header is.
+ */
+export const groupLine = (
+  group: NodeGridGroup,
+  catalog: NodeGridCatalog
+): { size: number; entries: NodeGridEntry[] } => {
+  const counts = tally(
+    group.nodes.filter((node) => node.status !== 'OK'),
+    catalog
+  );
+  return {
+    size: group.nodes.length,
+    entries: [
+      ...catalog.states.flatMap((state) => {
+        const count = counts.states.get(state.id) ?? 0;
+        return count > 0 ? [{ kind: 'state' as const, state, count }] : [];
+      }),
+      ...SEVERITY_ORDER.filter((status) => counts.statuses[status] > 0).map((status) => ({
+        kind: 'status' as const,
+        status,
+        count: counts.statuses[status],
+      })),
+    ],
+  };
+};
+
+/**
  * The state and marker ids the nodes name and the grid does not declare, each once, in the order
  * met. The host's bug: those nodes are drawn and named by their status, and the grid warns.
  */

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   catalogOf,
   countNodes,
+  groupLine,
   headerStatuses,
   legendEntries,
   lookOf,
@@ -398,5 +399,55 @@ describe('targetIndex', () => {
     for (const key of ['Enter', ' ', 'Tab', 'a', 'PageDown', 'Escape']) {
       expect(targetIndex(key, 1, 10, 'ltr', none)).toBeUndefined();
     }
+  });
+});
+
+describe('groupLine', () => {
+  const rack: NodeGridGroup = {
+    id: 'r1',
+    label: 'Rack 1',
+    nodes: [
+      node('n1', 'OK', 'idle'),
+      node('n2', 'WARN', 'drained', 'hidden'),
+      node('n3', 'CRIT'),
+      node('n4', 'INFO', 'off'),
+      node('n5', 'WARN', 'drained'),
+      node('n6', 'OK'),
+      node('n7', 'UNKNOWN', 'nope'),
+      node('n8', 'CRIT', 'allocated'),
+    ],
+  };
+  const read = (line: ReturnType<typeof groupLine>) => [
+    line.size,
+    ...line.entries.map((entry) => [keyOf(entry), entry.count]),
+  ];
+
+  it('counts every node, then the ones that are not OK by state in the legend order, then by status', () => {
+    expect(read(groupLine(rack, CATALOG))).toEqual([
+      8,
+      // A state holds the nodes that name it and are not OK, whatever their status.
+      ['allocated', 1],
+      ['drained', 2],
+      ['off', 1],
+      // Then the nodes with no state, or an undeclared one, worst first.
+      ['CRIT', 1],
+      ['UNKNOWN', 1],
+    ]);
+  });
+
+  it('leaves out the OK nodes, and the states and statuses with no node', () => {
+    const quiet: NodeGridGroup = {
+      id: 'r2',
+      label: 'Rack 2',
+      nodes: [node('m1', 'OK', 'idle'), node('m2', 'OK', 'allocated'), node('m3', 'OK')],
+    };
+    expect(read(groupLine(quiet, CATALOG))).toEqual([3]);
+    expect(read(groupLine({ ...quiet, nodes: [] }, CATALOG))).toEqual([0]);
+  });
+
+  it('counts by status alone, worst first, when the grid declares no states', () => {
+    expect(
+      read(groupLine(group('a', ['OK', 'WARN', 'CRIT', 'INFO', 'CRIT']), catalogOf()))
+    ).toEqual([5, ['CRIT', 2], ['WARN', 1], ['INFO', 1]]);
   });
 });

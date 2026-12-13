@@ -17,3 +17,14 @@ describe('nodeGrid.node', () => {
     );
   });
 });
+
+describe('nodeGrid.groupSize', () => {
+  it('says how many nodes a group holds', () => {
+    expect([0, 1, 24].map(NODE_GRID_LABELS.groupSize)).toEqual(['0 nodes', '1 node', '24 nodes']);
+    expect([0, 1, 24].map(frenchLabels.nodeGrid.groupSize)).toEqual([
+      '0 nœud',
+      '1 nœud',
+      '24 nœuds',
+    ]);
+  });
+});

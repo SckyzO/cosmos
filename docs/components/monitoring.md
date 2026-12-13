@@ -156,6 +156,17 @@ const groups: NodeGridGroup[] = [
 - `onNodeSelect(node, group)` makes every node a button, reached with Enter, Space or a click.
   Without it a node is not interactive besides the tooltip.
 - `maxHeight` scrolls the groups in the card, the header and the legend staying in view.
+- `showGroupCounts` writes on the line of each group's label how many nodes it holds ("384 nodes",
+  `labels.groupSize`), then how many of its nodes that are not OK are in each status, worst first,
+  in the words of the header ("2 CRIT"), each with its mark; with states, by state in the legend's
+  order ("3 Maintenance"). The OK nodes are left out, as `show="alerting"` leaves them out, and the
+  counts cover the group as you gave it, whatever `show` hides. The list keeps the group's label as
+  its name.
+- `groupLayout="wrap"` puts groups side by side when they fit, for a fleet of a few big groups and
+  many small ones: each group is as wide as its marks on one line, then takes a share of what is left
+  of its line, and a group too wide for one line takes a line of its own and wraps. The default,
+  `stack`, draws one group under the other. The arrow keys move as the marks are drawn, into the group
+  beside or below.
 
 **Keyboard and screen readers.** The grid is one tab stop. The arrow keys move across it: left and
 right in reading order (the other way round in right to left, and on to the next group at the end
