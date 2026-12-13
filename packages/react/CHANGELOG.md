@@ -5,6 +5,18 @@ All notable changes to `@sckyzo/cosmos-react` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.11.0...@sckyzo/cosmos-react@0.12.0) (2026-12-13)
+
+
+### ⚠ BREAKING CHANGES
+
+* **react:** with `groupLayout="wrap"`, a group no longer takes the width of its marks on one line, and a big group no longer takes a line of its own because its marks do not fit on one. Mark the groups that should run full width with `wide: true`; every other group now shares its line at an equal width with the next ones and wraps its marks.
+
+### Features
+
+* **react:** export the classes of a NodeGrid state's look ([56ae367](https://github.com/SckyzO/cosmos/commit/56ae3678480f83fb98b01f24673b5da01fd30c60))
+* **react:** share NodeGrid's wrap lines between groups at equal width ([d08a47f](https://github.com/SckyzO/cosmos/commit/d08a47f706fbec527bc33c9567b8d7c7c62ca966))
+
 ## [0.11.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.10.1...@sckyzo/cosmos-react@0.11.0) (2026-12-13)
 
 
