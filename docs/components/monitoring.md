@@ -14,6 +14,11 @@ the status in words, a filled pill by default. `StatusBadge` takes the options o
 status; `<StatusBadge status="OK" shape="rounded" appearance="outline" icon size="lg" />` is the badge
 for a status that is the subject of a page or a card.
 
+The marks of a status (the `HealthDot`, the dots and squares of `HealthMatrix` and its legend, the
+marks of `NodeGrid`) reach 3:1 against the surface behind them in every theme, as a graphic needs
+(WCAG 1.4.11): OK and warning take the 600 step of green and amber in the light themes, and the 500
+step in the dark ones.
+
 A check is plain data. A group holds checks and, below them, other groups: one level per dependency
 reads as a tree. A group has no status of its own, it is the worst status under it.
 

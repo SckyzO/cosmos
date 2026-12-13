@@ -38,16 +38,17 @@ export const Sizes: Story = {
 
 const STATUSES: HealthStatus[] = ['OK', 'WARN', 'CRIT', 'INFO', 'UNKNOWN'];
 
+// OK and WARN are the 600 step in the light themes, where the 500 step is under 3:1 on white;
 // UNKNOWN is gray-400 in the dark themes, where gray-500 sinks into the surface.
-const PALETTE_500: Record<HealthStatus, string> = {
-  OK: 'bg-green-500',
-  WARN: 'bg-amber-500',
+const DOT_FILL: Record<HealthStatus, string> = {
+  OK: 'bg-green-600 dark:bg-green-500',
+  WARN: 'bg-amber-600 dark:bg-amber-500',
   CRIT: 'bg-red-500',
   INFO: 'bg-blue-500',
   UNKNOWN: 'bg-gray-500 dark:bg-gray-400',
 };
 
-// Each dot must paint the theme's 500 step of its status hue, the palette the
+// Each dot must paint its step of the theme's palette for its status hue, the one the
 // status pills use, not a fixed hex from another Tailwind version.
 export const MatchesThemePalette: Story = {
   tags: ['!dev', '!autodocs'],
@@ -56,7 +57,7 @@ export const MatchesThemePalette: Story = {
       {STATUSES.map((s) => (
         <div key={s} data-status={s} className="flex items-center gap-2">
           <HealthDot status={s} />
-          <span data-probe className={`h-2.5 w-2.5 ${PALETTE_500[s]}`} />
+          <span data-probe className={`h-2.5 w-2.5 ${DOT_FILL[s]}`} />
         </div>
       ))}
     </div>
