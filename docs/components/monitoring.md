@@ -234,6 +234,11 @@ const markers: NodeGridMarker[] = [
   and the grid warns once in the console, in development builds.
 - `labels.node(name, status, marker)` writes the name of a node, so another language orders its
   parts its own way.
+- `nodeGridStateClass(state)` returns the classes of a state's look: the fill of its intent for
+  each theme, the stripes of `hatched`, the border of `hollow`. The grid paints its marks with
+  them, so a bar or a swatch of yours that shows the same states takes the same colors from one
+  place: `<span className={clsx('h-2', nodeGridStateClass(drained))} />`. They paint the color
+  only; where the color is the data, add `forced-color-adjust-none`, as the grid does.
 
 Color is never the only cue. Under a red-green deficiency some intents look alike (`violet` and
 `info`, and `teal` and `neutral` in the dark themes): the name always says the state, and two states

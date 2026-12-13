@@ -20,6 +20,7 @@ import {
   STATUS_BADGE_LABELS,
   type NodeGridLabels,
 } from './labels';
+import { nodeGridStateClass } from './nodeGridLook';
 import {
   catalogOf,
   groupLine,
@@ -154,44 +155,15 @@ const MARK_SHAPE: Record<NodeGridMark, string> = {
   diamond: 'size-2.5 rotate-45 rounded-xs',
 };
 
-// The color of a state or a marker, as a fill and as a border: the step of each intent that
-// reaches 3:1 on the card in the four themes (WCAG 1.4.11). `danger`, `info` and `neutral` are
-// the status colors of CRIT, INFO and UNKNOWN.
-const INTENT_FILL: Record<NodeGridIntent, string> = {
-  success: 'bg-green-600 dark:bg-green-500',
-  warning: 'bg-amber-600 dark:bg-amber-500',
-  danger: 'bg-red-500',
-  info: 'bg-blue-500',
-  neutral: 'bg-gray-500 dark:bg-gray-400',
-  teal: 'bg-teal-600 dark:bg-teal-500',
-  violet: 'bg-violet-500',
-};
-
-const INTENT_BORDER: Record<NodeGridIntent, string> = {
-  success: 'border-green-600 dark:border-green-500',
-  warning: 'border-amber-600 dark:border-amber-500',
-  danger: 'border-red-500',
-  info: 'border-blue-500',
-  neutral: 'border-gray-500 dark:border-gray-400',
-  teal: 'border-teal-600 dark:border-teal-500',
-  violet: 'border-violet-500',
-};
-
-// Stripes at 135°, 3px of the color and 2px of what is behind the mark (the card, or Canvas in
-// forced colors), so a stripe reads as well as a solid mark. A diamond is a square turned by 45°:
-// its stripes are drawn at 90° to land at 135° too. Stripes carry no direction: they do not mirror.
-const STRIPES_135 = '[mask-image:repeating-linear-gradient(135deg,#000_0_3px,transparent_3px_5px)]';
-const HATCH: Record<NodeGridMark, string> = {
-  square: STRIPES_135,
-  circle: STRIPES_135,
-  diamond: '[mask-image:repeating-linear-gradient(90deg,#000_0_3px,transparent_3px_5px)]',
-};
+// A diamond is a square turned by 45°: it sets the stripes of `hatched` at 90°, so that they
+// land at 135° on screen, as on the other shapes and outside the grid.
+const TURNED_STRIPES = '[--node-grid-hatch-angle:90deg]';
 
 const paintOf = (look: NodeGridLook) => {
   if (look.kind === 'status') return STATUS_DOT[look.status];
-  // A border and not an inset shadow, which forced colors would drop.
-  if (look.fill === 'hollow') return clsx('border-2', INTENT_BORDER[look.intent]);
-  return clsx(INTENT_FILL[look.intent], look.fill === 'hatched' && HATCH[look.shape]);
+  // The state's classes, the ones `nodeGridStateClass` gives the app. A hollow mark is a border
+  // and not an inset shadow, which forced colors would drop.
+  return clsx(nodeGridStateClass(look), look.shape === 'diamond' && TURNED_STRIPES);
 };
 
 // A mark is decorative: the node's name, the tooltip or the text of the legend says the status.
@@ -216,7 +188,7 @@ const MarkerDot = ({ intent }: { intent: NodeGridIntent }) => (
     aria-hidden="true"
     className={clsx(
       'absolute inset-0 m-auto size-2.25 rounded-full border-[1.5px] border-[var(--color-bg-panel)] forced-color-adjust-none forced-colors:border-[Canvas]',
-      INTENT_FILL[intent]
+      nodeGridStateClass({ intent })
     )}
   />
 );

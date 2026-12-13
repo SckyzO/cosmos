@@ -22,6 +22,7 @@ import {
 import { SegmentedControl } from '../forms/SegmentedControl';
 import { Card } from '../ui/Card';
 import { NodeGrid, type NodeGridProps } from './NodeGrid';
+import { nodeGridStateClass } from './nodeGridLook';
 import type {
   NodeGridFill,
   NodeGridGroup,
@@ -1570,6 +1571,42 @@ export const StatesReachContrast: Story = {
         }
       }
       for (const dot of dots) expectGraphicContrast(dot);
+    });
+  },
+};
+
+/**
+ * `nodeGridStateClass` paints an element of the app as the grid paints the marks of that state:
+ * the same fill, stripes and border, in every theme, here a 16px square per state beside the grid.
+ */
+export const StateClassPaintsAsTheMarks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: (args) => (
+    <div className="space-y-4">
+      <NodeGrid {...args} {...Fills.args} />
+      <ul aria-label="Swatches" className="m-0 flex list-none flex-wrap gap-1 p-0">
+        {FILL_STATES.filter((state) => state.shape === 'square').map((state) => (
+          <li key={state.id} aria-label={state.label}>
+            <span className={`block size-4 rounded-xs ${nodeGridStateClass(state)}`} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const paint = (element: Element) => {
+      const style = getComputedStyle(element);
+      return [style.backgroundColor, style.borderTopWidth, style.borderTopColor, style.maskImage];
+    };
+    const swatches = within(canvas.getByRole('list', { name: 'Swatches' }));
+    inEachTheme(() => {
+      for (const state of FILL_STATES.filter((each) => each.shape === 'square')) {
+        const swatch = swatches.getByLabelText(state.label).firstElementChild!;
+        const mark = markOf(
+          canvas.getByRole('img', { name: `${state.intent}-square, ${state.label}` })
+        );
+        expect(paint(swatch), state.label).toEqual(paint(mark));
+      }
     });
   },
 };
