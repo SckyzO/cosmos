@@ -610,20 +610,75 @@ export const expectPlaceholderContrast = (field: Element, min = 4.5) => {
   expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(min);
 };
 
-/**
- * Play-function assertion for a graphic with no text (icon, switch track): WCAG
- * 1.4.11 asks 3:1 against what surrounds it. `color` is the icon colour against
- * the background behind `el`; `backgroundColor` is the fill of `el` against the
- * background behind its parent.
- */
-export const expectGraphicContrast = (
-  el: Element,
-  property: 'color' | 'backgroundColor',
-  min = 3
-) => {
-  const behind = backgroundOf(property === 'color' ? el : (el.parentElement ?? el));
-  expect(contrastRatio(toRgba(getComputedStyle(el)[property]), behind)).toBeGreaterThanOrEqual(min);
+// The longhand to read: a computed `border-color` shorthand is empty when the sides differ.
+const PAINT = {
+  'background-color': 'background-color',
+  'border-color': 'border-top-color',
+} as const;
+
+type GraphicContrastOptions = {
+  /** Smallest ratio accepted. Default 3, the bar of WCAG 1.4.11 for a graphic. */
+  min?: number;
+  /** The painted color to read: the fill (default) or the border of the element. */
+  property?: 'background-color' | 'border-color';
+  /** The element drawn behind it. Default: the closest ancestor with a background. */
+  against?: Element;
 };
+
+/**
+ * Play-function assertion for a graphic with no text (a status dot, a swatch, a switch
+ * track, an icon): WCAG 1.4.11 asks 3:1 against what surrounds it.
+ *
+ * The painted color of `element` (`property`: its `background-color`, or its
+ * `border-color`) is checked against the background of `against`, or, without it, of the
+ * closest ancestor that paints one. Colors are read through a canvas, so `oklch()`,
+ * `color-mix()` and `var()`-based values work, and a translucent mark is laid over what is
+ * behind it. `min` is the smallest ratio, 3 by default.
+ *
+ * The older form `expectGraphicContrast(element, 'color' | 'backgroundColor', min)` stays for
+ * the icons and tracks that call it: `color` is the text color of an icon against the
+ * background behind it, `backgroundColor` the fill of the element against the one behind its
+ * parent.
+ *
+ * @example
+ * ```ts
+ * inEachTheme(() => expectGraphicContrast(dot));
+ * inEachTheme(() => expectGraphicContrast(ring, { property: 'border-color', min: 4.5 }));
+ * ```
+ */
+export function expectGraphicContrast(element: Element, options?: GraphicContrastOptions): void;
+export function expectGraphicContrast(
+  element: Element,
+  property: 'color' | 'backgroundColor',
+  min?: number
+): void;
+export function expectGraphicContrast(
+  element: Element,
+  optionsOrProperty: GraphicContrastOptions | 'color' | 'backgroundColor' = {},
+  legacyMin = 3
+): void {
+  if (typeof optionsOrProperty === 'string') {
+    const behind = backgroundOf(
+      optionsOrProperty === 'color' ? element : (element.parentElement ?? element)
+    );
+    expect(
+      contrastRatio(toRgba(getComputedStyle(element)[optionsOrProperty]), behind)
+    ).toBeGreaterThanOrEqual(legacyMin);
+    return;
+  }
+  const { min = 3, property = 'background-color', against } = optionsOrProperty;
+  const behind = against
+    ? backgroundOf(against)
+    : element.parentElement
+      ? backgroundOf(element.parentElement)
+      : [255, 255, 255, 255];
+  const painted = over(toRgba(getComputedStyle(element).getPropertyValue(PAINT[property])), behind);
+  const ratio = contrastRatio(painted, behind);
+  expect(
+    ratio,
+    `${property} of ${element.tagName.toLowerCase()} is ${ratio.toFixed(2)}:1 against its background, under ${min}:1`
+  ).toBeGreaterThanOrEqual(min);
+}
 
 /**
  * Same for two strokes of an SVG, the arc of a ring against its track: WCAG
