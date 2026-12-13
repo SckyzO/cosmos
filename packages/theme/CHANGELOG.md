@@ -5,6 +5,13 @@ All notable changes to `@sckyzo/cosmos-theme` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-theme@0.10.1...@sckyzo/cosmos-theme@0.11.0) (2026-12-13)
+
+
+### Bug Fixes
+
+* **theme:** bring the uptime status colors to 3:1 in the light themes ([63fdfd3](https://github.com/SckyzO/cosmos/commit/63fdfd33c2022ff5d9aaea32077f7fa3f6707aa5))
+
 ## [0.10.1](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-theme@0.10.0...@sckyzo/cosmos-theme@0.10.1) (2026-12-12)
 
 
