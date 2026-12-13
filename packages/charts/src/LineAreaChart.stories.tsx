@@ -459,7 +459,7 @@ export const ReferenceLineIntentsFollowTheTheme: Story = {
   },
   play: async ({ canvasElement }) => {
     await waitFor(() => expect(referenceLineEls(canvasElement)).toHaveLength(4));
-    await expectLineIntentColor(canvasElement, 0, '--color-success-500');
+    await expectLineIntentColor(canvasElement, 0, '--color-status-ok');
     await expectLineIntentColor(canvasElement, 1, '--color-status-warn');
     await expectLineIntentColor(canvasElement, 2, '--color-status-crit');
     await expectLineIntentColor(canvasElement, 3, '--color-text-muted');
