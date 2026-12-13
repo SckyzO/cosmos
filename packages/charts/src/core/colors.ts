@@ -42,6 +42,7 @@ export const SUCCESS = token('--color-success-500', '#12b76a');
 export const WARNING = token('--color-warning-500', '#f79009');
 export const ERROR = token('--color-error-500', '#f04438');
 /** The monitoring statuses, for thresholds. */
+export const STATUS_OK = token('--color-status-ok', '#10b981');
 export const STATUS_WARN = token('--color-status-warn', '#f59e0b');
 export const STATUS_CRIT = token('--color-status-crit', '#ef4444');
 
@@ -60,7 +61,7 @@ export const INTENT_COLORS: Record<ChartIntent, string> = {
   neutral: MUTED,
   warning: STATUS_WARN,
   danger: STATUS_CRIT,
-  success: SUCCESS,
+  success: STATUS_OK,
 };
 
 /**
