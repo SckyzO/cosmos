@@ -145,18 +145,32 @@ const register = (registration: RefObject<Registration>) => {
 /**
  * Runs `handler` when `keys` is pressed, unless the key is someone else's. `keys` is the syntax
  * of `HelpOverlay.Shortcut`: a combination (`'?'`, `'s'`, `'shift+s'`, `'mod+k'`, see
- * `matchesHotkey`), or a sequence, `['g', 'o']`: `g`, then `o` within 1.5 s. While a sequence
- * waits, its next key is the sequence's, whatever it is, and no single-key shortcut runs on it.
+ * `matchesHotkey`), or a sequence, `['g', 'o']`: `g`, then `o` within 1.5 s.
  *
- * The handler does not run for an event whose default is prevented; for a key without Ctrl,
- * Meta or Alt while the focus is in a field (`isTypingTarget`); for a letter or a digit in a
- * widget that types ahead (listbox, menu, combobox, grid, tree); for an arrow, Home, End,
- * PageUp, PageDown, Space or Enter in a widget that moves with them (those, and tabs, radios,
- * slider, switch), and for Enter or Space on a button or a link, which they press; for the
- * repeats of a held key unless `repeat`; while a modal overlay (a Modal, a Dialog, a Drawer with
- * a backdrop) is open above the component that calls the hook, so a shortcut registered inside
- * that overlay still runs; while the overlay it is registered in is closed (a Drawer keeps its
- * content mounted, a Dialog until its exit has played); and while `enabled` is `false`.
+ * Keys are matched as `KeyboardEvent.key` names, so write `'escape'` and `' '` (the space bar):
+ * the help draws `'esc'` and `'space'` too, but they never match a key. A letter matches in
+ * either case, and Shift must be named: `'s'` is not Shift+S, which is `'shift+s'`.
+ *
+ * Sequences. While one waits, its next key is the sequence's, whatever it is, and no single-key
+ * shortcut runs on it. Its first key is not held back: if it is also a single shortcut, both
+ * run. With two sequences that share their start (`['g', 'o']` and `['g', 'o', 'p']`), the
+ * shorter completes first and ends the wait.
+ *
+ * The handler does not run:
+ * - for an event whose default is prevented, or while an input method composes text;
+ * - for Escape while an overlay is open: it closes the overlay, the top one only;
+ * - for a key without Ctrl, Meta or Alt while the focus is in a field (`isTypingTarget`, a
+ *   field inside a shadow root included) or a `textbox` or `searchbox`;
+ * - for a letter or a digit in a widget that types ahead (listbox, menu, combobox, grid, tree);
+ * - for an arrow, Home, End, PageUp, PageDown, Space or Enter in a widget that moves with them
+ *   (those, and tabs, radios, slider, switch, spin button, toolbar);
+ * - for Enter or Space on a button or a link, and Space on a checkbox, which they press;
+ * - for the repeats of a held key unless `repeat`;
+ * - while a modal overlay (a Modal, a Dialog, a Drawer with a backdrop) is open above the
+ *   component that calls the hook; one registered inside that overlay still runs;
+ * - while the overlay it is registered in is closed (a Drawer keeps its content mounted, a
+ *   Dialog until its exit has played);
+ * - while `enabled` is `false`.
  *
  * When it runs, it prevents the default, so `/` does not type itself into the field it focuses.
  * Pass `keys` and `handler` as they come: the latest of both is the one called.
