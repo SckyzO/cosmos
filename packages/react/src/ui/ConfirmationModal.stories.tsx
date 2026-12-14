@@ -508,42 +508,29 @@ export const TranslatedByLabels: Story = {
 };
 
 /**
- * The dialog's content is fixed, so `initialFocus` reads the element it names (its Stay button,
- * not the first focusable element) once the dialog is open: it takes the focus on open, and
- * `returnFocus` another element than the button that opened it, on close.
+ * The dialog's content is fixed, so only `returnFocus` is offered: it gets the focus on close, over
+ * the button that opened the dialog.
  */
-export const FocusPropsChecks: Story = {
+export const ReturnFocusChecks: Story = {
   tags: ['!dev', '!autodocs'],
   parameters: portalDocsParams.md(),
   render: function Render() {
     const [open, setOpen] = useState(false);
     const fallback = useRef<HTMLButtonElement>(null);
-    const stay = {
-      get current() {
-        return within(document.body).queryByRole<HTMLButtonElement>('button', { name: 'Stay' });
-      },
-    };
     return (
       <>
         <Button onClick={() => setOpen(true)}>Open</Button>
         <Button ref={fallback} variant="secondary">
           Fallback
         </Button>
-        <ConfirmationModal
-          open={open}
-          onClose={() => setOpen(false)}
-          onDiscard={() => {}}
-          initialFocus={stay}
-          returnFocus={fallback}
-        />
+        <ConfirmationModal open={open} onClose={() => setOpen(false)} returnFocus={fallback} />
       </>
     );
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'Open' }));
-    const dialog = await within(document.body).findByRole('alertdialog');
-    await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Stay' })).toHaveFocus());
+    await within(document.body).findByRole('alertdialog');
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(canvas.getByRole('button', { name: 'Fallback' })).toHaveFocus());
   },
