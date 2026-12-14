@@ -415,11 +415,11 @@ type FormFooterProps = {
 
 ### Toggle
 
-- **Its name** (my call), first match wins: an `aria-label` or `aria-labelledby` the host passes;
-  then the label of the FormRow it sits in, since a Toggle is a single child FormRow links; then its
-  own `label`'s text (`aria-labelledby` on that text). FormRow's JSDoc lists Toggle among the
-  controls it names, with Input and Textarea added. Today a Toggle's own `label` wins over the
-  row's: a Toggle that has both is named by the row from now on.
+- **Its name** (my call), as an Input's or a Textarea's, first match wins: an `aria-label` or
+  `aria-labelledby` the host passes; then its own `label`'s text (`aria-labelledby` on that text);
+  then the label of the FormRow it sits in, which applies only when the Toggle has no label of its
+  own. That is the order Toggle has today. FormRow's JSDoc lists Toggle among the controls it names,
+  with Input and Textarea added.
 - **Its description** (my call) is always in `aria-describedby`, never in the name: its own
   `description`, joined to the row's and to any the host passes. Label and description stay inside
   the `<label>`, so a click on either still flips the switch.
@@ -441,8 +441,8 @@ type FormFooterProps = {
   field focused under the bar ends above it. The submit button carries `aria-describedby`.
 - FormRow: an Input and a Textarea are named by the row and described by its description; the
   render prop's native control too. Toggle: alone, its name is its label and its description is
-  its description; in a FormRow, the row's label names it even with a `label` of its own; a host's
-  `aria-label` beats both; a click on the description flips it.
+  its description; in a FormRow, its own `label` names it, and the row's label only when it has
+  none; a host's `aria-label` beats both; a click on the description flips it.
 - `make visual-diff STORIES=layout-section-card,navigation-sticky-scroll-nav,forms-form-footer,forms-form-row,forms-toggle`:
   only the new stories appear.
 
@@ -473,12 +473,13 @@ DataTable and SearchInput.
 
 ### Back to page 1 when the host narrows the rows
 
-- The table goes back to page 1 when the host changes `searchValue` or `filters`, as it does when
-  its own controls change them. Only the host's changes are missed today, so a filter applied from
-  the app's Saved menu can land on page 3 of a shorter list. The JSDoc of `page` says which changes
-  send it back to page 1.
+- The table goes back to page 1 when the host changes `searchValue`, `filters`, `sort` or
+  `pageSize` (my call), as it does when its own controls change them: the four changes the JSDoc of
+  `page` already promises. Only the host's changes are missed today, so a filter applied from the
+  app's Saved menu can land on page 3 of a shorter list.
 - `filters` compares by content, not by identity: a host that builds the object on every render
-  does not reset the page. A pure `sameFilters` in `pipeline.ts`.
+  does not reset the page. A pure `sameFilters` in `pipeline.ts`. `sort` compares by its `key` and
+  `direction`, for the same reason.
 - **Both modes** (my call): the table calls `onPageChange(1)` whether `page` is controlled or not.
   A controlled host that passes the page back follows it. A host that keeps its page sees it
   clamped to the last page there is, never an empty one.
@@ -497,8 +498,9 @@ DataTable and SearchInput.
 - Hidden twins: an attribute given to each lands on DataTable's root and SearchInput's input. On
   page 3, the host sets `searchValue`: the table shows page 1 and calls `onPageChange(1)`. With
   `page` controlled it calls `onPageChange(1)` too; a host that passes 1 back shows page 1, and one
-  that keeps 3 on a list now two pages long shows page 2, the last. The same for `filters`. New
-  `filters` objects of the same content keep the page and call nothing.
+  that keeps 3 on a list now two pages long shows page 2, the last. The same for `filters`, `sort`
+  and `pageSize`. New `filters` and `sort` objects of the same content keep the page and call
+  nothing.
   `card={false}`: border width 0, background transparent, no radius, the toolbar and the pager
   still there.
 - Unit: `sameFilters` (same keys and values in another order, a value added, a key removed, an
