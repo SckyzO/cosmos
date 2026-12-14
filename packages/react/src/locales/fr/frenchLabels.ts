@@ -975,7 +975,7 @@ export const frenchLabels: CosmosLabels = {
     loading: (title) => (title ? `Chargement\u202f: ${title}…` : 'Chargement…'),
     toggle: (title) => `Afficher ou masquer ${title}`,
   },
-  shell: { navigationMenu: 'Menu de navigation' },
+  shell: { navigationMenu: 'Menu de navigation', skipToContent: 'Aller au contenu' },
   sidebar: {
     landmark: 'Navigation principale',
     expand: 'Développer la barre latérale',
