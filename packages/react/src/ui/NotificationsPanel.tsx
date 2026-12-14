@@ -10,7 +10,7 @@ import {
   type ComponentPropsWithRef,
 } from 'react';
 import { Badge } from './Badge';
-import { iconButtonClass } from './IconButton';
+import { GRAY_FRAME, GRAY_FRAME_MUTED, iconButtonClass } from './IconButton';
 import { FloatingPanel } from './FloatingPanel';
 import { mergeRefs } from './mergeRefs';
 import {
@@ -137,11 +137,9 @@ function NotificationsPanelTrigger({
         // frame of their own: the count widens the box, and a muted bell has no hover.
         (count > 0 && wide) || muted
           ? clsx(
-              'focus-visible:focus-indicator h-ctrl-40 flex items-center justify-center rounded-lg border transition-colors',
+              'focus-visible:focus-indicator h-ctrl-40 flex items-center justify-center rounded-lg',
               count > 0 && wide ? 'min-w-ctrl-40 gap-1 px-2' : 'w-ctrl-40',
-              muted
-                ? 'border-gray-200 text-gray-400 dark:border-gray-700 dark:text-gray-600'
-                : 'border-gray-200 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-white'
+              muted ? GRAY_FRAME_MUTED : GRAY_FRAME
             )
           : iconButtonClass({ variant: 'outline', size: 'lg' }),
         className

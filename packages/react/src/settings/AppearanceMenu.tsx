@@ -2,7 +2,7 @@ import { clsx } from 'clsx';
 import { Palette } from 'lucide-react';
 import { useLabels } from '../labels/labelsContext';
 import { Button } from '../ui/Button';
-import { iconButtonClass } from '../ui/IconButton';
+import { GRAY_FRAME, iconButtonClass } from '../ui/IconButton';
 import { Popover } from '../ui/Popover';
 import { AppearanceSettings, type AppearanceSettingsProps } from './AppearanceSettings';
 import type { CosmosTheme, CosmosThemeChoice } from './appearance';
@@ -30,7 +30,7 @@ export type AppearanceMenuProps<T extends CosmosThemeChoice = CosmosTheme> = Omi
 // `md` is the top bar's 40px control, drawn by the `IconButton` recipe; `sm` keeps its own frame.
 const SIZE_CLASS: Record<AppearanceMenuSize, { box: string; icon: string }> = {
   sm: {
-    box: 'flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-white h-ctrl-32 w-ctrl-32',
+    box: `flex items-center justify-center rounded-lg ${GRAY_FRAME} h-ctrl-32 w-ctrl-32`,
     icon: 'h-4 w-4',
   },
   md: { box: iconButtonClass({ variant: 'outline', size: 'lg' }), icon: 'h-5 w-5' },

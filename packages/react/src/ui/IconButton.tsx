@@ -52,6 +52,17 @@ const LOOK = {
   },
 };
 
+/**
+ * The frame the 40px bordered controls had before `IconButton` took them over (the Tailwind gray
+ * palette, not the semantic variables), for the few that keep it: the `sm` ThemeToggle and
+ * AppearanceMenu, and a NotificationsPanel trigger that shows a wide count. Internal.
+ */
+export const GRAY_FRAME =
+  'border border-gray-200 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-white';
+/** The same frame for a muted NotificationsPanel trigger: dimmer, with no hover. */
+export const GRAY_FRAME_MUTED =
+  'border border-gray-200 text-gray-400 transition-colors dark:border-gray-700 dark:text-gray-600';
+
 /** The look of an `IconButton`, for a control that renders its own button (a `Menu.Trigger`). */
 export const iconButtonClass = ({
   variant = 'ghost',

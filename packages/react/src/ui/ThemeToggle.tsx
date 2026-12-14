@@ -3,7 +3,7 @@ import { Monitor, Moon, MoonStar, Sun, Sunset, type LucideIcon } from 'lucide-re
 import type { ComponentPropsWithRef } from 'react';
 import { useLabels } from '../labels/labelsContext';
 import type { CosmosThemeChoice } from '../settings/appearance';
-import { iconButtonClass } from './IconButton';
+import { GRAY_FRAME, iconButtonClass } from './IconButton';
 import { THEME_TOGGLE_LABELS, type ThemeToggleLabels } from './labels';
 
 export type ThemeToggleSize = 'sm' | 'md';
@@ -36,7 +36,7 @@ export type ThemeToggleProps<T extends CosmosThemeChoice = CosmosThemeChoice> = 
 // `md` is the top bar's 40px control, drawn by the `IconButton` recipe; `sm` keeps its own frame.
 const SIZE_CLASS: Record<ThemeToggleSize, { box: string; icon: string }> = {
   sm: {
-    box: 'focus-visible:focus-indicator flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-white h-ctrl-32 w-ctrl-32',
+    box: `focus-visible:focus-indicator flex items-center justify-center rounded-lg ${GRAY_FRAME} h-ctrl-32 w-ctrl-32`,
     icon: 'h-4 w-4',
   },
   md: { box: iconButtonClass({ variant: 'outline', size: 'lg' }), icon: 'h-5 w-5' },
