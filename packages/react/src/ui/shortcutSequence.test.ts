@@ -109,6 +109,9 @@ describe('stepSequence', () => {
     // One of the two is gone; the other one, a new array with the same keys, still completes.
     const step = stepSequence(first.state, pressing('h'), 100, [['g', 'h']]);
     expect(step.completed).toEqual(['g', 'h']);
-    expect(stepSequence(first.state, pressing('o'), 100, [['g', 'h']]).consumed).toBe(false);
+    // The window is still open for the one that remains: any other key ends the wait.
+    const other = stepSequence(first.state, pressing('o'), 100, [['g', 'h']]);
+    expect(other.completed).toBeNull();
+    expect(other.consumed).toBe(true);
   });
 });
