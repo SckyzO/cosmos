@@ -3,12 +3,15 @@ import { useState } from 'react';
 import { expect, within } from 'storybook/test';
 import {
   bothDirections,
+  portalDocsParams,
   expectMirrored,
   expectBeyondEnd,
   expectNoHorizontalOverflow,
   mobileViewport,
   startOffset,
 } from '../storybook-helpers';
+import { Modal } from '../ui/Modal';
+import { Popover } from '../ui/Popover';
 import { FormRow } from './FormRow';
 import { Input } from './Input';
 import { Textarea } from './Textarea';
@@ -205,6 +208,39 @@ export const AnyControlChecks: Story = {
       'Host hint Row description'
     );
     await expect(canvas.queryByRole('textbox', { name: 'Contact' })).toBeNull();
+  },
+};
+
+/**
+ * A dialog or a panel opened from inside a row is not part of it: a control in it is not named or
+ * described by the row's label and description, though a portal keeps the React context.
+ */
+export const OverlaysDoNotInheritTheRow: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
+  render: () => (
+    <FormRow label="Row label" description="Row description">
+      <div>
+        <Popover defaultOpen>
+          <Popover.Trigger>Open panel</Popover.Trigger>
+          <Popover.Content aria-label="Panel">
+            <Input label="In panel" />
+          </Popover.Content>
+        </Popover>
+        <Modal open onClose={() => undefined} ariaLabel="Dialog">
+          <Input label="In dialog" />
+        </Modal>
+      </div>
+    </FormRow>
+  ),
+  play: async () => {
+    const body = within(document.body);
+    for (const name of ['In panel', 'In dialog']) {
+      const field = await body.findByRole('textbox', { name });
+      // Its own label names it, and the row's description does not describe it.
+      await expect(field).not.toHaveAttribute('aria-describedby');
+      await expect(field).not.toHaveAccessibleDescription('Row description');
+    }
   },
 };
 

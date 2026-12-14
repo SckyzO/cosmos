@@ -2,6 +2,7 @@ import { clsx } from 'clsx';
 import { useId, useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useExitTransition } from '../hooks/useExitTransition';
+import { FormRowContext } from '../forms/fieldA11y';
 import { Backdrop } from './Backdrop';
 import { HoldWhileClosed } from './HoldWhileClosed';
 import type { ModalProps, ModalSize } from './Modal';
@@ -104,13 +105,16 @@ export const Dialog = ({
           className
         )}
       >
-        <OverlayLayerProvider value={layer}>
-          <PortalContainerProvider value={container}>
-            <DialogTitleProvider value={titleId}>
-              <HoldWhileClosed open={open}>{children}</HoldWhileClosed>
-            </DialogTitleProvider>
-          </PortalContainerProvider>
-        </OverlayLayerProvider>
+        {/* A portal keeps the context of where it was opened: the dialog is not part of that row. */}
+        <FormRowContext.Provider value={null}>
+          <OverlayLayerProvider value={layer}>
+            <PortalContainerProvider value={container}>
+              <DialogTitleProvider value={titleId}>
+                <HoldWhileClosed open={open}>{children}</HoldWhileClosed>
+              </DialogTitleProvider>
+            </PortalContainerProvider>
+          </OverlayLayerProvider>
+        </FormRowContext.Provider>
       </div>
     </div>,
     document.body

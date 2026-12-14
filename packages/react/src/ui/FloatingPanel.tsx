@@ -13,6 +13,7 @@ import {
   type AnchorPlacement,
   type AnchorSide,
 } from '../hooks/useAnchorPosition';
+import { FormRowContext } from '../forms/fieldA11y';
 import type { Direction } from '../hooks/direction';
 import { useExitTransition } from '../hooks/useExitTransition';
 import { HoldWhileClosed } from './HoldWhileClosed';
@@ -132,36 +133,39 @@ export function FloatingPanel({
   const present = useExitTransition(open, exitRef);
   if (!present || !anchored || container === null) return null;
   return createPortal(
-    <OverlayLayerProvider value={layer}>
-      <div
-        // The portal takes the panel out of the anchor's subtree, and its `dir` with it.
-        dir={direction}
-        {...rest}
-        ref={ref}
-        inert={!open}
-        onFocusCapture={onFocusCapture}
-        {...outsideProps}
-        style={{
-          ...anchored,
-          transformOrigin: panelOrigin(side, placement.align, direction),
-          ...style,
-        }}
-        className={clsx(
-          'fixed transition-[opacity,scale]',
-          FLOATING_PANEL_Z,
-          // In: from 95% and transparent on the first frame (`starting:`), 120 ms easing out.
-          // Out: 80 ms easing in, and out of the pointer's reach for those 80 ms.
-          open
-            ? 'scale-none opacity-100 duration-(--cosmos-motion-fast) ease-(--cosmos-ease-out) starting:scale-95 starting:opacity-0'
-            : 'pointer-events-none scale-95 opacity-0 duration-(--cosmos-motion-exit) ease-(--cosmos-ease-in)',
-          className
-        )}
-      >
-        <HoldWhileClosed open={open}>
-          {typeof children === 'function' ? children(side, direction) : children}
-        </HoldWhileClosed>
-      </div>
-    </OverlayLayerProvider>,
+    // A portal keeps the context of where it was opened: the panel is not part of that FormRow.
+    <FormRowContext.Provider value={null}>
+      <OverlayLayerProvider value={layer}>
+        <div
+          // The portal takes the panel out of the anchor's subtree, and its `dir` with it.
+          dir={direction}
+          {...rest}
+          ref={ref}
+          inert={!open}
+          onFocusCapture={onFocusCapture}
+          {...outsideProps}
+          style={{
+            ...anchored,
+            transformOrigin: panelOrigin(side, placement.align, direction),
+            ...style,
+          }}
+          className={clsx(
+            'fixed transition-[opacity,scale]',
+            FLOATING_PANEL_Z,
+            // In: from 95% and transparent on the first frame (`starting:`), 120 ms easing out.
+            // Out: 80 ms easing in, and out of the pointer's reach for those 80 ms.
+            open
+              ? 'scale-none opacity-100 duration-(--cosmos-motion-fast) ease-(--cosmos-ease-out) starting:scale-95 starting:opacity-0'
+              : 'pointer-events-none scale-95 opacity-0 duration-(--cosmos-motion-exit) ease-(--cosmos-ease-in)',
+            className
+          )}
+        >
+          <HoldWhileClosed open={open}>
+            {typeof children === 'function' ? children(side, direction) : children}
+          </HoldWhileClosed>
+        </div>
+      </OverlayLayerProvider>
+    </FormRowContext.Provider>,
     container ?? document.body
   );
 }
