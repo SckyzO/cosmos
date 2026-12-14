@@ -3,6 +3,7 @@ import { clsx } from 'clsx';
 import { Search, X } from 'lucide-react';
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useLayoutEffect,
@@ -74,10 +75,10 @@ const CommandPaletteRoot = ({
     opened.current = noteFocusOpener();
     if (content.current) keepFocusRecord(content.current, opened.current);
   }, [open]);
-  const keepRecord = (node: HTMLElement | null) => {
+  const keepRecord = useCallback((node: HTMLElement | null) => {
     content.current = node?.closest(OVERLAY_ROOT_SELECTOR) ?? null;
     if (content.current && opened.current) keepFocusRecord(content.current, opened.current);
-  };
+  }, []);
   // After Radix has let go of the focus (its own effects clean up first, children before parents),
   // and only if the focus was left in the palette: an item that opened a dialog moved it there.
   useEffect(() => {

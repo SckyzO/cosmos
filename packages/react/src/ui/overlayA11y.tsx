@@ -59,7 +59,7 @@ export function useOverlayLayer(open: boolean, onEscape: () => void): OverlayLay
   const parent = useContext(OverlayLayerContext);
   // The latest callback, so a new inline `onEscape` doesn't move the layer to the top.
   const latest = useRef(onEscape);
-  useEffect(() => {
+  useInsertionEffect(() => {
     latest.current = onEscape;
   });
   const [layer] = useState<OverlayLayer>(() => ({ parent, escape: () => latest.current() }));
