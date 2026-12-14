@@ -25,9 +25,13 @@ type Registration = {
 // the arrows, Home, End, PageUp, PageDown, Space and Enter as well.
 const TYPE_AHEAD =
   '[role=listbox],[role=option],[role=menu],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=combobox],[role=grid],[role=tree],[role=treegrid]';
-const MOVES_WITH_KEYS = `${TYPE_AHEAD},[role=tab],[role=tablist],[role=radio],[role=radiogroup],[role=slider],[role=switch]`;
-// What Enter and Space press: a shortcut on them would take the press from the control.
+const MOVES_WITH_KEYS = `${TYPE_AHEAD},[role=tab],[role=tablist],[role=radio],[role=radiogroup],[role=slider],[role=switch],[role=spinbutton],[role=toolbar]`;
+// A text box that is not a form control or contenteditable (a code editor, a rich text surface).
+const TEXT_BOX = '[role=textbox],[role=searchbox]';
+// What Enter and Space press: a shortcut on them would take the press from the control. A
+// checkbox that is not an `input` is pressed by Space only.
 const PRESSED_BY_ENTER_OR_SPACE = 'button,a[href],summary,[role=button],[role=link]';
+const PRESSED_BY_SPACE = '[role=checkbox]';
 
 // Keys that are no key of a shortcut on their own: pressed between the keys of a sequence, they
 // leave it alone. `Process` is what an input method reports for a key it took.
@@ -60,13 +64,14 @@ const isInside = (target: EventTarget | null, selector: string) =>
 const isGuarded = (e: KeyboardEvent): boolean => {
   const target = e.composedPath()[0] ?? e.target;
   const withModifier = e.ctrlKey || e.metaKey || e.altKey;
-  if (!withModifier && isTypingTarget(target)) return true;
+  if (!withModifier && (isTypingTarget(target) || isInside(target, TEXT_BOX))) return true;
   const kind = keyKind(e.key);
   if (kind === 'character') return isInside(target, TYPE_AHEAD);
   if (kind === 'navigation') {
     if (isInside(target, MOVES_WITH_KEYS)) return true;
-    const presses = e.key === 'Enter' || e.key === ' ';
-    return presses && !withModifier && isInside(target, PRESSED_BY_ENTER_OR_SPACE);
+    if (withModifier) return false;
+    if (e.key === 'Enter') return isInside(target, PRESSED_BY_ENTER_OR_SPACE);
+    return e.key === ' ' && isInside(target, `${PRESSED_BY_ENTER_OR_SPACE},${PRESSED_BY_SPACE}`);
   }
   return false;
 };

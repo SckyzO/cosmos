@@ -471,3 +471,72 @@ export const ModifierKeysDoNotBreakASequence: Story = {
     await waitFor(() => expect(count('g then o')).toHaveTextContent('5'));
   },
 };
+
+const RolesDemo = () => {
+  const [j, setJ] = useState(0);
+  const [arrow, setArrow] = useState(0);
+  const [space, setSpace] = useState(0);
+  useShortcut('j', () => setJ((n) => n + 1));
+  useShortcut('arrowright', () => setArrow((n) => n + 1));
+  useShortcut(' ', () => setSpace((n) => n + 1));
+  return (
+    <div className="space-y-3">
+      <ul>
+        <Count name="j" count={j} />
+        <Count name="arrowright" count={arrow} />
+        <Count name="space" count={space} />
+      </ul>
+      <div role="textbox" aria-label="Rich text" tabIndex={0} className="border p-1 text-sm" />
+      <div role="searchbox" aria-label="Find" tabIndex={0} className="border p-1 text-sm" />
+      <div
+        role="spinbutton"
+        aria-label="Amount"
+        aria-valuenow={1}
+        tabIndex={0}
+        className="border p-1 text-sm"
+      />
+      <div role="toolbar" aria-label="Format" className="border p-1 text-sm">
+        <button type="button">Bold</button>
+      </div>
+      <div
+        role="checkbox"
+        aria-label="Agree"
+        aria-checked={false}
+        tabIndex={0}
+        className="border p-1 text-sm"
+      />
+    </div>
+  );
+};
+
+/** A custom text box, spin button, toolbar or checkbox keeps the keys it uses. */
+export const RoleWidgetsKeepTheirKeys: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <RolesDemo />,
+  play: async () => {
+    const focus = (role: string, name: string) => body().getByRole(role, { name }).focus();
+
+    focus('textbox', 'Rich text');
+    await userEvent.keyboard('j');
+    focus('searchbox', 'Find');
+    await userEvent.keyboard('j');
+    focus('spinbutton', 'Amount');
+    await userEvent.keyboard('{ArrowRight}');
+    focus('button', 'Bold');
+    await userEvent.keyboard('{ArrowRight}');
+    focus('checkbox', 'Agree');
+    await userEvent.keyboard(' ');
+    for (const name of ['j', 'arrowright', 'space']) {
+      await expect(count(name)).toHaveTextContent('0');
+    }
+
+    // Off the widgets, the same keys are the page's.
+    (document.activeElement as HTMLElement).blur();
+    await userEvent.keyboard('j{ArrowRight} ');
+    await waitFor(() => {
+      for (const name of ['j', 'arrowright', 'space']) {
+        expect(count(name)).toHaveTextContent('1');
+      }
+    });
+  },
+};
