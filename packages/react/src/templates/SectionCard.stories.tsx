@@ -2421,3 +2421,14 @@ export const TranslatedByLabels: Story = {
     await expect(canvas.getByText('Obsolète · 4 min')).toBeVisible();
   },
 };
+
+/** With `id`, a link or a section list can jump to the card: the id sits on the `<section>`. */
+export const IdChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <SectionCard id="cluster" title="Cluster" />,
+  play: async ({ canvas }) => {
+    const card = canvas.getByRole('region', { name: 'Cluster' });
+    await expect(document.getElementById('cluster')).toBe(card);
+    await expect(card.tagName).toBe('SECTION');
+  },
+};

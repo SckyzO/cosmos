@@ -172,7 +172,8 @@ regions. Give each card of a page its own title: two regions with one name fail 
 heading (`h3` by default, `h2` under a page whose `PageHeader` is the `h1`). `titleRef` is a ref to
 that heading, for a page that moves the focus to the card (a link or a filter that leads to it):
 with it the heading takes `tabIndex={-1}`, so `focus()` reaches it and Tab never stops on it.
-`className` goes on the root, for a grid span (`lg:col-span-2`) or a margin.
+`className` goes on the root, for a grid span (`lg:col-span-2`) or a margin. `id` goes on the root
+too, so a link, or a `StickyScrollNav` section, can jump to the card.
 
 `action` puts a button, a menu or a link at the end of the header. Below `sm` it goes under the
 title, in every card, so the cards of a grid stay aligned.
