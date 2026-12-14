@@ -892,6 +892,8 @@ export const DialogFromPaletteChecks: Story = {
   },
 };
 
+const modalClosed = fn();
+
 /**
  * Motion on, a palette item opens a Modal: the palette's content leaves at once, so the first
  * Escape reaches the Modal and no dismissable layer of the fading palette swallows it.
@@ -899,8 +901,7 @@ export const DialogFromPaletteChecks: Story = {
 export const EscapeAfterPaletteActionChecks: Story = {
   tags: ['!dev', '!autodocs'],
   parameters: { settleMotion: false },
-  args: { onClose: fn() },
-  render: function Render(args) {
+  render: function Render() {
     const [palette, setPalette] = useState(false);
     const [modal, setModal] = useState(false);
     return (
@@ -923,7 +924,7 @@ export const EscapeAfterPaletteActionChecks: Story = {
         <Modal
           open={modal}
           onClose={() => {
-            args.onClose();
+            modalClosed();
             setModal(false);
           }}
           ariaLabel="Settings"
@@ -933,7 +934,8 @@ export const EscapeAfterPaletteActionChecks: Story = {
       </>
     );
   },
-  play: async ({ args, canvasElement }) => {
+  play: async ({ canvasElement }) => {
+    modalClosed.mockClear();
     const body = within(document.body);
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open palette' }));
     await waitFor(() => expect(body.getByPlaceholderText('Search')).toHaveFocus());
@@ -944,7 +946,7 @@ export const EscapeAfterPaletteActionChecks: Story = {
     await userEvent.keyboard('{Enter}');
     await body.findByRole('dialog', { name: 'Settings' });
     await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(args.onClose).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(modalClosed).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(body.queryByRole('dialog', { name: 'Settings' })).toBeNull());
   },
 };
