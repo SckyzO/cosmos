@@ -1,7 +1,7 @@
 import { useEffect, useInsertionEffect, useRef, type RefObject } from 'react';
 import { isTypingTarget, keyKind, matchesHotkey } from './hotkey';
 import { openOverlayLayers, useParentOverlayLayer } from './overlayA11y';
-import { modalAbove, type OverlayLayer } from './overlayStack';
+import { isLayerClosed, modalAbove, type OverlayLayer } from './overlayStack';
 import { stepSequence, type SequenceState } from './shortcutSequence';
 
 export type UseShortcutOptions = {
@@ -74,7 +74,11 @@ const onKeyDown = (e: KeyboardEvent) => {
   const active = [...registry]
     .map((ref) => ref.current)
     .filter(
-      (r) => r.keys.length > 0 && r.options.enabled !== false && !modalAbove(layers, r.layer)
+      (r) =>
+        r.keys.length > 0 &&
+        r.options.enabled !== false &&
+        !modalAbove(layers, r.layer) &&
+        !isLayerClosed(layers, r.layer)
     );
 
   // A held key never goes on with a sequence, and a window open on it keeps the key out of the
@@ -129,7 +133,8 @@ const register = (registration: RefObject<Registration>) => {
  * slider, switch), and for Enter or Space on a button or a link, which they press; for the
  * repeats of a held key unless `repeat`; while a modal overlay (a Modal, a Dialog, a Drawer with
  * a backdrop) is open above the component that calls the hook, so a shortcut registered inside
- * that overlay still runs; and while `enabled` is `false`.
+ * that overlay still runs; while the overlay it is registered in is closed (a Drawer keeps its
+ * content mounted, a Dialog until its exit has played); and while `enabled` is `false`.
  *
  * When it runs, it prevents the default, so `/` does not type itself into the field it focuses.
  * Pass `keys` and `handler` as they come: the latest of both is the one called.

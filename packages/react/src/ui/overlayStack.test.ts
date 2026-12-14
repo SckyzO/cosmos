@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { modalAbove, pushLayer, type OverlayLayer } from './overlayStack';
+import { isLayerClosed, modalAbove, pushLayer, type OverlayLayer } from './overlayStack';
 
-const layer = (parent: OverlayLayer | null = null, modal = false): OverlayLayer => ({
+const layer = (
+  parent: OverlayLayer | null = null,
+  modal = false,
+  gatesShortcuts = true
+): OverlayLayer => ({
   parent,
   modal,
+  gatesShortcuts,
   escape: () => {},
 });
 
@@ -77,5 +82,38 @@ describe('modalAbove', () => {
     expect(modalAbove([popover, menu], null)).toBe(false);
     expect(modalAbove([popover, menu], popover)).toBe(false);
     expect(modalAbove([], null)).toBe(false);
+  });
+});
+
+describe('isLayerClosed', () => {
+  it('is false on the page', () => {
+    expect(isLayerClosed([], null)).toBe(false);
+    expect(isLayerClosed([layer()], null)).toBe(false);
+  });
+
+  it('is false for a layer that is open', () => {
+    const drawer = layer();
+    expect(isLayerClosed([drawer], drawer)).toBe(false);
+  });
+
+  it('is true for a layer that is not in the stack', () => {
+    expect(isLayerClosed([], layer())).toBe(true);
+    expect(isLayerClosed([layer()], layer())).toBe(true);
+  });
+
+  it('is true when an ancestor is not in the stack', () => {
+    const dialog = layer();
+    const popover = layer(dialog);
+    expect(isLayerClosed([popover], popover)).toBe(true);
+    expect(isLayerClosed([dialog, popover], popover)).toBe(false);
+  });
+
+  it('skips a layer that does not gate shortcuts', () => {
+    // The sidebar's layer is open only while it is expanded on hover, its content is always live.
+    const sidebar = layer(null, false, false);
+    const inside = layer(sidebar);
+    expect(isLayerClosed([], sidebar)).toBe(false);
+    expect(isLayerClosed([inside], inside)).toBe(false);
+    expect(isLayerClosed([], inside)).toBe(true);
   });
 });

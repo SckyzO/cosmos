@@ -55,6 +55,11 @@ export type OverlayLayerOptions = {
    * shortcuts are silent while it is open. Default `false`, a panel next to its trigger.
    */
   modal?: boolean;
+  /**
+   * The shortcuts registered inside the overlay run only while it is open. Default `true`; `false`
+   * for a layer around content that is always on screen (the sidebar's).
+   */
+  gatesShortcuts?: boolean;
 };
 
 /**
@@ -75,7 +80,7 @@ export type OverlayLayerOptions = {
 export function useOverlayLayer(
   open: boolean,
   onEscape: () => void,
-  { modal = false }: OverlayLayerOptions = {}
+  { modal = false, gatesShortcuts = true }: OverlayLayerOptions = {}
 ): OverlayLayer {
   const parent = useParentOverlayLayer();
   // The latest callback, so a new inline `onEscape` doesn't move the layer to the top.
@@ -88,6 +93,7 @@ export function useOverlayLayer(
     get modal() {
       return latest.current.modal;
     },
+    gatesShortcuts,
     escape: () => latest.current.onEscape(),
   }));
 

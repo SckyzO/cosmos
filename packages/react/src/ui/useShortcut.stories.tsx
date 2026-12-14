@@ -6,6 +6,7 @@ import { Button } from './Button';
 import { Drawer } from './Drawer';
 import { Modal } from './Modal';
 import { Popover } from './Popover';
+import { Sidebar } from '../layout/Sidebar';
 import { Tabs } from './Tabs';
 import { useShortcut } from './useShortcut';
 
@@ -366,5 +367,78 @@ export const TypingInAShadowFieldIsText: Story = {
     await userEvent.keyboard('j');
     await expect(input).toHaveValue('j');
     await expect(count('j')).toHaveTextContent('0');
+  },
+};
+
+// Registered inside the Drawer, which keeps its content mounted while it is closed.
+const DrawerShortcut = ({ onRun }: { onRun: () => void }) => {
+  useShortcut('j', () => onRun());
+  return <p>Filters</p>;
+};
+
+const ClosedDrawerDemo = () => {
+  const [open, setOpen] = useState(false);
+  const [j, setJ] = useState(0);
+  return (
+    <div className="space-y-3">
+      <ul>
+        <Count name="drawer j" count={j} />
+      </ul>
+      <Button onClick={() => setOpen(true)}>Open drawer</Button>
+      <Drawer open={open} onClose={() => setOpen(false)} ariaLabel="Filters">
+        <Drawer.Body>
+          <DrawerShortcut onRun={() => setJ((n) => n + 1)} />
+        </Drawer.Body>
+      </Drawer>
+    </div>
+  );
+};
+
+/** A shortcut inside a Drawer runs while it is open, and not before it opens or once it closed. */
+export const ShortcutInADrawerRunsOnlyWhileItIsOpen: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
+  render: () => <ClosedDrawerDemo />,
+  play: async () => {
+    // Never opened.
+    await userEvent.keyboard('j');
+    await expect(count('drawer j')).toHaveTextContent('0');
+
+    await userEvent.click(body().getByRole('button', { name: 'Open drawer' }));
+    await body().findByRole('dialog', { name: 'Filters' });
+    await userEvent.keyboard('j');
+    await waitFor(() => expect(count('drawer j')).toHaveTextContent('1'));
+
+    // Closed again: the content is still mounted, the shortcut is not live.
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(body().queryByRole('dialog', { name: 'Filters' })).toBeNull());
+    await userEvent.keyboard('j');
+    await expect(count('drawer j')).toHaveTextContent('1');
+  },
+};
+
+const SidebarShortcut = () => {
+  const [j, setJ] = useState(0);
+  useShortcut('j', () => setJ((n) => n + 1));
+  return (
+    <ul>
+      <Count name="sidebar j" count={j} />
+    </ul>
+  );
+};
+
+/** The sidebar's layer is open only while it expands on hover: its content stays live without it. */
+export const ShortcutInTheSidebarRunsWhenItIsNotHoverExpanded: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="flex h-96">
+      <Sidebar>
+        <SidebarShortcut />
+      </Sidebar>
+    </div>
+  ),
+  play: async () => {
+    await userEvent.keyboard('j');
+    await waitFor(() => expect(count('sidebar j')).toHaveTextContent('1'));
   },
 };
