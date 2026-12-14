@@ -475,6 +475,14 @@ export const ButtonsShareTheOutlineChecks: Story = {
         radius: style.borderTopLeftRadius,
       };
     };
+    // The hamburger's glyph keeps its own 16 x 12 box: the recipe's icon size must not stretch it.
+    const glyph = within(canvas.getByRole('banner'))
+      .getByRole('button', { name: /collapse sidebar/i })
+      .querySelector('svg')!;
+    await expect([
+      glyph.getBoundingClientRect().width,
+      glyph.getBoundingClientRect().height,
+    ]).toEqual([16, 12]);
     const reference = look(canvas.getByRole('button', { name: 'Reference' }));
     await expect(reference.size).toEqual([40, 40]);
     const bar = within(canvas.getByRole('banner'));
