@@ -128,7 +128,7 @@ const HelpOverlayRoot = ({
         <div className="flex items-center justify-end gap-2 border-t border-gray-200 bg-gray-50 px-5 py-2.5 text-xs text-gray-500 dark:border-gray-800 dark:bg-gray-800/50 dark:text-gray-400">
           {footer ?? (
             <>
-              {labels.closeHintBefore} <Kbd>{formatCombo('esc', false)}</Kbd>{' '}
+              {labels.closeHintBefore} <Kbd>{formatCombo('esc', false)[0]}</Kbd>{' '}
               {labels.closeHintAfter}
             </>
           )}
@@ -160,10 +160,12 @@ const HelpOverlaySection = ({ title, className, children }: HelpOverlaySectionPr
 export type HelpOverlayShortcutProps = {
   /**
    * Either a single combo (`'mod+k'`) or a sequence of combos to press in
-   * order (`['g', 'h']`). For chord display, separate parts with `+`
-   * inside each string.
+   * order (`['g', 'h']`), the syntax `useShortcut` takes. For chord display,
+   * separate parts with `+` inside each string. A key is drawn as it is
+   * written: a lone letter keeps its case (`'s'` shows "s", write `'S'` for a
+   * capital), a letter after a modifier is a capital (`'shift+s'` shows "⇧ S").
    */
-  keys: string | string[];
+  keys: string | readonly string[];
   description: ReactNode;
   className?: string;
 };
@@ -175,7 +177,7 @@ const HelpOverlayShortcut = ({ keys, description, className }: HelpOverlayShortc
     useContext(HelpOverlayLabelsContext)
   );
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform);
-  const sequence = Array.isArray(keys) ? keys : [keys];
+  const sequence = typeof keys === 'string' ? [keys] : keys;
 
   return (
     <li className={clsx('py-row-6 flex items-center justify-between gap-3 text-sm', className)}>
