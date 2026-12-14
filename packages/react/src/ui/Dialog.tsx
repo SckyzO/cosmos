@@ -47,7 +47,7 @@ export const Dialog = ({
   const [hasTitle, setHasTitle] = useState(false);
   const trapRef = useFocusTrap<HTMLDivElement>(open);
   // Escape closes the dialog, unless an overlay opened above it takes it.
-  const layer = useOverlayLayer(open, onClose);
+  const layer = useOverlayLayer(open, onClose, { modal: true });
   // Once closed, the dialog stays on screen until its exit has played (at once when nothing
   // animates). Focus is already back on what opened it, Escape already goes to the overlay under
   // it, and the page under the fading scrim takes clicks: the leaving dialog is `inert`.

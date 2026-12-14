@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import {
   endOffset,
@@ -1193,5 +1193,54 @@ export const AlertReadsTheProvider: Story = {
   play: async () => {
     const dialog = await within(document.body).findByRole('alertdialog', { name: 'Suppression' });
     await expect(within(dialog).getByRole('button', { name: 'Compris' })).toBeVisible();
+  },
+};
+
+// ── Focus in and out, Escape as it opens ─────────────────────────────────────
+
+const hidden: Pick<Story, 'tags' | 'parameters'> = {
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
+};
+
+/**
+ * `open` turns true from a timer, so the modal mounts outside any event: an Escape pressed the
+ * moment its element is in the page already reaches it.
+ */
+export const EscapeAsItOpensChecks: Story = {
+  ...hidden,
+  args: { onClose: fn() },
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    useEffect(() => {
+      const observer = new MutationObserver((records) => {
+        const appeared = records.some((r) =>
+          Array.from(r.addedNodes).some(
+            (n) =>
+              n instanceof Element &&
+              (n.matches('[role="dialog"]') || n.querySelector('[role="dialog"]'))
+          )
+        );
+        if (!appeared) return;
+        observer.disconnect();
+        document.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+        );
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+      const timer = setTimeout(() => setOpen(true), 0);
+      return () => {
+        clearTimeout(timer);
+        observer.disconnect();
+      };
+    }, []);
+    return (
+      <Modal open={open} onClose={() => args.onClose()} ariaLabel="Late">
+        <Modal.Body>Escape comes at once.</Modal.Body>
+      </Modal>
+    );
+  },
+  play: async ({ args }) => {
+    await waitFor(() => expect(args.onClose).toHaveBeenCalledWith());
   },
 };

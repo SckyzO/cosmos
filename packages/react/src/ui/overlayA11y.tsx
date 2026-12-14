@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type FocusEvent as ReactFocusEvent,
@@ -23,6 +24,9 @@ const FOCUSABLE_SELECTOR = [
 // The open overlays, bottom first.
 let openLayers: readonly OverlayLayer[] = [];
 
+/** The open overlays, bottom first: the top one is the one an Escape closes. */
+export const openOverlayLayers = (): readonly OverlayLayer[] => openLayers;
+
 // One document listener for every overlay, so one Escape closes one overlay. In the bubble
 // phase, and an Escape whose default was prevented is left alone: it was handled already,
 // by a component that closes something on Escape itself, or by a third-party layer (Radix
@@ -40,6 +44,9 @@ const OverlayLayerContext = createContext<OverlayLayer | null>(null);
 /** Wraps an overlay's content, so the overlays opened from it stack above it. */
 export const OverlayLayerProvider = OverlayLayerContext.Provider;
 
+/** The overlay the caller renders in, `null` outside any: the one it was opened from. */
+export const useParentOverlayLayer = (): OverlayLayer | null => useContext(OverlayLayerContext);
+
 /**
  * Puts an overlay (a dialog, a drawer, a floating panel) in the stack of open overlays while
  * `open`. Escape, wherever focus is, calls the `onEscape` of the top one only: a menu open
@@ -48,17 +55,29 @@ export const OverlayLayerProvider = OverlayLayerContext.Provider;
  * The overlay opened last is on top, and above the overlay it was opened from even when
  * both open on mount: give the returned layer to the overlay's content with
  * `OverlayLayerProvider`.
+ *
+ * The layer joins the stack in a layout effect, as the overlay is committed: an Escape pressed
+ * before the passive effects have run (a slow commit) already reaches it. `modal` (default
+ * `false`) marks a layer that blocks the page under it.
  */
-export function useOverlayLayer(open: boolean, onEscape: () => void): OverlayLayer {
+export function useOverlayLayer(
+  open: boolean,
+  onEscape: () => void,
+  { modal = false }: { modal?: boolean } = {}
+): OverlayLayer {
   const parent = useContext(OverlayLayerContext);
   // The latest callback, so a new inline `onEscape` doesn't move the layer to the top.
   const latest = useRef(onEscape);
   useEffect(() => {
     latest.current = onEscape;
   });
-  const [layer] = useState<OverlayLayer>(() => ({ parent, escape: () => latest.current() }));
+  const [layer] = useState<OverlayLayer>(() => ({
+    parent,
+    escape: () => latest.current(),
+    modal,
+  }));
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
     openLayers = pushLayer(openLayers, layer);
     document.addEventListener('keydown', onEscapeKeyDown);
