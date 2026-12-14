@@ -239,8 +239,10 @@ export function useFocusTrap<T extends HTMLElement>(
   options: FocusTrapOptions = {}
 ): RefObject<T | null> {
   const ref = useRef<T>(null);
+  // The options of the latest render, for the return: an insertion effect runs before the layout
+  // cleanup of the same commit, so a dialog that closes returns to the `returnFocus` of that render.
   const latest = useRef(options);
-  useEffect(() => {
+  useInsertionEffect(() => {
     latest.current = options;
   });
 
@@ -264,7 +266,9 @@ export function useFocusTrap<T extends HTMLElement>(
     const focusables = () =>
       Array.from(node.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(isVisible);
 
-    const wanted = latest.current.initialFocus?.current;
+    // The `initialFocus` of the render that opened it: read here, not from `latest`, which a later
+    // render may have moved on.
+    const wanted = options.initialFocus?.current;
     const kept = node.contains(document.activeElement) && document.activeElement !== node;
     if (wanted) wanted.focus({ preventScroll: true });
     else if (!kept) (focusables()[0] ?? node).focus({ preventScroll: true });
@@ -294,6 +298,8 @@ export function useFocusTrap<T extends HTMLElement>(
       node.removeEventListener('keydown', onKeyDown);
       returnFocusTo(record, latest.current.returnFocus);
     };
+    // Only `active` re-runs it: a new `initialFocus` or `returnFocus` ref must not move the focus.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
 
   return ref;

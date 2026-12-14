@@ -1402,3 +1402,36 @@ export const AutoFocusReturnsFocusChecks: Story = {
     await waitFor(() => expect(button).toHaveFocus());
   },
 };
+
+/** `initialFocus` changes in the render that opens the modal: the focus goes to the new target. */
+export const InitialFocusChangesAsItOpensChecks: Story = {
+  ...hidden,
+  render: function Render() {
+    const [editing, setEditing] = useState<'name' | 'desc' | null>(null);
+    const nameRef = useRef<HTMLInputElement>(null);
+    const descRef = useRef<HTMLInputElement>(null);
+    return (
+      <>
+        <Button onClick={() => setEditing('desc')}>Edit description</Button>
+        <Modal
+          open={editing !== null}
+          onClose={() => setEditing(null)}
+          initialFocus={editing === 'desc' ? descRef : nameRef}
+          ariaLabel="Edit"
+        >
+          <Modal.Body className="space-y-3">
+            <Input label="Name" ref={nameRef} />
+            <Input label="Description" ref={descRef} />
+          </Modal.Body>
+        </Modal>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Edit description' }));
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Edit' });
+    await waitFor(() =>
+      expect(within(dialog).getByRole('textbox', { name: 'Description' })).toHaveFocus()
+    );
+  },
+};
