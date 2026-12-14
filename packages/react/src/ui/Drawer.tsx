@@ -197,7 +197,7 @@ const Root = ({
   const present = useExitTransition(open, trapRef, scrimRef);
 
   // Escape closes the drawer, unless an overlay opened above it takes it.
-  const layer = useOverlayLayer(open, onClose, { modal: true });
+  const layer = useOverlayLayer(open, onClose);
 
   // The floating panels opened in the drawer render into the panel, once mounted:
   // `aria-modal` tells assistive technology to skip everything outside it. Its

@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { pushLayer, type OverlayLayer } from './overlayStack';
 
-const layer = (parent: OverlayLayer | null = null): OverlayLayer => ({
-  parent,
-  escape: () => {},
-  modal: false,
-});
+const layer = (parent: OverlayLayer | null = null): OverlayLayer => ({ parent, escape: () => {} });
 
 describe('pushLayer', () => {
   it('puts the overlay opened last on top', () => {
@@ -30,13 +26,6 @@ describe('pushLayer', () => {
     const select = layer(drawer);
     expect(pushLayer([tooltip, select], drawer)).toEqual([tooltip, drawer, select]);
     expect(pushLayer([select], tooltip)).toEqual([select, tooltip]);
-  });
-
-  it('keeps the modal flag of each layer', () => {
-    const dialog: OverlayLayer = { parent: null, escape: () => {}, modal: true };
-    const menu: OverlayLayer = { parent: dialog, escape: () => {}, modal: false };
-    const stack = pushLayer(pushLayer([], dialog), menu);
-    expect(stack.map((l) => l.modal)).toEqual([true, false]);
   });
 
   it('returns a new stack', () => {

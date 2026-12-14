@@ -1,14 +1,9 @@
 /**
  * An open overlay (a dialog, a drawer, a floating panel) in the stack `useOverlayLayer`
  * (`overlayA11y.tsx`) keeps: Escape calls `escape` of the top one only. `parent` is the
- * overlay it was opened from, if any. `modal` is true for a layer that blocks the page under it
- * (a dialog, a drawer), false for a floating panel.
+ * overlay it was opened from, if any.
  */
-export type OverlayLayer = {
-  readonly parent: OverlayLayer | null;
-  readonly escape: () => void;
-  readonly modal: boolean;
-};
+export type OverlayLayer = { readonly parent: OverlayLayer | null; readonly escape: () => void };
 
 const isWithin = (layer: OverlayLayer, ancestor: OverlayLayer) => {
   for (let p = layer.parent; p; p = p.parent) if (p === ancestor) return true;
