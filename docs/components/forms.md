@@ -347,6 +347,20 @@ and the control would swallow what it clones.
 `descriptionId` is `undefined` when the row has no description. `FormRowIds` is the type of the
 argument.
 
+## Toggle
+
+Storybook: [Toggle](https://sckyzo.github.io/cosmos/?path=/docs/forms-toggle--docs).
+
+A `Toggle` is named like an `Input`, first match wins: the `aria-label` or `aria-labelledby` you
+pass, then its own `label`, then the label of the `FormRow` it sits in (which applies only when the
+`Toggle` has no label of its own). Its `description` is always its accessible description, joined
+to the one of the `FormRow` and to any `aria-describedby` you pass, and never part of its name.
+Label and description stay inside the `<label>`, so a click on either flips the switch.
+
+This changes a name: a switch with the label "Sound" and a description used to be named "Sound Two
+short tones…", and is now named "Sound". A test that finds it by its label and description together
+must use the label, and can check the description with `toHaveAccessibleDescription`.
+
 ## Line items editor
 
 Storybook: [Line Items Editor](https://sckyzo.github.io/cosmos/?path=/docs/forms-line-items-editor--docs).

@@ -1,5 +1,5 @@
 import { clsx } from 'clsx';
-import type { Ref } from 'react';
+import { useId, type Ref } from 'react';
 import { useFieldA11y, type FieldA11yProps } from './fieldA11y';
 import { useControllableState } from '../hooks/useControllableState';
 import type { Intent } from '../ui/intent';
@@ -80,7 +80,15 @@ export type ToggleProps = FieldA11yProps & {
   name?: string;
   value?: string;
   disabled?: boolean;
+  /**
+   * The text beside the switch, and its name unless `aria-label` or `aria-labelledby` says
+   * otherwise. Without it the switch takes the label of the FormRow it sits in.
+   */
   label?: string;
+  /**
+   * A line under the label. It describes the switch (`aria-describedby`, with the FormRow's
+   * description and the host's) and is not part of its name. A click on it flips the switch.
+   */
   description?: string;
   /** Ref to the switch `<button role="switch">`, the element to focus on a validation error. */
   ref?: Ref<HTMLButtonElement>;
@@ -102,7 +110,20 @@ export const Toggle = ({
   ...a11y
 }: ToggleProps) => {
   const sizeClasses = SIZE_CLASSES[size];
-  const fieldA11y = useFieldA11y(a11y, { ownLabel: !!label });
+  const id = useId();
+  const labelId = `${id}-label`;
+  const descriptionId = `${id}-desc`;
+  // Its name, first match wins: the host's `aria-label` or `aria-labelledby`, then its own label,
+  // then the label of the FormRow. The row's description is read here, and joined below.
+  const { 'aria-describedby': hostDescribedBy, ...named } = a11y;
+  const fieldA11y = useFieldA11y(named, { ownLabel: !!label });
+  const rowDescribedBy = fieldA11y['aria-describedby'];
+  const labelledBy =
+    fieldA11y['aria-labelledby'] ?? (label && !a11y['aria-label'] ? labelId : undefined);
+  // Its description is never in the name: its own, the host's, then the row's.
+  const describedBy =
+    [description && descriptionId, hostDescribedBy, rowDescribedBy].filter(Boolean).join(' ') ||
+    undefined;
   const [checked, setChecked] = useControllableState({
     value: checkedProp,
     defaultValue: defaultChecked,
@@ -128,6 +149,8 @@ export const Toggle = ({
         role="switch"
         aria-checked={checked}
         {...fieldA11y}
+        aria-labelledby={labelledBy}
+        aria-describedby={describedBy}
         disabled={disabled}
         onClick={() => !disabled && setChecked(!checked)}
         className={clsx(
@@ -150,12 +173,18 @@ export const Toggle = ({
       {(label || description) && (
         <span className="min-w-0 flex-1">
           {label && (
-            <span className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <span
+              id={labelId}
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
               {label}
             </span>
           )}
           {description && (
-            <span className="mt-0.5 block text-xs text-gray-500 dark:text-gray-400">
+            <span
+              id={descriptionId}
+              className="mt-0.5 block text-xs text-gray-500 dark:text-gray-400"
+            >
               {description}
             </span>
           )}
