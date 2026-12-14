@@ -174,6 +174,10 @@ export const AnyControlChecks: Story = {
       <FormRow label="Contact" description="Row description">
         <Input label="Email" description="Own hint" />
       </FormRow>
+      <p id="host-hint">Host hint</p>
+      <FormRow label="Comment" description="Row description">
+        <Textarea aria-describedby="host-hint" />
+      </FormRow>
       <FormRow label="Alias" description="Row description">
         <Input aria-label="Short name" />
       </FormRow>
@@ -195,6 +199,10 @@ export const AnyControlChecks: Story = {
     // An aria-label of its own wins over the row's label.
     await expect(canvas.getByRole('textbox', { name: 'Short name' })).toHaveAccessibleDescription(
       'Row description'
+    );
+    // The host's own ids come before the row's: both describe it.
+    await expect(canvas.getByRole('textbox', { name: 'Comment' })).toHaveAccessibleDescription(
+      'Host hint Row description'
     );
     await expect(canvas.queryByRole('textbox', { name: 'Contact' })).toBeNull();
   },
