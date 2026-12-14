@@ -104,22 +104,31 @@ const KEY_CAP: Record<string, string> = {
   delete: '⌦',
   tab: 'Tab',
   space: '␣',
+  pagedown: 'PgDn',
+  pageup: 'PgUp',
+  home: 'Home',
+  end: 'End',
+  insert: 'Ins',
 };
 
-const formatKey = (raw: string, isMac: boolean): string => {
+const formatKey = (raw: string, isMac: boolean, alone: boolean): string => {
   const key = raw.toLowerCase();
   if (key === 'mod') return isMac ? '⌘' : 'Ctrl';
   if (KEY_CAP[key]) return KEY_CAP[key];
-  return raw.length === 1 ? raw.toUpperCase() : raw;
+  // A lone letter keeps its case (`s` is not `S`); after a modifier it is a capital, as keyboards print it.
+  return raw.length === 1 && !alone ? raw.toUpperCase() : raw;
 };
 
 /**
  * The texts of the key caps of one combination, in the order they are pressed: `mod+k` is
- * `['⌘', 'K']` on Apple platforms and `['Ctrl', 'K']` elsewhere. For a help screen that draws
- * one cap per key (`HelpOverlay`), not for matching (`matchesHotkey`).
+ * `['⌘', 'K']` on Apple platforms and `['Ctrl', 'K']` elsewhere. A lone letter keeps its case
+ * (`s` is `['s']`), a letter after a modifier is a capital. For a help screen that draws one cap
+ * per key (`HelpOverlay`), not for matching (`matchesHotkey`).
  */
-export const formatCombo = (combo: string, isMac: boolean): string[] =>
-  combo.split('+').map((part) => formatKey(part, isMac));
+export const formatCombo = (combo: string, isMac: boolean): string[] => {
+  const parts = combo.split('+');
+  return parts.map((part) => formatKey(part, isMac, parts.length === 1));
+};
 
 const NAVIGATION_KEYS = new Set([
   'arrowup',

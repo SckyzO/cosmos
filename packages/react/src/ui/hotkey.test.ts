@@ -323,14 +323,29 @@ describe('formatCombo', () => {
     expect(formatCombo('mod+shift+arrowup', true)).toEqual(['⌘', '⇧', '↑']);
   });
 
+  it('writes the paging keys as their key caps', () => {
+    expect(formatCombo('PageDown', false)).toEqual(['PgDn']);
+    expect(formatCombo('PageUp', false)).toEqual(['PgUp']);
+    expect(formatCombo('Home', false)).toEqual(['Home']);
+    expect(formatCombo('End', false)).toEqual(['End']);
+    expect(formatCombo('Insert', false)).toEqual(['Ins']);
+    expect(formatCombo('shift+pagedown', false)).toEqual(['⇧', 'PgDn']);
+  });
+
   it('leaves a key it has no cap for as written', () => {
-    expect(formatCombo('PageDown', false)).toEqual(['PageDown']);
     expect(formatCombo('F1', false)).toEqual(['F1']);
   });
 
-  it('upper-cases a single character', () => {
-    expect(formatCombo('s', false)).toEqual(['S']);
+  it('keeps the case of a lone letter', () => {
+    expect(formatCombo('s', false)).toEqual(['s']);
+    expect(formatCombo('S', false)).toEqual(['S']);
     expect(formatCombo('?', false)).toEqual(['?']);
+  });
+
+  it('writes a letter after a modifier in capitals', () => {
+    expect(formatCombo('shift+s', false)).toEqual(['⇧', 'S']);
+    expect(formatCombo('mod+shift+p', true)).toEqual(['⌘', '⇧', 'P']);
+    expect(formatCombo('ctrl+k', false)).toEqual(['Ctrl', 'K']);
   });
 });
 
