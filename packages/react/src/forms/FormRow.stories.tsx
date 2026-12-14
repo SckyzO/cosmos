@@ -10,6 +10,8 @@ import {
   startOffset,
 } from '../storybook-helpers';
 import { FormRow } from './FormRow';
+import { Input } from './Input';
+import { Textarea } from './Textarea';
 import { Toggle } from './Toggle';
 import { Select } from './Select';
 import { NumberInput } from './NumberInput';
@@ -144,6 +146,57 @@ export const ExplicitPropsWinOverRow: Story = {
   play: async ({ canvas }) => {
     const toggle = canvas.getByRole('switch', { name: 'Refresh automatically' });
     await expect(toggle).toHaveAttribute('id', 'auto');
+  },
+};
+
+/**
+ * An `Input` and a `Textarea` with no label of their own are named by the row's label and
+ * described by its description, and so is any other control a function child hands the ids to.
+ */
+export const AnyControlChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="max-w-xl">
+      <FormRow label="Hostname" description="The name the cluster answers to">
+        <Input />
+      </FormRow>
+      <FormRow label="Notes" description="Shown to the next person on call">
+        <Textarea />
+      </FormRow>
+      <FormRow label="Region" description="Where the cluster runs">
+        {({ labelId, descriptionId }) => (
+          <select aria-labelledby={labelId} aria-describedby={descriptionId}>
+            <option>Paris</option>
+            <option>Lyon</option>
+          </select>
+        )}
+      </FormRow>
+      <FormRow label="Contact" description="Row description">
+        <Input label="Email" description="Own hint" />
+      </FormRow>
+      <FormRow label="Alias" description="Row description">
+        <Input aria-label="Short name" />
+      </FormRow>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('textbox', { name: 'Hostname' })).toHaveAccessibleDescription(
+      'The name the cluster answers to'
+    );
+    await expect(canvas.getByRole('textbox', { name: 'Notes' })).toHaveAccessibleDescription(
+      'Shown to the next person on call'
+    );
+    await expect(canvas.getByRole('combobox', { name: 'Region' })).toHaveAccessibleDescription(
+      'Where the cluster runs'
+    );
+    // Its own label names it, the row's label does not. Its own hint comes before the row's.
+    const email = canvas.getByRole('textbox', { name: 'Email' });
+    await expect(email).toHaveAccessibleDescription('Own hint Row description');
+    // An aria-label of its own wins over the row's label.
+    await expect(canvas.getByRole('textbox', { name: 'Short name' })).toHaveAccessibleDescription(
+      'Row description'
+    );
+    await expect(canvas.queryByRole('textbox', { name: 'Contact' })).toBeNull();
   },
 };
 

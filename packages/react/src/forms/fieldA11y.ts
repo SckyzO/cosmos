@@ -8,7 +8,8 @@ export type FieldA11yProps = {
   'aria-describedby'?: string;
 };
 
-type FormRowIds = { labelId: string; descriptionId?: string };
+/** What a FormRow hands to its control: the id of its label and, if it has one, of its description. */
+export type FormRowIds = { labelId: string; descriptionId?: string };
 
 /** Set by FormRow so the control it wraps is named and described by the row. */
 export const FormRowContext = createContext<FormRowIds | null>(null);

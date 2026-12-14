@@ -319,6 +319,34 @@ pass as `children`.
 </form>
 ```
 
+## Form row
+
+Storybook: [Form Row](https://sckyzo.github.io/cosmos/?path=/docs/forms-form-row--docs).
+
+`FormRow` puts a label and its description at the start of a row and the control at the end. The
+Cosmos controls inside read the row: it names them and describes them. That now includes `Input`
+and `Textarea` (and so `PasswordInput`), after `Toggle`, `NumberInput`, `SearchInput`, `Select` and
+`SegmentedControl`. A control with a name of its own keeps it: an `aria-label`, or a `label` for
+`Input` and `Textarea`. The row's description comes last among the ids a field is described by,
+after its own message and the `aria-describedby` you pass.
+
+For any other control, `children` may be a function. It gets `{ labelId, descriptionId }`, and the
+control puts them where they belong. There is no `cloneElement`: a wrapper component between the row
+and the control would swallow what it clones.
+
+```tsx
+<FormRow label="Region" description="Where the cluster runs">
+  {({ labelId, descriptionId }) => (
+    <select aria-labelledby={labelId} aria-describedby={descriptionId}>
+      …
+    </select>
+  )}
+</FormRow>
+```
+
+`descriptionId` is `undefined` when the row has no description. `FormRowIds` is the type of the
+argument.
+
 ## Line items editor
 
 Storybook: [Line Items Editor](https://sckyzo.github.io/cosmos/?path=/docs/forms-line-items-editor--docs).
