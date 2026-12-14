@@ -1,10 +1,16 @@
 import { clsx } from 'clsx';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { scrollContainerOf } from '../hooks/scrollContainer';
 import { useLabels } from '../labels/labelsContext';
 import { Button, type ButtonIntent, type ButtonVariant } from '../ui/Button';
+import { claimScrollPaddingBottom } from './footerScrollPadding';
 import { FORM_FOOTER_LABELS, type FormFooterLabels } from './labels';
 
 export type FormFooterAlign = 'end' | 'between';
+
+// How far a sticky footer sits from the bottom of its container (`bottom-4`): the scroll padding
+// that keeps a focused field clear of it is its height plus this.
+const STICKY_OFFSET = 16;
 
 export type FormFooterProps = {
   /** Cancel button handler. Hidden when omitted. */
@@ -23,6 +29,17 @@ export type FormFooterProps = {
   align?: FormFooterAlign;
   /** Render a top border separator. Default `true`. */
   bordered?: boolean;
+  /**
+   * A bar stuck to the bottom of its scroll container (the nearest scrollable ancestor, or the
+   * page): a raised surface, border, shadow and padding of its own, so `bordered` does not apply.
+   * While it is mounted it sets `scroll-padding-bottom` on that container to its own height plus
+   * its 16px offset, so a field that takes the focus is scrolled clear of the bar, and puts the
+   * previous value back when it goes. With two sticky footers in one container the last one
+   * mounted wins. Default `false`.
+   */
+  sticky?: boolean;
+  /** Id of the element that says why the submit button is disabled, for its `aria-describedby`. */
+  submitDescribedBy?: string;
   /** Optional content shown opposite the buttons (helper text, last-saved indicator…). */
   extra?: ReactNode;
   /** Replace the entire button row (still keeps padding + border). */
@@ -41,12 +58,30 @@ export const FormFooter = ({
   formId,
   align = 'end',
   bordered = true,
+  sticky = false,
+  submitDescribedBy,
   extra,
   children,
   labels: ownLabels,
   className,
 }: FormFooterProps) => {
   const labels = useLabels('formFooter', FORM_FOOTER_LABELS, ownLabels);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // The container scrolls under the bar: it keeps what takes the focus above it.
+  useEffect(() => {
+    const bar = rootRef.current;
+    if (!sticky || !bar) return;
+    const claim = claimScrollPaddingBottom(scrollContainerOf(bar) ?? document.documentElement);
+    const measure = () => claim.set(bar.getBoundingClientRect().height + STICKY_OFFSET);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(bar);
+    return () => {
+      observer.disconnect();
+      claim.release();
+    };
+  }, [sticky]);
   const buttons = children ?? (
     <>
       {onCancel && (
@@ -61,6 +96,7 @@ export const FormFooter = ({
         loading={submitting}
         disabled={submitDisabled || submitting}
         form={formId}
+        aria-describedby={submitDescribedBy}
       >
         {labels.submit}
       </Button>
@@ -69,9 +105,12 @@ export const FormFooter = ({
 
   return (
     <div
+      ref={rootRef}
       className={clsx(
-        'flex items-center gap-3 pt-4',
-        bordered && 'border-t border-gray-100 dark:border-gray-800',
+        'flex items-center gap-3',
+        sticky
+          ? 'sticky bottom-4 z-10 flex-wrap rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-elevated)] px-4 py-3 shadow-lg'
+          : ['pt-4', bordered && 'border-t border-gray-100 dark:border-gray-800'],
         align === 'between' ? 'justify-between' : 'justify-end',
         className
       )}

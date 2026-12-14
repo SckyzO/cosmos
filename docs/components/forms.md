@@ -286,6 +286,39 @@ comes before it: a currency sign, a protocol.
 - `controls="none"` draws the field alone, start-aligned like the stacked layout, for a price or an
   amount where a step of one means nothing. The arrow keys of the field still step by `step`.
 
+## Form footer
+
+Storybook: [Form Footer](https://sckyzo.github.io/cosmos/?path=/docs/forms-form-footer--docs).
+
+`FormFooter` is the Cancel and Save row of a form. With `sticky` it is a bar stuck to the bottom of
+its scroll container, 16px above the edge: a raised surface with a border and a shadow of its own
+(`bordered` does not apply), the buttons wrapping under `extra` on a narrow screen. The container is
+the footer's nearest scrollable ancestor, or the page when it scrolls on the window.
+
+While a sticky footer is mounted it sets `scroll-padding-bottom` on that container to its own height
+plus 16px, kept current as it resizes, and puts back the value the container had when it goes (a
+`style` of your own, or none). A field that takes the focus is then scrolled clear of the bar
+(WCAG 2.4.11), with nothing for the page to add. With two sticky footers in one container the last
+one mounted sets the padding, and the container gets its own value back once both are gone.
+
+`submitDescribedBy` is the id of the element that says why the submit button is disabled; it goes in
+the button's `aria-describedby`. It applies to the built-in submit button only, not to buttons you
+pass as `children`.
+
+```tsx
+<form id="settings">
+  {/* fields */}
+  <p id="why-disabled">Change a setting to save.</p>
+  <FormFooter
+    sticky
+    formId="settings"
+    submitDisabled={!dirty}
+    submitDescribedBy="why-disabled"
+    onCancel={reset}
+  />
+</form>
+```
+
 ## Line items editor
 
 Storybook: [Line Items Editor](https://sckyzo.github.io/cosmos/?path=/docs/forms-line-items-editor--docs).
