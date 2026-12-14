@@ -377,6 +377,7 @@ function Viewer({
         aria-modal="true"
         aria-label={labels.viewer}
         tabIndex={-1}
+        data-overlay-root=""
         inert={!open}
         onKeyDown={onKeyDown}
         onClick={closeOnBackdrop}

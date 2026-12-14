@@ -210,8 +210,9 @@ export type FocusTrapOptions = {
  *   before opening, then, when that is gone (a menu item whose menu closed) or inert, the opener
  *   of the overlay it sat in.
  *
- * The container is marked `data-overlay-root` (or is a `cmdk-dialog`) to keep what had the
- * focus for the overlays opened from inside it.
+ * What had the focus is kept for the overlays opened from inside the container, which they pass
+ * the focus on to when their own opener is gone. It is found by `data-overlay-root` (or
+ * `cmdk-dialog`): put the attribute on the container.
  *
  * `aria-modal="true"` only promises AT that the background is inert; it does
  * not keep keyboard focus in. This hook is what makes that promise real.
@@ -307,6 +308,8 @@ export type PortalFocusOptions = {
 export type PortalFocusProps<T extends HTMLElement> = {
   ref: (node: T | null) => void;
   onFocusCapture: (e: ReactFocusEvent<T>) => void;
+  /** Marks the panel as an overlay root: it keeps its trigger for the dialogs opened from it. */
+  'data-overlay-root': '';
 };
 
 /**
@@ -360,8 +363,7 @@ export function usePortalFocus<T extends HTMLElement>({
     }
     if (!panel) return;
     // A dialog opened from an item of this panel, which then closes, gives the focus back to the
-    // panel's trigger: the panel is an overlay root that keeps its trigger as its opener.
-    panel.setAttribute('data-overlay-root', '');
+    // panel's trigger: the panel (`data-overlay-root`) keeps its trigger as its opener.
     const trigger = triggerRef.current;
     keepFocusRecord(panel, {
       opener: trigger,
@@ -434,7 +436,7 @@ export function usePortalFocus<T extends HTMLElement>({
     };
   }, [open, panel, triggerRef]);
 
-  return { ref: setPanel, onFocusCapture };
+  return { ref: setPanel, onFocusCapture, 'data-overlay-root': '' };
 }
 
 /**
