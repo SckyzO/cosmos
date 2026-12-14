@@ -39,16 +39,20 @@ let sequence: SequenceState = null;
 const isInside = (target: EventTarget | null, selector: string) =>
   target instanceof Element && target.closest(selector) !== null;
 
-/** Whether the key is someone else's: a field, or a widget that uses it. */
+/**
+ * Whether the key is someone else's: a field, or a widget that uses it. Read on the element the
+ * key was pressed in, which a shadow root hides from `event.target` (it shows its host).
+ */
 const isGuarded = (e: KeyboardEvent): boolean => {
+  const target = e.composedPath()[0] ?? e.target;
   const withModifier = e.ctrlKey || e.metaKey || e.altKey;
-  if (!withModifier && isTypingTarget(e.target)) return true;
+  if (!withModifier && isTypingTarget(target)) return true;
   const kind = keyKind(e.key);
-  if (kind === 'character') return isInside(e.target, TYPE_AHEAD);
+  if (kind === 'character') return isInside(target, TYPE_AHEAD);
   if (kind === 'navigation') {
-    if (isInside(e.target, MOVES_WITH_KEYS)) return true;
+    if (isInside(target, MOVES_WITH_KEYS)) return true;
     const presses = e.key === 'Enter' || e.key === ' ';
-    return presses && !withModifier && isInside(e.target, PRESSED_BY_ENTER_OR_SPACE);
+    return presses && !withModifier && isInside(target, PRESSED_BY_ENTER_OR_SPACE);
   }
   return false;
 };

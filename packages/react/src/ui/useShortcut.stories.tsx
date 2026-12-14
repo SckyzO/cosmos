@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { createElement, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { portalDocsParams } from '../storybook-helpers';
 import { Button } from './Button';
@@ -320,5 +320,51 @@ export const EscapeBelongsToTheOpenOverlay: Story = {
 
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(count('escape')).toHaveTextContent('1'));
+  },
+};
+
+// A field in an open shadow root: the page sees its host as the target of a key typed in it.
+if (!customElements.get('shortcut-shadow-field')) {
+  customElements.define(
+    'shortcut-shadow-field',
+    class extends HTMLElement {
+      connectedCallback() {
+        if (this.shadowRoot) return;
+        const input = document.createElement('input');
+        input.setAttribute('aria-label', 'Shadow field');
+        this.attachShadow({ mode: 'open' }).append(input);
+      }
+    }
+  );
+}
+
+const ShadowDemo = () => {
+  const [j, setJ] = useState(0);
+  useShortcut('j', () => setJ((n) => n + 1));
+  return (
+    <div className="space-y-3">
+      <ul>
+        <Count name="j" count={j} />
+      </ul>
+      {createElement('shortcut-shadow-field')}
+    </div>
+  );
+};
+
+/** A letter typed in a field inside a shadow root is typed: the shortcut neither runs nor eats it. */
+export const TypingInAShadowFieldIsText: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <ShadowDemo />,
+  play: async () => {
+    const host = await waitFor(() => {
+      const el = document.querySelector('shortcut-shadow-field');
+      expect(el?.shadowRoot?.querySelector('input')).toBeTruthy();
+      return el as HTMLElement;
+    });
+    const input = host.shadowRoot!.querySelector('input')!;
+    await userEvent.click(input);
+    await userEvent.keyboard('j');
+    await expect(input).toHaveValue('j');
+    await expect(count('j')).toHaveTextContent('0');
   },
 };
