@@ -103,7 +103,8 @@ export type MenuTriggerProps = ComponentPropsWithRef<'button'> & {
   iconPosition?: 'start' | 'end';
   /**
    * A chevron after the text, turned while the menu is open. Default `true` on a drawn trigger
-   * with text, `false` on an icon-only shape (`circle`, `square`). Ignored when `unstyled`.
+   * with text, `false` on an icon-only shape (`circle`, `square`). Ignored when `unstyled`. With `shape="circle"`
+   * or `"square"` the box has a fixed width, so a chevron does not fit: it is meant for text triggers.
    */
   chevron?: boolean;
 };
