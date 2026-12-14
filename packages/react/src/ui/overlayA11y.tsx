@@ -10,6 +10,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type RefObject,
 } from 'react';
+import { OVERLAY_ROOT_SELECTOR, returnCandidates, type FocusRecord } from './focusReturn';
 import { pushLayer, type OverlayLayer } from './overlayStack';
 
 const FOCUSABLE_SELECTOR = [
@@ -165,13 +166,66 @@ export function useOutsideClick<T extends HTMLElement>({
 
 const isVisible = (el: HTMLElement) => el.getClientRects().length > 0;
 
+// What each open overlay noted as it opened, by its root element, so an overlay opened from
+// inside it can pass the focus on to where it came from.
+const focusRecords = new WeakMap<Element, FocusRecord>();
+
+/** Notes the element that has the focus now, and the overlay it is in. */
+export const noteFocusOpener = (): FocusRecord => {
+  const active = document.activeElement;
+  const opener = active && active !== document.body ? active : null;
+  return { opener, openerOverlay: opener?.closest(OVERLAY_ROOT_SELECTOR) ?? null };
+};
+
+/** Keeps `record` for the overlay whose root is `root`, for the overlays opened from it. */
+export const keepFocusRecord = (root: Element, record: FocusRecord) => {
+  focusRecords.set(root, record);
+};
+
+// A candidate that is connected but inert or hidden (a field in a closed drawer) refuses `focus()`
+// without a word: it counts once it has the focus.
+const takesFocus = (candidate: Element) => {
+  if (!(candidate instanceof HTMLElement)) return false;
+  candidate.focus({ preventScroll: true });
+  return document.activeElement === candidate;
+};
+
+/**
+ * Gives the focus back: to `preferred` if it takes it, else to the first of the `record`'s
+ * candidates that does (the opener, then the opener of the overlay it sat in, and so on).
+ */
+export function returnFocusTo(record: FocusRecord, preferred?: RefObject<HTMLElement | null>) {
+  if (preferred?.current && takesFocus(preferred.current)) return;
+  for (const candidate of returnCandidates(record, (overlay) => focusRecords.get(overlay))) {
+    if (takesFocus(candidate)) return;
+  }
+}
+
+export type FocusTrapOptions = {
+  /**
+   * The element to focus on open, over the one `autoFocus` already focused, the first focusable
+   * element and the container.
+   */
+  initialFocus?: RefObject<HTMLElement | null>;
+  /**
+   * The element to give the focus back to on close, over the opener and, when the opener is
+   * gone, the opener of the overlay it sat in.
+   */
+  returnFocus?: RefObject<HTMLElement | null>;
+};
+
 /**
  * Focus management for modal overlays. While `active`:
- * - moves focus to the first focusable element inside the container (or the
- *   container itself),
+ * - moves focus in, first match wins: `initialFocus`, an element inside that already has the
+ *   focus (`autoFocus`), the first focusable element inside, the container itself,
  * - traps Tab / Shift+Tab so focus cannot leave the container into the inert
  *   background,
- * - restores focus to whatever was focused before opening, on close/unmount.
+ * - on close/unmount, gives focus back, first match wins: `returnFocus`, whatever was focused
+ *   before opening, then, when that is gone (a menu item whose menu closed) or inert, the opener
+ *   of the overlay it sat in.
+ *
+ * The container is marked `data-overlay-root` (or is a `cmdk-dialog`) to keep what had the
+ * focus for the overlays opened from inside it.
  *
  * `aria-modal="true"` only promises AT that the background is inert; it does
  * not keep keyboard focus in. This hook is what makes that promise real.
@@ -179,21 +233,33 @@ const isVisible = (el: HTMLElement) => el.getClientRects().length > 0;
  * Attach the returned ref to the container and give it `tabIndex={-1}` so the
  * container is focusable as a fallback when it holds no focusable children.
  */
-export function useFocusTrap<T extends HTMLElement>(active: boolean): RefObject<T | null> {
+export function useFocusTrap<T extends HTMLElement>(
+  active: boolean,
+  options: FocusTrapOptions = {}
+): RefObject<T | null> {
   const ref = useRef<T>(null);
-
+  const latest = useRef(options);
   useEffect(() => {
+    latest.current = options;
+  });
+
+  // A layout effect: focus moves in as the overlay is committed, not a frame later.
+  useLayoutEffect(() => {
     if (!active) return;
     const node = ref.current;
     if (!node) return;
 
-    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const record = noteFocusOpener();
+    keepFocusRecord(node, record);
     // A control drawn with `display: none` (a strip hidden below a breakpoint) takes no focus:
     // as the first or the last item it would let Tab leave the container, or go nowhere.
     const focusables = () =>
       Array.from(node.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(isVisible);
 
-    (focusables()[0] ?? node).focus();
+    const wanted = latest.current.initialFocus?.current;
+    const kept = node.contains(document.activeElement) && document.activeElement !== node;
+    if (wanted) wanted.focus({ preventScroll: true });
+    else if (!kept) (focusables()[0] ?? node).focus({ preventScroll: true });
 
     const onKeyDown = (e: KeyboardEvent) => {
       // A floating panel open in the container renders inside it and moves focus out of
@@ -218,7 +284,7 @@ export function useFocusTrap<T extends HTMLElement>(active: boolean): RefObject<
     node.addEventListener('keydown', onKeyDown);
     return () => {
       node.removeEventListener('keydown', onKeyDown);
-      previouslyFocused?.focus?.();
+      returnFocusTo(record, latest.current.returnFocus);
     };
   }, [active]);
 
@@ -291,6 +357,14 @@ export function usePortalFocus<T extends HTMLElement>({
       return;
     }
     if (!panel) return;
+    // A dialog opened from an item of this panel, which then closes, gives the focus back to the
+    // panel's trigger: the panel is an overlay root that keeps its trigger as its opener.
+    panel.setAttribute('data-overlay-root', '');
+    const trigger = triggerRef.current;
+    keepFocusRecord(panel, {
+      opener: trigger,
+      openerOverlay: trigger?.closest(OVERLAY_ROOT_SELECTOR) ?? null,
+    });
     const close = () => latest.current.onClose();
     const focusables = () =>
       Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(isVisible);

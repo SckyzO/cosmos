@@ -286,6 +286,7 @@ const Root = ({
       <div
         ref={trapRef}
         tabIndex={-1}
+        data-overlay-root=""
         inert={!open}
         aria-hidden={open ? undefined : true}
         {...swipeHandlers}

@@ -5,6 +5,8 @@ import {
   createContext,
   useContext,
   useEffect,
+  useLayoutEffect,
+  useRef,
   useState,
   type ComponentPropsWithoutRef,
   type ElementType,
@@ -14,8 +16,10 @@ import {
 import { createPortal } from 'react-dom';
 import { useLabels } from '../labels/labelsContext';
 import { BACKDROP_VARIANT_CLASS, type BackdropVariant } from './backdropStyle';
+import { OVERLAY_ROOT_SELECTOR, type FocusRecord } from './focusReturn';
 import { isTypingTarget, matchesHotkey } from './hotkey';
 import { COMMAND_PALETTE_LABELS, type CommandPaletteLabels } from './labels';
+import { keepFocusRecord, noteFocusOpener, returnFocusTo } from './overlayA11y';
 import { SectionLabel } from './SectionLabel';
 
 // ── Root (wraps cmdk's Command.Dialog) ───────────────────────────────────────
@@ -58,6 +62,34 @@ const CommandPaletteRoot = ({
   ...rest
 }: CommandPaletteProps) => {
   const labels = useLabels('commandPalette', COMMAND_PALETTE_LABELS, ownLabels);
+
+  // The focus goes back to what had it when the palette opened. Radix's own close focus finds no
+  // trigger (the palette is controlled) and does nothing. The opener is noted in a layout effect,
+  // before Radix moves the focus in; the palette's element keeps it, for the dialog an item opens
+  // to pass the focus on to the opener of the palette.
+  const opened = useRef<FocusRecord | null>(null);
+  const content = useRef<Element | null>(null);
+  useLayoutEffect(() => {
+    if (!open) return;
+    opened.current = noteFocusOpener();
+    if (content.current) keepFocusRecord(content.current, opened.current);
+  }, [open]);
+  const keepRecord = (node: HTMLElement | null) => {
+    content.current = node?.closest(OVERLAY_ROOT_SELECTOR) ?? null;
+    if (content.current && opened.current) keepFocusRecord(content.current, opened.current);
+  };
+  // After Radix has let go of the focus (its own effects clean up first, children before parents),
+  // and only if the focus was left in the palette: an item that opened a dialog moved it there.
+  useEffect(() => {
+    if (!open) return;
+    const record = opened.current;
+    return () => {
+      const active = document.activeElement;
+      const left = !active || active === document.body || !!content.current?.contains(active);
+      if (record && left) returnFocusTo(record);
+    };
+  }, [open]);
+
   useEffect(() => {
     if (!hotkey) return;
     // A bare key (`/`) is a character: leave it to whatever field is being typed in.
@@ -78,6 +110,7 @@ const CommandPaletteRoot = ({
   // one Escape closes the palette and leaves a modal under it open.
   return (
     <Command.Dialog
+      ref={keepRecord}
       open={open}
       onOpenChange={onOpenChange}
       label={label ?? labels.dialog}

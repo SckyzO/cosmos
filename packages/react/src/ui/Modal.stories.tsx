@@ -16,6 +16,7 @@ import type { BackdropVariant } from './Backdrop';
 import { Modal } from './Modal';
 import { Button } from './Button';
 import { Dropdown } from './Dropdown';
+import { Menu } from './Menu';
 import { Popover } from './Popover';
 import { Tooltip } from './Tooltip';
 import { Combobox } from '../forms/Combobox';
@@ -1242,5 +1243,55 @@ export const EscapeAsItOpensChecks: Story = {
   },
   play: async ({ args }) => {
     await waitFor(() => expect(args.onClose).toHaveBeenCalledWith());
+  },
+};
+
+/** A field that took the focus with `autoFocus` keeps it: the trap does not move it to the first button. */
+export const AutoFocusKeptChecks: Story = {
+  ...hidden,
+  render: () => (
+    <Modal open onClose={() => {}} ariaLabel="Search">
+      <Modal.Header title="Search" onClose={() => {}} />
+      <Modal.Body>
+        <Input label="Query" autoFocus />
+      </Modal.Body>
+    </Modal>
+  ),
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Search' });
+    await waitFor(() =>
+      expect(within(dialog).getByRole('textbox', { name: 'Query' })).toHaveFocus()
+    );
+  },
+};
+
+/** A menu item opens the modal and the menu closes: the focus goes back to the menu's trigger. */
+export const OpenerGoneChecks: Story = {
+  ...hidden,
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Menu>
+          <Menu.Trigger>Actions</Menu.Trigger>
+          <Menu.Content aria-label="Actions">
+            <Menu.Item onSelect={() => setOpen(true)}>Rename</Menu.Item>
+          </Menu.Content>
+        </Menu>
+        <Modal open={open} onClose={() => setOpen(false)} ariaLabel="Rename">
+          <Modal.Body>Press Escape.</Modal.Body>
+        </Modal>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(document.body);
+    const trigger = within(canvasElement).getByRole('button', { name: 'Actions' });
+    await userEvent.click(trigger);
+    await userEvent.click(await body.findByRole('menuitem', { name: 'Rename' }));
+    await body.findByRole('dialog', { name: 'Rename' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(body.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(trigger).toHaveFocus());
   },
 };

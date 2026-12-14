@@ -78,6 +78,7 @@ export const Dialog = ({
     <div
       ref={trapRef}
       tabIndex={-1}
+      data-overlay-root=""
       inert={!open}
       className={clsx(
         'fixed inset-0 z-50 flex',
