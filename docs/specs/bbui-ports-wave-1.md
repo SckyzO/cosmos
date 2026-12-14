@@ -82,7 +82,8 @@ Each PR can be released alone. BB UI moves once, after the wave.
 
 ## 1. Overlays: focus in and out, Escape from the first frame
 
-Modal, Modal.Alert, ConfirmationModal, Drawer, CommandPalette, and `ui/overlayA11y.tsx`.
+Modal, Modal.Alert, ConfirmationModal, Drawer, CommandPalette, `ui/overlayA11y.tsx`, and the
+palette's exit animation in the theme.
 
 ### API
 
@@ -96,8 +97,9 @@ type ModalProps = {
 };
 ```
 
-ConfirmationModal and Drawer take the same two props: the three share the focus trap, and a prop
-means the same thing on every component. Modal.Alert takes neither: its controls are its own.
+Drawer takes the same two props: the two share the focus trap, and a prop means the same thing on
+every component. ConfirmationModal takes `returnFocus` only: every control in it is its own, so a
+host has nothing to name for `initialFocus`. Modal.Alert takes neither, for the same reason.
 
 ### Behavior
 
@@ -115,6 +117,11 @@ means the same thing on every component. Modal.Alert takes neither: its controls
   back as it closes. Today the focus falls to `<body>`: Radix sends it to the dialog's trigger, the
   palette has none, and cmdk's `Command.Dialog` hands the content nothing but its class and name, so
   `onCloseAutoFocus` cannot be passed in.
+- **The palette's panel leaves at once** (my call). When CommandPalette closes, its panel goes with
+  no exit animation; the scrim keeps its fade. The theme drops the `--animate-cosmos-palette-out`
+  token and its keyframe. While the panel played its 120 ms exit, its Radix dismissable layer
+  prevented the first Escape meant for a dialog that a palette item had just opened. That lost
+  Escape is the bug BB UI saw.
 - **Escape from the first frame.** `useOverlayLayer` joins the stack in a layout effect, and the
   trap moves the focus in a layout effect too. In a passive effect, a dialog opened by an update
   that is not a user event (a timer, data) is painted before it joins the stack, and an Escape
@@ -135,13 +142,16 @@ Hidden stories, each written first and seen failing:
 - Modal: `InitialFocus` (the ref's field has the focus once open), `AutoFocusKept`,
   `ReturnFocus` (the ref's element has it after Escape), `OpenerGone` (a Menu item opens the modal
   and the menu closes; on close the Menu's trigger has the focus).
-- `EscapeAsItOpens`: the modal opens from a `setTimeout`, and a `MutationObserver` presses Escape
-  the moment the dialog enters the DOM; `onClose` was called. It fails on `main`.
+- `EscapeAsItOpens`, on a Drawer: it opens from a `setTimeout`, and a `MutationObserver` presses
+  Escape the moment the drawer enters the DOM; `onClose` was called. It fails on `main`. The same
+  check on a Modal stays as a regression check, but it cannot fail on `main`: Dialog's synchronous
+  `setContainer` flushes the passive effects before the observer runs.
 - Modal.Alert: `aria-describedby` points at the message; there is none without a message.
 - CommandPalette: `ReturnsFocus` (opened from a button, closed with Escape: the button has the
   focus) and `DialogFromPalette` (an item opens a Modal; once the Modal closes, the button that
   opened the palette has the focus).
-- ConfirmationModal and Drawer: one hidden story each for `initialFocus` and `returnFocus`.
+- Drawer: one hidden story for `initialFocus` and `returnFocus`. ConfirmationModal: one for
+  `returnFocus`.
 - Unit: the chain's resolver, a pure function over stand-in records (the first usable element
   wins, a gone one passes on, a loop ends).
 - `make visual-diff STORIES=overlays-modal,overlays-confirmation-modal,overlays-drawer,overlays-command-palette`:
@@ -156,7 +166,9 @@ chain that runs out.
 Commits: `fix(react): hear Escape from the moment an overlay opens`,
 `fix(react): return the focus past an opener that is gone`,
 `feat(react): add initialFocus and returnFocus to the modal dialogs`,
-`fix(react): describe Modal.Alert by its message`.
+`fix(react): describe Modal.Alert by its message`,
+`fix(react): close the palette's panel at once so Escape reaches its dialog` (it also removes the
+token and the keyframe from `packages/theme/css/tailwind-tokens.css`).
 
 <a id="2-keyboard"></a>
 
@@ -195,10 +207,13 @@ value: a combination (`'?'`, `'s'`, `'shift+s'`, `'mod+k'`) or a sequence (`['g'
   switch); for the repeats of a held key unless `repeat`; and while a modal overlay is open above
   the component that registered it. The kind of key picks the guard, so the app does not choose
   between "composite" and "typeahead" as it does today.
-- **Modal check.** The stack's layers learn whether they are modal (Dialog, Drawer). The hook reads
-  its own layer from `OverlayLayerProvider`: a shortcut of the page is silent under a modal, and a
-  shortcut registered inside that modal still runs. The palette needs no check: its input is a
-  field.
+- **Modal check.** This area adds what the check reads, which section 1 left out since nothing read
+  it there: `OverlayLayer.modal`, `openOverlayLayers()` (the open stack) and
+  `useParentOverlayLayer()` (the layer a component sits in, from `OverlayLayerProvider`). A
+  Dialog's layer is modal. A Drawer's is modal only with a backdrop (`modal: withBackdrop`):
+  without one the page behind stays live, and so do its shortcuts. A shortcut of the page is silent
+  under a modal layer, and a shortcut registered inside that modal still runs. The palette needs no
+  check: its input is a field.
 - **When it runs**, it prevents the default, so `/` does not type itself into the field it
   focuses.
 - **Sequences.** A sequence's first key opens a window of 1.5 s for the next, shared by every
