@@ -442,3 +442,32 @@ export const ShortcutInTheSidebarRunsWhenItIsNotHoverExpanded: Story = {
     await waitFor(() => expect(count('sidebar j')).toHaveTextContent('1'));
   },
 };
+
+/** A key pressed while an input method composes text (Japanese, Chinese, Korean) is the method's. */
+export const CompositionKeysAreLeftAlone: Story = {
+  ...Demo,
+  tags: ['!dev', '!autodocs'],
+  play: async () => {
+    press('j', { isComposing: true });
+    // Browsers report a key the input method took as `Process`, keyCode 229, and some also send
+    // the letter once composing ended.
+    press('j', { keyCode: 229 });
+    await expect(count('j')).toHaveTextContent('0');
+    await userEvent.keyboard('j');
+    await waitFor(() => expect(count('j')).toHaveTextContent('1'));
+  },
+};
+
+/** A modifier or a lock key pressed between the keys of a sequence does not end the wait. */
+export const ModifierKeysDoNotBreakASequence: Story = {
+  ...Demo,
+  tags: ['!dev', '!autodocs'],
+  play: async () => {
+    for (const key of ['Shift', 'OS', 'Fn', 'NumLock', 'Process']) {
+      await userEvent.keyboard('g');
+      press(key);
+      await userEvent.keyboard('o');
+    }
+    await waitFor(() => expect(count('g then o')).toHaveTextContent('5'));
+  },
+};

@@ -29,7 +29,21 @@ const MOVES_WITH_KEYS = `${TYPE_AHEAD},[role=tab],[role=tablist],[role=radio],[r
 // What Enter and Space press: a shortcut on them would take the press from the control.
 const PRESSED_BY_ENTER_OR_SPACE = 'button,a[href],summary,[role=button],[role=link]';
 
-const MODIFIER_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'CapsLock', 'Dead']);
+// Keys that are no key of a shortcut on their own: pressed between the keys of a sequence, they
+// leave it alone. `Process` is what an input method reports for a key it took.
+const MODIFIER_KEYS = new Set([
+  'Shift',
+  'Control',
+  'Alt',
+  'Meta',
+  'AltGraph',
+  'CapsLock',
+  'NumLock',
+  'Fn',
+  'OS',
+  'Dead',
+  'Process',
+]);
 
 // What each hook registered: its latest keys, handler and options, through a ref.
 const registry = new Set<RefObject<Registration>>();
@@ -62,6 +76,9 @@ const sameKeys = (a: readonly string[], b: readonly string[]) =>
 
 const onKeyDown = (e: KeyboardEvent) => {
   if (e.defaultPrevented || MODIFIER_KEYS.has(e.key)) return;
+  // The input method is composing text: its keys are not shortcuts (229 is the legacy code Chromium
+  // and Safari give them).
+  if (e.isComposing || e.keyCode === 229) return;
   // Escape closes the open overlay (`useOverlayLayer`), whose listener runs after this one when it
   // opened later: a page shortcut that prevented the default would take the key from it.
   if (e.key === 'Escape' && openOverlayLayers().length > 0) return;
