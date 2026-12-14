@@ -6,6 +6,7 @@ import { Button } from './Button';
 import { Drawer } from './Drawer';
 import { Modal } from './Modal';
 import { Popover } from './Popover';
+import { Input } from '../forms/Input';
 import { Sidebar } from '../layout/Sidebar';
 import { Tabs } from './Tabs';
 import { useShortcut } from './useShortcut';
@@ -55,11 +56,7 @@ const ShortcutDemo = ({ enabled }: DemoProps) => {
         <Count name="g then o" count={goOpen} />
         <Count name="arrowright" count={arrow} />
       </ul>
-      <input
-        aria-label="Notes"
-        placeholder="Type j here"
-        className="h-ctrl-36 rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
-      />
+      <Input aria-label="Notes" placeholder="Type j here" />
       <Tabs defaultValue="one">
         <Tabs.List>
           <Tabs.Trigger value="one">One</Tabs.Trigger>
