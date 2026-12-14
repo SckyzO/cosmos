@@ -10,6 +10,12 @@ import {
 } from '../storybook-helpers';
 import { indicatorGap, indicatorOf, isSliding, tokenMs, transitionMs } from '../storybook-motion';
 import { LabelsProvider } from '../labels/LabelsProvider';
+import { FormFooter } from '../forms/FormFooter';
+import { FormRow } from '../forms/FormRow';
+import { Input } from '../forms/Input';
+import { Textarea } from '../forms/Textarea';
+import { Toggle } from '../forms/Toggle';
+import { SectionCard } from '../templates/SectionCard';
 
 const meta = {
   title: 'Navigation/Sticky Scroll Nav',
@@ -365,6 +371,110 @@ export const RowJumpFocusChecks: Story = {
     await expectLandedBelow(nav, metrics, canvas.getByRole('heading', { name: 'Metrics' }));
     await userEvent.tab();
     await expect(canvas.getByRole('button', { name: 'Open Metrics' })).toHaveFocus();
+  },
+};
+
+// ── A settings page ──────────────────────────────────────────────────────────
+
+const CLUSTER_SECTIONS = [
+  { id: 'cluster', label: 'Cluster' },
+  { id: 'alerting', label: 'Alerting' },
+  { id: 'retention', label: 'Retention' },
+  { id: 'access', label: 'Access' },
+];
+
+const NATIVE_SELECT =
+  'rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-white';
+
+const SettingsForm = () => (
+  <div className="h-[560px] overflow-y-auto rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+    {/* The grid is the page's own: the vertical nav draws its list and nothing around it. */}
+    <div className="grid gap-6 lg:grid-cols-[14rem_1fr]">
+      <StickyScrollNav orientation="vertical" sections={CLUSTER_SECTIONS} topOffset={0} />
+      <form className="min-w-0 space-y-6" onSubmit={(e) => e.preventDefault()}>
+        <SectionCard id="cluster" title="Cluster" desc="How the cluster is named in the UI.">
+          <div className="divide-y divide-gray-200 dark:divide-gray-800">
+            <div className="py-3">
+              <FormRow label="Name" description="Shown in the top bar.">
+                <div className="w-full sm:w-72">
+                  <Input defaultValue="Rack 12" />
+                </div>
+              </FormRow>
+            </div>
+            <div className="py-3">
+              <FormRow label="Description" description="A line for the people on call.">
+                <div className="w-full sm:w-72">
+                  <Textarea rows={3} defaultValue="Compute nodes of the first room." />
+                </div>
+              </FormRow>
+            </div>
+          </div>
+        </SectionCard>
+        <SectionCard id="alerting" title="Alerting" desc="What reaches you, and how.">
+          <div className="py-1">
+            <FormRow label="Email alerts" description="Critical alerts, by email, as they fire.">
+              <Toggle defaultChecked />
+            </FormRow>
+          </div>
+          <div className="py-3">
+            <Toggle
+              label="Sound"
+              description="Two short tones when an alert fires while the page is open."
+            />
+          </div>
+        </SectionCard>
+        <SectionCard id="retention" title="Retention" desc="How long the data is kept.">
+          <div className="py-1">
+            <FormRow label="Metrics" description="Older samples are dropped.">
+              {({ labelId, descriptionId }) => (
+                <select
+                  aria-labelledby={labelId}
+                  aria-describedby={descriptionId}
+                  defaultValue="30"
+                  className={NATIVE_SELECT}
+                >
+                  <option value="7">7 days</option>
+                  <option value="30">30 days</option>
+                  <option value="90">90 days</option>
+                </select>
+              )}
+            </FormRow>
+          </div>
+        </SectionCard>
+        <SectionCard id="access" title="Access" desc="Who can reach the UI.">
+          <div className="py-1">
+            <FormRow label="Allowed network" description="CIDR range of the admin network.">
+              <div className="w-full sm:w-72">
+                <Input defaultValue="10.20.0.0/16" />
+              </div>
+            </FormRow>
+          </div>
+        </SectionCard>
+        <FormFooter sticky onCancel={fn()} extra="Unsaved changes." align="between" />
+      </form>
+    </div>
+  </div>
+);
+
+/**
+ * A settings page. The vertical nav sits in a column of the page's own grid, beside four cards that
+ * hold rows of fields, and follows the reading. A jump puts a card on the top of the nav and the
+ * focus on it. The Save bar stays at the bottom of the box, and a field it covers is scrolled
+ * clear of it when it takes the focus. Below `lg` the list is the jump select.
+ */
+export const SettingsPage: Story = {
+  parameters: { layout: 'padded' },
+  render: () => <SettingsForm />,
+};
+
+/** The settings page at the phone width: the nav is the select, and nothing runs off the screen. */
+export const SettingsPageMobileChecks: Story = {
+  ...SettingsPage,
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  play: async ({ canvas }) => {
+    expectNoHorizontalOverflow();
+    await expect(canvas.getByRole('combobox', { name: 'Jump to section' })).toBeVisible();
   },
 };
 
