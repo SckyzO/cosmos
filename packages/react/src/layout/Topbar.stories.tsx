@@ -4,6 +4,10 @@ import { Bell, Search, Settings, Sun, User } from 'lucide-react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Topbar } from './Topbar';
 import { Menu } from '../ui/Menu';
+import { IconButton } from '../ui/IconButton';
+import { NotificationsPanel } from '../ui/NotificationsPanel';
+import { ThemeToggle } from '../ui/ThemeToggle';
+import { AppearanceMenu } from '../settings/AppearanceMenu';
 import {
   endOffset,
   expectNoHorizontalOverflow,
@@ -423,5 +427,64 @@ export const OwnLabelsWinOverTheProvider: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: 'Autres' })).toBeVisible();
     await expect(canvas.queryByRole('button', { name: "Plus d'actions" })).toBeNull();
+  },
+};
+
+/** The top bar's 40px buttons are the `IconButton` outline: one frame colour, one text colour, one size. */
+export const ButtonsShareTheOutlineChecks: Story = {
+  globals: { theme: 'sand' },
+  tags: ['!dev', '!autodocs'],
+  render: () => {
+    const [collapsed, setCollapsed] = useState(false);
+    return (
+      <Wrap>
+        <Topbar
+          sidebarCollapsed={collapsed}
+          onCollapsedChange={setCollapsed}
+          pageTitle="Analytics Dashboard"
+          endActions={
+            <>
+              <IconButton variant="outline" size="lg" aria-label="Reference">
+                <Bell />
+              </IconButton>
+              <NotificationsPanel>
+                <NotificationsPanel.Trigger count={0} />
+                <NotificationsPanel.Content>Nothing new</NotificationsPanel.Content>
+              </NotificationsPanel>
+              <ThemeToggle theme="light" onChange={fn()} />
+              <AppearanceMenu
+                theme="light"
+                accent="blue"
+                onThemeChange={fn()}
+                onAccentChange={fn()}
+              />
+            </>
+          }
+        />
+      </Wrap>
+    );
+  },
+  play: async ({ canvas }) => {
+    const look = (button: HTMLElement) => {
+      const style = getComputedStyle(button);
+      const box = button.getBoundingClientRect();
+      return {
+        border: style.borderTopColor,
+        color: style.color,
+        size: [box.width, box.height],
+        radius: style.borderTopLeftRadius,
+      };
+    };
+    const reference = look(canvas.getByRole('button', { name: 'Reference' }));
+    await expect(reference.size).toEqual([40, 40]);
+    const bar = within(canvas.getByRole('banner'));
+    for (const button of [
+      bar.getByRole('button', { name: /collapse sidebar/i }),
+      bar.getByRole('button', { name: /notifications/i }),
+      bar.getByRole('button', { name: /theme/i }),
+      bar.getByRole('button', { name: /appearance/i }),
+    ]) {
+      await expect(look(button), button.getAttribute('aria-label')!).toEqual(reference);
+    }
   },
 };

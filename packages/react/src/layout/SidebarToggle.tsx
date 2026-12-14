@@ -2,6 +2,7 @@ import { type Ref } from 'react';
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useLabels } from '../labels/labelsContext';
+import { iconButtonClass } from '../ui/IconButton';
 import { SIDEBAR_TOGGLE_LABELS, type SidebarToggleLabels } from './labels';
 import { useShell } from './shellContext';
 
@@ -102,13 +103,13 @@ export const SidebarToggle = ({
       // The panel row shows "Collapse" while expanded: the tooltip only adds to the icon alone.
       title={panel && !collapsed && !drawer ? undefined : label}
       className={clsx(
-        'focus-visible:focus-indicator flex shrink-0 items-center text-[var(--color-text-secondary)] transition-colors hover:bg-black/5 dark:hover:bg-white/5',
         panel
           ? [
+              'focus-visible:focus-indicator flex shrink-0 items-center text-[var(--color-text-secondary)] transition-colors hover:bg-black/5 dark:hover:bg-white/5',
               'py-row-8 w-full gap-3 rounded-lg text-sm font-medium hover:text-[var(--color-text-primary)]',
               collapsed ? 'justify-center px-2' : 'px-3',
             ]
-          : 'h-ctrl-40 w-ctrl-40 justify-center rounded-lg border border-[var(--color-border)]',
+          : iconButtonClass({ variant: 'outline', size: 'lg' }),
         className
       )}
     >
