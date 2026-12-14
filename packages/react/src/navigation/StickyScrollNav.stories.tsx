@@ -256,6 +256,118 @@ export const OnNavigateReplacesTheScroll: Story = {
   },
 };
 
+// ── Vertical, and where the focus goes ──────────────────────────────────────
+
+const desktopViewport = { viewport: { value: 'desktop', isRotated: false } } as const;
+const tabletViewport = { viewport: { value: 'tablet', isRotated: false } } as const;
+
+// A two-column grid of the story's own: the vertical nav in the first column, the sections in the
+// second, each with a button so that a Tab after a jump has somewhere to land.
+const VerticalPage = () => (
+  <div className="bg-[var(--color-bg-base)] p-6">
+    <div className="h-[420px] overflow-y-auto rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+      <div className="grid gap-6 lg:grid-cols-[14rem_1fr]">
+        <StickyScrollNav orientation="vertical" sections={SETTINGS} topOffset={8} />
+        <div>
+          {SETTINGS.map(({ id, label }) => (
+            <section key={id} id={id} aria-label={label} className="min-h-[320px] pt-6">
+              <h2 className="text-lg font-semibold">{label}</h2>
+              <button type="button" className="mt-3 rounded-lg border px-3 py-1 text-sm">
+                {`Edit ${label.toLowerCase()}`}
+              </button>
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+/**
+ * The vertical nav is named, marks the section under its top as the box scrolls, and a click on
+ * an item puts that section's top on its own and the focus on the section: the next Tab goes into
+ * it, not back to the nav.
+ */
+export const VerticalChecks: Story = {
+  globals: desktopViewport,
+  tags: ['!dev', '!autodocs'],
+  render: () => <VerticalPage />,
+  play: async ({ canvas }) => {
+    const nav = canvas.getByRole('navigation', { name: 'On this page' });
+    const box = nav.closest('.overflow-y-auto') as HTMLElement;
+    const item = (name: string) => canvas.getByRole('button', { name });
+    await expect(item('Profile')).toHaveAttribute('aria-current', 'location');
+
+    // One item per line, as wide as the list.
+    const profile = item('Profile').getBoundingClientRect();
+    const billing = item('Billing').getBoundingClientRect();
+    await expect(billing.top).toBeGreaterThan(profile.bottom - 1);
+    await expect(Math.abs(billing.width - profile.width)).toBeLessThan(1);
+
+    // Scrolled by hand until a section's top reaches the top of the nav: its item takes the mark.
+    const security = canvas.getByRole('region', { name: 'Security' });
+    box.scrollBy({ top: topOf(security) - topOf(nav), behavior: 'instant' });
+    await waitFor(() => expect(item('Security')).toHaveAttribute('aria-current', 'location'), {
+      timeout: 3000,
+    });
+    await expect(nav.querySelectorAll('[aria-current="location"]')).toHaveLength(1);
+    // The marker follows it.
+    await waitFor(() => sitsOn(indicatorOf(nav), item('Security')));
+
+    // A click on the third item.
+    box.scrollTo({ top: 0, behavior: 'instant' });
+    await waitFor(() => expect(item('Profile')).toHaveAttribute('aria-current', 'location'));
+    await userEvent.click(item('Security'));
+    await waitFor(() => expect(Math.abs(topOf(security) - topOf(nav))).toBeLessThanOrEqual(4), {
+      timeout: 3000,
+    });
+    await expect(security).toHaveFocus();
+    await userEvent.tab();
+    await expect(document.activeElement).not.toBe(security);
+    await expect(security.contains(document.activeElement)).toBe(true);
+  },
+};
+
+/** Below `lg` the vertical nav is the jump select: the list is not shown. */
+export const VerticalNarrowChecks: Story = {
+  globals: tabletViewport,
+  tags: ['!dev', '!autodocs'],
+  render: () => <VerticalPage />,
+  play: async ({ canvas }) => {
+    const menu = canvas.getByRole('combobox', { name: 'Jump to section' });
+    await expect(menu).toBeVisible();
+    await expect(canvas.queryByRole('button', { name: 'Billing' })).toBeNull();
+    await userEvent.selectOptions(menu, 'billing');
+    await waitFor(() => expect(canvas.getByRole('region', { name: 'Billing' })).toHaveFocus());
+  },
+};
+
+/** In the row too, a jump puts the focus on the section, so the next Tab goes into it. */
+export const RowJumpFocusChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="bg-[var(--color-bg-base)] p-6">
+      <StickyScrollNav sections={SECTIONS} />
+      {SECTIONS.map(({ id, label }) => (
+        <section key={id} id={id} aria-label={label} className="h-[120vh] pt-6">
+          <h2 className="text-lg font-semibold">{label}</h2>
+          <button type="button">{`Open ${label}`}</button>
+        </section>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const nav = canvas.getByRole('navigation', { name: 'On this page' });
+    const metrics = canvas.getByRole('region', { name: 'Metrics' });
+    await userEvent.click(within(nav).getByRole('button', { name: 'Metrics' }));
+    await expect(metrics).toHaveFocus();
+    // Without scrolling by itself: the jump's own smooth scroll lands the section under the nav.
+    await expectLandedBelow(nav, metrics, canvas.getByRole('heading', { name: 'Metrics' }));
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: 'Open Metrics' })).toHaveFocus();
+  },
+};
+
 // ── Phones: the jump menu ───────────────────────────────────────────────────
 
 /** Below `sm` the row of buttons folds into a menu that names the current section. */

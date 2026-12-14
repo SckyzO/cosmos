@@ -63,6 +63,25 @@ keeps the row below a fixed header, and `onNavigate` replaces the scroll with yo
 `sm` the row becomes a native select named by `labels.jump` that shows the section being read and
 goes to the one picked.
 
+The nav is a landmark named by `labels.landmark` ("On this page"), since a page with a sidebar has
+two. After a jump the focus moves to the section, without scrolling a second time, so the next Tab
+starts inside it and not back in the nav. A section with no `tabindex` takes `tabIndex={-1}`, as the
+target of a skip link does. This is a change for the row too: before, the focus stayed on the
+button. With `onNavigate` the scroll and the focus are yours.
+
+`orientation="vertical"` is a list down the side of the page instead of a row: one full-width item
+per line, the label wrapping, the same marker and `aria-current="location"`. It draws the list and
+nothing around it: put it in a two-column grid of your own, beside the sections, and it sticks at
+`topOffset` in its column. A jump lands the section on the top of the nav, and the section being
+read is the last one whose top has reached it. Below `lg` the list is the jump select.
+
+```tsx
+<div className="grid gap-6 lg:grid-cols-[14rem_1fr]">
+  <StickyScrollNav orientation="vertical" sections={sections} topOffset={16} />
+  <div>{/* the sections, each with its id */}</div>
+</div>
+```
+
 ```tsx
 <StickyScrollNav
   topOffset={8}

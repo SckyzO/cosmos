@@ -12,11 +12,21 @@ export type StickyScrollNavSection = {
   label: string;
 };
 
+export type StickyScrollNavOrientation = 'horizontal' | 'vertical';
+
 export type StickyScrollNavProps = {
   sections: StickyScrollNavSection[];
   /**
+   * `horizontal` (default): a row of buttons. `vertical`: a list down the side of the page, one
+   * item per line, its label wrapping. The vertical nav draws its list and nothing around it:
+   * put it in a two-column grid of your own, beside the sections. Below `lg` it is the jump
+   * select, as the row is below `sm`.
+   */
+  orientation?: StickyScrollNavOrientation;
+  /**
    * Custom scroll behavior. Replaces the default, a smooth scroll that puts the
-   * top of the section just below the nav.
+   * top of the section just below the nav (on the nav's own top when vertical) and the focus on
+   * the section. With it the host moves both.
    */
   onNavigate?: (id: string) => void;
   /**
@@ -38,6 +48,28 @@ const BUTTON_READING =
 const BUTTON_READING_MARKED = 'text-brand-600 dark:text-brand-400';
 const MARKER_FILL = 'rounded-lg bg-brand-500/10 dark:bg-brand-500/15';
 
+// What each orientation draws: the nav, the list of items and the select. The row is a bar above
+// the page; the list is a column beside it, whose items fill its width and whose label wraps.
+const LAYOUT: Record<
+  StickyScrollNavOrientation,
+  { nav: string; list: string; item: string; marker: string; select: string }
+> = {
+  horizontal: {
+    nav: '-mx-1 overflow-x-auto px-3 py-2',
+    list: 'hidden gap-1 sm:flex',
+    item: 'shrink-0 px-3',
+    marker: '',
+    select: 'sm:hidden',
+  },
+  vertical: {
+    nav: 'self-start p-2',
+    list: 'hidden flex-col gap-1 lg:flex',
+    item: 'w-full px-3 text-start',
+    marker: 'inset-x-0',
+    select: 'lg:hidden',
+  },
+};
+
 /**
  * StickyScrollNav — on a long page, a row of buttons stays pinned at the top. Each one scrolls to
  * its section, found by `id`, and lands just under the bar, so the heading stays visible. The
@@ -45,20 +77,29 @@ const MARKER_FILL = 'rounded-lg bg-brand-500/10 dark:bg-brand-500/15';
  * from one button to the next as the page scrolls. On a phone the row becomes a select that shows
  * the section you are reading and moves to the one picked. For settings pages, docs and long
  * template pages.
+ *
+ * With `orientation="vertical"` it is a list down the side of the page instead, one item per line;
+ * the app puts it in a two-column grid of its own. It lands a section on its own top, since it
+ * sits beside the sections and not above them. The nav is named ("On this page"), and a jump moves
+ * the focus to the section, in either orientation, so the next Tab goes into it.
  */
 export const StickyScrollNav = ({
   sections,
+  orientation = 'horizontal',
   onNavigate,
   topOffset = 0,
   labels: ownLabels,
   className,
 }: StickyScrollNavProps) => {
   const labels = useLabels('stickyScrollNav', STICKY_SCROLL_NAV_LABELS, ownLabels);
+  const vertical = orientation === 'vertical';
+  const layout = LAYOUT[orientation];
   const navRef = useRef<HTMLElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(sections[0]?.id ?? '');
   // The fill of the button being read is one element that slides from button to button. The row
-  // is hidden below `sm`: it has no layout there, and so no marker, and the buttons are not shown.
+  // is hidden below `sm` (the list below `lg`): it has no layout there, and so no marker, and the
+  // buttons are not shown.
   const marker = useIndicator(rowRef, {
     active: 'button[aria-current="location"]',
     options: 'button',
@@ -67,22 +108,23 @@ export const StickyScrollNav = ({
   const marked = marker.box !== null;
 
   // The section being read, which the jump menu names and the row of buttons marks: the last one
-  // whose top has reached the bottom of the nav, or the last one at the end of the scroll, which
-  // may never reach it.
+  // whose top has reached the bottom of the nav (its top when vertical, a column beside the
+  // sections), or the last one at the end of the scroll, which may never reach it.
   useEffect(() => {
     const nav = navRef.current;
     if (!nav) return;
     const container = scrollContainerOf(nav);
     const scroller: HTMLElement | Window = container ?? window;
     const update = () => {
-      const navBottom = nav.getBoundingClientRect().bottom;
+      const rect = nav.getBoundingClientRect();
+      const line = vertical ? rect.top : rect.bottom;
       const root = container ?? document.documentElement;
       const atEnd =
         root.scrollTop > 0 && root.scrollTop + root.clientHeight >= root.scrollHeight - 1;
       let reading = sections[0]?.id ?? '';
       for (const { id } of sections) {
         const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= navBottom + 4) reading = id;
+        if (el && el.getBoundingClientRect().top <= line + 4) reading = id;
       }
       if (atEnd && sections.length > 0) reading = sections[sections.length - 1]!.id;
       setCurrent(reading);
@@ -94,7 +136,7 @@ export const StickyScrollNav = ({
       scroller.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
     };
-  }, [sections]);
+  }, [sections, vertical]);
 
   const handleClick = (id: string) => {
     if (onNavigate) {
@@ -105,8 +147,9 @@ export const StickyScrollNav = ({
     const nav = navRef.current;
     if (!el || !nav) return;
     // scrollIntoView would put the section under the nav, hiding its heading.
-    // Scroll so its top meets the bottom of the nav, once the nav is stuck
-    // `topOffset` px below the top of its scroll container. A container's
+    // Scroll so its top meets the bottom of the nav (its top when vertical, the nav being in a
+    // column of its own), once the nav is stuck `topOffset` px below the top of its scroll
+    // container. A container's
     // padding counts: the nav sticks inside it, not on its padding edge.
     const container = scrollContainerOf(nav);
     const containerTop = container
@@ -114,27 +157,37 @@ export const StickyScrollNav = ({
         container.clientTop +
         parseFloat(getComputedStyle(container).paddingTop)
       : 0;
-    const navBottom = containerTop + topOffset + nav.getBoundingClientRect().height;
+    const landing = containerTop + topOffset + (vertical ? 0 : nav.getBoundingClientRect().height);
     const options: ScrollToOptions = {
-      top: el.getBoundingClientRect().top - navBottom,
+      top: el.getBoundingClientRect().top - landing,
       behavior: 'smooth',
     };
     if (container) container.scrollBy(options);
     else window.scrollBy(options);
+    // The next Tab starts in the section, not back in the nav. A section with no `tabindex` takes
+    // `-1`, as the target of a skip link does: focusable by script, out of the tab order.
+    if (!el.hasAttribute('tabindex')) el.tabIndex = -1;
+    el.focus({ preventScroll: true });
   };
 
   return (
     <nav
       ref={navRef}
+      aria-label={labels.landmark}
       style={{ top: topOffset }}
       className={clsx(
-        'sticky z-20 -mx-1 overflow-x-auto rounded-2xl border border-gray-200 bg-white/90 px-3 py-2 backdrop-blur dark:border-gray-800 dark:bg-gray-900/90',
+        'sticky z-20 rounded-2xl border border-gray-200 bg-white/90 backdrop-blur dark:border-gray-800 dark:bg-gray-900/90',
+        layout.nav,
         className
       )}
     >
       {/* `relative isolate`: the marker is placed against the row and sits behind the buttons. */}
-      <div ref={rowRef} className="relative isolate hidden gap-1 sm:flex">
-        <SlidingIndicator marker={marker} axes="both" className={MARKER_FILL} />
+      <div ref={rowRef} className={clsx('relative isolate', layout.list)}>
+        <SlidingIndicator
+          marker={marker}
+          axes={vertical ? 'block' : 'both'}
+          className={clsx(MARKER_FILL, layout.marker)}
+        />
         {sections.map(({ id, label }) => {
           const reading = id === current;
           return (
@@ -144,7 +197,8 @@ export const StickyScrollNav = ({
               onClick={() => handleClick(id)}
               aria-current={reading ? 'location' : undefined}
               className={clsx(
-                'focus-visible:focus-indicator py-row-6 shrink-0 rounded-lg px-3 text-xs font-medium transition-colors focus-visible:ring-inset',
+                'focus-visible:focus-indicator py-row-6 rounded-lg text-xs font-medium transition-colors focus-visible:ring-inset',
+                layout.item,
                 reading ? (marked ? BUTTON_READING_MARKED : BUTTON_READING) : BUTTON_IDLE
               )}
             >
@@ -153,7 +207,7 @@ export const StickyScrollNav = ({
           );
         })}
       </div>
-      <div className="sm:hidden">
+      <div className={layout.select}>
         <Select
           aria-label={labels.jump}
           value={current}

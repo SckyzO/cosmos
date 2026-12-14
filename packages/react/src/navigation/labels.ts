@@ -85,8 +85,10 @@ export type StepperLabels = {
 };
 
 export type StickyScrollNavLabels = {
-  /** Name of the jump menu shown below `sm`. Default `Jump to section`. */
+  /** Name of the jump menu shown below `sm` (below `lg` when vertical). Default `Jump to section`. */
   jump: string;
+  /** Name of the navigation landmark. Default `On this page`. */
+  landmark: string;
 };
 
 export type VerticalNavigationLabels = {
@@ -134,6 +136,9 @@ export const STEPPER_LABELS: StepperLabels = {
   step: (step) => `Step ${step}`,
 };
 
-export const STICKY_SCROLL_NAV_LABELS: StickyScrollNavLabels = { jump: 'Jump to section' };
+export const STICKY_SCROLL_NAV_LABELS: StickyScrollNavLabels = {
+  jump: 'Jump to section',
+  landmark: 'On this page',
+};
 
 export const VERTICAL_NAVIGATION_LABELS: VerticalNavigationLabels = { landmark: 'Sidebar' };
