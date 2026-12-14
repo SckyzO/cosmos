@@ -1,6 +1,6 @@
 import { clsx } from 'clsx';
 import { AlertTriangle, CheckCircle2, Info, X, XCircle, type LucideIcon } from 'lucide-react';
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, type ReactNode, type RefObject } from 'react';
 import { useLabels } from '../labels/labelsContext';
 import { Button, type ButtonIntent } from './Button';
 import type { BackdropVariant } from './Backdrop';
@@ -27,6 +27,19 @@ export type ModalProps = {
    * automatically and this is unnecessary.
    */
   ariaLabel?: string;
+  /**
+   * The element that takes the focus when it opens. Focus goes in, first match wins: this, an
+   * element inside that already has the focus (`autoFocus`), the first focusable element, the
+   * dialog itself.
+   */
+  initialFocus?: RefObject<HTMLElement | null>;
+  /**
+   * The element that takes the focus back when it closes. Focus goes out, first match wins: this,
+   * what had the focus when it opened, then, when that is gone or inert (a menu item whose menu
+   * closed), what had the focus when the overlay it sat in opened, and so on. Without any of
+   * them the focus is left where the browser puts it.
+   */
+  returnFocus?: RefObject<HTMLElement | null>;
   /** The texts it writes (the close button of `Modal.Header`), over `LabelsProvider`'s `modal` and the English defaults. */
   labels?: Partial<ModalLabels>;
   children: ReactNode;

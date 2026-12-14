@@ -41,11 +41,13 @@ export const Dialog = ({
   ariaLabel,
   role = 'dialog',
   ariaDescribedBy,
+  initialFocus,
+  returnFocus,
   children,
 }: DialogProps) => {
   const titleId = useId();
   const [hasTitle, setHasTitle] = useState(false);
-  const trapRef = useFocusTrap<HTMLDivElement>(open);
+  const trapRef = useFocusTrap<HTMLDivElement>(open, { initialFocus, returnFocus });
   // Escape closes the dialog, unless an overlay opened above it takes it.
   const layer = useOverlayLayer(open, onClose, { modal: true });
   // Once closed, the dialog stays on screen until its exit has played (at once when nothing

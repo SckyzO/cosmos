@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { ElementType, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
+import type { ElementType, PointerEvent as ReactPointerEvent, ReactNode, RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import {
   DialogTitleProvider,
@@ -147,6 +147,19 @@ export type DrawerProps = {
    * it automatically and this is unnecessary.
    */
   ariaLabel?: string;
+  /**
+   * The element that takes the focus when it opens. Focus goes in, first match wins: this, an
+   * element inside that already has the focus (`autoFocus`), the first focusable element, the
+   * panel itself.
+   */
+  initialFocus?: RefObject<HTMLElement | null>;
+  /**
+   * The element that takes the focus back when it closes. Focus goes out, first match wins: this,
+   * what had the focus when it opened, then, when that is gone or inert (a menu item whose menu
+   * closed), what had the focus when the overlay it sat in opened, and so on. Without any of
+   * them the focus is left where the browser puts it.
+   */
+  returnFocus?: RefObject<HTMLElement | null>;
   /** The texts it writes (the close buttons), over `LabelsProvider`'s `drawer` and the English defaults. */
   labels?: Partial<DrawerLabels>;
   className?: string;
@@ -167,13 +180,15 @@ const Root = ({
   closeOutside = false,
   swipeToClose = false,
   ariaLabel,
+  initialFocus,
+  returnFocus,
   labels: ownLabels,
   className,
   children,
 }: DrawerProps) => {
   const labels = useLabels('drawer', DRAWER_LABELS, ownLabels);
   const titleId = useId();
-  const trapRef = useFocusTrap<HTMLDivElement>(open);
+  const trapRef = useFocusTrap<HTMLDivElement>(open, { initialFocus, returnFocus });
   const scrimRef = useRef<HTMLDivElement>(null);
   const isClient = useIsClient();
   // The drawer stays on screen while it slides out, and is hidden once the slide has played, at

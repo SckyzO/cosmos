@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import {
   endOffset,
@@ -1293,5 +1293,55 @@ export const OpenerGoneChecks: Story = {
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(body.queryByRole('dialog')).toBeNull());
     await waitFor(() => expect(trigger).toHaveFocus());
+  },
+};
+
+/** `initialFocus` names the field that takes the focus, over the first focusable element. */
+export const InitialFocusChecks: Story = {
+  ...hidden,
+  render: function Render() {
+    const second = useRef<HTMLInputElement>(null);
+    return (
+      <Modal open onClose={() => {}} initialFocus={second} ariaLabel="Rename">
+        <Modal.Body className="space-y-3">
+          <Input label="First name" />
+          <Input label="Last name" ref={second} />
+        </Modal.Body>
+      </Modal>
+    );
+  },
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Rename' });
+    await waitFor(() =>
+      expect(within(dialog).getByRole('textbox', { name: 'Last name' })).toHaveFocus()
+    );
+  },
+};
+
+/** `returnFocus` gets the focus back on close, over the button that opened the modal. */
+export const ReturnFocusChecks: Story = {
+  ...hidden,
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    const fallback = useRef<HTMLButtonElement>(null);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open</Button>
+        <Button ref={fallback} variant="secondary">
+          Fallback
+        </Button>
+        <Modal open={open} onClose={() => setOpen(false)} returnFocus={fallback} ariaLabel="Note">
+          <Modal.Body>Press Escape.</Modal.Body>
+        </Modal>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open' }));
+    await within(document.body).findByRole('dialog', { name: 'Note' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(within(canvasElement).getByRole('button', { name: 'Fallback' })).toHaveFocus()
+    );
   },
 };
