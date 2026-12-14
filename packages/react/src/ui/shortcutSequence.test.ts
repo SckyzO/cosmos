@@ -90,4 +90,25 @@ describe('stepSequence', () => {
     expect(stepSequence(first.state, pressing('h'), 100, both).completed).toEqual(['g', 'h']);
     expect(stepSequence(first.state, pressing('o'), 100, both).completed).toEqual(['g', 'o']);
   });
+
+  it('forgets a sequence that cannot run any more, and takes the key as a first one', () => {
+    // `g` opened the window, then a Modal opened: the page's sequence is out, the Modal's own
+    // `o` is a key of its own and is not lost.
+    const step = stepSequence(afterG(), pressing('o'), 200, []);
+    expect(step.completed).toBeNull();
+    expect(step.consumed).toBe(false);
+    expect(step.state).toBeNull();
+  });
+
+  it('keeps the candidates that still run', () => {
+    const both = [
+      ['g', 'o'],
+      ['g', 'h'],
+    ];
+    const first = stepSequence(null, pressing('g'), 0, both);
+    // One of the two is gone; the other one, a new array with the same keys, still completes.
+    const step = stepSequence(first.state, pressing('h'), 100, [['g', 'h']]);
+    expect(step.completed).toEqual(['g', 'h']);
+    expect(stepSequence(first.state, pressing('o'), 100, [['g', 'h']]).consumed).toBe(false);
+  });
 });
