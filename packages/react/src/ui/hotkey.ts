@@ -85,6 +85,8 @@ export const ariaKeyShortcuts = (hotkey: string, isMac: boolean): string =>
     })
     .join('+');
 
+// Key names, not labels (spec §2, like "Esc" and "Tab"): they are what the key is printed with, so
+// they stay in place and are not translated. `' '` is the `key` of the space bar, `space` its name.
 const KEY_CAP: Record<string, string> = {
   mod: '⌘',
   cmd: '⌘',
@@ -104,6 +106,7 @@ const KEY_CAP: Record<string, string> = {
   delete: '⌦',
   tab: 'Tab',
   space: '␣',
+  ' ': '␣',
   pagedown: 'PgDn',
   pageup: 'PgUp',
   home: 'Home',

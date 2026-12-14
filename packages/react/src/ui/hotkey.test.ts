@@ -323,6 +323,11 @@ describe('formatCombo', () => {
     expect(formatCombo('mod+shift+arrowup', true)).toEqual(['⌘', '⇧', '↑']);
   });
 
+  it('writes the space key as its key cap, as the key a hotkey is written with', () => {
+    expect(formatCombo(' ', false)).toEqual(['␣']);
+    expect(formatCombo('space', false)).toEqual(['␣']);
+  });
+
   it('writes the paging keys as their key caps', () => {
     expect(formatCombo('PageDown', false)).toEqual(['PgDn']);
     expect(formatCombo('PageUp', false)).toEqual(['PgUp']);
