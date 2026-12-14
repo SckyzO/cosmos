@@ -107,8 +107,13 @@ export const StickyScrollNav = ({
   // Until it is in place (server render, the first frame of a hydration) the button fills itself.
   const marked = marker.box !== null;
 
+  // Whether the list is what is shown, in a column beside the sections. Below `lg` the vertical
+  // nav is the select, a bar above them like the row's, and it is read from what is on screen.
+  const isBeside = () =>
+    vertical && rowRef.current !== null && getComputedStyle(rowRef.current).display !== 'none';
+
   // The section being read, which the jump menu names and the row of buttons marks: the last one
-  // whose top has reached the bottom of the nav (its top when vertical, a column beside the
+  // whose top has reached the bottom of the nav (its top when the list is beside the
   // sections), or the last one at the end of the scroll, which may never reach it.
   useEffect(() => {
     const nav = navRef.current;
@@ -117,7 +122,7 @@ export const StickyScrollNav = ({
     const scroller: HTMLElement | Window = container ?? window;
     const update = () => {
       const rect = nav.getBoundingClientRect();
-      const line = vertical ? rect.top : rect.bottom;
+      const line = isBeside() ? rect.top : rect.bottom;
       const root = container ?? document.documentElement;
       const atEnd =
         root.scrollTop > 0 && root.scrollTop + root.clientHeight >= root.scrollHeight - 1;
@@ -147,17 +152,18 @@ export const StickyScrollNav = ({
     const nav = navRef.current;
     if (!el || !nav) return;
     // scrollIntoView would put the section under the nav, hiding its heading.
-    // Scroll so its top meets the bottom of the nav (its top when vertical, the nav being in a
-    // column of its own), once the nav is stuck `topOffset` px below the top of its scroll
-    // container. A container's
-    // padding counts: the nav sticks inside it, not on its padding edge.
+    // Scroll so its top meets the bottom of the nav (its top when the list is beside the sections,
+    // the nav being in a column of its own), once the nav is stuck `topOffset` px below the top of
+    // its scroll container. A container's padding counts: the nav sticks inside it, not on its
+    // padding edge.
     const container = scrollContainerOf(nav);
     const containerTop = container
       ? container.getBoundingClientRect().top +
         container.clientTop +
         parseFloat(getComputedStyle(container).paddingTop)
       : 0;
-    const landing = containerTop + topOffset + (vertical ? 0 : nav.getBoundingClientRect().height);
+    const landing =
+      containerTop + topOffset + (isBeside() ? 0 : nav.getBoundingClientRect().height);
     const options: ScrollToOptions = {
       top: el.getBoundingClientRect().top - landing,
       behavior: 'smooth',

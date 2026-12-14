@@ -343,8 +343,13 @@ export const VerticalNarrowChecks: Story = {
     const menu = canvas.getByRole('combobox', { name: 'Jump to section' });
     await expect(menu).toBeVisible();
     await expect(canvas.queryByRole('button', { name: 'Billing' })).toBeNull();
-    await userEvent.selectOptions(menu, 'billing');
-    await waitFor(() => expect(canvas.getByRole('region', { name: 'Billing' })).toHaveFocus());
+    const nav = canvas.getByRole('navigation', { name: 'On this page' });
+    const security = canvas.getByRole('region', { name: 'Security' });
+    menu.focus();
+    await userEvent.selectOptions(menu, 'security');
+    // The select is a bar above the sections here, not a column beside them: the section lands
+    // under it, heading in view.
+    await expectLandedBelow(nav, security, canvas.getByRole('heading', { name: 'Security' }));
   },
 };
 
