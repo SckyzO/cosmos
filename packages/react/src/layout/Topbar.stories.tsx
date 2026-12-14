@@ -496,3 +496,14 @@ export const ButtonsShareTheOutlineChecks: Story = {
     }
   },
 };
+
+/** The More trigger keeps its 16px icon: the recipe's icon size must not stretch it to 20px. */
+export const MoreTriggerIconChecks: Story = {
+  ...mobile,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole('button', { name: 'More actions' });
+    const box = trigger.querySelector('svg')!.getBoundingClientRect();
+    await expect([box.width, box.height]).toEqual([16, 16]);
+  },
+};

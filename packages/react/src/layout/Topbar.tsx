@@ -140,7 +140,10 @@ export const Topbar = ({
                   aria-label={labels.moreActions}
                   className={iconButtonClass({ variant: 'outline', size: 'lg' })}
                 >
-                  <Ellipsis className="h-4 w-4" aria-hidden />
+                  {/* In a span: the recipe's `[&>svg]:size-5` would stretch the icon past 16px. */}
+                  <span className="flex">
+                    <Ellipsis className="h-4 w-4" aria-hidden />
+                  </span>
                 </Menu.Trigger>
                 <Menu.Content aria-label={labels.moreActions}>{moreActions}</Menu.Content>
               </Menu>
