@@ -39,9 +39,23 @@ const onEscapeKeyDown = (e: KeyboardEvent) => {
   top.escape();
 };
 
+/** The open overlays, bottom first: what a page shortcut checks for a modal above it. */
+export const openOverlayLayers = (): readonly OverlayLayer[] => openLayers;
+
 const OverlayLayerContext = createContext<OverlayLayer | null>(null);
 /** Wraps an overlay's content, so the overlays opened from it stack above it. */
 export const OverlayLayerProvider = OverlayLayerContext.Provider;
+
+/** The layer of the overlay the caller sits in (`OverlayLayerProvider`), `null` on the page. */
+export const useParentOverlayLayer = (): OverlayLayer | null => useContext(OverlayLayerContext);
+
+export type OverlayLayerOptions = {
+  /**
+   * The overlay shuts the page behind it out (a dialog, a drawer with a backdrop): the page's
+   * shortcuts are silent while it is open. Default `false`, a panel next to its trigger.
+   */
+  modal?: boolean;
+};
 
 /**
  * Puts an overlay (a dialog, a drawer, a floating panel) in the stack of open overlays while
@@ -54,15 +68,28 @@ export const OverlayLayerProvider = OverlayLayerContext.Provider;
  *
  * The layer joins the stack in a layout effect, as the overlay is committed: an Escape pressed
  * before the passive effects have run (a slow commit) already reaches it.
+ *
+ * `modal` is read when a shortcut is pressed, so a drawer that gains or loses its backdrop
+ * while open changes with it.
  */
-export function useOverlayLayer(open: boolean, onEscape: () => void): OverlayLayer {
-  const parent = useContext(OverlayLayerContext);
+export function useOverlayLayer(
+  open: boolean,
+  onEscape: () => void,
+  { modal = false }: OverlayLayerOptions = {}
+): OverlayLayer {
+  const parent = useParentOverlayLayer();
   // The latest callback, so a new inline `onEscape` doesn't move the layer to the top.
-  const latest = useRef(onEscape);
+  const latest = useRef({ onEscape, modal });
   useInsertionEffect(() => {
-    latest.current = onEscape;
+    latest.current = { onEscape, modal };
   });
-  const [layer] = useState<OverlayLayer>(() => ({ parent, escape: () => latest.current() }));
+  const [layer] = useState<OverlayLayer>(() => ({
+    parent,
+    get modal() {
+      return latest.current.modal;
+    },
+    escape: () => latest.current.onEscape(),
+  }));
 
   useLayoutEffect(() => {
     if (!open) return;

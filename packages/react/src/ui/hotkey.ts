@@ -120,3 +120,27 @@ const formatKey = (raw: string, isMac: boolean): string => {
  */
 export const formatCombo = (combo: string, isMac: boolean): string[] =>
   combo.split('+').map((part) => formatKey(part, isMac));
+
+const NAVIGATION_KEYS = new Set([
+  'arrowup',
+  'arrowdown',
+  'arrowleft',
+  'arrowright',
+  'home',
+  'end',
+  'pageup',
+  'pagedown',
+  ' ',
+  'enter',
+]);
+
+/**
+ * What a pressed key (`KeyboardEvent.key`) is for: a `character` is typed (a letter, a digit, a
+ * sign), a `navigation` key moves in or presses a widget (the arrows, Home, End, PageUp, PageDown,
+ * Space, Enter), `other` is anything else (Escape, a function key, a modifier). A widget that
+ * types ahead keeps the first, a widget that moves with the keys keeps the second.
+ */
+export const keyKind = (key: string): 'character' | 'navigation' | 'other' => {
+  if (NAVIGATION_KEYS.has(key.toLowerCase())) return 'navigation';
+  return key.length === 1 ? 'character' : 'other';
+};

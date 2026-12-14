@@ -5,6 +5,7 @@ import {
   hotkeyLabel,
   isApplePlatform,
   isTypingTarget,
+  keyKind,
   matchesHotkey,
 } from './hotkey';
 
@@ -330,5 +331,30 @@ describe('formatCombo', () => {
   it('upper-cases a single character', () => {
     expect(formatCombo('s', false)).toEqual(['S']);
     expect(formatCombo('?', false)).toEqual(['?']);
+  });
+});
+
+describe('keyKind', () => {
+  it.each(['j', 'J', '/', '1', '?'])('takes %s for a character', (key) => {
+    expect(keyKind(key)).toBe('character');
+  });
+
+  it.each([
+    'ArrowUp',
+    'ArrowDown',
+    'ArrowLeft',
+    'ArrowRight',
+    'Home',
+    'End',
+    'PageUp',
+    'PageDown',
+    ' ',
+    'Enter',
+  ])('takes %j for a navigation key', (key) => {
+    expect(keyKind(key)).toBe('navigation');
+  });
+
+  it.each(['Escape', 'F1', 'Tab', 'Backspace', 'Shift'])('takes %s for neither', (key) => {
+    expect(keyKind(key)).toBe('other');
   });
 });
