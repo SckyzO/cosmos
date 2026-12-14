@@ -350,6 +350,8 @@ export const VerticalNarrowChecks: Story = {
     // The select is a bar above the sections here, not a column beside them: the section lands
     // under it, heading in view.
     await expectLandedBelow(nav, security, canvas.getByRole('heading', { name: 'Security' }));
+    // Picking an option is not leaving the control (WCAG 3.2.2): the select keeps the focus.
+    await expect(menu).toHaveFocus();
   },
 };
 
@@ -538,6 +540,24 @@ export const JumpMenuMovesToThePickedSection: Story = {
       behavior: 'instant',
     });
     await waitFor(() => expect(menu).toHaveValue('metrics'), { timeout: 3000 });
+  },
+};
+
+/** In the row's layout too, the jump select scrolls and keeps the focus: the section does not take it. */
+export const JumpMenuKeepsItsFocus: Story = {
+  globals: mobileViewport,
+  tags: ['!dev', '!autodocs'],
+  render: () => <LongPage topOffset={0} />,
+  play: async ({ canvas }) => {
+    const menu = canvas.getByRole('combobox', { name: 'Jump to section' });
+    menu.focus();
+    await userEvent.selectOptions(menu, 'metrics');
+    await expectLandedBelow(
+      canvas.getByRole('navigation', { name: 'On this page' }),
+      canvas.getByRole('region', { name: 'Metrics' }),
+      canvas.getByRole('heading', { name: 'Metrics' })
+    );
+    await expect(menu).toHaveFocus();
   },
 };
 

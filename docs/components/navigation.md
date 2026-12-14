@@ -64,8 +64,10 @@ keeps the row below a fixed header, and `onNavigate` replaces the scroll with yo
 goes to the one picked.
 
 The nav is a landmark named by `labels.landmark` ("On this page"), since a page with a sidebar has
-two. After a jump the focus moves to the section, without scrolling a second time, so the next Tab
-starts inside it and not back in the nav. A section with no `tabindex` takes `tabIndex={-1}`, as the
+two. After a click on a button the focus moves to the section, without scrolling a second time, so
+the next Tab starts inside it and not back in the nav. The jump select scrolls and keeps the focus,
+as its arrow keys change the value and moving the focus on a change would take the control from
+under the reader (WCAG 3.2.2). A section with no `tabindex` takes `tabIndex={-1}`, as the
 target of a skip link does. This is a change for the row too: before, the focus stayed on the
 button. With `onNavigate` the scroll and the focus are yours.
 

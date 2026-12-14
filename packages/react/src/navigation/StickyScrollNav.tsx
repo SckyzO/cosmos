@@ -25,8 +25,8 @@ export type StickyScrollNavProps = {
   orientation?: StickyScrollNavOrientation;
   /**
    * Custom scroll behavior. Replaces the default, a smooth scroll that puts the
-   * top of the section just below the nav (on the nav's own top when vertical) and the focus on
-   * the section. With it the host moves both.
+   * top of the section just below the nav (on the nav's own top when the vertical list is beside
+   * the sections) and, from a button, the focus on the section. With it the host moves both.
    */
   onNavigate?: (id: string) => void;
   /**
@@ -81,7 +81,8 @@ const LAYOUT: Record<
  * With `orientation="vertical"` it is a list down the side of the page instead, one item per line;
  * the app puts it in a two-column grid of its own. It lands a section on its own top, since it
  * sits beside the sections and not above them. The nav is named ("On this page"), and a jump moves
- * the focus to the section, in either orientation, so the next Tab goes into it.
+ * the focus to the section when a button is clicked, in either orientation, so the next Tab goes
+ * into it. The jump select scrolls and keeps the focus.
  */
 export const StickyScrollNav = ({
   sections,
@@ -143,7 +144,7 @@ export const StickyScrollNav = ({
     };
   }, [sections, vertical]);
 
-  const handleClick = (id: string) => {
+  const handleClick = (id: string, { focus }: { focus: boolean }) => {
     if (onNavigate) {
       onNavigate(id);
       return;
@@ -170,8 +171,11 @@ export const StickyScrollNav = ({
     };
     if (container) container.scrollBy(options);
     else window.scrollBy(options);
-    // The next Tab starts in the section, not back in the nav. A section with no `tabindex` takes
-    // `-1`, as the target of a skip link does: focusable by script, out of the tab order.
+    // From a button, the next Tab starts in the section, not back in the nav. A section with no
+    // `tabindex` takes `-1`, as the target of a skip link does: focusable by script, out of the
+    // tab order. From the select the focus stays: its arrow keys change the value, and moving the
+    // focus on a change would take the control from under the reader (WCAG 3.2.2).
+    if (!focus) return;
     if (!el.hasAttribute('tabindex')) el.tabIndex = -1;
     el.focus({ preventScroll: true });
   };
@@ -200,7 +204,7 @@ export const StickyScrollNav = ({
             <button
               type="button"
               key={id}
-              onClick={() => handleClick(id)}
+              onClick={() => handleClick(id, { focus: true })}
               aria-current={reading ? 'location' : undefined}
               className={clsx(
                 'focus-visible:focus-indicator py-row-6 rounded-lg text-xs font-medium transition-colors focus-visible:ring-inset',
@@ -219,7 +223,7 @@ export const StickyScrollNav = ({
           value={current}
           onChange={(e) => {
             setCurrent(e.target.value);
-            handleClick(e.target.value);
+            handleClick(e.target.value, { focus: false });
           }}
           options={sections.map(({ id, label }) => ({ value: id, label }))}
         />
