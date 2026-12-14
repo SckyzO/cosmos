@@ -1435,3 +1435,32 @@ export const InitialFocusChangesAsItOpensChecks: Story = {
     );
   },
 };
+
+/** An `initialFocus` target that takes no focus (a disabled button): the focus still goes into the dialog. */
+export const InitialFocusRefusedChecks: Story = {
+  ...hidden,
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    const nope = useRef<HTMLButtonElement>(null);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open</Button>
+        <Modal open={open} onClose={() => setOpen(false)} initialFocus={nope} ariaLabel="Refused">
+          <Modal.Body className="space-y-3">
+            <Button ref={nope} disabled>
+              Nope
+            </Button>
+            <Input label="Field" />
+          </Modal.Body>
+        </Modal>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open' }));
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Refused' });
+    await waitFor(() =>
+      expect(within(dialog).getByRole('textbox', { name: 'Field' })).toHaveFocus()
+    );
+  },
+};

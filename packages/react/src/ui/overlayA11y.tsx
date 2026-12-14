@@ -270,8 +270,11 @@ export function useFocusTrap<T extends HTMLElement>(
     // render may have moved on.
     const wanted = options.initialFocus?.current;
     const kept = node.contains(document.activeElement) && document.activeElement !== node;
-    if (wanted) wanted.focus({ preventScroll: true });
-    else if (!kept) (focusables()[0] ?? node).focus({ preventScroll: true });
+    // A target that takes no focus (disabled, hidden) leaves the focus to the default: aria-modal
+    // promises the focus is in the dialog.
+    if (!(wanted && takesFocus(wanted)) && !kept) {
+      (focusables()[0] ?? node).focus({ preventScroll: true });
+    }
 
     const onKeyDown = (e: KeyboardEvent) => {
       // A floating panel open in the container renders inside it and moves focus out of
