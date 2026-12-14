@@ -1,6 +1,6 @@
 # Spec: what the BlueBanquise UI needs from Cosmos, wave 1
 
-> Status: draft for the maintainer (2026-12-14)
+> Status: approved by the maintainer (2026-12-14)
 
 ## Intent
 
@@ -366,8 +366,10 @@ type StickyScrollNavProps = {
 - **Vertical**: one item per line, start-aligned, full width, its label wrapping when long. The
   item of the section being read is marked as in the row: `aria-current="location"` and the fill
   that slides (`useIndicator` on the block axis). Sticky at `topOffset` in its column.
-- **Narrow screens**: the vertical list sits in a side column, which stacks under or above the
-  page below `lg`, so below `lg` it shows the jump select the row shows below `sm`.
+- **The list only** (my call): the vertical nav draws its list and nothing around it. The app, or
+  the story, puts it in a two-column grid beside the sections; there is no layout wrapper.
+- **Narrow screens** (my call): below `lg` it shows the jump select instead of the list, through a
+  viewport media query (`lg:` classes), as the row does at `sm` today.
 - **Both orientations**: the `<nav>` gets a name, the new label `stickyScrollNav.landmark` ("On
   this page"); it has none today, and a page with a sidebar has two navigation landmarks. After a
   jump the focus moves to the section, without scrolling (it takes `tabIndex={-1}` if it has none,
@@ -396,6 +398,9 @@ type FormFooterProps = {
   by a `ResizeObserver`, and puts back the previous value as it unmounts. A field that takes the
   focus is then scrolled clear of the bar, with nothing for the app to add. Two sticky footers in
   one container: the last one mounted wins, and the JSDoc says so.
+- **The scroll container** (my call) is the footer's nearest scrollable ancestor, or
+  `document.documentElement` when the page scrolls on the window. Both cases must work, and each
+  has a story.
 
 ### FormRow, any control
 
@@ -410,26 +415,34 @@ type FormFooterProps = {
 
 ### Toggle
 
-- The switch is named by its label alone (`aria-labelledby` on the label's text) and described by
-  its description (`aria-describedby`, joined to any it already has, the row's included). Both stay
-  inside the `<label>`, so a click on either still flips the switch.
+- **Its name** (my call), first match wins: an `aria-label` or `aria-labelledby` the host passes;
+  then the label of the FormRow it sits in, since a Toggle is a single child FormRow links; then its
+  own `label`'s text (`aria-labelledby` on that text). FormRow's JSDoc lists Toggle among the
+  controls it names, with Input and Textarea added. Today a Toggle's own `label` wins over the
+  row's: a Toggle that has both is named by the row from now on.
+- **Its description** (my call) is always in `aria-describedby`, never in the name: its own
+  `description`, joined to the row's and to any the host passes. Label and description stay inside
+  the `<label>`, so a click on either still flips the switch.
 - **Breaking**: a switch named "Sound Two short tones…" is named "Sound". A test that finds it by
   its full text fails.
 
 ### Tests
 
-- A visible story `SettingsPage` in `Navigation/Sticky Scroll Nav`: a vertical nav beside four
-  SectionCards with ids, FormRows holding an Input, a Textarea, a Toggle with a description and a
-  native `<select>` through the render prop, and a sticky FormFooter.
+- A visible story `SettingsPage` in `Navigation/Sticky Scroll Nav`: in a two-column grid of the
+  story's own, a vertical nav beside four SectionCards with ids, FormRows holding an Input, a
+  Textarea, a Toggle with a description and a native `<select>` through the render prop, and a
+  sticky FormFooter.
 - Hidden twins: the vertical nav marks the section being read as the page scrolls; a jump puts
   the section at the top and the focus on it; the nav is named; below `lg` the select shows and the
   list does not; at the mobile viewport, `expectNoHorizontalOverflow`.
-- FormFooter: stuck at the bottom of a scrolling box; the scroll container's `scroll-padding-bottom`
-  equals the bar's height plus its offset, and is gone after unmount; a field focused under the bar
-  ends above it; the submit button carries `aria-describedby`.
+- FormFooter, twice: in a scrolling box, and on a page that scrolls on the window. In each, the bar
+  is stuck at the bottom; the scroll container's (the box's, then `<html>`'s)
+  `scroll-padding-bottom` equals the bar's height plus its offset, and is gone after unmount; a
+  field focused under the bar ends above it. The submit button carries `aria-describedby`.
 - FormRow: an Input and a Textarea are named by the row and described by its description; the
-  render prop's native control too. Toggle: its name is the label, its description is the
-  description; a click on the description flips it.
+  render prop's native control too. Toggle: alone, its name is its label and its description is
+  its description; in a FormRow, the row's label names it even with a `label` of its own; a host's
+  `aria-label` beats both; a click on the description flips it.
 - `make visual-diff STORIES=layout-section-card,navigation-sticky-scroll-nav,forms-form-footer,forms-form-row,forms-toggle`:
   only the new stories appear.
 
@@ -460,14 +473,15 @@ DataTable and SearchInput.
 
 ### Back to page 1 when the host narrows the rows
 
-- The table goes back to page 1 when the host changes `searchValue`, `filters`, `sort` or
-  `pageSize`, as it does when its own controls change them. Its JSDoc already promises it for all
-  four; only the host's changes are missed today, so a filter applied from the app's Saved menu can
-  land on page 3 of a shorter list.
+- The table goes back to page 1 when the host changes `searchValue` or `filters`, as it does when
+  its own controls change them. Only the host's changes are missed today, so a filter applied from
+  the app's Saved menu can land on page 3 of a shorter list. The JSDoc of `page` says which changes
+  send it back to page 1.
 - `filters` compares by content, not by identity: a host that builds the object on every render
   does not reset the page. A pure `sameFilters` in `pipeline.ts`.
-- With `page` controlled the host owns the page: the table does not call `onPageChange` for a
-  change the host made.
+- **Both modes** (my call): the table calls `onPageChange(1)` whether `page` is controlled or not.
+  A controlled host that passes the page back follows it. A host that keeps its page sees it
+  clamped to the last page there is, never an empty one.
 
 ### `card={false}`
 
@@ -481,8 +495,10 @@ DataTable and SearchInput.
 ### Tests
 
 - Hidden twins: an attribute given to each lands on DataTable's root and SearchInput's input. On
-  page 3, the host sets `searchValue`: the table shows page 1; with `page` controlled, it stays and
-  `onPageChange` is not called; new `filters` objects of the same content keep the page.
+  page 3, the host sets `searchValue`: the table shows page 1 and calls `onPageChange(1)`. With
+  `page` controlled it calls `onPageChange(1)` too; a host that passes 1 back shows page 1, and one
+  that keeps 3 on a list now two pages long shows page 2, the last. The same for `filters`. New
+  `filters` objects of the same content keep the page and call nothing.
   `card={false}`: border width 0, background transparent, no radius, the toolbar and the pager
   still there.
 - Unit: `sameFilters` (same keys and values in another order, a value added, a key removed, an
@@ -611,38 +627,45 @@ never leaves a hole.
 type KpiGridProps = ComponentPropsWithRef<'div'> & { children: ReactNode };
 ```
 
-- **Count**: the children that render (`Children.toArray`, so a card left out by a condition, BB
-  UI's GPU tile, changes the layout).
+- **Count** (my call): only what `Children.toArray` keeps counts, so a falsy child (a card left out
+  by a condition, BB UI's GPU tile) is dropped and changes the layout. A child component that
+  returns `null` still counts and takes a cell: the JSDoc says so, and says to leave such a card out
+  with a condition instead.
 - **Columns that fit**: by the grid's own width (a container query, as the app's main column is not
   the screen): a card needs 14rem, so two from 30rem, three from 45rem, four from 60rem, five from
-  75rem, six from 90rem.
+  75rem, six from 90rem. Six is the most a row holds (my call).
 - **Rows**: as few as fit, the cards spread over them as evenly as possible, the fuller rows first;
-  each card of a row takes an equal share of it.
+  each card of a row takes an equal share of it. Past six cards the same rule holds (my call):
+  seven make a row of four and a row of three, and the cards of the shorter last row stretch, so no
+  hole is left.
 
-  | Cards | 2 fit     | 3 fit | 4 fit | 5 fit | 6 fit |
-  | ----- | --------- | ----- | ----- | ----- | ----- |
-  | 3     | 2 + 1     | 3     | 3     | 3     | 3     |
-  | 4     | 2 + 2     | 2 + 2 | 4     | 4     | 4     |
-  | 5     | 2 + 2 + 1 | 3 + 2 | 3 + 2 | 5     | 5     |
-  | 6     | 2 + 2 + 2 | 3 + 3 | 3 + 3 | 3 + 3 | 6     |
+  | Cards | 2 fit         | 3 fit     | 4 fit | 5 fit | 6 fit |
+  | ----- | ------------- | --------- | ----- | ----- | ----- |
+  | 3     | 2 + 1         | 3         | 3     | 3     | 3     |
+  | 4     | 2 + 2         | 2 + 2     | 4     | 4     | 4     |
+  | 5     | 2 + 2 + 1     | 3 + 2     | 3 + 2 | 5     | 5     |
+  | 6     | 2 + 2 + 2     | 3 + 3     | 3 + 3 | 3 + 3 | 6     |
+  | 7     | 2 + 2 + 2 + 1 | 3 + 2 + 2 | 4 + 3 | 4 + 3 | 4 + 3 |
 
-  One column below 30rem. Two cards share one row from 30rem. Past six, `auto-fill` columns of
-  14rem.
+  One column below 30rem. Two cards share one row from 30rem.
 
-- The cards are the grid's items, not wrapped, and the cards of a row share its height. The model
-  is a pure function (`kpiGridRows(count, columns)`), and the classes per count and step are
-  written out in full for Tailwind.
+- **Cells**: each counted child sits in a cell of its own, which the card fills to the row's
+  height. The model is a pure function (`kpiGridRows(count, columns)`). It gives each cell its span
+  at each step, and the grid its number of columns, as CSS variables set inline; the container
+  query classes read the variables. The class names stay fixed, so the rule holds for any count
+  with no class table per count.
 
 ### Tests
 
-- Unit, `kpiGridModel.test.ts`: the table above, and one card.
+- Unit, `kpiGridModel.test.ts`: the table above, one card, and twelve cards (balanced rows, never
+  more than six to a row).
 - KpiCard: a visible story `LabelTrailing` (a TooltipHelp `info` and a Badge after the label). Its
   hidden twin: the trailing node follows the label on its line and keeps its case; the help opens
   its tooltip on focus; in right to left it sits on the label's left.
-- KpiGrid: a visible story of four and five cards. Hidden twins, each grid in a box of a fixed width:
-  five cards at 50rem make rows of three and two, and every row is full; four at 40rem make two by
-  two; a card removed by a condition changes the rows; at the mobile viewport one column and
-  `expectNoHorizontalOverflow`.
+- KpiGrid: a visible story of four and five cards. Hidden twins, each grid in a box of a fixed
+  width: five cards at 50rem make rows of three and two, and every row is full; four at 40rem make two by
+  two; seven at 100rem make rows of four and three, every row full; a card removed by a condition
+  changes the rows; at the mobile viewport one column and `expectNoHorizontalOverflow`.
 - `make visual-diff STORIES=data-kpi-card,data-kpi-grid`: only the new stories appear.
 
 ### Removes in BB UI
@@ -684,14 +707,20 @@ type StaleBadgeProps = {
   (amber, the `stale` label unchanged), never answered (neutral, new label `never`, "No data yet").
   Never answered wins over a `staleAfter`: no "stale since 1970". The words carry the state; the
   color only repeats it. The badge says whether the data still comes in, never how the system is.
+- **Never answered** shows only when the host passes `since: null`, explicitly (my call). No other
+  value (a 0, an empty string) means it.
 - **Time**: with `staleAfter` and no `now`, one timer turns the badge stale at `since + staleAfter`;
   no polling. With `now`, no timer.
-- MonitorRow and HealthSummary pass no `staleAfter`: they look and read as today.
+- **The components that draw it today** keep their output. MonitorRow, HealthSummary and
+  HealthMatrix draw the badge only when their `stale` prop is set (`stale !== undefined`), and pass
+  it as `since`, with no `staleAfter`. That prop is a `DateTimeValue` (`Date | number | string`),
+  which holds no `null`: none of them can pass one, and each still says "stale". SectionCard does
+  not draw the badge at all: its `stale` is a boolean, and its words are its own `staleLabel`.
 
 Tests: unit, a pure `freshnessOf(since, staleAfter, now)` (fresh, stale, never; the boundary);
 a visible story of the three states; hidden twins: the text and color of each, the badge turning
 stale once `staleAfter` (300 ms in the story) has passed, waited for with `waitFor`, and the full
-time in the tooltip. `make visual-diff STORIES=status-stale-badge,status-status-badge,monitoring-monitor-row,monitoring-health-summary`:
+time in the tooltip. `make visual-diff STORIES=status-stale-badge,status-status-badge,monitoring-monitor-row,monitoring-health-summary,monitoring-health-matrix`:
 the existing stories do not move.
 
 Removes in BB UI: the `HealthDot`, its `Tooltip` and its focusable wrapper in `SourceTiles.tsx`,
@@ -840,24 +869,26 @@ and is registered in `labels/cosmosLabels.ts` and `labels/englishLabels.ts`.
 | `timeRangeSelect.resume`    | Resume                                  | Reprendre                                                         |
 | `timeRangeSelect.last(n,u)` | Last 15 minutes, Last hour, Last 7 days | Les 15 dernières minutes, La dernière heure, Les 7 derniers jours |
 
-## Open for the maintainer
+## Decisions
 
-Each has the choice this spec makes; a different answer changes only its own area.
+The draft left seven choices open, each with a default. I kept every default (2026-12-14):
 
-1. **Skip link on by default.** WCAG 2.4.1 wants a way past the navigation on every page, and the
-   app that needs it most is the one that does not know to ask. The cost is a new first tab stop
-   in every Shell. The other way: `skipLink` off by default.
-2. **HealthCheckList's middle step is automatic**, by the list's width. The other way: a `layout`
-   prop (`auto`, `stacked`, `twoLines`, `row`), which BB UI would set by hand.
-3. **`useShortcut` takes sequences** in this wave, so BB UI drops its `g` code. The other way:
-   single keys only, and the app keeps its sequence window.
-4. **`labelTrailing` on KpiCard**, not a `ReactNode` label: the name Input already uses, and the
+1. **The skip link is on by default.** WCAG 2.4.1 wants a way past the navigation on every page,
+   and the app that needs it most is the one that does not know to ask. The cost is a new first
+   tab stop in every Shell; `skipLink={false}` turns it off.
+2. **HealthCheckList's two-line step is automatic**, by the list's width. No `layout` prop.
+3. **`useShortcut` takes sequences** in this wave, so BB UI drops its `g` code.
+4. **KpiCard gets `labelTrailing`**, not a `ReactNode` label: the name Input already uses, and the
    label stays the card's text.
-5. **IconButton is exported**, and the top bar's five 40px frames align on its semantic colors.
-   The other way: a top-bar-only button, and the five frames left as they are.
-6. **StaleBadge keeps its name** though it now says "fresh" too. The other way: `FreshnessBadge`,
-   with `StaleBadge` kept inside for MonitorRow and HealthSummary.
+5. **IconButton is exported**, and the top bar's five 40px buttons move to its outline style and
+   its semantic colors.
+6. **StaleBadge keeps its name** though it now says "fresh" too.
 7. **A StickyScrollNav jump moves the focus** to the section, in both orientations.
+
+A check by the builder then raised six questions. The answers are written where they apply, each
+marked "(my call)": FormFooter's scroll container, the vertical StickyScrollNav's layout and
+breakpoint, `onPageChange(1)` with a controlled `page`, KpiGrid past six cards and the children it
+counts, the order of a Toggle's name, and when StaleBadge says "never".
 
 ## Summary
 
