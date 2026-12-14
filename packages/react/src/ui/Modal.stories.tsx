@@ -1373,3 +1373,32 @@ export const AlertDescriptionChecks: Story = {
     );
   },
 };
+
+/** A field with `autoFocus` takes the focus before the trap's effect: the opener is still the button. */
+export const AutoFocusReturnsFocusChecks: Story = {
+  ...hidden,
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open</Button>
+        <Modal open={open} onClose={() => setOpen(false)} ariaLabel="Reason">
+          <Modal.Body>
+            <Input label="Reason" autoFocus />
+          </Modal.Body>
+        </Modal>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button', { name: 'Open' });
+    await userEvent.click(button);
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Reason' });
+    await waitFor(() =>
+      expect(within(dialog).getByRole('textbox', { name: 'Reason' })).toHaveFocus()
+    );
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(within(document.body).queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(button).toHaveFocus());
+  },
+};

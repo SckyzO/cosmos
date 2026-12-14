@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useInsertionEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -243,13 +244,20 @@ export function useFocusTrap<T extends HTMLElement>(
     latest.current = options;
   });
 
+  // What had the focus as the overlay opens, noted before the commit's layout phase: React focuses
+  // a child with `autoFocus` there, ahead of the effect below, and the opener would be that field.
+  const opened = useRef<FocusRecord | null>(null);
+  useInsertionEffect(() => {
+    opened.current = active ? noteFocusOpener() : null;
+  }, [active]);
+
   // A layout effect: focus moves in as the overlay is committed, not a frame later.
   useLayoutEffect(() => {
     if (!active) return;
     const node = ref.current;
     if (!node) return;
 
-    const record = noteFocusOpener();
+    const record = opened.current ?? noteFocusOpener();
     keepFocusRecord(node, record);
     // A control drawn with `display: none` (a strip hidden below a breakpoint) takes no focus:
     // as the first or the last item it would let Tab leave the container, or go nowhere.
