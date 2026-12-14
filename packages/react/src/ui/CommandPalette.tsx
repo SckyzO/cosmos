@@ -126,8 +126,10 @@ const CommandPaletteRoot = ({
       )}
       contentClassName={clsx(
         'inset-s-1/2 fixed top-[20%] z-[9999] w-[640px] max-w-[calc(100vw-2rem)] -translate-x-1/2 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl rtl:translate-x-1/2 dark:border-gray-700 dark:bg-gray-900',
-        // Fades in and scales up from 95% while dropping 8px, fades out and shrinks back.
-        'motion-safe:data-[state=closed]:animate-cosmos-palette-out motion-safe:data-[state=open]:animate-cosmos-palette-in',
+        // Fades in and scales up from 95% while dropping 8px. It has no exit: Radix keeps a closing
+        // dialog mounted while an animation plays, and its dismissable layer would swallow the
+        // Escape meant for a dialog the palette's item opened. Only the scrim fades out.
+        'motion-safe:data-[state=open]:animate-cosmos-palette-in',
         contentClassName
       )}
       className={className}

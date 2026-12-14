@@ -704,8 +704,9 @@ const paletteOf = () => document.querySelector<HTMLElement>('[cmdk-dialog]');
 
 /**
  * The palette at its real speed: the scrim fades and the panel fades and scales up from 95% while
- * dropping 8px, in 200 ms; it fades out and shrinks back in 120 ms. Radix keeps it mounted for
- * the keyframes to play, so the exits are animations here and not transitions.
+ * dropping 8px, in 200 ms. On close the panel goes at once and the scrim fades out in 120 ms; Radix
+ * keeps the scrim mounted for the keyframes to play, so the exit is an animation here and not a
+ * transition.
  */
 export const OpensAndLeavesWithMotion: Story = {
   parameters: { settleMotion: false },
@@ -724,8 +725,8 @@ export const OpenIsAtRest: Story = {
   },
 };
 
-/** At its real speed the palette is still there, closing, for the length of its exit, then gone. */
-export const StaysMountedWhileItsExitPlays: Story = {
+/** At its real speed the panel is gone at once, and the scrim stays, closing, for the length of its exit. */
+export const ScrimStaysWhileItsExitPlays: Story = {
   tags: ['!dev', '!autodocs'],
   parameters: { settleMotion: false },
   render: TriggeredByButton.render,
@@ -733,10 +734,9 @@ export const StaysMountedWhileItsExitPlays: Story = {
     await userEvent.click(canvas.getByRole('button', { name: /Open palette/ }));
     await waitFor(() => expect(getComputedStyle(paletteOf()!).opacity).toBe('1'));
     await userEvent.keyboard('{Escape}');
-    await expect(paletteOf()).toHaveAttribute('data-state', 'closed');
+    await expect(paletteOf()).toBeNull();
     await expect(overlayOf()).toHaveAttribute('data-state', 'closed');
-    await waitFor(() => expect(paletteOf()).toBeNull());
-    await expect(overlayOf()).toBeNull();
+    await waitFor(() => expect(overlayOf()).toBeNull());
   },
 };
 
@@ -889,5 +889,62 @@ export const DialogFromPaletteChecks: Story = {
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(body.queryByRole('dialog', { name: 'Settings' })).toBeNull());
     await waitFor(() => expect(button).toHaveFocus());
+  },
+};
+
+/**
+ * Motion on, a palette item opens a Modal: the palette's content leaves at once, so the first
+ * Escape reaches the Modal and no dismissable layer of the fading palette swallows it.
+ */
+export const EscapeAfterPaletteActionChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: { settleMotion: false },
+  args: { onClose: fn() },
+  render: function Render(args) {
+    const [palette, setPalette] = useState(false);
+    const [modal, setModal] = useState(false);
+    return (
+      <>
+        <Button onClick={() => setPalette(true)}>Open palette</Button>
+        <CommandPalette open={palette} onOpenChange={setPalette}>
+          <CommandPalette.Input placeholder="Search" />
+          <CommandPalette.List>
+            <CommandPalette.Item
+              value="settings"
+              onSelect={() => {
+                setPalette(false);
+                setModal(true);
+              }}
+            >
+              Settings
+            </CommandPalette.Item>
+          </CommandPalette.List>
+        </CommandPalette>
+        <Modal
+          open={modal}
+          onClose={() => {
+            args.onClose();
+            setModal(false);
+          }}
+          ariaLabel="Settings"
+        >
+          <Modal.Body>Press Escape.</Modal.Body>
+        </Modal>
+      </>
+    );
+  },
+  play: async ({ args, canvasElement }) => {
+    const body = within(document.body);
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open palette' }));
+    await waitFor(() => expect(body.getByPlaceholderText('Search')).toHaveFocus());
+    // The palette's own entrance has to finish before Enter picks the item.
+    await Promise.all(
+      (document.querySelector('[cmdk-dialog]')?.getAnimations() ?? []).map((a) => a.finished)
+    );
+    await userEvent.keyboard('{Enter}');
+    await body.findByRole('dialog', { name: 'Settings' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(args.onClose).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(body.queryByRole('dialog', { name: 'Settings' })).toBeNull());
   },
 };
