@@ -84,3 +84,39 @@ export const ariaKeyShortcuts = (hotkey: string, isMac: boolean): string =>
       return ARIA_MOD[name as keyof typeof ARIA_MOD] ?? part;
     })
     .join('+');
+
+const KEY_CAP: Record<string, string> = {
+  mod: '⌘',
+  cmd: '⌘',
+  meta: '⌘',
+  ctrl: 'Ctrl',
+  shift: '⇧',
+  alt: '⌥',
+  option: '⌥',
+  enter: '↵',
+  escape: 'Esc',
+  esc: 'Esc',
+  arrowup: '↑',
+  arrowdown: '↓',
+  arrowleft: '←',
+  arrowright: '→',
+  backspace: '⌫',
+  delete: '⌦',
+  tab: 'Tab',
+  space: '␣',
+};
+
+const formatKey = (raw: string, isMac: boolean): string => {
+  const key = raw.toLowerCase();
+  if (key === 'mod') return isMac ? '⌘' : 'Ctrl';
+  if (KEY_CAP[key]) return KEY_CAP[key];
+  return raw.length === 1 ? raw.toUpperCase() : raw;
+};
+
+/**
+ * The texts of the key caps of one combination, in the order they are pressed: `mod+k` is
+ * `['⌘', 'K']` on Apple platforms and `['Ctrl', 'K']` elsewhere. For a help screen that draws
+ * one cap per key (`HelpOverlay`), not for matching (`matchesHotkey`).
+ */
+export const formatCombo = (combo: string, isMac: boolean): string[] =>
+  combo.split('+').map((part) => formatKey(part, isMac));

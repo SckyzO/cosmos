@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   ariaKeyShortcuts,
+  formatCombo,
   hotkeyLabel,
   isApplePlatform,
   isTypingTarget,
@@ -300,5 +301,34 @@ describe('isApplePlatform', () => {
   it('is false with no navigator', () => {
     vi.stubGlobal('navigator', undefined);
     expect(isApplePlatform()).toBe(false);
+  });
+});
+
+describe('formatCombo', () => {
+  it('writes a modifier as its key cap', () => {
+    expect(formatCombo('shift+s', false)).toEqual(['⇧', 'S']);
+    expect(formatCombo('alt+option', false)).toEqual(['⌥', '⌥']);
+  });
+
+  it('writes mod as Cmd on Apple platforms and Ctrl elsewhere', () => {
+    expect(formatCombo('mod+k', true)).toEqual(['⌘', 'K']);
+    expect(formatCombo('mod+k', false)).toEqual(['Ctrl', 'K']);
+  });
+
+  it('writes the named keys as their key caps', () => {
+    expect(formatCombo('escape', false)).toEqual(['Esc']);
+    expect(formatCombo('enter', false)).toEqual(['↵']);
+    expect(formatCombo('arrowdown', false)).toEqual(['↓']);
+    expect(formatCombo('mod+shift+arrowup', true)).toEqual(['⌘', '⇧', '↑']);
+  });
+
+  it('leaves a key it has no cap for as written', () => {
+    expect(formatCombo('PageDown', false)).toEqual(['PageDown']);
+    expect(formatCombo('F1', false)).toEqual(['F1']);
+  });
+
+  it('upper-cases a single character', () => {
+    expect(formatCombo('s', false)).toEqual(['S']);
+    expect(formatCombo('?', false)).toEqual(['?']);
   });
 });
