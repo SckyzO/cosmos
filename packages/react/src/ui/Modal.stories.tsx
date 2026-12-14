@@ -1345,3 +1345,27 @@ export const ReturnFocusChecks: Story = {
     );
   },
 };
+
+/** `Modal.Alert` is described by its message, and by nothing when it has none. */
+export const AlertDescriptionChecks: Story = {
+  ...hidden,
+  render: () => (
+    <>
+      <Modal.Alert open onClose={() => {}} title="Delete it?" message="The file will be deleted." />
+      <Modal.Alert open onClose={() => {}} title="Done" layout="horizontal" message="All saved." />
+      <Modal.Alert open onClose={() => {}} title="Nothing to add" />
+    </>
+  ),
+  play: async () => {
+    const body = within(document.body);
+    const describedBy = (dialog: HTMLElement) =>
+      document.getElementById(dialog.getAttribute('aria-describedby') ?? '');
+    const centered = await body.findByRole('alertdialog', { name: 'Delete it?' });
+    await expect(describedBy(centered)).toHaveTextContent('The file will be deleted.');
+    const horizontal = body.getByRole('alertdialog', { name: 'Done' });
+    await expect(describedBy(horizontal)).toHaveTextContent('All saved.');
+    await expect(body.getByRole('alertdialog', { name: 'Nothing to add' })).not.toHaveAttribute(
+      'aria-describedby'
+    );
+  },
+};

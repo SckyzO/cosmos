@@ -1,6 +1,6 @@
 import { clsx } from 'clsx';
 import { AlertTriangle, CheckCircle2, Info, X, XCircle, type LucideIcon } from 'lucide-react';
-import { createContext, useContext, type ReactNode, type RefObject } from 'react';
+import { createContext, useContext, useId, type ReactNode, type RefObject } from 'react';
 import { useLabels } from '../labels/labelsContext';
 import { Button, type ButtonIntent } from './Button';
 import type { BackdropVariant } from './Backdrop';
@@ -191,6 +191,7 @@ const Alert = ({
   labels: ownLabels,
 }: ModalAlertProps) => {
   const labels = useLabels('modal', MODAL_LABELS, ownLabels);
+  const messageId = useId();
   const Icon = ALERT_ICON[intent];
   const buttonIntent = ALERT_BUTTON_INTENT[intent];
   const handleConfirm = () => (onConfirm ? onConfirm() : onClose());
@@ -205,6 +206,7 @@ const Alert = ({
         backdrop={backdrop}
         ariaLabel={title}
         role="alertdialog"
+        ariaDescribedBy={message ? messageId : undefined}
       >
         <div className="bg-white sm:flex sm:items-start sm:p-6 dark:bg-gray-900">
           <div
@@ -220,7 +222,9 @@ const Alert = ({
               <bdi>{title}</bdi>
             </h2>
             {message && (
-              <div className="mt-2 text-sm text-gray-500 dark:text-gray-400">{message}</div>
+              <div id={messageId} className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                {message}
+              </div>
             )}
           </div>
         </div>
@@ -251,6 +255,7 @@ const Alert = ({
       backdrop={backdrop}
       ariaLabel={title}
       role="alertdialog"
+      ariaDescribedBy={message ? messageId : undefined}
     >
       <div className="p-6 text-center">
         <div
@@ -264,7 +269,11 @@ const Alert = ({
         <h2 className="mt-4 text-base font-semibold text-gray-900 dark:text-white">
           <bdi>{title}</bdi>
         </h2>
-        {message && <div className="mt-2 text-sm text-gray-600 dark:text-gray-400">{message}</div>}
+        {message && (
+          <div id={messageId} className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            {message}
+          </div>
+        )}
         <div
           className={clsx(
             'mt-5',
