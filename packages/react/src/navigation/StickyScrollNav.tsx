@@ -1,6 +1,7 @@
 import { clsx } from 'clsx';
 import { useEffect, useRef, useState } from 'react';
 import { Select } from '../forms/Select';
+import { scrollContainerOf } from '../hooks/scrollContainer';
 import { useIndicator } from '../hooks/useIndicator';
 import { useLabels } from '../labels/labelsContext';
 import { SlidingIndicator } from '../ui/SlidingIndicator';
@@ -36,15 +37,6 @@ const BUTTON_READING =
 // Once the marker is in place it draws the fill, and the button keeps its text.
 const BUTTON_READING_MARKED = 'text-brand-600 dark:text-brand-400';
 const MARKER_FILL = 'rounded-lg bg-brand-500/10 dark:bg-brand-500/15';
-
-// The scroll container the sticky nav sticks in: its nearest scrolling
-// ancestor, or null for the viewport.
-const scrollContainerOf = (el: HTMLElement): HTMLElement | null => {
-  for (let node = el.parentElement; node; node = node.parentElement) {
-    if (/auto|scroll|overlay/.test(getComputedStyle(node).overflowY)) return node;
-  }
-  return null;
-};
 
 /**
  * StickyScrollNav — on a long page, a row of buttons stays pinned at the top. Each one scrolls to
