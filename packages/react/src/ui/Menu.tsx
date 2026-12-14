@@ -1,5 +1,5 @@
 import { clsx } from 'clsx';
-import { Check } from 'lucide-react';
+import { Check, ChevronDown } from 'lucide-react';
 import {
   createContext,
   useContext,
@@ -7,6 +7,7 @@ import {
   useRef,
   type ComponentPropsWithRef,
   type ComponentType,
+  type ElementType,
   type MouseEvent,
   type MutableRefObject,
   type Ref,
@@ -14,6 +15,8 @@ import {
   type RefObject,
 } from 'react';
 import { AppLink } from './AppLink';
+import type { ButtonIntent, ButtonShape, ButtonSize, ButtonVariant } from './Button';
+import { BUTTON_ICON_SIZE, buttonClass } from './buttonClass';
 import { FloatingPanel } from './FloatingPanel';
 import type { Intent } from './intent';
 import { mergeRefs } from './mergeRefs';
@@ -85,11 +88,49 @@ const MenuRoot = ({
 
 // ── Trigger ──────────────────────────────────────────────────────────────────
 
-export type MenuTriggerProps = ComponentPropsWithRef<'button'>;
+export type MenuTriggerProps = ComponentPropsWithRef<'button'> & {
+  /** `unstyled` (default) is a bare button. A Button variant draws the trigger as that Button. */
+  variant?: 'unstyled' | ButtonVariant;
+  /** Meaning of a drawn trigger, as on `Button`. Default `brand`. */
+  intent?: ButtonIntent;
+  /** Size of a drawn trigger, as on `Button`. Default `md`. */
+  size?: ButtonSize;
+  /** Shape of a drawn trigger, as on `Button`. Default `rounded`. */
+  shape?: ButtonShape;
+  /** Icon of a drawn trigger. */
+  icon?: ElementType;
+  /** `start` leads the label, `end` follows it. Default `start`. */
+  iconPosition?: 'start' | 'end';
+  /**
+   * A chevron after the text, turned while the menu is open. Default `true` on a drawn trigger
+   * with text, `false` on an icon-only shape (`circle`, `square`). Ignored when `unstyled`.
+   */
+  chevron?: boolean;
+};
 
-/** An unstyled button: give it a label or an icon with an `aria-label`, and your own classes. */
-function MenuTrigger({ onClick, onKeyDown, className, ref, ...rest }: MenuTriggerProps) {
+/**
+ * The button that opens the menu. `unstyled` by default: give it a label or an icon with an
+ * `aria-label`, and your own classes. With a Button `variant` it is drawn as that Button.
+ */
+function MenuTrigger({
+  onClick,
+  onKeyDown,
+  className,
+  ref,
+  variant = 'unstyled',
+  intent = 'brand',
+  size = 'md',
+  shape = 'rounded',
+  icon: Icon,
+  iconPosition = 'start',
+  chevron,
+  children,
+  ...rest
+}: MenuTriggerProps) {
   const { open, setOpen, triggerRef, triggerId, initialItemRef } = useCtx();
+  const drawn = variant !== 'unstyled';
+  const showChevron = drawn && (chevron ?? (shape !== 'circle' && shape !== 'square'));
+  const icon = drawn && Icon && <Icon className={clsx('shrink-0', BUTTON_ICON_SIZE[size])} />;
   return (
     <button
       type="button"
@@ -112,8 +153,26 @@ function MenuTrigger({ onClick, onKeyDown, className, ref, ...rest }: MenuTrigge
         initialItemRef.current = e.key === 'ArrowUp' ? 'last' : 'first';
         setOpen(true);
       }}
-      className={clsx('focus-visible:focus-indicator', className)}
-    />
+      className={
+        drawn
+          ? clsx(buttonClass({ variant, intent, size, shape }), className)
+          : clsx('focus-visible:focus-indicator', className)
+      }
+    >
+      {iconPosition === 'start' && icon}
+      {children}
+      {iconPosition === 'end' && icon}
+      {showChevron && (
+        <ChevronDown
+          aria-hidden="true"
+          className={clsx(
+            'shrink-0 transition-transform duration-(--cosmos-motion-base)',
+            BUTTON_ICON_SIZE[size],
+            open && 'rotate-180'
+          )}
+        />
+      )}
+    </button>
   );
 }
 

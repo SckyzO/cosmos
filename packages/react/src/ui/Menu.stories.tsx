@@ -1,17 +1,19 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { Copy, Download, MoreVertical, Pencil, Share2, Trash2 } from 'lucide-react';
+import { Copy, Download, Filter, MoreVertical, Pencil, Share2, Trash2 } from 'lucide-react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import {
   bothDirections,
   directionBox,
   endOffset,
+  expectFocusRing,
   expectReadsLeftToRight,
   portalDocsParams,
   startOffset,
 } from '../storybook-helpers';
 import { Badge } from './Badge';
+import { Button } from './Button';
 import { Menu } from './Menu';
 
 const meta = {
@@ -790,5 +792,99 @@ export const MenuFollowsTheDirection: Story = {
       expect(getComputedStyle(item).textAlign).toBe('start');
       expectReadsLeftToRight(within(atStart).getByText('File (3 of 5)'));
     }
+  },
+};
+
+const TriggerMenu = ({ children }: { children: ReactNode }) => (
+  <Menu>
+    {children}
+    <Menu.Content>
+      <Menu.Item>Rename</Menu.Item>
+      <Menu.Item>Delete</Menu.Item>
+    </Menu.Content>
+  </Menu>
+);
+
+/** A trigger drawn as a Button: it takes `variant`, `size` and `icon`, and a chevron turns while the menu is open. */
+export const ButtonTriggers: Story = {
+  render: () => (
+    <div className="flex items-center gap-3 p-4">
+      <TriggerMenu>
+        <Menu.Trigger variant="secondary" icon={Filter}>
+          Filters
+        </Menu.Trigger>
+      </TriggerMenu>
+      <TriggerMenu>
+        <Menu.Trigger variant="primary">Actions</Menu.Trigger>
+      </TriggerMenu>
+      <TriggerMenu>
+        <Menu.Trigger variant="ghost" shape="square" icon={MoreVertical} aria-label="More" />
+      </TriggerMenu>
+    </div>
+  ),
+};
+
+const sameLook = (trigger: HTMLElement, button: HTMLElement) => {
+  const a = getComputedStyle(trigger);
+  const b = getComputedStyle(button);
+  expect(a.height, 'height').toBe(b.height);
+  expect(a.backgroundColor, 'background').toBe(b.backgroundColor);
+  expect(a.borderTopWidth, 'border').toBe(b.borderTopWidth);
+};
+
+/** Each drawn trigger looks like the Button with the same props; the chevron turns; ArrowDown opens on the first item. */
+export const ButtonTriggersChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="flex items-center gap-3 p-4">
+      <TriggerMenu>
+        <Menu.Trigger variant="secondary" icon={Filter}>
+          Filters
+        </Menu.Trigger>
+      </TriggerMenu>
+      <TriggerMenu>
+        <Menu.Trigger variant="primary">Actions</Menu.Trigger>
+      </TriggerMenu>
+      <TriggerMenu>
+        <Menu.Trigger variant="ghost" shape="square" icon={MoreVertical} aria-label="More" />
+      </TriggerMenu>
+      <Button variant="secondary" icon={Filter}>
+        Ref filters
+      </Button>
+      <Button variant="primary">Ref actions</Button>
+      <Button variant="ghost" shape="square" icon={MoreVertical} aria-label="Ref more" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const filters = canvas.getByRole('button', { name: 'Filters' });
+    const actions = canvas.getByRole('button', { name: 'Actions' });
+    const more = canvas.getByRole('button', { name: 'More' });
+    sameLook(filters, canvas.getByRole('button', { name: 'Ref filters' }));
+    sameLook(actions, canvas.getByRole('button', { name: 'Ref actions' }));
+    sameLook(more, canvas.getByRole('button', { name: 'Ref more' }));
+
+    const chevronOf = (trigger: HTMLElement) =>
+      trigger.querySelector<SVGElement>('svg[aria-hidden="true"]:last-child');
+    for (const t of [filters, actions]) {
+      expect(chevronOf(t), 'a chevron').not.toBeNull();
+      expect(chevronOf(t)!.getAttribute('aria-hidden')).toBe('true');
+    }
+    // The square one holds its icon, no chevron.
+    expect(more.querySelectorAll('svg')).toHaveLength(1);
+
+    const chevron = chevronOf(actions)!;
+    expect(getComputedStyle(chevron).rotate).toBe('none');
+    await userEvent.click(actions);
+    await waitFor(() => expect(getComputedStyle(chevron).rotate).toBe('180deg'));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(menu()).toBeNull());
+
+    filters.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await waitFor(() => expect(document.activeElement).toHaveTextContent('Rename'));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(menu()).toBeNull());
+
+    await expectFocusRing(filters);
   },
 };
