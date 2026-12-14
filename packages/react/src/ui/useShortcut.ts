@@ -58,6 +58,9 @@ const sameKeys = (a: readonly string[], b: readonly string[]) =>
 
 const onKeyDown = (e: KeyboardEvent) => {
   if (e.defaultPrevented || MODIFIER_KEYS.has(e.key)) return;
+  // Escape closes the open overlay (`useOverlayLayer`), whose listener runs after this one when it
+  // opened later: a page shortcut that prevented the default would take the key from it.
+  if (e.key === 'Escape' && openOverlayLayers().length > 0) return;
   if (isGuarded(e)) {
     sequence = null;
     return;

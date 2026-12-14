@@ -5,6 +5,7 @@ import { portalDocsParams } from '../storybook-helpers';
 import { Button } from './Button';
 import { Drawer } from './Drawer';
 import { Modal } from './Modal';
+import { Popover } from './Popover';
 import { Tabs } from './Tabs';
 import { useShortcut } from './useShortcut';
 
@@ -281,5 +282,43 @@ export const PageShortcutRunsUnderADrawerWithoutBackdrop: Story = {
     await body().findByRole('dialog', { name: 'Filters' });
     await userEvent.keyboard('j');
     await waitFor(() => expect(count('j')).toHaveTextContent('1'));
+  },
+};
+
+const EscapeDemo = () => {
+  const [escapes, setEscapes] = useState(0);
+  useShortcut('escape', () => setEscapes((n) => n + 1));
+  return (
+    <div className="space-y-3">
+      <ul>
+        <Count name="escape" count={escapes} />
+      </ul>
+      <Popover>
+        <Popover.Trigger className="rounded-lg border border-gray-200 px-3 py-2 text-sm dark:border-gray-700">
+          Open
+        </Popover.Trigger>
+        <Popover.Content aria-label="Details">Some details</Popover.Content>
+      </Popover>
+    </div>
+  );
+};
+
+/**
+ * Escape belongs to the open overlay: a page shortcut on it is silent until nothing is open. The
+ * popover opens after the page's shortcut registered, so the shortcut's listener runs first.
+ */
+export const EscapeBelongsToTheOpenOverlay: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
+  render: () => <EscapeDemo />,
+  play: async () => {
+    await userEvent.click(body().getByRole('button', { name: 'Open' }));
+    await body().findByRole('dialog', { name: 'Details' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(body().queryByRole('dialog', { name: 'Details' })).toBeNull());
+    await expect(count('escape')).toHaveTextContent('0');
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(count('escape')).toHaveTextContent('1'));
   },
 };
