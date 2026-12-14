@@ -1,4 +1,4 @@
-import { useEffect, useInsertionEffect, useState } from 'react';
+import { useEffect, useInsertionEffect, useRef, type RefObject } from 'react';
 import { isTypingTarget, keyKind, matchesHotkey } from './hotkey';
 import { openOverlayLayers, useParentOverlayLayer } from './overlayA11y';
 import { modalAbove, type OverlayLayer } from './overlayStack';
@@ -31,7 +31,8 @@ const PRESSED_BY_ENTER_OR_SPACE = 'button,a[href],summary,[role=button],[role=li
 
 const MODIFIER_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'CapsLock', 'Dead']);
 
-const registry = new Set<Registration>();
+// What each hook registered: its latest keys, handler and options, through a ref.
+const registry = new Set<RefObject<Registration>>();
 // The sequence under way, shared by every hook of the page.
 let sequence: SequenceState = null;
 
@@ -63,9 +64,11 @@ const onKeyDown = (e: KeyboardEvent) => {
   }
 
   const layers = openOverlayLayers();
-  const active = [...registry].filter(
-    (r) => r.keys.length > 0 && r.options.enabled !== false && !modalAbove(layers, r.layer)
-  );
+  const active = [...registry]
+    .map((ref) => ref.current)
+    .filter(
+      (r) => r.keys.length > 0 && r.options.enabled !== false && !modalAbove(layers, r.layer)
+    );
 
   // A held key never goes on with a sequence, and a window open on it keeps the key out of the
   // single-key shortcuts.
@@ -94,7 +97,7 @@ const onKeyDown = (e: KeyboardEvent) => {
   }
 };
 
-const register = (registration: Registration) => {
+const register = (registration: RefObject<Registration>) => {
   if (registry.size === 0) document.addEventListener('keydown', onKeyDown);
   registry.add(registration);
   return () => {
@@ -130,15 +133,17 @@ export function useShortcut(
   options: UseShortcutOptions = {}
 ): void {
   const layer = useParentOverlayLayer();
-  const [registration] = useState<Registration>(() => ({ keys: [], handler, options, layer }));
+  const latest = useRef<Registration>({ keys: [], handler, options, layer });
 
   // Before the listener can run again, so an event never reaches last render's handler.
   useInsertionEffect(() => {
-    registration.keys = typeof keys === 'string' ? [keys] : keys;
-    registration.handler = handler;
-    registration.options = options;
-    registration.layer = layer;
+    latest.current = {
+      keys: typeof keys === 'string' ? [keys] : keys,
+      handler,
+      options,
+      layer,
+    };
   });
 
-  useEffect(() => register(registration), [registration]);
+  useEffect(() => register(latest), []);
 }
