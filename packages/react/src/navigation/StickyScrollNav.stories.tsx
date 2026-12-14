@@ -549,6 +549,36 @@ export const SettingsPage: Story = {
   render: () => <SettingsForm />,
 };
 
+/**
+ * The settings page on a desktop: a jump puts the card on the top of the nav and the focus on it,
+ * and the sticky footer's padding is set on the box the nav and the cards scroll in.
+ */
+export const SettingsPageDesktopChecks: Story = {
+  ...SettingsPage,
+  tags: ['!dev', '!autodocs'],
+  globals: desktopViewport,
+  play: async ({ canvas }) => {
+    const nav = canvas.getByRole('navigation', { name: 'On this page' });
+    const box = nav.parentElement!.parentElement!;
+    const alerting = canvas.getByRole('region', { name: 'Alerting' });
+    await userEvent.click(within(nav).getByRole('button', { name: 'Alerting' }));
+    await waitFor(() => expect(Math.abs(topOf(alerting) - topOf(nav))).toBeLessThanOrEqual(4), {
+      timeout: 3000,
+    });
+    await expect(alerting).toHaveFocus();
+    await expect(alerting).toHaveAttribute('id', 'alerting');
+
+    const bar = canvas.getByRole('button', { name: 'Save changes' }).parentElement!.parentElement!;
+    await expect(getComputedStyle(box).overflowY).toBe('auto');
+    await waitFor(() =>
+      expect(parseFloat(getComputedStyle(box).scrollPaddingBottom)).toBeCloseTo(
+        bar.getBoundingClientRect().height + 16,
+        0
+      )
+    );
+  },
+};
+
 /** The settings page at the phone width: the nav is the select, and nothing runs off the screen. */
 export const SettingsPageMobileChecks: Story = {
   ...SettingsPage,
@@ -665,7 +695,7 @@ export const DesktopHasNoJumpMenu: Story = {
 
 /**
  * The first section is at the start edge of the row: on the right where the page reads right to
- * left. One row only: the nav has no name to tell two landmarks apart.
+ * left. One row only: the checks read the first nav of the page.
  */
 export const SectionsRunFromTheStartEdge: Story = {
   tags: ['!dev', '!autodocs'],
