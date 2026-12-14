@@ -62,13 +62,19 @@ const LAYOUT: Record<
     select: 'sm:hidden',
   },
   vertical: {
-    nav: 'self-start p-2',
+    nav: 'self-start overflow-y-auto p-2',
     list: 'hidden flex-col gap-1 lg:flex',
     item: 'w-full px-3 text-start',
     marker: 'inset-x-0',
     select: 'lg:hidden',
   },
 };
+
+// Whether the page asks for less motion: the Customizer's `data-motion="reduced"` on `<html>`, or
+// the device's setting. A jump then lands at once instead of scrolling smoothly.
+const prefersReducedMotion = () =>
+  document.documentElement.dataset.motion === 'reduced' ||
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * StickyScrollNav — on a long page, a row of buttons stays pinned at the top. Each one scrolls to
@@ -167,7 +173,7 @@ export const StickyScrollNav = ({
       containerTop + topOffset + (isBeside() ? 0 : nav.getBoundingClientRect().height);
     const options: ScrollToOptions = {
       top: el.getBoundingClientRect().top - landing,
-      behavior: 'smooth',
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
     };
     if (container) container.scrollBy(options);
     else window.scrollBy(options);
@@ -184,7 +190,7 @@ export const StickyScrollNav = ({
     <nav
       ref={navRef}
       aria-label={labels.landmark}
-      style={{ top: topOffset }}
+      style={{ top: topOffset, maxHeight: vertical ? `calc(100dvh - ${topOffset}px)` : undefined }}
       className={clsx(
         'sticky z-20 rounded-2xl border border-gray-200 bg-white/90 backdrop-blur dark:border-gray-800 dark:bg-gray-900/90',
         layout.nav,

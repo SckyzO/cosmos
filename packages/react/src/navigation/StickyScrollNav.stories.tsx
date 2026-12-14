@@ -8,7 +8,14 @@ import {
   mobileViewport,
   startOffset,
 } from '../storybook-helpers';
-import { indicatorGap, indicatorOf, isSliding, tokenMs, transitionMs } from '../storybook-motion';
+import {
+  indicatorGap,
+  indicatorOf,
+  isSliding,
+  reduceMotion,
+  tokenMs,
+  transitionMs,
+} from '../storybook-motion';
 import { LabelsProvider } from '../labels/LabelsProvider';
 import { FormFooter } from '../forms/FormFooter';
 import { FormRow } from '../forms/FormRow';
@@ -300,7 +307,7 @@ export const VerticalChecks: Story = {
   render: () => <VerticalPage />,
   play: async ({ canvas }) => {
     const nav = canvas.getByRole('navigation', { name: 'On this page' });
-    const box = nav.closest('.overflow-y-auto') as HTMLElement;
+    const box = nav.parentElement!.closest<HTMLElement>('.overflow-y-auto')!;
     const item = (name: string) => canvas.getByRole('button', { name });
     await expect(item('Profile')).toHaveAttribute('aria-current', 'location');
 
@@ -331,6 +338,74 @@ export const VerticalChecks: Story = {
     await userEvent.tab();
     await expect(document.activeElement).not.toBe(security);
     await expect(security.contains(document.activeElement)).toBe(true);
+  },
+};
+
+/** Under the reduced motion setting a jump lands at once: the scroll is not smooth. */
+export const JumpIsInstantUnderReducedMotionChecks: Story = {
+  globals: desktopViewport,
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div>
+      <VerticalPage />
+      <div className="bg-[var(--color-bg-base)] p-6">
+        <StickyScrollNav sections={SECTIONS} labels={{ landmark: 'Page row' }} />
+        {SECTIONS.map(({ id, label }) => (
+          <section key={id} id={id} aria-label={label} className="h-[120vh] pt-6">
+            <h2 className="text-lg font-semibold">{label}</h2>
+          </section>
+        ))}
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const restore = reduceMotion();
+    try {
+      // The vertical nav, in its box: the section is on the nav's top as the click returns.
+      const nav = canvas.getByRole('navigation', { name: 'On this page' });
+      const security = canvas.getByRole('region', { name: 'Security' });
+      await userEvent.click(within(nav).getByRole('button', { name: 'Security' }));
+      await expect(Math.abs(topOf(security) - topOf(nav))).toBeLessThanOrEqual(4);
+
+      // The row, on the page.
+      const row = canvas.getByRole('navigation', { name: 'Page row' });
+      const metrics = canvas.getByRole('region', { name: 'Metrics' });
+      await userEvent.click(within(row).getByRole('button', { name: 'Metrics' }));
+      await expect(Math.abs(topOf(metrics) - row.getBoundingClientRect().bottom)).toBeLessThan(1);
+    } finally {
+      restore();
+    }
+  },
+};
+
+const MANY = Array.from({ length: 40 }, (_, i) => ({ id: `part-${i}`, label: `Part ${i + 1}` }));
+
+/** A list taller than the screen scrolls inside the nav, which stays within the viewport. */
+export const VerticalListScrollsWhenTallChecks: Story = {
+  globals: desktopViewport,
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="bg-[var(--color-bg-base)] p-6">
+      <div className="grid gap-6 lg:grid-cols-[14rem_1fr]">
+        <StickyScrollNav orientation="vertical" sections={MANY} topOffset={16} />
+        <div>
+          {MANY.map(({ id, label }) => (
+            <section key={id} id={id} aria-label={label} className="h-40 pt-6">
+              <h2 className="text-lg font-semibold">{label}</h2>
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const nav = canvas.getByRole('navigation', { name: 'On this page' });
+    await expect(nav.getBoundingClientRect().height).toBeLessThanOrEqual(window.innerHeight - 16);
+    await expect(nav.scrollHeight).toBeGreaterThan(nav.clientHeight);
+    await expect(getComputedStyle(nav).overflowY).toBe('auto');
+    // The last item is reachable by scrolling the list.
+    nav.scrollTop = nav.scrollHeight;
+    await expect(canvas.getByRole('button', { name: 'Part 40' })).toBeVisible();
   },
 };
 

@@ -76,6 +76,10 @@ per line, the label wrapping, the same marker and `aria-current="location"`. It 
 nothing around it: put it in a two-column grid of your own, beside the sections, and it sticks at
 `topOffset` in its column. A jump lands the section on the top of the nav, and the section being
 read is the last one whose top has reached it. Below `lg` the list is the jump select.
+The list never grows past the screen: its height is capped at the viewport minus `topOffset`, and it
+scrolls inside the nav when there are more sections than fit. Under the reduced motion setting
+(`data-motion="reduced"` or the device's) a jump scrolls at once instead of smoothly. Below `lg`, the select is a bar above
+the sections, and a section lands under it.
 
 ```tsx
 <div className="grid gap-6 lg:grid-cols-[14rem_1fr]">
