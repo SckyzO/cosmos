@@ -848,6 +848,9 @@ export const ButtonTriggersChecks: Story = {
       <TriggerMenu>
         <Menu.Trigger variant="ghost" shape="square" icon={MoreVertical} aria-label="More" />
       </TriggerMenu>
+      <TriggerMenu>
+        <Menu.Trigger>Plain</Menu.Trigger>
+      </TriggerMenu>
       <Button variant="secondary" icon={Filter}>
         Ref filters
       </Button>
@@ -864,13 +867,17 @@ export const ButtonTriggersChecks: Story = {
     sameLook(more, canvas.getByRole('button', { name: 'Ref more' }));
 
     const chevronOf = (trigger: HTMLElement) =>
-      trigger.querySelector<SVGElement>('svg[aria-hidden="true"]:last-child');
+      trigger.querySelector<SVGElement>('svg.lucide-chevron-down');
     for (const t of [filters, actions]) {
       expect(chevronOf(t), 'a chevron').not.toBeNull();
-      expect(chevronOf(t)!.getAttribute('aria-hidden')).toBe('true');
     }
     // The square one holds its icon, no chevron.
     expect(more.querySelectorAll('svg')).toHaveLength(1);
+
+    // A trigger without the new props stays bare: no chevron, no Button box.
+    const plain = canvas.getByRole('button', { name: 'Plain' });
+    expect(plain.querySelector('svg')).toBeNull();
+    expect(plain.className).not.toMatch(/h-ctrl-|inline-flex|rounded-lg/);
 
     const chevron = chevronOf(actions)!;
     expect(getComputedStyle(chevron).rotate).toBe('none');
