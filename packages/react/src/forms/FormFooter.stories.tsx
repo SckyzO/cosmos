@@ -208,6 +208,64 @@ export const StickyOnWindowChecks: Story = {
 };
 
 /**
+ * The offset is the one the bar really has: a `bottom` of the host's own moves the bar, and the
+ * padding follows it.
+ */
+export const StickyOffsetIsReadFromTheBarChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div data-testid="box" className="h-[300px] overflow-y-auto">
+      <div className="h-[600px]" />
+      <FormFooter sticky className="bottom-8!" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const box = canvas.getByTestId('box');
+    const bar = footerOf(canvas.getByRole('button', { name: 'Save changes' }));
+    await expect(bar.getBoundingClientRect().bottom).toBeCloseTo(
+      box.getBoundingClientRect().bottom - 32,
+      0
+    );
+    await waitFor(() =>
+      expect(parseFloat(getComputedStyle(box).scrollPaddingBottom)).toBeCloseTo(
+        bar.getBoundingClientRect().height + 32,
+        0
+      )
+    );
+  },
+};
+
+/**
+ * With `align="between"` and a bar too narrow for its text and its buttons, the buttons wrap and
+ * stay on the end edge instead of falling to the start.
+ */
+export const StickyBetweenKeepsWrappedButtonsAtTheEnd: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="h-[300px] w-[300px] overflow-y-auto">
+      <div className="h-[600px]" />
+      <FormFooter
+        sticky
+        align="between"
+        onCancel={fn()}
+        extra="Unsaved changes in three sections of this page."
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const submit = canvas.getByRole('button', { name: 'Save changes' });
+    const buttons = submit.parentElement!;
+    const bar = buttons.parentElement!;
+    // Wrapped: the buttons are under the text.
+    await expect(buttons.getBoundingClientRect().top).toBeGreaterThan(
+      bar.firstElementChild!.getBoundingClientRect().bottom - 1
+    );
+    // And at the end edge, inside the bar's border and padding (1px and 16px).
+    await expect(endOffset(buttons, bar)).toBeLessThanOrEqual(17.5);
+  },
+};
+
+/**
  * Two sticky footers in one box: the last one mounted sets the padding, and whatever order they
  * leave in, the box ends with the padding it had before the first, not one of theirs.
  */

@@ -296,8 +296,9 @@ its scroll container, 16px above the edge: a raised surface with a border and a 
 the footer's nearest scrollable ancestor, or the page when it scrolls on the window.
 
 While a sticky footer is mounted it sets `scroll-padding-bottom` on that container to its own height
-plus 16px, kept current as it resizes, and puts back the value the container had when it goes (a
-`style` of your own, or none). A field that takes the focus is then scrolled clear of the bar
+plus its distance from the edge (16px, or the `bottom` you give it), kept current as it resizes,
+and puts back the value the container had when it goes (a `style` of your own, or none). The
+container is found once, when the footer mounts. A field that takes the focus is then scrolled clear of the bar
 (WCAG 2.4.11), with nothing for the page to add. With two sticky footers in one container the last
 one mounted sets the padding, and the container gets its own value back once both are gone.
 

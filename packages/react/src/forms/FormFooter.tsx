@@ -8,10 +8,6 @@ import { FORM_FOOTER_LABELS, type FormFooterLabels } from './labels';
 
 export type FormFooterAlign = 'end' | 'between';
 
-// How far a sticky footer sits from the bottom of its container (`bottom-4`): the scroll padding
-// that keeps a focused field clear of it is its height plus this.
-const STICKY_OFFSET = 16;
-
 export type FormFooterProps = {
   /** Cancel button handler. Hidden when omitted. */
   onCancel?: () => void;
@@ -34,8 +30,10 @@ export type FormFooterProps = {
    * page): a raised surface, border, shadow and padding of its own, so `bordered` does not apply.
    * While it is mounted it sets `scroll-padding-bottom` on that container to its own height plus
    * its 16px offset, so a field that takes the focus is scrolled clear of the bar, and puts the
-   * previous value back when it goes. With two sticky footers in one container the last one
-   * mounted wins. Default `false`.
+   * previous value back when it goes: the one it read when it mounted, or the first footer's of
+   * the container. The container is found once, when the footer mounts (a footer moved to another
+   * scroll box mounts again), and the offset is the `bottom` the bar has at each measure. With two
+   * sticky footers in one container the last one mounted wins. Default `false`.
    */
   sticky?: boolean;
   /** Id of the element that says why the submit button is disabled, for its `aria-describedby`. */
@@ -73,12 +71,16 @@ export const FormFooter = ({
     const bar = rootRef.current;
     if (!sticky || !bar) return;
     const claim = claimScrollPaddingBottom(scrollContainerOf(bar) ?? document.documentElement);
-    const measure = () => claim.set(bar.getBoundingClientRect().height + STICKY_OFFSET);
+    // The bar's height plus its distance from the edge (`bottom-4`, or the host's own).
+    const measure = () =>
+      claim.set(
+        bar.getBoundingClientRect().height + (parseFloat(getComputedStyle(bar).bottom) || 0)
+      );
     measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(bar);
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(bar);
     return () => {
-      observer.disconnect();
+      observer?.disconnect();
       claim.release();
     };
   }, [sticky]);
@@ -116,7 +118,9 @@ export const FormFooter = ({
       )}
     >
       {extra && <div className="text-xs text-gray-500 dark:text-gray-400">{extra}</div>}
-      <div className={clsx('flex items-center gap-3', align === 'end' && 'ms-auto')}>{buttons}</div>
+      <div className={clsx('flex items-center gap-3', (align === 'end' || sticky) && 'ms-auto')}>
+        {buttons}
+      </div>
     </div>
   );
 };
