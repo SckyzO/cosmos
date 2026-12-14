@@ -1206,7 +1206,11 @@ const hidden: Pick<Story, 'tags' | 'parameters'> = {
 
 /**
  * `open` turns true from a timer, so the modal mounts outside any event: an Escape pressed the
- * moment its element is in the page already reaches it.
+ * moment its element is in the page already reaches it. This one cannot fail without the layout
+ * effect: the Dialog sets state in its own layout effect (`setContainer`), and that synchronous
+ * re-render flushes the passive effects, the layer's join included, before any observer runs. It
+ * stays as a regression check; the Drawer's story, whose panel is there from the start, is the one
+ * that fails first.
  */
 export const EscapeAsItOpensChecks: Story = {
   ...hidden,

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { expect, fireEvent, fn, userEvent, waitFor, within } from 'storybook/test';
 import { SlidersHorizontal } from 'lucide-react';
 import {
@@ -1752,5 +1752,48 @@ export const FocusPropsChecks: Story = {
     );
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(canvas.getByRole('button', { name: 'Fallback' })).toHaveFocus());
+  },
+};
+
+/**
+ * The drawer is in the page from the start, `inert`, and `open` turns true from a timer: an
+ * Escape pressed the moment the panel stops being inert reaches it. Without the layout effect
+ * the layer joins the stack in a passive effect, after that frame, and the Escape is lost.
+ */
+export const EscapeAsItOpensChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
+  args: { onClose: fn() },
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    useEffect(() => {
+      const observer = new MutationObserver(() => {
+        const panel = document.querySelector('[role="dialog"][aria-label="Late drawer"]');
+        if (!panel || panel.hasAttribute('inert')) return;
+        observer.disconnect();
+        document.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+        );
+      });
+      observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['inert', 'aria-hidden', 'class'],
+      });
+      const timer = setTimeout(() => setOpen(true), 50);
+      return () => {
+        clearTimeout(timer);
+        observer.disconnect();
+      };
+    }, []);
+    return (
+      <Drawer open={open} onClose={() => args.onClose()} ariaLabel="Late drawer">
+        <Drawer.Body>Escape comes at once.</Drawer.Body>
+      </Drawer>
+    );
+  },
+  play: async ({ args }) => {
+    await waitFor(() => expect(args.onClose).toHaveBeenCalledWith());
   },
 };
