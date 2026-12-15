@@ -162,11 +162,13 @@ const MARK_SHAPE: Record<NodeGridMark, string> = {
   diamond: 'size-2.5 rotate-45 rounded-xs',
 };
 
-// A dashed mark is about three quarters of its shape's size, inside the same 16px box.
+// A dashed mark is drawn smaller than the others, inside the same 16px box. The sizes are the
+// smallest at which Firefox still draws the dashes in the shape: a 10px circle comes out as four
+// bars, which reads square, and an 8px diamond as a dotted ring, which reads round.
 const DASHED_SHAPE: Record<NodeGridMark, string> = {
   square: 'size-3 rounded-xs',
-  circle: 'size-2.5 rounded-full',
-  diamond: 'size-2 rotate-45 rounded-xs',
+  circle: 'size-2.75 rounded-full',
+  diamond: 'size-2.25 rotate-45 rounded-xs',
 };
 
 // A diamond is a square turned by 45°: it sets the stripes of `hatched` at 90°, so that they

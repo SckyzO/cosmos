@@ -251,7 +251,7 @@ const markers: NodeGridMarker[] = [
     a diamond and does not mirror in right to left. It reads between `hollow` and `solid`.
   - `hollow`: a 2px border of the color around nothing, the quiet one.
   - `dashed`: a 1.5px dashed border around nothing, on a mark about three quarters of the size
-    (12px square, 10px circle, 8px diamond) in its 16px box: the quietest look, for a node that is
+    (12px square, 11px circle, 9px diamond) in its 16px box: the quietest look, for a node that is
     not part of the layer.
 - `intent` is a color from a closed list of ten. `success`, `warning`, `danger`, `info` and `neutral`
   mean what they mean on every component. `teal`, `violet`, `orange`, `pink` and `indigo` are
