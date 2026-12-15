@@ -46,6 +46,10 @@ and slides 4px out from its trigger: it waits that far toward the trigger, on th
 on as the screen sees it, so `start` and `end` mirror in right to left. It stays mounted while it
 is hidden, since `aria-describedby` points at it.
 
+`TooltipHelp` is the small question-mark button that opens a `Tooltip`. Its `icon` prop is `help`
+(default, a question mark named `labels.label`) or `info` (an "i" named `labels.info`, "More
+information"), for a note that explains rather than helps. Size, colors, focus and tooltip are the same.
+
 ## Cookie banner
 
 Storybook: [Cookie Banner](https://sckyzo.github.io/cosmos/?path=/docs/feedback-cookie-banner--docs).

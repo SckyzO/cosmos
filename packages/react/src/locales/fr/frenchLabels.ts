@@ -1087,7 +1087,7 @@ export const frenchLabels: CosmosLabels = {
     system: 'Passer au thème du système',
   },
   toaster: { close: 'Fermer la notification', region: 'Notifications' },
-  tooltipHelp: { label: 'Aide' },
+  tooltipHelp: { label: 'Aide', info: 'Plus d’informations' },
   topbar: { moreActions: 'Plus d’actions' },
   trendDelta: {
     increase: 'hausse',
