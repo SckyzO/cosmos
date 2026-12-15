@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { SplitView } from '../layout/SplitView';
 import { Card } from '../ui/Card';
+import { Drawer } from '../ui/Drawer';
 import {
   bothDirections,
   directionBox,
@@ -10,9 +11,11 @@ import {
   expectNoHorizontalOverflow,
   expectReadsLeftToRight,
   mobileViewport,
+  portalDocsParams,
 } from '../storybook-helpers';
 import { InEachDensity, expectDensitySteps } from '../storybook-density';
 import { SlowFolds, finishAnimations, rotationOf } from '../storybook-folds';
+import { LogEntryDetail } from './LogEntryDetail';
 import { LogViewer } from './LogViewer';
 import { LogConsole, SOURCES, fakeLine, fakeLines } from './storybook-logs';
 import type { LogLevelKey, LogLine } from './types';
@@ -544,7 +547,9 @@ export const DetailsGrowInWhenOpened: Story = {
     await expect(opened.nextElementSibling!.getBoundingClientRect().top).toBe(below.top);
     await expect(opened.getAnimations()).toHaveLength(0);
 
-    // Scrolled out of the window and back: drawn again, and still plain.
+    // Scrolled out of the window and back: drawn again, and still plain. The toggle just clicked
+    // holds the focus, which keeps its line drawn: let it go first.
+    (document.activeElement as HTMLElement).blur();
     const log = canvas.getByRole('log');
     log.scrollTop = log.scrollHeight;
     await waitFor(() => expect(detailsOf(canvas)).toHaveLength(0));
@@ -870,6 +875,183 @@ export const RecordsKeepTheirOrderInBothDirections: Story = {
     }
     // The gutter is at the same place in both: the log does not mirror.
     expect(numberStarts[1]).toBeCloseTo(numberStarts[0]!, 0);
+  },
+};
+
+// The button of the line drawn at `drawn` (the toggle is the other one): not the hidden row that
+// measures a row.
+const lineButton = (root: HTMLElement, drawn: number) => {
+  const row = [...root.querySelectorAll<HTMLElement>(`[data-index="${drawn}"]`)].find(
+    (candidate) => !candidate.closest('[aria-hidden]')
+  )!;
+  return row.querySelector<HTMLElement>(':is(button, [role="button"]):not([aria-expanded])')!;
+};
+
+/** With `onLineClick`, a line is a button: a click opens its entry in a drawer. */
+export const ClickToOpen: Story = {
+  parameters: portalDocsParams.lg(),
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    const [line, setLine] = useState<LogLine>(fakeLine(3));
+    return (
+      <>
+        <Card padding="none" className="overflow-hidden">
+          <LogViewer
+            lines={fakeLines(60)}
+            aria-label="Backend logs"
+            follow={false}
+            onFollowChange={() => {}}
+            height={360}
+            onLineClick={(clicked) => {
+              setLine(clicked);
+              setOpen(true);
+            }}
+          />
+        </Card>
+        <Drawer open={open} onClose={() => setOpen(false)} size="lg">
+          <Drawer.Header title="Log entry" />
+          <Drawer.Body>
+            <LogEntryDetail line={line} />
+          </Drawer.Body>
+        </Drawer>
+      </>
+    );
+  },
+};
+
+/** The test of the click, hidden: the line calls `onLineClick`, a selection and the toggle do not. */
+export const ClickToOpenChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { lines: fakeLines(60), onLineClick: fn() },
+  render: (args) => (
+    <Card padding="none" className="overflow-hidden">
+      <LogViewer
+        {...args}
+        aria-label="Backend logs"
+        follow={false}
+        onFollowChange={() => {}}
+        height={360}
+      />
+    </Card>
+  ),
+  play: async ({ args, canvasElement, canvas }) => {
+    const onLineClick = args.onLineClick as ReturnType<typeof fn>;
+    const log = await canvas.findByRole('log', { name: 'Backend logs' });
+    const button = lineButton(log, 2);
+    const line = fakeLine(3);
+
+    // A click on the text of the line calls it with that line.
+    await userEvent.click(button.lastElementChild as HTMLElement);
+    expect(onLineClick).toHaveBeenCalledTimes(1);
+    expect(onLineClick).toHaveBeenLastCalledWith(line);
+
+    // Enter and Space on the focused button do too.
+    onLineClick.mockClear();
+    button.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onLineClick).toHaveBeenLastCalledWith(line);
+    await userEvent.keyboard(' ');
+    expect(onLineClick).toHaveBeenCalledTimes(2);
+    // Space does not scroll the log, nor the page, and a modifier or a held key calls nothing.
+    expect(log.scrollTop).toBe(0);
+    expect(window.scrollY).toBe(0);
+    onLineClick.mockClear();
+    await userEvent.keyboard('{Shift>}{Enter}{/Shift}');
+    button.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true })
+    );
+    expect(onLineClick).not.toHaveBeenCalled();
+    await userEvent.keyboard(' ');
+
+    // A selection inside the line, then a click: the reader was copying.
+    onLineClick.mockClear();
+    const range = document.createRange();
+    range.selectNodeContents(button.lastElementChild!);
+    const selection = document.getSelection()!;
+    selection.removeAllRanges();
+    selection.addRange(range);
+    button.click();
+    expect(onLineClick).not.toHaveBeenCalled();
+    selection.removeAllRanges();
+    button.click();
+    expect(onLineClick).toHaveBeenCalledTimes(1);
+
+    // The toggle expands its line and calls nothing: it is the button's sibling, not inside it.
+    onLineClick.mockClear();
+    const toggle = log.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')!;
+    const toggled = toggle.parentElement!.querySelector<HTMLElement>(
+      ':is(button, [role="button"]):not([aria-expanded])'
+    )!;
+    expect(toggled.contains(toggle)).toBe(false);
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(onLineClick).not.toHaveBeenCalled();
+
+    // No control sits in another: axe's `nested-interactive`, which the gate runs too.
+    expect(button).toHaveAttribute('role', 'button');
+    expect(button).toHaveAttribute('tabindex', '0');
+    expect(
+      log.querySelectorAll(
+        '[role="button"] :is(button, a, input, [tabindex], [role="button"]), button :is(button, a, [tabindex])'
+      )
+    ).toHaveLength(0);
+
+    // The line that holds the focus stays drawn when it scrolls out of view, and back.
+    button.focus();
+    log.scrollTop += 2000;
+    await waitFor(() => expect(lineButton(log, 2)).toBe(button));
+    expect(button).toHaveFocus();
+    expect(canvasElement.contains(button)).toBe(true);
+    log.scrollTop = 0;
+    await waitFor(() => expect(log.scrollTop).toBe(0));
+    expect(lineButton(log, 2)).toBe(button);
+    expect(button).toHaveFocus();
+  },
+};
+
+/** Without `onLineClick` nothing changes: no button of the line, no pointer. */
+export const NoLineClickLeavesLinesPlain: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <LogViewer lines={fakeLines(30)} aria-label="Backend logs" follow={false} height={240} />
+  ),
+  play: async ({ canvas }) => {
+    const log = await canvas.findByRole('log', { name: 'Backend logs' });
+    expect(log.querySelectorAll('[role="button"]')).toHaveLength(0);
+    // The only buttons are the toggles of the lines with details.
+    const buttons = [...log.querySelectorAll('button')];
+    expect(buttons.length).toBeGreaterThan(0);
+    for (const button of buttons) expect(button).toHaveAttribute('aria-expanded');
+    const row = log.querySelector<HTMLElement>('[data-index="2"]')!;
+    expect(getComputedStyle(row).cursor).not.toBe('pointer');
+  },
+};
+
+/** In right to left the log still reads left to right: the toggle stays the first control of its row. */
+export const ClickToOpenRtlChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () =>
+    bothDirections(() => (
+      <LogViewer
+        lines={fakeLines(12)}
+        aria-label="Backend logs"
+        follow={false}
+        onFollowChange={() => {}}
+        height={200}
+        onLineClick={() => {}}
+      />
+    )),
+  play: async ({ canvasElement }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const log = within(directionBox(canvasElement, dir)).getByRole('log');
+      const button = lineButton(log, 0);
+      const row = button.parentElement!;
+      const toggle = row.querySelector<HTMLButtonElement>('button[aria-expanded]')!;
+      expect(row.querySelector('button'), `${dir}: first control`).toBe(toggle);
+      expect(toggle.getBoundingClientRect().left, `${dir}: toggle before the line`).toBeLessThan(
+        button.getBoundingClientRect().left
+      );
+    }
   },
 };
 
