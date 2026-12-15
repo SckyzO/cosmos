@@ -1037,7 +1037,11 @@ export const frenchLabels: CosmosLabels = {
     star: 'Mettre en favori',
     moreActions: 'Plus d’actions',
   },
-  staleBadge: { stale: (since) => sentence('Obsolète · ', since) },
+  staleBadge: {
+    stale: (since) => sentence('Obsolète · ', since),
+    fresh: (since) => sentence('Mis à jour ', since),
+    never: 'Pas encore de données',
+  },
   statefulSaveButton: {
     save: 'Enregistrer les modifications',
     saving: 'Enregistrement…',
