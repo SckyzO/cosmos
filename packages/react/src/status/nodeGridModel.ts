@@ -44,12 +44,17 @@ export type NodeGridGroupLayout = 'stack' | 'wrap';
 export type NodeGridMark = 'square' | 'diamond' | 'circle';
 
 /**
- * The color of a state or a marker: a meaning from `Intent`, or `teal` or `violet`, two category
- * colors that carry none. `brand` is left out: the accent can be red, green or amber, and a state
- * in it would pass for a status.
+ * The color of a state or a marker: a meaning from `Intent`, or one of five category colors that
+ * carry none: `teal`, `violet`, `orange`, `pink`, `indigo`. `brand` is left out: the accent can be
+ * red, green or amber, and a state in it would pass for a status.
  */
 export type NodeGridIntent =
-  Extract<Intent, 'neutral' | 'info' | 'success' | 'warning' | 'danger'> | 'teal' | 'violet';
+  | Extract<Intent, 'neutral' | 'info' | 'success' | 'warning' | 'danger'>
+  | 'teal'
+  | 'violet'
+  | 'orange'
+  | 'pink'
+  | 'indigo';
 
 /** How a mark is filled: with its color, with stripes of it, or not at all, inside a border of it. */
 export type NodeGridFill = 'solid' | 'hatched' | 'hollow';

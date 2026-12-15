@@ -246,9 +246,10 @@ const markers: NodeGridMarker[] = [
 - `fill` is `solid` (default), `hatched` (stripes of the color at 135°, the card showing between
   them) or `hollow` (a 2px border of the color around nothing, the quiet one). `shape` is `square`
   (default), `diamond` or `circle`. Every mark keeps its 16px box.
-- `intent` is a color from a closed list. `success`, `warning`, `danger`, `info` and `neutral` mean
-  what they mean on every component. `teal` and `violet` are category colors that carry no meaning,
-  for states that must be told apart without one, such as mixed and allocated next to idle. `brand`
+- `intent` is a color from a closed list of ten. `success`, `warning`, `danger`, `info` and `neutral`
+  mean what they mean on every component. `teal`, `violet`, `orange`, `pink` and `indigo` are
+  category colors that carry no meaning, each a theme variable, for states that must be told apart
+  without one, such as mixed and allocated next to idle. `brand`
   is not offered: the accent can be red, green or amber, and a state in it would pass for a status.
   Each intent takes the step that reaches 3:1 on the card in the four themes, the same as the
   status it matches: `success` is the green of `OK`, `warning` the amber of `WARN`.
@@ -270,8 +271,9 @@ const markers: NodeGridMarker[] = [
   place: `<span className={clsx('h-2', nodeGridStateClass(drained))} />`. They paint the color
   only; where the color is the data, add `forced-color-adjust-none`, as the grid does.
 
-Color is never the only cue. Under a red-green deficiency some intents look alike (`violet` and
-`info`, and `teal` and `neutral` in the dark themes): the name always says the state, and two states
+Color is never the only cue. Under a color deficiency some intents look alike (`violet` and
+`info`, and `teal` and `neutral` in the dark themes, and `indigo` with `info` and `violet`, `pink`
+with `neutral` and `danger`, `orange` with `danger`): the name always says the state, and two states
 of one layer that must be told apart at a glance should differ by fill or by shape as well.
 
 ## Uptime monitoring

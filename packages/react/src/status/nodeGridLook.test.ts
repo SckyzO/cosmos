@@ -6,7 +6,7 @@ const STRIPES =
   '[mask-image:repeating-linear-gradient(var(--node-grid-hatch-angle,135deg),#000_0_3px,transparent_3px_5px)]';
 
 // The step of each intent that reaches 3:1 on the card, light and sand first, then the dark themes.
-// The category colors (teal, violet) come from the theme.
+// The category colors (teal, violet, orange, pink, indigo) come from the theme.
 const FILLS: Record<NodeGridIntent, string> = {
   success: 'bg-green-600 dark:bg-green-500',
   warning: 'bg-amber-600 dark:bg-amber-500',
@@ -15,6 +15,9 @@ const FILLS: Record<NodeGridIntent, string> = {
   neutral: 'bg-gray-500 dark:bg-gray-400',
   teal: 'bg-category-teal',
   violet: 'bg-category-violet',
+  orange: 'bg-category-orange',
+  pink: 'bg-category-pink',
+  indigo: 'bg-category-indigo',
 };
 
 const INTENTS = Object.keys(FILLS) as NodeGridIntent[];
