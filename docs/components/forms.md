@@ -759,3 +759,63 @@ again when an option changes size, with the text size or a web font, and it is p
 transition the first time. Until it is measured (a server render) the selected option draws its own
 fill. In a `Checkbox` and a `Radio` the check, the dash of the indeterminate state and the dot grow
 from half their size as they fade in, in 120ms, and shrink back as they fade out.
+
+## Mark style picker
+
+Storybook: [Mark Style Picker](https://sckyzo.github.io/cosmos/?path=/docs/forms-mark-style-picker--docs).
+
+`MarkStylePicker` is a field that shows how a mark of a `NodeGrid` looks (a color, a fill, a shape)
+and opens a panel to change it. It is made for a settings page with one picker per state of a map,
+so the people who read the map pick how each state looks. Its value is a `MarkStyle`,
+`{ intent, fill, shape }`: the part of a `NodeGridState` that is not its id or its label, so a
+picked style spreads into a state as it is.
+
+```tsx
+const [styles, setStyles] = useState<Record<string, MarkStyle>>(saved);
+const states: NodeGridState[] = SLURM.map(({ id, label }) => ({ id, label, ...styles[id] }));
+
+<>
+  {SLURM.map(({ id, label }) => (
+    <FormRow key={id} label={label}>
+      <MarkStylePicker
+        value={styles[id]}
+        onChange={(style) => setStyles((current) => ({ ...current, [id]: style }))}
+      />
+    </FormRow>
+  ))}
+  <NodeGrid groups={groups} states={states} legend />
+</>;
+```
+
+- The trigger is drawn with the field recipe at `size`, so it lines up with the other fields of a
+  `FormRow`. It holds the mark as the grid draws it and the style in words ("Teal, half, square"),
+  so the field reads without the color. Its name is the field's label (the `FormRow`'s, or your
+  `aria-label` or `aria-labelledby`), then those words; with no label at all, "Mark style". It
+  keeps one width at each size (18rem at `md`, never wider than its container), so it stays in
+  place in its row, and the panel under it, while the words change; words too long for it are
+  cut, and its name keeps them whole.
+- The panel is a dialog named by the field, under the trigger and lined up with its start side
+  (its right edge in right to left). It holds three radio groups, each one tab stop with the arrow
+  keys inside, which follow the reading direction. The colors: the meaning colors on a first line,
+  the category colors on a second, and the arrows run through both. The fills, each drawn in the
+  current color and shape. The shapes, each drawn in the current color and fill.
+- A pick sets the value at once and calls `onChange` with the whole style. The panel stays open, so
+  the three parts can be picked in a row. Escape closes it and gives the focus back to the trigger;
+  a click outside, or the focus leaving it, closes it too. It opens with the focus on the checked
+  color, without scrolling the page.
+- `value`, `defaultValue` and `onChange`, and `open`, `defaultOpen` and `onOpenChange`, are each a
+  controlled or uncontrolled pair. The default style is a gray, solid square.
+- `intents`, `fills` and `shapes` restrict the options: a layer whose states should only take
+  meaning colors passes `intents={['success', 'warning', 'danger', 'neutral']}`. `fills` and
+  `shapes` set the order of their options. The colors keep their two lines, the meaning colors
+  first, then the category colors, each line in the order of `intents`. A value outside the lists
+  is still shown on the trigger, no option of that part is checked, and the picker warns once in
+  the console, in development builds.
+- A style read back from storage may lack a part, or carry one of a later version. A missing or
+  unknown fill reads as solid and a shape as square, as the grid draws them, and a missing color
+  as gray; an unknown color is drawn gray and written as its key. The picker warns once, and the
+  next pick gives a whole style.
+- Its words are the `markStylePicker` labels: the headings of the panel, a name for each color,
+  fill and shape, and `value(color, fill, shape)`, which writes the style from the three words, so
+  another language orders and inflects them its own way. A color is named by its hue, not its
+  meaning ("Green", not "Success"): a state such as Idle can take the green of `success`.
