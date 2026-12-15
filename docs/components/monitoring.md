@@ -178,6 +178,12 @@ const groups: NodeGridGroup[] = [
   the groups, the legend and the tooltip stay, and the marks keep 4px around them for the focus ring.
   Your card is expected in the panel color (`--color-bg-panel`): the ring that sets a marker off
   from its mark has that color.
+- `groupLabelCase` is `upper` (default) or `asWritten`. The group labels are in capitals, with a
+  wide letter spacing, as `SectionLabel` draws them; `asWritten` keeps them as you wrote them, for
+  identifiers such as `fn_compute`. Only the group labels change: the status words of the header and
+  of the group lines ("40 CRIT") are the `statusBadge` labels, already in capitals in their English
+  strings, so an app that wants "40 Critical" passes those labels. The legend writes its words as
+  given.
 
 **Keyboard and screen readers.** The grid is one tab stop. The arrow keys move across it: left and
 right in reading order (the other way round in right to left, and on to the next group at the end
