@@ -151,3 +151,14 @@ export const LabelsFromProviderAndProp: Story = {
     );
   },
 };
+
+/** A shortcut layer finds the field by an attribute: it lands on the `<input>` the ref reaches. */
+export const DataAttributeChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <SearchInput aria-label="Hosts" data-shortcut-filter="" data-count={2} />,
+  play: async ({ canvas, canvasElement }) => {
+    const input = canvas.getByRole('textbox', { name: 'Hosts' });
+    await expect(canvasElement.querySelector('[data-shortcut-filter]')).toBe(input);
+    await expect(input).toHaveAttribute('data-count', '2');
+  },
+};

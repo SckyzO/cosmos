@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { columnFilterValues, filterRows, filtersToRecord, searchRows, sortRows } from './pipeline';
+import {
+  columnFilterValues,
+  filterRows,
+  filtersToRecord,
+  sameFilters,
+  sameSort,
+  searchRows,
+  sortRows,
+} from './pipeline';
 import type { ColumnDef } from './types';
 
 type Person = {
@@ -318,5 +326,54 @@ describe('filtersToRecord', () => {
       team: ['Core'],
     });
     expect(filtersToRecord({})).toEqual({});
+  });
+});
+
+describe('sameFilters', () => {
+  it('is the same for the same keys and values in another order', () => {
+    expect(
+      sameFilters(
+        { role: new Set(['Ops', 'Engineer']), team: new Set(['Core']) },
+        { team: new Set(['Core']), role: new Set(['Engineer', 'Ops']) }
+      )
+    ).toBe(true);
+  });
+
+  it('differs when a value is added', () => {
+    expect(sameFilters({ role: new Set(['Ops']) }, { role: new Set(['Ops', 'Engineer']) })).toBe(
+      false
+    );
+  });
+
+  it('differs when a key is removed', () => {
+    expect(
+      sameFilters({ role: new Set(['Ops']), team: new Set(['Core']) }, { role: new Set(['Ops']) })
+    ).toBe(false);
+  });
+
+  it('takes an empty set for no key', () => {
+    expect(sameFilters({}, {})).toBe(true);
+    expect(sameFilters({ role: new Set() }, {})).toBe(true);
+    expect(sameFilters({}, { role: new Set() })).toBe(true);
+  });
+});
+
+describe('sameSort', () => {
+  it('is the same for two nulls', () => {
+    expect(sameSort(null, null)).toBe(true);
+  });
+
+  it('is the same for the same key and direction', () => {
+    expect(sameSort({ key: 'age', direction: 'asc' }, { key: 'age', direction: 'asc' })).toBe(true);
+  });
+
+  it('differs for another direction, another key or a null', () => {
+    expect(sameSort({ key: 'age', direction: 'asc' }, { key: 'age', direction: 'desc' })).toBe(
+      false
+    );
+    expect(sameSort({ key: 'age', direction: 'asc' }, { key: 'name', direction: 'asc' })).toBe(
+      false
+    );
+    expect(sameSort({ key: 'age', direction: 'asc' }, null)).toBe(false);
   });
 });
