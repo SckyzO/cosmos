@@ -33,6 +33,32 @@ const INTENT_BORDER: Record<NodeGridIntent, string> = {
   indigo: 'border-category-indigo',
 };
 
+// The color of each intent as a value, for the gradient of `half`, which a `background-color`
+// cannot be: the same steps as the fills, the theme pair included, read from the palette variables
+// that the fills' own classes make Tailwind emit.
+const INTENT_COLOR: Record<NodeGridIntent, string> = {
+  success:
+    '[--node-grid-color:var(--color-green-600)] dark:[--node-grid-color:var(--color-green-500)]',
+  warning:
+    '[--node-grid-color:var(--color-amber-600)] dark:[--node-grid-color:var(--color-amber-500)]',
+  danger: '[--node-grid-color:var(--color-red-500)]',
+  info: '[--node-grid-color:var(--color-blue-500)]',
+  neutral:
+    '[--node-grid-color:var(--color-gray-500)] dark:[--node-grid-color:var(--color-gray-400)]',
+  teal: '[--node-grid-color:var(--color-category-teal)]',
+  violet: '[--node-grid-color:var(--color-category-violet)]',
+  orange: '[--node-grid-color:var(--color-category-orange)]',
+  pink: '[--node-grid-color:var(--color-category-pink)]',
+  indigo: '[--node-grid-color:var(--color-category-indigo)]',
+};
+
+// The lower half of the mark in the intent's color, the upper half left to the card (or Canvas in
+// forced colors). 180deg, unless `--node-grid-half-angle` says otherwise: NodeGrid turns a diamond
+// by 45° and sets it to 135°, so the line stays horizontal on screen. The angle carries no
+// direction: it does not mirror in right to left.
+const HALF =
+  'bg-[linear-gradient(var(--node-grid-half-angle,180deg),transparent_50%,var(--node-grid-color)_50%)]';
+
 // Stripes, 3px of the color and 2px of what is behind (the card, or Canvas in forced colors), so a
 // stripe reads as well as a solid mark. At 135°, unless `--node-grid-hatch-angle` says otherwise:
 // NodeGrid turns a diamond by 45° and sets it to 90°, so its stripes land at 135° as well. Stripes
@@ -42,11 +68,13 @@ const STRIPES =
 
 /**
  * The classes of a NodeGrid state's look: the fill of its intent, the step for each theme, with
- * the stripes of `hatched` over it, or the 2px border of `hollow` in place of it. NodeGrid draws
+ * the stripes of `hatched` over it, the lower half of `half` inside a 2px border of it, the 2px
+ * border of `hollow` in place of it, or the 1.5px dashed border of `dashed`. NodeGrid draws
  * its marks, its legend and its markers with them, so a bar, a swatch or a chart of the app that
  * shows the same states takes the same colors from one place. Pass a declared state as it is.
  *
- * The classes paint the color and nothing else: the element brings its own size and shape. Where
+ * The classes paint the color and nothing else: the element brings its own size and shape (a
+ * dashed one is drawn smaller than the others, as NodeGrid does). Where
  * the color is the data, add `forced-color-adjust-none`, as NodeGrid does on its marks, or forced
  * colors paint it in the color of what is behind it.
  *
@@ -58,7 +86,17 @@ const STRIPES =
 export const nodeGridStateClass = ({
   intent,
   fill = 'solid',
-}: Pick<NodeGridState, 'intent' | 'fill'>): string =>
-  fill === 'hollow'
-    ? clsx('border-2', INTENT_BORDER[intent])
-    : clsx(INTENT_FILL[intent], fill === 'hatched' && STRIPES);
+}: Pick<NodeGridState, 'intent' | 'fill'>): string => {
+  switch (fill) {
+    case 'hollow':
+      return clsx('border-2', INTENT_BORDER[intent]);
+    case 'half':
+      return clsx('border-2', INTENT_BORDER[intent], INTENT_COLOR[intent], HALF);
+    case 'dashed':
+      return clsx('border-[1.5px] border-dashed', INTENT_BORDER[intent]);
+    case 'hatched':
+      return clsx(INTENT_FILL[intent], STRIPES);
+    case 'solid':
+      return INTENT_FILL[intent];
+  }
+};

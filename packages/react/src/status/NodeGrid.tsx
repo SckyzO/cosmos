@@ -162,9 +162,22 @@ const MARK_SHAPE: Record<NodeGridMark, string> = {
   diamond: 'size-2.5 rotate-45 rounded-xs',
 };
 
+// A dashed mark is about three quarters of its shape's size, inside the same 16px box.
+const DASHED_SHAPE: Record<NodeGridMark, string> = {
+  square: 'size-3 rounded-xs',
+  circle: 'size-2.5 rounded-full',
+  diamond: 'size-2 rotate-45 rounded-xs',
+};
+
 // A diamond is a square turned by 45°: it sets the stripes of `hatched` at 90°, so that they
-// land at 135° on screen, as on the other shapes and outside the grid.
-const TURNED_STRIPES = '[--node-grid-hatch-angle:90deg]';
+// land at 135° on screen, and the gradient of `half` at 135°, so that its line is horizontal on
+// screen, as on the other shapes and outside the grid.
+const TURNED_STRIPES = '[--node-grid-hatch-angle:90deg] [--node-grid-half-angle:135deg]';
+
+const shapeOf = (look: NodeGridLook) =>
+  look.kind === 'state' && look.fill === 'dashed'
+    ? DASHED_SHAPE[look.shape]
+    : MARK_SHAPE[look.shape];
 
 const paintOf = (look: NodeGridLook) => {
   if (look.kind === 'status') return STATUS_DOT[look.status];
@@ -179,11 +192,7 @@ const paintOf = (look: NodeGridLook) => {
 const Mark = ({ look }: { look: NodeGridLook }) => (
   <span
     aria-hidden="true"
-    className={clsx(
-      'block shrink-0 forced-color-adjust-none',
-      MARK_SHAPE[look.shape],
-      paintOf(look)
-    )}
+    className={clsx('block shrink-0 forced-color-adjust-none', shapeOf(look), paintOf(look))}
   />
 );
 
@@ -252,9 +261,10 @@ const NODE_BOX =
  * rests on its color.
  *
  * An app with states of its own (maintenance, drained, powered off) declares them in `states`,
- * each with a label, an intent, a fill (solid, hatched, hollow) and a shape, and a node names one
- * with `state`: it takes its look and its label ("c017, Maintenance"), while its `status` still
- * decides the counts and `show`. `markers` adds a dot at the centre of a mark, said in the name.
+ * each with a label, an intent, a fill (solid, hatched, half, hollow, dashed) and a shape, and a
+ * node names one with `state`: it takes its look and its label ("c017, Maintenance"), while its
+ * `status` still decides the counts and `show`. `markers` adds a dot at the centre of a mark, said
+ * in the name.
  */
 export const NodeGrid = ({
   groups,

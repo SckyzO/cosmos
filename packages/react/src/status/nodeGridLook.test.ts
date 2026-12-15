@@ -44,6 +44,33 @@ describe('nodeGridStateClass', () => {
     }
   });
 
+  it('draws a half look as the border of hollow plus a fill of the lower half', () => {
+    const halves = new Set<string>();
+    for (const intent of INTENTS) {
+      const half = nodeGridStateClass({ intent, fill: 'half' });
+      for (const each of nodeGridStateClass({ intent, fill: 'hollow' }).split(' ')) {
+        expect(half.split(' '), `${intent} ${each}`).toContain(each);
+      }
+      const gradients = half
+        .split(' ')
+        .filter((name) => name.startsWith('bg-') && name.includes('linear-gradient'));
+      expect(gradients, intent).toHaveLength(1);
+      expect(gradients[0]).toMatch(/_50%/);
+      halves.add(half);
+    }
+    expect(halves.size).toBe(10);
+  });
+
+  it('draws a dashed look as a 1.5px dashed border of the same step, with no fill', () => {
+    for (const intent of INTENTS) {
+      const dashed = nodeGridStateClass({ intent, fill: 'dashed' });
+      expect(dashed).toBe(
+        `border-[1.5px] border-dashed ${FILLS[intent].replaceAll('bg-', 'border-')}`
+      );
+      expect(dashed).not.toMatch(/\bbg-/);
+    }
+  });
+
   it('takes a declared state as it is, its label and shape left aside', () => {
     const drained: NodeGridState = {
       id: 'drained',

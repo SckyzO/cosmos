@@ -221,12 +221,12 @@ once on the grid, each with a label, an `intent`, a `fill` and a `shape`, and a 
 
 ```tsx
 const states: NodeGridState[] = [
-  { id: 'idle', label: 'Idle', intent: 'success' },
-  { id: 'mixed', label: 'Mixed', intent: 'teal' },
+  { id: 'idle', label: 'Idle', intent: 'success', fill: 'hollow' },
+  { id: 'mixed', label: 'Mixed', intent: 'teal', fill: 'half' },
   { id: 'allocated', label: 'Allocated', intent: 'violet' },
   { id: 'drained', label: 'Drained', intent: 'warning', fill: 'hatched' },
   { id: 'down', label: 'Down', intent: 'danger' },
-  { id: 'none', label: 'Not a Slurm node', intent: 'neutral', fill: 'hollow' },
+  { id: 'none', label: 'Not a Slurm node', intent: 'neutral', fill: 'dashed' },
 ];
 const markers: NodeGridMarker[] = [
   { id: 'hidden', label: 'error under maintenance', intent: 'danger' },
@@ -243,9 +243,16 @@ const markers: NodeGridMarker[] = [
   counts and the alerting view keep their meaning. The nodes of one state should share a status;
   the grid does not check it. `marks` does not apply to a node with a state: the state is its whole
   look.
-- `fill` is `solid` (default), `hatched` (stripes of the color at 135°, the card showing between
-  them) or `hollow` (a 2px border of the color around nothing, the quiet one). `shape` is `square`
-  (default), `diamond` or `circle`. Every mark keeps its 16px box.
+- `fill` is one of five. `shape` is `square` (default), `diamond` or `circle`. Every mark keeps
+  its 16px box.
+  - `solid` (default): the color.
+  - `hatched`: stripes of the color at 135°, the card showing between them.
+  - `half`: the lower half in the color, inside a 2px border of it. The line stays horizontal on
+    a diamond and does not mirror in right to left. It reads between `hollow` and `solid`.
+  - `hollow`: a 2px border of the color around nothing, the quiet one.
+  - `dashed`: a 1.5px dashed border around nothing, on a mark about three quarters of the size
+    (12px square, 10px circle, 8px diamond) in its 16px box: the quietest look, for a node that is
+    not part of the layer.
 - `intent` is a color from a closed list of ten. `success`, `warning`, `danger`, `info` and `neutral`
   mean what they mean on every component. `teal`, `violet`, `orange`, `pink` and `indigo` are
   category colors that carry no meaning, each a theme variable, for states that must be told apart
@@ -266,8 +273,8 @@ const markers: NodeGridMarker[] = [
 - `labels.node(name, status, marker)` writes the name of a node, so another language orders its
   parts its own way.
 - `nodeGridStateClass(state)` returns the classes of a state's look: the fill of its intent for
-  each theme, the stripes of `hatched`, the border of `hollow`. The grid paints its marks with
-  them, so a bar or a swatch of yours that shows the same states takes the same colors from one
+  each theme, the stripes of `hatched`, the lower half of `half`, the border of `hollow`, the
+  dashes of `dashed`. The grid paints its marks with them, so a bar or a swatch of yours that shows the same states takes the same colors from one
   place: `<span className={clsx('h-2', nodeGridStateClass(drained))} />`. They paint the color
   only; where the color is the data, add `forced-color-adjust-none`, as the grid does.
 

@@ -56,8 +56,11 @@ export type NodeGridIntent =
   | 'pink'
   | 'indigo';
 
-/** How a mark is filled: with its color, with stripes of it, or not at all, inside a border of it. */
-export type NodeGridFill = 'solid' | 'hatched' | 'hollow';
+/**
+ * How a mark is filled: with its color, with stripes of it, its lower half, or not at all, inside a
+ * border of it, solid (`hollow`) or dashed and smaller (`dashed`).
+ */
+export type NodeGridFill = 'solid' | 'hatched' | 'half' | 'hollow' | 'dashed';
 
 /**
  * A state of the app's own (maintenance, drained, powered off), declared once on the grid and named
