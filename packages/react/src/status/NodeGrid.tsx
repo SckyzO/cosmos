@@ -171,10 +171,10 @@ const DASHED_SHAPE: Record<NodeGridMark, string> = {
   diamond: 'size-2.25 rotate-45 rounded-xs',
 };
 
-// A diamond is a square turned by 45°: it sets the stripes of `hatched` at 90°, so that they
-// land at 135° on screen, and the gradient of `half` at 135°, so that its line is horizontal on
-// screen, as on the other shapes and outside the grid.
-const TURNED_STRIPES = '[--node-grid-hatch-angle:90deg] [--node-grid-half-angle:135deg]';
+// The angles a diamond, a square turned by 45°, sets to land as on the other shapes: the stripes
+// of `hatched` at 90°, so that they run at 135° on screen, and the gradient of `half` at 135°, so
+// that its line is horizontal on screen.
+const TURNED_ANGLES = '[--node-grid-hatch-angle:90deg] [--node-grid-half-angle:135deg]';
 
 const shapeOf = (look: NodeGridLook) =>
   look.kind === 'state' && look.fill === 'dashed'
@@ -185,7 +185,7 @@ const paintOf = (look: NodeGridLook) => {
   if (look.kind === 'status') return STATUS_DOT[look.status];
   // The state's classes, the ones `nodeGridStateClass` gives the app. A hollow mark is a border
   // and not an inset shadow, which forced colors would drop.
-  return clsx(nodeGridStateClass(look), look.shape === 'diamond' && TURNED_STRIPES);
+  return clsx(nodeGridStateClass(look), look.shape === 'diamond' && TURNED_ANGLES);
 };
 
 // A mark is decorative: the node's name, the tooltip or the text of the legend says the status.
