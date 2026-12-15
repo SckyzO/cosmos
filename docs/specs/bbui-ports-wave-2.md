@@ -1,6 +1,6 @@
 # Spec: what the BlueBanquise UI needs from Cosmos, wave 2
 
-> Status: draft (2026-12-15)
+> Status: approved by the maintainer (2026-12-15)
 
 ## Intent
 
