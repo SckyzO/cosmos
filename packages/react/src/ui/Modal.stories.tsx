@@ -1199,11 +1199,6 @@ export const AlertReadsTheProvider: Story = {
 
 // ── Focus in and out, Escape as it opens ─────────────────────────────────────
 
-const hidden: Pick<Story, 'tags' | 'parameters'> = {
-  tags: ['!dev', '!autodocs'],
-  parameters: portalDocsParams.lg(),
-};
-
 /**
  * `open` turns true from a timer, so the modal mounts outside any event: an Escape pressed the
  * moment its element is in the page already reaches it. This one cannot fail without the layout
@@ -1213,7 +1208,8 @@ const hidden: Pick<Story, 'tags' | 'parameters'> = {
  * that fails first.
  */
 export const EscapeAsItOpensChecks: Story = {
-  ...hidden,
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
   args: { onClose: fn() },
   render: function Render(args) {
     const [open, setOpen] = useState(false);
@@ -1252,7 +1248,8 @@ export const EscapeAsItOpensChecks: Story = {
 
 /** A field that took the focus with `autoFocus` keeps it: the trap does not move it to the first button. */
 export const AutoFocusKeptChecks: Story = {
-  ...hidden,
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
   render: () => (
     <Modal open onClose={() => {}} ariaLabel="Search">
       <Modal.Header title="Search" onClose={() => {}} />
@@ -1271,7 +1268,8 @@ export const AutoFocusKeptChecks: Story = {
 
 /** A menu item opens the modal and the menu closes: the focus goes back to the menu's trigger. */
 export const OpenerGoneChecks: Story = {
-  ...hidden,
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
   render: function Render() {
     const [open, setOpen] = useState(false);
     return (
@@ -1302,7 +1300,8 @@ export const OpenerGoneChecks: Story = {
 
 /** `initialFocus` names the field that takes the focus, over the first focusable element. */
 export const InitialFocusChecks: Story = {
-  ...hidden,
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
   render: function Render() {
     const second = useRef<HTMLInputElement>(null);
     return (
@@ -1324,7 +1323,8 @@ export const InitialFocusChecks: Story = {
 
 /** `returnFocus` gets the focus back on close, over the button that opened the modal. */
 export const ReturnFocusChecks: Story = {
-  ...hidden,
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
   render: function Render() {
     const [open, setOpen] = useState(false);
     const fallback = useRef<HTMLButtonElement>(null);
@@ -1352,7 +1352,8 @@ export const ReturnFocusChecks: Story = {
 
 /** `Modal.Alert` is described by its message, and by nothing when it has none. */
 export const AlertDescriptionChecks: Story = {
-  ...hidden,
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
   render: () => (
     <>
       <Modal.Alert open onClose={() => {}} title="Delete it?" message="The file will be deleted." />
@@ -1376,7 +1377,8 @@ export const AlertDescriptionChecks: Story = {
 
 /** A field with `autoFocus` takes the focus before the trap's effect: the opener is still the button. */
 export const AutoFocusReturnsFocusChecks: Story = {
-  ...hidden,
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
   render: function Render() {
     const [open, setOpen] = useState(false);
     return (
@@ -1405,7 +1407,8 @@ export const AutoFocusReturnsFocusChecks: Story = {
 
 /** `initialFocus` changes in the render that opens the modal: the focus goes to the new target. */
 export const InitialFocusChangesAsItOpensChecks: Story = {
-  ...hidden,
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
   render: function Render() {
     const [editing, setEditing] = useState<'name' | 'desc' | null>(null);
     const nameRef = useRef<HTMLInputElement>(null);
@@ -1438,7 +1441,8 @@ export const InitialFocusChangesAsItOpensChecks: Story = {
 
 /** An `initialFocus` target that takes no focus (a disabled button): the focus still goes into the dialog. */
 export const InitialFocusRefusedChecks: Story = {
-  ...hidden,
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
   render: function Render() {
     const [open, setOpen] = useState(false);
     const nope = useRef<HTMLButtonElement>(null);
