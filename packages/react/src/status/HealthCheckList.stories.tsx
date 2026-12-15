@@ -303,7 +303,8 @@ const inBoxes = () => (
 
 const startOf = (element: Element) => {
   const rect = element.getBoundingClientRect();
-  return getComputedStyle(element).direction === 'rtl' ? rect.right : rect.left;
+  // The page's direction: a <bdi> may be set the other way by its text, a row's start is the page's.
+  return getComputedStyle(document.body).direction === 'rtl' ? rect.right : rect.left;
 };
 
 const partsOf = (list: HTMLElement) => {

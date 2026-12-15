@@ -183,7 +183,8 @@ export const LetterCaseChecks: Story = {
     const upper = getComputedStyle(canvas.getByTestId('upper'));
     const written = getComputedStyle(canvas.getByTestId('written'));
     await expect(upper.textTransform).toBe('uppercase');
-    await expect(upper.letterSpacing).not.toBe('normal');
+    // Right to left sets no spacing on either: only left to right shows the difference.
+    if (upper.direction === 'ltr') await expect(upper.letterSpacing).not.toBe('normal');
     await expect(written.textTransform).toBe('none');
     await expect(written.letterSpacing).toBe('normal');
   },
