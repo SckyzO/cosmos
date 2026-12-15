@@ -39,6 +39,7 @@ import type {
   FileInputLabels,
   FormFooterLabels,
   LineItemsLabels,
+  MarkStylePickerLabels,
   MultiSelectLabels,
   NumberInputLabels,
   OtpInputLabels,
@@ -217,6 +218,7 @@ export type CosmosLabels = {
   logViewer: LogViewerLabels;
   mapMarkerList: MapMarkerListLabels;
   mapView: MapViewLabels;
+  markStylePicker: MarkStylePickerLabels;
   miniCalendar: MiniCalendarLabels;
   modal: ModalLabels;
   multiSelect: MultiSelectLabels;

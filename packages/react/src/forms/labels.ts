@@ -1,6 +1,7 @@
 // The English the form components write, their part of `CosmosLabels` (`englishLabels`).
 
 import { createElement, Fragment, type ReactNode } from 'react';
+import type { NodeGridFill, NodeGridIntent, NodeGridMark } from '../status/nodeGridModel';
 import { formatBytes } from './formatBytes';
 import type { PasswordStrengthLevels } from './PasswordStrengthMeter';
 import type { TimeRangeUnit } from './timeRangeOptions';
@@ -216,6 +217,37 @@ export type LineItemsLabels = {
   removed: (n: number, count: number) => string;
   /** Announced when a cell is committed and the subtotal changed. `amount` is written. */
   subtotalAnnouncement: (amount: string) => string;
+};
+
+/** What MarkStylePicker writes: its name, the headings of its panel and the words of a style. */
+export type MarkStylePickerLabels = {
+  /** Name of the field when neither a FormRow nor the host names it. Default `Mark style`. */
+  label: string;
+  /** Heading of the colors. Default `Color`. */
+  color: string;
+  /** Heading of the line of the meaning colors. Default `Status colors`. */
+  statusColors: string;
+  /** Heading of the line of the category colors. Default `Categories`. */
+  categoryColors: string;
+  /** Heading of the fills. Default `Fill`. */
+  fill: string;
+  /** Heading of the shapes. Default `Shape`. */
+  shape: string;
+  /**
+   * Each color, named by its hue and not by its meaning: a host gives Idle the green of
+   * `success`, and "Success" would mislead. Default `Green`, `Amber`, `Red`, `Blue`, `Gray`,
+   * `Teal`, `Violet`, `Orange`, `Pink`, `Indigo`.
+   */
+  intents: Record<NodeGridIntent, string>;
+  /** Each fill. Default `Solid`, `Hatched`, `Half`, `Hollow`, `Dashed`. */
+  fills: Record<NodeGridFill, string>;
+  /** Each shape. Default `Square`, `Diamond`, `Circle`. */
+  shapes: Record<NodeGridMark, string>;
+  /**
+   * The style in words, on the trigger and in its name, given the three words above. Default
+   * `Teal, half, square`.
+   */
+  value: (color: string, fill: string, shape: string) => string;
 };
 
 export type MultiSelectLabels = {
@@ -523,6 +555,30 @@ export const LINE_ITEMS_LABELS: LineItemsLabels = {
   added: (n, count) => `Line ${n} added. ${count} ${lines(count)}.`,
   removed: (n, count) => `Line ${n} removed. ${count} ${lines(count)} left.`,
   subtotalAnnouncement: (amount) => `Subtotal ${amount}`,
+};
+
+export const MARK_STYLE_PICKER_LABELS: MarkStylePickerLabels = {
+  label: 'Mark style',
+  color: 'Color',
+  statusColors: 'Status colors',
+  categoryColors: 'Categories',
+  fill: 'Fill',
+  shape: 'Shape',
+  intents: {
+    success: 'Green',
+    warning: 'Amber',
+    danger: 'Red',
+    info: 'Blue',
+    neutral: 'Gray',
+    teal: 'Teal',
+    violet: 'Violet',
+    orange: 'Orange',
+    pink: 'Pink',
+    indigo: 'Indigo',
+  },
+  fills: { solid: 'Solid', hatched: 'Hatched', half: 'Half', hollow: 'Hollow', dashed: 'Dashed' },
+  shapes: { square: 'Square', diamond: 'Diamond', circle: 'Circle' },
+  value: (color, fill, shape) => `${color}, ${fill.toLowerCase()}, ${shape.toLowerCase()}`,
 };
 
 export const MULTI_SELECT_LABELS: MultiSelectLabels = {

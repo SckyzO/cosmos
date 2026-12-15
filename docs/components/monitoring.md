@@ -277,6 +277,9 @@ const markers: NodeGridMarker[] = [
   dashes of `dashed`. The grid paints its marks with them, so a bar or a swatch of yours that shows the same states takes the same colors from one
   place: `<span className={clsx('h-2', nodeGridStateClass(drained))} />`. They paint the color
   only; where the color is the data, add `forced-color-adjust-none`, as the grid does.
+- To let the people who read the map choose how each state looks, a settings page puts a
+  [`MarkStylePicker`](forms.md#mark-style-picker) next to each state: its value,
+  `{ intent, fill, shape }`, spreads into the state as it is (`{ id, label, ...style }`).
 
 Color is never the only cue. Under a color deficiency some intents look alike (`violet` and
 `info`, and `teal` and `neutral` in the dark themes, and `indigo` with `info` and `violet`, `pink`
