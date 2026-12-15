@@ -397,3 +397,25 @@ on the fill.
 ```
 
 `featured` became `variant="tinted"` in 0.9.0.
+
+`labelTrailing` puts a node right after the label, on its line and outside its capitals: a
+`TooltipHelp` (`icon="info"`) for the help of the figure, a `Badge`. It wraps with the label in a
+narrow card, and before the icon chip. `label` stays a string: it is the card's name for a screen
+reader, and the card sets it in capitals and hyphenates it. On a card with `href` or `onClick`, which
+is one link or button, `labelTrailing` must hold nothing that takes the focus: in development the card
+warns once when it does.
+
+```tsx
+<KpiCard
+  label="Cluster load"
+  value="72%"
+  labelTrailing={
+    <>
+      <TooltipHelp icon="info" text="Mean CPU load of the compute nodes, over 5 minutes." />
+      <Badge intent="warning" size="sm">
+        Simulated
+      </Badge>
+    </>
+  }
+/>
+```
