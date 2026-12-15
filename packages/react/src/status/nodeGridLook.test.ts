@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { nodeGridStateClass } from './nodeGridLook';
-import type { NodeGridIntent, NodeGridState } from './nodeGridModel';
+import type { NodeGridFill, NodeGridIntent, NodeGridState } from './nodeGridModel';
 
 const STRIPES =
   '[mask-image:repeating-linear-gradient(var(--node-grid-hatch-angle,135deg),#000_0_3px,transparent_3px_5px)]';
@@ -68,6 +68,15 @@ describe('nodeGridStateClass', () => {
         `border-[1.5px] border-dashed ${FILLS[intent].replaceAll('bg-', 'border-')}`
       );
       expect(dashed).not.toMatch(/\bbg-/);
+    }
+  });
+
+  it('paints an unknown or missing fill as solid, as stored data may carry one', () => {
+    for (const intent of Object.keys(FILLS) as NodeGridIntent[]) {
+      expect(nodeGridStateClass({ intent, fill: 'bogus' as NodeGridFill })).toBe(FILLS[intent]);
+      expect(nodeGridStateClass({ intent, fill: null as unknown as NodeGridFill })).toBe(
+        FILLS[intent]
+      );
     }
   });
 

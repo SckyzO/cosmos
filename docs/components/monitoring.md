@@ -251,15 +251,17 @@ const markers: NodeGridMarker[] = [
     a diamond and does not mirror in right to left. It reads between `hollow` and `solid`.
   - `hollow`: a 2px border of the color around nothing, the quiet one.
   - `dashed`: a 1.5px dashed border around nothing, on a mark about three quarters of the size
-    (12px square, 10px circle, 8px diamond) in its 16px box: the quietest look, for a node that is
+    (12px square, 11px circle, 9px diamond) in its 16px box: the quietest look, for a node that is
     not part of the layer.
 - `intent` is a color from a closed list of ten. `success`, `warning`, `danger`, `info` and `neutral`
   mean what they mean on every component. `teal`, `violet`, `orange`, `pink` and `indigo` are
-  category colors that carry no meaning, each a theme variable, for states that must be told apart
-  without one, such as mixed and allocated next to idle. `brand`
-  is not offered: the accent can be red, green or amber, and a state in it would pass for a status.
-  Each intent takes the step that reaches 3:1 on the card in the four themes, the same as the
-  status it matches: `success` is the green of `OK`, `warning` the amber of `WARN`.
+  category colors that carry no meaning, for states that must be told apart without one, such as
+  mixed and allocated next to idle. `brand` is not offered: the accent can be red, green or amber,
+  and a state in it would pass for a status. Each meaning color takes the step that reaches 3:1 on
+  the card in the four themes, the same as the status it matches: `success` is the green of `OK`,
+  `warning` the amber of `WARN`. The category colors come from the theme's
+  `--color-category-teal` to `--color-category-indigo`, at steps chosen away from the meaning
+  colors and that reach 3:1 as well.
 - `markers` declares the dots a node can carry on top of its state with `marker`, such as an error
   that a maintenance would hide: a 6px dot at the centre of the mark, set off from it by a ring of
   the card's color, said after the state in the name ("c017, Maintenance, error under maintenance")
@@ -274,9 +276,13 @@ const markers: NodeGridMarker[] = [
   parts its own way.
 - `nodeGridStateClass(state)` returns the classes of a state's look: the fill of its intent for
   each theme, the stripes of `hatched`, the lower half of `half`, the border of `hollow`, the
-  dashes of `dashed`. The grid paints its marks with them, so a bar or a swatch of yours that shows the same states takes the same colors from one
-  place: `<span className={clsx('h-2', nodeGridStateClass(drained))} />`. They paint the color
-  only; where the color is the data, add `forced-color-adjust-none`, as the grid does.
+  dashes of `dashed`. The grid paints its marks with them, so a bar or a swatch of yours that shows
+  the same states takes the same colors from one place:
+  `<span className={clsx('h-2', nodeGridStateClass(drained))} />`. They paint the color only: the
+  size and the shape are yours, and a dashed swatch is drawn smaller by the app, as the grid does.
+  Where the color is the data, add `forced-color-adjust-none`, as the grid does. A swatch you turn
+  into a diamond takes `[--node-grid-hatch-angle:90deg]` and `[--node-grid-half-angle:135deg]`, so
+  the stripes and the half line land as on the other shapes.
 - To let the people who read the map choose how each state looks, a settings page puts a
   [`MarkStylePicker`](forms.md#mark-style-picker) next to each state: its value,
   `{ intent, fill, shape }`, spreads into the state as it is (`{ id, label, ...style }`).
