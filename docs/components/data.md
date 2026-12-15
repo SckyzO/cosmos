@@ -419,3 +419,35 @@ warns once when it does.
   }
 />
 ```
+
+### KPI grid
+
+Storybook: [Kpi Grid](https://sckyzo.github.io/cosmos/?path=/docs/data-kpi-grid--docs).
+
+`KpiGrid` lays out a row of `KpiCard`s and never leaves a hole. It reads its own width (a container
+query, as the main column of an app is not the screen): a card needs 14rem, so one column below 30rem,
+then two from 30rem, three from 45rem, four from 60rem, five from 75rem and six from 90rem, the most a
+row holds. The cards take as few rows as fit, spread as evenly as possible with the fuller rows first,
+and each card of a row takes an equal share of it, so the cards of a shorter last row stretch:
+
+| Cards | 2 fit         | 3 fit     | 4 fit | 5 fit | 6 fit |
+| ----- | ------------- | --------- | ----- | ----- | ----- |
+| 3     | 2 + 1         | 3         | 3     | 3     | 3     |
+| 4     | 2 + 2         | 2 + 2     | 4     | 4     | 4     |
+| 5     | 2 + 2 + 1     | 3 + 2     | 3 + 2 | 5     | 5     |
+| 6     | 2 + 2 + 2     | 3 + 3     | 3 + 3 | 3 + 3 | 6     |
+| 7     | 2 + 2 + 2 + 1 | 3 + 2 + 2 | 4 + 3 | 4 + 3 | 4 + 3 |
+
+Each card sits in a cell of its own and fills it to the height of the row. Only what
+`Children.toArray` keeps counts, so a card left out by a condition (`{hasGpu && <KpiCard … />}`) is
+dropped and the rows follow. A child component that returns `null` is still a child and still takes
+a cell: leave such a card out with a condition instead.
+
+```tsx
+<KpiGrid>
+  <KpiCard label="Nodes up" value="468" />
+  <KpiCard label="CPU load" value="72%" />
+  <KpiCard label="Disk used" value="61%" />
+  {hasGpu && <KpiCard label="GPU load" value="38%" />}
+</KpiGrid>
+```
