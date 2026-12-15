@@ -5,6 +5,78 @@ All notable changes to `@sckyzo/cosmos-react` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.13.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.12.0...@sckyzo/cosmos-react@0.13.0) (2026-12-15)
+
+
+### ⚠ BREAKING CHANGES
+
+* **react:** a HealthCheckList between 30rem and 48rem wide lays each check on two lines (status, name, latency and time; then target and message) instead of stacking every part.
+* **react:** a Toggle is named by its label alone; its description is its accessible description. A test that finds a switch by its label and description together must use the label.
+* **react:** Shell renders a "Skip to content" link as the first tab stop of the page. Pass skipLink={false} to keep the tab order as it was.
+* **react:** HelpOverlay draws a key that is a lone letter in the case it is written: 's' shows "s", no longer "S". Write 'S' to keep a capital. A letter after a modifier stays in capitals.
+
+### Features
+
+* **react:** add a description line to Menu.Item ([0e62a08](https://github.com/SckyzO/cosmos/commit/0e62a088d5dfa409f3b7fcee012fb80273cded59))
+* **react:** add a node after KpiCard's label ([c6d5427](https://github.com/SckyzO/cosmos/commit/c6d542768351dd621ce18195198feb7f3927fc65))
+* **react:** add a skip link to Shell ([7d7044b](https://github.com/SckyzO/cosmos/commit/7d7044bf4e503f65bb4009d5ece10424a2cd46c4))
+* **react:** add a vertical StickyScrollNav ([39f7062](https://github.com/SckyzO/cosmos/commit/39f7062eecbdff2691989a64d192a6bf79f39a32))
+* **react:** add an info icon to TooltipHelp ([14aab0e](https://github.com/SckyzO/cosmos/commit/14aab0efcf29c12626af91033814b5080d3ac662))
+* **react:** add initialFocus and returnFocus to the modal dialogs ([e75febe](https://github.com/SckyzO/cosmos/commit/e75febec80279266b14c85d5143380ca67b7ebc0))
+* **react:** add KpiGrid ([80d7d41](https://github.com/SckyzO/cosmos/commit/80d7d4105aed6a76d2b79fb0ba8e0396d88c36c5))
+* **react:** add TimeRangeSelect ([441964d](https://github.com/SckyzO/cosmos/commit/441964d54d081b3eaaf45026f13ba5b7049b87a3))
+* **react:** add useShortcut and export the hotkey helpers ([a701b07](https://github.com/SckyzO/cosmos/commit/a701b07140c948458c2f63bf5c68efb8430b6926))
+* **react:** draw Menu.Trigger as a Button ([29db769](https://github.com/SckyzO/cosmos/commit/29db769d5b534623219fdeefaad614707116ca95))
+* **react:** export IconButton with an outline style and a 40px size ([2ce6ec7](https://github.com/SckyzO/cosmos/commit/2ce6ec7d9e3d289ce4cd0fe100ab3942708b45ae))
+* **react:** export StaleBadge with fresh and never-answered states ([dd5e124](https://github.com/SckyzO/cosmos/commit/dd5e1240dc2dd3dfa06471da1d9298417b0d04ed))
+* **react:** keep a lone letter's case in HelpOverlay key caps ([79de47e](https://github.com/SckyzO/cosmos/commit/79de47e7478ec1d78f67aeb6248d285ec2c4b519))
+* **react:** lay HealthCheckList rows on two lines at a middle width ([16537e0](https://github.com/SckyzO/cosmos/commit/16537e09c0f969579d14a470839da0a1961d9def))
+* **react:** let DataTable sit in a card of the host's ([b4086f3](https://github.com/SckyzO/cosmos/commit/b4086f3ea0e1f1985e3aaf2219c238486a11cc3f))
+* **react:** let FormRow name and describe any control ([3487b9c](https://github.com/SckyzO/cosmos/commit/3487b9cd5c487a15cb767ffbe09bafea06966616))
+* **react:** let HealthCheckList sit in a card of the host's ([58426c2](https://github.com/SckyzO/cosmos/commit/58426c2203a8c4f95e9451faa2e959de9d8341ea))
+* **react:** let NodeGrid keep the case of its group labels ([7687717](https://github.com/SckyzO/cosmos/commit/7687717f72f1285a7cecec321546049e3dace0fb))
+* **react:** make FormFooter sticky and describe its submit button ([6042037](https://github.com/SckyzO/cosmos/commit/6042037bbcb8db2c2803a13e91975d526a043655))
+* **react:** open a LogViewer line with a click ([630608b](https://github.com/SckyzO/cosmos/commit/630608ba77ad05f5535f2991afc9861fa62fd619))
+* **react:** pass data attributes through SearchInput and DataTable ([cdb9a67](https://github.com/SckyzO/cosmos/commit/cdb9a67503299a96d0c6a95994e3b5b484185e44))
+* **react:** take an id on SectionCard ([af4cb40](https://github.com/SckyzO/cosmos/commit/af4cb40dbe2292b4320485c112d8f3b340019a1e))
+
+
+### Bug Fixes
+
+* **react:** close the palette's panel at once so Escape reaches its dialog ([61a2d04](https://github.com/SckyzO/cosmos/commit/61a2d04153792492389c73cbc179e2a4757400a6))
+* **react:** describe Modal.Alert by its message ([2919c2e](https://github.com/SckyzO/cosmos/commit/2919c2ee78494ba27fc440547457fbf4c3845659))
+* **react:** draw the space bar's own key as a key cap ([25fcd98](https://github.com/SckyzO/cosmos/commit/25fcd9849d1da2ec8d33fef6f03206ba0eff1980))
+* **react:** drop sequences that can no longer run from the open window ([c4ded0d](https://github.com/SckyzO/cosmos/commit/c4ded0dfa0df3b064cb4d49bc5da69d3c96742f1))
+* **react:** fall back to the default focus when initialFocus refuses it ([65f2b53](https://github.com/SckyzO/cosmos/commit/65f2b5377a2dfa1d77287a8ccf9026df916e2585))
+* **react:** focus the initialFocus of the render that opens the dialog ([ff3724d](https://github.com/SckyzO/cosmos/commit/ff3724dec3594902282af03eae7ed51a6ae982fc))
+* **react:** give the focus back past a field that took it with autoFocus ([c4b2c85](https://github.com/SckyzO/cosmos/commit/c4b2c8513431873709be03dd1f303d6fd0b6b466))
+* **react:** go back to page 1 when the host narrows a DataTable ([68432b4](https://github.com/SckyzO/cosmos/commit/68432b4b03f3b3c8888cf0cce5a3eab29188b52e))
+* **react:** harden the LogViewer line click and its focus pin ([54ff887](https://github.com/SckyzO/cosmos/commit/54ff88786b8e642f0d27083f96a5d5354ff548ea))
+* **react:** hear Escape from the moment an overlay opens ([69f76c8](https://github.com/SckyzO/cosmos/commit/69f76c839e40df25d15c7583d7e0d70014fa34cd))
+* **react:** ignore IME composition and lock keys in useShortcut ([50aed28](https://github.com/SckyzO/cosmos/commit/50aed28ab6aadee3dd08f0cfda1bcf23bde5958b))
+* **react:** jump at once under reduced motion and cap the vertical list ([3fe88e9](https://github.com/SckyzO/cosmos/commit/3fe88e9b2c10a99f9c8e53848f0a4926def9868d))
+* **react:** keep a FormRow's description on a Textarea with its own ids ([ef375a4](https://github.com/SckyzO/cosmos/commit/ef375a4e2dc8bac63acba0e9dcdd83a3fa246bf5))
+* **react:** keep a FormRow's names out of dialogs and panels ([878b319](https://github.com/SckyzO/cosmos/commit/878b319fd5d47fc69eb8f0c3cfdf5cfc5b313a4d))
+* **react:** keep a KpiGrid card inside its cell ([c427382](https://github.com/SckyzO/cosmos/commit/c427382eed58ecc9ebbf7a377198f438bb9bf9c5))
+* **react:** keep a Toggle's description out of its name ([a664237](https://github.com/SckyzO/cosmos/commit/a664237e03ecbd0bbb076ba9fad25732af58922c))
+* **react:** keep buttonClass out of the package's public exports ([82a7212](https://github.com/SckyzO/cosmos/commit/82a7212c984e9837fa1aa9c5ea75a6522ed6e41e))
+* **react:** keep HealthCheckList's line two inside its row ([ee0b27c](https://github.com/SckyzO/cosmos/commit/ee0b27cced317ba644b7c64108615705c3d405c5))
+* **react:** keep rangeParts to a whole, positive count of seconds ([4dd6a04](https://github.com/SckyzO/cosmos/commit/4dd6a04b6735bcb2c196941647335580f834beb3))
+* **react:** keep the button recipe in Button so one import ships one file ([8afde5b](https://github.com/SckyzO/cosmos/commit/8afde5b43c646e4488aa5529f59fa69eaeab6d65))
+* **react:** keep the focus on the jump select of StickyScrollNav ([217b3a5](https://github.com/SckyzO/cosmos/commit/217b3a59e92d5b4261b0635b2c07fe8dc716d466))
+* **react:** keep the host's page and tell it once on a DataTable reset ([6305f85](https://github.com/SckyzO/cosmos/commit/6305f8535ebeb4ada3a9ebee5e1a0924ac2e8012))
+* **react:** keep the More trigger's icon at 16px in the top bar ([4c4301c](https://github.com/SckyzO/cosmos/commit/4c4301c8793392bddb99b198045a9bec97439ad0))
+* **react:** land a section below the vertical nav's select bar ([f38a27b](https://github.com/SckyzO/cosmos/commit/f38a27b5bb6806d39851a041eb8350fcb5e256d0))
+* **react:** leave custom text boxes, spin buttons, toolbars and checkboxes their keys ([e9ee7b4](https://github.com/SckyzO/cosmos/commit/e9ee7b4e620dd3d6ad679c9be6591c1ecd3c2b70))
+* **react:** leave Escape to the open overlay in useShortcut ([0f92d8f](https://github.com/SckyzO/cosmos/commit/0f92d8fe2bca81cfe41f37a54fa607397ac6a33b))
+* **react:** move FormRowContext to ui so Dialog ships no form module ([f74ac13](https://github.com/SckyzO/cosmos/commit/f74ac13537707f5a0e7a5c86526e85522be487f1))
+* **react:** read a sticky FormFooter's offset and wrap buttons at the end ([3a4129d](https://github.com/SckyzO/cosmos/commit/3a4129dde23a39c6cf7d84fc9a918e9b1a349688))
+* **react:** read the clock of StaleBadge from state, not the render ([6229b25](https://github.com/SckyzO/cosmos/commit/6229b2594793b8535600e9c6fb8d215b807d569e))
+* **react:** read useShortcut's guards on the composed event target ([7256bee](https://github.com/SckyzO/cosmos/commit/7256bee4630d1d50f9183fe2e13f335516a94f51))
+* **react:** return the focus past an opener that is gone ([aca0a0b](https://github.com/SckyzO/cosmos/commit/aca0a0bbd7df790054b8d30b1ba4d189dea63d20))
+* **react:** silence a useShortcut registered in a closed overlay ([9c18c95](https://github.com/SckyzO/cosmos/commit/9c18c95d143068cb7d9783cfcf8d41bdde8110c1))
+* **react:** warn when TimeRangeSelect gets a value that is no range ([3349b9b](https://github.com/SckyzO/cosmos/commit/3349b9b3703f95bc9bc1b55cb7640b7bb2753d3a))
+
 ## [0.12.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.11.0...@sckyzo/cosmos-react@0.12.0) (2026-12-13)
 
 
