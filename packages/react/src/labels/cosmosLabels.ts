@@ -265,9 +265,9 @@ export type CosmosLabels = {
   tag: TagLabels;
   tagInput: TagInputLabels;
   themeToggle: ThemeToggleLabels;
+  timeRangeSelect: TimeRangeSelectLabels;
   toaster: ToasterLabels;
   tooltipHelp: TooltipHelpLabels;
-  timeRangeSelect: TimeRangeSelectLabels;
   topbar: TopbarLabels;
   trendDelta: TrendDeltaLabels;
   twoStepVerificationForm: TwoStepVerificationLabels;

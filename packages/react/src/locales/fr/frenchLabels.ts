@@ -1086,8 +1086,6 @@ export const frenchLabels: CosmosLabels = {
     'deep-blue': 'Passer au thème bleu nuit',
     system: 'Passer au thème du système',
   },
-  toaster: { close: 'Fermer la notification', region: 'Notifications' },
-  tooltipHelp: { label: 'Aide' },
   timeRangeSelect: {
     range: 'Intervalle de temps',
     pause: 'Pause',
@@ -1099,6 +1097,8 @@ export const frenchLabels: CosmosLabels = {
       return `Les ${count} ${feminine ? 'dernières' : 'derniers'} ${noun}s`;
     },
   },
+  toaster: { close: 'Fermer la notification', region: 'Notifications' },
+  tooltipHelp: { label: 'Aide' },
   topbar: { moreActions: 'Plus d’actions' },
   trendDelta: {
     increase: 'hausse',
