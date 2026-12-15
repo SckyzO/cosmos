@@ -73,6 +73,27 @@ const ALL_SHAPES: readonly NodeGridMark[] = ['square', 'diamond', 'circle'];
 
 const PLACEMENT = { side: 'bottom', align: 'start', offset: 6 } as const;
 
+// An app stores its styles and reads them back (from JSON): a part can be missing, or be one of a
+// later version. The picker reads such a style as NodeGrid draws such a state: a missing or
+// unknown fill as solid, a shape as square, a missing color as gray. An unknown color stays in
+// the value, written as its key and drawn gray.
+const readStyle = (style: Partial<MarkStyle> | null | undefined): MarkStyle => ({
+  intent: style?.intent ?? DEFAULT_STYLE.intent,
+  fill: style?.fill !== undefined && ALL_FILLS.includes(style.fill) ? style.fill : 'solid',
+  shape: style?.shape !== undefined && ALL_SHAPES.includes(style.shape) ? style.shape : 'square',
+});
+
+const isKnownIntent = (intent: string) => Object.hasOwn(INTENT_LINE, intent);
+
+// The word of a part, or its key when the labels have none: an unknown color, or labels that
+// leave a key out. The trigger then still says what the host passed.
+const wordOf = (words: Readonly<Record<string, string>>, key: string) =>
+  Object.hasOwn(words, key) ? words[key]! : key;
+
+// What the warning says of a part of the stored value: missing, unknown, or left out of its list.
+const partIssue = (part: string, raw: string | undefined, offered: readonly string[]) =>
+  raw === undefined ? `no ${part}` : offered.includes(raw) ? undefined : `${part} "${raw}"`;
+
 const lookOf = ({ intent, fill, shape }: MarkStyle): NodeGridLook => ({
   kind: 'state',
   intent,
@@ -194,38 +215,48 @@ export const MarkStylePicker = ({
   const setTrigger = useMemo(() => mergeRefs(triggerRef, ref), [ref]);
   const colorsRef = useRef<HTMLDivElement>(null);
 
-  const [value, setValue] = useControllableState({
+  const [stored, setValue] = useControllableState({
     value: valueProp,
     defaultValue,
     onChange,
     name: 'MarkStylePicker.value',
   });
+  // What the host passed may lack a part: `raw` is read for the warning, `value` for the rest.
+  const raw = stored as Partial<MarkStyle> | null | undefined;
+  const value = readStyle(raw);
+  // The color the marks are drawn in: an unknown one is drawn gray.
+  const drawnIntent = isKnownIntent(value.intent) ? value.intent : 'neutral';
   const [open, setOpen] = useControllableState({
     value: openProp,
     defaultValue: defaultOpen,
     onChange: onOpenChange,
     name: 'MarkStylePicker.open',
   });
-  const pick = (part: Partial<MarkStyle>) => setValue((current) => ({ ...current, ...part }));
+  // A pick gives a whole style: the parts read as above, then the one picked.
+  const pick = (part: Partial<MarkStyle>) =>
+    setValue((current) => ({ ...readStyle(current), ...part }));
 
-  // A value outside the lists is the host's bug: it is shown on the trigger, no option of that
-  // part is checked, and the picker says so once.
+  // A value with a part missing, unknown or outside the lists is the host's bug: it is drawn as
+  // above, no option of that part is checked when it is outside its list, and the picker says so
+  // once.
   const warned = useRef(false);
+  const [rawIntent, rawFill, rawShape] = [raw?.intent, raw?.fill, raw?.shape];
   useEffect(() => {
     if (isProductionBuild || warned.current) return;
-    const outside = [
-      !intents.includes(value.intent) && `intent "${value.intent}"`,
-      !fills.includes(value.fill) && `fill "${value.fill}"`,
-      !shapes.includes(value.shape) && `shape "${value.shape}"`,
+    const issues = [
+      partIssue('intent', rawIntent, intents),
+      partIssue('fill', rawFill, fills),
+      partIssue('shape', rawShape, shapes),
     ].filter(Boolean);
-    if (outside.length === 0) return;
+    if (issues.length === 0) return;
     warned.current = true;
     console.warn(
-      `Cosmos: MarkStylePicker's value has ${outside.join(', ')}, which its \`intents\`, ` +
-        '`fills` and `shapes` do not offer. It is shown on the trigger, and no option of that ' +
-        'part is checked.'
+      `Cosmos: MarkStylePicker's value has ${issues.join(', ')}. A missing or unknown fill ` +
+        'reads as solid and a shape as square, and an unknown color is drawn gray; a part that ' +
+        '`intents`, `fills` or `shapes` leave out is shown on the trigger, and no option of it ' +
+        'is checked.'
     );
-  }, [value.intent, value.fill, value.shape, intents, fills, shapes]);
+  }, [rawIntent, rawFill, rawShape, intents, fills, shapes]);
 
   // The field's name: a FormRow's label or the host's `aria-labelledby`, by id; else the host's
   // `aria-label` or `labels.label`. The trigger reads it, then the words: by its own id when it
@@ -270,12 +301,12 @@ export const MarkStylePicker = ({
           className
         )}
       >
-        <Glyph look={lookOf(value)} />
+        <Glyph look={lookOf({ ...value, intent: drawnIntent })} />
         <span id={wordsId} className="min-w-0 flex-1 truncate text-gray-900 dark:text-white">
           {labels.value(
-            labels.intents[value.intent],
-            labels.fills[value.fill],
-            labels.shapes[value.shape]
+            wordOf(labels.intents, value.intent),
+            wordOf(labels.fills, value.fill),
+            wordOf(labels.shapes, value.shape)
           )}
         </span>
         <ChevronDown
@@ -333,7 +364,7 @@ export const MarkStylePicker = ({
                         tabIndex={radioTabIndex(checked, line.offset + index, anyColor)}
                         onPick={() => pick({ intent })}
                         look={{ kind: 'state', intent, fill: 'solid', shape: 'square' }}
-                        name={labels.intents[intent]}
+                        name={wordOf(labels.intents, intent)}
                       />
                     );
                   })}
@@ -357,8 +388,8 @@ export const MarkStylePicker = ({
                   checked={checked}
                   tabIndex={radioTabIndex(checked, index, anyFill)}
                   onPick={() => pick({ fill })}
-                  look={lookOf({ ...value, fill })}
-                  caption={labels.fills[fill]}
+                  look={lookOf({ ...value, intent: drawnIntent, fill })}
+                  caption={wordOf(labels.fills, fill)}
                 />
               );
             })}
@@ -379,8 +410,8 @@ export const MarkStylePicker = ({
                   checked={checked}
                   tabIndex={radioTabIndex(checked, index, anyShape)}
                   onPick={() => pick({ shape })}
-                  look={lookOf({ ...value, shape })}
-                  caption={labels.shapes[shape]}
+                  look={lookOf({ ...value, intent: drawnIntent, shape })}
+                  caption={wordOf(labels.shapes, shape)}
                 />
               );
             })}

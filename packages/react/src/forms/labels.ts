@@ -244,7 +244,8 @@ export type MarkStylePickerLabels = {
   /** Each shape. Default `Square`, `Diamond`, `Circle`. */
   shapes: Record<NodeGridMark, string>;
   /**
-   * The style in words, on the trigger and in its name, given the three words above. Default
+   * The style in words, on the trigger and in its name, given the three words above. A part with
+   * no word (a color of a later version, a key the labels leave out) comes as its key. Default
    * `Teal, half, square`.
    */
   value: (color: string, fill: string, shape: string) => string;
