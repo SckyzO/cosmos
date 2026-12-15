@@ -512,10 +512,10 @@ const ClusterMap = (args: NodeGridProps) => {
  * the counts: a powered-off host is a hollow ring, not an error; a drained node is hatched. On the
  * federated layer an error under maintenance is a dot on the hatched mark (`markers`). The Slurm
  * layer reads its five fills: idle is hollow, mixed half filled, allocated solid, drained hatched
- * and a node that is not in Slurm a small dashed outline. The legend
- * lists every state of the layer with its count, 0 included. `showGroupCounts` writes each group's
- * size and its nodes that need a look. With `groupLayout="wrap"`, the compute and GPU groups,
- * marked `wide`, run full width, and the four small ones share a line at equal widths.
+ * and a node that is not in Slurm a small dashed outline. The legend lists every state of the
+ * layer with its count, 0 included. `showGroupCounts` writes each group's size and its nodes that
+ * need a look. With `groupLayout="wrap"`, the compute and GPU groups, marked `wide`, run full
+ * width, and the four small ones share a line at equal widths.
  */
 export const States: Story = {
   args: { title: 'Cluster map', legend: true, showGroupCounts: true, groupLayout: 'wrap' },
@@ -1583,6 +1583,7 @@ export const HalfFillFillsTheLowerHalf: Story = {
     for (const shape of MARK_SHAPES) {
       const style = getComputedStyle(mark('danger', 'half', shape));
       await expect(style.borderTopWidth, shape).toBe('2px');
+      await expect(style.rotate, shape).toBe(shape === 'diamond' ? '45deg' : 'none');
       await expect(style.borderTopColor, shape).toBe(
         getComputedStyle(mark('danger', 'solid', shape)).backgroundColor
       );
@@ -1627,14 +1628,14 @@ export const HalfFillFillsTheLowerHalf: Story = {
 };
 
 /**
- * A dashed mark is a 1.5px dashed border around nothing, smaller than its cell: 12px square, 10px
- * circle, 8px diamond. Its node keeps the 16px box, 4px from the next.
+ * A dashed mark is a 1.5px dashed border around nothing, smaller than its cell: 12px square, 11px
+ * circle, 9px diamond. Its node keeps the 16px box, 4px from the next.
  */
 export const DashedFillIsSmallerInItsCell: Story = {
   ...Fills,
   tags: ['!dev', '!autodocs'],
   play: async ({ canvas }) => {
-    const sizes = { square: 12, circle: 10, diamond: 8 };
+    const sizes = { square: 12, circle: 11, diamond: 9 };
     for (const shape of MARK_SHAPES) {
       const node = canvas.getByRole('img', {
         name: `danger-${shape}, Danger dashed ${shape}`,
@@ -1645,6 +1646,7 @@ export const DashedFillIsSmallerInItsCell: Story = {
       await expect(style.borderTopWidth, shape).toMatch(/^1(\.5)?px$/);
       await expect(style.backgroundColor, shape).toBe('rgba(0, 0, 0, 0)');
       await expect(markOf(node).offsetWidth, shape).toBe(sizes[shape]);
+      await expect(style.rotate, shape).toBe(shape === 'diamond' ? '45deg' : 'none');
       const box = node.getBoundingClientRect();
       await expect([box.width, box.height], shape).toEqual([16, 16]);
     }
@@ -1773,7 +1775,14 @@ export const StateClassPaintsAsTheMarks: Story = {
   play: async ({ canvas }) => {
     const paint = (element: Element) => {
       const style = getComputedStyle(element);
-      return [style.backgroundColor, style.borderTopWidth, style.borderTopColor, style.maskImage];
+      return [
+        style.backgroundColor,
+        style.backgroundImage,
+        style.borderTopWidth,
+        style.borderTopStyle,
+        style.borderTopColor,
+        style.maskImage,
+      ];
     };
     const swatches = within(canvas.getByRole('list', { name: 'Swatches' }));
     inEachTheme(() => {
