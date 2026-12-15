@@ -12,12 +12,15 @@ import {
   keyToEnd,
   mobileViewport,
   portalDocsParams,
+  startEdge,
 } from '../storybook-helpers';
 import { NodeGrid } from '../status/NodeGrid';
 import type { NodeGridGroup, NodeGridState } from '../status/nodeGridModel';
 import type { HealthStatus } from '../status/types';
 import { Drawer } from '../ui/Drawer';
+import type { FieldSize } from './fieldRecipe';
 import { FormRow } from './FormRow';
+import { MARK_STYLE_PICKER_LABELS, type MarkStylePickerLabels } from './labels';
 import { MarkStylePicker, type MarkStyle } from './MarkStylePicker';
 
 const meta = {
@@ -371,9 +374,19 @@ export const OpensOnTheCheckedColorChecks: Story = {
 
     window.scrollTo(0, 80);
     await waitFor(() => expect(window.scrollY).toBe(80));
-    await userEvent.click(trigger);
-    const reopened = within(await page().findByRole('dialog', { name: 'Mixed' }));
-    await waitFor(() => expect(reopened.getByRole('radio', { name: 'Pink' })).toHaveFocus());
+    // The panel is fixed and in view, so the page would not scroll anyway: the call itself says
+    // the focus was moved without scrolling.
+    const focus = spyOn(HTMLElement.prototype, 'focus');
+    try {
+      await userEvent.click(trigger);
+      const reopened = within(await page().findByRole('dialog', { name: 'Mixed' }));
+      const pink = reopened.getByRole('radio', { name: 'Pink' });
+      await waitFor(() => expect(pink).toHaveFocus());
+      const calls = focus.mock.calls.filter((_, index) => focus.mock.contexts[index] === pink);
+      await expect(calls[0]).toEqual([{ preventScroll: true }]);
+    } finally {
+      focus.mockRestore();
+    }
     await expect(window.scrollY).toBe(80);
   },
 };
@@ -589,6 +602,175 @@ export const RestrictedListsChecks: Story = {
       await expect(warn).toHaveBeenCalledTimes(1);
     } finally {
       warn.mockRestore();
+    }
+  },
+};
+
+// Styles as an app reads them back from storage: a fill and a shape this version does not know,
+// a style saved with a color only, a color of a later version.
+const STORED = [
+  { name: 'Unknown fill', value: { intent: 'teal', fill: 'bogus', shape: 'hexagon' } },
+  { name: 'Color only', value: { intent: 'pink' } },
+  { name: 'Unknown color', value: { intent: 'mauve', fill: 'hollow', shape: 'circle' } },
+] as unknown as readonly { name: string; value: MarkStyle }[];
+
+// A host that hands its stored styles again on every render.
+const StoredHost = ({ onChange }: { onChange: (style: MarkStyle) => void }) => {
+  const [tick, setTick] = useState(0);
+  return (
+    <div className="grid max-w-xl gap-3">
+      <button type="button" onClick={() => setTick((count) => count + 1)}>
+        Tick
+      </button>
+      <p>Tick {tick}</p>
+      {STORED.map(({ name, value }) => (
+        <FormRow key={name} label={name}>
+          <MarkStylePicker value={{ ...value }} onChange={onChange} />
+        </FormRow>
+      ))}
+    </div>
+  );
+};
+
+/**
+ * A style read back from storage may lack a part, or name one this version does not know. The
+ * picker still draws: a missing or unknown fill reads as solid and a shape as square, as NodeGrid
+ * draws them, and an unknown color is drawn gray and written as its key. It warns once, naming
+ * the part, and a pick gives a whole style.
+ */
+export const StoredStyleChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { onChange: fn() },
+  render: (args) => (
+    <MountOnClick>
+      <StoredHost onChange={args.onChange!} />
+    </MountOnClick>
+  ),
+  play: async ({ args, canvas }) => {
+    const warn = spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      await userEvent.click(canvas.getByRole('button', { name: 'Show the picker' }));
+      const unknownFill = await canvas.findByRole('button', {
+        name: 'Unknown fill Teal, solid, square',
+      });
+      const colorOnly = canvas.getByRole('button', { name: 'Color only Pink, solid, square' });
+      const unknownColor = canvas.getByRole('button', {
+        name: 'Unknown color mauve, hollow, circle',
+      });
+      for (const trigger of [unknownFill, colorOnly, unknownColor]) {
+        const mark = glyphOf(trigger);
+        const style = getComputedStyle(mark);
+        await expect(mark.getBoundingClientRect().width).toBeGreaterThan(0);
+        // Painted: a fill, or the border of a hollow mark.
+        await expect(
+          style.backgroundColor !== 'rgba(0, 0, 0, 0)' || style.borderTopWidth !== '0px'
+        ).toBe(true);
+      }
+
+      // One warning per picker, naming its parts, however often the host renders again.
+      await userEvent.click(canvas.getByRole('button', { name: 'Tick' }));
+      await expect(await canvas.findByText('Tick 1')).toBeVisible();
+      await waitFor(() => expect(warn).toHaveBeenCalledTimes(3));
+      await expect(warn.mock.calls.map(([message]) => String(message))).toEqual(
+        expect.arrayContaining([
+          expect.stringContaining('fill "bogus", shape "hexagon"'),
+          expect.stringContaining('no fill, no shape'),
+          expect.stringContaining('intent "mauve"'),
+        ])
+      );
+
+      // The missing fill reads as solid in the panel too, and a pick gives a whole style.
+      await userEvent.click(colorOnly);
+      const dialog = within(await page().findByRole('dialog', { name: 'Color only' }));
+      await expect(dialog.getByRole('radio', { name: 'Solid' })).toHaveAttribute(
+        'aria-checked',
+        'true'
+      );
+      await userEvent.click(dialog.getByRole('radio', { name: 'Violet' }));
+      await expect(args.onChange).toHaveBeenLastCalledWith({
+        intent: 'violet',
+        fill: 'solid',
+        shape: 'square',
+      });
+      await expect(warn).toHaveBeenCalledTimes(3);
+    } finally {
+      warn.mockRestore();
+    }
+  },
+};
+
+// Every style in words, in a language: what the trigger may have to show.
+const everyStyle = (labels: MarkStylePickerLabels) =>
+  Object.values(labels.intents).flatMap((color) =>
+    Object.values(labels.fills).flatMap((fill) =>
+      Object.values(labels.shapes).map((shape) => labels.value(color, fill, shape))
+    )
+  );
+
+// The element of the words: the last id the trigger is labelled by.
+const wordsOf = (trigger: HTMLElement) =>
+  document.getElementById(trigger.getAttribute('aria-labelledby')!.split(' ').at(-1)!)!;
+
+const SIZES: readonly FieldSize[] = ['sm', 'md', 'lg'];
+
+/**
+ * The trigger keeps one width, whatever its words, so the panel under it stays in place while
+ * the parts are picked in a row. At each size that width holds the words of every style, in
+ * English and in French.
+ */
+export const StableWidthChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="grid gap-4">
+      <InRow>
+        <MarkStylePicker />
+      </InRow>
+      {SIZES.map((size) => (
+        <div key={size} className="flex flex-wrap gap-4">
+          <MarkStylePicker size={size} aria-label={`English ${size}`} />
+          <LabelsProvider labels={frenchLabels} locale="fr-FR">
+            <MarkStylePicker size={size} aria-label={`French ${size}`} />
+          </LabelsProvider>
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole('button', { name: /^Mixed/ });
+    const before = trigger.getBoundingClientRect();
+    await userEvent.click(trigger);
+    const panel = await page().findByRole('dialog', { name: 'Mixed' });
+    const panelStart = startEdge(panel.getBoundingClientRect());
+    const dialog = within(panel);
+    for (const name of ['Violet', 'Hatched', 'Diamond']) {
+      await userEvent.click(dialog.getByRole('radio', { name }));
+      await expect(startEdge(trigger.getBoundingClientRect())).toBe(startEdge(before));
+    }
+    await expect(trigger).toHaveAccessibleName('Mixed Violet, hatched, diamond');
+    await expect(trigger.getBoundingClientRect().width).toBe(before.width);
+    // Two frames: time for the panel to be measured again, had the trigger moved.
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await expect(startEdge(panel.getBoundingClientRect())).toBe(panelStart);
+
+    await document.fonts.ready;
+    const context = document.createElement('canvas').getContext('2d')!;
+    for (const size of SIZES) {
+      for (const [language, labels] of [
+        ['English', MARK_STYLE_PICKER_LABELS],
+        ['French', frenchLabels.markStylePicker],
+      ] as const) {
+        const words = wordsOf(
+          canvas.getByRole('button', { name: new RegExp(`^${language} ${size} `) })
+        );
+        const font = getComputedStyle(words);
+        context.font = `${font.fontWeight} ${font.fontSize} ${font.fontFamily}`;
+        const widest = Math.max(
+          ...everyStyle(labels).map((text) => context.measureText(text).width)
+        );
+        await expect(widest, `the widest ${language} words at ${size}`).toBeLessThanOrEqual(
+          words.clientWidth
+        );
+      }
     }
   },
 };
