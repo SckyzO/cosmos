@@ -64,17 +64,18 @@ nothing in it is `UNKNOWN`.
   `ssh_check_ram_ecc_errors`. Each row is its own grid, so the column grows to that width whenever
   the row has room, sharing the free space with the target, and the message gets what is left: set
   it only when the names need it. A name wider than its column wraps after `_`, `-` and `.`, and
-  breaks inside a word only as a last resort; its text and accessible name do not change. The layout follows
-  the list's own width: under 30rem (a phone) each check's fields stack; from 30rem to 48rem (a
-  card, a two-thirds column) a check takes two lines, the status, the name, the latency and the last
-  check on the first, then the target and the message under the name, and its output lines up with
-  the name; from 48rem the columns above. `card={false}`
-  drops the list's own border, corners and background, for a list placed in a card of the host's, as on
-  `NodeGrid` and `DataTable`: the group headers keep their tint, so the host's card brings a
-  `--color-bg-panel` background and corners that clip. `variant="grid"` ignores it. A check's output and a group's checks unfold and fold back in 200 ms: the height
-  runs from 0 to its size while the content fades in and slides 4px, and the chevron turns with it.
-  A closed one is out of the tab order and of the accessibility tree from the moment it starts to
-  close. A group keeps its checks mounted; an output is mounted the first time it opens, and stays.
+  breaks inside a word only as a last resort; its text and accessible name do not change. The layout
+  follows the list's own width: under 30rem (a phone) each check's fields stack; from 30rem to 48rem
+  (a card, a two-thirds column) a check takes two lines, the status, the name, the latency and the
+  last check on the first, then the target and the message under the name, and its output lines up
+  with the name; from 48rem the columns above. `card={false}` drops the list's own border, corners
+  and background, for a list placed in a card of the host's, as on `NodeGrid` and `DataTable`: the
+  group headers keep their tint, so the host's card brings a `--color-bg-panel` background and
+  corners that clip. `variant="grid"` ignores it. A check's output and a group's checks unfold and
+  fold back in 200 ms: the height runs from 0 to its size while the content fades in and slides 4px,
+  and the chevron turns with it. A closed one is out of the tab order and of the accessibility tree
+  from the moment it starts to close. A group keeps its checks mounted; an output is mounted the
+  first time it opens, and stays.
 - `HealthMatrix` is one cell per service (`rows`) and per environment, node or region (`columns`),
   with sticky headers, in a `role="grid"` that takes one tab stop: arrow keys move between cells,
   Home and End go to the ends of the row. A cell opens its detail in a popover (`message`, `latency`,
