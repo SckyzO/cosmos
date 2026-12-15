@@ -76,6 +76,10 @@ export type NodeGridLabels = {
 export type StaleBadgeLabels = {
   /** The mark of stale data, handed the relative time as a node. Default `Stale · 4 minutes ago`. */
   stale: (since: ReactNode) => ReactNode;
+  /** The mark of data still coming in, handed the relative time as a node. Default `Updated 12 seconds ago`. */
+  fresh: (since: ReactNode) => ReactNode;
+  /** The mark of a source that never answered. Default `No data yet`. */
+  never: string;
 };
 
 export const HEALTH_STATUS_LABELS: HealthStatusLabels = {
@@ -132,4 +136,6 @@ export const NODE_GRID_LABELS: NodeGridLabels = {
 
 export const STALE_BADGE_LABELS: StaleBadgeLabels = {
   stale: (since) => sentence('Stale · ', since),
+  fresh: (since) => sentence('Updated ', since),
+  never: 'No data yet',
 };

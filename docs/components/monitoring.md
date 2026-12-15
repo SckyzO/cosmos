@@ -4,7 +4,7 @@ Storybook group: Monitoring. Health checks, the node grid, uptime and logs. The 
 
 ## Health checks
 
-Storybook: [Health Summary](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-health-summary--docs), [Health Check List](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-health-check-list--docs), [Health Matrix](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-health-matrix--docs).
+Storybook: [Stale Badge](https://sckyzo.github.io/cosmos/?path=/docs/status-stale-badge--docs), [Health Summary](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-health-summary--docs), [Health Check List](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-health-check-list--docs), [Health Matrix](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-health-matrix--docs).
 
 `HealthSummary`, `HealthCheckList` and `HealthMatrix` show whether a system and its parts are
 healthy, and why not. They build on `HealthStatus` (`OK`, `WARN`, `CRIT`, `UNKNOWN`, `INFO`) and on
@@ -104,6 +104,24 @@ of the page.
 last data, for a source that has stopped answering. The status colors turn gray, the component says
 "Stale · 4 minutes ago" and the stale state is in the accessible text (the headline, each matrix
 cell, the monitor's state chip). The statuses shown stay those of the last data.
+
+`StaleBadge` is that mark on its own, for a host that draws its own rows. `since` is when the last
+data came in, and `null` means the source never answered. It has three states, and the words carry
+them: "Updated 12 seconds ago" (fresh), "Stale · 4 minutes ago" (amber) and "No data yet". Fresh and
+never answered are neutral; only stale is amber.
+
+```tsx
+<StaleBadge since={lastSeen} staleAfter={3 * refreshMs} tooltip />
+<StaleBadge since={null} /> {/* "No data yet" */}
+```
+
+- With `staleAfter` (in ms), the badge is fresh until `since + staleAfter` and stale after, on one
+  timer and no polling. With `now`, it sets no timer. Without `staleAfter` it says stale, the host
+  having decided: that is what `HealthSummary`, `HealthMatrix` and `MonitorRow` pass.
+- Only `since: null` means "never answered", and it wins over `staleAfter`: no "stale since 1970".
+  `0` and an empty string are dates, so they read as stale.
+- `tooltip` and `timeZone` give the full time of the data, as `RelativeTime` does; the time then
+  takes a tab stop. The badge says whether data still comes in, never how the system is.
 
 Every one takes `now`, which freezes the relative times, for stories and tests. One check shown as a
 card, and a dependency tree, need no component of their own: see the stories of the Monitoring group.
