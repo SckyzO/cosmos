@@ -1,6 +1,7 @@
 import { clsx } from 'clsx';
 import { Pause, Play } from 'lucide-react';
-import { useControllableState } from '../hooks/useControllableState';
+import { useEffect, useRef } from 'react';
+import { isProductionBuild, useControllableState } from '../hooks/useControllableState';
 import { useLabels } from '../labels/labelsContext';
 import { Button } from '../ui/Button';
 import type { FieldSize } from './fieldRecipe';
@@ -11,9 +12,9 @@ import { rangeParts, TIME_RANGES, type TimeRangeOption } from './timeRangeOption
 export type TimeRangeSelectProps = {
   /** Default `TIME_RANGES`: 5 and 15 and 30 minutes, 1 and 6 and 24 hours, 7 days. */
   ranges?: readonly TimeRangeOption[];
-  /** The picked range's `value`, when controlled. */
+  /** The picked range's `value`, when controlled. It must be one of `ranges`. */
   value?: string;
-  /** Default: the first range. */
+  /** Default: the first range. It must be one of `ranges`. */
   defaultValue?: string;
   onChange?: (value: string) => void;
   /**
@@ -60,6 +61,18 @@ export function TimeRangeSelect({
     onChange: onPausedChange,
     name: 'TimeRangeSelect.paused',
   });
+  // A value that is no range leaves the native select on its first option while the state holds
+  // the unknown one: say so, once, in development.
+  const warned = useRef(false);
+  const unknown = !ranges.some((range) => range.value === value);
+  useEffect(() => {
+    if (isProductionBuild || warned.current || !unknown) return;
+    warned.current = true;
+    console.warn(
+      `Cosmos: TimeRangeSelect got the value "${value}", which is none of its \`ranges\`. ` +
+        'The select shows the first range while the value stays unchanged.'
+    );
+  }, [unknown, value]);
   const hasPause =
     pausedProp !== undefined || defaultPaused !== undefined || onPausedChange !== undefined;
   const options = ranges.map((range) => {

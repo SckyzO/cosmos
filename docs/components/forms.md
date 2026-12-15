@@ -269,7 +269,8 @@ want one, a Pause button for the data behind it.
   hour", "Last 24 hours", "Last 7 days", and the French dictionary writes them with the right
   article and agreement.
 - `value`, `defaultValue` and `onChange(value)` are the usual pair, and the first range is the
-  default. The Pause button shows when `paused`, `defaultPaused` or `onPausedChange` is given, with
+  default. A `value` or `defaultValue` must be one of `ranges`: otherwise the select shows the first
+  range while the state holds the unknown value, and development builds warn once. The Pause button shows when `paused`, `defaultPaused` or `onPausedChange` is given, with
   the same pair. It reads "Pause" with a pause icon, "Resume" with a play icon once paused, so it
   takes no `aria-pressed`. The range can change while paused.
 - The select and the button wrap on a narrow screen. Pausing is the host's job: the component only
