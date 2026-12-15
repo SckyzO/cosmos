@@ -43,13 +43,9 @@ export const StaleBadge = ({
   className,
 }: StaleBadgeProps) => {
   const labels = useLabels('staleBadge', STALE_BADGE_LABELS, ownLabels);
-  // Bumped by the timer, so the badge reads the clock again when `staleAfter` has passed.
-  const [, wake] = useState(0);
-  const freshness = freshnessOf(
-    since,
-    staleAfter,
-    now === undefined ? Date.now() : toTimestamp(now)
-  );
+  // The clock the badge reads when `now` is unset: taken at mount, then again by the timer.
+  const [clock, setClock] = useState(() => Date.now());
+  const freshness = freshnessOf(since, staleAfter, now === undefined ? clock : toTimestamp(now));
 
   useEffect(() => {
     if (now !== undefined || freshness !== 'fresh' || since === null || staleAfter === undefined) {
@@ -57,11 +53,11 @@ export const StaleBadge = ({
     }
     const delay = toTimestamp(since) + staleAfter - Date.now();
     const timer = setTimeout(
-      () => wake((n) => n + 1),
+      () => setClock(Date.now()),
       Math.min(Math.max(delay, 0) + 1, MAX_TIMEOUT)
     );
     return () => clearTimeout(timer);
-  }, [now, freshness, since, staleAfter]);
+  }, [now, freshness, since, staleAfter, clock]);
 
   const time =
     since === null ? null : (
