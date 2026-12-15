@@ -112,7 +112,7 @@ export function FloatingPanel({
     direction,
     panelRef,
   } = useAnchorPosition(anchorRef, open, placement, container);
-  const { ref: focusRef, onFocusCapture } = usePortalFocus<HTMLDivElement>({
+  const { ref: focusRef, ...focusProps } = usePortalFocus<HTMLDivElement>({
     open: open && moveFocus,
     onClose,
     triggerRef,
@@ -139,7 +139,7 @@ export function FloatingPanel({
         {...rest}
         ref={ref}
         inert={!open}
-        onFocusCapture={onFocusCapture}
+        {...focusProps}
         {...outsideProps}
         style={{
           ...anchored,
