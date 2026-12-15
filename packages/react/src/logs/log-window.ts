@@ -56,29 +56,70 @@ export const lineAt = (slot: number, count: number, blocks: readonly ExpandedBlo
   return Math.min(target - passed, count - 1);
 };
 
-/** What a windowed viewer draws: the lines from `first` to `last` (included) between two spacers. */
-export type LineWindow = { first: number; last: number; before: number; after: number };
+/**
+ * What a windowed viewer draws: the lines from `first` to `last` (included) between two spacers.
+ * With `pin`, the line that holds the focus is drawn too, in its own place, though it is out of
+ * the window: above it (`index < first`), `before` is the room over the pinned line and `gap` the
+ * room between it and `first`; below it, `gap` is the room between `last` and the pinned line and
+ * `after` the room under it. All in slots, the pinned line's own slots (its details') apart.
+ */
+export type LineWindow = {
+  first: number;
+  last: number;
+  before: number;
+  after: number;
+  pin?: { index: number; gap: number };
+};
 
 /**
  * The lines to draw for the slots `start` to `end` (excluded) of `slice`, and the room, in slots,
  * of the lines above and below that are not drawn. Nothing to draw gives `last` before `first`.
+ * `pinned` is the line that holds the focus: out of the window it is kept drawn, as `windowParts`
+ * does for DataTable, so scrolling away does not unmount it and drop the focus; inside the window,
+ * or not a line, it changes nothing.
  */
 export const lineWindow = (
   start: number,
   end: number,
   count: number,
-  blocks: readonly ExpandedBlock[]
+  blocks: readonly ExpandedBlock[],
+  pinned: number | null
 ): LineWindow => {
   if (count <= 0) return { first: 0, last: -1, before: 0, after: 0 };
-  // Nothing in the window yet: the room of every line is still there, so the scroller keeps its height.
-  if (end <= start) return { first: 0, last: -1, before: 0, after: totalSlots(count, blocks) };
-  const first = lineAt(start, count, blocks);
-  const last = Math.max(first, lineAt(end - 1, count, blocks));
-  const tail = blocks.find((block) => block.index === last)?.extra ?? 0;
+  const total = totalSlots(count, blocks);
+  let window: LineWindow;
+  if (end <= start) {
+    // Nothing in the window yet: the room of every line is still there, so the scroller keeps its height.
+    window = { first: 0, last: -1, before: 0, after: total };
+  } else {
+    const first = lineAt(start, count, blocks);
+    const last = Math.max(first, lineAt(end - 1, count, blocks));
+    const tail = blocks.find((block) => block.index === last)?.extra ?? 0;
+    window = {
+      first,
+      last,
+      before: slotOf(first, blocks),
+      after: total - slotOf(last, blocks) - 1 - tail,
+    };
+  }
+  if (
+    pinned === null ||
+    !Number.isInteger(pinned) ||
+    pinned < 0 ||
+    pinned >= count ||
+    (pinned >= window.first && pinned <= window.last)
+  ) {
+    return window;
+  }
+  const slot = slotOf(pinned, blocks);
+  const room = 1 + (blocks.find((block) => block.index === pinned)?.extra ?? 0);
+  if (pinned < window.first) {
+    return { ...window, before: slot, pin: { index: pinned, gap: window.before - slot - room } };
+  }
+  // Under the window, or with nothing drawn yet, where the window ends at the top.
   return {
-    first,
-    last,
-    before: slotOf(first, blocks),
-    after: totalSlots(count, blocks) - slotOf(last, blocks) - 1 - tail,
+    ...window,
+    after: total - slot - room,
+    pin: { index: pinned, gap: slot - (total - window.after) },
   };
 };
