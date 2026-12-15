@@ -53,6 +53,14 @@ export type HealthCheckListProps = {
    * name wider than its column wraps after `_`, `-` and `.`.
    */
   nameWidth?: string;
+  /**
+   * `true` (default) draws the `list` variant on a card of its own. `false` drops the border, the
+   * corners and the background, for a list placed in a card of the host's: the group headers keep
+   * their tint, so the host's card brings a `--color-bg-panel` background and corners that clip
+   * (`overflow-hidden` with a radius), which the headers' tint and the rows' borders rely on. The
+   * `grid` variant has nothing to drop: each check is a card already.
+   */
+  card?: boolean;
   /** Accessible name of the list. */
   ariaLabel?: string;
   /** Freezes the "last check" texts at this moment. For stories and tests. */
@@ -285,6 +293,7 @@ export const HealthCheckList = ({
   defaultCollapsedGroups = [],
   onCollapsedGroupsChange,
   nameWidth,
+  card = true,
   ariaLabel,
   now,
   className,
@@ -392,8 +401,10 @@ export const HealthCheckList = ({
       className={clsx(
         // The rows lay their columns out from the list's own width, not the screen's: in a card the
         // list is narrower than the screen, and a grid of fixed columns left the message nothing.
+        variant === 'list' && '@container overflow-hidden',
         variant === 'list' &&
-          '@container overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-panel)]',
+          card &&
+          'rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-panel)]',
         variant === 'grid' && 'flex flex-col gap-4',
         className
       )}

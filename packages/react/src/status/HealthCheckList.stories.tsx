@@ -15,6 +15,7 @@ import {
   bothDirections,
   directionBox,
   expectMirrored,
+  expectFocusRing,
   expectNoHorizontalOverflow,
   expectReadsLeftToRight,
   mobileViewport,
@@ -367,6 +368,50 @@ export const MiddleWidthOutputChecks: Story = {
     const badge = toggle.closest('li')!.querySelector('span')!;
     const sign = getComputedStyle(toggle).direction === 'rtl' ? -1 : 1;
     await expect(Math.abs(sign * (startOf(output) - startOf(badge)) - 116)).toBeLessThanOrEqual(1);
+  },
+};
+
+/**
+ * `card={false}` drops the list's own border, corners and background, for a list placed in a card
+ * of the host's. The card brings the panel color and clips its corners; the group headers keep
+ * their tint.
+ */
+export const WithoutCard: Story = {
+  args: { card: false },
+  render: (args) => (
+    <Card>
+      <Card.Header>
+        <span className="font-semibold text-[var(--color-text-primary)]">Probes</span>
+      </Card.Header>
+      <HealthCheckList {...args} />
+    </Card>
+  ),
+};
+
+export const CardlessChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { card: false, ariaLabel: 'Probes' },
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole('group', { name: 'Probes' });
+    const style = getComputedStyle(list);
+    await expect(style.borderTopWidth).toBe('0px');
+    await expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    await expect(style.borderTopLeftRadius).toBe('0px');
+    // A check's toggle still takes the focus.
+    const toggle = within(list).getAllByRole('button', { expanded: false })[0]!;
+    await expectFocusRing(toggle, { inset: true });
+  },
+};
+
+/** The default draws the list's own card; the grid variant has none to drop. */
+export const CardByDefaultChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ariaLabel: 'Probes' },
+  play: async ({ canvas }) => {
+    const style = getComputedStyle(canvas.getByRole('group', { name: 'Probes' }));
+    await expect(style.borderTopWidth).toBe('1px');
+    await expect(style.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+    await expect(parseFloat(style.borderTopLeftRadius)).toBeGreaterThan(0);
   },
 };
 

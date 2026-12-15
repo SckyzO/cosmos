@@ -68,7 +68,10 @@ nothing in it is `UNKNOWN`.
   the list's own width: under 30rem (a phone) each check's fields stack; from 30rem to 48rem (a
   card, a two-thirds column) a check takes two lines, the status, the name, the latency and the last
   check on the first, then the target and the message under the name, and its output lines up with
-  the name; from 48rem the columns above. A check's output and a group's checks unfold and fold back in 200 ms: the height
+  the name; from 48rem the columns above. `card={false}`
+  drops the list's own border, corners and background, for a list placed in a card of the host's, as on
+  `NodeGrid` and `DataTable`: the group headers keep their tint, so the host's card brings a
+  `--color-bg-panel` background and corners that clip. `variant="grid"` ignores it. A check's output and a group's checks unfold and fold back in 200 ms: the height
   runs from 0 to its size while the content fades in and slides 4px, and the chevron turns with it.
   A closed one is out of the tab order and of the accessibility tree from the moment it starts to
   close. A group keeps its checks mounted; an output is mounted the first time it opens, and stays.
