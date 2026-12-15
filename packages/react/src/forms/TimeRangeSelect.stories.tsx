@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, waitFor } from 'storybook/test';
+import { expect, fn, spyOn, userEvent, waitFor } from 'storybook/test';
 import { LabelsProvider } from '../labels/LabelsProvider';
 import { frenchLabels } from '../locales/fr/frenchLabels';
 import { expectNoHorizontalOverflow, mobileViewport } from '../storybook-helpers';
@@ -61,7 +61,7 @@ export const DemoChecks: Story = {
   },
 };
 
-export const NoPauseButtonWithoutPauseProps: Story = {
+export const NoPauseButtonChecks: Story = {
   tags: ['!dev', '!autodocs'],
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('combobox', { name: 'Time range' })).toBeVisible();
@@ -95,4 +95,18 @@ export const MobileChecks: Story = {
   args: { defaultPaused: false },
   globals: mobileViewport,
   play: () => expectNoHorizontalOverflow(),
+};
+
+export const UnknownValueWarnsChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { value: '2h' },
+  beforeEach: () => {
+    spyOn(console, 'warn').mockImplementation(() => {});
+  },
+  play: async () => {
+    await waitFor(() =>
+      expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('TimeRangeSelect'))
+    );
+    await expect(console.warn).toHaveBeenCalledTimes(1);
+  },
 };
