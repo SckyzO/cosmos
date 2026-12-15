@@ -243,6 +243,22 @@ export const LongNameWraps: Story = {
   },
 };
 
+/**
+ * In a list from 30rem to 48rem wide, a card or a two-thirds column, each check takes two lines:
+ * the status, the name, the latency and the last check, then the target and the message under the
+ * name. An output unfolds under them, lined up with the name. Here the list is 40rem wide.
+ */
+export const MiddleWidth: Story = {
+  render: (args) => (
+    <div style={{ width: 'calc(40rem + 2px)' }}>
+      <HealthCheckList {...args} groups={undefined} checks={WIDTH_CHECKS} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /ssh_check_ram/ }));
+  },
+};
+
 // ── Tests ────────────────────────────────────────────────────────────────────
 
 /** Three boxes of the same checks: 360px stacks the parts, 560px lays two lines, 800px one row. */
