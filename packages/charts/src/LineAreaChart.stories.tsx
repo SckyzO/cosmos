@@ -828,3 +828,52 @@ export const NamedAndKeyboardReachable: Story = {
   args: { ...Basic.args, ariaLabel: 'CPU usage per hour' },
   play: expectAccessibleChart({ keyboard: true }),
 };
+
+/** A power chart on a fixed axis, from 0 to the 10 kW the supply can give. */
+export const Domain: Story = {
+  args: {
+    series: [{ name: 'Power', data: [2, 3.5, 5, 7, 6, 4.5, 3, 2.5, 4] }],
+    categories: HOURS,
+    min: 0,
+    max: 10,
+    formatValue: (v) => `${v} kW`,
+    yTitle: 'Power (kW)',
+  },
+};
+
+/** The axis ends at `min` and `max`; a value past one stretches the axis to show it. */
+export const DomainChecks: Story = {
+  ...Domain,
+  tags: ['!dev', '!autodocs'],
+  args: { ...Domain.args, formatValue: undefined },
+  render: (args) => (
+    <>
+      <div data-testid="fixed">
+        <LineAreaChart {...args} />
+      </div>
+      <div data-testid="over">
+        <LineAreaChart
+          {...args}
+          series={[{ name: 'Power', data: [2, 12, 5, 7, 6, 4.5, 3, 2.5, 4] }]}
+        />
+      </div>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const ticks = (testid: string) => {
+      const root = canvasElement.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
+      return tickTexts(root as HTMLElement, 'yAxis').map(Number);
+    };
+    await waitFor(() => {
+      const fixed = ticks('fixed');
+      expect(fixed.length).toBeGreaterThan(1);
+      expect(fixed[0]).toBe(0);
+      expect(fixed[fixed.length - 1]).toBe(10);
+    });
+    await waitFor(() => {
+      const over = ticks('over');
+      expect(over.length).toBeGreaterThan(1);
+      expect(Math.max(...over)).toBeGreaterThanOrEqual(12);
+    });
+  },
+};
