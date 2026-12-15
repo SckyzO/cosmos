@@ -62,6 +62,17 @@ const expectFullRows = (grid: HTMLElement, box: HTMLElement) => {
   }
 };
 
+/** The cards of a row are as tall as each other: a cell fills its row. */
+const expectEqualHeights = (grid: HTMLElement) => {
+  for (const row of rowsOf(grid)) {
+    const heights = row.map((cell) => cell.firstElementChild!.getBoundingClientRect().height);
+    expect(
+      Math.max(...heights) - Math.min(...heights),
+      'cards of a row differ in height'
+    ).toBeLessThan(1);
+  }
+};
+
 const Boxed = ({ rem, count }: { rem: number; count: number }) => (
   <div data-testid="box" style={{ width: `${rem}rem` }}>
     <KpiGrid data-testid="grid">{cards(count)}</KpiGrid>
@@ -95,6 +106,46 @@ export const SevenCardsMakeFourAndThree: Story = {
   play: async ({ canvas }) => {
     await expect(shape(canvas)).toEqual([4, 3]);
     expectFullRows(canvas.getByTestId('grid'), canvas.getByTestId('box'));
+    expectEqualHeights(canvas.getByTestId('grid'));
+  },
+};
+
+/** Six cards in a box of 95rem make one row of six: pins the last step. */
+export const SixCardsMakeOneRow: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <Boxed rem={95} count={6} />,
+  play: async ({ canvas }) => {
+    await expect(shape(canvas)).toEqual([6]);
+    expectFullRows(canvas.getByTestId('grid'), canvas.getByTestId('box'));
+  },
+};
+
+/**
+ * A figure with no break in it wraps in its card and the card stays in its cell: it does not
+ * cover the next card.
+ */
+export const AWideFigureStaysInItsCell: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    // 46rem plus the borders of the box: three columns from 45rem.
+    <div data-testid="box" style={{ width: '46rem' }}>
+      <KpiGrid data-testid="grid">
+        <KpiCard label="Revenue" value="€12,418,906.40" />
+        <KpiCard label="Orders" value="1 204" />
+        <KpiCard label="Users" value="86" />
+      </KpiGrid>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const grid = canvas.getByTestId('grid');
+    await expect(shape(canvas)).toEqual([3]);
+    for (const cell of cellsOf(grid)) {
+      const c = cell.getBoundingClientRect();
+      const card = cell.firstElementChild!.getBoundingClientRect();
+      await expect(card.right).toBeLessThanOrEqual(c.right + 1);
+      await expect(card.left).toBeGreaterThanOrEqual(c.left - 1);
+    }
+    expectEqualHeights(grid);
   },
 };
 

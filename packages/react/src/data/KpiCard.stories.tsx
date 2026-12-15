@@ -568,6 +568,9 @@ export const LabelTrailingChecks: Story = {
     for (const node of [badge, help]) {
       const r = node.getBoundingClientRect();
       await expect(rtl ? r.right <= label.left + 1 : r.left >= label.right - 1).toBe(true);
+      // Right after the label, not pushed to the far end of the line.
+      if (node === help)
+        await expect(rtl ? label.left - r.right : r.left - label.right).toBeLessThan(12);
       // On the label's line: its vertical center is within the label's box.
       const mid = r.top + r.height / 2;
       await expect(mid).toBeGreaterThan(label.top);
