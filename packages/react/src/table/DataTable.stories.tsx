@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Archive, Copy, Download, Pencil, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { StrictMode, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import {
   directionBox,
@@ -2436,8 +2436,18 @@ const HostDrivenTable = ({
         <Button variant="secondary" onClick={() => setSearch('PAR')}>
           Host wide search
         </Button>
-        <Button variant="secondary" onClick={() => setFilters({ dc: new Set(['LYS-1']) })}>
+        <Button variant="secondary" onClick={() => setFilters({ dc: new Set(['PAR-1', 'PAR-2']) })}>
           Host filter
+        </Button>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            // What a router does on back: the search and the page it had, in one update.
+            setSearch('PAR');
+            setPage(2);
+          }}
+        >
+          Host restore
         </Button>
         <Button variant="secondary" onClick={() => setSort({ key: 'host', direction: 'desc' })}>
           Host sort
@@ -2489,16 +2499,18 @@ const HostDrivenTable = ({
   );
 };
 
-type PlayCanvas = Parameters<NonNullable<Story['play']>>[0]['canvas'];
-
 // Back on page 3 of 3, the way a user gets there, with nothing recorded about it.
-const backToPageThree = async (canvas: PlayCanvas, spy: (...a: unknown[]) => unknown) => {
-  await userEvent.click(canvas.getByRole('button', { name: 'Host reset' }));
-  const nav = canvas.getByRole('navigation', { name: 'Hosts pagination' });
-  if (!within(nav).queryByRole('button', { name: 'Page 3' })) return;
+const backToPageThree = async (
+  scope: Pick<Canvas, 'getByRole' | 'getByText'>,
+  label: string,
+  spy: ReturnType<typeof fn>
+) => {
+  await userEvent.click(scope.getByRole('button', { name: 'Host reset' }));
+  const nav = scope.getByRole('navigation', { name: `${label} pagination` });
+  await expect(within(nav).getByRole('button', { name: 'Page 3' })).toBeVisible();
   await userEvent.click(within(nav).getByRole('button', { name: 'Page 3' }));
-  await waitFor(() => findRange(canvas, '51 to 60 of 60'));
-  (spy as ReturnType<typeof fn>).mockClear();
+  await waitFor(() => expect(findRange(scope, '51 to 60 of 60')).toBeInTheDocument());
+  spy.mockClear();
 };
 
 /** The host narrows the rows from outside: the table shows page 1 and says so. */
@@ -2516,28 +2528,32 @@ export const HostResetChecks: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Host search' }));
     await waitFor(() => expect(findRange(canvas, '1 to 10 of 10')).toBeInTheDocument());
     await expect(spy).toHaveBeenCalledTimes(1);
+    await expect(spy).toHaveBeenCalledTimes(1);
     await expect(spy).toHaveBeenCalledWith(1);
 
     // Filters.
-    await backToPageThree(canvas, spy);
+    await backToPageThree(canvas, 'Hosts', spy);
     await userEvent.click(canvas.getByRole('button', { name: 'Host filter' }));
-    await waitFor(() => expect(findRange(canvas, '1 to 20 of 20')).toBeInTheDocument());
+    await waitFor(() => expect(findRange(canvas, '1 to 25 of 40')).toBeInTheDocument());
+    await expect(spy).toHaveBeenCalledTimes(1);
     await expect(spy).toHaveBeenCalledWith(1);
 
     // The sort.
-    await backToPageThree(canvas, spy);
+    await backToPageThree(canvas, 'Hosts', spy);
     await userEvent.click(canvas.getByRole('button', { name: 'Host sort' }));
     await waitFor(() => expect(findRange(canvas, '1 to 25 of 60')).toBeInTheDocument());
+    await expect(spy).toHaveBeenCalledTimes(1);
     await expect(spy).toHaveBeenCalledWith(1);
 
     // The page size.
-    await backToPageThree(canvas, spy);
+    await backToPageThree(canvas, 'Hosts', spy);
     await userEvent.click(canvas.getByRole('button', { name: 'Host page size' }));
     await waitFor(() => expect(findRange(canvas, '1 to 10 of 60')).toBeInTheDocument());
+    await expect(spy).toHaveBeenCalledTimes(1);
     await expect(spy).toHaveBeenCalledWith(1);
 
     // New objects of the same content are no change: page 3 stays and nothing is called.
-    await backToPageThree(canvas, spy);
+    await backToPageThree(canvas, 'Hosts', spy);
     await userEvent.click(canvas.getByRole('button', { name: 'Host rebuild' }));
     await waitFor(() => expect(findRange(canvas, '51 to 60 of 60')).toBeInTheDocument());
     await expect(spy).not.toHaveBeenCalled();
@@ -2566,32 +2582,101 @@ export const ControlledResetChecks: Story = {
     await expect(findRange(follows, '51 to 60 of 60')).toBeInTheDocument();
     await expect(findRange(keeps, '51 to 60 of 60')).toBeInTheDocument();
 
-    // A host that passes the page back follows it, and hears about it once.
-    await userEvent.click(follows.getByRole('button', { name: 'Host search' }));
-    await waitFor(() => expect(findRange(follows, '1 to 10 of 10')).toBeInTheDocument());
-    await expect(spy).toHaveBeenCalledTimes(1);
-    await expect(spy).toHaveBeenCalledWith(1);
+    // A host that passes the page back follows it, and hears about each change once.
+    const changes: [string, string][] = [
+      ['Host search', '1 to 10 of 10'],
+      ['Host filter', '1 to 25 of 40'],
+      ['Host sort', '1 to 25 of 60'],
+      ['Host page size', '1 to 10 of 60'],
+    ];
+    for (const [button, range] of changes) {
+      await userEvent.click(follows.getByRole('button', { name: button }));
+      await waitFor(() => expect(findRange(follows, range)).toBeInTheDocument());
+      await expect(spy).toHaveBeenCalledTimes(1);
+      await expect(spy).toHaveBeenCalledWith(1);
+      await backToPageThree(follows, 'Hosts', spy);
+    }
 
     // A host that keeps page 3 on a list now two pages long sees page 2, the last: not an empty one.
-    await userEvent.click(keeps.getByRole('button', { name: 'Host wide search' }));
-    await waitFor(() => expect(findRange(keeps, '26 to 40 of 40')).toBeInTheDocument());
+    for (const button of ['Host wide search', 'Host filter']) {
+      await userEvent.click(keeps.getByRole('button', { name: button }));
+      await waitFor(() => expect(findRange(keeps, '26 to 40 of 40')).toBeInTheDocument());
+      await userEvent.click(keeps.getByRole('button', { name: 'Host reset' }));
+      await waitFor(() => expect(findRange(keeps, '51 to 60 of 60')).toBeInTheDocument());
+    }
   },
+};
+
+/** A host that keeps its page is told once about a change made in the table's own search box. */
+export const ControlledLagChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { onPageChange: fn() },
+  render: (args) => (
+    <HostDrivenTable onPageChange={args.onPageChange!} controlledPage followPage={false} />
+  ),
+  play: async ({ args, canvas }) => {
+    const spy = args.onPageChange as ReturnType<typeof fn>;
+    await expect(findRange(canvas, '51 to 60 of 60')).toBeInTheDocument();
+    await userEvent.type(canvas.getByRole('searchbox', { name: 'Search rows' }), 'n');
+    await waitFor(() => expect(findRange(canvas, '51 to 60 of 60')).toBeInTheDocument());
+    await expect(spy).toHaveBeenCalledTimes(1);
+    await expect(spy).toHaveBeenCalledWith(1);
+  },
+};
+
+/** A host that sets the page in the same update as the search (a router on back) keeps it. */
+export const HostSetsThePageChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { onPageChange: fn() },
+  render: (args) => <HostDrivenTable onPageChange={args.onPageChange!} controlledPage />,
+  play: async ({ args, canvas }) => {
+    const spy = args.onPageChange as ReturnType<typeof fn>;
+    await userEvent.click(canvas.getByRole('button', { name: 'Host restore' }));
+    await waitFor(() => expect(findRange(canvas, '26 to 40 of 40')).toBeInTheDocument());
+    await expect(spy).not.toHaveBeenCalled();
+  },
+};
+
+/** Under StrictMode's double effects the first render still calls nothing. */
+export const StrictModeChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { onPageChange: fn() },
+  render: (args) => (
+    <StrictMode>
+      <HostDrivenTable onPageChange={args.onPageChange!} controlledPage />
+    </StrictMode>
+  ),
+  play: async ({ args, canvas }) => {
+    await expect(findRange(canvas, '51 to 60 of 60')).toBeInTheDocument();
+    await expect(args.onPageChange).not.toHaveBeenCalled();
+  },
+};
+
+/**
+ * A table in a card of the host's: `card={false}` leaves the frame to the card, and the toolbar and
+ * the pager line up with the card's padding. The card brings the panel background and clips the
+ * corners.
+ */
+export const InACard: Story = {
+  render: () => (
+    <SectionCard title="Hosts" desc="60 nodes" flush>
+      <DataTable
+        aria-label="Cardless"
+        rows={rows}
+        columns={columns}
+        rowKey={(r) => r.host}
+        defaultSearchValue=""
+        card={false}
+        data-shortcut-filter=""
+      />
+    </SectionCard>
+  ),
 };
 
 /** Without its card, the table has no frame of its own: the toolbar and the pager stay. */
 export const CardlessChecks: Story = {
+  ...InACard,
   tags: ['!dev', '!autodocs'],
-  render: () => (
-    <DataTable
-      aria-label="Cardless"
-      rows={rows}
-      columns={columns}
-      rowKey={(r) => r.host}
-      defaultSearchValue=""
-      card={false}
-      data-shortcut-filter=""
-    />
-  ),
   play: async ({ canvas, canvasElement }) => {
     const root = canvasElement.querySelector<HTMLElement>('[data-shortcut-filter]')!;
     const style = getComputedStyle(root);

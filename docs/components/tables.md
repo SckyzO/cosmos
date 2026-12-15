@@ -339,12 +339,16 @@ whether the table's own controls change them or the host does (a saved filter
 applied from your own menu). `filters` and `sort` compare by content, so a host that
 builds them again on every render keeps the page. The reset is reported through
 `onPageChange(1)` in both modes, never on the first render. A host that keeps its own
-`page` sees it held to the last page there is, never an empty one. With `manual`, a
-host that fetches on a search change and on a page change now fetches for both.
+`page` sees it held to the last page there is, never an empty one. A host that sets
+`page` in the same update (a router on back) keeps it. With `manual`, fetch from one
+`{ search, page }` state in one place: a search change now comes with `onPageChange(1)`,
+so two fetches are one too many.
 
 `card={false}` drops the table's border, rounded corners and background, for a
 table inside a card of your own, under the card's header, so there is no second
-frame. The cells keep their inset; a card that runs the table edge to edge sets
+frame. Give the card a `--color-bg-panel` background and corners that clip
+(`overflow-hidden` with a radius): the header, pinned and selected cells paint opaque
+colors. The cells keep their inset; a card that runs the table edge to edge sets
 `--cosmos-table-inset`, as `SectionCard`'s `flush` does.
 
 `DataTable` and `SearchInput` pass `data-*` attributes through: `DataTable` puts

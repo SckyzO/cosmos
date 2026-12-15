@@ -1,15 +1,6 @@
 import { clsx } from 'clsx';
 import { Download, Search, X } from 'lucide-react';
-import {
-  Fragment,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react';
+import { Fragment, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLabels } from '../labels/labelsContext';
 import { ColumnHeader } from './ColumnHeader';
 import { DataTableColumnsMenu } from './DataTableColumnsMenu';
@@ -258,7 +249,9 @@ export type DataTableProps<T> = DataAttributes & {
   /**
    * Whether the table draws its own frame: the border, the rounded corners and the panel
    * background. `false` drops them, for a table that sits in a card of the host's, under the card's
-   * header. The cells keep their inset. Default `true`.
+   * header. The cells keep their inset. The card is expected to bring a `--color-bg-panel`
+   * background and corners that clip (`overflow-hidden` with a radius), since the header, pinned
+   * and selected cells paint opaque colors. Default `true`.
    */
   card?: boolean;
 
@@ -332,9 +325,10 @@ export type DataTableProps<T> = DataAttributes & {
    * whoever makes it: the table's own controls, or the host through `searchValue`, `filters`,
    * `sort` or `pageSize`. `filters` and `sort` compare by content, so new objects of the same
    * content change nothing. The table reports the move through `onPageChange(1)`, in both modes
-   * (not when it is on page 1 already, and not on the first render). A host that keeps its own
-   * `page` sees it held to the last page there is, never an empty one. With `manual` the host
-   * that fetches on a search change and on a page change now fetches for both.
+   * (not when it is on page 1 already, not on the first render, and not when the host moved
+   * `page` in the same update). A host that keeps its own `page` sees it held to the last page
+   * there is, never an empty one. With `manual`, fetch from one `{ search, page }` state in one
+   * place: a search change then comes with `onPageChange(1)`, and two fetches are one too many.
    */
   page?: number;
   /** The page when uncontrolled, 1-indexed. Default `1`. */
@@ -599,8 +593,11 @@ export const DataTable = <T,>({
   });
   // A change of search, filters, sort or page size shows page 1 again. Through the setter, so a
   // controlled host hears it; not when it is there already, so a keystroke is not a page change.
+  const askedFirstPage = useRef(false);
   const goToFirstPage = () => {
-    if (page !== 1) setPage(1);
+    if (page === 1) return;
+    askedFirstPage.current = true;
+    setPage(1);
   };
   const [showAll, setShowAll] = useState(false);
 
@@ -652,11 +649,16 @@ export const DataTable = <T,>({
   // The host changes what narrows the rows too (a saved filter applied from the app's menu), and
   // the table follows. Compared with what the last render saw, by content for the filters and the
   // sort: a host that builds them again on every render changes nothing. The first render has
-  // nothing to compare with, so it calls nothing, and nor does StrictMode's second pass.
-  const narrowing = useRef({ searchValue, filters, sort, pageSize });
-  useEffect(() => {
+  // nothing to compare with, so it calls nothing, and nor does StrictMode's second pass. Not when
+  // the host moved the page in the same update (a router on back), nor when the table's own
+  // control just asked for page 1: the host has heard it. A layout effect, so no frame paints the
+  // old page.
+  const narrowing = useRef({ searchValue, filters, sort, pageSize, page });
+  useLayoutEffect(() => {
     const seen = narrowing.current;
-    narrowing.current = { searchValue, filters, sort, pageSize };
+    narrowing.current = { searchValue, filters, sort, pageSize, page };
+    const asked = askedFirstPage.current;
+    askedFirstPage.current = false;
     if (
       seen.searchValue === searchValue &&
       seen.pageSize === pageSize &&
@@ -664,7 +666,8 @@ export const DataTable = <T,>({
       sameSort(seen.sort, sort)
     )
       return;
-    goToFirstPage();
+    if (asked || seen.page !== page || page === 1) return;
+    setPage(1);
   });
   const setSort = (next: DataTableSort) => {
     setSortState(next);
