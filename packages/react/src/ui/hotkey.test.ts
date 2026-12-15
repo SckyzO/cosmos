@@ -1,9 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   ariaKeyShortcuts,
+  formatCombo,
   hotkeyLabel,
   isApplePlatform,
   isTypingTarget,
+  keyKind,
   matchesHotkey,
 } from './hotkey';
 
@@ -300,5 +302,79 @@ describe('isApplePlatform', () => {
   it('is false with no navigator', () => {
     vi.stubGlobal('navigator', undefined);
     expect(isApplePlatform()).toBe(false);
+  });
+});
+
+describe('formatCombo', () => {
+  it('writes a modifier as its key cap', () => {
+    expect(formatCombo('shift+s', false)).toEqual(['⇧', 'S']);
+    expect(formatCombo('alt+option', false)).toEqual(['⌥', '⌥']);
+  });
+
+  it('writes mod as Cmd on Apple platforms and Ctrl elsewhere', () => {
+    expect(formatCombo('mod+k', true)).toEqual(['⌘', 'K']);
+    expect(formatCombo('mod+k', false)).toEqual(['Ctrl', 'K']);
+  });
+
+  it('writes the named keys as their key caps', () => {
+    expect(formatCombo('escape', false)).toEqual(['Esc']);
+    expect(formatCombo('enter', false)).toEqual(['↵']);
+    expect(formatCombo('arrowdown', false)).toEqual(['↓']);
+    expect(formatCombo('mod+shift+arrowup', true)).toEqual(['⌘', '⇧', '↑']);
+  });
+
+  it('writes the space key as its key cap, as the key a hotkey is written with', () => {
+    expect(formatCombo(' ', false)).toEqual(['␣']);
+    expect(formatCombo('space', false)).toEqual(['␣']);
+  });
+
+  it('writes the paging keys as their key caps', () => {
+    expect(formatCombo('PageDown', false)).toEqual(['PgDn']);
+    expect(formatCombo('PageUp', false)).toEqual(['PgUp']);
+    expect(formatCombo('Home', false)).toEqual(['Home']);
+    expect(formatCombo('End', false)).toEqual(['End']);
+    expect(formatCombo('Insert', false)).toEqual(['Ins']);
+    expect(formatCombo('shift+pagedown', false)).toEqual(['⇧', 'PgDn']);
+  });
+
+  it('leaves a key it has no cap for as written', () => {
+    expect(formatCombo('F1', false)).toEqual(['F1']);
+  });
+
+  it('keeps the case of a lone letter', () => {
+    expect(formatCombo('s', false)).toEqual(['s']);
+    expect(formatCombo('S', false)).toEqual(['S']);
+    expect(formatCombo('?', false)).toEqual(['?']);
+  });
+
+  it('writes a letter after a modifier in capitals', () => {
+    expect(formatCombo('shift+s', false)).toEqual(['⇧', 'S']);
+    expect(formatCombo('mod+shift+p', true)).toEqual(['⌘', '⇧', 'P']);
+    expect(formatCombo('ctrl+k', false)).toEqual(['Ctrl', 'K']);
+  });
+});
+
+describe('keyKind', () => {
+  it.each(['j', 'J', '/', '1', '?'])('takes %s for a character', (key) => {
+    expect(keyKind(key)).toBe('character');
+  });
+
+  it.each([
+    'ArrowUp',
+    'ArrowDown',
+    'ArrowLeft',
+    'ArrowRight',
+    'Home',
+    'End',
+    'PageUp',
+    'PageDown',
+    ' ',
+    'Enter',
+  ])('takes %j for a navigation key', (key) => {
+    expect(keyKind(key)).toBe('navigation');
+  });
+
+  it.each(['Escape', 'F1', 'Tab', 'Backspace', 'Shift'])('takes %s for neither', (key) => {
+    expect(keyKind(key)).toBe('other');
   });
 });

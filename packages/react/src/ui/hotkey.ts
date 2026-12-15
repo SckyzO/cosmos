@@ -84,3 +84,75 @@ export const ariaKeyShortcuts = (hotkey: string, isMac: boolean): string =>
       return ARIA_MOD[name as keyof typeof ARIA_MOD] ?? part;
     })
     .join('+');
+
+// Key names, not labels (spec §2, like "Esc" and "Tab"): they are what the key is printed with, so
+// they stay in place and are not translated. `' '` is the `key` of the space bar, `space` its name.
+const KEY_CAP: Record<string, string> = {
+  mod: '⌘',
+  cmd: '⌘',
+  meta: '⌘',
+  ctrl: 'Ctrl',
+  shift: '⇧',
+  alt: '⌥',
+  option: '⌥',
+  enter: '↵',
+  escape: 'Esc',
+  esc: 'Esc',
+  arrowup: '↑',
+  arrowdown: '↓',
+  arrowleft: '←',
+  arrowright: '→',
+  backspace: '⌫',
+  delete: '⌦',
+  tab: 'Tab',
+  space: '␣',
+  ' ': '␣',
+  pagedown: 'PgDn',
+  pageup: 'PgUp',
+  home: 'Home',
+  end: 'End',
+  insert: 'Ins',
+};
+
+const formatKey = (raw: string, isMac: boolean, alone: boolean): string => {
+  const key = raw.toLowerCase();
+  if (key === 'mod') return isMac ? '⌘' : 'Ctrl';
+  if (KEY_CAP[key]) return KEY_CAP[key];
+  // A lone letter keeps its case (`s` is not `S`); after a modifier it is a capital, as keyboards print it.
+  return raw.length === 1 && !alone ? raw.toUpperCase() : raw;
+};
+
+/**
+ * The texts of the key caps of one combination, in the order they are pressed: `mod+k` is
+ * `['⌘', 'K']` on Apple platforms and `['Ctrl', 'K']` elsewhere. A lone letter keeps its case
+ * (`s` is `['s']`), a letter after a modifier is a capital. For a help screen that draws one cap
+ * per key (`HelpOverlay`), not for matching (`matchesHotkey`).
+ */
+export const formatCombo = (combo: string, isMac: boolean): string[] => {
+  const parts = combo.split('+');
+  return parts.map((part) => formatKey(part, isMac, parts.length === 1));
+};
+
+const NAVIGATION_KEYS = new Set([
+  'arrowup',
+  'arrowdown',
+  'arrowleft',
+  'arrowright',
+  'home',
+  'end',
+  'pageup',
+  'pagedown',
+  ' ',
+  'enter',
+]);
+
+/**
+ * What a pressed key (`KeyboardEvent.key`) is for: a `character` is typed (a letter, a digit, a
+ * sign), a `navigation` key moves in or presses a widget (the arrows, Home, End, PageUp, PageDown,
+ * Space, Enter), `other` is anything else (Escape, a function key, a modifier). A widget that
+ * types ahead keeps the first, a widget that moves with the keys keeps the second.
+ */
+export const keyKind = (key: string): 'character' | 'navigation' | 'other' => {
+  if (NAVIGATION_KEYS.has(key.toLowerCase())) return 'navigation';
+  return key.length === 1 ? 'character' : 'other';
+};

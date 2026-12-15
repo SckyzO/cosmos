@@ -571,7 +571,8 @@ const SidebarRoot = ({
   // keep reading it.
   const hover = useExpandOnHover(expandOnHover !== false && collapsed && !inDrawer);
   // Joins the stack of overlays while open, so Escape reaches a popover or tooltip inside it first.
-  const layer = useOverlayLayer(hover.expanded, hover.dismiss);
+  // Its content is on screen whether it is open or not, so a shortcut in it must not wait for it.
+  const layer = useOverlayLayer(hover.expanded, hover.dismiss, { gatesShortcuts: false });
   const rail = collapsed && !hover.expanded;
   // The width follows the rows when expanded: collapsed there are no labels, and in the drawer the
   // panel sets the width.

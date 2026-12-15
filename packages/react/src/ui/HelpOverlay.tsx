@@ -4,40 +4,12 @@ import { Fragment, createContext, useContext, useEffect, type ReactNode } from '
 import { useControllableState } from '../hooks/useControllableState';
 import { useLabels } from '../labels/labelsContext';
 import type { BackdropVariant } from './Backdrop';
-import { isTypingTarget, matchesHotkey } from './hotkey';
+import { formatCombo, isTypingTarget, matchesHotkey } from './hotkey';
 import { HELP_OVERLAY_LABELS, type HelpOverlayLabels } from './labels';
 import { Modal } from './Modal';
 import { SectionLabel } from './SectionLabel';
 
 // ── Key rendering ────────────────────────────────────────────────────────────
-
-const KEY_LABEL: Record<string, string> = {
-  mod: '⌘',
-  cmd: '⌘',
-  meta: '⌘',
-  ctrl: 'Ctrl',
-  shift: '⇧',
-  alt: '⌥',
-  option: '⌥',
-  enter: '↵',
-  escape: 'Esc',
-  esc: 'Esc',
-  arrowup: '↑',
-  arrowdown: '↓',
-  arrowleft: '←',
-  arrowright: '→',
-  backspace: '⌫',
-  delete: '⌦',
-  tab: 'Tab',
-  space: '␣',
-};
-
-const formatKey = (raw: string, isMac: boolean): string => {
-  const key = raw.toLowerCase();
-  if (key === 'mod') return isMac ? '⌘' : 'Ctrl';
-  if (KEY_LABEL[key]) return KEY_LABEL[key];
-  return raw.length === 1 ? raw.toUpperCase() : raw;
-};
 
 const Kbd = ({ children, className }: { children: ReactNode; className?: string }) => (
   <kbd
@@ -156,7 +128,8 @@ const HelpOverlayRoot = ({
         <div className="flex items-center justify-end gap-2 border-t border-gray-200 bg-gray-50 px-5 py-2.5 text-xs text-gray-500 dark:border-gray-800 dark:bg-gray-800/50 dark:text-gray-400">
           {footer ?? (
             <>
-              {labels.closeHintBefore} <Kbd>{formatKey('esc', false)}</Kbd> {labels.closeHintAfter}
+              {labels.closeHintBefore} <Kbd>{formatCombo('esc', false)[0]}</Kbd>{' '}
+              {labels.closeHintAfter}
             </>
           )}
         </div>
@@ -187,10 +160,12 @@ const HelpOverlaySection = ({ title, className, children }: HelpOverlaySectionPr
 export type HelpOverlayShortcutProps = {
   /**
    * Either a single combo (`'mod+k'`) or a sequence of combos to press in
-   * order (`['g', 'h']`). For chord display, separate parts with `+`
-   * inside each string.
+   * order (`['g', 'h']`), the syntax `useShortcut` takes. For chord display,
+   * separate parts with `+` inside each string. A key is drawn as it is
+   * written: a lone letter keeps its case (`'s'` shows "s", write `'S'` for a
+   * capital), a letter after a modifier is a capital (`'shift+s'` shows "⇧ S").
    */
-  keys: string | string[];
+  keys: string | readonly string[];
   description: ReactNode;
   className?: string;
 };
@@ -202,7 +177,7 @@ const HelpOverlayShortcut = ({ keys, description, className }: HelpOverlayShortc
     useContext(HelpOverlayLabelsContext)
   );
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform);
-  const sequence = Array.isArray(keys) ? keys : [keys];
+  const sequence = typeof keys === 'string' ? [keys] : keys;
 
   return (
     <li className={clsx('py-row-6 flex items-center justify-between gap-3 text-sm', className)}>
@@ -212,7 +187,6 @@ const HelpOverlayShortcut = ({ keys, description, className }: HelpOverlayShortc
       {/* Keys read in the order they are pressed, whatever the direction of the line. */}
       <span dir="ltr" className="flex shrink-0 items-center gap-1">
         {sequence.map((combo, idx) => {
-          const parts = combo.split('+');
           return (
             <Fragment key={`${combo}-${idx}`}>
               {idx > 0 && (
@@ -221,12 +195,12 @@ const HelpOverlayShortcut = ({ keys, description, className }: HelpOverlayShortc
                 </span>
               )}
               <span className="flex items-center gap-1">
-                {parts.map((part, pIdx) => (
-                  <Fragment key={`${part}-${pIdx}`}>
+                {formatCombo(combo, isMac).map((cap, pIdx) => (
+                  <Fragment key={`${cap}-${pIdx}`}>
                     {pIdx > 0 && (
                       <span className="text-xs text-gray-500 dark:text-gray-400">+</span>
                     )}
-                    <Kbd>{formatKey(part, isMac)}</Kbd>
+                    <Kbd>{cap}</Kbd>
                   </Fragment>
                 ))}
               </span>
