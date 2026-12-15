@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { expectNoHorizontalOverflow, mobileViewport } from '../storybook-helpers';
 import { StaleBadge } from './StaleBadge';
@@ -85,7 +86,7 @@ export const StatesChecks: Story = {
 
 const AtMount = () => {
   const [since] = useState(() => Date.now());
-  return <StaleBadge since={since} staleAfter={300} />;
+  return <StaleBadge since={since} staleAfter={1500} />;
 };
 
 /** With `staleAfter` and no `now`, one timer turns the badge stale. */
@@ -94,19 +95,51 @@ export const TurnsStaleChecks: Story = {
   render: () => <AtMount />,
   play: async ({ canvasElement }) => {
     expect(badgeOf(canvasElement, /^Updated/)).toBeTruthy();
-    await waitFor(() => expect(badgeOf(canvasElement, /^Stale/)).toBeTruthy());
+    await waitFor(() => expect(badgeOf(canvasElement, /^Stale/)).toBeTruthy(), { timeout: 4000 });
     expect(badgeOf(canvasElement, /^Stale/).classList.contains('bg-amber-100')).toBe(true);
   },
 };
 
-/** With `now`, no timer: the badge stays where `now` puts it. */
+// Frozen at the moment of the data: `staleAfter` is 200 ms on the real clock, long gone by the end.
+const FROZEN_SINCE = Date.now();
+
+/** With `now`, no timer: the badge stays where `now` puts it, past `staleAfter` on the real clock. */
 export const FrozenNowChecks: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { since: Date.now() - 1000, staleAfter: 1, now: Date.now() - 2000 },
+  args: { since: FROZEN_SINCE, staleAfter: 200, now: FROZEN_SINCE },
   play: async ({ canvasElement }) => {
+    await waitFor(() => expect(Date.now()).toBeGreaterThan(FROZEN_SINCE + 400), { timeout: 3000 });
     expect(badgeOf(canvasElement, /^Updated/)).toBeTruthy();
-    await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
     expect(badgesOf(canvasElement).some((b) => /^Stale/.test(b.textContent ?? ''))).toBe(false);
+  },
+};
+
+const Shortens = () => {
+  const [since] = useState(() => Date.now());
+  const [staleAfter, setStaleAfter] = useState(60_000);
+  return (
+    <div data-since={since}>
+      <button type="button" onClick={() => setStaleAfter(100)}>
+        Shorten
+      </button>
+      <StaleBadge since={since} staleAfter={staleAfter} />
+    </div>
+  );
+};
+
+/** A `staleAfter` that the data has already outlived reads stale on the render that gets it. */
+export const ShortenReadsStaleAtOnceChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <Shortens />,
+  play: async ({ canvasElement }) => {
+    const root = canvasElement.querySelector<HTMLElement>('[data-since]')!;
+    const since = Number(root.dataset.since);
+    expect(badgeOf(canvasElement, /^Updated/)).toBeTruthy();
+    // Real time passes, with no timer due: a clock taken at mount would still read 0 ms of age.
+    await waitFor(() => expect(Date.now()).toBeGreaterThan(since + 400), { timeout: 3000 });
+    const shorten = within(canvasElement).getByRole('button');
+    flushSync(() => shorten.click());
+    expect(badgeOf(canvasElement, /^Stale/)).toBeTruthy();
   },
 };
 
