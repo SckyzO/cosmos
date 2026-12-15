@@ -271,7 +271,7 @@ function Viewer({
   // Moves focus in on open, keeps Tab inside, and puts focus back on the tile that opened the
   // viewer on close. Escape closes the top overlay only, so a viewer opened from a modal leaves it.
   const rootRef = useFocusTrap<HTMLDivElement>(open);
-  const layer = useOverlayLayer(open, onClose);
+  const layer = useOverlayLayer(open, onClose, { modal: true });
   useBodyScrollLock(open);
   // Both refs hold the root: the trap's, and the one the exit hook waits on.
   const mergedRootRef = useMemo(() => mergeRefs(rootRef, exitRef), [rootRef, exitRef]);

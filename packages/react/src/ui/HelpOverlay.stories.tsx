@@ -338,6 +338,32 @@ export const KeysKeepTheirOrderInRightToLeft: Story = {
   },
 };
 
+/** A key is drawn as it is written: a lone letter keeps its case, a letter after a modifier is a capital. */
+export const KeyCapsChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <HelpOverlay open hotkey={null} onOpenChange={() => undefined}>
+      <HelpOverlay.Section title="Keys">
+        <HelpOverlay.Shortcut keys="s" description="Lone letter" />
+        <HelpOverlay.Shortcut keys="shift+s" description="Letter after a modifier" />
+        <HelpOverlay.Shortcut keys={['g', 'o']} description="Sequence" />
+        <HelpOverlay.Shortcut keys="PageDown" description="Next page" />
+      </HelpOverlay.Section>
+    </HelpOverlay>
+  ),
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog');
+    const caps = (description: string) =>
+      Array.from(within(dialog).getByText(description).closest('li')!.querySelectorAll('kbd')).map(
+        (kbd) => kbd.textContent
+      );
+    await expect(caps('Lone letter')).toEqual(['s']);
+    await expect(caps('Letter after a modifier')).toEqual(['⇧', 'S']);
+    await expect(caps('Sequence')).toEqual(['g', 'o']);
+    await expect(caps('Next page')).toEqual(['PgDn']);
+  },
+};
+
 /** The provider writes the overlay's texts, and the overlay's own `labels` win over it. */
 export const TranslatedByLabels: Story = {
   tags: ['!dev', '!autodocs'],

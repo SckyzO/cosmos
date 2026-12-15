@@ -53,6 +53,8 @@ export * from './Clipboard';
 export * from './SecretValue';
 export * from './BackToTopFab';
 export * from './HelpOverlay';
+export { useShortcut, type UseShortcutOptions } from './useShortcut';
+export { matchesHotkey, isTypingTarget } from './hotkey';
 export type {
   AlertBannerLabels,
   AnnouncementBarLabels,
