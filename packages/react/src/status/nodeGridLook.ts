@@ -74,9 +74,11 @@ const STRIPES =
  * shows the same states takes the same colors from one place. Pass a declared state as it is.
  *
  * The classes paint the color and nothing else: the element brings its own size and shape (a
- * dashed one is drawn smaller than the others, as NodeGrid does). Where
- * the color is the data, add `forced-color-adjust-none`, as NodeGrid does on its marks, or forced
- * colors paint it in the color of what is behind it.
+ * dashed one is drawn smaller than the others, as NodeGrid does). Where the color is the data, add
+ * `forced-color-adjust-none`, as NodeGrid does on its marks, or forced colors paint it in the
+ * color of what is behind it. An app that turns its own swatch into a diamond sets
+ * `[--node-grid-hatch-angle:90deg]` and `[--node-grid-half-angle:135deg]` on it, as NodeGrid does,
+ * so the stripes and the half line land as on the other shapes.
  *
  * @example
  * ```tsx
@@ -96,7 +98,8 @@ export const nodeGridStateClass = ({
       return clsx('border-[1.5px] border-dashed', INTENT_BORDER[intent]);
     case 'hatched':
       return clsx(INTENT_FILL[intent], STRIPES);
-    case 'solid':
+    // An unknown or missing fill (stored data, read from JSON) is solid, as it always was.
+    default:
       return INTENT_FILL[intent];
   }
 };
