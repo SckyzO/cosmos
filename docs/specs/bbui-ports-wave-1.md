@@ -847,9 +847,12 @@ type LogViewerProps = {
 };
 ```
 
-- The line's parts (time, level, source, message) are drawn in a `<button type="button">` that
-  fills the row after the expand toggle. The toggle stays its sibling: a control never nests in
-  another. The button is named by the line's text, as the row reads today: no new label.
+- The line's parts (time, level, source, message) are drawn in a `<div role="button" tabIndex={0}>`
+  that fills the row after the expand toggle. A native `<button>` would make the line's text
+  impossible to select in Chromium, and the reader must still be able to copy it. Enter on keydown
+  and Space on keyup call it, as on a native button; Space does not scroll the log. The toggle
+  stays its sibling: a control never nests in another. The line is named by its text, as the row
+  reads today: no new label.
 - A click that ends a text selection inside the line does not call it: the reader was copying.
 - The row takes a pointer cursor and the hover tint of its tone; the focus indicator is inset.
 - One tab stop per drawn line, about forty in a window, as DataTable's clickable rows have one per
@@ -860,7 +863,7 @@ type LogViewerProps = {
 - `onOpenLine` stays: the expanded line's "Open details" keeps working beside it.
 
 Tests: a visible story `ClickToOpen` (a drawer opens on the line clicked). Hidden twins: a click
-calls `onLineClick` with the line; Enter and Space too; a drag that selects text does not; the
+calls `onLineClick` with the line; Enter and Space too; a mouse drag that selects text does not; the
 toggle expands without calling it; a focused line scrolled out of view keeps the focus; axe passes
 with no `nested-interactive`; in right to left the toggle stays first. `make visual-diff STORIES=monitoring-log-viewer`:
 only the new story appears.
