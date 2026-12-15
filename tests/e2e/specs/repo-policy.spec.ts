@@ -860,12 +860,16 @@ const RADIUS_ALLOWED: { file: string; token: string; in?: string; reason: string
     token: 'rounded-[2px]',
     reason: 'the 12 and 14px marks of the matrix: a 2px corner only softens them',
   },
-  ...['packages/react/src/ui/Button.tsx', 'packages/react/src/logs/LogToolbar.tsx'].map((file) => ({
+  ...[
+    'packages/react/src/ui/Button.tsx',
+    'packages/react/src/ui/Menu.tsx',
+    'packages/react/src/logs/LogToolbar.tsx',
+  ].map((file) => ({
     file,
     token: 'rounded',
     in: "'rounded'",
     reason:
-      'the `rounded` value of the `shape` prop (the Button default), not a class: its class is `rounded-lg`',
+      'the `rounded` value of the `shape` prop (the Button and Menu.Trigger default), not a class: its class is `rounded-lg`',
   })),
 ];
 

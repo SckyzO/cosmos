@@ -1,5 +1,5 @@
 import { clsx } from 'clsx';
-import { Check } from 'lucide-react';
+import { Check, ChevronDown } from 'lucide-react';
 import {
   createContext,
   useContext,
@@ -7,6 +7,7 @@ import {
   useRef,
   type ComponentPropsWithRef,
   type ComponentType,
+  type ElementType,
   type MouseEvent,
   type MutableRefObject,
   type Ref,
@@ -14,6 +15,14 @@ import {
   type RefObject,
 } from 'react';
 import { AppLink } from './AppLink';
+import {
+  BUTTON_ICON_SIZE,
+  buttonClass,
+  type ButtonIntent,
+  type ButtonShape,
+  type ButtonSize,
+  type ButtonVariant,
+} from './Button';
 import { FloatingPanel } from './FloatingPanel';
 import type { Intent } from './intent';
 import { mergeRefs } from './mergeRefs';
@@ -85,11 +94,50 @@ const MenuRoot = ({
 
 // ── Trigger ──────────────────────────────────────────────────────────────────
 
-export type MenuTriggerProps = ComponentPropsWithRef<'button'>;
+export type MenuTriggerProps = ComponentPropsWithRef<'button'> & {
+  /** `unstyled` (default) is a bare button. A Button variant draws the trigger as that Button. */
+  variant?: 'unstyled' | ButtonVariant;
+  /** Meaning of a drawn trigger, as on `Button`. Default `brand`. */
+  intent?: ButtonIntent;
+  /** Size of a drawn trigger, as on `Button`. Default `md`. */
+  size?: ButtonSize;
+  /** Shape of a drawn trigger, as on `Button`. Default `rounded`. */
+  shape?: ButtonShape;
+  /** Icon of a drawn trigger. */
+  icon?: ElementType;
+  /** `start` leads the label, `end` follows it. Default `start`. */
+  iconPosition?: 'start' | 'end';
+  /**
+   * A chevron after the text, turned while the menu is open. Default `true` on a drawn trigger
+   * with text, `false` on an icon-only shape (`circle`, `square`). Ignored when `unstyled`. With `shape="circle"`
+   * or `"square"` the box has a fixed width, so a chevron does not fit: it is meant for text triggers.
+   */
+  chevron?: boolean;
+};
 
-/** An unstyled button: give it a label or an icon with an `aria-label`, and your own classes. */
-function MenuTrigger({ onClick, onKeyDown, className, ref, ...rest }: MenuTriggerProps) {
+/**
+ * The button that opens the menu. `unstyled` by default: give it a label or an icon with an
+ * `aria-label`, and your own classes. With a Button `variant` it is drawn as that Button.
+ */
+function MenuTrigger({
+  onClick,
+  onKeyDown,
+  className,
+  ref,
+  variant = 'unstyled',
+  intent = 'brand',
+  size = 'md',
+  shape = 'rounded',
+  icon: Icon,
+  iconPosition = 'start',
+  chevron,
+  children,
+  ...rest
+}: MenuTriggerProps) {
   const { open, setOpen, triggerRef, triggerId, initialItemRef } = useCtx();
+  const drawn = variant !== 'unstyled';
+  const showChevron = drawn && (chevron ?? (shape !== 'circle' && shape !== 'square'));
+  const icon = drawn && Icon && <Icon className={clsx('shrink-0', BUTTON_ICON_SIZE[size])} />;
   return (
     <button
       type="button"
@@ -112,8 +160,26 @@ function MenuTrigger({ onClick, onKeyDown, className, ref, ...rest }: MenuTrigge
         initialItemRef.current = e.key === 'ArrowUp' ? 'last' : 'first';
         setOpen(true);
       }}
-      className={clsx('focus-visible:focus-indicator', className)}
-    />
+      className={
+        drawn
+          ? clsx(buttonClass({ variant, intent, size, shape }), className)
+          : clsx('focus-visible:focus-indicator', className)
+      }
+    >
+      {iconPosition === 'start' && icon}
+      {children}
+      {iconPosition === 'end' && icon}
+      {showChevron && (
+        <ChevronDown
+          aria-hidden="true"
+          className={clsx(
+            'shrink-0 transition-transform duration-(--cosmos-motion-base)',
+            BUTTON_ICON_SIZE[size],
+            open && 'rotate-180'
+          )}
+        />
+      )}
+    </button>
   );
 }
 
@@ -238,6 +304,11 @@ export type MenuItemProps = Omit<
   /** Trailing badge, before the shortcut: a `<Badge size="sm">` with a count or a tag. */
   badge?: ReactNode;
   /**
+   * A second line under the label, in muted text: a sentence on what the item does. It wraps. The
+   * item stays named by its label alone, and the description is linked with `aria-describedby`.
+   */
+  description?: ReactNode;
+  /**
    * Makes the item a link (`<a role="menuitem">`) instead of a button: middle-click, "open in a
    * new tab" and a router's link interception work. `onSelect` still runs and the menu still
    * closes. A disabled link item has no `href` and `aria-disabled="true"`.
@@ -258,6 +329,7 @@ function MenuItem({
   intent = 'neutral',
   shortcut,
   badge,
+  description,
   onSelect,
   closeOnSelect = true,
   href,
@@ -269,10 +341,13 @@ function MenuItem({
   ...rest
 }: MenuItemProps) {
   const { setOpen } = useCtx();
+  const descriptionId = useId();
+  const described = description !== undefined && description !== null && description !== false;
   const danger = intent === 'danger';
   const isLink = href !== undefined;
   const classes = clsx(
-    'focus-visible:focus-indicator py-row-8 flex w-full items-center gap-2 px-4 text-start text-sm transition-colors focus-visible:ring-inset',
+    'focus-visible:focus-indicator py-row-8 flex w-full gap-2 px-4 text-start text-sm transition-colors focus-visible:ring-inset',
+    described ? 'items-start' : 'items-center',
     danger
       ? 'text-red-600 focus-visible:bg-red-50 dark:text-red-400 dark:focus-visible:bg-red-500/10'
       : 'text-gray-700 focus-visible:bg-gray-50 dark:text-gray-300 dark:focus-visible:bg-white/5',
@@ -289,18 +364,40 @@ function MenuItem({
         <Icon
           className={clsx(
             'h-4 w-4 shrink-0',
+            described && 'mt-0.5',
             danger ? 'text-red-500 dark:text-red-400' : 'text-gray-400 dark:text-gray-500'
           )}
           aria-hidden
         />
       )}
-      <span className="flex-1 truncate">
-        <bdi>{children}</bdi>
-      </span>
+      {described ? (
+        <span className="min-w-0 flex-1">
+          <span className="block">
+            <bdi>{children}</bdi>
+          </span>
+          <span
+            id={descriptionId}
+            aria-hidden
+            className="mt-0.5 block text-xs text-gray-500 dark:text-gray-400"
+          >
+            {description}
+          </span>
+        </span>
+      ) : (
+        <span className="flex-1 truncate">
+          <bdi>{children}</bdi>
+        </span>
+      )}
       {badge}
       {shortcut && (
         // A shortcut reads in the order the keys are pressed, whatever the direction of the line.
-        <kbd dir="ltr" className="text-2xs shrink-0 font-sans text-gray-500 dark:text-gray-400">
+        <kbd
+          dir="ltr"
+          className={clsx(
+            'text-2xs shrink-0 font-sans text-gray-500 dark:text-gray-400',
+            described && 'mt-1'
+          )}
+        >
           {shortcut}
         </kbd>
       )}
@@ -315,10 +412,16 @@ function MenuItem({
     onSelect?.();
     if (closeOnSelect) setOpen(false);
   };
+  // The description is read as a description, never as part of the name: it is hidden from the
+  // name computation, which `aria-describedby` still reaches.
+  const describedProps = described
+    ? { 'aria-describedby': clsx(rest['aria-describedby'], descriptionId) }
+    : {};
   if (isLink) {
     return (
       <AppLink
         {...(rest as ComponentPropsWithRef<'a'>)}
+        {...describedProps}
         ref={ref as Ref<HTMLAnchorElement>}
         role="menuitem"
         tabIndex={-1}
@@ -338,6 +441,7 @@ function MenuItem({
     <button
       type="button"
       {...rest}
+      {...describedProps}
       ref={ref}
       role="menuitem"
       tabIndex={-1}

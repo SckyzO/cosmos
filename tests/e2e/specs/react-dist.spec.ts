@@ -51,6 +51,37 @@ test('no file imports CSS, and the Calendar stylesheet is an explicit export', (
   expect(existsSync(`${pkgDir}calendar.css`)).toBe(true);
 });
 
+// `ui/Button.tsx` holds the recipe Menu.Trigger draws with, so one import ships one file. The
+// recipe is shared inside the package and is not public API: `ui/index.ts` names what Button gives.
+test('the button recipe stays internal, and Button keeps its public names', () => {
+  const script = `
+    const cosmos = require(${JSON.stringify(cjs)});
+    console.log(JSON.stringify({
+      button: typeof cosmos.Button,
+      buttonClass: typeof cosmos.buttonClass,
+      iconSize: typeof cosmos.BUTTON_ICON_SIZE,
+    }));
+  `;
+  const out = execFileSync(process.execPath, ['-e', script], { encoding: 'utf8' });
+  expect(JSON.parse(out)).toEqual({
+    button: 'function',
+    buttonClass: 'undefined',
+    iconSize: 'undefined',
+  });
+  const declarations = read(`${pkgDir}dist/index.d.ts`);
+  expect(declarations).not.toMatch(/\b(?:buttonClass|BUTTON_ICON_SIZE)\b/);
+  for (const name of [
+    'Button',
+    'ButtonProps',
+    'ButtonVariant',
+    'ButtonIntent',
+    'ButtonSize',
+    'ButtonShape',
+  ]) {
+    expect(declarations, name).toMatch(new RegExp(`\\b${name}\\b`));
+  }
+});
+
 test('import and require each resolve their own type declarations', () => {
   expectOwnTypesPerFormat(pkgDir);
 });

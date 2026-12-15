@@ -266,6 +266,48 @@ export const HelpIconOpensOnFocus: Story = {
   },
 };
 
+/** `icon="info"` draws an "i" for a note that explains rather than helps. */
+export const HelpIcons: Story = {
+  render: () => (
+    <Wrap>
+      <div className="flex items-center gap-6 text-sm text-gray-500 dark:text-gray-400">
+        <span className="inline-flex items-center gap-2">
+          help <TooltipHelp text="The default: a question mark." />
+        </span>
+        <span className="inline-flex items-center gap-2">
+          info <TooltipHelp icon="info" text="A note that explains." />
+        </span>
+      </div>
+    </Wrap>
+  ),
+};
+
+export const HelpIconsChecks: Story = {
+  ...HelpIcons,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const help = canvas.getByRole('button', { name: 'Help' });
+    const info = canvas.getByRole('button', { name: 'More information' });
+    await expect(
+      help.querySelector('svg.lucide-circle-question-mark, svg.lucide-help-circle')
+    ).not.toBeNull();
+    await expect(info.querySelector('svg.lucide-info')).not.toBeNull();
+    await expect(help.querySelector('svg.lucide-info')).toBeNull();
+
+    for (const [button, text] of [
+      [help, 'The default: a question mark.'],
+      [info, 'A note that explains.'],
+    ] as const) {
+      button.focus();
+      await expect(button).toHaveFocus();
+      await waitFor(() => expect(page.getByText(text)).toBeVisible());
+      await expect(button).toHaveAccessibleDescription(text);
+      button.blur();
+      await waitFor(() => expect(page.getByText(text)).not.toBeVisible());
+    }
+  },
+};
+
 // ── Surface and intent ───────────────────────────────────────────────────────
 
 const BOXES: { label: string; props: Pick<TooltipProps, 'variant' | 'intent'> }[] = [

@@ -1,35 +1,81 @@
 import { clsx } from 'clsx';
+import { useCallback } from 'react';
 import { RelativeTime } from '../data/RelativeTime';
-import type { DateTimeValue } from '../data/time';
+import { toTimestamp, type DateTimeValue } from '../data/time';
+import { useTicker } from '../hooks/useTicker';
 import { useLabels } from '../labels/labelsContext';
+import { freshnessOf } from './freshness';
 import { STALE_BADGE_LABELS, type StaleBadgeLabels } from './labels';
 
-/**
- * The mark of data that has stopped coming in: "Stale · 4 minutes ago". The components that take
- * `stale` draw it and mute their status colours; it is amber, so it stays out of what is muted.
- */
-export const StaleBadge = ({
-  since,
-  now,
-  labels: ownLabels,
-  className,
-}: {
-  /** When the last data came in. */
-  since: DateTimeValue;
+export type StaleBadgeProps = {
+  /** When the last data came in. `null`: the source never answered. */
+  since: DateTimeValue | null;
+  /**
+   * After how long the data is stale, in ms. Set: the badge says "fresh" until
+   * `since + staleAfter`, "stale" after, on one timer. Unset: "stale", the host having decided.
+   */
+  staleAfter?: number;
+  /** Freezes the badge at this moment, with no timer. For stories and tests. */
   now?: Date | number;
+  /** IANA zone of the full time in the tooltip. Default: the browser's zone. */
+  timeZone?: string;
+  /** Shows the full time of the data in a tooltip, as `RelativeTime`'s `tooltip`. Default `false`. */
+  tooltip?: boolean;
   /** The text it writes, over `LabelsProvider`'s `staleBadge` and the English defaults. */
   labels?: Partial<StaleBadgeLabels>;
   className?: string;
-}) => {
+};
+
+const NEUTRAL = 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-300';
+const AMBER = 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300';
+
+/**
+ * The mark of data that may have stopped coming in. Three states: "Updated 12 seconds ago"
+ * (fresh), "Stale · 4 minutes ago" (amber) and "No data yet" (`since: null`). The words carry the
+ * state; the color only repeats it. The components that take `stale` draw it, always stale.
+ */
+export const StaleBadge = ({
+  since,
+  staleAfter,
+  now,
+  timeZone,
+  tooltip,
+  labels: ownLabels,
+  className,
+}: StaleBadgeProps) => {
   const labels = useLabels('staleBadge', STALE_BADGE_LABELS, ownLabels);
+  // Keyed on the timestamp, so a new `Date` for the same time does not resubscribe.
+  const at = since === null ? null : toTimestamp(since);
+  const read = useCallback((n: number) => freshnessOf(at, staleAfter, n), [at, staleAfter]);
+  // Until the moment it turns stale (one past `since + staleAfter`), then parked for good.
+  const delay = useCallback(
+    (n: number) =>
+      at === null || staleAfter === undefined || !Number.isFinite(at) || n - at > staleAfter
+        ? null
+        : at + staleAfter - n + 1,
+    [at, staleAfter]
+  );
+  const freshness = useTicker(read, delay, now);
+
+  const time =
+    since === null ? null : (
+      <RelativeTime value={since} now={now} tooltip={tooltip} timeZone={timeZone} />
+    );
   return (
     <span
       className={clsx(
-        'inline-flex shrink-0 items-center gap-1 rounded-md bg-amber-100 px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
+        'inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap',
+        freshness === 'stale' ? AMBER : NEUTRAL,
         className
       )}
     >
-      <bdi>{labels.stale(<RelativeTime value={since} now={now} />)}</bdi>
+      <bdi>
+        {freshness === 'never'
+          ? labels.never
+          : freshness === 'fresh'
+            ? labels.fresh(time)
+            : labels.stale(time)}
+      </bdi>
     </span>
   );
 };

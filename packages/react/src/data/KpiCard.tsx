@@ -1,5 +1,7 @@
 import { clsx } from 'clsx';
 import {
+  useEffect,
+  useRef,
   useState,
   type ElementType,
   type FocusEvent,
@@ -9,6 +11,7 @@ import {
 } from 'react';
 import { Sk } from '../feedback/Skeleton';
 import { useAfterSkeleton, type AfterSkeleton } from '../feedback/useAfterSkeleton';
+import { isProductionBuild } from '../hooks/useControllableState';
 import { useLabels } from '../labels/labelsContext';
 import { AppLink } from '../ui/AppLink';
 import { CARD_LIFT } from '../ui/cardLift';
@@ -30,7 +33,18 @@ export type KpiCardVariant = 'outline' | 'tinted' | 'solid';
 export type KpiCardChartPosition = 'bottom' | 'end';
 
 export type KpiCardProps = {
+  /**
+   * The card's name, a string: it is what a screen reader reads, and the card sets it in capitals
+   * and hyphenates it. For a help or a badge after it, use `labelTrailing`.
+   */
   label: string;
+  /**
+   * A node right after the label, on its line and outside its capitals: a `TooltipHelp` (its
+   * `icon="info"`), a `Badge`. It wraps with the label in a narrow card. On a card with `href` or
+   * `onClick`, which is one link or button, it must hold nothing that takes the focus: in
+   * development the card warns once when it does.
+   */
+  labelTrailing?: ReactNode;
   value: ReactNode;
   /**
    * The exact figure behind an abbreviated `value` (`€12,418,906.40` for `€12.4M`). A tooltip shows
@@ -101,6 +115,12 @@ export type KpiCardProps = {
 const MUTED_ON_TINT = '[&_.text-gray-500]:text-gray-600 dark:[&_.text-gray-500]:text-gray-400';
 const MUTED_ON_SOLID = '[&_.text-gray-500]:text-inherit dark:[&_.text-gray-500]:text-inherit';
 
+// What a link or button card must not hold in `labelTrailing`: a link with an `href`, a button, a
+// field, a `summary` and anything with a `tabindex` other than -1. (Not `contenteditable` or an
+// `iframe`.)
+const TRAILING_FOCUSABLE =
+  'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])';
+
 // While loading, the real content stays in the flow, hidden, so the card keeps its height;
 // the skeleton is drawn over it.
 const Slot = ({
@@ -139,6 +159,7 @@ const Slot = ({
  */
 export const KpiCard = ({
   label,
+  labelTrailing,
   value,
   exactValue,
   sub,
@@ -167,6 +188,19 @@ export const KpiCard = ({
   const quiet = tinted ? tint.text : solid ? undefined : 'text-gray-500 dark:text-gray-400';
   const chartEnd = chartPosition === 'end';
   const interactive = Boolean(href || onClick);
+  const trailingRef = useRef<HTMLSpanElement>(null);
+  const warnedTrailing = useRef(false);
+  // A link or button card is one control: a button inside it is invalid markup and a second tab stop.
+  useEffect(() => {
+    if (isProductionBuild || !interactive || warnedTrailing.current) return;
+    if (!trailingRef.current?.querySelector(TRAILING_FOCUSABLE)) return;
+    warnedTrailing.current = true;
+    console.warn(
+      'Cosmos: KpiCard has `href` or `onClick`, so the whole card is one link or button, and its ' +
+        '`labelTrailing` holds something that takes the focus. Leave it out of an interactive ' +
+        'card, or make the card a plain one.'
+    );
+  });
   const arrival = useAfterSkeleton(loading);
   const withExact = Boolean(exactValue) && !loading;
   // The tooltip opens on the pointer or focus of the value (its own handlers), and on keyboard
@@ -281,15 +315,22 @@ export const KpiCard = ({
   const content = (
     <>
       <span className="flex items-center justify-between gap-3">
-        {/* A one-word label longer than its room breaks, with a hyphen where the language allows,
-            rather than running under the icon. */}
-        <span
-          className={clsx(
-            'min-w-0 text-xs font-medium tracking-wider break-words hyphens-auto uppercase',
-            quiet
+        <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
+          {/* A one-word label longer than its room breaks, with a hyphen where the language allows,
+              rather than running under the icon. */}
+          <span
+            className={clsx(
+              'min-w-0 text-xs font-medium tracking-wider break-words hyphens-auto uppercase',
+              quiet
+            )}
+          >
+            <bdi>{label}</bdi>
+          </span>
+          {labelTrailing && (
+            <span ref={trailingRef} className="inline-flex items-center gap-1.5">
+              {labelTrailing}
+            </span>
           )}
-        >
-          <bdi>{label}</bdi>
         </span>
         {Icon && (
           <span

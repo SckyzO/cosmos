@@ -10,6 +10,7 @@ export {
   type HealthMatrixColumn,
   type HealthMatrixRow,
 } from './HealthMatrix';
+export { StaleBadge, type StaleBadgeProps } from './StaleBadge';
 export { NodeGrid, type NodeGridProps } from './NodeGrid';
 export { nodeGridStateClass } from './nodeGridLook';
 export type {

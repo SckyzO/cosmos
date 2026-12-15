@@ -4,7 +4,7 @@ Storybook group: Monitoring. Health checks, the node grid, uptime and logs. The 
 
 ## Health checks
 
-Storybook: [Health Summary](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-health-summary--docs), [Health Check List](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-health-check-list--docs), [Health Matrix](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-health-matrix--docs).
+Storybook: [Stale Badge](https://sckyzo.github.io/cosmos/?path=/docs/status-stale-badge--docs), [Health Summary](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-health-summary--docs), [Health Check List](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-health-check-list--docs), [Health Matrix](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-health-matrix--docs).
 
 `HealthSummary`, `HealthCheckList` and `HealthMatrix` show whether a system and its parts are
 healthy, and why not. They build on `HealthStatus` (`OK`, `WARN`, `CRIT`, `UNKNOWN`, `INFO`) and on
@@ -64,12 +64,18 @@ nothing in it is `UNKNOWN`.
   `ssh_check_ram_ecc_errors`. Each row is its own grid, so the column grows to that width whenever
   the row has room, sharing the free space with the target, and the message gets what is left: set
   it only when the names need it. A name wider than its column wraps after `_`, `-` and `.`, and
-  breaks inside a word only as a last resort; its text and accessible name do not change. A list
-  narrower than 48rem, on a phone or in a card, stacks each check's fields instead of laying them
-  out in columns. A check's output and a group's checks unfold and fold back in 200 ms: the height
-  runs from 0 to its size while the content fades in and slides 4px, and the chevron turns with it.
-  A closed one is out of the tab order and of the accessibility tree from the moment it starts to
-  close. A group keeps its checks mounted; an output is mounted the first time it opens, and stays.
+  breaks inside a word only as a last resort; its text and accessible name do not change. The layout
+  follows the list's own width: under 30rem (a phone) each check's fields stack; from 30rem to 48rem
+  (a card, a two-thirds column) a check takes two lines, the status, the name, the latency and the
+  last check on the first, then the target and the message under the name, and its output lines up
+  with the name; from 48rem the columns above. `card={false}` drops the list's own border, corners
+  and background, for a list placed in a card of the host's, as on `NodeGrid` and `DataTable`: the
+  group headers keep their tint, so the host's card brings a `--color-bg-panel` background and
+  corners that clip. `variant="grid"` ignores it. A check's output and a group's checks unfold and
+  fold back in 200 ms: the height runs from 0 to its size while the content fades in and slides 4px,
+  and the chevron turns with it. A closed one is out of the tab order and of the accessibility tree
+  from the moment it starts to close. A group keeps its checks mounted; an output is mounted the
+  first time it opens, and stays.
 - `HealthMatrix` is one cell per service (`rows`) and per environment, node or region (`columns`),
   with sticky headers, in a `role="grid"` that takes one tab stop: arrow keys move between cells,
   Home and End go to the ends of the row. A cell opens its detail in a popover (`message`, `latency`,
@@ -98,6 +104,24 @@ of the page.
 last data, for a source that has stopped answering. The status colors turn gray, the component says
 "Stale · 4 minutes ago" and the stale state is in the accessible text (the headline, each matrix
 cell, the monitor's state chip). The statuses shown stay those of the last data.
+
+`StaleBadge` is that mark on its own, for a host that draws its own rows. `since` is when the last
+data came in, and `null` means the source never answered. It has three states, and the words carry
+them: "Updated 12 seconds ago" (fresh), "Stale · 4 minutes ago" (amber) and "No data yet". Fresh and
+never answered are neutral; only stale is amber.
+
+```tsx
+<StaleBadge since={lastSeen} staleAfter={3 * refreshMs} tooltip />
+<StaleBadge since={null} /> {/* "No data yet" */}
+```
+
+- With `staleAfter` (in ms), the badge is fresh until `since + staleAfter` and stale after, on one
+  timer and no polling. With `now`, it sets no timer. Without `staleAfter` it says stale, the host
+  having decided: that is what `HealthSummary`, `HealthMatrix` and `MonitorRow` pass.
+- Only `since: null` means "never answered", and it wins over `staleAfter`: no "stale since 1970".
+  `0` and an empty string are dates, so they read as stale.
+- `tooltip` and `timeZone` give the full time of the data, as `RelativeTime` does; the time then
+  takes a tab stop. The badge says whether data still comes in, never how the system is.
 
 Every one takes `now`, which freezes the relative times, for stories and tests. One check shown as a
 card, and a dependency tree, need no component of their own: see the stories of the Monitoring group.
@@ -173,6 +197,12 @@ const groups: NodeGridGroup[] = [
   the groups, the legend and the tooltip stay, and the marks keep 4px around them for the focus ring.
   Your card is expected in the panel color (`--color-bg-panel`): the ring that sets a marker off
   from its mark has that color.
+- `groupLabelCase` is `upper` (default) or `asWritten`. The group labels are in capitals, with a
+  wide letter spacing, as `SectionLabel` draws them; `asWritten` keeps them as you wrote them, for
+  identifiers such as `fn_compute`. Only the group labels change: the status words of the header and
+  of the group lines ("40 CRIT") are the `statusBadge` labels, already in capitals in their English
+  strings, so an app that wants "40 Critical" passes those labels. The legend writes its words as
+  given.
 
 **Keyboard and screen readers.** The grid is one tab stop. The arrow keys move across it: left and
 right in reading order (the other way round in right to left, and on to the next group at the end

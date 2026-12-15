@@ -101,7 +101,13 @@ export type ShellProps = {
    * blurs the page by 8px under a light veil, `blur-dark` under a dark one. See `Backdrop`.
    */
   drawerBackdrop?: BackdropVariant;
-  /** The texts it writes (the name of the drawer), over `LabelsProvider`'s `shell` and the English defaults. */
+  /**
+   * A "Skip to content" link: the first tab stop of the page, off screen until it has the focus,
+   * then a pill at the top start corner. Enter or a click moves the focus to the page. Default
+   * `true`; `false` for an app with a skip link of its own.
+   */
+  skipLink?: boolean;
+  /** The texts it writes (the name of the drawer and the skip link), over `LabelsProvider`'s `shell` and the English defaults. */
   labels?: Partial<ShellLabels>;
   /** Optional className override on the root element. */
   className?: string;
@@ -147,6 +153,7 @@ export const Shell = ({
   sidebarOpen: controlledOpen,
   onSidebarOpenChange,
   drawerBackdrop,
+  skipLink = true,
   labels: ownLabels,
   className,
 }: ShellProps) => {
@@ -175,6 +182,8 @@ export const Shell = ({
     wasMobile.current = isMobile;
   }, [isMobile, open, setOpen]);
   const navId = useId();
+  const mainId = useId();
+  const mainRef = useRef<HTMLElement>(null);
   // Read by the Topbar, the Sidebar and every SidebarToggle in the Shell. Without a
   // sidebar there is nothing to collapse: no context, so a toggle without props shows nothing.
   const gutter = sidebarGutter ?? (variant === 'floating' ? 'tight' : 'default');
@@ -230,7 +239,15 @@ export const Shell = ({
             and clipped by it, instead of stretching the document, which would scroll on into
             empty space once the page is at its end. */}
         <div className="relative flex min-h-0 flex-1 flex-col overflow-auto lg:flex-row lg:overflow-visible">
-          <main className="relative min-w-0 flex-1 lg:overflow-auto">{children}</main>
+          {/* Not a control: the skip link gives it the focus, so the next Tab starts in the page. */}
+          <main
+            ref={mainRef}
+            id={mainId}
+            tabIndex={-1}
+            className="relative min-w-0 flex-1 outline-hidden lg:overflow-auto"
+          >
+            {children}
+          </main>
           {secondary && (
             <aside
               className={clsx(
@@ -259,6 +276,20 @@ export const Shell = ({
           className
         )}
       >
+        {skipLink && (
+          // A raw `<a>`, not an `AppLink`: a hash router would take the fragment for a route, so
+          // the click is ours and moves the focus to `<main>` itself.
+          <a
+            href={`#${mainId}`}
+            onClick={(event) => {
+              event.preventDefault();
+              mainRef.current?.focus({ preventScroll: true });
+            }}
+            className="focus-visible:focus-indicator focus:inset-s-2 sr-only rounded-lg bg-[var(--color-bg-elevated)] text-sm font-medium text-[var(--color-text-primary)] shadow-lg focus:not-sr-only focus:fixed focus:top-2 focus:z-50 focus:px-4 focus:py-2"
+          >
+            {labels.skipToContent}
+          </a>
+        )}
         {container === 'boxed' ? (
           // The column's hairlines only show where the page background does: the window is
           // wider than the column.

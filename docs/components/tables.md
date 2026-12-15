@@ -334,6 +334,27 @@ direction }` or `null`), and `page`, `defaultPage` and `onPageChange(page)` are
 it back, and a change that resets the page calls `onPageChange(1)` (not when it
 is on page 1 already).
 
+The page goes back to 1 when `searchValue`, `filters`, `sort` or `pageSize` change,
+whether the table's own controls change them or the host does (a saved filter
+applied from your own menu). `filters` and `sort` compare by content, so a host that
+builds them again on every render keeps the page. The reset is reported through
+`onPageChange(1)` in both modes, never on the first render. A host that keeps its own
+`page` sees it held to the last page there is, never an empty one. A host that sets
+`page` in the same update (a router on back) keeps it. With `manual`, fetch from one
+`{ search, page }` state in one place: a search change now comes with `onPageChange(1)`,
+so two fetches are one too many.
+
+`card={false}` drops the table's border, rounded corners and background, for a
+table inside a card of your own, under the card's header, so there is no second
+frame. Give the card a `--color-bg-panel` background and corners that clip
+(`overflow-hidden` with a radius): the header, pinned and selected cells paint opaque
+colors. The cells keep their inset; a card that runs the table edge to edge sets
+`--cosmos-table-inset`, as `SectionCard`'s `flush` does.
+
+`DataTable` and `SearchInput` pass `data-*` attributes through: `DataTable` puts
+them on its root, `SearchInput` on its `<input>`, the element its `ref` reaches. An
+app's keyboard shortcut layer can find either by an attribute of its own.
+
 `loading` with rows on screen keeps them, dimmed and inert (nothing in them can
 be clicked meanwhile), under a centered spinner, with the pager still there and
 `aria-busy` on the table; with no rows yet it draws the `loadingRows`
