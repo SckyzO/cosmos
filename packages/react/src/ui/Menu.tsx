@@ -15,8 +15,14 @@ import {
   type RefObject,
 } from 'react';
 import { AppLink } from './AppLink';
-import type { ButtonIntent, ButtonShape, ButtonSize, ButtonVariant } from './Button';
-import { BUTTON_ICON_SIZE, buttonClass } from './buttonClass';
+import {
+  BUTTON_ICON_SIZE,
+  buttonClass,
+  type ButtonIntent,
+  type ButtonShape,
+  type ButtonSize,
+  type ButtonVariant,
+} from './Button';
 import { FloatingPanel } from './FloatingPanel';
 import type { Intent } from './intent';
 import { mergeRefs } from './mergeRefs';
