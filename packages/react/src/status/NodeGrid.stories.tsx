@@ -11,6 +11,7 @@ import {
   expectMirrored,
   expectNoHorizontalOverflow,
   expectReadsLeftToRight,
+  inDirection,
   inEachTheme,
   keyToEnd,
   keyToStart,
@@ -235,13 +236,13 @@ const LAYERS: Record<Layer, LayerView> = {
   slurm: {
     label: 'Slurm',
     states: [
-      { id: 'idle', label: 'Idle', intent: 'success' },
-      { id: 'mixed', label: 'Mixed', intent: 'teal' },
+      { id: 'idle', label: 'Idle', intent: 'success', fill: 'hollow' },
+      { id: 'mixed', label: 'Mixed', intent: 'teal', fill: 'half' },
       { id: 'allocated', label: 'Allocated', intent: 'violet' },
       { id: 'drained', label: 'Drained', intent: 'warning', fill: 'hatched' },
       { id: 'down', label: 'Down', intent: 'danger' },
       UNKNOWN_STATE,
-      { id: 'none', label: 'Not a Slurm node', intent: 'neutral', fill: 'hollow' },
+      { id: 'none', label: 'Not a Slurm node', intent: 'neutral', fill: 'dashed' },
     ],
     node: (host) => ({
       status: (
@@ -300,8 +301,11 @@ const INTENTS: NodeGridIntent[] = [
   'neutral',
   'teal',
   'violet',
+  'orange',
+  'pink',
+  'indigo',
 ];
-const FILLS: NodeGridFill[] = ['solid', 'hatched', 'hollow'];
+const FILLS: NodeGridFill[] = ['solid', 'hatched', 'half', 'hollow', 'dashed'];
 const MARK_SHAPES: NodeGridMark[] = ['square', 'diamond', 'circle'];
 const INTENT_STATUS: Record<NodeGridIntent, HealthStatus> = {
   success: 'OK',
@@ -311,6 +315,9 @@ const INTENT_STATUS: Record<NodeGridIntent, HealthStatus> = {
   neutral: 'UNKNOWN',
   teal: 'OK',
   violet: 'OK',
+  orange: 'OK',
+  pink: 'OK',
+  indigo: 'OK',
 };
 const capitalized = (word: string) => word[0]!.toUpperCase() + word.slice(1);
 
@@ -503,10 +510,12 @@ const ClusterMap = (args: NodeGridProps) => {
  * States of the app's own: a cluster of 488 hosts, read through five layers. Each layer declares
  * its `states` (a label, an intent, a fill, a shape) and each host names one, keeping a status for
  * the counts: a powered-off host is a hollow ring, not an error; a drained node is hatched. On the
- * federated layer an error under maintenance is a dot on the hatched mark (`markers`). The legend
- * lists every state of the layer with its count, 0 included. `showGroupCounts` writes each group's
- * size and its nodes that need a look. With `groupLayout="wrap"`, the compute and GPU groups,
- * marked `wide`, run full width, and the four small ones share a line at equal widths.
+ * federated layer an error under maintenance is a dot on the hatched mark (`markers`). The Slurm
+ * layer reads its five fills: idle is hollow, mixed half filled, allocated solid, drained hatched
+ * and a node that is not in Slurm a small dashed outline. The legend lists every state of the
+ * layer with its count, 0 included. `showGroupCounts` writes each group's size and its nodes that
+ * need a look. With `groupLayout="wrap"`, the compute and GPU groups, marked `wide`, run full
+ * width, and the four small ones share a line at equal widths.
  */
 export const States: Story = {
   args: { title: 'Cluster map', legend: true, showGroupCounts: true, groupLayout: 'wrap' },
@@ -514,9 +523,11 @@ export const States: Story = {
 };
 
 /**
- * Every intent in each fill, on the three shapes, then the same with a marker. `teal` and
- * `violet` are category colors; the others mean what they mean everywhere. A hatched mark lets
- * the card show between its stripes; a hollow one is a border of its color.
+ * Every intent in each of the five fills, on the three shapes, then the same with a marker.
+ * `teal`, `violet`, `orange`, `pink` and `indigo` are category colors; the others mean what they
+ * mean everywhere. A hatched mark lets the card show between its stripes, a half one is filled
+ * in its lower half, a hollow one is a border of its color and a dashed one a smaller dashed
+ * outline.
  */
 export const Fills: Story = {
   args: {
@@ -1394,7 +1405,21 @@ export const LegendCountsEveryState: Story = {
   tags: ['!dev', '!autodocs'],
   args: {
     ...withStates,
-    states: [...RACK_STATES, { id: 'down', label: 'Down', intent: 'danger' }],
+    showGroupCounts: true,
+    groups: [
+      ...RACKS_WITH_STATES,
+      {
+        id: 'r3',
+        label: 'Rack 3',
+        nodes: [rackNode('c026', 'INFO', 'mixed'), rackNode('c027', 'INFO', 'none')],
+      },
+    ],
+    states: [
+      ...RACK_STATES,
+      { id: 'down', label: 'Down', intent: 'danger' },
+      { id: 'mixed', label: 'Mixed', intent: 'teal', fill: 'half' },
+      { id: 'none', label: 'Not in Slurm', intent: 'neutral', fill: 'dashed', shape: 'circle' },
+    ],
   },
   render: (args) => (
     <div className="space-y-4">
@@ -1410,6 +1435,8 @@ export const LegendCountsEveryState: Story = {
       'Off 1',
       'Drained 1',
       'Down 0',
+      'Mixed 1',
+      'Not in Slurm 1',
       'Critical 1',
       'OK 1',
       'error under maintenance 1',
@@ -1438,6 +1465,8 @@ export const LegendCountsEveryState: Story = {
         // A border of no width takes the color of the text, which differs and draws nothing.
         style.borderTopWidth === '0px' ? 'none' : style.borderTopColor,
         style.maskImage,
+        style.backgroundImage,
+        style.borderTopStyle,
       ];
     };
     for (const [text, name] of [
@@ -1446,8 +1475,24 @@ export const LegendCountsEveryState: Story = {
       ['Off', 'c020, Off'],
       ['Drained', 'c021, Drained'],
       ['Critical', 'c023, Critical'],
+      ['Mixed', 'c026, Mixed'],
+      ['Not in Slurm', 'c027, Not in Slurm'],
     ] as const) {
       await expect(look(swatch(text)), text).toEqual(
+        look(markOf(within(all).getByRole('img', { name })))
+      );
+    }
+    // The group counts draw the same look, in the legend's words turned around.
+    const rack3 = within(all).getByRole('list', { name: 'Rack 3' });
+    for (const [text, name] of [
+      ['1 Mixed', 'c026, Mixed'],
+      ['1 Not in Slurm', 'c027, Not in Slurm'],
+    ] as const) {
+      const label = rack3.ownerDocument.getElementById(rack3.getAttribute('aria-labelledby')!)!;
+      const entry = Array.from(label.closest('p')!.nextElementSibling!.children).find(
+        (part) => part.textContent === text
+      )!;
+      await expect(look(markOf(entry)), text).toEqual(
         look(markOf(within(all).getByRole('img', { name })))
       );
     }
@@ -1470,12 +1515,12 @@ export const FillsKeepTheGrid: Story = {
   tags: ['!dev', '!autodocs'],
   play: async ({ canvas, canvasElement }) => {
     const nodes = nodesOf(canvasElement);
-    await expect(nodes).toHaveLength(126);
+    await expect(nodes).toHaveLength(300);
     for (const node of nodes) {
       const box = node.getBoundingClientRect();
       await expect([box.width, box.height]).toEqual([16, 16]);
     }
-    for (const group of ['Solid', 'Hatched', 'Hollow']) {
+    for (const group of ['Solid', 'Hatched', 'Half', 'Hollow', 'Dashed']) {
       const [first, second] = nodesOf(canvas.getByRole('list', { name: group })).map((node) =>
         node.getBoundingClientRect()
       ) as [DOMRect, DOMRect];
@@ -1515,6 +1560,133 @@ export const FillsKeepTheGrid: Story = {
   },
 };
 
+// The color of the gradient's second stop: the first is the transparent upper half.
+const gradientColor = (backgroundImage: string) =>
+  Array.from(backgroundImage.matchAll(/((?:rgba?|color|oklch)\([^)]*\))\s+50%/g)).at(-1)?.[1];
+
+/**
+ * A half mark is the 2px border of a hollow one and its lower half filled with the color of the
+ * solid mark, in every theme. The line is horizontal on the screen whatever the shape, and it does
+ * not mirror in right to left.
+ */
+export const HalfFillFillsTheLowerHalf: Story = {
+  ...Fills,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const mark = (intent: string, fill: string, shape: string) =>
+      markOf(
+        canvas.getByRole('img', {
+          name: `${intent}-${shape}, ${capitalized(intent)} ${fill} ${shape}`,
+        })
+      );
+    const angles = { square: 180, circle: 180, diamond: 135 };
+    for (const shape of MARK_SHAPES) {
+      const style = getComputedStyle(mark('danger', 'half', shape));
+      await expect(style.borderTopWidth, shape).toBe('2px');
+      await expect(style.rotate, shape).toBe(shape === 'diamond' ? '45deg' : 'none');
+      await expect(style.borderTopColor, shape).toBe(
+        getComputedStyle(mark('danger', 'solid', shape)).backgroundColor
+      );
+      await expect(style.backgroundImage, shape).toMatch(/^linear-gradient\(/);
+      // The default direction is serialized without its angle: it runs to the bottom.
+      const angle = /^linear-gradient\((?:(\d+)deg|to bottom)?/.exec(style.backgroundImage)?.[1];
+      await expect(angle === undefined ? 180 : Number(angle), shape).toBe(angles[shape]);
+    }
+    const before = new Map<string, string>();
+    for (const intent of INTENTS) {
+      for (const shape of MARK_SHAPES) {
+        before.set(
+          `${intent}-${shape}`,
+          getComputedStyle(mark(intent, 'half', shape)).backgroundImage
+        );
+      }
+    }
+    inEachTheme(() => {
+      for (const intent of INTENTS) {
+        for (const shape of MARK_SHAPES) {
+          const half = getComputedStyle(mark(intent, 'half', shape));
+          const solid = getComputedStyle(mark(intent, 'solid', shape));
+          // A color Tailwind did not emit would leave the lower half transparent, with no error.
+          expect(gradientColor(half.backgroundImage), `${intent} ${shape}`).toBe(
+            solid.backgroundColor
+          );
+          expect(half.borderTopColor, `${intent} ${shape} border`).toBe(solid.backgroundColor);
+        }
+      }
+    });
+    // Under dir="rtl" on <html>, no half mark's gradient changes.
+    await inDirection('rtl', () => {
+      for (const intent of INTENTS) {
+        for (const shape of MARK_SHAPES) {
+          expect(getComputedStyle(mark(intent, 'half', shape)).backgroundImage).toBe(
+            before.get(`${intent}-${shape}`)
+          );
+        }
+      }
+    });
+  },
+};
+
+/**
+ * A dashed mark is a 1.5px dashed border around nothing, smaller than its cell: 12px square, 11px
+ * circle, 9px diamond. Its node keeps the 16px box, 4px from the next.
+ */
+export const DashedFillIsSmallerInItsCell: Story = {
+  ...Fills,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const sizes = { square: 12, circle: 11, diamond: 9 };
+    for (const shape of MARK_SHAPES) {
+      const node = canvas.getByRole('img', {
+        name: `danger-${shape}, Danger dashed ${shape}`,
+      });
+      const style = getComputedStyle(markOf(node));
+      await expect(style.borderTopStyle, shape).toBe('dashed');
+      // 1.5px, which Chromium draws as 1px on a screen of one pixel per pixel.
+      await expect(style.borderTopWidth, shape).toMatch(/^1(\.5)?px$/);
+      await expect(style.backgroundColor, shape).toBe('rgba(0, 0, 0, 0)');
+      await expect(markOf(node).offsetWidth, shape).toBe(sizes[shape]);
+      await expect(style.rotate, shape).toBe(shape === 'diamond' ? '45deg' : 'none');
+      const box = node.getBoundingClientRect();
+      await expect([box.width, box.height], shape).toEqual([16, 16]);
+    }
+    const [first, second] = nodesOf(canvas.getByRole('list', { name: 'Dashed' })).map((node) =>
+      node.getBoundingClientRect()
+    ) as [DOMRect, DOMRect];
+    await expect(
+      Math.min(Math.abs(second.left - first.right), Math.abs(first.left - second.right))
+    ).toBe(4);
+  },
+};
+
+/**
+ * The five category colors are the theme's: in every theme a solid mark is the color of the
+ * theme's `--color-category-*` variable, and a hollow one has it as its border.
+ */
+export const CategoryColorsComeFromTheTheme: Story = {
+  ...Fills,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const mark = (name: string) => markOf(canvas.getByRole('img', { name }));
+    const probe = document.createElement('span');
+    document.body.append(probe);
+    try {
+      inEachTheme(() => {
+        for (const intent of ['teal', 'violet', 'orange', 'pink', 'indigo']) {
+          probe.style.backgroundColor = `var(--color-category-${intent})`;
+          const color = getComputedStyle(probe).backgroundColor;
+          const solid = mark(`${intent}-square, ${capitalized(intent)} solid square`);
+          const hollow = mark(`${intent}-square, ${capitalized(intent)} hollow square`);
+          expect(getComputedStyle(solid).backgroundColor, `${intent} solid`).toBe(color);
+          expect(getComputedStyle(hollow).borderTopColor, `${intent} hollow`).toBe(color);
+        }
+      });
+    } finally {
+      probe.remove();
+    }
+  },
+};
+
 // A marker of every intent, each on a hollow neutral square, after the groups of `Fills`.
 const INTENT_MARKERS: NodeGridMarker[] = INTENTS.map((intent) => ({
   id: `dot-${intent}`,
@@ -1535,8 +1707,9 @@ const MARKER_GROUP: NodeGridGroup = {
 
 /**
  * A mark is a graphic with no text: in every theme each solid mark and each marker's dot reach 3:1
- * against the card (WCAG 1.4.11). A hatched mark is the solid one's color, and so is a hollow one's
- * border, which reaches 3:1 too. Every mark and dot keeps its colors in forced colors.
+ * against the card (WCAG 1.4.11). A hatched mark is the solid one's color, and so is the border
+ * of a half, a hollow and a dashed one, which reach 3:1 too. Every mark and dot keeps its colors
+ * in forced colors.
  */
 export const StatesReachContrast: Story = {
   ...Fills,
@@ -1550,8 +1723,8 @@ export const StatesReachContrast: Story = {
     const mark = (name: string) => markOf(canvas.getByRole('img', { name }));
     const nodes = nodesOf(canvasElement);
     const dots = nodes.flatMap((node) => dotOf(node) ?? []);
-    // A flagged node in each fill, shape and intent, and the seven markers.
-    await expect(dots).toHaveLength(63 + 7);
+    // A flagged node in each fill, shape and intent, and the ten markers.
+    await expect(dots).toHaveLength(150 + 10);
     for (const element of [...nodes.map(markOf), ...dots]) {
       await expect(getComputedStyle(element).forcedColorAdjust).toBe('none');
     }
@@ -1563,11 +1736,17 @@ export const StatesReachContrast: Story = {
           const solid = mark(name('solid'));
           const hatched = mark(name('hatched'));
           const hollow = mark(name('hollow'));
+          const half = mark(name('half'));
+          const dashed = mark(name('dashed'));
           expectGraphicContrast(solid);
           const color = getComputedStyle(solid).backgroundColor;
           expect(getComputedStyle(hatched).backgroundColor, name('hatched')).toBe(color);
           expect(getComputedStyle(hollow).borderTopColor, name('hollow')).toBe(color);
           expectGraphicContrast(hollow, { property: 'border-color' });
+          expect(getComputedStyle(half).borderTopColor, name('half')).toBe(color);
+          expectGraphicContrast(half, { property: 'border-color' });
+          expect(getComputedStyle(dashed).borderTopColor, name('dashed')).toBe(color);
+          expectGraphicContrast(dashed, { property: 'border-color' });
         }
       }
       for (const dot of dots) expectGraphicContrast(dot);
@@ -1596,7 +1775,14 @@ export const StateClassPaintsAsTheMarks: Story = {
   play: async ({ canvas }) => {
     const paint = (element: Element) => {
       const style = getComputedStyle(element);
-      return [style.backgroundColor, style.borderTopWidth, style.borderTopColor, style.maskImage];
+      return [
+        style.backgroundColor,
+        style.backgroundImage,
+        style.borderTopWidth,
+        style.borderTopStyle,
+        style.borderTopColor,
+        style.maskImage,
+      ];
     };
     const swatches = within(canvas.getByRole('list', { name: 'Swatches' }));
     inEachTheme(() => {

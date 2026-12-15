@@ -1,19 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { nodeGridStateClass } from './nodeGridLook';
-import type { NodeGridIntent, NodeGridState } from './nodeGridModel';
+import type { NodeGridFill, NodeGridIntent, NodeGridState } from './nodeGridModel';
 
 const STRIPES =
   '[mask-image:repeating-linear-gradient(var(--node-grid-hatch-angle,135deg),#000_0_3px,transparent_3px_5px)]';
 
 // The step of each intent that reaches 3:1 on the card, light and sand first, then the dark themes.
+// The category colors (teal, violet, orange, pink, indigo) come from the theme.
 const FILLS: Record<NodeGridIntent, string> = {
   success: 'bg-green-600 dark:bg-green-500',
   warning: 'bg-amber-600 dark:bg-amber-500',
   danger: 'bg-red-500',
   info: 'bg-blue-500',
   neutral: 'bg-gray-500 dark:bg-gray-400',
-  teal: 'bg-teal-600 dark:bg-teal-500',
-  violet: 'bg-violet-500',
+  teal: 'bg-category-teal',
+  violet: 'bg-category-violet',
+  orange: 'bg-category-orange',
+  pink: 'bg-category-pink',
+  indigo: 'bg-category-indigo',
 };
 
 const INTENTS = Object.keys(FILLS) as NodeGridIntent[];
@@ -37,6 +41,42 @@ describe('nodeGridStateClass', () => {
       const hollow = nodeGridStateClass({ intent, fill: 'hollow' });
       expect(hollow).toBe(`border-2 ${FILLS[intent].replaceAll('bg-', 'border-')}`);
       expect(hollow).not.toMatch(/\bbg-/);
+    }
+  });
+
+  it('draws a half look as the border of hollow plus a fill of the lower half', () => {
+    const halves = new Set<string>();
+    for (const intent of INTENTS) {
+      const half = nodeGridStateClass({ intent, fill: 'half' });
+      for (const each of nodeGridStateClass({ intent, fill: 'hollow' }).split(' ')) {
+        expect(half.split(' '), `${intent} ${each}`).toContain(each);
+      }
+      const gradients = half
+        .split(' ')
+        .filter((name) => name.startsWith('bg-') && name.includes('linear-gradient'));
+      expect(gradients, intent).toHaveLength(1);
+      expect(gradients[0]).toMatch(/_50%/);
+      halves.add(half);
+    }
+    expect(halves.size).toBe(10);
+  });
+
+  it('draws a dashed look as a 1.5px dashed border of the same step, with no fill', () => {
+    for (const intent of INTENTS) {
+      const dashed = nodeGridStateClass({ intent, fill: 'dashed' });
+      expect(dashed).toBe(
+        `border-[1.5px] border-dashed ${FILLS[intent].replaceAll('bg-', 'border-')}`
+      );
+      expect(dashed).not.toMatch(/\bbg-/);
+    }
+  });
+
+  it('paints an unknown or missing fill as solid, as stored data may carry one', () => {
+    for (const intent of Object.keys(FILLS) as NodeGridIntent[]) {
+      expect(nodeGridStateClass({ intent, fill: 'bogus' as NodeGridFill })).toBe(FILLS[intent]);
+      expect(nodeGridStateClass({ intent, fill: null as unknown as NodeGridFill })).toBe(
+        FILLS[intent]
+      );
     }
   });
 
