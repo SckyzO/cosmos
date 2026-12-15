@@ -36,4 +36,20 @@ describe('freshnessOf', () => {
     expect(freshnessOf('', undefined, NOW)).toBe('stale');
     expect(freshnessOf('', 300, NOW)).toBe('stale');
   });
+
+  it('reads a since in the future as fresh with staleAfter, stale without', () => {
+    expect(freshnessOf(NOW + 5000, 300, NOW)).toBe('fresh');
+    expect(freshnessOf(NOW + 5000, undefined, NOW)).toBe('stale');
+  });
+
+  it('is stale, not never, for a since that does not parse', () => {
+    expect(freshnessOf('garbage', 300, NOW)).toBe('stale');
+    expect(freshnessOf('garbage', undefined, NOW)).toBe('stale');
+    expect(freshnessOf(NaN, 300, NOW)).toBe('stale');
+  });
+
+  it('is fresh at the very moment with staleAfter 0, stale a millisecond later', () => {
+    expect(freshnessOf(NOW, 0, NOW)).toBe('fresh');
+    expect(freshnessOf(NOW - 1, 0, NOW)).toBe('stale');
+  });
 });
