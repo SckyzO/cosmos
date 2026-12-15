@@ -104,7 +104,7 @@ const wordOf = (words: Readonly<Record<string, string>>, key: string) =>
 const partIssue = (part: string, raw: string | undefined, offered: readonly string[]) =>
   raw === undefined ? `no ${part}` : offered.includes(raw) ? undefined : `${part} "${raw}"`;
 
-const lookOf = ({ intent, fill, shape }: MarkStyle): NodeGridLook => ({
+const styleLook = ({ intent, fill, shape }: MarkStyle): NodeGridLook => ({
   kind: 'state',
   intent,
   fill,
@@ -312,7 +312,7 @@ export const MarkStylePicker = ({
           className
         )}
       >
-        <Glyph look={lookOf({ ...value, intent: drawnIntent })} />
+        <Glyph look={styleLook({ ...value, intent: drawnIntent })} />
         <span id={wordsId} className="min-w-0 flex-1 truncate text-gray-900 dark:text-white">
           {labels.value(
             wordOf(labels.intents, value.intent),
@@ -399,7 +399,7 @@ export const MarkStylePicker = ({
                   checked={checked}
                   tabIndex={radioTabIndex(checked, index, anyFill)}
                   onPick={() => pick({ fill })}
-                  look={lookOf({ ...value, intent: drawnIntent, fill })}
+                  look={styleLook({ ...value, intent: drawnIntent, fill })}
                   caption={wordOf(labels.fills, fill)}
                 />
               );
@@ -421,7 +421,7 @@ export const MarkStylePicker = ({
                   checked={checked}
                   tabIndex={radioTabIndex(checked, index, anyShape)}
                   onPick={() => pick({ shape })}
-                  look={lookOf({ ...value, intent: drawnIntent, shape })}
+                  look={styleLook({ ...value, intent: drawnIntent, shape })}
                   caption={wordOf(labels.shapes, shape)}
                 />
               );
