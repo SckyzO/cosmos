@@ -54,6 +54,10 @@ export type LineAreaChartProps = ChartProps &
     stacked?: boolean;
     /** Mark every data point with a dot. Default off: a dot appears under the pointer only. */
     markers?: boolean;
+    /** Bottom of the y axis. Default 0. A value below it stretches the axis to show it. */
+    min?: number;
+    /** Top of the y axis. Default: from the data. A value above it stretches the axis to show it, so no point is drawn off the chart. */
+    max?: number;
     /** The texts it writes, over `ChartLabelsProvider`'s `lineAreaChart` and `chart` and the English defaults. */
     labels?: Partial<CommonChartLabels & LineAreaChartLabels>;
   };
@@ -78,6 +82,8 @@ export const LineAreaChart = ({
   variant = 'area',
   stacked = false,
   markers = false,
+  min,
+  max,
 }: LineAreaChartProps) => {
   const labels = useChartLabels('lineAreaChart', LINE_AREA_CHART_LABELS, ownLabels);
   const uid = safeId(useId());
@@ -108,7 +114,13 @@ export const LineAreaChart = ({
       )}
       <CartesianGrid {...GRID_PROPS} />
       <XAxis dataKey="category" {...axis} {...xAxisTitle(xTitle)} />
-      <YAxis width="auto" tickFormatter={formatValue} {...axis} {...yAxisTitle(yTitle)} />
+      <YAxis
+        domain={[min ?? 0, max ?? 'auto']}
+        width="auto"
+        tickFormatter={formatValue}
+        {...axis}
+        {...yAxisTitle(yTitle)}
+      />
       {legendVisible && <Legend {...legendProps(legendPosition, hidden)} />}
       <Tooltip
         content={<ChartTooltip format={formatValue} />}
