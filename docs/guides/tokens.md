@@ -19,6 +19,10 @@ plain `var(--color-…)`.
   text (a dot, a beat, a day of uptime). Each one keeps 3:1 on the panel and on the page in all four
   themes (checked by the theme package's contrast check): `ok` and `warn` are a darker step in
   `light` and `sand`. They are fills: never set text in them
+- **Category** (theme-aware): `--color-category-{teal,violet,orange,pink,indigo}`, the fill of a
+  mark with no text, never a text color. Each one keeps 3:1 on the panel and on the page in all
+  four themes (checked by the theme package's contrast check). NodeGrid paints its category intents
+  with them
 - **Typography**: `--font-sans` (Outfit), `--font-mono` (JetBrains Mono), `--text-2xs` (11px),
   `--text-3xs` (10px)
 - **Shadows**: `--shadow-card`, `--shadow-card-hover`, `--shadow-focus-ring` and

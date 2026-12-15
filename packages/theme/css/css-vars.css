@@ -77,6 +77,9 @@
    * amber-600, which stays under 3:1 on sand and on the amber tint of a state chip. */
   --color-status-ok: #059669;
   --color-status-warn: #d06b05;
+  --color-category-teal: oklch(60% 0.118 184.704);
+  --color-category-orange: oklch(55.3% 0.195 38.402);
+  --color-category-indigo: oklch(51.1% 0.262 276.966);
 
   /* ── Chart series ──────────────────────────────────────────────────────── */
   /* Series 2 to 8 of the charts, after the accent (series 1 is
@@ -143,6 +146,9 @@
 
   --color-status-ok: #10b981;
   --color-status-warn: #f59e0b;
+  --color-category-teal: oklch(70.4% 0.14 182.503);
+  --color-category-orange: oklch(70.5% 0.213 47.604);
+  --color-category-indigo: oklch(67.3% 0.182 276.935);
 
   --color-text-base: #e5e5e5;
   --color-text-primary: #fff;
@@ -197,6 +203,9 @@
 
   --color-status-ok: #10b981;
   --color-status-warn: #f59e0b;
+  --color-category-teal: oklch(70.4% 0.14 182.503);
+  --color-category-orange: oklch(70.5% 0.213 47.604);
+  --color-category-indigo: oklch(67.3% 0.182 276.935);
 
   --color-text-base: #e4e7ec;
   --color-text-primary: #fff;

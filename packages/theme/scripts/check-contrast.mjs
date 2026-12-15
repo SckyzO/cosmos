@@ -392,9 +392,21 @@ const check = (theme, label, fg, bg, min) => {
 const rootVars = vars.get(':root');
 
 // The status colors (--color-status-*) fill marks with no text: a dot, a beat, a day of uptime.
+// The category colors (--color-category-*) are the same kind of fill: NodeGrid's category marks.
 // They default to the @theme static values and a theme may redeclare them in css-vars.css.
+const CATEGORY_NAMES = ['teal', 'violet', 'orange', 'pink', 'indigo'];
+for (const name of CATEGORY_NAMES) {
+  if (!themeTokens[`category-${name}`]) {
+    console.error(
+      `\nMissing category-${name}: declare --color-category-${name} in the @theme static block.`
+    );
+    process.exit(1);
+  }
+}
 const statusTokens = Object.fromEntries(
-  Object.entries(themeTokens).filter(([name]) => name.startsWith('status-'))
+  Object.entries(themeTokens).filter(
+    ([name]) => name.startsWith('status-') || name.startsWith('category-')
+  )
 );
 
 // Syntax highlighting tokens (--color-code-*), all read by CodeBlock + Shiki.
@@ -469,10 +481,12 @@ for (const theme of THEMES) {
     check(theme.id, 'border on card', color('gray-700'), color('gray-900'), 1.6);
   }
 
-  // The status colors, as the fill of a graphic (WCAG 1.4.11: 3:1) on the panel and on the page.
+  // The status and category colors, as the fill of a graphic (WCAG 1.4.11: 3:1) on the panel and
+  // on the page.
   for (const status of Object.keys(statusTokens)) {
     for (const surface of ['bg-panel', 'bg-base']) {
-      check(theme.id, 'status graphic', color(status), color(surface), 3);
+      const label = status.startsWith('category-') ? 'category graphic' : 'status graphic';
+      check(theme.id, label, color(status), color(surface), 3);
     }
   }
 

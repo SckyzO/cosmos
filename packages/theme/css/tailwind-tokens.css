@@ -53,13 +53,22 @@
  * a theme variable that a utility uses, so these are `static`: always in the
  * CSS, whatever the app's classes are. The status colors are the dark themes'
  * values: css-vars.css gives `ok` and `warn` a darker step in light and sand, so
- * every status graphic keeps 3:1 on its panel (WCAG 1.4.11). */
+ * every status graphic keeps 3:1 on its panel (WCAG 1.4.11). The category colors
+ * are the same kind of token: fills of a mark with no text, the step per theme in
+ * css-vars.css. */
 @theme static {
   /* ── Status colors — health indicators, badges, alerts ─────────────────── */
   --color-status-ok: #10b981;
   --color-status-warn: #f59e0b;
   --color-status-crit: #ef4444;
   --color-status-unknown: #6b7280;
+
+  /* ── Category colors — fills of a mark with no text (NodeGrid's categories) ── */
+  --color-category-teal: oklch(70.4% 0.14 182.503);
+  --color-category-violet: oklch(60.6% 0.25 292.717);
+  --color-category-orange: oklch(70.5% 0.213 47.604);
+  --color-category-pink: oklch(65.6% 0.241 354.308);
+  --color-category-indigo: oklch(67.3% 0.182 276.935);
 
   /* ── Brand palette (TailAdmin blue) — [data-accent] in css-vars.css swaps it ── */
   --color-brand-25: #f2f7ff;
