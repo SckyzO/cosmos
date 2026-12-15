@@ -1,7 +1,7 @@
 import { clsx } from 'clsx';
 import { useId, type ReactNode } from 'react';
 import { TooltipHelp } from '../ui/Tooltip';
-import { FormRowContext, type FormRowIds } from './fieldA11y';
+import { FormRowContext, type FormRowIds } from '../ui/formRowContext';
 
 export type FormRowProps = {
   label: string;

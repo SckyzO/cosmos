@@ -6,7 +6,7 @@ export * from './SegmentedControl';
 export * from './NumberInput';
 export * from './ZoomBar';
 export * from './FormRow';
-export type { FormRowIds } from './fieldA11y';
+export type { FormRowIds } from '../ui/formRowContext';
 export * from './ErrorSummary';
 export * from './AvatarUploader';
 export * from './PasswordInput';

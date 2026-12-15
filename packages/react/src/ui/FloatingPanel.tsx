@@ -13,7 +13,7 @@ import {
   type AnchorPlacement,
   type AnchorSide,
 } from '../hooks/useAnchorPosition';
-import { FormRowContext } from '../forms/fieldA11y';
+import { FormRowContext } from './formRowContext';
 import type { Direction } from '../hooks/direction';
 import { useExitTransition } from '../hooks/useExitTransition';
 import { HoldWhileClosed } from './HoldWhileClosed';

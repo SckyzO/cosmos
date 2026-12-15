@@ -2,7 +2,7 @@ import { clsx } from 'clsx';
 import { useId, useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useExitTransition } from '../hooks/useExitTransition';
-import { FormRowContext } from '../forms/fieldA11y';
+import { FormRowContext } from './formRowContext';
 import { Backdrop } from './Backdrop';
 import { HoldWhileClosed } from './HoldWhileClosed';
 import type { ModalProps, ModalSize } from './Modal';
