@@ -18,6 +18,7 @@ import {
   type FieldSize,
 } from './fieldRecipe';
 import { FieldMessage } from './FieldMessage';
+import { useFieldA11y } from './fieldA11y';
 import { RequiredMark } from './RequiredMark';
 
 export type InputProps = Omit<ComponentPropsWithRef<'input'>, 'size'> & {
@@ -79,9 +80,17 @@ export function Input({
   id,
   ref,
   'aria-describedby': describedBy,
+  'aria-label': ariaLabel,
+  'aria-labelledby': labelledBy,
   ...rest
 }: InputProps) {
   const generatedId = useId();
+  // In a FormRow the row's label names the field, unless it has a name of its own, and the row's
+  // description is the last it is described by.
+  const row = useFieldA11y(
+    { 'aria-label': ariaLabel, 'aria-labelledby': labelledBy },
+    { ownLabel: !!label }
+  );
   // HTML keeps `dir="auto"` off password fields, so how a hidden value aligns says nothing of
   // what is typed: it keeps the page's direction until it is shown.
   const plaintext = rest.type !== 'password' && FIELD_PLAINTEXT;
@@ -89,10 +98,15 @@ export function Input({
   const descId = `${inputId}-desc`;
   const successText = error ? undefined : success || undefined;
   const hasDesc = !!(error || successText || description);
-  // The caller's ids (a strength meter, a hint below the field) come after the field's own message.
-  const describedByIds = [hasDesc && descId, describedBy].filter(Boolean).join(' ') || undefined;
+  // The caller's ids (a strength meter, a hint below the field) come after the field's own message,
+  // then the row's description.
+  const describedByIds =
+    [hasDesc && descId, describedBy, row['aria-describedby']].filter(Boolean).join(' ') ||
+    undefined;
   const controlProps = {
     readOnly,
+    'aria-label': row['aria-label'],
+    'aria-labelledby': row['aria-labelledby'],
     'aria-describedby': describedByIds,
     'aria-invalid': error ? true : undefined,
     'aria-required': required || undefined,

@@ -308,6 +308,82 @@ comes before it: a currency sign, a protocol.
 - `controls="none"` draws the field alone, start-aligned like the stacked layout, for a price or an
   amount where a step of one means nothing. The arrow keys of the field still step by `step`.
 
+## Form footer
+
+Storybook: [Form Footer](https://sckyzo.github.io/cosmos/?path=/docs/forms-form-footer--docs).
+
+`FormFooter` is the Cancel and Save row of a form. With `sticky` it is a bar stuck to the bottom of
+its scroll container, 16px above the edge: a raised surface with a border and a shadow of its own
+(`bordered` does not apply), the buttons wrapping under `extra` on a narrow screen. The container is
+the footer's nearest scrollable ancestor, or the page when it scrolls on the window.
+
+While a sticky footer is mounted it sets `scroll-padding-bottom` on that container to its own height
+plus its distance from the edge (16px, or the `bottom` you give it), kept current as it resizes,
+and puts back the value the container had when it goes (a `style` of your own, or none). The
+container is found once, when the footer mounts. A field that takes the focus is then scrolled clear of the bar
+(WCAG 2.4.11), with nothing for the page to add. With two sticky footers in one container the last
+one mounted sets the padding, and the container gets its own value back once both are gone.
+
+`submitDescribedBy` is the id of the element that says why the submit button is disabled; it goes in
+the button's `aria-describedby`. It applies to the built-in submit button only, not to buttons you
+pass as `children`.
+
+```tsx
+<form id="settings">
+  {/* fields */}
+  <p id="why-disabled">Change a setting to save.</p>
+  <FormFooter
+    sticky
+    formId="settings"
+    submitDisabled={!dirty}
+    submitDescribedBy="why-disabled"
+    onCancel={reset}
+  />
+</form>
+```
+
+## Form row
+
+Storybook: [Form Row](https://sckyzo.github.io/cosmos/?path=/docs/forms-form-row--docs).
+
+`FormRow` puts a label and its description at the start of a row and the control at the end. The
+Cosmos controls inside read the row: it names them and describes them. That now includes `Input`
+and `Textarea` (and so `PasswordInput`), after `Toggle`, `NumberInput`, `SearchInput`, `Select` and
+`SegmentedControl`. A control with a name of its own keeps it: an `aria-label`, or a `label` for
+`Input` and `Textarea`. The row's description comes last among the ids a field is described by,
+after its own message and the `aria-describedby` you pass.
+
+For any other control, `children` may be a function. It gets `{ labelId, descriptionId }`, and the
+control puts them where they belong. There is no `cloneElement`: a wrapper component between the row
+and the control would swallow what it clones.
+
+```tsx
+<FormRow label="Region" description="Where the cluster runs">
+  {({ labelId, descriptionId }) => (
+    <select aria-labelledby={labelId} aria-describedby={descriptionId}>
+      …
+    </select>
+  )}
+</FormRow>
+```
+
+`descriptionId` is `undefined` when the row has no description. `FormRowIds` is the type of the
+argument.
+
+## Toggle
+
+Storybook: [Toggle](https://sckyzo.github.io/cosmos/?path=/docs/forms-toggle--docs).
+
+A `Toggle` is named like an `Input`, first match wins: the `aria-label` or `aria-labelledby` you
+pass, then its own `label`, then the label of the `FormRow` it sits in (which applies only when the
+`Toggle` has no label of its own). Its `description` is always its accessible description, joined
+to the one of the `FormRow` and to any `aria-describedby` you pass, and never part of its name.
+Label and description stay inside the `<label>`, so a click on either flips the switch.
+
+This changes a name: a switch with the label "Sound" and a description used to be named "Sound Two
+short tones…", and is now named "Sound". A test that finds it by its label and description together
+must use the label, and can check the description with `toHaveAccessibleDescription`.
+
 ## Line items editor
 
 Storybook: [Line Items Editor](https://sckyzo.github.io/cosmos/?path=/docs/forms-line-items-editor--docs).

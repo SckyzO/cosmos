@@ -9,6 +9,7 @@ export * from './TimeRangeSelect';
 export { TIME_RANGES, rangeParts } from './timeRangeOptions';
 export type { TimeRangeOption, TimeRangeUnit } from './timeRangeOptions';
 export * from './FormRow';
+export type { FormRowIds } from '../ui/formRowContext';
 export * from './ErrorSummary';
 export * from './AvatarUploader';
 export * from './PasswordInput';

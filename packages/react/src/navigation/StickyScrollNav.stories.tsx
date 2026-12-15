@@ -8,8 +8,21 @@ import {
   mobileViewport,
   startOffset,
 } from '../storybook-helpers';
-import { indicatorGap, indicatorOf, isSliding, tokenMs, transitionMs } from '../storybook-motion';
+import {
+  indicatorGap,
+  indicatorOf,
+  isSliding,
+  reduceMotion,
+  tokenMs,
+  transitionMs,
+} from '../storybook-motion';
 import { LabelsProvider } from '../labels/LabelsProvider';
+import { FormFooter } from '../forms/FormFooter';
+import { FormRow } from '../forms/FormRow';
+import { Input } from '../forms/Input';
+import { Textarea } from '../forms/Textarea';
+import { Toggle } from '../forms/Toggle';
+import { SectionCard } from '../templates/SectionCard';
 
 const meta = {
   title: 'Navigation/Sticky Scroll Nav',
@@ -256,6 +269,327 @@ export const OnNavigateReplacesTheScroll: Story = {
   },
 };
 
+// ── Vertical, and where the focus goes ──────────────────────────────────────
+
+const desktopViewport = { viewport: { value: 'desktop', isRotated: false } } as const;
+const tabletViewport = { viewport: { value: 'tablet', isRotated: false } } as const;
+
+// A two-column grid of the story's own: the vertical nav in the first column, the sections in the
+// second, each with a button so that a Tab after a jump has somewhere to land.
+const VerticalPage = () => (
+  <div className="bg-[var(--color-bg-base)] p-6">
+    <div className="h-[420px] overflow-y-auto rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+      <div className="grid gap-6 lg:grid-cols-[14rem_1fr]">
+        <StickyScrollNav orientation="vertical" sections={SETTINGS} topOffset={8} />
+        <div>
+          {SETTINGS.map(({ id, label }) => (
+            <section key={id} id={id} aria-label={label} className="min-h-[320px] pt-6">
+              <h2 className="text-lg font-semibold">{label}</h2>
+              <button type="button" className="mt-3 rounded-lg border px-3 py-1 text-sm">
+                {`Edit ${label.toLowerCase()}`}
+              </button>
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+/**
+ * The vertical nav is named, marks the section under its top as the box scrolls, and a click on
+ * an item puts that section's top on its own and the focus on the section: the next Tab goes into
+ * it, not back to the nav.
+ */
+export const VerticalChecks: Story = {
+  globals: desktopViewport,
+  tags: ['!dev', '!autodocs'],
+  render: () => <VerticalPage />,
+  play: async ({ canvas }) => {
+    const nav = canvas.getByRole('navigation', { name: 'On this page' });
+    const box = nav.parentElement!.closest<HTMLElement>('.overflow-y-auto')!;
+    const item = (name: string) => canvas.getByRole('button', { name });
+    await expect(item('Profile')).toHaveAttribute('aria-current', 'location');
+
+    // One item per line, as wide as the list.
+    const profile = item('Profile').getBoundingClientRect();
+    const billing = item('Billing').getBoundingClientRect();
+    await expect(billing.top).toBeGreaterThan(profile.bottom - 1);
+    await expect(Math.abs(billing.width - profile.width)).toBeLessThan(1);
+
+    // Scrolled by hand until a section's top reaches the top of the nav: its item takes the mark.
+    const security = canvas.getByRole('region', { name: 'Security' });
+    box.scrollBy({ top: topOf(security) - topOf(nav), behavior: 'instant' });
+    await waitFor(() => expect(item('Security')).toHaveAttribute('aria-current', 'location'), {
+      timeout: 3000,
+    });
+    await expect(nav.querySelectorAll('[aria-current="location"]')).toHaveLength(1);
+    // The marker follows it.
+    await waitFor(() => sitsOn(indicatorOf(nav), item('Security')));
+
+    // A click on the third item.
+    box.scrollTo({ top: 0, behavior: 'instant' });
+    await waitFor(() => expect(item('Profile')).toHaveAttribute('aria-current', 'location'));
+    await userEvent.click(item('Security'));
+    await waitFor(() => expect(Math.abs(topOf(security) - topOf(nav))).toBeLessThanOrEqual(4), {
+      timeout: 3000,
+    });
+    await expect(security).toHaveFocus();
+    await userEvent.tab();
+    await expect(document.activeElement).not.toBe(security);
+    await expect(security.contains(document.activeElement)).toBe(true);
+  },
+};
+
+/** Under the reduced motion setting a jump lands at once: the scroll is not smooth. */
+export const JumpIsInstantUnderReducedMotionChecks: Story = {
+  globals: desktopViewport,
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div>
+      <VerticalPage />
+      <div className="bg-[var(--color-bg-base)] p-6">
+        <StickyScrollNav sections={SECTIONS} labels={{ landmark: 'Page row' }} />
+        {SECTIONS.map(({ id, label }) => (
+          <section key={id} id={id} aria-label={label} className="h-[120vh] pt-6">
+            <h2 className="text-lg font-semibold">{label}</h2>
+          </section>
+        ))}
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const restore = reduceMotion();
+    try {
+      // The vertical nav, in its box: the section is on the nav's top as the click returns.
+      const nav = canvas.getByRole('navigation', { name: 'On this page' });
+      const security = canvas.getByRole('region', { name: 'Security' });
+      await userEvent.click(within(nav).getByRole('button', { name: 'Security' }));
+      await expect(Math.abs(topOf(security) - topOf(nav))).toBeLessThanOrEqual(4);
+
+      // The row, on the page.
+      const row = canvas.getByRole('navigation', { name: 'Page row' });
+      const metrics = canvas.getByRole('region', { name: 'Metrics' });
+      await userEvent.click(within(row).getByRole('button', { name: 'Metrics' }));
+      await expect(Math.abs(topOf(metrics) - row.getBoundingClientRect().bottom)).toBeLessThan(1);
+    } finally {
+      restore();
+    }
+  },
+};
+
+const MANY = Array.from({ length: 40 }, (_, i) => ({ id: `part-${i}`, label: `Part ${i + 1}` }));
+
+/** A list taller than the screen scrolls inside the nav, which stays within the viewport. */
+export const VerticalListScrollsWhenTallChecks: Story = {
+  globals: desktopViewport,
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="bg-[var(--color-bg-base)] p-6">
+      <div className="grid gap-6 lg:grid-cols-[14rem_1fr]">
+        <StickyScrollNav orientation="vertical" sections={MANY} topOffset={16} />
+        <div>
+          {MANY.map(({ id, label }) => (
+            <section key={id} id={id} aria-label={label} className="h-40 pt-6">
+              <h2 className="text-lg font-semibold">{label}</h2>
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const nav = canvas.getByRole('navigation', { name: 'On this page' });
+    await expect(nav.getBoundingClientRect().height).toBeLessThanOrEqual(window.innerHeight - 16);
+    await expect(nav.scrollHeight).toBeGreaterThan(nav.clientHeight);
+    await expect(getComputedStyle(nav).overflowY).toBe('auto');
+    // The last item is reachable by scrolling the list.
+    nav.scrollTop = nav.scrollHeight;
+    await expect(canvas.getByRole('button', { name: 'Part 40' })).toBeVisible();
+  },
+};
+
+/** Below `lg` the vertical nav is the jump select: the list is not shown. */
+export const VerticalNarrowChecks: Story = {
+  globals: tabletViewport,
+  tags: ['!dev', '!autodocs'],
+  render: () => <VerticalPage />,
+  play: async ({ canvas }) => {
+    const menu = canvas.getByRole('combobox', { name: 'Jump to section' });
+    await expect(menu).toBeVisible();
+    await expect(canvas.queryByRole('button', { name: 'Billing' })).toBeNull();
+    const nav = canvas.getByRole('navigation', { name: 'On this page' });
+    const security = canvas.getByRole('region', { name: 'Security' });
+    menu.focus();
+    await userEvent.selectOptions(menu, 'security');
+    // The select is a bar above the sections here, not a column beside them: the section lands
+    // under it, heading in view.
+    await expectLandedBelow(nav, security, canvas.getByRole('heading', { name: 'Security' }));
+    // Picking an option is not leaving the control (WCAG 3.2.2): the select keeps the focus.
+    await expect(menu).toHaveFocus();
+  },
+};
+
+/** In the row too, a jump puts the focus on the section, so the next Tab goes into it. */
+export const RowJumpFocusChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="bg-[var(--color-bg-base)] p-6">
+      <StickyScrollNav sections={SECTIONS} />
+      {SECTIONS.map(({ id, label }) => (
+        <section key={id} id={id} aria-label={label} className="h-[120vh] pt-6">
+          <h2 className="text-lg font-semibold">{label}</h2>
+          <button type="button">{`Open ${label}`}</button>
+        </section>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const nav = canvas.getByRole('navigation', { name: 'On this page' });
+    const metrics = canvas.getByRole('region', { name: 'Metrics' });
+    await userEvent.click(within(nav).getByRole('button', { name: 'Metrics' }));
+    await expect(metrics).toHaveFocus();
+    // Without scrolling by itself: the jump's own smooth scroll lands the section under the nav.
+    await expectLandedBelow(nav, metrics, canvas.getByRole('heading', { name: 'Metrics' }));
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: 'Open Metrics' })).toHaveFocus();
+  },
+};
+
+// ── A settings page ──────────────────────────────────────────────────────────
+
+const CLUSTER_SECTIONS = [
+  { id: 'cluster', label: 'Cluster' },
+  { id: 'alerting', label: 'Alerting' },
+  { id: 'retention', label: 'Retention' },
+  { id: 'access', label: 'Access' },
+];
+
+const NATIVE_SELECT =
+  'rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-white';
+
+const SettingsForm = () => (
+  <div className="h-[560px] overflow-y-auto rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+    {/* The grid is the page's own: the vertical nav draws its list and nothing around it. */}
+    <div className="grid gap-6 lg:grid-cols-[14rem_1fr]">
+      <StickyScrollNav orientation="vertical" sections={CLUSTER_SECTIONS} topOffset={0} />
+      <form className="min-w-0 space-y-6" onSubmit={(e) => e.preventDefault()}>
+        <SectionCard id="cluster" title="Cluster" desc="How the cluster is named in the UI.">
+          <div className="divide-y divide-gray-200 dark:divide-gray-800">
+            <div className="py-3">
+              <FormRow label="Name" description="Shown in the top bar.">
+                <div className="w-full sm:w-72">
+                  <Input defaultValue="Rack 12" />
+                </div>
+              </FormRow>
+            </div>
+            <div className="py-3">
+              <FormRow label="Description" description="A line for the people on call.">
+                <div className="w-full sm:w-72">
+                  <Textarea rows={3} defaultValue="Compute nodes of the first room." />
+                </div>
+              </FormRow>
+            </div>
+          </div>
+        </SectionCard>
+        <SectionCard id="alerting" title="Alerting" desc="What reaches you, and how.">
+          <div className="py-1">
+            <FormRow label="Email alerts" description="Critical alerts, by email, as they fire.">
+              <Toggle defaultChecked />
+            </FormRow>
+          </div>
+          <div className="py-3">
+            <Toggle
+              label="Sound"
+              description="Two short tones when an alert fires while the page is open."
+            />
+          </div>
+        </SectionCard>
+        <SectionCard id="retention" title="Retention" desc="How long the data is kept.">
+          <div className="py-1">
+            <FormRow label="Metrics" description="Older samples are dropped.">
+              {({ labelId, descriptionId }) => (
+                <select
+                  aria-labelledby={labelId}
+                  aria-describedby={descriptionId}
+                  defaultValue="30"
+                  className={NATIVE_SELECT}
+                >
+                  <option value="7">7 days</option>
+                  <option value="30">30 days</option>
+                  <option value="90">90 days</option>
+                </select>
+              )}
+            </FormRow>
+          </div>
+        </SectionCard>
+        <SectionCard id="access" title="Access" desc="Who can reach the UI.">
+          <div className="py-1">
+            <FormRow label="Allowed network" description="CIDR range of the admin network.">
+              <div className="w-full sm:w-72">
+                <Input defaultValue="10.20.0.0/16" />
+              </div>
+            </FormRow>
+          </div>
+        </SectionCard>
+        <FormFooter sticky onCancel={fn()} extra="Unsaved changes." align="between" />
+      </form>
+    </div>
+  </div>
+);
+
+/**
+ * A settings page. The vertical nav sits in a column of the page's own grid, beside four cards that
+ * hold rows of fields, and follows the reading. A jump puts a card on the top of the nav and the
+ * focus on it. The Save bar stays at the bottom of the box, and a field it covers is scrolled
+ * clear of it when it takes the focus. Below `lg` the list is the jump select.
+ */
+export const SettingsPage: Story = {
+  parameters: { layout: 'padded' },
+  render: () => <SettingsForm />,
+};
+
+/**
+ * The settings page on a desktop: a jump puts the card on the top of the nav and the focus on it,
+ * and the sticky footer's padding is set on the box the nav and the cards scroll in.
+ */
+export const SettingsPageDesktopChecks: Story = {
+  ...SettingsPage,
+  tags: ['!dev', '!autodocs'],
+  globals: desktopViewport,
+  play: async ({ canvas }) => {
+    const nav = canvas.getByRole('navigation', { name: 'On this page' });
+    const box = nav.parentElement!.parentElement!;
+    const alerting = canvas.getByRole('region', { name: 'Alerting' });
+    await userEvent.click(within(nav).getByRole('button', { name: 'Alerting' }));
+    await waitFor(() => expect(Math.abs(topOf(alerting) - topOf(nav))).toBeLessThanOrEqual(4), {
+      timeout: 3000,
+    });
+    await expect(alerting).toHaveFocus();
+    await expect(alerting).toHaveAttribute('id', 'alerting');
+
+    const bar = canvas.getByRole('button', { name: 'Save changes' }).parentElement!.parentElement!;
+    await expect(getComputedStyle(box).overflowY).toBe('auto');
+    await waitFor(() =>
+      expect(parseFloat(getComputedStyle(box).scrollPaddingBottom)).toBeCloseTo(
+        bar.getBoundingClientRect().height + 16,
+        0
+      )
+    );
+  },
+};
+
+/** The settings page at the phone width: the nav is the select, and nothing runs off the screen. */
+export const SettingsPageMobileChecks: Story = {
+  ...SettingsPage,
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  play: async ({ canvas }) => {
+    expectNoHorizontalOverflow();
+    await expect(canvas.getByRole('combobox', { name: 'Jump to section' })).toBeVisible();
+  },
+};
+
 // ── Phones: the jump menu ───────────────────────────────────────────────────
 
 /** Below `sm` the row of buttons folds into a menu that names the current section. */
@@ -314,6 +648,24 @@ export const JumpMenuMovesToThePickedSection: Story = {
   },
 };
 
+/** In the row's layout too, the jump select scrolls and keeps the focus: the section does not take it. */
+export const JumpMenuKeepsItsFocus: Story = {
+  globals: mobileViewport,
+  tags: ['!dev', '!autodocs'],
+  render: () => <LongPage topOffset={0} />,
+  play: async ({ canvas }) => {
+    const menu = canvas.getByRole('combobox', { name: 'Jump to section' });
+    menu.focus();
+    await userEvent.selectOptions(menu, 'metrics');
+    await expectLandedBelow(
+      canvas.getByRole('navigation', { name: 'On this page' }),
+      canvas.getByRole('region', { name: 'Metrics' }),
+      canvas.getByRole('heading', { name: 'Metrics' })
+    );
+    await expect(menu).toHaveFocus();
+  },
+};
+
 /** With `onNavigate` the menu hands over the section id too. */
 export const JumpMenuCallsOnNavigate: Story = {
   globals: mobileViewport,
@@ -343,7 +695,7 @@ export const DesktopHasNoJumpMenu: Story = {
 
 /**
  * The first section is at the start edge of the row: on the right where the page reads right to
- * left. One row only: the nav has no name to tell two landmarks apart.
+ * left. One row only: the checks read the first nav of the page.
  */
 export const SectionsRunFromTheStartEdge: Story = {
   tags: ['!dev', '!autodocs'],

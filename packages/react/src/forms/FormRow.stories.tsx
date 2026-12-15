@@ -3,13 +3,18 @@ import { useState } from 'react';
 import { expect, within } from 'storybook/test';
 import {
   bothDirections,
+  portalDocsParams,
   expectMirrored,
   expectBeyondEnd,
   expectNoHorizontalOverflow,
   mobileViewport,
   startOffset,
 } from '../storybook-helpers';
+import { Modal } from '../ui/Modal';
+import { Popover } from '../ui/Popover';
 import { FormRow } from './FormRow';
+import { Input } from './Input';
+import { Textarea } from './Textarea';
 import { Toggle } from './Toggle';
 import { Select } from './Select';
 import { NumberInput } from './NumberInput';
@@ -144,6 +149,98 @@ export const ExplicitPropsWinOverRow: Story = {
   play: async ({ canvas }) => {
     const toggle = canvas.getByRole('switch', { name: 'Refresh automatically' });
     await expect(toggle).toHaveAttribute('id', 'auto');
+  },
+};
+
+/**
+ * An `Input` and a `Textarea` with no label of their own are named by the row's label and
+ * described by its description, and so is any other control a function child hands the ids to.
+ */
+export const AnyControlChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="max-w-xl">
+      <FormRow label="Hostname" description="The name the cluster answers to">
+        <Input />
+      </FormRow>
+      <FormRow label="Notes" description="Shown to the next person on call">
+        <Textarea />
+      </FormRow>
+      <FormRow label="Region" description="Where the cluster runs">
+        {({ labelId, descriptionId }) => (
+          <select aria-labelledby={labelId} aria-describedby={descriptionId}>
+            <option>Paris</option>
+            <option>Lyon</option>
+          </select>
+        )}
+      </FormRow>
+      <FormRow label="Contact" description="Row description">
+        <Input label="Email" description="Own hint" />
+      </FormRow>
+      <p id="host-hint">Host hint</p>
+      <FormRow label="Comment" description="Row description">
+        <Textarea aria-describedby="host-hint" />
+      </FormRow>
+      <FormRow label="Alias" description="Row description">
+        <Input aria-label="Short name" />
+      </FormRow>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('textbox', { name: 'Hostname' })).toHaveAccessibleDescription(
+      'The name the cluster answers to'
+    );
+    await expect(canvas.getByRole('textbox', { name: 'Notes' })).toHaveAccessibleDescription(
+      'Shown to the next person on call'
+    );
+    await expect(canvas.getByRole('combobox', { name: 'Region' })).toHaveAccessibleDescription(
+      'Where the cluster runs'
+    );
+    // Its own label names it, the row's label does not. Its own hint comes before the row's.
+    const email = canvas.getByRole('textbox', { name: 'Email' });
+    await expect(email).toHaveAccessibleDescription('Own hint Row description');
+    // An aria-label of its own wins over the row's label.
+    await expect(canvas.getByRole('textbox', { name: 'Short name' })).toHaveAccessibleDescription(
+      'Row description'
+    );
+    // The host's own ids come before the row's: both describe it.
+    await expect(canvas.getByRole('textbox', { name: 'Comment' })).toHaveAccessibleDescription(
+      'Host hint Row description'
+    );
+    await expect(canvas.queryByRole('textbox', { name: 'Contact' })).toBeNull();
+  },
+};
+
+/**
+ * A dialog or a panel opened from inside a row is not part of it: a control in it is not named or
+ * described by the row's label and description, though a portal keeps the React context.
+ */
+export const OverlaysDoNotInheritTheRow: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
+  render: () => (
+    <FormRow label="Row label" description="Row description">
+      <div>
+        <Popover defaultOpen>
+          <Popover.Trigger>Open panel</Popover.Trigger>
+          <Popover.Content aria-label="Panel">
+            <Input label="In panel" />
+          </Popover.Content>
+        </Popover>
+        <Modal open onClose={() => undefined} ariaLabel="Dialog">
+          <Input label="In dialog" />
+        </Modal>
+      </div>
+    </FormRow>
+  ),
+  play: async () => {
+    const body = within(document.body);
+    for (const name of ['In panel', 'In dialog']) {
+      const field = await body.findByRole('textbox', { name });
+      // Its own label names it, and the row's description does not describe it.
+      await expect(field).not.toHaveAttribute('aria-describedby');
+      await expect(field).not.toHaveAccessibleDescription('Row description');
+    }
   },
 };
 

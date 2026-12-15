@@ -1,14 +1,20 @@
 import { clsx } from 'clsx';
 import { useId, type ReactNode } from 'react';
 import { TooltipHelp } from '../ui/Tooltip';
-import { FormRowContext } from './fieldA11y';
+import { FormRowContext, type FormRowIds } from '../ui/formRowContext';
 
 export type FormRowProps = {
   label: string;
   description?: string;
   /** Renders a `(?)` help icon next to the label. */
   tooltip?: string;
-  children: ReactNode;
+  /**
+   * The control. A function gets the ids of the label and the description, for a control that does
+   * not read the row by itself (a native `<select>`): `aria-labelledby={labelId}` and
+   * `aria-describedby={descriptionId}`. A wrapper component between the row and the control
+   * swallows what a `cloneElement` would hand it, so the ids come as arguments.
+   */
+  children: ReactNode | ((ids: FormRowIds) => ReactNode);
   className?: string;
 };
 
@@ -18,14 +24,16 @@ export type FormRowProps = {
  * above the control, which takes the row's width; a switch (`Toggle`) stays beside its
  * label, as phones show a setting that turns on and off. Pair multiple FormRows inside a
  * `divide-y` container to build settings panels. The Cosmos controls inside
- * (Toggle, NumberInput, SearchInput, Select, SegmentedControl) take the
- * label as their name and the description as their description; any other
- * control needs its own `aria-label`.
+ * (Input, Textarea, Toggle, NumberInput, SearchInput, Select, SegmentedControl) take the
+ * label as their name and the description as their description, unless they have a name of their
+ * own (`aria-label`, or a `label` for Input, Textarea and Toggle). Any other control takes a
+ * function as `children` and puts the ids it is given on itself, or has its own `aria-label`.
  */
 export const FormRow = ({ label, description, tooltip, children, className }: FormRowProps) => {
   const id = useId();
   const labelId = `${id}-label`;
   const descriptionId = description ? `${id}-desc` : undefined;
+  const ids = { labelId, descriptionId };
   return (
     <div
       className={clsx(
@@ -46,8 +54,8 @@ export const FormRow = ({ label, description, tooltip, children, className }: Fo
         )}
       </div>
       <div className="shrink-0">
-        <FormRowContext.Provider value={{ labelId, descriptionId }}>
-          {children}
+        <FormRowContext.Provider value={ids}>
+          {typeof children === 'function' ? children(ids) : children}
         </FormRowContext.Provider>
       </div>
     </div>

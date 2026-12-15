@@ -11,6 +11,7 @@ import {
   fieldClass,
   type FieldSize,
 } from './fieldRecipe';
+import { useFieldA11y } from './fieldA11y';
 import { RequiredMark } from './RequiredMark';
 
 export type TextareaResize = 'none' | 'vertical' | 'horizontal' | 'both';
@@ -71,9 +72,18 @@ export function Textarea({
   defaultValue,
   onChange,
   ref,
+  'aria-label': ariaLabel,
+  'aria-labelledby': labelledBy,
+  'aria-describedby': describedBy,
   ...rest
 }: TextareaProps) {
   const generatedId = useId();
+  // In a FormRow the row's label names the field, unless it has a name of its own, and the row's
+  // description comes after its own message and the ids the host passes.
+  const row = useFieldA11y(
+    { 'aria-label': ariaLabel, 'aria-labelledby': labelledBy },
+    { ownLabel: !!label }
+  );
   const fieldId = id ?? rest.name ?? generatedId;
   // Tracks the text for the counter; the native field keeps its own value and default.
   const [currentValue, setCurrentValue] = useControllableState({
@@ -116,7 +126,12 @@ export function Textarea({
         value={value}
         defaultValue={defaultValue}
         onChange={(e) => setCurrentValue(e.target.value, e)}
-        aria-describedby={hasDesc ? descId : undefined}
+        aria-label={row['aria-label']}
+        aria-labelledby={row['aria-labelledby']}
+        aria-describedby={
+          [hasDesc && descId, describedBy, row['aria-describedby']].filter(Boolean).join(' ') ||
+          undefined
+        }
         aria-invalid={error || overLimit ? true : undefined}
         aria-required={required || undefined}
         required={required}

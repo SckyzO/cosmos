@@ -1060,7 +1060,7 @@ export const frenchLabels: CosmosLabels = {
     progress: 'Progression',
     step: (step) => `Étape ${step}`,
   },
-  stickyScrollNav: { jump: 'Aller à la section' },
+  stickyScrollNav: { jump: 'Aller à la section', landmark: 'Sur cette page' },
   tag: { remove: (name) => (name ? `Retirer ${name}` : 'Retirer') },
   tagInput: {
     suggestions: 'Suggestions',

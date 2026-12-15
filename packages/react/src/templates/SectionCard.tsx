@@ -230,6 +230,8 @@ const ACCENT_SIDE: Record<SectionCardAccentSide, string> = {
 };
 
 export type SectionCardProps = {
+  /** On the root `<section>`, so a link or a section list can jump to the card. */
+  id?: string;
   /** Section title */
   title: string;
   /**
@@ -399,6 +401,7 @@ export type SectionCardProps = {
  * `accent` emphasise one card among the others.
  */
 export const SectionCard = ({
+  id,
   title,
   as: Heading = 'h3',
   titleRef,
@@ -569,6 +572,7 @@ export const SectionCard = ({
   );
   return (
     <section
+      id={id}
       aria-labelledby={titleId}
       aria-busy={loading || undefined}
       className={clsx('flex flex-col', halo && ['relative isolate', HALO_HUES[intent]], className)}

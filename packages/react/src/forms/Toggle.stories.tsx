@@ -14,6 +14,7 @@ import {
   startOffset,
 } from '../storybook-helpers';
 import { Button } from '../ui/Button';
+import { FormRow } from './FormRow';
 import { Toggle, type ToggleIntent } from './Toggle';
 
 const meta = {
@@ -509,5 +510,62 @@ export const ThumbTravelsFromTheStartInRightToLeft: Story = {
       );
     }
     expectMirrored(canvasElement, (box) => within(box).getByText('Off'));
+  },
+};
+
+/**
+ * A switch is named like an input: the host's `aria-label`, else its own `label`, else the label
+ * of the FormRow it sits in. Its description is always its accessible description, never part of
+ * its name, and a click on the description flips the switch.
+ */
+export const NameChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="max-w-xl space-y-4">
+      <div role="group" aria-label="Alone">
+        <Toggle label="Sound" description="Two short tones when a job ends." />
+      </div>
+      <div role="group" aria-label="Own label">
+        <FormRow label="Row label" description="Row description">
+          <Toggle label="Own label" description="Own description" />
+        </FormRow>
+      </div>
+      <div role="group" aria-label="Row label">
+        <FormRow label="Row label" description="Row description">
+          <Toggle description="Own description" />
+        </FormRow>
+      </div>
+      <div role="group" aria-label="Host name">
+        <FormRow label="Row label" description="Row description">
+          <Toggle label="Own label" aria-label="Host name" />
+        </FormRow>
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const alone = within(canvas.getByRole('group', { name: 'Alone' })).getByRole('switch', {
+      name: 'Sound',
+    });
+    await expect(alone).toHaveAccessibleDescription('Two short tones when a job ends.');
+    await expect(alone).toHaveAttribute('aria-checked', 'false');
+    // A click on the description flips it: both are inside the label.
+    await userEvent.click(canvas.getByText('Two short tones when a job ends.'));
+    await expect(alone).toHaveAttribute('aria-checked', 'true');
+
+    const own = within(canvas.getByRole('group', { name: 'Own label' })).getByRole('switch', {
+      name: 'Own label',
+    });
+    await expect(own).toHaveAccessibleDescription('Own description Row description');
+
+    const row = within(canvas.getByRole('group', { name: 'Row label' })).getByRole('switch', {
+      name: 'Row label',
+    });
+    await expect(row).toHaveAccessibleDescription('Own description Row description');
+
+    await expect(
+      within(canvas.getByRole('group', { name: 'Host name' })).getByRole('switch', {
+        name: 'Host name',
+      })
+    ).toBeVisible();
   },
 };
