@@ -36,3 +36,21 @@ export const kpiGridLayout = (
   const gridColumns = rows.reduce((lcm, size) => (lcm * size) / gcd(lcm, size), 1);
   return { gridColumns, spans: rows.flatMap((size) => Array(size).fill(gridColumns / size)) };
 };
+
+// The classes are written out in full so Tailwind finds them: one column below 30rem, then each
+// step reads the variables the grid and its cells set inline. `kpiGridModel.test.ts` keeps them
+// in step with `KPI_GRID_STEPS`.
+export const KPI_GRID_CLASSES: readonly string[] = [
+  '@min-[30rem]:grid-cols-(--kpi-grid-cols-2)',
+  '@min-[45rem]:grid-cols-(--kpi-grid-cols-3)',
+  '@min-[60rem]:grid-cols-(--kpi-grid-cols-4)',
+  '@min-[75rem]:grid-cols-(--kpi-grid-cols-5)',
+  '@min-[90rem]:grid-cols-(--kpi-grid-cols-6)',
+];
+export const KPI_CELL_CLASSES: readonly string[] = [
+  '@min-[30rem]:col-span-(--kpi-cell-span-2)',
+  '@min-[45rem]:col-span-(--kpi-cell-span-3)',
+  '@min-[60rem]:col-span-(--kpi-cell-span-4)',
+  '@min-[75rem]:col-span-(--kpi-cell-span-5)',
+  '@min-[90rem]:col-span-(--kpi-cell-span-6)',
+];

@@ -115,7 +115,9 @@ export type KpiCardProps = {
 const MUTED_ON_TINT = '[&_.text-gray-500]:text-gray-600 dark:[&_.text-gray-500]:text-gray-400';
 const MUTED_ON_SOLID = '[&_.text-gray-500]:text-inherit dark:[&_.text-gray-500]:text-inherit';
 
-// What takes the focus, or can be given it.
+// What a link or button card must not hold in `labelTrailing`: a link with an `href`, a button, a
+// field, a `summary` and anything with a `tabindex` other than -1. (Not `contenteditable` or an
+// `iframe`.)
 const TRAILING_FOCUSABLE =
   'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])';
 

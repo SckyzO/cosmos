@@ -369,7 +369,7 @@ chip and the value to its color.
 of its meaning, the accent for a neutral card, and its label, value and sub line stay readable on it
 in the four themes and on every accent, and the muted gray text inside it (a `TrendDelta`'s
 comparison) takes a darker shade in the light themes. Give the card a wider column with `className`
-(`lg:col-span-2`) when it leads a grid:
+(`lg:col-span-2`) when it leads a grid of your own (inside a `KpiGrid` it has no effect):
 
 ```tsx
 <KpiCard
@@ -439,9 +439,15 @@ and each card of a row takes an equal share of it, so the cards of a shorter las
 | 7     | 2 + 2 + 2 + 1 | 3 + 2 + 2 | 4 + 3 | 4 + 3 | 4 + 3 |
 
 Each card sits in a cell of its own and fills it to the height of the row. Only what
-`Children.toArray` keeps counts, so a card left out by a condition (`{hasGpu && <KpiCard … />}`) is
-dropped and the rows follow. A child component that returns `null` is still a child and still takes
-a cell: leave such a card out with a condition instead.
+`Children.toArray` keeps counts: a `false`, `null` or `undefined` child takes no cell, and the rows
+are laid out for the cards that remain, so a card left out by a condition
+(`{hasGpu && <KpiCard … />}`) is dropped. `0` and `''` are kept, so `{count > 0 && <KpiCard … />}`
+is the safe form. A child component that returns `null` is still a child and still takes a cell:
+leave such a card out with a condition instead.
+
+`KpiGrid` is a container with inline-size containment, so it needs a definite width: in a
+shrink-to-fit parent (a flex item without `flex-1`, `w-fit`, an inline block) it collapses. Inside
+it, a `className` such as `lg:col-span-2` on a card has no effect: each card fills its own cell.
 
 ```tsx
 <KpiGrid>

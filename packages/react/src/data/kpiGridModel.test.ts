@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { KPI_GRID_STEPS, kpiGridLayout, kpiGridRows } from './kpiGridModel';
+import {
+  KPI_CELL_CLASSES,
+  KPI_GRID_CLASSES,
+  KPI_GRID_STEPS,
+  kpiGridLayout,
+  kpiGridRows,
+} from './kpiGridModel';
 
 describe('KPI_GRID_STEPS', () => {
   it('fits two columns from 30rem and one more every 15rem, to six', () => {
@@ -73,5 +79,19 @@ describe('kpiGridLayout', () => {
           at += size;
         }
       }
+  });
+});
+
+describe('the class strings', () => {
+  // Tailwind reads the classes as written, so they stay literal: this keeps them with the steps.
+  it('write the threshold and the column count of each step', () => {
+    expect(KPI_GRID_CLASSES).toHaveLength(KPI_GRID_STEPS.length);
+    expect(KPI_CELL_CLASSES).toHaveLength(KPI_GRID_STEPS.length);
+    KPI_GRID_STEPS.forEach(({ minRem, columns }, i) => {
+      expect(KPI_GRID_CLASSES[i]).toContain(`@min-[${minRem}rem]:`);
+      expect(KPI_GRID_CLASSES[i]).toContain(`-${columns})`);
+      expect(KPI_CELL_CLASSES[i]).toContain(`@min-[${minRem}rem]:`);
+      expect(KPI_CELL_CLASSES[i]).toContain(`-${columns})`);
+    });
   });
 });
