@@ -2577,3 +2577,29 @@ export const ControlledResetChecks: Story = {
     await waitFor(() => expect(findRange(keeps, '26 to 40 of 40')).toBeInTheDocument());
   },
 };
+
+/** Without its card, the table has no frame of its own: the toolbar and the pager stay. */
+export const CardlessChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <DataTable
+      aria-label="Cardless"
+      rows={rows}
+      columns={columns}
+      rowKey={(r) => r.host}
+      defaultSearchValue=""
+      card={false}
+      data-shortcut-filter=""
+    />
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const root = canvasElement.querySelector<HTMLElement>('[data-shortcut-filter]')!;
+    const style = getComputedStyle(root);
+    await expect(style.borderTopWidth).toBe('0px');
+    await expect(style.borderBottomWidth).toBe('0px');
+    await expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    await expect(style.borderTopLeftRadius).toBe('0px');
+    await expect(canvas.getByRole('searchbox', { name: 'Search rows' })).toBeVisible();
+    await expect(canvas.getByRole('navigation', { name: 'Cardless pagination' })).toBeVisible();
+  },
+};

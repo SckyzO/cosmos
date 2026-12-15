@@ -255,6 +255,12 @@ export type DataTableProps<T> = DataAttributes & {
    */
   labels?: Partial<DataTableLabels>;
   className?: string;
+  /**
+   * Whether the table draws its own frame: the border, the rounded corners and the panel
+   * background. `false` drops them, for a table that sits in a card of the host's, under the card's
+   * header. The cells keep their inset. Default `true`.
+   */
+  card?: boolean;
 
   // ── Column filters ─────────────────────────────────────────────────────────
   /**
@@ -517,6 +523,7 @@ export const DataTable = <T,>({
   defaultColumnVisibility,
   onColumnVisibilityChange,
   mobileLayout = 'scroll',
+  card = true,
   ...dataAttributes
 }: DataTableProps<T>) => {
   const labels = useLabels('dataTable', DATA_TABLE_LABELS, ownLabels);
@@ -1316,7 +1323,10 @@ export const DataTable = <T,>({
       {...dataAttributes}
       data-density={density}
       className={clsx(
-        'flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-[var(--color-bg-panel)] dark:border-gray-800',
+        'flex flex-col overflow-hidden',
+        card
+          ? 'rounded-2xl border border-gray-200 bg-[var(--color-bg-panel)] dark:border-gray-800'
+          : undefined,
         // On paper every row prints: no height to scroll in, nothing clipped, so that the header
         // repeats on each page.
         'print:h-auto print:max-h-none print:overflow-visible',

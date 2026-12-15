@@ -342,6 +342,11 @@ builds them again on every render keeps the page. The reset is reported through
 `page` sees it held to the last page there is, never an empty one. With `manual`, a
 host that fetches on a search change and on a page change now fetches for both.
 
+`card={false}` drops the table's border, rounded corners and background, for a
+table inside a card of your own, under the card's header, so there is no second
+frame. The cells keep their inset; a card that runs the table edge to edge sets
+`--cosmos-table-inset`, as `SectionCard`'s `flush` does.
+
 `DataTable` and `SearchInput` pass `data-*` attributes through: `DataTable` puts
 them on its root, `SearchInput` on its `<input>`, the element its `ref` reaches. An
 app's keyboard shortcut layer can find either by an attribute of its own.
