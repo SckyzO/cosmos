@@ -73,6 +73,16 @@ const ALL_SHAPES: readonly NodeGridMark[] = ['square', 'diamond', 'circle'];
 
 const PLACEMENT = { side: 'bottom', align: 'start', offset: 6 } as const;
 
+// One width at each size, whatever the words: a trigger that grew with them would move in its row
+// (a FormRow puts the control at the end) and the panel under it would move between two picks.
+// Room for the longest style in English and in French ("Sarcelle, pointillé, losange"); longer
+// words are cut, and the trigger's name keeps them whole.
+const TRIGGER_WIDTH: Record<FieldSize, string> = {
+  sm: 'w-64',
+  md: 'w-72',
+  lg: 'w-80',
+};
+
 // An app stores its styles and reads them back (from JSON): a part can be missing, or be one of a
 // later version. The picker reads such a style as NodeGrid draws such a state: a missing or
 // unknown fill as solid, a shape as square, a missing color as gray. An unknown color stays in
@@ -295,7 +305,8 @@ export const MarkStylePicker = ({
         aria-describedby={a11y['aria-describedby']}
         onClick={() => setOpen(!open)}
         className={clsx(
-          'inline-flex max-w-full min-w-52 items-center gap-2 text-start',
+          'inline-flex max-w-full items-center gap-2 text-start',
+          TRIGGER_WIDTH[size],
           fieldClass({ size }),
           FIELD_PAD_X[size],
           className
@@ -312,7 +323,7 @@ export const MarkStylePicker = ({
         <ChevronDown
           aria-hidden="true"
           className={clsx(
-            'shrink-0 text-gray-500 transition-transform duration-(--cosmos-motion-base) dark:text-gray-400',
+            'shrink-0 text-gray-500 transition-transform duration-(--cosmos-motion-base) ease-(--cosmos-ease-in-out) dark:text-gray-400',
             FIELD_ICON_SIZE[size],
             open && 'rotate-180'
           )}
