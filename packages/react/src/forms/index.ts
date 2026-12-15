@@ -5,6 +5,9 @@ export * from './Toggle';
 export * from './SegmentedControl';
 export * from './NumberInput';
 export * from './ZoomBar';
+export * from './TimeRangeSelect';
+export { TIME_RANGES, rangeParts } from './timeRangeOptions';
+export type { TimeRangeOption, TimeRangeUnit } from './timeRangeOptions';
 export * from './FormRow';
 export * from './ErrorSummary';
 export * from './AvatarUploader';
@@ -69,6 +72,7 @@ export type {
   SearchInputLabels,
   SliderLabels,
   TagInputLabels,
+  TimeRangeSelectLabels,
   UploadQueueLabels,
   ZoomBarLabels,
 } from './labels';

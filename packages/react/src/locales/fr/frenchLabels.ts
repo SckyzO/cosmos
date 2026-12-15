@@ -1090,6 +1090,17 @@ export const frenchLabels: CosmosLabels = {
     'deep-blue': 'Passer au thème bleu nuit',
     system: 'Passer au thème du système',
   },
+  timeRangeSelect: {
+    range: 'Intervalle de temps',
+    pause: 'Pause',
+    resume: 'Reprendre',
+    last: (count, unit) => {
+      const feminine = unit !== 'day';
+      const noun = { second: 'seconde', minute: 'minute', hour: 'heure', day: 'jour' }[unit];
+      if (count === 1) return feminine ? `La dernière ${noun}` : `Le dernier ${noun}`;
+      return `Les ${count} ${feminine ? 'dernières' : 'derniers'} ${noun}s`;
+    },
+  },
   toaster: { close: 'Fermer la notification', region: 'Notifications' },
   tooltipHelp: { label: 'Aide', info: 'Plus d’informations' },
   topbar: { moreActions: 'Plus d’actions' },

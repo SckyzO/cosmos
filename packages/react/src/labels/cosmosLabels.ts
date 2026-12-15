@@ -50,6 +50,7 @@ import type {
   SearchInputLabels,
   SliderLabels,
   TagInputLabels,
+  TimeRangeSelectLabels,
   UploadQueueLabels,
   ZoomBarLabels,
 } from '../forms/labels';
@@ -264,6 +265,7 @@ export type CosmosLabels = {
   tag: TagLabels;
   tagInput: TagInputLabels;
   themeToggle: ThemeToggleLabels;
+  timeRangeSelect: TimeRangeSelectLabels;
   toaster: ToasterLabels;
   tooltipHelp: TooltipHelpLabels;
   topbar: TopbarLabels;

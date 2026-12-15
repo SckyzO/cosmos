@@ -49,6 +49,7 @@ import {
   SEARCH_INPUT_LABELS,
   SLIDER_LABELS,
   TAG_INPUT_LABELS,
+  TIME_RANGE_SELECT_LABELS,
   UPLOAD_QUEUE_LABELS,
   ZOOM_BAR_LABELS,
 } from '../forms/labels';
@@ -265,6 +266,7 @@ export const englishLabels: EnglishLabels = {
   tag: TAG_LABELS,
   tagInput: TAG_INPUT_LABELS,
   themeToggle: THEME_TOGGLE_LABELS,
+  timeRangeSelect: TIME_RANGE_SELECT_LABELS,
   toaster: TOASTER_LABELS,
   tooltipHelp: TOOLTIP_HELP_LABELS,
   topbar: TOPBAR_LABELS,
