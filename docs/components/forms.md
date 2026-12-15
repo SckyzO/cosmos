@@ -254,6 +254,27 @@ closed field is drawn by Cosmos in every browser. The open list is the browser's
 - For a list that looks the same in every browser, with typing to filter, descriptions or an icon on
   each option, use [`Combobox`](#combobox-with-typed-text).
 
+## Time range select
+
+Storybook: [Time Range Select](https://sckyzo.github.io/cosmos/?path=/docs/forms-time-range-select--docs).
+
+`TimeRangeSelect` picks the window of a chart or a page: a `Select` of relative ranges and, when you
+want one, a Pause button for the data behind it.
+
+- `ranges` defaults to `TIME_RANGES` (5, 15 and 30 minutes, 1, 6 and 24 hours, 7 days). Each is
+  `{ value: '15m', ms: 900000, label? }`. `TIME_RANGES` is exported, so a page that got `'6h'` from
+  its URL finds the `ms` behind it.
+- A range with no `label` reads `labels.last(count, unit)`, from its `ms`: the largest unit that
+  divides it, except that a single day is 24 hours. So the defaults read "Last 5 minutes", "Last
+  hour", "Last 24 hours", "Last 7 days", and the French dictionary writes them with the right
+  article and agreement.
+- `value`, `defaultValue` and `onChange(value)` are the usual pair, and the first range is the
+  default. The Pause button shows when `paused`, `defaultPaused` or `onPausedChange` is given, with
+  the same pair. It reads "Pause" with a pause icon, "Resume" with a play icon once paused, so it
+  takes no `aria-pressed`. The range can change while paused.
+- The select and the button wrap on a narrow screen. Pausing is the host's job: the component only
+  reports it.
+
 ## Number input
 
 Storybook: [Number Input](https://sckyzo.github.io/cosmos/?path=/docs/forms-number-input--docs).

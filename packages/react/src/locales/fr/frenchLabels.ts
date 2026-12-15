@@ -1088,6 +1088,17 @@ export const frenchLabels: CosmosLabels = {
   },
   toaster: { close: 'Fermer la notification', region: 'Notifications' },
   tooltipHelp: { label: 'Aide' },
+  timeRangeSelect: {
+    range: 'Intervalle de temps',
+    pause: 'Pause',
+    resume: 'Reprendre',
+    last: (count, unit) => {
+      const feminine = unit !== 'day';
+      const noun = { second: 'seconde', minute: 'minute', hour: 'heure', day: 'jour' }[unit];
+      if (count === 1) return feminine ? `La dernière ${noun}` : `Le dernier ${noun}`;
+      return `Les ${count} ${feminine ? 'dernières' : 'derniers'} ${noun}s`;
+    },
+  },
   topbar: { moreActions: 'Plus d’actions' },
   trendDelta: {
     increase: 'hausse',

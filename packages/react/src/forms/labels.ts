@@ -3,6 +3,7 @@
 import { createElement, Fragment, type ReactNode } from 'react';
 import { formatBytes } from './formatBytes';
 import type { PasswordStrengthLevels } from './PasswordStrengthMeter';
+import type { TimeRangeUnit } from './timeRangeOptions';
 
 export type AvatarUploaderLabels = {
   /** The upload button while there is no photo. Default `Upload photo`. */
@@ -659,4 +660,25 @@ export const PERMISSION_GRID_LABELS: PermissionGridLabels = {
   readOnlyColumn: 'Read-only',
   summary: (granted, total) =>
     `${granted} of ${total} ${total === 1 ? 'permission' : 'permissions'} granted`,
+};
+
+export type TimeRangeSelectLabels = {
+  /** Name of the select. Default `Time range`. */
+  range: string;
+  /** The button that pauses the data. Default `Pause`. */
+  pause: string;
+  /** The button once paused. Default `Resume`. */
+  resume: string;
+  /**
+   * The text of a range that has no `label`: `count` of `unit`, so plurals and word order stay
+   * with the language. Default `Last 15 minutes`, `Last hour`, `Last 7 days`.
+   */
+  last: (count: number, unit: TimeRangeUnit) => string;
+};
+
+export const TIME_RANGE_SELECT_LABELS: TimeRangeSelectLabels = {
+  range: 'Time range',
+  pause: 'Pause',
+  resume: 'Resume',
+  last: (count, unit) => (count === 1 ? `Last ${unit}` : `Last ${count} ${unit}s`),
 };
