@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, spyOn, userEvent, waitFor, within } from 'storybook/test';
 import { SplitView } from '../layout/SplitView';
 import { Card } from '../ui/Card';
 import { Drawer } from '../ui/Drawer';
@@ -8,6 +8,7 @@ import {
   bothDirections,
   directionBox,
   expectEdgeFade,
+  expectFocusRing,
   expectNoHorizontalOverflow,
   expectReadsLeftToRight,
   mobileViewport,
@@ -880,12 +881,14 @@ export const RecordsKeepTheirOrderInBothDirections: Story = {
 
 // The button of the line drawn at `drawn` (the toggle is the other one): not the hidden row that
 // measures a row.
-const lineButton = (root: HTMLElement, drawn: number) => {
-  const row = [...root.querySelectorAll<HTMLElement>(`[data-index="${drawn}"]`)].find(
+const drawnRow = (root: HTMLElement, drawn: number) =>
+  [...root.querySelectorAll<HTMLElement>(`[data-index="${drawn}"]`)].find(
     (candidate) => !candidate.closest('[aria-hidden]')
+  );
+const lineButton = (root: HTMLElement, drawn: number) =>
+  drawnRow(root, drawn)!.querySelector<HTMLElement>(
+    ':is(button, [role="button"]):not([aria-expanded])'
   )!;
-  return row.querySelector<HTMLElement>(':is(button, [role="button"]):not([aria-expanded])')!;
-};
 
 /** With `onLineClick`, a line is a button: a click opens its entry in a drawer. */
 export const ClickToOpen: Story = {
@@ -934,7 +937,7 @@ export const ClickToOpenChecks: Story = {
       />
     </Card>
   ),
-  play: async ({ args, canvasElement, canvas }) => {
+  play: async ({ args, canvas }) => {
     const onLineClick = args.onLineClick as ReturnType<typeof fn>;
     const log = await canvas.findByRole('log', { name: 'Backend logs' });
     const button = lineButton(log, 2);
@@ -952,16 +955,23 @@ export const ClickToOpenChecks: Story = {
     expect(onLineClick).toHaveBeenLastCalledWith(line);
     await userEvent.keyboard(' ');
     expect(onLineClick).toHaveBeenCalledTimes(2);
-    // Space does not scroll the log, nor the page, and a modifier or a held key calls nothing.
-    expect(log.scrollTop).toBe(0);
-    expect(window.scrollY).toBe(0);
+    // Space does not scroll the log: its keydown is cancelled, as a native button's is.
+    const spaceDown = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
+    button.dispatchEvent(spaceDown);
+    expect(spaceDown.defaultPrevented).toBe(true);
+    button.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', bubbles: true }));
+    expect(onLineClick).toHaveBeenCalledTimes(3);
+    // A modifier or a held key calls nothing, and nor does a Space whose keydown focus left.
     onLineClick.mockClear();
     await userEvent.keyboard('{Shift>}{Enter}{/Shift}');
     button.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true })
     );
+    button.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+    button.blur();
+    button.focus();
+    button.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', bubbles: true }));
     expect(onLineClick).not.toHaveBeenCalled();
-    await userEvent.keyboard(' ');
 
     // A selection inside the line, then a click: the reader was copying.
     onLineClick.mockClear();
@@ -970,6 +980,14 @@ export const ClickToOpenChecks: Story = {
     const selection = document.getSelection()!;
     selection.removeAllRanges();
     selection.addRange(range);
+    button.click();
+    expect(onLineClick).not.toHaveBeenCalled();
+    // A selection that reaches into the line from the one above (a Shift+click) is one too.
+    const reaching = document.createRange();
+    reaching.setStart(lineButton(log, 1).lastElementChild!.firstChild!, 2);
+    reaching.setEnd(button.lastElementChild!.firstChild!, 3);
+    selection.removeAllRanges();
+    selection.addRange(reaching);
     button.click();
     expect(onLineClick).not.toHaveBeenCalled();
     selection.removeAllRanges();
@@ -996,16 +1014,172 @@ export const ClickToOpenChecks: Story = {
       )
     ).toHaveLength(0);
 
-    // The line that holds the focus stays drawn when it scrolls out of view, and back.
+    // The line that holds the focus stays drawn, in its place, when the window moves far away.
     button.focus();
-    log.scrollTop += 2000;
-    await waitFor(() => expect(lineButton(log, 2)).toBe(button));
     expect(button).toHaveFocus();
-    expect(canvasElement.contains(button)).toBe(true);
-    log.scrollTop = 0;
-    await waitFor(() => expect(log.scrollTop).toBe(0));
+    log.scrollTop = log.scrollHeight;
+    await waitFor(() => expect(drawnRow(log, 59)).toBeDefined());
+    expect(drawnRow(log, 5)).toBeUndefined();
+    expect(button.isConnected).toBe(true);
+    expect(button).toHaveFocus();
     expect(lineButton(log, 2)).toBe(button);
-    expect(button).toHaveFocus();
+    expect(log.querySelectorAll('[data-index]').length).toBeLessThan(45);
+    // Focus on a line in view: the first one is no longer kept, and goes away.
+    const inView = lineButton(log, 59);
+    inView.focus();
+    await waitFor(() => expect(button.isConnected).toBe(false));
+    expect(inView).toHaveFocus();
+  },
+};
+
+/** The line shows a focus ring that is inset, and does not paint under its first glyph. */
+export const ClickToOpenFocusRing: Story = {
+  ...ClickToOpenChecks,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const log = await canvas.findByRole('log', { name: 'Backend logs' });
+    const line = lineButton(log, 2);
+    await expectFocusRing(line, { inset: true });
+    expect(getComputedStyle(line).cursor).toBe('pointer');
+    // The ring is 2px inside the box: the text starts after it.
+    expect(parseFloat(getComputedStyle(line).paddingInlineStart)).toBeGreaterThanOrEqual(4);
+    const first = line.querySelector<HTMLElement>('time')!;
+    expect(
+      first.getBoundingClientRect().left - line.getBoundingClientRect().left
+    ).toBeGreaterThanOrEqual(4);
+  },
+};
+
+/**
+ * The test of the pin across the window, hidden: a focused line drawn above the window and then
+ * below it is not moved in the DOM, which would drop the focus.
+ */
+export const FocusedLineSurvivesTheWindowPassingIt: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { lines: fakeLines(300), onLineClick: fn() },
+  render: ClickToOpenChecks.render,
+  play: async ({ canvas }) => {
+    const log = await canvas.findByRole('log', { name: 'Backend logs' });
+    log.scrollTop = log.scrollHeight / 3;
+    await waitFor(() => expect(drawnRow(log, 120)).toBeDefined());
+    const line = lineButton(log, 120);
+    line.focus();
+    expect(line).toHaveFocus();
+    // The pin goes above the window, then below it, then above again.
+    for (const [top, far, gone] of [
+      [log.scrollHeight, 299, 60],
+      [0, 0, 299],
+      [log.scrollHeight, 299, 60],
+    ] as const) {
+      log.scrollTop = top;
+      await waitFor(() => expect(drawnRow(log, far)).toBeDefined());
+      expect(drawnRow(log, gone)).toBeUndefined();
+      expect(line.isConnected).toBe(true);
+      expect(lineButton(log, 120)).toBe(line);
+      expect(line).toHaveFocus();
+    }
+  },
+};
+
+/**
+ * Ids of the host that read like the viewer's own spacers (`before`, `after`, `gap-above`) are
+ * still keys of their own: React finds no two children with one key.
+ */
+export const LineIdsLikeSpacersDoNotCollide: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <LogViewer
+      lines={fakeLines(300).map((line, i) =>
+        i === 120
+          ? { ...line, id: 'spacer:before' }
+          : i === 121
+            ? { ...line, id: 'spacer:after' }
+            : i === 119
+              ? { ...line, id: 'before' }
+              : i === 122
+                ? { ...line, id: 'spacer:gap-above' }
+                : line
+      )}
+      aria-label="Backend logs"
+      follow={false}
+      onFollowChange={() => {}}
+      onLineClick={() => {}}
+      height={360}
+    />
+  ),
+  play: async ({ canvas }) => {
+    const errors = spyOn(console, 'error');
+    const log = await canvas.findByRole('log', { name: 'Backend logs' });
+    log.scrollTop = log.scrollHeight / 3;
+    await waitFor(() => expect(drawnRow(log, 121)).toBeDefined());
+    lineButton(log, 120).focus();
+    log.scrollTop = log.scrollHeight;
+    await waitFor(() => expect(drawnRow(log, 299)).toBeDefined());
+    expect(lineButton(log, 120)).toHaveFocus();
+    const duplicates = errors.mock.calls.filter((call) =>
+      /same key|unique "key"/.test(String(call[0]))
+    );
+    expect(duplicates).toHaveLength(0);
+    for (let d = 119; d < 123; d++)
+      expect(log.querySelectorAll(`[data-index="${d}"]`).length).toBeLessThanOrEqual(1);
+    errors.mockRestore();
+  },
+};
+
+/** The same pin for the expand toggle, with no `onLineClick`: every viewer has it. */
+export const FocusedToggleStaysDrawn: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <LogViewer
+      lines={fakeLines(60)}
+      aria-label="Backend logs"
+      follow={false}
+      onFollowChange={() => {}}
+      height={240}
+    />
+  ),
+  play: async ({ canvas }) => {
+    const log = await canvas.findByRole('log', { name: 'Backend logs' });
+    const toggle = log.querySelector<HTMLButtonElement>('button[aria-expanded]')!;
+    const drawn = Number(toggle.closest('[data-index]')!.getAttribute('data-index'));
+    toggle.focus();
+    expect(toggle).toHaveFocus();
+    log.scrollTop = log.scrollHeight;
+    await waitFor(() => expect(drawnRow(log, 59)).toBeDefined());
+    expect(drawnRow(log, drawn + 10)).toBeUndefined();
+    expect(toggle.isConnected).toBe(true);
+    expect(toggle).toHaveFocus();
+    // Focus on another row: the first toggle is no longer kept.
+    const other = [...log.querySelectorAll<HTMLButtonElement>('button[aria-expanded]')].at(-1)!;
+    other.focus();
+    await waitFor(() => expect(toggle.isConnected).toBe(false));
+    expect(other).toHaveFocus();
+  },
+};
+
+/** With `onLineClick`, comfortable and wrapped on a phone width: no overflow, and axe passes. */
+export const ClickableLinesComfortableNarrow: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div style={{ width: 375, maxWidth: '100%' }}>
+      <Card padding="none" className="overflow-hidden">
+        <LogViewer
+          lines={longLines()}
+          aria-label="Backend logs"
+          density="comfortable"
+          wrap
+          height={360}
+          onLineClick={() => {}}
+        />
+      </Card>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const log = await canvas.findByRole('log', { name: 'Backend logs' });
+    await waitFor(() => expect(log.clientWidth).toBeLessThanOrEqual(375));
+    expectNoHorizontalOverflow();
+    expect(log.scrollWidth).toBeLessThanOrEqual(log.clientWidth);
+    expect(log.querySelectorAll('[role="button"]').length).toBeGreaterThan(0);
   },
 };
 
@@ -1019,11 +1193,15 @@ export const NoLineClickLeavesLinesPlain: Story = {
     const log = await canvas.findByRole('log', { name: 'Backend logs' });
     expect(log.querySelectorAll('[role="button"]')).toHaveLength(0);
     // The only buttons are the toggles of the lines with details.
-    const buttons = [...log.querySelectorAll('button')];
+    const buttons = [...log.querySelectorAll(':is(button, [role="button"])')];
     expect(buttons.length).toBeGreaterThan(0);
     for (const button of buttons) expect(button).toHaveAttribute('aria-expanded');
-    const row = log.querySelector<HTMLElement>('[data-index="2"]')!;
-    expect(getComputedStyle(row).cursor).not.toBe('pointer');
+    // No part of a line takes a pointer, nor a tab stop beyond the log's and the toggles'.
+    const row = drawnRow(log, 2)!;
+    for (const part of row.querySelectorAll<HTMLElement>('time, span')) {
+      expect(getComputedStyle(part).cursor).not.toBe('pointer');
+    }
+    expect(row.querySelectorAll('[tabindex]')).toHaveLength(0);
   },
 };
 
