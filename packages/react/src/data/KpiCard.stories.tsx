@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { createRef } from 'react';
+import { createRef, useState, type ReactNode } from 'react';
 import {
   CircleAlert,
   CircleQuestionMark,
@@ -10,7 +10,7 @@ import {
   TriangleAlert,
   Users,
 } from 'lucide-react';
-import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, spyOn, userEvent, waitFor, within } from 'storybook/test';
 import {
   bothDirections,
   directionBox,
@@ -43,8 +43,10 @@ import {
   transitionMs,
   transitions,
 } from '../storybook-motion';
+import { Badge } from '../ui/Badge';
 import { ProgressBar } from '../ui/ProgressBar';
 import { ProgressRing } from '../ui/ProgressRing';
+import { TooltipHelp } from '../ui/Tooltip';
 import { KpiCard } from './KpiCard';
 import { TrendDelta } from './TrendDelta';
 
@@ -534,6 +536,125 @@ export const LoadingButtonHoldsNoBlockElement: Story = {
     const button = canvas.getByRole('button', { name: /Sessions/ });
     expect(button.querySelectorAll('.animate-pulse')).toHaveLength(3);
     expect(button.querySelectorAll('div, p')).toHaveLength(0);
+  },
+};
+
+/** `labelTrailing` sits right after the label, outside its capitals: a help and a badge. */
+export const LabelTrailing: Story = {
+  args: {
+    label: 'Cluster load',
+    value: '72%',
+    icon: Server,
+    labelTrailing: (
+      <>
+        <TooltipHelp icon="info" text="Mean CPU load of the compute nodes, over 5 minutes." />
+        <Badge intent="warning" size="sm">
+          Simulated
+        </Badge>
+      </>
+    ),
+  },
+};
+
+/** The node starts after the label's end on its line, keeps its case, and its help opens on focus. */
+export const LabelTrailingChecks: Story = {
+  ...LabelTrailing,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas, canvasElement }) => {
+    const label = canvas.getByText('Cluster load').getBoundingClientRect();
+    const badge = canvas.getByText('Simulated');
+    const help = canvas.getByRole('button', { name: 'More information' });
+    const rtl = getComputedStyle(canvasElement).direction === 'rtl';
+    for (const node of [badge, help]) {
+      const r = node.getBoundingClientRect();
+      await expect(rtl ? r.right <= label.left + 1 : r.left >= label.right - 1).toBe(true);
+      // Right after the label, not pushed to the far end of the line.
+      if (node === help)
+        await expect(rtl ? label.left - r.right : r.left - label.right).toBeLessThan(12);
+      // On the label's line: its vertical center is within the label's box.
+      const mid = r.top + r.height / 2;
+      await expect(mid).toBeGreaterThan(label.top);
+      await expect(mid).toBeLessThan(label.bottom);
+    }
+    await expect(getComputedStyle(badge).textTransform).toBe('none');
+    await expect(getComputedStyle(canvas.getByText('Cluster load')).textTransform).toBe(
+      'uppercase'
+    );
+    // The label stays the card's text, with no button inside it.
+    await expect(canvas.getByText('Cluster load').querySelector('button')).toBeNull();
+    const tooltip = within(document.body).getByRole('tooltip');
+    await expect(Number(getComputedStyle(tooltip).opacity)).toBe(0);
+    help.focus();
+    await waitFor(() => expect(Number(getComputedStyle(tooltip).opacity)).toBe(1));
+  },
+};
+
+/** In right to left the node sits on the label's left, the icon chip on the far left. */
+export const LabelTrailingRtlChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () =>
+    bothDirections(() => (
+      <KpiCard
+        label="Cluster load"
+        value="72%"
+        icon={Server}
+        labelTrailing={<Badge size="sm">Simulated</Badge>}
+      />
+    )),
+  play: async ({ canvasElement }) => {
+    const rtl = directionBox(canvasElement, 'rtl');
+    const label = within(rtl).getByText('Cluster load').getBoundingClientRect();
+    const badge = within(rtl).getByText('Simulated').getBoundingClientRect();
+    await expect(badge.right).toBeLessThanOrEqual(label.left + 1);
+    expectMirrored(canvasElement, (box) => within(box).getByText('Simulated'));
+  },
+};
+
+const MountOnClick = ({ children }: { children: ReactNode }) => {
+  const [shown, setShown] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setShown(true)}>
+        Show the cards
+      </button>
+      {shown && children}
+    </>
+  );
+};
+
+/**
+ * A card that is one link or one button warns once when its trailing node takes the focus, and
+ * stays quiet when it holds nothing focusable. The spy is set before the cards mount.
+ */
+export const LinkWarningChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <MountOnClick>
+      <KpiCard
+        label="Quiet"
+        value="3"
+        href="#quiet"
+        labelTrailing={<Badge size="sm">Beta</Badge>}
+      />
+      <KpiCard
+        label="Link"
+        value="1"
+        href="#nodes"
+        labelTrailing={<TooltipHelp text="Takes the focus" />}
+      />
+    </MountOnClick>
+  ),
+  play: async ({ canvas }) => {
+    const warn = spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      await userEvent.click(canvas.getByRole('button', { name: 'Show the cards' }));
+      await expect(await canvas.findByText('Link')).toBeVisible();
+      await waitFor(() => expect(warn).toHaveBeenCalled());
+      await expect(warn.mock.calls[0]![0]).toContain('KpiCard');
+      await expect(warn).toHaveBeenCalledTimes(1);
+    } finally {
+      warn.mockRestore();
+    }
   },
 };
 
