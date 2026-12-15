@@ -1899,6 +1899,35 @@ const CLUSTER_SHAPE: NodeGridGroup[] = [
 
 const SMALL = ['fn_management', 'fn_service', 'fn_storage', 'fn_login'];
 
+/**
+ * `groupLabelCase="asWritten"` keeps the group labels as the host wrote them (`fn_compute`) instead
+ * of capitals, with the letter spacing that goes with them. The status words of the header and of
+ * the group lines are the `statusBadge` labels: pass those to change them.
+ */
+export const GroupLabelCase: Story = {
+  args: { groups: CLUSTER_SHAPE, groupLabelCase: 'asWritten' },
+};
+
+export const GroupLabelCaseChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { groups: CLUSTER_SHAPE },
+  render: (args) => (
+    <div className="space-y-4">
+      <div data-testid="upper">
+        <NodeGrid {...args} ariaLabel="Default" />
+      </div>
+      <div data-testid="written">
+        <NodeGrid {...args} ariaLabel="As written" groupLabelCase="asWritten" />
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const labelOf = (id: string) => within(canvas.getByTestId(id)).getByText('fn_compute');
+    await expect(getComputedStyle(labelOf('upper')).textTransform).toBe('uppercase');
+    await expect(getComputedStyle(labelOf('written')).textTransform).toBe('none');
+  },
+};
+
 // The wide groups run the full width of the body, and the four small ones share one line at
 // equal widths, each wrapping its marks inside its share.
 const expectSharedLine = async (root: HTMLElement) => {

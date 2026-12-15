@@ -115,6 +115,13 @@ export type NodeGridProps = {
    */
   card?: boolean;
   /**
+   * `upper` (default): the group labels in capitals, as before. `asWritten`: as the host wrote
+   * them, for identifiers such as `fn_compute`. Only the group labels: the status words of the
+   * header and of the group lines ("40 CRIT") are the `statusBadge` labels, and the legend writes
+   * its words as given.
+   */
+  groupLabelCase?: 'upper' | 'asWritten';
+  /**
    * The texts it writes (the grid's name, the legend, the empty states, a node's name, a group's
    * size), over `LabelsProvider`'s `nodeGrid` and the English defaults. The status in full
    * ("node-07, Critical") is the provider's `healthStatus`, the word after each count ("40 CRIT")
@@ -261,6 +268,7 @@ export const NodeGrid = ({
   showGroupCounts = false,
   groupLayout = 'stack',
   card = true,
+  groupLabelCase = 'upper',
   labels: ownLabels,
   onNodeSelect,
   emptyMessage,
@@ -471,7 +479,7 @@ export const NodeGrid = ({
           drawn.map((group) => {
             const labelId = `${baseId}-${group.id}`;
             const label = (
-              <SectionLabel>
+              <SectionLabel letterCase={groupLabelCase}>
                 <span id={labelId}>
                   <bdi>{group.label}</bdi>
                 </span>

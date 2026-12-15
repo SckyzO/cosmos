@@ -7,6 +7,7 @@ export { formatMoney } from './money';
 export type { FormatMoneyOptions, MoneySignDisplay, MoneyTrailingZeroDisplay } from './money';
 export * from './PlanCard';
 export * from './KpiCard';
+export * from './KpiGrid';
 export * from './TrendDelta';
 export * from './Timeline';
 export * from './MiniCalendar';

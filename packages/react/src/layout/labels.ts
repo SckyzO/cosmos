@@ -3,6 +3,8 @@
 export type ShellLabels = {
   /** Name of the drawer the sidebar becomes below `lg`. Default `Navigation menu`. */
   navigationMenu: string;
+  /** Text of the skip link, the first tab stop of the page. Default `Skip to content`. */
+  skipToContent: string;
 };
 
 export type SidebarLabels = {
@@ -43,7 +45,10 @@ export type TopbarLabels = {
   moreActions: string;
 };
 
-export const SHELL_LABELS: ShellLabels = { navigationMenu: 'Navigation menu' };
+export const SHELL_LABELS: ShellLabels = {
+  navigationMenu: 'Navigation menu',
+  skipToContent: 'Skip to content',
+};
 
 export const SIDEBAR_LABELS: SidebarLabels = {
   landmark: 'Main navigation',

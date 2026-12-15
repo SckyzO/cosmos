@@ -64,12 +64,18 @@ nothing in it is `UNKNOWN`.
   `ssh_check_ram_ecc_errors`. Each row is its own grid, so the column grows to that width whenever
   the row has room, sharing the free space with the target, and the message gets what is left: set
   it only when the names need it. A name wider than its column wraps after `_`, `-` and `.`, and
-  breaks inside a word only as a last resort; its text and accessible name do not change. A list
-  narrower than 48rem, on a phone or in a card, stacks each check's fields instead of laying them
-  out in columns. A check's output and a group's checks unfold and fold back in 200 ms: the height
-  runs from 0 to its size while the content fades in and slides 4px, and the chevron turns with it.
-  A closed one is out of the tab order and of the accessibility tree from the moment it starts to
-  close. A group keeps its checks mounted; an output is mounted the first time it opens, and stays.
+  breaks inside a word only as a last resort; its text and accessible name do not change. The layout
+  follows the list's own width: under 30rem (a phone) each check's fields stack; from 30rem to 48rem
+  (a card, a two-thirds column) a check takes two lines, the status, the name, the latency and the
+  last check on the first, then the target and the message under the name, and its output lines up
+  with the name; from 48rem the columns above. `card={false}` drops the list's own border, corners
+  and background, for a list placed in a card of the host's, as on `NodeGrid` and `DataTable`: the
+  group headers keep their tint, so the host's card brings a `--color-bg-panel` background and
+  corners that clip. `variant="grid"` ignores it. A check's output and a group's checks unfold and
+  fold back in 200 ms: the height runs from 0 to its size while the content fades in and slides 4px,
+  and the chevron turns with it. A closed one is out of the tab order and of the accessibility tree
+  from the moment it starts to close. A group keeps its checks mounted; an output is mounted the
+  first time it opens, and stays.
 - `HealthMatrix` is one cell per service (`rows`) and per environment, node or region (`columns`),
   with sticky headers, in a `role="grid"` that takes one tab stop: arrow keys move between cells,
   Home and End go to the ends of the row. A cell opens its detail in a popover (`message`, `latency`,
@@ -191,6 +197,12 @@ const groups: NodeGridGroup[] = [
   the groups, the legend and the tooltip stay, and the marks keep 4px around them for the focus ring.
   Your card is expected in the panel color (`--color-bg-panel`): the ring that sets a marker off
   from its mark has that color.
+- `groupLabelCase` is `upper` (default) or `asWritten`. The group labels are in capitals, with a
+  wide letter spacing, as `SectionLabel` draws them; `asWritten` keeps them as you wrote them, for
+  identifiers such as `fn_compute`. Only the group labels change: the status words of the header and
+  of the group lines ("40 CRIT") are the `statusBadge` labels, already in capitals in their English
+  strings, so an app that wants "40 Critical" passes those labels. The legend writes its words as
+  given.
 
 **Keyboard and screen readers.** The grid is one tab stop. The arrow keys move across it: left and
 right in reading order (the other way round in right to left, and on to the next group at the end

@@ -53,6 +53,14 @@ export type HealthCheckListProps = {
    * name wider than its column wraps after `_`, `-` and `.`.
    */
   nameWidth?: string;
+  /**
+   * `true` (default) draws the `list` variant on a card of its own. `false` drops the border, the
+   * corners and the background, for a list placed in a card of the host's: the group headers keep
+   * their tint, so the host's card brings a `--color-bg-panel` background and corners that clip
+   * (`overflow-hidden` with a radius), which the headers' tint and the rows' borders rely on. The
+   * `grid` variant has nothing to drop: each check is a card already.
+   */
+  card?: boolean;
   /** Accessible name of the list. */
   ariaLabel?: string;
   /** Freezes the "last check" texts at this moment. For stories and tests. */
@@ -103,9 +111,20 @@ const WrappingName = ({ name }: { name: string }) => (
 );
 
 // The name of a check, a toggle when it has an output to show.
-const CheckName = ({ check, open, onToggle, outputId }: Omit<CheckProps, 'now'>) =>
+const CheckName = ({
+  check,
+  open,
+  onToggle,
+  outputId,
+  className,
+}: Omit<CheckProps, 'now'> & { className?: string }) =>
   check.output === undefined ? (
-    <span className="min-w-0 font-medium break-words text-[var(--color-text-primary)]">
+    <span
+      className={clsx(
+        'min-w-0 font-medium break-words text-[var(--color-text-primary)]',
+        className
+      )}
+    >
       <WrappingName name={check.name} />
     </span>
   ) : (
@@ -114,7 +133,10 @@ const CheckName = ({ check, open, onToggle, outputId }: Omit<CheckProps, 'now'>)
       aria-expanded={open}
       aria-controls={outputId}
       onClick={() => onToggle()}
-      className="focus-visible:focus-indicator -mx-1 flex min-w-0 items-center gap-1 rounded-sm px-1 text-start font-medium text-[var(--color-text-primary)] focus-visible:ring-inset"
+      className={clsx(
+        'focus-visible:focus-indicator -mx-1 flex min-w-0 items-center gap-1 rounded-sm px-1 text-start font-medium text-[var(--color-text-primary)] focus-visible:ring-inset',
+        className
+      )}
     >
       <Chevron open={open} />
       <span className="min-w-0 break-words">
@@ -160,37 +182,49 @@ const CheckRow = ({ check, open, onToggle, outputId, now }: CheckProps) => (
       (check.status === 'WARN' || check.status === 'CRIT') && 'bg-gray-50/60 dark:bg-white/[0.02]'
     )}
   >
-    {/* Stacked in a narrow list, one row of columns from 48rem. The name and the message keep at
+    {/* Three layouts, by the list's own width. Under 30rem the parts stack. From 30rem to 48rem
+        two lines: the badge, the name, the latency and the last check; then the target and the
+        message under the name. From 48rem one row of columns: the name and the message keep at
         least 6rem and 12rem; the name and the target then grow to their widths and the message
         takes the rest, so in a tight row the target gives way first. */}
-    <div className="flex flex-col gap-1.5 @min-[48rem]:grid @min-[48rem]:grid-cols-[6.5rem_minmax(6rem,var(--cosmos-check-name-width,10rem))_minmax(0,12rem)_minmax(12rem,1fr)_5rem_7rem] @min-[48rem]:items-center @min-[48rem]:gap-3">
-      <span>
+    <div className="flex flex-col gap-1.5 @min-[30rem]:@max-[48rem]:grid @min-[30rem]:@max-[48rem]:grid-cols-[6.5rem_minmax(0,1fr)_auto_auto] @min-[30rem]:@max-[48rem]:items-center @min-[30rem]:@max-[48rem]:gap-3 @min-[48rem]:grid @min-[48rem]:grid-cols-[6.5rem_minmax(6rem,var(--cosmos-check-name-width,10rem))_minmax(0,12rem)_minmax(12rem,1fr)_5rem_7rem] @min-[48rem]:items-center @min-[48rem]:gap-3">
+      <span className="@min-[30rem]:@max-[48rem]:col-start-1 @min-[30rem]:@max-[48rem]:row-start-1">
         <NamedStatus status={check.status} />
       </span>
-      <CheckName check={check} open={open} onToggle={onToggle} outputId={outputId} />
-      {check.target ? (
-        <span className="font-mono text-xs break-all text-[var(--color-text-secondary)] @min-[48rem]:truncate">
-          <bdi>{check.target}</bdi>
-        </span>
-      ) : (
-        <Dash />
-      )}
-      {check.message ? (
-        <span className="min-w-0 break-words">
-          <bdi>{check.message}</bdi>
-        </span>
-      ) : (
-        <Dash />
-      )}
+      <CheckName
+        check={check}
+        open={open}
+        onToggle={onToggle}
+        outputId={outputId}
+        className="@min-[30rem]:@max-[48rem]:col-start-2 @min-[30rem]:@max-[48rem]:row-start-1"
+      />
+      {/* The target and the message: stacked under 30rem, one wrapping line under the name at the
+          middle width, and the columns of the row from 48rem (the wrapper steps aside). */}
+      <div className="flex min-w-0 flex-col gap-1.5 @min-[30rem]:@max-[48rem]:col-span-3 @min-[30rem]:@max-[48rem]:col-start-2 @min-[30rem]:@max-[48rem]:row-start-2 @min-[30rem]:@max-[48rem]:block @min-[48rem]:contents">
+        {check.target ? (
+          <span className="font-mono text-xs break-all text-[var(--color-text-secondary)] @min-[30rem]:@max-[48rem]:me-2 @min-[48rem]:truncate">
+            <bdi>{check.target}</bdi>
+          </span>
+        ) : (
+          <Dash />
+        )}
+        {check.message ? (
+          <span className="min-w-0 break-words">
+            <bdi>{check.message}</bdi>
+          </span>
+        ) : (
+          <Dash />
+        )}
+      </div>
       {check.latency !== undefined ? (
-        <span className="tabular-nums @min-[48rem]:text-end">
+        <span className="tabular-nums @min-[30rem]:@max-[48rem]:col-start-3 @min-[30rem]:@max-[48rem]:row-start-1 @min-[48rem]:text-end">
           <bdi>{formatLatency(check.latency)}</bdi>
         </span>
       ) : (
         <Dash />
       )}
       {check.checkedAt !== undefined ? (
-        <span className="text-[var(--color-text-secondary)] tabular-nums @min-[48rem]:text-end">
+        <span className="text-[var(--color-text-secondary)] tabular-nums @min-[30rem]:@max-[48rem]:col-start-4 @min-[30rem]:@max-[48rem]:row-start-1 @min-[48rem]:text-end">
           <RelativeTime value={check.checkedAt} now={now} />
         </span>
       ) : (
@@ -201,7 +235,7 @@ const CheckRow = ({ check, open, onToggle, outputId, now }: CheckProps) => (
       check={check}
       open={open}
       outputId={outputId}
-      className="@min-[48rem]:ms-[7.25rem]"
+      className="@min-[30rem]:@max-[48rem]:ms-[7.25rem] @min-[48rem]:ms-[7.25rem]"
       inset="pt-3"
     />
   </li>
@@ -259,6 +293,7 @@ export const HealthCheckList = ({
   defaultCollapsedGroups = [],
   onCollapsedGroupsChange,
   nameWidth,
+  card = true,
   ariaLabel,
   now,
   className,
@@ -366,8 +401,10 @@ export const HealthCheckList = ({
       className={clsx(
         // The rows lay their columns out from the list's own width, not the screen's: in a card the
         // list is narrower than the screen, and a grid of fixed columns left the message nothing.
+        variant === 'list' && '@container overflow-hidden',
         variant === 'list' &&
-          '@container overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-panel)]',
+          card &&
+          'rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-panel)]',
         variant === 'grid' && 'flex flex-col gap-4',
         className
       )}

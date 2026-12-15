@@ -100,7 +100,7 @@ export const Chatbot = ({
 
   const launcherRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
-  const { ref: focusRef, onFocusCapture } = usePortalFocus<HTMLDivElement>({
+  const { ref: focusRef, ...focusProps } = usePortalFocus<HTMLDivElement>({
     open,
     onClose: () => setOpen(false),
     triggerRef: launcherRef,
@@ -123,7 +123,7 @@ export const Chatbot = ({
       {present && (
         <div
           ref={panelRef}
-          onFocusCapture={onFocusCapture}
+          {...focusProps}
           role="dialog"
           aria-labelledby={titleId}
           tabIndex={-1}

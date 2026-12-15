@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import {
   endOffset,
@@ -504,5 +504,34 @@ export const TranslatedByLabels: Story = {
     // The modal's own label wins over the provider's.
     await expect(scope.getByRole('button', { name: 'Sauvegarder' })).toBeVisible();
     await expect(scope.queryByRole('button', { name: 'Enregistrer et partir' })).toBeNull();
+  },
+};
+
+/**
+ * The dialog's content is fixed, so only `returnFocus` is offered: it gets the focus on close, over
+ * the button that opened the dialog.
+ */
+export const ReturnFocusChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.md(),
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    const fallback = useRef<HTMLButtonElement>(null);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open</Button>
+        <Button ref={fallback} variant="secondary">
+          Fallback
+        </Button>
+        <ConfirmationModal open={open} onClose={() => setOpen(false)} returnFocus={fallback} />
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Open' }));
+    await within(document.body).findByRole('alertdialog');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Fallback' })).toHaveFocus());
   },
 };
