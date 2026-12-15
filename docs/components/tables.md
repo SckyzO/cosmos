@@ -334,6 +334,14 @@ direction }` or `null`), and `page`, `defaultPage` and `onPageChange(page)` are
 it back, and a change that resets the page calls `onPageChange(1)` (not when it
 is on page 1 already).
 
+The page goes back to 1 when `searchValue`, `filters`, `sort` or `pageSize` change,
+whether the table's own controls change them or the host does (a saved filter
+applied from your own menu). `filters` and `sort` compare by content, so a host that
+builds them again on every render keeps the page. The reset is reported through
+`onPageChange(1)` in both modes, never on the first render. A host that keeps its own
+`page` sees it held to the last page there is, never an empty one. With `manual`, a
+host that fetches on a search change and on a page change now fetches for both.
+
 `DataTable` and `SearchInput` pass `data-*` attributes through: `DataTable` puts
 them on its root, `SearchInput` on its `<input>`, the element its `ref` reaches. An
 app's keyboard shortcut layer can find either by an attribute of its own.

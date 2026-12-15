@@ -1,6 +1,15 @@
 import { clsx } from 'clsx';
 import { Download, Search, X } from 'lucide-react';
-import { Fragment, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { useLabels } from '../labels/labelsContext';
 import { ColumnHeader } from './ColumnHeader';
 import { DataTableColumnsMenu } from './DataTableColumnsMenu';
@@ -32,7 +41,15 @@ import {
 } from './density';
 import { resolveColumnVisibility, type ColumnVisibility } from './columnVisibility';
 import { tableMinWidth } from './columnWidths';
-import { columnFilterValues, filterRows, filtersToRecord, searchRows, sortRows } from './pipeline';
+import {
+  columnFilterValues,
+  filterRows,
+  filtersToRecord,
+  sameFilters,
+  sameSort,
+  searchRows,
+  sortRows,
+} from './pipeline';
 import { newViewId, recordToFilters, type ViewState } from './savedViews';
 import { useControllableState } from '../hooks/useControllableState';
 import type { DataAttributes } from '../ui/dataAttributes';
@@ -306,7 +323,12 @@ export type DataTableProps<T> = DataAttributes & {
   /**
    * The current page, 1-indexed like `Pagination`, when controlled. Works with or without
    * `manual`. A change of the search, the filters, the sort or the page size goes back to page 1,
-   * and a controlled table reports it through `onPageChange` (not when it is on page 1 already).
+   * whoever makes it: the table's own controls, or the host through `searchValue`, `filters`,
+   * `sort` or `pageSize`. `filters` and `sort` compare by content, so new objects of the same
+   * content change nothing. The table reports the move through `onPageChange(1)`, in both modes
+   * (not when it is on page 1 already, and not on the first render). A host that keeps its own
+   * `page` sees it held to the last page there is, never an empty one. With `manual` the host
+   * that fetches on a search change and on a page change now fetches for both.
    */
   page?: number;
   /** The page when uncontrolled, 1-indexed. Default `1`. */
@@ -620,6 +642,23 @@ export const DataTable = <T,>({
     setPageSizeState(size);
     goToFirstPage();
   };
+  // The host changes what narrows the rows too (a saved filter applied from the app's menu), and
+  // the table follows. Compared with what the last render saw, by content for the filters and the
+  // sort: a host that builds them again on every render changes nothing. The first render has
+  // nothing to compare with, so it calls nothing, and nor does StrictMode's second pass.
+  const narrowing = useRef({ searchValue, filters, sort, pageSize });
+  useEffect(() => {
+    const seen = narrowing.current;
+    narrowing.current = { searchValue, filters, sort, pageSize };
+    if (
+      seen.searchValue === searchValue &&
+      seen.pageSize === pageSize &&
+      sameFilters(seen.filters, filters) &&
+      sameSort(seen.sort, sort)
+    )
+      return;
+    goToFirstPage();
+  });
   const setSort = (next: DataTableSort) => {
     setSortState(next);
     goToFirstPage();

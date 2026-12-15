@@ -20,7 +20,7 @@ import { LabelsProvider, type LabelsInput } from '../labels/LabelsProvider';
 import { ColumnFilterDropdown } from './ColumnFilterDropdown';
 import { DataTable } from './DataTable';
 import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from './Table';
-import type { ColumnDef, DataTableDensity } from './types';
+import type { ColumnDef, DataTableDensity, DataTableSort } from './types';
 import { Button } from '../ui/Button';
 import { Menu } from '../ui/Menu';
 import { RowActionButton } from '../ui/RowActionButton';
@@ -2398,5 +2398,182 @@ export const DataAttributeChecks: Story = {
     await expect(root).not.toBeNull();
     await expect(root).toContainElement(canvasElement.querySelector('table'));
     await expect(root).toHaveAttribute('data-count', '3');
+  },
+};
+
+const ALL_DCS = ['PAR-1', 'PAR-2', 'LYS-1'];
+
+// A host that owns the search, the filters, the sort and the page size, with a button for each
+// change it can make. Filters and sort start as objects that hide nothing, so "Host rebuild" can
+// hand over new ones of the same content.
+const HostDrivenTable = ({
+  onPageChange,
+  controlledPage,
+  followPage = true,
+  label = 'Hosts',
+}: {
+  onPageChange: (page: number) => void;
+  /** The host owns the page too, starting at 3. */
+  controlledPage: boolean;
+  /** A controlled host that passes the page it is given back, or keeps its own. */
+  followPage?: boolean;
+  /** Names the table and its pager, so two of them on a page keep their landmarks apart. */
+  label?: string;
+}) => {
+  const [search, setSearch] = useState('');
+  const [filters, setFilters] = useState<Record<string, Set<string>>>({
+    dc: new Set(ALL_DCS),
+  });
+  const [sort, setSort] = useState<DataTableSort>({ key: 'host', direction: 'asc' });
+  const [pageSize, setPageSize] = useState(25);
+  const [page, setPage] = useState(3);
+  return (
+    <>
+      <div className="mb-3 flex flex-wrap gap-2">
+        <Button variant="secondary" onClick={() => setSearch('node-0004')}>
+          Host search
+        </Button>
+        <Button variant="secondary" onClick={() => setSearch('PAR')}>
+          Host wide search
+        </Button>
+        <Button variant="secondary" onClick={() => setFilters({ dc: new Set(['LYS-1']) })}>
+          Host filter
+        </Button>
+        <Button variant="secondary" onClick={() => setSort({ key: 'host', direction: 'desc' })}>
+          Host sort
+        </Button>
+        <Button variant="secondary" onClick={() => setPageSize(10)}>
+          Host page size
+        </Button>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            setFilters({ dc: new Set(ALL_DCS) });
+            setSort({ key: 'host', direction: 'asc' });
+          }}
+        >
+          Host rebuild
+        </Button>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            setSearch('');
+            setFilters({ dc: new Set(ALL_DCS) });
+            setSort({ key: 'host', direction: 'asc' });
+            setPageSize(25);
+          }}
+        >
+          Host reset
+        </Button>
+      </div>
+      <DataTable
+        aria-label={label}
+        rows={rows}
+        columns={columns}
+        rowKey={(r) => r.host}
+        searchValue={search}
+        onSearchChange={setSearch}
+        filters={filters}
+        onFiltersChange={setFilters}
+        sort={sort}
+        onSortChange={setSort}
+        pageSize={pageSize}
+        onPageSizeChange={setPageSize}
+        {...(controlledPage ? { page } : { defaultPage: 3 })}
+        onPageChange={(next) => {
+          onPageChange(next);
+          if (followPage) setPage(next);
+        }}
+      />
+    </>
+  );
+};
+
+type PlayCanvas = Parameters<NonNullable<Story['play']>>[0]['canvas'];
+
+// Back on page 3 of 3, the way a user gets there, with nothing recorded about it.
+const backToPageThree = async (canvas: PlayCanvas, spy: (...a: unknown[]) => unknown) => {
+  await userEvent.click(canvas.getByRole('button', { name: 'Host reset' }));
+  const nav = canvas.getByRole('navigation', { name: 'Hosts pagination' });
+  if (!within(nav).queryByRole('button', { name: 'Page 3' })) return;
+  await userEvent.click(within(nav).getByRole('button', { name: 'Page 3' }));
+  await waitFor(() => findRange(canvas, '51 to 60 of 60'));
+  (spy as ReturnType<typeof fn>).mockClear();
+};
+
+/** The host narrows the rows from outside: the table shows page 1 and says so. */
+export const HostResetChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { onPageChange: fn() },
+  render: (args) => <HostDrivenTable onPageChange={args.onPageChange!} controlledPage={false} />,
+  play: async ({ args, canvas }) => {
+    const spy = args.onPageChange as ReturnType<typeof fn>;
+    // The first render calls nothing, and starts on the page it was given.
+    await expect(findRange(canvas, '51 to 60 of 60')).toBeInTheDocument();
+    await expect(spy).not.toHaveBeenCalled();
+
+    // A search.
+    await userEvent.click(canvas.getByRole('button', { name: 'Host search' }));
+    await waitFor(() => expect(findRange(canvas, '1 to 10 of 10')).toBeInTheDocument());
+    await expect(spy).toHaveBeenCalledTimes(1);
+    await expect(spy).toHaveBeenCalledWith(1);
+
+    // Filters.
+    await backToPageThree(canvas, spy);
+    await userEvent.click(canvas.getByRole('button', { name: 'Host filter' }));
+    await waitFor(() => expect(findRange(canvas, '1 to 20 of 20')).toBeInTheDocument());
+    await expect(spy).toHaveBeenCalledWith(1);
+
+    // The sort.
+    await backToPageThree(canvas, spy);
+    await userEvent.click(canvas.getByRole('button', { name: 'Host sort' }));
+    await waitFor(() => expect(findRange(canvas, '1 to 25 of 60')).toBeInTheDocument());
+    await expect(spy).toHaveBeenCalledWith(1);
+
+    // The page size.
+    await backToPageThree(canvas, spy);
+    await userEvent.click(canvas.getByRole('button', { name: 'Host page size' }));
+    await waitFor(() => expect(findRange(canvas, '1 to 10 of 60')).toBeInTheDocument());
+    await expect(spy).toHaveBeenCalledWith(1);
+
+    // New objects of the same content are no change: page 3 stays and nothing is called.
+    await backToPageThree(canvas, spy);
+    await userEvent.click(canvas.getByRole('button', { name: 'Host rebuild' }));
+    await waitFor(() => expect(findRange(canvas, '51 to 60 of 60')).toBeInTheDocument());
+    await expect(spy).not.toHaveBeenCalled();
+  },
+};
+
+/** With `page` controlled the table asks for page 1 and shows what the host passes back. */
+export const ControlledResetChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { onPageChange: fn() },
+  render: (args) => (
+    <>
+      <div data-follows>
+        <HostDrivenTable onPageChange={args.onPageChange!} controlledPage />
+      </div>
+      <div className="mt-6" data-keeps>
+        <HostDrivenTable onPageChange={() => {}} controlledPage followPage={false} label="Kept" />
+      </div>
+    </>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const spy = args.onPageChange as ReturnType<typeof fn>;
+    const follows = within(canvasElement.querySelector<HTMLElement>('[data-follows]')!);
+    const keeps = within(canvasElement.querySelector<HTMLElement>('[data-keeps]')!);
+    await expect(spy).not.toHaveBeenCalled();
+    await expect(findRange(follows, '51 to 60 of 60')).toBeInTheDocument();
+    await expect(findRange(keeps, '51 to 60 of 60')).toBeInTheDocument();
+
+    // A host that passes the page back follows it, and hears about it once.
+    await userEvent.click(follows.getByRole('button', { name: 'Host search' }));
+    await waitFor(() => expect(findRange(follows, '1 to 10 of 10')).toBeInTheDocument());
+    await expect(spy).toHaveBeenCalledTimes(1);
+    await expect(spy).toHaveBeenCalledWith(1);
+
+    // A host that keeps page 3 on a list now two pages long sees page 2, the last: not an empty one.
+    await userEvent.click(keeps.getByRole('button', { name: 'Host wide search' }));
+    await waitFor(() => expect(findRange(keeps, '26 to 40 of 40')).toBeInTheDocument());
   },
 };
