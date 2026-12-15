@@ -1,5 +1,6 @@
 export type { Intent } from './intent';
-export * from './Button';
+export { Button } from './Button';
+export type { ButtonIntent, ButtonProps, ButtonShape, ButtonSize, ButtonVariant } from './Button';
 export * from './Card';
 export * from './Badge';
 export * from './Tag';
