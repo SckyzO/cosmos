@@ -334,6 +334,10 @@ direction }` or `null`), and `page`, `defaultPage` and `onPageChange(page)` are
 it back, and a change that resets the page calls `onPageChange(1)` (not when it
 is on page 1 already).
 
+`DataTable` and `SearchInput` pass `data-*` attributes through: `DataTable` puts
+them on its root, `SearchInput` on its `<input>`, the element its `ref` reaches. An
+app's keyboard shortcut layer can find either by an attribute of its own.
+
 `loading` with rows on screen keeps them, dimmed and inert (nothing in them can
 be clicked meanwhile), under a centered spinner, with the pager still there and
 `aria-busy` on the table; with no rows yet it draws the `loadingRows`

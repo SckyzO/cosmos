@@ -1909,7 +1909,7 @@ const PAGE_SIZES = [10, 25, 50];
 
 type Canvas = Parameters<NonNullable<Story['play']>>[0]['canvas'];
 
-const findRange = (canvas: Canvas, range: string) =>
+const findRange = (canvas: Pick<Canvas, 'getByText'>, range: string) =>
   canvas.getByText((_, el) => el?.tagName === 'SPAN' && el.textContent === `Showing ${range}`);
 
 export const WithPageSizeOptions: Story = {
@@ -2375,5 +2375,28 @@ export const StatesTranslatedByLabels: Story = {
     await expect(canvas.getByRole('searchbox', { name: 'Rechercher dans les lignes' })).toHaveValue(
       ''
     );
+  },
+};
+
+// ── The host's own props: data attributes, page reset, no card ────────────────
+
+/** A shortcut layer finds the table by an attribute it gave: it lands on the root. */
+export const DataAttributeChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <DataTable
+      aria-label="Tagged"
+      rows={rows}
+      columns={columns}
+      rowKey={(r) => r.host}
+      data-shortcut-filter=""
+      data-count={3}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const root = canvasElement.querySelector('[data-shortcut-filter]');
+    await expect(root).not.toBeNull();
+    await expect(root).toContainElement(canvasElement.querySelector('table'));
+    await expect(root).toHaveAttribute('data-count', '3');
   },
 };

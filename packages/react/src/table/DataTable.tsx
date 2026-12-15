@@ -35,6 +35,7 @@ import { tableMinWidth } from './columnWidths';
 import { columnFilterValues, filterRows, filtersToRecord, searchRows, sortRows } from './pipeline';
 import { newViewId, recordToFilters, type ViewState } from './savedViews';
 import { useControllableState } from '../hooks/useControllableState';
+import type { DataAttributes } from '../ui/dataAttributes';
 import { toCsv } from './csv';
 import { downloadCsv } from './download';
 import { TOOLBAR_BUTTON } from './toolbarButton';
@@ -65,7 +66,7 @@ import type {
   DataTableView,
 } from './types';
 
-export type DataTableProps<T> = {
+export type DataTableProps<T> = DataAttributes & {
   rows: T[];
   columns: ColumnDef<T>[];
   rowKey: (row: T) => string | number;
@@ -494,6 +495,7 @@ export const DataTable = <T,>({
   defaultColumnVisibility,
   onColumnVisibilityChange,
   mobileLayout = 'scroll',
+  ...dataAttributes
 }: DataTableProps<T>) => {
   const labels = useLabels('dataTable', DATA_TABLE_LABELS, ownLabels);
   const emptyHeading = emptyTitle ?? labels.emptyTitle;
@@ -1272,6 +1274,7 @@ export const DataTable = <T,>({
 
   return (
     <div
+      {...dataAttributes}
       data-density={density}
       className={clsx(
         'flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-[var(--color-bg-panel)] dark:border-gray-800',
