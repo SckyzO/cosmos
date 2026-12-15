@@ -790,7 +790,10 @@ const states: NodeGridState[] = SLURM.map(({ id, label }) => ({ id, label, ...st
 - The trigger is drawn with the field recipe at `size`, so it lines up with the other fields of a
   `FormRow`. It holds the mark as the grid draws it and the style in words ("Teal, half, square"),
   so the field reads without the color. Its name is the field's label (the `FormRow`'s, or your
-  `aria-label` or `aria-labelledby`), then those words; with no label at all, "Mark style".
+  `aria-label` or `aria-labelledby`), then those words; with no label at all, "Mark style". It
+  keeps one width at each size (18rem at `md`, never wider than its container), so it stays in
+  place in its row, and the panel under it, while the words change; words too long for it are
+  cut, and its name keeps them whole.
 - The panel is a dialog named by the field, under the trigger and lined up with its start side
   (its right edge in right to left). It holds three radio groups, each one tab stop with the arrow
   keys inside, which follow the reading direction. The colors: the meaning colors on a first line,
@@ -802,10 +805,16 @@ const states: NodeGridState[] = SLURM.map(({ id, label }) => ({ id, label, ...st
   color, without scrolling the page.
 - `value`, `defaultValue` and `onChange`, and `open`, `defaultOpen` and `onOpenChange`, are each a
   controlled or uncontrolled pair. The default style is a gray, solid square.
-- `intents`, `fills` and `shapes` restrict the options and set their order: a layer whose states
-  should only take meaning colors passes `intents={['success', 'warning', 'danger', 'neutral']}`. A
-  value outside them is still shown on the trigger, no option of that part is checked, and the
-  picker warns once in the console, in development builds.
+- `intents`, `fills` and `shapes` restrict the options: a layer whose states should only take
+  meaning colors passes `intents={['success', 'warning', 'danger', 'neutral']}`. `fills` and
+  `shapes` set the order of their options. The colors keep their two lines, the meaning colors
+  first, then the category colors, each line in the order of `intents`. A value outside the lists
+  is still shown on the trigger, no option of that part is checked, and the picker warns once in
+  the console, in development builds.
+- A style read back from storage may lack a part, or carry one of a later version. A missing or
+  unknown fill reads as solid and a shape as square, as the grid draws them, and a missing color
+  as gray; an unknown color is drawn gray and written as its key. The picker warns once, and the
+  next pick gives a whole style.
 - Its words are the `markStylePicker` labels: the headings of the panel, a name for each color,
   fill and shape, and `value(color, fill, shape)`, which writes the style from the three words, so
   another language orders and inflects them its own way. A color is named by its hue, not its

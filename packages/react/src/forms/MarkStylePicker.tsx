@@ -35,7 +35,10 @@ export type MarkStylePickerProps = FieldA11yProps & {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** The colors offered, in this order. Default: all ten, the meaning colors first. */
+  /**
+   * The colors offered. The meaning colors always come first, on a line of their own, then the
+   * category colors; each line keeps the order given here. Default: all ten.
+   */
   intents?: readonly NodeGridIntent[];
   /** The fills offered, in this order. Default: all five. */
   fills?: readonly NodeGridFill[];
