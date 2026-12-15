@@ -256,6 +256,7 @@ export const MiddleWidth: Story = {
   ),
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: /ssh_check_ram/ }));
+    (document.activeElement as HTMLElement | null)?.blur();
   },
 };
 
@@ -460,7 +461,7 @@ export const LongUnbreakableMessageChecks: Story = {
     <div style={{ width: 562 }}>
       <HealthCheckList
         ariaLabel="long"
-        checks={[{ ...WIDTH_CHECKS[0]!, id: 'long', message: `Corrected errors${UNBREAKABLE}` }]}
+        checks={[{ ...WIDTH_CHECKS[0]!, id: 'long', message: `Corrected errors ${UNBREAKABLE}` }]}
         now={HEALTH_NOW}
       />
     </div>
