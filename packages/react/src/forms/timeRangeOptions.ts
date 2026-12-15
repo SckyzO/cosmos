@@ -29,12 +29,14 @@ const UNITS: readonly (readonly [TimeRangeUnit, number])[] = [
 
 /**
  * A length as a count of the largest unit that divides it: 90 000 ms is 90 seconds, a week is 7
- * days. A single day reads as 24 hours, so "Last day" never shows.
+ * days. A single day reads as 24 hours, so "Last day" never shows. `ms` should be a positive
+ * duration: 0, a negative or a non-finite length reads as 1 second, and a fraction of a second
+ * rounds to a whole one.
  */
 export const rangeParts = (ms: number): { count: number; unit: TimeRangeUnit } => {
   if (ms === 86_400_000) return { count: 24, unit: 'hour' };
   for (const [unit, size] of UNITS) {
     if (ms >= size && ms % size === 0) return { count: ms / size, unit };
   }
-  return { count: ms / 1000, unit: 'second' };
+  return { count: Number.isFinite(ms) ? Math.max(1, Math.round(ms / 1000)) : 1, unit: 'second' };
 };

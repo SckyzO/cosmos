@@ -17,6 +17,18 @@ describe('rangeParts', () => {
   });
 });
 
+describe('rangeParts, off the contract', () => {
+  // A window is at least one second wide: 0, a negative or a non-finite length reads "1 second"
+  // rather than "0 seconds" or NaN, and a fraction rounds to the nearest second.
+  it('gives a whole count of at least one second', () => {
+    expect(rangeParts(0)).toEqual({ count: 1, unit: 'second' });
+    expect(rangeParts(-5)).toEqual({ count: 1, unit: 'second' });
+    expect(rangeParts(Number.NaN)).toEqual({ count: 1, unit: 'second' });
+    expect(rangeParts(Number.POSITIVE_INFINITY)).toEqual({ count: 1, unit: 'second' });
+    expect(rangeParts(1500)).toEqual({ count: 2, unit: 'second' });
+  });
+});
+
 describe('TIME_RANGES', () => {
   it('lists the seven default ranges, shortest first', () => {
     expect(TIME_RANGES.map((r) => [r.value, r.ms])).toEqual([
