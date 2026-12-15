@@ -122,10 +122,12 @@ export type LogViewerProps = {
    */
   onOpenLine?: (line: LogLine) => void;
   /**
-   * Makes each line a button (`role="button"`, not a `<button>`, so its text stays selectable): a click, Enter or Space calls this with the line, to open its
-   * details or jump to its host. A click that ends a text selection inside the line does not call
-   * it, so the text can still be copied. The expand toggle stays apart and does not call it.
-   * Every drawn line is a tab stop, about forty in a window.
+   * Makes each line a button (`role="button"`, not a `<button>`, so its text stays selectable): a
+   * click, Enter or Space calls this with the line, to open its details or jump to its host. A
+   * click that ends a text selection in the line, or reaches into it, does not call it. Copy a
+   * clickable line by dragging over its text: a double-click selects a word, and opens the line.
+   * The expand toggle stays apart and does not call it. Every drawn line is a tab stop, about forty
+   * in a window.
    */
   onLineClick?: (line: LogLine) => void;
   /** The line to mark as the one in focus (`aria-current`), as in the context of an entry. */
@@ -191,6 +193,9 @@ export const TONE = {
       'text-gray-500 hover:bg-gray-100 hover:text-gray-800 dark:hover:bg-white/10 dark:hover:text-white',
   },
 } as const;
+
+// The lines whose Space is down: a keyup calls only for the line whose keydown it follows.
+const SPACE_DOWN = new WeakSet<Element>();
 
 const hasDetails = (line: LogLine) =>
   (line.fields !== undefined && Object.keys(line.fields).length > 0) || !!line.stack;
@@ -402,10 +407,11 @@ const LogRow = ({
           onClick={onClickLine ?? undefined}
           onKeyDown={onKeyLine ?? undefined}
           onKeyUp={onKeyLine ?? undefined}
+          onBlur={(event) => SPACE_DOWN.delete(event.currentTarget)}
           className={clsx(
             // It fills the row to its end and, comfortable, over the row's padding, so no part of
             // the row is dead.
-            'focus-visible:focus-indicator -me-3 flex min-w-0 cursor-pointer pe-3 text-start focus-visible:ring-inset',
+            'focus-visible:focus-indicator -ms-1 -me-3 flex min-w-0 cursor-pointer ps-1 pe-3 text-start focus-visible:ring-inset',
             wrap ? 'flex-1' : 'grow',
             comfortable ? '-my-row-6 py-row-6 flex-col' : 'gap-x-2',
             comfortable ? 'items-start' : wrap ? 'items-start' : 'items-center',
@@ -795,14 +801,14 @@ export const LogViewer = ({
     if (to instanceof Node && row.contains(to)) return;
     setFocusedId((prev) => (prev === id ? null : prev));
   };
-  // A click that ends a selection made inside the line was the reader copying: not a click.
+  // A click that ends a selection in the line, or one that reaches into it, was the reader copying.
   const openLine = (event: MouseEvent<HTMLElement>, line: LogLine) => {
     const selection = document.getSelection();
     if (
       selection &&
       !selection.isCollapsed &&
       selection.rangeCount > 0 &&
-      event.currentTarget.contains(selection.getRangeAt(0).commonAncestorContainer)
+      selection.getRangeAt(0).intersectsNode(event.currentTarget)
     )
       return;
     onLineClick?.(line);
@@ -812,15 +818,13 @@ export const LogViewer = ({
   const keyLine = (event: KeyboardEvent<HTMLElement>, line: LogLine) => {
     if (event.target !== event.currentTarget) return;
     if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
-    const pressed = event.currentTarget.dataset;
     if (event.key === 'Enter' && event.type === 'keydown') {
       if (!event.repeat) onLineClick?.(line);
     } else if (event.key === ' ') {
       if (event.type === 'keydown') {
         event.preventDefault();
-        pressed.spaceDown = '';
-      } else if (pressed.spaceDown !== undefined) {
-        delete pressed.spaceDown;
+        SPACE_DOWN.add(event.currentTarget);
+      } else if (SPACE_DOWN.delete(event.currentTarget)) {
         onLineClick?.(line);
       }
     }
@@ -834,7 +838,7 @@ export const LogViewer = ({
     const number = lineNumbers ? i + 1 : null;
     const extra = expanded && fixed ? detailSlots(line) : 0;
     return (
-      <Fragment key={line.id}>
+      <Fragment key={`line:${line.id}`}>
         <LogRow
           line={line}
           index={d}
@@ -877,15 +881,18 @@ export const LogViewer = ({
 
   // One flat list of keyed parts: the pinned line keeps its place among them when the window
   // reaches it, so it is not remounted and keeps the focus.
+  // Their keys share the list with the lines' (`line:` and the host's id): a prefix on each side.
   const spacer = (key: string, slots: number) =>
-    slots > 0 ? <div key={key} aria-hidden style={{ height: slots * rowHeight }} /> : null;
+    slots > 0 ? (
+      <div key={`spacer:${key}`} aria-hidden style={{ height: slots * rowHeight }} />
+    ) : null;
   const rows: ReactNode[] = [spacer('before', shown.before)];
   if (shown.pin && shown.pin.index < shown.first) {
-    rows.push(rowFor(shown.pin.index, !wrap), spacer('gap', shown.pin.gap));
+    rows.push(rowFor(shown.pin.index, !wrap), spacer('gap-above', shown.pin.gap));
   }
   for (let d = shown.first; d <= shown.last; d++) rows.push(rowFor(d, !wrap));
   if (shown.pin && shown.pin.index > shown.last) {
-    rows.push(spacer('gap', shown.pin.gap), rowFor(shown.pin.index, !wrap));
+    rows.push(spacer('gap-below', shown.pin.gap), rowFor(shown.pin.index, !wrap));
   }
   rows.push(spacer('after', shown.after));
 
