@@ -200,7 +200,7 @@ const CheckRow = ({ check, open, onToggle, outputId, now }: CheckProps) => (
       />
       {/* The target and the message: stacked under 30rem, one wrapping line under the name at the
           middle width, and the columns of the row from 48rem (the wrapper steps aside). */}
-      <div className="flex flex-col gap-1.5 @min-[30rem]:@max-[48rem]:col-span-3 @min-[30rem]:@max-[48rem]:col-start-2 @min-[30rem]:@max-[48rem]:row-start-2 @min-[30rem]:@max-[48rem]:block @min-[48rem]:contents">
+      <div className="flex min-w-0 flex-col gap-1.5 @min-[30rem]:@max-[48rem]:col-span-3 @min-[30rem]:@max-[48rem]:col-start-2 @min-[30rem]:@max-[48rem]:row-start-2 @min-[30rem]:@max-[48rem]:block @min-[48rem]:contents">
         {check.target ? (
           <span className="font-mono text-xs break-all text-[var(--color-text-secondary)] @min-[30rem]:@max-[48rem]:me-2 @min-[48rem]:truncate">
             <bdi>{check.target}</bdi>

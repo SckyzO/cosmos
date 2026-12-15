@@ -267,10 +267,12 @@ const WIDTH_CHECKS = [
   },
 ];
 
+// A box is its list plus the 1px border on each side: the list measures `width` exactly, so 480 is
+// 30rem and 768 is 48rem, where the layouts change.
 const inBoxes = () => (
   <div className="space-y-4">
-    {[360, 560, 800].map((width) => (
-      <div key={width} style={{ width }}>
+    {[360, 480, 560, 768, 800].map((width) => (
+      <div key={width} style={{ width: width + 2 }}>
         <HealthCheckList
           ariaLabel={`${width}px`}
           checks={WIDTH_CHECKS}
@@ -345,6 +347,20 @@ export const WidthChecks: Story = {
       )
     ).toBeLessThanOrEqual(1);
 
+    // 480px is 30rem, the first width of the two lines: the latency is on the name's line.
+    const edge = partsOf(canvas.getByRole('group', { name: '480px' }));
+    await expect(edge.latency.getBoundingClientRect().top).toBeLessThan(
+      edge.name.getBoundingClientRect().bottom
+    );
+    await expect(edge.target.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      edge.name.getBoundingClientRect().bottom - 1
+    );
+    // 768px is 48rem, the first width of the row: the target is on the name's line again.
+    const row = partsOf(canvas.getByRole('group', { name: '768px' }));
+    await expect(row.target.getBoundingClientRect().top).toBeLessThan(
+      row.name.getBoundingClientRect().bottom
+    );
+
     // 800px: one row, as before: every part on the name's line.
     const wide = partsOf(canvas.getByRole('group', { name: '800px' }));
     const w = wide.name.getBoundingClientRect();
@@ -412,6 +428,38 @@ export const CardByDefaultChecks: Story = {
     await expect(style.borderTopWidth).toBe('1px');
     await expect(style.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
     await expect(parseFloat(style.borderTopLeftRadius)).toBeGreaterThan(0);
+  },
+};
+
+const UNBREAKABLE =
+  'https://metrics.example.net/api/v1/query_range?query=node_memory_MemAvailable_bytes_by_instance_and_job_for_the_last_hour_at_one_minute_steps';
+
+/**
+ * An unbreakable token in a message at the middle width must not widen the columns: the latency
+ * and the last check stay inside the row, and nothing is clipped by the list's own overflow.
+ */
+export const LongUnbreakableMessageChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div style={{ width: 562 }}>
+      <HealthCheckList
+        ariaLabel="long"
+        checks={[{ ...WIDTH_CHECKS[0]!, id: 'long', message: `Corrected errors${UNBREAKABLE}` }]}
+        now={HEALTH_NOW}
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole('group', { name: 'long' });
+    expectNoHorizontalOverflow(list);
+    const { row, latency, checkedAt } = partsOf(list);
+    const box = row.getBoundingClientRect();
+    for (const part of [latency, checkedAt]) {
+      const rect = part.getBoundingClientRect();
+      await expect(rect.left).toBeGreaterThanOrEqual(box.left - 1);
+      await expect(rect.right).toBeLessThanOrEqual(box.right + 1);
+    }
+    await expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
   },
 };
 
@@ -738,6 +786,14 @@ export const MessageKeepsRoomInACard: Story = {
   play: async ({ canvasElement }) => {
     for (const width of messageWidths(canvasElement)) {
       await expect(width).toBeGreaterThanOrEqual(192);
+    }
+    // The message itself: every line but the last runs at least 192px, none is squeezed to a sliver.
+    for (const check of EVERY_STATUS.filter((c) => c.message)) {
+      const text = within(canvasElement).getByText(check.message!);
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const lines = Array.from(range.getClientRects());
+      for (const line of lines.slice(0, -1)) await expect(line.width).toBeGreaterThanOrEqual(192);
     }
   },
 };
