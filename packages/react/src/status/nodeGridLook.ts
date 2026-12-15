@@ -4,15 +4,17 @@ import type { NodeGridIntent, NodeGridState } from './nodeGridModel';
 // The color of each intent, as a fill and as a border: the step that reaches 3:1 on the card in
 // the four themes (WCAG 1.4.11), the 600 step in light and sand where the 500 one falls short.
 // `danger`, `info` and `neutral` are the status colors of CRIT, INFO and UNKNOWN, `success` and
-// `warning` those of OK and WARN. Whole class names, so the app's `@source` finds them.
+// `warning` those of OK and WARN: the five meaning colors keep the status colors' Tailwind steps.
+// `teal` and `violet` are category colors and read the theme's `--color-category-*`. Whole class
+// names, so the app's `@source` finds them.
 const INTENT_FILL: Record<NodeGridIntent, string> = {
   success: 'bg-green-600 dark:bg-green-500',
   warning: 'bg-amber-600 dark:bg-amber-500',
   danger: 'bg-red-500',
   info: 'bg-blue-500',
   neutral: 'bg-gray-500 dark:bg-gray-400',
-  teal: 'bg-teal-600 dark:bg-teal-500',
-  violet: 'bg-violet-500',
+  teal: 'bg-category-teal',
+  violet: 'bg-category-violet',
 };
 
 const INTENT_BORDER: Record<NodeGridIntent, string> = {
@@ -21,8 +23,8 @@ const INTENT_BORDER: Record<NodeGridIntent, string> = {
   danger: 'border-red-500',
   info: 'border-blue-500',
   neutral: 'border-gray-500 dark:border-gray-400',
-  teal: 'border-teal-600 dark:border-teal-500',
-  violet: 'border-violet-500',
+  teal: 'border-category-teal',
+  violet: 'border-category-violet',
 };
 
 // Stripes, 3px of the color and 2px of what is behind (the card, or Canvas in forced colors), so a
