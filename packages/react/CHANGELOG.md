@@ -5,6 +5,23 @@ All notable changes to `@sckyzo/cosmos-react` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.14.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.13.0...@sckyzo/cosmos-react@0.14.0) (2026-12-15)
+
+
+### Features
+
+* **react:** add half and dashed fills to NodeGrid's marks ([7365a70](https://github.com/SckyzO/cosmos/commit/7365a70bd4e97ba18d70a57d5ffc37adbd3435de))
+* **react:** add MarkStylePicker ([44f9ae7](https://github.com/SckyzO/cosmos/commit/44f9ae7c5be4d5ba24e0fd3c35df5a2ce83d9752))
+* **react:** add orange, pink and indigo to NodeGrid ([af08f7b](https://github.com/SckyzO/cosmos/commit/af08f7bdd72cb62ee86bf1a88aa34efd086cb10e))
+
+
+### Bug Fixes
+
+* **react:** draw a stored MarkStyle with an unknown part ([8c52003](https://github.com/SckyzO/cosmos/commit/8c5200302d47136b6d0f16869c9db21a5b93b72f))
+* **react:** keep MarkStylePicker's trigger one width ([6421837](https://github.com/SckyzO/cosmos/commit/6421837a4754dcdca07f4990370cc521bdbb9ac3))
+* **react:** keep NodeGrid's small dashed marks in shape in Firefox ([23cbf3d](https://github.com/SckyzO/cosmos/commit/23cbf3dc28234ad75775c1116ab899ccb2ba5d5c))
+* **react:** paint an unknown NodeGrid fill as solid ([2449f35](https://github.com/SckyzO/cosmos/commit/2449f355b16f8361f4371d99f18ee105b6a8ba6d))
+
 ## [0.13.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.12.0...@sckyzo/cosmos-react@0.13.0) (2026-12-15)
 
 
