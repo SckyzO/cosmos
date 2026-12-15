@@ -704,8 +704,9 @@ const paletteOf = () => document.querySelector<HTMLElement>('[cmdk-dialog]');
 
 /**
  * The palette at its real speed: the scrim fades and the panel fades and scales up from 95% while
- * dropping 8px, in 200 ms; it fades out and shrinks back in 120 ms. Radix keeps it mounted for
- * the keyframes to play, so the exits are animations here and not transitions.
+ * dropping 8px, in 200 ms. On close the panel goes at once and the scrim fades out in 120 ms; Radix
+ * keeps the scrim mounted for the keyframes to play, so the exit is an animation here and not a
+ * transition.
  */
 export const OpensAndLeavesWithMotion: Story = {
   parameters: { settleMotion: false },
@@ -724,8 +725,8 @@ export const OpenIsAtRest: Story = {
   },
 };
 
-/** At its real speed the palette is still there, closing, for the length of its exit, then gone. */
-export const StaysMountedWhileItsExitPlays: Story = {
+/** At its real speed the panel is gone at once, and the scrim stays, closing, for the length of its exit. */
+export const ScrimStaysWhileItsExitPlays: Story = {
   tags: ['!dev', '!autodocs'],
   parameters: { settleMotion: false },
   render: TriggeredByButton.render,
@@ -733,10 +734,9 @@ export const StaysMountedWhileItsExitPlays: Story = {
     await userEvent.click(canvas.getByRole('button', { name: /Open palette/ }));
     await waitFor(() => expect(getComputedStyle(paletteOf()!).opacity).toBe('1'));
     await userEvent.keyboard('{Escape}');
-    await expect(paletteOf()).toHaveAttribute('data-state', 'closed');
+    await expect(paletteOf()).toBeNull();
     await expect(overlayOf()).toHaveAttribute('data-state', 'closed');
-    await waitFor(() => expect(paletteOf()).toBeNull());
-    await expect(overlayOf()).toBeNull();
+    await waitFor(() => expect(overlayOf()).toBeNull());
   },
 };
 
@@ -826,5 +826,127 @@ export const TranslatedByLabels: Story = {
     await expect(await body.findByRole('dialog', { name: 'Palette de commandes' })).toBeVisible();
     await expect(body.getByRole('button', { name: 'Quitter' })).toBeVisible();
     await expect(body.queryByRole('button', { name: 'Fermer' })).toBeNull();
+  },
+};
+
+/** Escape closes the palette and the focus goes back to the button that opened it. */
+export const ReturnsFocusChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open palette</Button>
+        <SamplePanel open={open} onOpenChange={setOpen} />
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button', { name: 'Open palette' });
+    await userEvent.click(button);
+    await waitFor(() => expect(document.querySelector('[cmdk-dialog]')).not.toBeNull());
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(document.querySelector('[cmdk-dialog]')).toBeNull());
+    await waitFor(() => expect(button).toHaveFocus());
+  },
+};
+
+/** An item closes the palette and opens a modal: once the modal closes, the focus is back on the button that opened the palette. */
+export const DialogFromPaletteChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: function Render() {
+    const [palette, setPalette] = useState(false);
+    const [modal, setModal] = useState(false);
+    return (
+      <>
+        <Button onClick={() => setPalette(true)}>Open palette</Button>
+        <CommandPalette open={palette} onOpenChange={setPalette}>
+          <CommandPalette.Input placeholder="Search" />
+          <CommandPalette.List>
+            <CommandPalette.Item
+              value="settings"
+              onSelect={() => {
+                setPalette(false);
+                setModal(true);
+              }}
+            >
+              Settings
+            </CommandPalette.Item>
+          </CommandPalette.List>
+        </CommandPalette>
+        <Modal open={modal} onClose={() => setModal(false)} ariaLabel="Settings">
+          <Modal.Body>Press Escape.</Modal.Body>
+        </Modal>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(document.body);
+    const button = within(canvasElement).getByRole('button', { name: 'Open palette' });
+    await userEvent.click(button);
+    await userEvent.click(await body.findByRole('option', { name: 'Settings' }));
+    await body.findByRole('dialog', { name: 'Settings' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(body.queryByRole('dialog', { name: 'Settings' })).toBeNull());
+    await waitFor(() => expect(button).toHaveFocus());
+  },
+};
+
+const modalClosed = fn();
+
+/**
+ * Motion on, a palette item opens a Modal: the palette's content leaves at once, so the first
+ * Escape reaches the Modal and no dismissable layer of the fading palette swallows it.
+ */
+export const EscapeAfterPaletteActionChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: { settleMotion: false },
+  render: function Render() {
+    const [palette, setPalette] = useState(false);
+    const [modal, setModal] = useState(false);
+    return (
+      <>
+        <Button onClick={() => setPalette(true)}>Open palette</Button>
+        <CommandPalette open={palette} onOpenChange={setPalette}>
+          <CommandPalette.Input placeholder="Search" />
+          <CommandPalette.List>
+            <CommandPalette.Item
+              value="settings"
+              onSelect={() => {
+                setPalette(false);
+                setModal(true);
+              }}
+            >
+              Settings
+            </CommandPalette.Item>
+          </CommandPalette.List>
+        </CommandPalette>
+        <Modal
+          open={modal}
+          onClose={() => {
+            modalClosed();
+            setModal(false);
+          }}
+          ariaLabel="Settings"
+        >
+          <Modal.Body>Press Escape.</Modal.Body>
+        </Modal>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    modalClosed.mockClear();
+    const body = within(document.body);
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open palette' }));
+    await waitFor(() => expect(body.getByPlaceholderText('Search')).toHaveFocus());
+    // The palette's own entrance has to finish before Enter picks the item.
+    await Promise.all(
+      (document.querySelector('[cmdk-dialog]')?.getAnimations() ?? []).map((a) => a.finished)
+    );
+    await userEvent.keyboard('{Enter}');
+    await body.findByRole('dialog', { name: 'Settings' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(modalClosed).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(body.queryByRole('dialog', { name: 'Settings' })).toBeNull());
   },
 };

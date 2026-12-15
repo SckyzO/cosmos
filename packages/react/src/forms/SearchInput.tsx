@@ -4,6 +4,7 @@ import type { Ref } from 'react';
 import { useFieldA11y, type FieldA11yProps } from './fieldA11y';
 import { useControllableState } from '../hooks/useControllableState';
 import { useLabels } from '../labels/labelsContext';
+import type { DataAttributes } from '../ui/dataAttributes';
 import {
   FIELD_HEIGHT,
   FIELD_ICON_START,
@@ -17,25 +18,26 @@ import {
 } from './fieldRecipe';
 import { SEARCH_INPUT_LABELS, type SearchInputLabels } from './labels';
 
-export type SearchInputProps = FieldA11yProps & {
-  name?: string;
-  /** Text, when controlled. */
-  value?: string;
-  /** Initial text, when uncontrolled. Default empty. */
-  defaultValue?: string;
-  onChange?: (v: string) => void;
-  /** What the field asks for. Default `labels.placeholder`, "Search…". */
-  placeholder?: string;
-  /** The texts it writes, over `LabelsProvider`'s `searchInput` and the English defaults. */
-  labels?: Partial<SearchInputLabels>;
-  /** Height and text size, aligned on Button's. Default `md`. */
-  size?: FieldSize;
-  /** Sets `aria-required` on the input. It has no label of its own to carry an asterisk. */
-  required?: boolean;
-  className?: string;
-  /** Ref to the text `<input>`. */
-  ref?: Ref<HTMLInputElement>;
-};
+export type SearchInputProps = FieldA11yProps &
+  DataAttributes & {
+    name?: string;
+    /** Text, when controlled. */
+    value?: string;
+    /** Initial text, when uncontrolled. Default empty. */
+    defaultValue?: string;
+    onChange?: (v: string) => void;
+    /** What the field asks for. Default `labels.placeholder`, "Search…". */
+    placeholder?: string;
+    /** The texts it writes, over `LabelsProvider`'s `searchInput` and the English defaults. */
+    labels?: Partial<SearchInputLabels>;
+    /** Height and text size, aligned on Button's. Default `md`. */
+    size?: FieldSize;
+    /** Sets `aria-required` on the input. It has no label of its own to carry an asterisk. */
+    required?: boolean;
+    className?: string;
+    /** Ref to the text `<input>`. `data-*` attributes land on the same element. */
+    ref?: Ref<HTMLInputElement>;
+  };
 
 export const SearchInput = ({
   value: valueProp,
@@ -48,10 +50,10 @@ export const SearchInput = ({
   className,
   name,
   ref,
-  ...a11y
+  ...rest
 }: SearchInputProps) => {
   const labels = useLabels('searchInput', SEARCH_INPUT_LABELS, ownLabels);
-  const fieldA11y = useFieldA11y(a11y);
+  const fieldA11y = useFieldA11y(rest);
   const [value, setValue] = useControllableState({
     value: valueProp,
     defaultValue,
@@ -74,6 +76,7 @@ export const SearchInput = ({
         ref={ref}
         type="text"
         name={name}
+        {...rest}
         {...fieldA11y}
         aria-required={required || undefined}
         value={value}

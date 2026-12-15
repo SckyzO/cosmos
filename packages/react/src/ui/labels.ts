@@ -247,6 +247,8 @@ export type ToasterLabels = {
 export type TooltipHelpLabels = {
   /** Name of the help button. Default `Help`. */
   label: string;
+  /** Name of the button when `icon="info"`. Default `More information`. */
+  info: string;
 };
 
 export type UnsavedIndicatorLabels = {
@@ -410,7 +412,10 @@ export const THEME_TOGGLE_LABELS: ThemeToggleLabels = {
 
 export const TOASTER_LABELS: ToasterLabels = { close: 'Close toast', region: 'Notifications' };
 
-export const TOOLTIP_HELP_LABELS: TooltipHelpLabels = { label: 'Help' };
+export const TOOLTIP_HELP_LABELS: TooltipHelpLabels = {
+  label: 'Help',
+  info: 'More information',
+};
 
 export const UNSAVED_INDICATOR_LABELS: UnsavedIndicatorLabels = { unsaved: 'Unsaved changes' };
 

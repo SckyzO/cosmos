@@ -163,7 +163,8 @@ const SHAPE_CLASS: Record<ButtonShape, string> = {
 // A link has no box: only the radius of its focus ring, and the underline.
 const LINK_CLASS = 'rounded-sm underline underline-offset-2';
 
-const ICON_SIZE: Record<ButtonSize, string> = {
+/** Size of the icon inside a button of each `size`. */
+export const BUTTON_ICON_SIZE: Record<ButtonSize, string> = {
   xs: 'h-3 w-3',
   sm: 'h-3.5 w-3.5',
   md: 'h-4 w-4',
@@ -172,6 +173,42 @@ const ICON_SIZE: Record<ButtonSize, string> = {
   '2xl': 'h-6 w-6',
   '3xl': 'h-6 w-6',
 };
+
+/**
+ * The classes of a Button, without a `className`: `Button` and a drawn `Menu.Trigger` both call it,
+ * so there is one look. It lives in this file, not its own: an app that imports `Button` ships
+ * `ui/Button.js` alone (`react-dist.spec.ts`).
+ */
+export const buttonClass = ({
+  variant,
+  intent,
+  size,
+  shape,
+}: {
+  variant: ButtonVariant;
+  intent: ButtonIntent;
+  size: ButtonSize;
+  shape: ButtonShape;
+}): string =>
+  clsx(
+    // A label on one line in a button of fixed height: a row too narrow for it wraps or
+    // scrolls the buttons, not the text.
+    'focus-visible:focus-indicator inline-flex items-center justify-center font-medium whitespace-nowrap',
+    // The colours and the press share the exit duration: 80 ms, to be pushed in and to come back.
+    'transition-[color,background-color,border-color,text-decoration-color,translate] duration-(--cosmos-motion-exit) ease-(--cosmos-ease-out)',
+    VARIANT_CLASS[variant][intent],
+    TEXT_CLASS[size],
+    variant === 'link'
+      ? LINK_CLASS
+      : [
+          // A press pushes the button 1px down, along the block axis (a `translate`, so the
+          // layout does not move). Not a disabled or loading one: it takes no press.
+          'enabled:active:translate-y-px',
+          HEIGHT_CLASS[size],
+          SHAPE_CLASS[shape],
+          shape === 'circle' || shape === 'square' ? ICON_ONLY_WIDTH[size] : PADDING_X[size],
+        ]
+  );
 
 /**
  * Button — the action control. While pressed it sits 1px lower and comes back in
@@ -198,43 +235,24 @@ export const Button = ({
     ref={ref}
     type={type}
     disabled={disabled || loading}
-    className={clsx(
-      // A label on one line in a button of fixed height: a row too narrow for it wraps or
-      // scrolls the buttons, not the text.
-      'focus-visible:focus-indicator inline-flex items-center justify-center font-medium whitespace-nowrap',
-      // The colours and the press share the exit duration: 80 ms, to be pushed in and to come back.
-      'transition-[color,background-color,border-color,text-decoration-color,translate] duration-(--cosmos-motion-exit) ease-(--cosmos-ease-out)',
-      VARIANT_CLASS[variant][intent],
-      TEXT_CLASS[size],
-      variant === 'link'
-        ? LINK_CLASS
-        : [
-            // A press pushes the button 1px down, along the block axis (a `translate`, so the
-            // layout does not move). Not a disabled or loading one: it takes no press.
-            'enabled:active:translate-y-px',
-            HEIGHT_CLASS[size],
-            SHAPE_CLASS[shape],
-            shape === 'circle' || shape === 'square' ? ICON_ONLY_WIDTH[size] : PADDING_X[size],
-          ],
-      className
-    )}
+    className={clsx(buttonClass({ variant, intent, size, shape }), className)}
     {...rest}
   >
     {Icon && iconPosition === 'start' && !loading && (
-      <Icon className={clsx('shrink-0', ICON_SIZE[size])} />
+      <Icon className={clsx('shrink-0', BUTTON_ICON_SIZE[size])} />
     )}
     {loading && (
       <span
         aria-hidden
         className={clsx(
           'shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent',
-          ICON_SIZE[size]
+          BUTTON_ICON_SIZE[size]
         )}
       />
     )}
     {children}
     {Icon && iconPosition === 'end' && !loading && (
-      <Icon className={clsx('shrink-0', ICON_SIZE[size])} />
+      <Icon className={clsx('shrink-0', BUTTON_ICON_SIZE[size])} />
     )}
   </button>
 );

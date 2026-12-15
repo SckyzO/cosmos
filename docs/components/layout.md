@@ -11,6 +11,12 @@ collapsed state: `defaultSidebarCollapsed`, or `sidebarCollapsed` and
 `onCollapsedChange` to control it. The Topbar shows the toggle, or the bottom of
 the Sidebar does with `collapseControl="sidebar"`.
 
+`Shell` starts the page with a "Skip to content" link: the first tab stop, off screen until it
+has the focus, then a pill at the top start corner. Enter or a click moves the focus to the
+page (`<main>`), so the next Tab reaches its first control. Its text is the label
+`shell.skipToContent`. An app that draws its own skip link, or whose tests count tab stops, sets
+`skipLink={false}`.
+
 Below `lg` the sidebar leaves the layout and the Topbar's hamburger opens it as a 288px
 drawer over a scrim (`defaultSidebarOpen`, or `sidebarOpen` and `onSidebarOpenChange`
 to control it). It is always expanded there, with a close button in `Sidebar.Brand`, and it

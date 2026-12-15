@@ -15,6 +15,7 @@ import {
   bothDirections,
   directionBox,
   expectMirrored,
+  expectFocusRing,
   expectNoHorizontalOverflow,
   expectReadsLeftToRight,
   mobileViewport,
@@ -242,7 +243,243 @@ export const LongNameWraps: Story = {
   },
 };
 
+/**
+ * In a list from 30rem to 48rem wide, a card or a two-thirds column, each check takes two lines:
+ * the status, the name, the latency and the last check, then the target and the message under the
+ * name. An output unfolds under them, lined up with the name. Here the list is 40rem wide.
+ */
+export const MiddleWidth: Story = {
+  render: (args) => (
+    <div style={{ width: 'calc(40rem + 2px)' }}>
+      <HealthCheckList {...args} groups={undefined} checks={WIDTH_CHECKS} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /ssh_check_ram/ }));
+    (document.activeElement as HTMLElement | null)?.blur();
+  },
+};
+
 // ── Tests ────────────────────────────────────────────────────────────────────
+
+/** Three boxes of the same checks: 360px stacks the parts, 560px lays two lines, 800px one row. */
+const WIDTH_CHECKS = [
+  {
+    id: 'ram',
+    name: 'ssh_check_ram',
+    status: 'WARN' as const,
+    target: 'node-12.example.net:22',
+    message: 'Corrected errors on DIMM B2, replace the module at the next maintenance window',
+    latency: 120,
+    checkedAt: HEALTH_NOW - 60_000,
+    output: 'EDAC MC0: 4 CE on DIMM_B2',
+  },
+  {
+    id: 'disk',
+    name: 'disk_smart',
+    status: 'OK' as const,
+    message: 'Healthy',
+    latency: 80,
+    checkedAt: HEALTH_NOW - 120_000,
+  },
+];
+
+// A box is its list plus the 1px border on each side: the list measures `width` exactly, so 480 is
+// 30rem and 768 is 48rem, where the layouts change.
+const inBoxes = () => (
+  <div className="space-y-4">
+    {[360, 480, 560, 768, 800].map((width) => (
+      <div key={width} style={{ width: width + 2 }}>
+        <HealthCheckList
+          ariaLabel={`${width}px`}
+          checks={WIDTH_CHECKS}
+          now={HEALTH_NOW}
+          variant="list"
+        />
+      </div>
+    ))}
+  </div>
+);
+
+const startOf = (element: Element) => {
+  const rect = element.getBoundingClientRect();
+  // The page's direction: a <bdi> may be set the other way by its text, a row's start is the page's.
+  return getComputedStyle(document.body).direction === 'rtl' ? rect.right : rect.left;
+};
+
+const partsOf = (list: HTMLElement) => {
+  const row = within(list).getAllByRole('listitem')[0]!;
+  const name = row.querySelector<HTMLElement>('.font-medium')!;
+  const find = (text: string | RegExp) => within(row).getByText(text);
+  return {
+    row,
+    name,
+    target: find('node-12.example.net:22'),
+    message: find(/Corrected errors/),
+    latency: find('120 ms'),
+    checkedAt: row.querySelector<HTMLElement>('time')!,
+  };
+};
+
+/** A list sets its rows by its own width: stacked, two lines at the middle width, one row from 48rem. */
+export const WidthChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: inBoxes,
+  play: async ({ canvas }) => {
+    // 360px: the name, the target and the message stack.
+    const narrow = partsOf(canvas.getByRole('group', { name: '360px' }));
+    const n = {
+      name: narrow.name.getBoundingClientRect(),
+      target: narrow.target.getBoundingClientRect(),
+      message: narrow.message.getBoundingClientRect(),
+    };
+    await expect(n.target.top).toBeGreaterThanOrEqual(n.name.bottom - 1);
+    await expect(n.message.top).toBeGreaterThanOrEqual(n.target.bottom - 1);
+
+    // 560px: the latency and the last check sit on the name's line, at its end; the target and the
+    // message are under the name, the target at the name's start.
+    const mid = partsOf(canvas.getByRole('group', { name: '560px' }));
+    const name = mid.name.getBoundingClientRect();
+    for (const part of [mid.latency, mid.checkedAt]) {
+      const rect = part.getBoundingClientRect();
+      await expect(rect.top).toBeLessThan(name.bottom);
+      await expect(rect.bottom).toBeGreaterThan(name.top);
+    }
+    const sign = getComputedStyle(mid.name).direction === 'rtl' ? -1 : 1;
+    await expect(sign * (startOf(mid.latency) - startOf(mid.name))).toBeGreaterThan(0);
+    await expect(sign * (startOf(mid.checkedAt) - startOf(mid.latency))).toBeGreaterThan(0);
+    await expect(mid.target.getBoundingClientRect().top).toBeGreaterThanOrEqual(name.bottom - 1);
+    // 7.25rem from the badge, the column of the name (the toggle of a name with an output is 4px out).
+    await expect(
+      Math.abs(sign * (startOf(mid.target) - startOf(mid.row.querySelector('span')!)) - 116)
+    ).toBeLessThanOrEqual(1);
+    await expect(mid.message.getBoundingClientRect().top).toBeGreaterThanOrEqual(name.bottom - 1);
+    // A check with no target puts its message under the name, at the name's start.
+    const second = within(canvas.getByRole('group', { name: '560px' })).getAllByRole(
+      'listitem'
+    )[1]!;
+    await expect(
+      Math.abs(
+        startOf(within(second).getByText('Healthy')) -
+          startOf(second.querySelector('.font-medium')!)
+      )
+    ).toBeLessThanOrEqual(1);
+
+    // 480px is 30rem, the first width of the two lines: the latency is on the name's line.
+    const edge = partsOf(canvas.getByRole('group', { name: '480px' }));
+    await expect(edge.latency.getBoundingClientRect().top).toBeLessThan(
+      edge.name.getBoundingClientRect().bottom
+    );
+    await expect(edge.target.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      edge.name.getBoundingClientRect().bottom - 1
+    );
+    // 768px is 48rem, the first width of the row: the target is on the name's line again.
+    const row = partsOf(canvas.getByRole('group', { name: '768px' }));
+    await expect(row.target.getBoundingClientRect().top).toBeLessThan(
+      row.name.getBoundingClientRect().bottom
+    );
+
+    // 800px: one row, as before: every part on the name's line.
+    const wide = partsOf(canvas.getByRole('group', { name: '800px' }));
+    const w = wide.name.getBoundingClientRect();
+    for (const part of [wide.target, wide.message, wide.latency, wide.checkedAt]) {
+      const rect = part.getBoundingClientRect();
+      await expect(rect.top).toBeLessThan(w.bottom);
+    }
+  },
+};
+
+/** The output of a check unfolds under it, lined up with the name, at the middle width too. */
+export const MiddleWidthOutputChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: inBoxes,
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole('group', { name: '560px' });
+    const toggle = within(list).getByRole('button', { name: /ssh_check_ram/ });
+    await userEvent.click(toggle);
+    const output = list.ownerDocument.getElementById(toggle.getAttribute('aria-controls')!)!;
+    // The name's column starts 7.25rem (6.5rem of badge and a 0.75rem gap) after the badge.
+    const badge = toggle.closest('li')!.querySelector('span')!;
+    const sign = getComputedStyle(toggle).direction === 'rtl' ? -1 : 1;
+    await expect(Math.abs(sign * (startOf(output) - startOf(badge)) - 116)).toBeLessThanOrEqual(1);
+  },
+};
+
+/**
+ * `card={false}` drops the list's own border, corners and background, for a list placed in a card
+ * of the host's. The card brings the panel color and clips its corners; the group headers keep
+ * their tint.
+ */
+export const WithoutCard: Story = {
+  args: { card: false },
+  render: (args) => (
+    <Card>
+      <Card.Header>
+        <span className="font-semibold text-[var(--color-text-primary)]">Probes</span>
+      </Card.Header>
+      <HealthCheckList {...args} />
+    </Card>
+  ),
+};
+
+export const CardlessChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { card: false, ariaLabel: 'Probes' },
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole('group', { name: 'Probes' });
+    const style = getComputedStyle(list);
+    await expect(style.borderTopWidth).toBe('0px');
+    await expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    await expect(style.borderTopLeftRadius).toBe('0px');
+    // A check's toggle still takes the focus.
+    const toggle = within(list).getAllByRole('button', { expanded: false })[0]!;
+    await expectFocusRing(toggle, { inset: true });
+  },
+};
+
+/** The default draws the list's own card; the grid variant has none to drop. */
+export const CardByDefaultChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ariaLabel: 'Probes' },
+  play: async ({ canvas }) => {
+    const style = getComputedStyle(canvas.getByRole('group', { name: 'Probes' }));
+    await expect(style.borderTopWidth).toBe('1px');
+    await expect(style.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+    await expect(parseFloat(style.borderTopLeftRadius)).toBeGreaterThan(0);
+  },
+};
+
+const UNBREAKABLE =
+  'https://metrics.example.net/api/v1/query_range?query=node_memory_MemAvailable_bytes_by_instance_and_job_for_the_last_hour_at_one_minute_steps';
+
+/**
+ * An unbreakable token in a message at the middle width must not widen the columns: the latency
+ * and the last check stay inside the row, and nothing is clipped by the list's own overflow.
+ */
+export const LongUnbreakableMessageChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div style={{ width: 562 }}>
+      <HealthCheckList
+        ariaLabel="long"
+        checks={[{ ...WIDTH_CHECKS[0]!, id: 'long', message: `Corrected errors ${UNBREAKABLE}` }]}
+        now={HEALTH_NOW}
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole('group', { name: 'long' });
+    expectNoHorizontalOverflow(list);
+    const { row, latency, checkedAt } = partsOf(list);
+    const box = row.getBoundingClientRect();
+    for (const part of [latency, checkedAt]) {
+      const rect = part.getBoundingClientRect();
+      await expect(rect.left).toBeGreaterThanOrEqual(box.left - 1);
+      await expect(rect.right).toBeLessThanOrEqual(box.right + 1);
+    }
+    await expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
+  },
+};
 
 const rowNames = (root: HTMLElement) =>
   Array.from(root.querySelectorAll('li')).map(
@@ -543,11 +780,13 @@ export const RowsAndGroupsFollowTheReadingDirection: Story = {
   },
 };
 
-// The width each message of EVERY_STATUS is drawn at.
+// The width each message of EVERY_STATUS has to run in: the line under the name at a middle width.
 const messageWidths = (canvasElement: HTMLElement) =>
   EVERY_STATUS.filter((check) => check.message).map(
     (check) =>
-      within(canvasElement).getByText(check.message!).parentElement!.getBoundingClientRect().width
+      within(canvasElement)
+        .getByText(check.message!)
+        .parentElement!.parentElement!.getBoundingClientRect().width
   );
 
 /**
@@ -565,6 +804,14 @@ export const MessageKeepsRoomInACard: Story = {
   play: async ({ canvasElement }) => {
     for (const width of messageWidths(canvasElement)) {
       await expect(width).toBeGreaterThanOrEqual(192);
+    }
+    // The message itself: every line but the last runs at least 192px, none is squeezed to a sliver.
+    for (const check of EVERY_STATUS.filter((c) => c.message)) {
+      const text = within(canvasElement).getByText(check.message!);
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const lines = Array.from(range.getClientRects());
+      for (const line of lines.slice(0, -1)) await expect(line.width).toBeGreaterThanOrEqual(192);
     }
   },
 };

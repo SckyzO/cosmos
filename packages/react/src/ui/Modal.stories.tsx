@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import {
   endOffset,
@@ -16,6 +16,7 @@ import type { BackdropVariant } from './Backdrop';
 import { Modal } from './Modal';
 import { Button } from './Button';
 import { Dropdown } from './Dropdown';
+import { Menu } from './Menu';
 import { Popover } from './Popover';
 import { Tooltip } from './Tooltip';
 import { Combobox } from '../forms/Combobox';
@@ -1193,5 +1194,277 @@ export const AlertReadsTheProvider: Story = {
   play: async () => {
     const dialog = await within(document.body).findByRole('alertdialog', { name: 'Suppression' });
     await expect(within(dialog).getByRole('button', { name: 'Compris' })).toBeVisible();
+  },
+};
+
+// ── Focus in and out, Escape as it opens ─────────────────────────────────────
+
+/**
+ * `open` turns true from a timer, so the modal mounts outside any event: an Escape pressed the
+ * moment its element is in the page already reaches it. This one cannot fail without the layout
+ * effect: the Dialog sets state in its own layout effect (`setContainer`), and that synchronous
+ * re-render flushes the passive effects, the layer's join included, before any observer runs. It
+ * stays as a regression check; the Drawer's story, whose panel is there from the start, is the one
+ * that fails first.
+ */
+export const EscapeAsItOpensChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
+  args: { onClose: fn() },
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    useEffect(() => {
+      const observer = new MutationObserver((records) => {
+        const appeared = records.some((r) =>
+          Array.from(r.addedNodes).some(
+            (n) =>
+              n instanceof Element &&
+              (n.matches('[role="dialog"]') || n.querySelector('[role="dialog"]'))
+          )
+        );
+        if (!appeared) return;
+        observer.disconnect();
+        document.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+        );
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+      const timer = setTimeout(() => setOpen(true), 0);
+      return () => {
+        clearTimeout(timer);
+        observer.disconnect();
+      };
+    }, []);
+    return (
+      <Modal open={open} onClose={() => args.onClose()} ariaLabel="Late">
+        <Modal.Body>Escape comes at once.</Modal.Body>
+      </Modal>
+    );
+  },
+  play: async ({ args }) => {
+    await waitFor(() => expect(args.onClose).toHaveBeenCalledWith());
+  },
+};
+
+/** A field that took the focus with `autoFocus` keeps it: the trap does not move it to the first button. */
+export const AutoFocusKeptChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
+  render: () => (
+    <Modal open onClose={() => {}} ariaLabel="Search">
+      <Modal.Header title="Search" onClose={() => {}} />
+      <Modal.Body>
+        <Input label="Query" autoFocus />
+      </Modal.Body>
+    </Modal>
+  ),
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Search' });
+    await waitFor(() =>
+      expect(within(dialog).getByRole('textbox', { name: 'Query' })).toHaveFocus()
+    );
+  },
+};
+
+/** A menu item opens the modal and the menu closes: the focus goes back to the menu's trigger. */
+export const OpenerGoneChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Menu>
+          <Menu.Trigger>Actions</Menu.Trigger>
+          <Menu.Content aria-label="Actions">
+            <Menu.Item onSelect={() => setOpen(true)}>Rename</Menu.Item>
+          </Menu.Content>
+        </Menu>
+        <Modal open={open} onClose={() => setOpen(false)} ariaLabel="Rename">
+          <Modal.Body>Press Escape.</Modal.Body>
+        </Modal>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(document.body);
+    const trigger = within(canvasElement).getByRole('button', { name: 'Actions' });
+    await userEvent.click(trigger);
+    await userEvent.click(await body.findByRole('menuitem', { name: 'Rename' }));
+    await body.findByRole('dialog', { name: 'Rename' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(body.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+};
+
+/** `initialFocus` names the field that takes the focus, over the first focusable element. */
+export const InitialFocusChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
+  render: function Render() {
+    const second = useRef<HTMLInputElement>(null);
+    return (
+      <Modal open onClose={() => {}} initialFocus={second} ariaLabel="Rename">
+        <Modal.Body className="space-y-3">
+          <Input label="First name" />
+          <Input label="Last name" ref={second} />
+        </Modal.Body>
+      </Modal>
+    );
+  },
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Rename' });
+    await waitFor(() =>
+      expect(within(dialog).getByRole('textbox', { name: 'Last name' })).toHaveFocus()
+    );
+  },
+};
+
+/** `returnFocus` gets the focus back on close, over the button that opened the modal. */
+export const ReturnFocusChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    const fallback = useRef<HTMLButtonElement>(null);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open</Button>
+        <Button ref={fallback} variant="secondary">
+          Fallback
+        </Button>
+        <Modal open={open} onClose={() => setOpen(false)} returnFocus={fallback} ariaLabel="Note">
+          <Modal.Body>Press Escape.</Modal.Body>
+        </Modal>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open' }));
+    await within(document.body).findByRole('dialog', { name: 'Note' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(within(canvasElement).getByRole('button', { name: 'Fallback' })).toHaveFocus()
+    );
+  },
+};
+
+/** `Modal.Alert` is described by its message, and by nothing when it has none. */
+export const AlertDescriptionChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
+  render: () => (
+    <>
+      <Modal.Alert open onClose={() => {}} title="Delete it?" message="The file will be deleted." />
+      <Modal.Alert open onClose={() => {}} title="Done" layout="horizontal" message="All saved." />
+      <Modal.Alert open onClose={() => {}} title="Nothing to add" />
+    </>
+  ),
+  play: async () => {
+    const body = within(document.body);
+    const describedBy = (dialog: HTMLElement) =>
+      document.getElementById(dialog.getAttribute('aria-describedby') ?? '');
+    const centered = await body.findByRole('alertdialog', { name: 'Delete it?' });
+    await expect(describedBy(centered)).toHaveTextContent('The file will be deleted.');
+    const horizontal = body.getByRole('alertdialog', { name: 'Done' });
+    await expect(describedBy(horizontal)).toHaveTextContent('All saved.');
+    await expect(body.getByRole('alertdialog', { name: 'Nothing to add' })).not.toHaveAttribute(
+      'aria-describedby'
+    );
+  },
+};
+
+/** A field with `autoFocus` takes the focus before the trap's effect: the opener is still the button. */
+export const AutoFocusReturnsFocusChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open</Button>
+        <Modal open={open} onClose={() => setOpen(false)} ariaLabel="Reason">
+          <Modal.Body>
+            <Input label="Reason" autoFocus />
+          </Modal.Body>
+        </Modal>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button', { name: 'Open' });
+    await userEvent.click(button);
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Reason' });
+    await waitFor(() =>
+      expect(within(dialog).getByRole('textbox', { name: 'Reason' })).toHaveFocus()
+    );
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(within(document.body).queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(button).toHaveFocus());
+  },
+};
+
+/** `initialFocus` changes in the render that opens the modal: the focus goes to the new target. */
+export const InitialFocusChangesAsItOpensChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
+  render: function Render() {
+    const [editing, setEditing] = useState<'name' | 'desc' | null>(null);
+    const nameRef = useRef<HTMLInputElement>(null);
+    const descRef = useRef<HTMLInputElement>(null);
+    return (
+      <>
+        <Button onClick={() => setEditing('desc')}>Edit description</Button>
+        <Modal
+          open={editing !== null}
+          onClose={() => setEditing(null)}
+          initialFocus={editing === 'desc' ? descRef : nameRef}
+          ariaLabel="Edit"
+        >
+          <Modal.Body className="space-y-3">
+            <Input label="Name" ref={nameRef} />
+            <Input label="Description" ref={descRef} />
+          </Modal.Body>
+        </Modal>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Edit description' }));
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Edit' });
+    await waitFor(() =>
+      expect(within(dialog).getByRole('textbox', { name: 'Description' })).toHaveFocus()
+    );
+  },
+};
+
+/** An `initialFocus` target that takes no focus (a disabled button): the focus still goes into the dialog. */
+export const InitialFocusRefusedChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    const nope = useRef<HTMLButtonElement>(null);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open</Button>
+        <Modal open={open} onClose={() => setOpen(false)} initialFocus={nope} ariaLabel="Refused">
+          <Modal.Body className="space-y-3">
+            <Button ref={nope} disabled>
+              Nope
+            </Button>
+            <Input label="Field" />
+          </Modal.Body>
+        </Modal>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open' }));
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Refused' });
+    await waitFor(() =>
+      expect(within(dialog).getByRole('textbox', { name: 'Field' })).toHaveFocus()
+    );
   },
 };

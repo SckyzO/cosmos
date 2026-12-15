@@ -15,6 +15,11 @@ export type SectionLabelProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & 
   as?: SectionLabelElement;
   /** The text size: `sm` 10px (default), `md` 11px or `lg` 12px. */
   size?: SectionLabelSize;
+  /**
+   * `upper` (default): capitals with a wide letter spacing, as a quiet divider. `asWritten`: the
+   * text as given, with neither, for a label that is an identifier or a name (`fn_compute`).
+   */
+  letterCase?: 'upper' | 'asWritten';
 };
 
 // Tailwind scans for whole class names, so each is written out.
@@ -26,11 +31,12 @@ const SIZE_CLASS: Record<SectionLabelSize, string> = {
 
 /**
  * SectionLabel — small upper-cased label used as a quiet section divider
- * inside drawers, settings panels, and form groups.
+ * inside drawers, settings panels, and form groups. `letterCase="asWritten"` keeps the text's case.
  */
 export const SectionLabel = ({
   as = 'p',
   size = 'sm',
+  letterCase = 'upper',
   className,
   children,
   ...rest
@@ -40,7 +46,8 @@ export const SectionLabel = ({
     <Element
       className={clsx(
         SIZE_CLASS[size],
-        'font-semibold tracking-wider text-gray-500 uppercase rtl:tracking-normal dark:text-gray-400',
+        'font-semibold text-gray-500 dark:text-gray-400',
+        letterCase === 'upper' && 'tracking-wider uppercase rtl:tracking-normal',
         className
       )}
       {...rest}

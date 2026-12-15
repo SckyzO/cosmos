@@ -2,6 +2,7 @@ import { type ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { Ellipsis } from 'lucide-react';
 import { useLabels } from '../labels/labelsContext';
+import { iconButtonClass } from '../ui/IconButton';
 import { Menu } from '../ui/Menu';
 import { TOPBAR_LABELS, type TopbarLabels } from './labels';
 import { useShell } from './shellContext';
@@ -137,9 +138,12 @@ export const Topbar = ({
               <Menu align="end">
                 <Menu.Trigger
                   aria-label={labels.moreActions}
-                  className="h-ctrl-40 w-ctrl-40 flex items-center justify-center rounded-lg border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:bg-black/5 dark:hover:bg-white/5"
+                  className={iconButtonClass({ variant: 'outline', size: 'lg' })}
                 >
-                  <Ellipsis className="h-4 w-4" aria-hidden />
+                  {/* In a span: the recipe's `[&>svg]:size-5` would stretch the icon past 16px. */}
+                  <span className="flex">
+                    <Ellipsis className="h-4 w-4" aria-hidden />
+                  </span>
                 </Menu.Trigger>
                 <Menu.Content aria-label={labels.moreActions}>{moreActions}</Menu.Content>
               </Menu>

@@ -1,4 +1,4 @@
-import type { ColumnDef, SortDirection } from './types';
+import type { ColumnDef, DataTableSort, SortDirection } from './types';
 
 // The row pipeline of DataTable (search → column filters → sort), kept apart
 // from the component so it can be unit-tested. Internal: not re-exported.
@@ -17,6 +17,27 @@ export const filtersToRecord = (filters: ColumnFilters): Record<string, string[]
   }
   return out;
 };
+
+/**
+ * Whether two sets of filters select the same values, whatever the order of the keys and of the
+ * values, and whatever the identity of the objects. A column with nothing selected is no key.
+ */
+export const sameFilters = (a: ColumnFilters, b: ColumnFilters): boolean => {
+  const keys = (filters: ColumnFilters) =>
+    Object.keys(filters).filter((key) => filters[key]!.size > 0);
+  const aKeys = keys(a);
+  if (aKeys.length !== keys(b).length) return false;
+  return aKeys.every((key) => {
+    const other = b[key];
+    return (
+      other !== undefined && other.size === a[key]!.size && [...a[key]!].every((v) => other.has(v))
+    );
+  });
+};
+
+/** Whether two sorts are the same column in the same direction, or both unsorted. */
+export const sameSort = (a: DataTableSort, b: DataTableSort): boolean =>
+  a === b || (a !== null && b !== null && a.key === b.key && a.direction === b.direction);
 
 /**
  * The values each filterable column's dropdown offers: its `filterOptions` as given, else the
