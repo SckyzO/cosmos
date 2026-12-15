@@ -9,6 +9,8 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
   type Ref,
 } from 'react';
@@ -34,7 +36,14 @@ import {
 import { GROW_IN } from './growIn';
 import { type LogViewerLabels } from './labels';
 import { LogViewerLabelsContext, useLogViewerLabels } from './useLogLabels';
-import { detailSlots, lineWindow, slotOf, totalSlots, type ExpandedBlock } from './log-window';
+import {
+  detailSlots,
+  lineWindow,
+  slotOf,
+  totalSlots,
+  type ExpandedBlock,
+  type LineWindow,
+} from './log-window';
 import type { LogColumn, LogLevelKey, LogLine, LogLineId, LogOrder } from './types';
 
 export type LogDensity = 'compact' | 'comfortable';
@@ -112,6 +121,15 @@ export type LogViewerProps = {
    * a drawer or a side panel.
    */
   onOpenLine?: (line: LogLine) => void;
+  /**
+   * Makes each line a button (`role="button"`, not a `<button>`, so its text stays selectable): a
+   * click, Enter or Space calls this with the line, to open its details or jump to its host. A
+   * click that ends a text selection in the line, or reaches into it, does not call it. Copy a
+   * clickable line by dragging over its text: a double-click selects a word, and opens the line.
+   * The expand toggle stays apart and does not call it. Every drawn line is a tab stop, about forty
+   * in a window.
+   */
+  onLineClick?: (line: LogLine) => void;
   /** The line to mark as the one in focus (`aria-current`), as in the context of an entry. */
   currentId?: LogLineId;
   /**
@@ -176,6 +194,9 @@ export const TONE = {
   },
 } as const;
 
+// The lines whose Space is down: a keyup calls only for the line whose keydown it follows.
+const SPACE_DOWN = new WeakSet<Element>();
+
 const hasDetails = (line: LogLine) =>
   (line.fields !== undefined && Object.keys(line.fields).length > 0) || !!line.stack;
 
@@ -223,6 +244,12 @@ type RowProps = {
   expanded: boolean;
   detailsId: string;
   onToggle: (() => void) | null;
+  /** Makes the parts of the row one button (`role="button"`): its click and its keys. */
+  onClickLine: ((event: MouseEvent<HTMLElement>) => void) | null;
+  onKeyLine: ((event: KeyboardEvent<HTMLElement>) => void) | null;
+  /** Focus entered or left the row: the viewer keeps the line that holds it drawn. */
+  onFocusRow?: () => void;
+  onBlurRow?: (to: EventTarget | null, row: HTMLElement) => void;
   isClient: boolean;
   locale?: string;
   timeZone?: string;
@@ -244,6 +271,10 @@ const LogRow = ({
   expanded,
   detailsId,
   onToggle,
+  onClickLine,
+  onKeyLine,
+  onFocusRow,
+  onBlurRow,
   isClient,
   locale,
   timeZone,
@@ -327,7 +358,10 @@ const LogRow = ({
         // Narrow and wrapped, a compact row breaks after the time and the level: the message takes
         // a line of its own, as wide as the row less the toggle.
         wrap ? 'flex-1 break-words whitespace-pre-wrap' : 'whitespace-pre',
-        wrap && !comfortable && '@max-md:ms-6 @max-md:basis-[calc(100%-1.5rem)]',
+        // As a button it starts after the toggle already, so the message has no offset to make.
+        wrap &&
+          !comfortable &&
+          (onClickLine ? '@max-md:basis-full' : '@max-md:ms-6 @max-md:basis-[calc(100%-1.5rem)]'),
         LOG_MESSAGE_CLASS[tone][level]
       )}
     >
@@ -335,16 +369,21 @@ const LogRow = ({
     </span>
   );
 
+  const tinted = current || active || expanded;
+  const clickable = onClickLine !== null;
   return (
     <div
       data-index={index}
       data-level={level}
       aria-current={current ? 'true' : undefined}
+      onFocus={onFocusRow ? () => onFocusRow() : undefined}
+      onBlur={onBlurRow ? (e) => onBlurRow(e.relatedTarget, e.currentTarget) : undefined}
       style={height === undefined ? undefined : { height }}
       className={clsx(
         'flex gap-x-2 px-3 font-mono text-xs leading-5',
         wrap ? 'w-full' : 'w-max min-w-full',
-        wrap && !comfortable && '@max-md:flex-wrap',
+        // A button takes the wrapping of the parts in its place: the row keeps the toggle beside it.
+        wrap && !comfortable && !clickable && '@max-md:flex-wrap',
         comfortable ? 'py-row-6 items-start' : wrap ? 'items-start' : 'items-center',
         comfortable && clsx('border-b', palette.divider),
         // A wrapped row is as tall as its text, so the browser may skip those out of view.
@@ -359,7 +398,41 @@ const LogRow = ({
       )}
     >
       {toggle}
-      {comfortable ? (
+      {clickable ? (
+        // Not a <button>: the browsers do not start a text selection inside one, and the reader
+        // must be able to copy the line. The toggle is its sibling, so nothing nests.
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={onClickLine ?? undefined}
+          onKeyDown={onKeyLine ?? undefined}
+          onKeyUp={onKeyLine ?? undefined}
+          onBlur={(event) => SPACE_DOWN.delete(event.currentTarget)}
+          className={clsx(
+            // It fills the row to its end and, comfortable, over the row's padding, so no part of
+            // the row is dead.
+            'focus-visible:focus-indicator -ms-1 -me-3 flex min-w-0 cursor-pointer ps-1 pe-3 text-start focus-visible:ring-inset',
+            wrap ? 'flex-1' : 'grow',
+            comfortable ? '-my-row-6 py-row-6 flex-col' : 'gap-x-2',
+            comfortable ? 'items-start' : wrap ? 'items-start' : 'items-center',
+            wrap && !comfortable && '@max-md:flex-wrap',
+            // The row tints itself when idle; a tinted one gives no hover of its own.
+            tinted && palette.hover
+          )}
+        >
+          {comfortable ? (
+            <>
+              <span className="flex items-center gap-x-3">{parts}</span>
+              <span className="flex">{message}</span>
+            </>
+          ) : (
+            <>
+              <span className="contents">{parts}</span>
+              {message}
+            </>
+          )}
+        </div>
+      ) : comfortable ? (
         <div className={clsx('flex min-w-0 flex-col', wrap ? 'flex-1' : 'w-max')}>
           <div className="flex items-center gap-x-3">{parts}</div>
           <div className="flex">{message}</div>
@@ -494,6 +567,7 @@ export const LogViewer = ({
   defaultExpandedIds = NONE,
   onExpandedIdsChange,
   onOpenLine,
+  onLineClick,
   currentId,
   announceErrors: announce = false,
   labels: ownLabels,
@@ -577,9 +651,17 @@ export const LogViewer = ({
     overscan: OVERSCAN,
     enabled: !wrap,
   });
-  const shown = wrap
+  // The line that holds the focus (its toggle or its button) is drawn wherever the scroll is, or
+  // scrolling would unmount it and drop the focus on the page.
+  const [focusedId, setFocusedId] = useState<LogLineId | null>(null);
+  const pinned = useMemo(() => {
+    if (wrap || focusedId === null) return null;
+    const at = visible.findIndex((line) => line.id === focusedId);
+    return at < 0 ? null : drawnOf(at);
+  }, [wrap, focusedId, visible, drawnOf]);
+  const shown: LineWindow = wrap
     ? { first: 0, last: count - 1, before: 0, after: 0 }
-    : lineWindow(slice.start, slice.end, count, blocks);
+    : lineWindow(slice.start, slice.end, count, blocks, pinned);
 
   // The height of a row follows the text size, so it is measured on a hidden row, not guessed.
   useLayoutEffect(() => {
@@ -714,6 +796,39 @@ export const LogViewer = ({
       ids.includes(line.id) ? ids.filter((id) => id !== line.id) : [...ids, line.id]
     );
   };
+  // Focus that moves inside the row (toggle to button) keeps it; leaving it lets it go.
+  const leaveRow = (id: LogLineId, to: EventTarget | null, row: HTMLElement) => {
+    if (to instanceof Node && row.contains(to)) return;
+    setFocusedId((prev) => (prev === id ? null : prev));
+  };
+  // A click that ends a selection in the line, or one that reaches into it, was the reader copying.
+  const openLine = (event: MouseEvent<HTMLElement>, line: LogLine) => {
+    const selection = document.getSelection();
+    if (
+      selection &&
+      !selection.isCollapsed &&
+      selection.rangeCount > 0 &&
+      selection.getRangeAt(0).intersectsNode(event.currentTarget)
+    )
+      return;
+    onLineClick?.(line);
+  };
+  // Keys as a native button takes them: Enter on keydown; Space on keyup, its keydown only
+  // holding the page still. Not with a modifier, not repeated.
+  const keyLine = (event: KeyboardEvent<HTMLElement>, line: LogLine) => {
+    if (event.target !== event.currentTarget) return;
+    if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+    if (event.key === 'Enter' && event.type === 'keydown') {
+      if (!event.repeat) onLineClick?.(line);
+    } else if (event.key === ' ') {
+      if (event.type === 'keydown') {
+        event.preventDefault();
+        SPACE_DOWN.add(event.currentTarget);
+      } else if (SPACE_DOWN.delete(event.currentTarget)) {
+        onLineClick?.(line);
+      }
+    }
+  };
   const rowFor = (d: number, fixed: boolean) => {
     const line = lineAtDrawn(d);
     const i = newest ? d : count - 1 - d;
@@ -723,7 +838,7 @@ export const LogViewer = ({
     const number = lineNumbers ? i + 1 : null;
     const extra = expanded && fixed ? detailSlots(line) : 0;
     return (
-      <Fragment key={line.id}>
+      <Fragment key={`line:${line.id}`}>
         <LogRow
           line={line}
           index={d}
@@ -738,6 +853,10 @@ export const LogViewer = ({
           expanded={expanded}
           detailsId={detailsId}
           onToggle={expandable ? () => toggle(line) : null}
+          onClickLine={onLineClick ? (event) => openLine(event, line) : null}
+          onKeyLine={onLineClick ? (event) => keyLine(event, line) : null}
+          onFocusRow={wrap ? undefined : () => setFocusedId(line.id)}
+          onBlurRow={wrap ? undefined : (to, row) => leaveRow(line.id, to, row)}
           isClient={isClient}
           locale={locale}
           timeZone={timeZone}
@@ -760,8 +879,22 @@ export const LogViewer = ({
     );
   };
 
-  const rows: ReactNode[] = [];
+  // One flat list of keyed parts: the pinned line keeps its place among them when the window
+  // reaches it, so it is not remounted and keeps the focus.
+  // Their keys share the list with the lines' (`line:` and the host's id): a prefix on each side.
+  const spacer = (key: string, slots: number) =>
+    slots > 0 ? (
+      <div key={`spacer:${key}`} aria-hidden style={{ height: slots * rowHeight }} />
+    ) : null;
+  const rows: ReactNode[] = [spacer('before', shown.before)];
+  if (shown.pin && shown.pin.index < shown.first) {
+    rows.push(rowFor(shown.pin.index, !wrap), spacer('gap-above', shown.pin.gap));
+  }
   for (let d = shown.first; d <= shown.last; d++) rows.push(rowFor(d, !wrap));
+  if (shown.pin && shown.pin.index > shown.last) {
+    rows.push(spacer('gap-below', shown.pin.gap), rowFor(shown.pin.index, !wrap));
+  }
+  rows.push(spacer('after', shown.after));
 
   // The button has a strip of its own at the end the log is read from, so no line runs under it.
   const jump = (
@@ -833,6 +966,8 @@ export const LogViewer = ({
               expanded={false}
               detailsId=""
               onToggle={null}
+              onClickLine={null}
+              onKeyLine={null}
               isClient={false}
               height={undefined}
             />
@@ -843,13 +978,7 @@ export const LogViewer = ({
                 {labels.noLines}
               </p>
             ) : (
-              <>
-                {shown.before > 0 && (
-                  <div aria-hidden style={{ height: shown.before * rowHeight }} />
-                )}
-                {rows}
-                {shown.after > 0 && <div aria-hidden style={{ height: shown.after * rowHeight }} />}
-              </>
+              rows
             )}
           </div>
         </div>

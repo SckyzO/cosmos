@@ -410,6 +410,14 @@ and to count the lines that arrived while it was paused.
   opens fade in and are revealed from the top in 200 ms, under their row; they go at once when
   closed. The room they take is set from the first frame, so the list does not move while they
   play, and details open from the start, or drawn again as the list scrolls, are simply there.
+- `onLineClick` makes each line a button (`role="button"`, named by the line's text) that fills the
+  row after the expand toggle: a click, Enter or Space calls it with the `LogLine`, to open its
+  entry in a drawer or jump to its host. It is a `div`, not a `<button>`, so the text of a line
+  stays selectable with the mouse: a click that ends a selection, or reaches into the line from
+  another (Shift+click), does not call it. Copy a clickable line by dragging over its text: a
+  double-click selects a word and opens the line. Each drawn line is a
+  tab stop (about forty in a window), and the line that holds the focus stays drawn when it scrolls
+  out of view. The toggle stays apart, and `onOpenLine` keeps working beside it.
 - Messages, sources, fields and stacks are text, never HTML. A bidirectional control character
   stays inside its own message.
 
