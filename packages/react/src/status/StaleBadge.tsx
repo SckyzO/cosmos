@@ -1,7 +1,8 @@
 import { clsx } from 'clsx';
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import { RelativeTime } from '../data/RelativeTime';
-import { MAX_TIMEOUT, toTimestamp, type DateTimeValue } from '../data/time';
+import { toTimestamp, type DateTimeValue } from '../data/time';
+import { useTicker } from '../hooks/useTicker';
 import { useLabels } from '../labels/labelsContext';
 import { freshnessOf } from './freshness';
 import { STALE_BADGE_LABELS, type StaleBadgeLabels } from './labels';
@@ -43,21 +44,18 @@ export const StaleBadge = ({
   className,
 }: StaleBadgeProps) => {
   const labels = useLabels('staleBadge', STALE_BADGE_LABELS, ownLabels);
-  // The clock the badge reads when `now` is unset: taken at mount, then again by the timer.
-  const [clock, setClock] = useState(() => Date.now());
-  const freshness = freshnessOf(since, staleAfter, now === undefined ? clock : toTimestamp(now));
-
-  useEffect(() => {
-    if (now !== undefined || freshness !== 'fresh' || since === null || staleAfter === undefined) {
-      return;
-    }
-    const delay = toTimestamp(since) + staleAfter - Date.now();
-    const timer = setTimeout(
-      () => setClock(Date.now()),
-      Math.min(Math.max(delay, 0) + 1, MAX_TIMEOUT)
-    );
-    return () => clearTimeout(timer);
-  }, [now, freshness, since, staleAfter, clock]);
+  // Keyed on the timestamp, so a new `Date` for the same time does not resubscribe.
+  const at = since === null ? null : toTimestamp(since);
+  const read = useCallback((n: number) => freshnessOf(at, staleAfter, n), [at, staleAfter]);
+  // Until the moment it turns stale (one past `since + staleAfter`), then parked for good.
+  const delay = useCallback(
+    (n: number) =>
+      at === null || staleAfter === undefined || !Number.isFinite(at) || n - at > staleAfter
+        ? null
+        : at + staleAfter - n + 1,
+    [at, staleAfter]
+  );
+  const freshness = useTicker(read, delay, now);
 
   const time =
     since === null ? null : (
