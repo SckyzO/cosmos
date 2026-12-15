@@ -10,6 +10,7 @@ import {
   type ComponentPropsWithRef,
 } from 'react';
 import { Badge } from './Badge';
+import { GRAY_FRAME, GRAY_FRAME_MUTED, iconButtonClass } from './IconButton';
 import { FloatingPanel } from './FloatingPanel';
 import { mergeRefs } from './mergeRefs';
 import {
@@ -131,11 +132,16 @@ function NotificationsPanelTrigger({
       className={clsx(
         // The ping around the count grows to twice its size: clipped to the bell, it never widens
         // the row that holds it. The focus ring is a shadow, outside the clip.
-        'focus-visible:focus-indicator h-ctrl-40 relative flex items-center justify-center overflow-hidden rounded-lg border transition-colors',
-        count > 0 && wide ? 'min-w-ctrl-40 gap-1 px-2' : 'w-ctrl-40',
-        muted
-          ? 'border-gray-200 text-gray-400 dark:border-gray-700 dark:text-gray-600'
-          : 'border-gray-200 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-white',
+        'relative overflow-hidden',
+        // The bell alone is the top bar's 40px control. A wide count and the muted state keep a
+        // frame of their own: the count widens the box, and a muted bell has no hover.
+        (count > 0 && wide) || muted
+          ? clsx(
+              'focus-visible:focus-indicator h-ctrl-40 flex items-center justify-center rounded-lg',
+              count > 0 && wide ? 'min-w-ctrl-40 gap-1 px-2' : 'w-ctrl-40',
+              muted ? GRAY_FRAME_MUTED : GRAY_FRAME
+            )
+          : iconButtonClass({ variant: 'outline', size: 'lg' }),
         className
       )}
       {...rest}

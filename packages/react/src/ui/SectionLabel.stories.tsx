@@ -158,3 +158,34 @@ export const NoLetterSpacingInRightToLeft: Story = {
     expect(spacing('rtl')).toBe('normal');
   },
 };
+
+/** `letterCase="asWritten"` keeps the text as written, with no capitals and no wide spacing. */
+export const LetterCase: Story = {
+  render: () => (
+    <div className="space-y-3">
+      <SectionLabel>Upper (default)</SectionLabel>
+      <SectionLabel letterCase="asWritten">fn_compute as written</SectionLabel>
+    </div>
+  ),
+};
+
+export const LetterCaseChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div>
+      <SectionLabel data-testid="upper">fn_compute</SectionLabel>
+      <SectionLabel letterCase="asWritten" data-testid="written">
+        fn_compute
+      </SectionLabel>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const upper = getComputedStyle(canvas.getByTestId('upper'));
+    const written = getComputedStyle(canvas.getByTestId('written'));
+    await expect(upper.textTransform).toBe('uppercase');
+    // Right to left sets no spacing on either: only left to right shows the difference.
+    if (upper.direction === 'ltr') await expect(upper.letterSpacing).not.toBe('normal');
+    await expect(written.textTransform).toBe('none');
+    await expect(written.letterSpacing).toBe('normal');
+  },
+};

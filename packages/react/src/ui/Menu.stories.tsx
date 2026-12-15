@@ -1,17 +1,19 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { Copy, Download, MoreVertical, Pencil, Share2, Trash2 } from 'lucide-react';
+import { Copy, Download, Filter, MoreVertical, Pencil, Share2, Trash2 } from 'lucide-react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import {
   bothDirections,
   directionBox,
   endOffset,
+  expectFocusRing,
   expectReadsLeftToRight,
   portalDocsParams,
   startOffset,
 } from '../storybook-helpers';
 import { Badge } from './Badge';
+import { Button } from './Button';
 import { Menu } from './Menu';
 
 const meta = {
@@ -116,6 +118,62 @@ export const Groups: Story = {
   ),
 };
 
+/**
+ * `description` puts a muted line under an item's label: one sentence on what the item does. It
+ * wraps, the label stays whole, and the item is still named by its label alone.
+ */
+export const WithDescriptions: Story = {
+  render: () => (
+    <div className="flex h-[34rem] items-start justify-center pt-8">
+      <Menu defaultOpen>
+        <Menu.Trigger>Actions</Menu.Trigger>
+        <Menu.Content width="w-80" aria-label="Host actions">
+          <Menu.Group label="Maintenance">
+            <Menu.Item
+              icon={Pencil}
+              shortcut="⌘E"
+              description="Set the host aside for an hour, alerts silenced."
+            >
+              Put in maintenance
+            </Menu.Item>
+            <Menu.Item
+              icon={Copy}
+              badge={
+                <Badge size="sm" intent="brand">
+                  New
+                </Badge>
+              }
+              description="Run the same checks again and keep the history of both runs next to each other."
+            >
+              Run checks again
+            </Menu.Item>
+            <Menu.Item
+              icon={Download}
+              href="#logs"
+              description="Open the host's logs in a new view."
+            >
+              Show logs
+            </Menu.Item>
+          </Menu.Group>
+          <Menu.Separator />
+          <Menu.Group label="Power">
+            <Menu.Item icon={Share2} disabled description="Needs a BMC address on the host.">
+              Power cycle
+            </Menu.Item>
+            <Menu.Item
+              icon={Trash2}
+              intent="danger"
+              description="Remove the host from the inventory. This cannot be undone."
+            >
+              Remove host
+            </Menu.Item>
+          </Menu.Group>
+        </Menu.Content>
+      </Menu>
+    </div>
+  ),
+};
+
 export const AlignEnd: Story = {
   render: () => (
     <div className="flex h-80 items-start justify-end px-8 pt-8">
@@ -215,6 +273,56 @@ export const RolesAndAttributes: Story = {
     await expect(inside.getByRole('group', { name: 'Edit' })).toBeInTheDocument();
     await expect(inside.getByRole('separator')).toBeInTheDocument();
     await expect(inside.getAllByRole('menuitem')).toHaveLength(2);
+  },
+};
+
+/**
+ * A description is linked with `aria-describedby`, not folded into the name; the label stays whole
+ * in a 320px menu next to its icon, badge and shortcut; a danger item keeps its description muted.
+ */
+export const WithDescriptionsChecks: Story = {
+  ...WithDescriptions,
+  tags: ['!dev', '!autodocs'],
+  play: async () => {
+    const panel = await waitFor(() => menu()!);
+    const inside = within(panel);
+    const items = inside.getAllByRole('menuitem');
+    await expect(items).toHaveLength(5);
+    const names = [
+      'Put in maintenance',
+      'Run checks again',
+      'Show logs',
+      'Power cycle',
+      'Remove host',
+    ];
+    for (const [i, name] of names.entries()) {
+      const item = items[i]!;
+      const describedBy = item.getAttribute('aria-describedby');
+      await expect(describedBy).toBeTruthy();
+      const description = document.getElementById(describedBy!)!;
+      await expect(description).toHaveTextContent(/\S/);
+      await expect(item).toHaveAccessibleDescription(description.textContent!);
+      // The name is the label (and the shortcut or badge it always had): the description is not in it.
+      await expect(item).toHaveAccessibleName(new RegExp(`^${name}(?: \\S{1,4})?$`));
+      await expect(item).not.toHaveAccessibleName(
+        new RegExp(description.textContent!.slice(0, 12))
+      );
+      // The label shows whole at 320px.
+      const label = inside.getByText(name).parentElement!;
+      await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+    }
+    await expect(panel.getBoundingClientRect().width).toBe(320);
+    // Muted, also on the danger item: not the red of its label.
+    const muted = (el: Element) => getComputedStyle(el).color;
+    const danger = items[4]!;
+    const dangerDescription = document.getElementById(danger.getAttribute('aria-describedby')!)!;
+    await expect(muted(dangerDescription)).toBe(
+      muted(document.getElementById(items[0]!.getAttribute('aria-describedby')!)!)
+    );
+    await expect(muted(dangerDescription)).not.toBe(muted(danger));
+    // A disabled item keeps its description and stays out of reach; a link item stays a link.
+    await expect(items[3]).toBeDisabled();
+    await expect(items[2]).toHaveAttribute('href', '#logs');
   },
 };
 
@@ -790,5 +898,106 @@ export const MenuFollowsTheDirection: Story = {
       expect(getComputedStyle(item).textAlign).toBe('start');
       expectReadsLeftToRight(within(atStart).getByText('File (3 of 5)'));
     }
+  },
+};
+
+const TriggerMenu = ({ children }: { children: ReactNode }) => (
+  <Menu>
+    {children}
+    <Menu.Content>
+      <Menu.Item>Rename</Menu.Item>
+      <Menu.Item>Delete</Menu.Item>
+    </Menu.Content>
+  </Menu>
+);
+
+/** A trigger drawn as a Button: it takes `variant`, `size` and `icon`, and a chevron turns while the menu is open. */
+export const ButtonTriggers: Story = {
+  render: () => (
+    <div className="flex items-center gap-3 p-4">
+      <TriggerMenu>
+        <Menu.Trigger variant="secondary" icon={Filter}>
+          Filters
+        </Menu.Trigger>
+      </TriggerMenu>
+      <TriggerMenu>
+        <Menu.Trigger variant="primary">Actions</Menu.Trigger>
+      </TriggerMenu>
+      <TriggerMenu>
+        <Menu.Trigger variant="ghost" shape="square" icon={MoreVertical} aria-label="More" />
+      </TriggerMenu>
+    </div>
+  ),
+};
+
+const sameLook = (trigger: HTMLElement, button: HTMLElement) => {
+  const a = getComputedStyle(trigger);
+  const b = getComputedStyle(button);
+  expect(a.height, 'height').toBe(b.height);
+  expect(a.backgroundColor, 'background').toBe(b.backgroundColor);
+  expect(a.borderTopWidth, 'border').toBe(b.borderTopWidth);
+};
+
+/** Each drawn trigger looks like the Button with the same props; the chevron turns; ArrowDown opens on the first item. */
+export const ButtonTriggersChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="flex items-center gap-3 p-4">
+      <TriggerMenu>
+        <Menu.Trigger variant="secondary" icon={Filter}>
+          Filters
+        </Menu.Trigger>
+      </TriggerMenu>
+      <TriggerMenu>
+        <Menu.Trigger variant="primary">Actions</Menu.Trigger>
+      </TriggerMenu>
+      <TriggerMenu>
+        <Menu.Trigger variant="ghost" shape="square" icon={MoreVertical} aria-label="More" />
+      </TriggerMenu>
+      <TriggerMenu>
+        <Menu.Trigger>Plain</Menu.Trigger>
+      </TriggerMenu>
+      <Button variant="secondary" icon={Filter}>
+        Ref filters
+      </Button>
+      <Button variant="primary">Ref actions</Button>
+      <Button variant="ghost" shape="square" icon={MoreVertical} aria-label="Ref more" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const filters = canvas.getByRole('button', { name: 'Filters' });
+    const actions = canvas.getByRole('button', { name: 'Actions' });
+    const more = canvas.getByRole('button', { name: 'More' });
+    sameLook(filters, canvas.getByRole('button', { name: 'Ref filters' }));
+    sameLook(actions, canvas.getByRole('button', { name: 'Ref actions' }));
+    sameLook(more, canvas.getByRole('button', { name: 'Ref more' }));
+
+    const chevronOf = (trigger: HTMLElement) =>
+      trigger.querySelector<SVGElement>('svg.lucide-chevron-down');
+    for (const t of [filters, actions]) {
+      expect(chevronOf(t), 'a chevron').not.toBeNull();
+    }
+    // The square one holds its icon, no chevron.
+    expect(more.querySelectorAll('svg')).toHaveLength(1);
+
+    // A trigger without the new props stays bare: no chevron, no Button box.
+    const plain = canvas.getByRole('button', { name: 'Plain' });
+    expect(plain.querySelector('svg')).toBeNull();
+    expect(plain.className).not.toMatch(/h-ctrl-|inline-flex|rounded-lg/);
+
+    const chevron = chevronOf(actions)!;
+    expect(getComputedStyle(chevron).rotate).toBe('none');
+    await userEvent.click(actions);
+    await waitFor(() => expect(getComputedStyle(chevron).rotate).toBe('180deg'));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(menu()).toBeNull());
+
+    filters.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await waitFor(() => expect(document.activeElement).toHaveTextContent('Rename'));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(menu()).toBeNull());
+
+    await expectFocusRing(filters);
   },
 };

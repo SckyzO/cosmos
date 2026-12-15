@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { expect, fireEvent, fn, userEvent, waitFor, within } from 'storybook/test';
 import { SlidersHorizontal } from 'lucide-react';
 import {
@@ -1712,5 +1712,88 @@ export const OwnLabelsWinOverTheProvider: Story = {
     const dialog = await within(document.body).findByRole('dialog', { name: 'Filtres' });
     await expect(within(dialog).getAllByRole('button', { name: 'Quitter' })).toHaveLength(2);
     await expect(within(dialog).queryByRole('button', { name: 'Fermer le panneau' })).toBeNull();
+  },
+};
+
+/** `initialFocus` takes the focus on open, and `returnFocus` on close, over the opener. */
+export const FocusPropsChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    const second = useRef<HTMLInputElement>(null);
+    const fallback = useRef<HTMLButtonElement>(null);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open</Button>
+        <Button ref={fallback} variant="secondary">
+          Fallback
+        </Button>
+        <Drawer
+          open={open}
+          onClose={() => setOpen(false)}
+          initialFocus={second}
+          returnFocus={fallback}
+          ariaLabel="Filters"
+        >
+          <Drawer.Body className="space-y-3">
+            <Input label="Name" />
+            <Input label="Owner" ref={second} />
+          </Drawer.Body>
+        </Drawer>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Open' }));
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Filters' });
+    await waitFor(() =>
+      expect(within(dialog).getByRole('textbox', { name: 'Owner' })).toHaveFocus()
+    );
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Fallback' })).toHaveFocus());
+  },
+};
+
+/**
+ * The drawer is in the page from the start, `inert`, and `open` turns true from a timer: an
+ * Escape pressed the moment the panel stops being inert reaches it. Without the layout effect
+ * the layer joins the stack in a passive effect, after that frame, and the Escape is lost.
+ */
+export const EscapeAsItOpensChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
+  args: { onClose: fn() },
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    useEffect(() => {
+      const observer = new MutationObserver(() => {
+        const panel = document.querySelector('[role="dialog"][aria-label="Late drawer"]');
+        if (!panel || panel.hasAttribute('inert')) return;
+        observer.disconnect();
+        document.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+        );
+      });
+      observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['inert', 'aria-hidden', 'class'],
+      });
+      const timer = setTimeout(() => setOpen(true), 50);
+      return () => {
+        clearTimeout(timer);
+        observer.disconnect();
+      };
+    }, []);
+    return (
+      <Drawer open={open} onClose={() => args.onClose()} ariaLabel="Late drawer">
+        <Drawer.Body>Escape comes at once.</Drawer.Body>
+      </Drawer>
+    );
+  },
+  play: async ({ args }) => {
+    await waitFor(() => expect(args.onClose).toHaveBeenCalledWith());
   },
 };

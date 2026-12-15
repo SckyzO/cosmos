@@ -1,6 +1,6 @@
 import { clsx } from 'clsx';
 import { AlertTriangle, Save, Trash2, X } from 'lucide-react';
-import { type ElementType, useId, useState } from 'react';
+import { type ElementType, type RefObject, useId, useState } from 'react';
 import { Input } from '../forms/Input';
 import { useLabels } from '../labels/labelsContext';
 import type { BackdropVariant } from './Backdrop';
@@ -43,6 +43,13 @@ export type ConfirmationModalProps = {
    * 8px under a light veil, `blur-dark` under a dark one. See `Backdrop`.
    */
   backdrop?: BackdropVariant;
+  /**
+   * The element that takes the focus back when it closes. Focus goes out, first match wins: this,
+   * what had the focus when it opened, then, when that is gone or inert (a menu item whose menu
+   * closed), what had the focus when the overlay it sat in opened, and so on. Without any of
+   * them the focus is left where the browser puts it.
+   */
+  returnFocus?: RefObject<HTMLElement | null>;
 };
 
 /**
@@ -59,6 +66,7 @@ export const ConfirmationModal = ({
   open,
   onClose,
   backdrop,
+  returnFocus,
   ...content
 }: ConfirmationModalProps) => {
   const messageId = useId();
@@ -69,6 +77,7 @@ export const ConfirmationModal = ({
       backdrop={backdrop}
       role="alertdialog"
       ariaDescribedBy={messageId}
+      returnFocus={returnFocus}
     >
       <ConfirmationContent {...content} onClose={onClose} messageId={messageId} />
     </Dialog>

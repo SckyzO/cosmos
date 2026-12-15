@@ -2,6 +2,7 @@ import { clsx } from 'clsx';
 import { Palette } from 'lucide-react';
 import { useLabels } from '../labels/labelsContext';
 import { Button } from '../ui/Button';
+import { GRAY_FRAME, iconButtonClass } from '../ui/IconButton';
 import { Popover } from '../ui/Popover';
 import { AppearanceSettings, type AppearanceSettingsProps } from './AppearanceSettings';
 import type { CosmosTheme, CosmosThemeChoice } from './appearance';
@@ -26,9 +27,13 @@ export type AppearanceMenuProps<T extends CosmosThemeChoice = CosmosTheme> = Omi
   className?: string;
 };
 
+// `md` is the top bar's 40px control, drawn by the `IconButton` recipe; `sm` keeps its own frame.
 const SIZE_CLASS: Record<AppearanceMenuSize, { box: string; icon: string }> = {
-  sm: { box: 'h-ctrl-32 w-ctrl-32', icon: 'h-4 w-4' },
-  md: { box: 'h-ctrl-40 w-ctrl-40', icon: 'h-5 w-5' },
+  sm: {
+    box: `flex items-center justify-center rounded-lg ${GRAY_FRAME} h-ctrl-32 w-ctrl-32`,
+    icon: 'h-4 w-4',
+  },
+  md: { box: iconButtonClass({ variant: 'outline', size: 'lg' }), icon: 'h-5 w-5' },
 };
 
 /**
@@ -50,15 +55,7 @@ export const AppearanceMenu = <T extends CosmosThemeChoice = CosmosTheme>({
   const { box, icon } = SIZE_CLASS[size];
   return (
     <Popover>
-      <Popover.Trigger
-        title={label}
-        aria-label={label}
-        className={clsx(
-          'flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-white',
-          box,
-          className
-        )}
-      >
+      <Popover.Trigger title={label} aria-label={label} className={clsx(box, className)}>
         <Palette className={icon} aria-hidden />
       </Popover.Trigger>
       <Popover.Content align="end" width="w-96" aria-label={label}>
