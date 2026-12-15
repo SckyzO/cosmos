@@ -300,6 +300,9 @@ const INTENTS: NodeGridIntent[] = [
   'neutral',
   'teal',
   'violet',
+  'orange',
+  'pink',
+  'indigo',
 ];
 const FILLS: NodeGridFill[] = ['solid', 'hatched', 'hollow'];
 const MARK_SHAPES: NodeGridMark[] = ['square', 'diamond', 'circle'];
@@ -311,6 +314,9 @@ const INTENT_STATUS: Record<NodeGridIntent, HealthStatus> = {
   neutral: 'UNKNOWN',
   teal: 'OK',
   violet: 'OK',
+  orange: 'OK',
+  pink: 'OK',
+  indigo: 'OK',
 };
 const capitalized = (word: string) => word[0]!.toUpperCase() + word.slice(1);
 
@@ -514,8 +520,8 @@ export const States: Story = {
 };
 
 /**
- * Every intent in each fill, on the three shapes, then the same with a marker. `teal` and
- * `violet` are category colors; the others mean what they mean everywhere. A hatched mark lets
+ * Every intent in each fill, on the three shapes, then the same with a marker. `teal`, `violet`,
+ * `orange`, `pink` and `indigo` are category colors; the others mean what they mean everywhere. A hatched mark lets
  * the card show between its stripes; a hollow one is a border of its color.
  */
 export const Fills: Story = {
@@ -1470,7 +1476,7 @@ export const FillsKeepTheGrid: Story = {
   tags: ['!dev', '!autodocs'],
   play: async ({ canvas, canvasElement }) => {
     const nodes = nodesOf(canvasElement);
-    await expect(nodes).toHaveLength(126);
+    await expect(nodes).toHaveLength(180);
     for (const node of nodes) {
       const box = node.getBoundingClientRect();
       await expect([box.width, box.height]).toEqual([16, 16]);
@@ -1515,6 +1521,34 @@ export const FillsKeepTheGrid: Story = {
   },
 };
 
+/**
+ * The five category colors are the theme's: in every theme a solid mark is the color of the
+ * theme's `--color-category-*` variable, and a hollow one has it as its border.
+ */
+export const CategoryColorsComeFromTheTheme: Story = {
+  ...Fills,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const mark = (name: string) => markOf(canvas.getByRole('img', { name }));
+    const probe = document.createElement('span');
+    document.body.append(probe);
+    try {
+      inEachTheme(() => {
+        for (const intent of ['teal', 'violet', 'orange', 'pink', 'indigo']) {
+          probe.style.backgroundColor = `var(--color-category-${intent})`;
+          const color = getComputedStyle(probe).backgroundColor;
+          const solid = mark(`${intent}-square, ${capitalized(intent)} solid square`);
+          const hollow = mark(`${intent}-square, ${capitalized(intent)} hollow square`);
+          expect(getComputedStyle(solid).backgroundColor, `${intent} solid`).toBe(color);
+          expect(getComputedStyle(hollow).borderTopColor, `${intent} hollow`).toBe(color);
+        }
+      });
+    } finally {
+      probe.remove();
+    }
+  },
+};
+
 // A marker of every intent, each on a hollow neutral square, after the groups of `Fills`.
 const INTENT_MARKERS: NodeGridMarker[] = INTENTS.map((intent) => ({
   id: `dot-${intent}`,
@@ -1550,8 +1584,8 @@ export const StatesReachContrast: Story = {
     const mark = (name: string) => markOf(canvas.getByRole('img', { name }));
     const nodes = nodesOf(canvasElement);
     const dots = nodes.flatMap((node) => dotOf(node) ?? []);
-    // A flagged node in each fill, shape and intent, and the seven markers.
-    await expect(dots).toHaveLength(63 + 7);
+    // A flagged node in each fill, shape and intent, and the ten markers.
+    await expect(dots).toHaveLength(90 + 10);
     for (const element of [...nodes.map(markOf), ...dots]) {
       await expect(getComputedStyle(element).forcedColorAdjust).toBe('none');
     }
