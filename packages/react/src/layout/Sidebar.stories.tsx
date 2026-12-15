@@ -2473,6 +2473,8 @@ type HoverShellProps = Omit<React.ComponentProps<typeof Shell>, 'children' | 'si
 const HoverShell = ({ mode, footer, ...shell }: HoverShellProps) => (
   <Shell
     defaultSidebarCollapsed
+    // These stories count tab stops from the page start: the skip link is not under test here.
+    skipLink={false}
     topbar={<Topbar pageTitle="Servers" />}
     sidebar={
       <Sidebar expandOnHover={mode} footer={footer}>

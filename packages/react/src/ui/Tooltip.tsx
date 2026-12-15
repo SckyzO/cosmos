@@ -1,5 +1,5 @@
 import { clsx } from 'clsx';
-import { HelpCircle } from 'lucide-react';
+import { HelpCircle, Info } from 'lucide-react';
 import {
   cloneElement,
   isValidElement,
@@ -289,21 +289,27 @@ export const Tooltip = ({
   );
 };
 
+export type TooltipHelpProps = {
+  text: string;
+  position?: TooltipPosition;
+  variant?: TooltipVariant;
+  intent?: TooltipIntent;
+  /** `help` (default): a question mark, named `labels.label`. `info`: an "i", named `labels.info`. */
+  icon?: 'help' | 'info';
+  /** The texts it writes (the button's name), over `LabelsProvider`'s `tooltipHelp` and the English defaults. */
+  labels?: Partial<TooltipHelpLabels>;
+};
+
 export const TooltipHelp = ({
   text,
   position = 'top',
   variant = 'dark',
   intent,
+  icon = 'help',
   labels: ownLabels,
-}: {
-  text: string;
-  position?: TooltipPosition;
-  variant?: TooltipVariant;
-  intent?: TooltipIntent;
-  /** The texts it writes (the button's name), over `LabelsProvider`'s `tooltipHelp` and the English defaults. */
-  labels?: Partial<TooltipHelpLabels>;
-}) => {
+}: TooltipHelpProps) => {
   const labels = useLabels('tooltipHelp', TOOLTIP_HELP_LABELS, ownLabels);
+  const Icon = icon === 'info' ? Info : HelpCircle;
   return (
     <Tooltip
       content={text}
@@ -315,10 +321,10 @@ export const TooltipHelp = ({
       {/* A button, so keyboard users can reach it and open the tooltip. */}
       <button
         type="button"
-        aria-label={labels.label}
+        aria-label={icon === 'info' ? labels.info : labels.label}
         className="focus-visible:focus-indicator inline-flex cursor-help rounded-full text-gray-400 transition-colors hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
       >
-        <HelpCircle className="h-3.5 w-3.5" aria-hidden />
+        <Icon className="h-3.5 w-3.5" aria-hidden />
       </button>
     </Tooltip>
   );

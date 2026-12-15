@@ -975,7 +975,7 @@ export const frenchLabels: CosmosLabels = {
     loading: (title) => (title ? `Chargement\u202f: ${title}…` : 'Chargement…'),
     toggle: (title) => `Afficher ou masquer ${title}`,
   },
-  shell: { navigationMenu: 'Menu de navigation' },
+  shell: { navigationMenu: 'Menu de navigation', skipToContent: 'Aller au contenu' },
   sidebar: {
     landmark: 'Navigation principale',
     expand: 'Développer la barre latérale',
@@ -1087,7 +1087,7 @@ export const frenchLabels: CosmosLabels = {
     system: 'Passer au thème du système',
   },
   toaster: { close: 'Fermer la notification', region: 'Notifications' },
-  tooltipHelp: { label: 'Aide' },
+  tooltipHelp: { label: 'Aide', info: 'Plus d’informations' },
   topbar: { moreActions: 'Plus d’actions' },
   trendDelta: {
     increase: 'hausse',

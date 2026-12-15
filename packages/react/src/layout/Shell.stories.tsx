@@ -1128,3 +1128,82 @@ export const TranslatedByLabels: Story = {
     ).toBeVisible();
   },
 };
+
+// ── The skip link ───────────────────────────────────────────────────────────
+
+const SkipShell = ({ skipLink }: { skipLink?: boolean }) => (
+  <Shell
+    skipLink={skipLink}
+    topbar={<Topbar pageTitle="Analytics Dashboard" />}
+    sidebar={
+      <Sidebar>
+        <Sidebar.Brand logo={<Box className="h-5 w-5" />} title="Cosmos" subtitle="Design system" />
+        <NavItems />
+      </Sidebar>
+    }
+  >
+    <div className="p-4">
+      <button type="button">First control of the page</button>
+    </div>
+  </Shell>
+);
+
+const skipLinkByName = () => within(document.body).queryByRole('link', { name: 'Skip to content' });
+
+/** The skip link is the first tab stop, shown while it has the focus; Enter moves the focus to the page. */
+export const SkipLinkChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <SkipShell />,
+  play: async ({ canvas }) => {
+    const hidden = skipLinkByName();
+    await expect(hidden).not.toBeNull();
+    const box = hidden!.getBoundingClientRect();
+    await expect(box.width <= 1 && box.height <= 1).toBe(true);
+    await userEvent.tab();
+    const link = canvas.getByRole('link', { name: 'Skip to content' });
+    await expect(link).toHaveFocus();
+    await expect(link.getBoundingClientRect().width).toBeGreaterThan(1);
+    await userEvent.keyboard('{Enter}');
+    const main = canvas.getByRole('main');
+    await waitFor(() => expect(main).toHaveFocus());
+    await expect(main).toHaveAttribute('tabindex', '-1');
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: 'First control of the page' })).toHaveFocus();
+  },
+};
+
+/** `skipLink={false}` keeps the tab order as it was. */
+export const NoSkipLinkChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <SkipShell skipLink={false} />,
+  play: async () => {
+    await expect(skipLinkByName()).toBeNull();
+  },
+};
+
+/** In right to left the link sits at the top right, 8px from the edge. */
+export const SkipLinkRtlChecks: Story = {
+  globals: { direction: 'rtl' },
+  tags: ['!dev', '!autodocs'],
+  render: () => <SkipShell />,
+  play: async ({ canvas }) => {
+    await userEvent.tab();
+    const link = canvas.getByRole('link', { name: 'Skip to content' });
+    await expect(link).toHaveFocus();
+    const right = link.getBoundingClientRect().right;
+    await expect(Math.abs(document.documentElement.clientWidth - right)).toBeLessThanOrEqual(16);
+  },
+};
+
+/** At 375px the link does not widen the page, off screen or shown. */
+export const SkipLinkMobileChecks: Story = {
+  globals: mobileViewport,
+  tags: ['!dev', '!autodocs'],
+  render: () => <SkipShell />,
+  play: async ({ canvas }) => {
+    expectNoHorizontalOverflow();
+    await userEvent.tab();
+    await expect(canvas.getByRole('link', { name: 'Skip to content' })).toHaveFocus();
+    expectNoHorizontalOverflow();
+  },
+};

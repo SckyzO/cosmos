@@ -1,5 +1,6 @@
 export type { Intent } from './intent';
-export * from './Button';
+export { Button } from './Button';
+export type { ButtonIntent, ButtonProps, ButtonShape, ButtonSize, ButtonVariant } from './Button';
 export * from './Card';
 export * from './Badge';
 export * from './Tag';
@@ -28,6 +29,7 @@ export * from './NotificationCard';
 export * from './Menu';
 export * from './UserMenu';
 export * from './ThemeToggle';
+export { IconButton, type IconButtonProps } from './IconButton';
 export * from './ButtonGroup';
 export * from './Carousel';
 export * from './Rating';
