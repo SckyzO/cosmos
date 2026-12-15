@@ -134,15 +134,16 @@ export const DemoChecks: Story = {
     press('j', { repeat: true });
     await expect(count('j')).toHaveTextContent('1');
 
-    // An arrow in the tabs moves the tab, and is not the page's.
+    // An arrow in the tabs moves the tab, and is not the page's. Right to left, the right arrow
+    // goes back, so only "the first tab is no longer selected" holds in both directions.
     const tabs = body().getAllByRole('tab');
     tabs[0].focus();
     await userEvent.keyboard('{ArrowRight}');
-    await waitFor(() => expect(tabs[1]).toHaveAttribute('aria-selected', 'true'));
+    await waitFor(() => expect(tabs[0]).toHaveAttribute('aria-selected', 'false'));
     await expect(count('arrowright')).toHaveTextContent('0');
 
     // The same arrow with nothing focused is the page's.
-    tabs[1].blur();
+    (document.activeElement as HTMLElement | null)?.blur();
     await userEvent.keyboard('{ArrowRight}');
     await waitFor(() => expect(count('arrowright')).toHaveTextContent('1'));
   },
