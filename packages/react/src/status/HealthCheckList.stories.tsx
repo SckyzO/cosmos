@@ -244,6 +244,132 @@ export const LongNameWraps: Story = {
 
 // ── Tests ────────────────────────────────────────────────────────────────────
 
+/** Three boxes of the same checks: 360px stacks the parts, 560px lays two lines, 800px one row. */
+const WIDTH_CHECKS = [
+  {
+    id: 'ram',
+    name: 'ssh_check_ram',
+    status: 'WARN' as const,
+    target: 'node-12.example.net:22',
+    message: 'Corrected errors on DIMM B2, replace the module at the next maintenance window',
+    latency: 120,
+    checkedAt: HEALTH_NOW - 60_000,
+    output: 'EDAC MC0: 4 CE on DIMM_B2',
+  },
+  {
+    id: 'disk',
+    name: 'disk_smart',
+    status: 'OK' as const,
+    message: 'Healthy',
+    latency: 80,
+    checkedAt: HEALTH_NOW - 120_000,
+  },
+];
+
+const inBoxes = () => (
+  <div className="space-y-4">
+    {[360, 560, 800].map((width) => (
+      <div key={width} style={{ width }}>
+        <HealthCheckList
+          ariaLabel={`${width}px`}
+          checks={WIDTH_CHECKS}
+          now={HEALTH_NOW}
+          variant="list"
+        />
+      </div>
+    ))}
+  </div>
+);
+
+const startOf = (element: Element) => {
+  const rect = element.getBoundingClientRect();
+  return getComputedStyle(element).direction === 'rtl' ? rect.right : rect.left;
+};
+
+const partsOf = (list: HTMLElement) => {
+  const row = within(list).getAllByRole('listitem')[0]!;
+  const name = row.querySelector<HTMLElement>('.font-medium')!;
+  const find = (text: string | RegExp) => within(row).getByText(text);
+  return {
+    row,
+    name,
+    target: find('node-12.example.net:22'),
+    message: find(/Corrected errors/),
+    latency: find('120 ms'),
+    checkedAt: row.querySelector<HTMLElement>('time')!,
+  };
+};
+
+/** A list sets its rows by its own width: stacked, two lines at the middle width, one row from 48rem. */
+export const WidthChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: inBoxes,
+  play: async ({ canvas }) => {
+    // 360px: the name, the target and the message stack.
+    const narrow = partsOf(canvas.getByRole('group', { name: '360px' }));
+    const n = {
+      name: narrow.name.getBoundingClientRect(),
+      target: narrow.target.getBoundingClientRect(),
+      message: narrow.message.getBoundingClientRect(),
+    };
+    await expect(n.target.top).toBeGreaterThanOrEqual(n.name.bottom - 1);
+    await expect(n.message.top).toBeGreaterThanOrEqual(n.target.bottom - 1);
+
+    // 560px: the latency and the last check sit on the name's line, at its end; the target and the
+    // message are under the name, the target at the name's start.
+    const mid = partsOf(canvas.getByRole('group', { name: '560px' }));
+    const name = mid.name.getBoundingClientRect();
+    for (const part of [mid.latency, mid.checkedAt]) {
+      const rect = part.getBoundingClientRect();
+      await expect(rect.top).toBeLessThan(name.bottom);
+      await expect(rect.bottom).toBeGreaterThan(name.top);
+    }
+    const sign = getComputedStyle(mid.name).direction === 'rtl' ? -1 : 1;
+    await expect(sign * (startOf(mid.latency) - startOf(mid.name))).toBeGreaterThan(0);
+    await expect(sign * (startOf(mid.checkedAt) - startOf(mid.latency))).toBeGreaterThan(0);
+    await expect(mid.target.getBoundingClientRect().top).toBeGreaterThanOrEqual(name.bottom - 1);
+    // 7.25rem from the badge, the column of the name (the toggle of a name with an output is 4px out).
+    await expect(
+      Math.abs(sign * (startOf(mid.target) - startOf(mid.row.querySelector('span')!)) - 116)
+    ).toBeLessThanOrEqual(1);
+    await expect(mid.message.getBoundingClientRect().top).toBeGreaterThanOrEqual(name.bottom - 1);
+    // A check with no target puts its message under the name, at the name's start.
+    const second = within(canvas.getByRole('group', { name: '560px' })).getAllByRole(
+      'listitem'
+    )[1]!;
+    await expect(
+      Math.abs(
+        startOf(within(second).getByText('Healthy')) -
+          startOf(second.querySelector('.font-medium')!)
+      )
+    ).toBeLessThanOrEqual(1);
+
+    // 800px: one row, as before: every part on the name's line.
+    const wide = partsOf(canvas.getByRole('group', { name: '800px' }));
+    const w = wide.name.getBoundingClientRect();
+    for (const part of [wide.target, wide.message, wide.latency, wide.checkedAt]) {
+      const rect = part.getBoundingClientRect();
+      await expect(rect.top).toBeLessThan(w.bottom);
+    }
+  },
+};
+
+/** The output of a check unfolds under it, lined up with the name, at the middle width too. */
+export const MiddleWidthOutputChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: inBoxes,
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole('group', { name: '560px' });
+    const toggle = within(list).getByRole('button', { name: /ssh_check_ram/ });
+    await userEvent.click(toggle);
+    const output = list.ownerDocument.getElementById(toggle.getAttribute('aria-controls')!)!;
+    // The name's column starts 7.25rem (6.5rem of badge and a 0.75rem gap) after the badge.
+    const badge = toggle.closest('li')!.querySelector('span')!;
+    const sign = getComputedStyle(toggle).direction === 'rtl' ? -1 : 1;
+    await expect(Math.abs(sign * (startOf(output) - startOf(badge)) - 116)).toBeLessThanOrEqual(1);
+  },
+};
+
 const rowNames = (root: HTMLElement) =>
   Array.from(root.querySelectorAll('li')).map(
     (row) => row.querySelector('.font-medium')?.textContent
@@ -543,11 +669,13 @@ export const RowsAndGroupsFollowTheReadingDirection: Story = {
   },
 };
 
-// The width each message of EVERY_STATUS is drawn at.
+// The width each message of EVERY_STATUS has to run in: the line under the name at a middle width.
 const messageWidths = (canvasElement: HTMLElement) =>
   EVERY_STATUS.filter((check) => check.message).map(
     (check) =>
-      within(canvasElement).getByText(check.message!).parentElement!.getBoundingClientRect().width
+      within(canvasElement)
+        .getByText(check.message!)
+        .parentElement!.parentElement!.getBoundingClientRect().width
   );
 
 /**
