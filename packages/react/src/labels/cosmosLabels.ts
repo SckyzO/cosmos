@@ -48,6 +48,7 @@ import type {
   PasswordStrengthLabels,
   PermissionGridLabels,
   PhoneInputLabels,
+  RepeaterLabels,
   SearchInputLabels,
   SliderLabels,
   TagInputLabels,
@@ -242,6 +243,7 @@ export type CosmosLabels = {
   rating: RatingLabels;
   recordPager: RecordPagerLabels;
   refreshButton: RefreshButtonLabels;
+  repeater: RepeaterLabels;
   resetPasswordForm: ResetPasswordFormLabels;
   richTextEditor: RichTextEditorLabels;
   rowActionButton: RowActionButtonLabels;

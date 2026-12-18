@@ -468,6 +468,61 @@ const [lines, setLines] = useState<LineItem[]>([]);
 
 There is no reordering of lines and no limit on their number.
 
+## Repeater
+
+Storybook: [Repeater](https://sckyzo.github.io/cosmos/?path=/docs/forms-repeater--docs).
+
+`Repeater` is a list of rows of your own fields, each with a remove button, and an "Add" button
+under them: the links of a menu, the headers of a request, environment variables. Where
+`LineItemsEditor` knows its fields (an item, a quantity, a rate), this one draws whatever the
+function you give it returns, for an item of any type.
+
+```tsx
+type Link = { name: string; url: string };
+const [links, setLinks] = useState<Link[]>([]);
+
+<Repeater
+  value={links}
+  onChange={setLinks}
+  create={() => ({ name: '', url: 'https://' })}
+  rowLabel={(link, i) => link.name || `Link ${i + 1}`}
+  max={10}
+  labels={{ add: 'Add a link', empty: 'No custom link' }}
+>
+  {(link, { label, update }) => (
+    <div className="flex flex-col gap-2 sm:flex-row">
+      <Input
+        aria-label={`Name, ${label}`}
+        value={link.name}
+        onChange={(e) => update({ ...link, name: e.target.value })}
+      />
+      <Input
+        aria-label={`URL, ${label}`}
+        value={link.url}
+        onChange={(e) => update({ ...link, url: e.target.value })}
+      />
+    </div>
+  )}
+</Repeater>;
+```
+
+- `value` and `onChange`, or `defaultValue`, as on every field. `create()` makes the item of a new
+  row.
+- The function gets the item and the row: its `index`, its `label`, `update(next)` (an item, or a
+  function of the current one) and `remove()`. Put the row's `label` in the names of its fields,
+  so two rows don't read the same.
+- `rowLabel(item, index)` names a row ("Wiki"), for its group and its remove button
+  ("Remove Wiki"). Without it, or when it returns an empty string, `labels.row(n)` ("Row 2").
+- "Add" moves the focus to the first field of the new row. A removed row hands it to the remove
+  button of the row that took its place, or of the new last row, or to "Add" when none is left.
+  Both are said in a live region (`labels.added`, `labels.removed`).
+- `max` disables "Add" once that many rows are there, with `labels.maxReached(max)` next to it.
+  `disabled` disables "Add" and the remove buttons; your fields are yours to disable.
+- With no row, `labels.empty` stands in their place.
+- Rows keep their React key through adds and removes. Rows you bring in yourself take one from
+  their position: a host that reorders rows of uncontrolled fields should hold their state in the
+  item.
+
 ## Permission grid
 
 Storybook: [Permission Grid](https://sckyzo.github.io/cosmos/?path=/docs/forms-permission-grid--docs).
