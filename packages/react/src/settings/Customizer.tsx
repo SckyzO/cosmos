@@ -10,9 +10,7 @@ import { SegmentedControl } from '../forms/SegmentedControl';
 import { Select } from '../forms/Select';
 import { Slider } from '../forms/Slider';
 import { SliderHeadingContext } from '../forms/sliderHeading';
-import { Toggle } from '../forms/Toggle';
 import type { ShellContainer } from '../layout/Shell';
-import { useMediaQuery } from '../hooks/useMediaQuery';
 import { AccentPicker } from './AccentPicker';
 import { OptionPicker, type OptionItem } from './OptionPicker';
 import { PalettePicker } from './PalettePicker';
@@ -24,7 +22,6 @@ import {
   COSMOS_RADII,
   COSMOS_TEXT_SIZES,
   COSMOS_THEMES,
-  resolveTheme,
   type CosmosAccent,
   type CosmosAccentMeta,
   type CosmosAppearance,
@@ -48,7 +45,8 @@ import {
   nameTextSizes,
   nameThemes,
 } from './appearanceNames';
-import { sliderStops, systemSwitchTheme } from './customizerModel';
+import { sliderStops } from './customizerModel';
+import { SystemThemeToggle, useSystemThemeSwitch } from './systemThemeSwitch';
 import { APPEARANCE_LABELS, CUSTOMIZER_LABELS, type CustomizerLabels } from './labels';
 
 /** The shell's navigation: a sidebar down the side, or a navbar across the top. */
@@ -504,15 +502,7 @@ export const Customizer = ({
   const set = (patch: Partial<CustomizerValue>) => onChange({ ...value, ...patch });
   const sliders = variant === 'sliders';
   // Under `sliders`, System is a switch on the Theme row, and the cards are the other themes.
-  const systemSwitch = sliders && themes.some((t) => t.id === 'system');
-  const themeCards = systemSwitch ? themes.filter((t) => t.id !== 'system') : themes;
-  // While the switch is on, the card of the theme the system resolves to is marked, and follows
-  // the device as it changes.
-  const followsSystem = systemSwitch && current.theme === 'system';
-  const prefersDark = useMediaQuery(followsSystem ? '(prefers-color-scheme: dark)' : null, false);
-  const shownTheme = followsSystem
-    ? resolveTheme('system', prefersDark, value.systemThemes)
-    : current.theme;
+  const system = useSystemThemeSwitch(sliders, themes, current.theme, value.systemThemes);
   // The stop each slider marks: the one Reset returns to.
   const resetTo = { ...CUSTOMIZER_DEFAULT_VALUE, ...defaultValue };
 
@@ -567,15 +557,11 @@ export const Customizer = ({
             title={label('theme')}
             help={helpOf('theme')}
             end={
-              systemSwitch && (
-                <Toggle
-                  size="sm"
-                  labelPosition="start"
+              system.shown && (
+                <SystemThemeToggle
                   label={labels.system}
-                  checked={followsSystem}
-                  onChange={(on) =>
-                    set({ theme: systemSwitchTheme(on, prefersDark, value.systemThemes) })
-                  }
+                  checked={system.followsSystem}
+                  onChange={(on) => set({ theme: system.themeFor(on) })}
                 />
               )
             }
@@ -583,8 +569,8 @@ export const Customizer = ({
             {(labelledBy) => (
               <PalettePicker
                 aria-labelledby={labelledBy}
-                palettes={themeCards}
-                value={shownTheme}
+                palettes={system.cards}
+                value={system.shownTheme}
                 cols={4}
                 // ids come from `themes`, so they are theme choices.
                 onChange={(id) => set({ theme: id as CosmosThemeChoice })}
