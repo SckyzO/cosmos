@@ -42,6 +42,14 @@ export type LineAreaChartProps = ChartProps &
       style?: LineAreaChartSeriesStyle;
     }[];
     categories: (string | number)[];
+    /**
+     * The categories the horizontal axis labels, such as every round 5 minutes of a time series.
+     * Default: the axis labels the ones that fit. Either way, a label that would overlap the one
+     * after it is left out.
+     */
+    xTicks?: (string | number)[];
+    /** Write the horizontal axis labels, such as a time without its seconds. The tooltip keeps the category as it is. */
+    formatXTick?: (category: string | number) => string;
     /** Override the default Cosmos palette. */
     colors?: string[];
     /** Format the y-axis labels and the tooltip values. */
@@ -65,6 +73,8 @@ export type LineAreaChartProps = ChartProps &
 export const LineAreaChart = ({
   series,
   categories,
+  xTicks,
+  formatXTick,
   colors,
   formatValue,
   xTitle,
@@ -113,7 +123,13 @@ export const LineAreaChart = ({
         </defs>
       )}
       <CartesianGrid {...GRID_PROPS} />
-      <XAxis dataKey="category" {...axis} {...xAxisTitle(xTitle)} />
+      <XAxis
+        dataKey="category"
+        ticks={xTicks}
+        tickFormatter={formatXTick}
+        {...axis}
+        {...xAxisTitle(xTitle)}
+      />
       <YAxis
         domain={[min ?? 0, max ?? 'auto']}
         width="auto"
