@@ -31,6 +31,21 @@ export const Full: Story = {
   args: { width: 'full', children: <Panel label="Full width: the whole content area" /> },
 };
 
+/**
+ * A page inside an app shell that already wraps its content in a `PageContainer` gets no second
+ * padding: the nested container keeps its width and its centering, the outer one pads the page.
+ */
+export const Nested: Story = {
+  args: { width: 'full' },
+  render: (args) => (
+    <PageContainer {...args}>
+      <PageContainer width="narrow">
+        <Panel label="Narrow container inside a full one: one padding, not two" />
+      </PageContainer>
+    </PageContainer>
+  ),
+};
+
 /** Each width caps the column at its own size; `full` has no cap. */
 export const WidthsCapTheColumn: Story = {
   tags: ['!dev', '!autodocs'],
@@ -48,5 +63,30 @@ export const WidthsCapTheColumn: Story = {
     await expect(column('narrow').getBoundingClientRect().width).toBe(768);
     await expect(column('default').getBoundingClientRect().width).toBe(960);
     await expect(column('full').getBoundingClientRect().width).toBe(1400);
+  },
+};
+
+/** A container inside another keeps its width and centering, and leaves the padding to the outer one. */
+export const NestedTakesNoPadding: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="w-[1400px]">
+      <PageContainer width="full">
+        <div data-testid="outer-child">
+          <PageContainer width="narrow">
+            <div data-testid="inner-child">inner</div>
+          </PageContainer>
+        </div>
+      </PageContainer>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const inner = canvas.getByTestId('inner-child').parentElement as HTMLElement;
+    const outer = canvas.getByTestId('outer-child').parentElement as HTMLElement;
+    await expect(getComputedStyle(outer).paddingInlineStart).toBe('32px');
+    await expect(getComputedStyle(inner).paddingInlineStart).toBe('0px');
+    await expect(getComputedStyle(inner).paddingBlockStart).toBe('0px');
+    await expect(getComputedStyle(inner).maxWidth).toBe('768px');
+    await expect(inner.getBoundingClientRect().width).toBe(768);
   },
 };
