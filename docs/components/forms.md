@@ -311,6 +311,13 @@ comes before it: a currency sign, a protocol.
   it (a `FormRow` does the same with its description).
 - `controls="none"` draws the field alone, start-aligned like the stacked layout, for a price or an
   amount where a step of one means nothing. The arrow keys of the field still step by `step`.
+- Typing passes through an empty field or a value outside `min`…`max`: only a valid number reaches
+  `onChange`. Leaving the field or pressing Enter commits it: an out-of-range number is clamped, an
+  empty field gets its value back and the text is rewritten as the value. Enter is not prevented, so
+  in a form the submit that follows reads the committed value.
+- `integer` makes a whole-number field: "1.5" does not reach `onChange` while typed, a decimal is
+  rounded to the nearest whole number when the field is committed (then clamped to `min`…`max`), and
+  the input takes `inputMode="numeric"`. `step` stays yours: give a whole one, and whole bounds.
 
 ## Form footer
 

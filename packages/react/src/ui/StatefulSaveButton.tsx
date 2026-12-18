@@ -32,6 +32,17 @@ export type StatefulSaveButtonProps = {
   /** The texts it writes, over `LabelsProvider`'s `statefulSaveButton` and the English defaults. */
   labels?: Partial<StatefulSaveButtonLabels>;
   className?: string;
+  /**
+   * The native button type. Default `'button'`. With `'submit'`, Enter in a field of the form
+   * submits it through the button; in `saving` and `saved` the button ignores the activation, a
+   * submit included.
+   */
+  type?: 'button' | 'submit';
+  /**
+   * The id of the text that says why a save is blocked (a field in error, two states that look
+   * the same), written next to the button.
+   */
+  'aria-describedby'?: string;
   /** Ref to the `<button>`. */
   ref?: Ref<HTMLButtonElement>;
 };
@@ -45,6 +56,8 @@ export const StatefulSaveButton = ({
   onClick,
   labels: ownLabels,
   className,
+  type = 'button',
+  'aria-describedby': describedBy,
   ref,
 }: StatefulSaveButtonProps) => {
   const labels = useLabels('statefulSaveButton', STATEFUL_SAVE_BUTTON_LABELS, ownLabels);
@@ -59,7 +72,10 @@ export const StatefulSaveButton = ({
       loading={cfg.loading}
       // `saved` ignores clicks without the native `disabled`, which would dim it.
       aria-disabled={state === 'saved' || undefined}
-      onClick={inactive ? undefined : () => onClick()}
+      aria-describedby={describedBy}
+      type={type}
+      // A `saved` submit button is not natively disabled, so its click would still submit the form.
+      onClick={inactive ? (event) => event.preventDefault() : () => onClick()}
       className={clsx(cfg.cls, className)}
     >
       {labels[cfg.label]}
