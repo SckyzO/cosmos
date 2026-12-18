@@ -456,6 +456,7 @@ export const ControlledChecks: Story = {
  */
 export const NamingChecks: Story = {
   tags: ['!dev', '!autodocs'],
+  args: { icons: SHORT_FAKES },
   render: () => (
     <div className="grid max-w-xl gap-4">
       <FormRow label="Link icon" description="Shown in the sidebar.">
@@ -508,6 +509,7 @@ export const MobileChecks: Story = {
 /** The arrows follow the reading direction: in right to left, ArrowLeft goes to the next icon. */
 export const RightToLeftChecks: Story = {
   tags: ['!dev', '!autodocs'],
+  args: { icons: SHORT_LIST },
   render: () => bothDirections(() => <IconPicker icons={SHORT_LIST} defaultValue="server" />),
   play: async ({ canvasElement }) => {
     for (const dir of ['ltr', 'rtl'] as const) {
