@@ -266,6 +266,54 @@ export const SidesWideWidthKeepsButtonsOnTheEdges: Story = {
   },
 };
 
+/**
+ * `controlWidth` sizes the whole control, buttons and unit included, so fields with different
+ * units line up in a column; `width` only sizes the input, and the unit comes on top of it.
+ */
+export const ControlWidthLinesUpUnits: Story = {
+  render: () => (
+    <div className="flex flex-col items-start gap-3">
+      <NumberInput aria-label="Delay" value={5} unit="min" controlWidth="w-48" />
+      <NumberInput
+        aria-label="Share of the rack"
+        value={20}
+        unit="% of the rack"
+        controlWidth="w-48"
+      />
+      <NumberInput
+        aria-label="Timeout"
+        value={30}
+        unit="s"
+        controls="stacked"
+        controlWidth="w-48"
+      />
+      <NumberInput
+        aria-label="Budget"
+        value={90}
+        unit="% of the rack"
+        controls="stacked"
+        controlWidth="w-48"
+      />
+    </div>
+  ),
+};
+
+/** The four fields of `ControlWidthLinesUpUnits` are 192px wide, and nothing is cut off. */
+export const ControlWidthLinesUpUnitsChecks: Story = {
+  ...ControlWidthLinesUpUnits,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const controls = canvas
+      .getAllByRole('spinbutton')
+      .map((input) => input.closest('.rounded-lg') as HTMLElement);
+    await expect(controls).toHaveLength(4);
+    for (const control of controls) {
+      await expect(control.getBoundingClientRect().width).toBeCloseTo(192, 0);
+      await expect(control.scrollWidth).toBeLessThanOrEqual(control.clientWidth);
+    }
+  },
+};
+
 // The inner input drops its outline: the wrapper shows focus with its border (#151).
 export const FocusShowsAccentBorderInDark: Story = {
   tags: ['!dev', '!autodocs'],
