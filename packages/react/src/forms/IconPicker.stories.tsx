@@ -187,10 +187,10 @@ export const KeyboardChecks: Story = {
   args: { icons: SHORT_LIST, defaultValue: 'server', onChange: fn() },
   render: (args) => <IconPicker {...args} />,
   play: async ({ args, canvas }) => {
-    const trigger = canvas.getByRole('button', { name: 'Icon: server' });
+    const trigger = canvas.getByRole('button', { name: 'Icon server' });
     await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
     await userEvent.click(trigger);
-    const panel = await findPanel('Icon: server');
+    const panel = await findPanel('Icon');
     let dialog = within(panel);
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     await waitFor(() =>
@@ -229,10 +229,10 @@ export const KeyboardChecks: Story = {
     await waitFor(() => expect(page().queryByRole('dialog')).toBeNull());
     await expect(args.onChange).toHaveBeenLastCalledWith('house');
     await expect(trigger).toHaveFocus();
-    await expect(trigger).toHaveAccessibleName('Icon: house');
+    await expect(trigger).toHaveAccessibleName('Icon house');
 
     await userEvent.keyboard('{Enter}');
-    dialog = within(await findPanel('Icon: house'));
+    dialog = within(await findPanel('Icon'));
     await userEvent.keyboard('{ArrowDown}');
     await userEvent.keyboard(`{${keyToEnd()}}`);
     await expectAt('server');
@@ -241,7 +241,7 @@ export const KeyboardChecks: Story = {
     await expect(args.onChange).toHaveBeenLastCalledWith('server');
 
     await userEvent.click(trigger);
-    await findPanel('Icon: server');
+    await findPanel('Icon');
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(page().queryByRole('dialog')).toBeNull());
     await expect(trigger).toHaveFocus();
@@ -258,9 +258,9 @@ export const SearchChecks: Story = {
   args: { icons: SHORT_LIST },
   render: (args) => <IconPicker {...args} />,
   play: async ({ canvas }) => {
-    const trigger = canvas.getByRole('button', { name: 'Choose an icon' });
+    const trigger = canvas.getByRole('button', { name: 'Icon none' });
     await userEvent.click(trigger);
-    const panel = await findPanel('Choose an icon');
+    const panel = await findPanel('Icon');
     const search = within(panel).getByRole('textbox', { name: 'Search icons' });
     await waitFor(() => expect(search).toHaveFocus());
 
@@ -284,7 +284,7 @@ export const SearchChecks: Story = {
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(page().queryByRole('dialog')).toBeNull());
     await userEvent.click(trigger);
-    const reopened = await findPanel('Choose an icon');
+    const reopened = await findPanel('Icon');
     await expect(within(reopened).getByRole('textbox')).toHaveValue('');
     await expect(cellNames(reopened)).toHaveLength(30);
   },
@@ -304,8 +304,8 @@ export const LoadChecks: Story = {
   render: (args) => <IconPicker {...args} />,
   play: async ({ args, canvas }) => {
     pending.length = 0;
-    await userEvent.click(canvas.getByRole('button', { name: 'Choose an icon' }));
-    const panel = await findPanel('Choose an icon');
+    await userEvent.click(canvas.getByRole('button', { name: 'Icon none' }));
+    const panel = await findPanel('Icon');
     const dialog = within(panel);
     const search = dialog.getByRole('textbox', { name: 'Search icons' });
     await expect(args.loadMore).not.toHaveBeenCalled();
@@ -347,7 +347,7 @@ export const LoadChecks: Story = {
 
     await userEvent.click(dialog.getByRole('button', { name: 'zap' }));
     await waitFor(() => expect(page().queryByRole('dialog')).toBeNull());
-    const trigger = canvas.getByRole('button', { name: 'Icon: zap' });
+    const trigger = canvas.getByRole('button', { name: 'Icon zap' });
     await expect(drawn(trigger)).toBe('zap');
     await expect(args.loadMore).toHaveBeenCalledTimes(2);
   },
@@ -361,8 +361,8 @@ export const CapChecks: Story = {
   args: { icons: SHORT_FAKES, loadMore: () => Promise.resolve(MANY) },
   render: (args) => <IconPicker {...args} />,
   play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Choose an icon' }));
-    const panel = await findPanel('Choose an icon');
+    await userEvent.click(canvas.getByRole('button', { name: 'Icon none' }));
+    const panel = await findPanel('Icon');
     const dialog = within(panel);
     await userEvent.click(dialog.getByRole('button', { name: 'All icons' }));
     await waitFor(() =>
@@ -392,10 +392,10 @@ export const UnknownValueChecks: Story = {
     </div>
   ),
   play: async ({ args, canvas }) => {
-    const placeholder = canvas.getByRole('button', { name: 'No loader' });
+    const placeholder = canvas.getByRole('button', { name: 'No loader gone' });
     await expect(drawn(placeholder)).toContain('lucide-circle-dashed');
-    await expect(drawn(canvas.getByRole('button', { name: 'Short list' }))).toBe('house');
-    const fromRest = canvas.getByRole('button', { name: 'From the rest' });
+    await expect(drawn(canvas.getByRole('button', { name: 'Short list house' }))).toBe('house');
+    const fromRest = canvas.getByRole('button', { name: 'From the rest zap' });
     await waitFor(() => expect(drawn(fromRest)).toBe('zap'));
     await expect(args.loadMore).toHaveBeenCalledTimes(1);
 
@@ -437,22 +437,25 @@ export const ControlledChecks: Story = {
   render: (args) => <ControlledHost onChange={args.onChange!} />,
   play: async ({ args, canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Reset to database' }));
-    const trigger = canvas.getByRole('button', { name: 'Icon: database' });
+    const trigger = canvas.getByRole('button', { name: 'Icon database' });
     await expect(drawn(trigger)).toBe('database');
     await expect(args.onChange).not.toHaveBeenCalled();
 
     await userEvent.click(trigger);
-    const panel = await findPanel('Icon: database');
+    const panel = await findPanel('Icon');
     await userEvent.click(within(panel).getByRole('button', { name: 'house' }));
     await expect(args.onChange).toHaveBeenCalledWith('house');
-    await expect(canvas.getByRole('button', { name: 'Icon: house' })).toBe(trigger);
+    await expect(canvas.getByRole('button', { name: 'Icon house' })).toBe(trigger);
     await expect(drawn(trigger)).toBe('house');
   },
 };
 
+const DOCS_FAKES = fakeIcons(['house', 'book']);
+
 /**
- * The trigger is named by a FormRow's label and described by its description, by the app's
- * `aria-label`, else by the picked icon; the panel is named as the field. The labels translate.
+ * The trigger reads the field's name, then the picked icon: a FormRow's label (and its
+ * description), the app's `aria-label`, else `labels.label`, "Icon". With no icon it reads
+ * "none". The panel is named by the field alone. The labels translate.
  */
 export const NamingChecks: Story = {
   tags: ['!dev', '!autodocs'],
@@ -462,27 +465,39 @@ export const NamingChecks: Story = {
       <FormRow label="Link icon" description="Shown in the sidebar.">
         <IconPicker icons={SHORT_FAKES} defaultValue="server" />
       </FormRow>
-      <IconPicker icons={SHORT_FAKES} defaultValue="server" aria-label="Category icon" />
+      <IconPicker icons={DOCS_FAKES} defaultValue="book" aria-label="Icon, Docs" />
+      <IconPicker icons={DOCS_FAKES} defaultValue="book" />
+      <IconPicker icons={DOCS_FAKES} />
       <LabelsProvider labels={frenchLabels} locale="fr-FR">
         <IconPicker icons={SHORT_FAKES} defaultValue="server" />
+        <IconPicker icons={SHORT_FAKES} />
       </LabelsProvider>
     </div>
   ),
   play: async ({ canvas }) => {
-    const inRow = canvas.getByRole('button', { name: 'Link icon' });
+    const closes = async () => {
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(page().queryByRole('dialog')).toBeNull());
+    };
+
+    const inRow = canvas.getByRole('button', { name: 'Link icon server' });
     await expect(inRow).toHaveAccessibleDescription('Shown in the sidebar.');
     await userEvent.click(inRow);
     await findPanel('Link icon');
-    await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(page().queryByRole('dialog')).toBeNull());
+    await closes();
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Category icon' }));
-    await findPanel('Category icon');
-    await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(page().queryByRole('dialog')).toBeNull());
+    await userEvent.click(canvas.getByRole('button', { name: 'Icon, Docs book' }));
+    await findPanel('Icon, Docs');
+    await closes();
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Icône\u202f: server' }));
-    const panel = await findPanel('Icône\u202f: server');
+    await userEvent.click(canvas.getByRole('button', { name: 'Icon book' }));
+    await findPanel('Icon');
+    await closes();
+    await expect(canvas.getByRole('button', { name: 'Icon none' })).toBeVisible();
+
+    await expect(canvas.getByRole('button', { name: 'Icône aucune' })).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'Icône server' }));
+    const panel = await findPanel('Icône');
     const search = within(panel).getByRole('textbox', { name: 'Rechercher une icône' });
     await userEvent.type(search, 'zebra');
     await expect(statusOf(panel)).toBe('Aucune icône ne correspond.');
@@ -496,8 +511,8 @@ export const MobileChecks: Story = {
   globals: mobileViewport,
   render: (args) => <IconPicker {...args} />,
   play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Icon: server' }));
-    const panel = await findPanel('Icon: server');
+    await userEvent.click(canvas.getByRole('button', { name: 'Icon server' }));
+    const panel = await findPanel('Icon');
     const box = panel.getBoundingClientRect();
     await expect(box.left).toBeGreaterThanOrEqual(0);
     await expect(box.right).toBeLessThanOrEqual(document.documentElement.clientWidth);
@@ -514,7 +529,7 @@ export const RightToLeftChecks: Story = {
   play: async ({ canvasElement }) => {
     for (const dir of ['ltr', 'rtl'] as const) {
       await userEvent.click(within(directionBox(canvasElement, dir)).getByRole('button'));
-      const dialog = within(await findPanel('Icon: server'));
+      const dialog = within(await findPanel('Icon'));
       await waitFor(() => expect(dialog.getByRole('textbox')).toHaveFocus());
       await userEvent.keyboard('{ArrowDown}');
       await expect(dialog.getByRole('button', { name: 'server' })).toHaveFocus();
