@@ -36,6 +36,7 @@ export * from './TagInput';
 export * from './Slider';
 export * from './ColorInput';
 export * from './MarkStylePicker';
+export * from './IconPicker';
 export * from './PhoneInput';
 export * from './CardNumberInput';
 export * from './CardExpiryInput';
@@ -64,6 +65,7 @@ export type {
   ErrorSummaryLabels,
   FileInputLabels,
   FormFooterLabels,
+  IconPickerLabels,
   LineItemsLabels,
   MarkStylePickerLabels,
   MultiSelectLabels,

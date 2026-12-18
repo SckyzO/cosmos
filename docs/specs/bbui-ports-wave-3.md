@@ -89,7 +89,7 @@ Every PR follows CONTRIBUTING's checklist: `make check-quick`, the visual diff o
 
 ## 4. IconPicker
 
-A field that picks one icon from a list the app gives. Title `Forms/IconPicker`, file
+A field that picks one icon from a list the app gives. Title `Forms/Icon Picker`, file
 `forms/IconPicker.tsx`.
 
 ### Props
@@ -101,6 +101,9 @@ type IconPickerProps = {
   value?: string; // the icon's name, as keyed in the maps
   defaultValue?: string;
   onChange?: (name: string) => void;
+  open?: boolean; // the panel
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
   icons: IconMap; // the short list, 20 to 50 icons, in the order shown
   loadMore?: () => Promise<IconMap>; // the rest, loaded on demand
   labels?: Partial<IconPickerLabels>;
@@ -111,12 +114,15 @@ type IconPickerProps = {
 ```
 
 `value` / `defaultValue` / `onChange` are the controlled pair of the Component API, built on
-`useControllableState`.
+`useControllableState`. The picker opens and closes itself, so the Component API gives it the
+open pair too: `open` / `defaultOpen` / `onOpenChange`.
 
 ### Behavior
 
-- **Trigger.** An `IconButton` that shows the picked icon, named by `labels.trigger(name)` unless
-  the app names it (`aria-label`, `aria-labelledby`). It opens a panel next to it, on the shared
+- **Trigger.** An icon button that shows the picked icon. As MarkStylePicker's, its name is the
+  field's name (a FormRow's label, the app's `aria-label` or `aria-labelledby`, else
+  `labels.label`), then the picked icon in words (`labels.value(name)`): "Icon house". The panel
+  is a dialog named by the field's name alone. It opens a panel next to it, on the shared
   `FloatingPanel` (portal, outside click, Escape on the overlay stack, focus back on the trigger
   when it closes).
 - **Unknown value.** A value in neither the short list nor the loaded rest shows a neutral
@@ -137,7 +143,7 @@ type IconPickerProps = {
   End go to the first and last cell, Enter or Space picks, calls `onChange`, closes the panel and
   gives the focus back to the trigger. Down from the search field enters the grid. Escape closes.
   Arrows follow the reading direction (right to left flips left and right).
-- **Labels.** `trigger: (name) => string`, `search`, `noResults`, `moreMatches: (count) => string`,
+- **Labels.** `label`, `value: (name) => string`, `search`, `noResults`, `moreMatches: (count) => string`,
   `allIcons`, `loading`, `loadError`, `retry`, in `forms/labels.ts`, registered in the two label
   files, with their French in `locales/fr/`.
 

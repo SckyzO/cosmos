@@ -38,6 +38,7 @@ import type {
   ErrorSummaryLabels,
   FileInputLabels,
   FormFooterLabels,
+  IconPickerLabels,
   LineItemsLabels,
   MarkStylePickerLabels,
   MultiSelectLabels,
@@ -210,6 +211,7 @@ export type CosmosLabels = {
   healthStatus: HealthStatusLabels;
   healthSummary: HealthSummaryLabels;
   helpOverlay: HelpOverlayLabels;
+  iconPicker: IconPickerLabels;
   integrationCard: IntegrationCardLabels;
   jobLog: JobLogLabels;
   kanbanBoard: KanbanBoardLabels;
