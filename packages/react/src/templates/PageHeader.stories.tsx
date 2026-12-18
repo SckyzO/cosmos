@@ -199,7 +199,7 @@ export const MobileMetaBelowChecks: Story = {
   tags: ['!dev', '!autodocs'],
   globals: mobileViewport,
   render: () => hostHeader({ icon: Plug }),
-  play: async ({ canvas }) => {
+  play: async ({ canvasElement, canvas }) => {
     expectNoHorizontalOverflow();
     const title = canvas.getByRole('heading', { name: 'compute-042' });
     const badge = canvas.getByText('Out of production: 2 to fix').parentElement!;
@@ -207,8 +207,9 @@ export const MobileMetaBelowChecks: Story = {
     const last = canvas.getByRole('button', { name: 'Actions' }).getBoundingClientRect();
     await expect(last.top, 'the actions wrap').toBeGreaterThan(first.top);
     await expect(badge.getBoundingClientRect().top).toBeGreaterThanOrEqual(last.bottom);
+    // From the start of the line, in either direction.
     await expect(
-      Math.abs(badge.getBoundingClientRect().left - title.getBoundingClientRect().left)
+      Math.abs(startOffset(badge, canvasElement) - startOffset(title, canvasElement))
     ).toBeLessThanOrEqual(1);
   },
 };
