@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ICON_GRID_CAP,
   filterIconNames,
+  iconSearchList,
   iconQuery,
   mergeIconNames,
   moveInIconGrid,
@@ -18,35 +19,49 @@ describe('iconQuery', () => {
   });
 });
 
+describe('iconSearchList', () => {
+  it('keeps each name, in order, next to the form a search is matched against', () => {
+    expect(iconSearchList(['Arrow Down', 'house'])).toEqual([
+      { name: 'Arrow Down', key: 'arrow-down' },
+      { name: 'house', key: 'house' },
+    ]);
+  });
+});
+
 describe('filterIconNames', () => {
   const list = ['arrow-down', 'arrow-up', 'house', 'Server'];
 
   it('keeps every name, in order, for an empty search', () => {
-    expect(filterIconNames(list, '')).toEqual({ shown: list, count: 4 });
-    expect(filterIconNames(list, '   ')).toEqual({ shown: list, count: 4 });
+    expect(filterIconNames(iconSearchList(list), '')).toEqual({ shown: list, count: 4 });
+    expect(filterIconNames(iconSearchList(list), '   ')).toEqual({ shown: list, count: 4 });
   });
 
   it('finds a hyphenated name from words separated by a space, case ignored', () => {
-    expect(filterIconNames(list, 'Arrow down').shown).toEqual(['arrow-down']);
-    expect(filterIconNames(list, 'arrow-down').shown).toEqual(['arrow-down']);
-    expect(filterIconNames(list, 'ARROW').shown).toEqual(['arrow-down', 'arrow-up']);
-    expect(filterIconNames(list, 'server').shown).toEqual(['Server']);
+    expect(filterIconNames(iconSearchList(list), 'Arrow down').shown).toEqual(['arrow-down']);
+    expect(filterIconNames(iconSearchList(list), 'arrow-down').shown).toEqual(['arrow-down']);
+    expect(filterIconNames(iconSearchList(list), 'ARROW').shown).toEqual([
+      'arrow-down',
+      'arrow-up',
+    ]);
+    expect(filterIconNames(iconSearchList(list), 'server').shown).toEqual(['Server']);
   });
 
   it('finds nothing for a search no name holds', () => {
-    expect(filterIconNames(list, 'zebra')).toEqual({ shown: [], count: 0 });
+    expect(filterIconNames(iconSearchList(list), 'zebra')).toEqual({ shown: [], count: 0 });
   });
 
   it('draws at most the cap and counts every match', () => {
     const many = names(1700);
-    const all = filterIconNames(many, '');
+    const all = filterIconNames(iconSearchList(many), '');
     expect(all.shown).toHaveLength(ICON_GRID_CAP);
     expect(all.shown[0]).toBe('icon-0');
     expect(all.count).toBe(1700);
-    const some = filterIconNames(many, 'icon-1');
+    const some = filterIconNames(iconSearchList(many), 'icon-1');
     expect(some.shown).toHaveLength(ICON_GRID_CAP);
     expect(some.count).toBe(many.filter((name) => name.includes('icon-1')).length);
-    expect(filterIconNames(names(ICON_GRID_CAP), '').shown).toHaveLength(ICON_GRID_CAP);
+    expect(filterIconNames(iconSearchList(names(ICON_GRID_CAP)), '').shown).toHaveLength(
+      ICON_GRID_CAP
+    );
   });
 });
 

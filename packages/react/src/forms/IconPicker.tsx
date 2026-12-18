@@ -22,7 +22,9 @@ import { useFieldA11y, type FieldA11yProps } from './fieldA11y';
 import {
   ICON_GRID_COLUMNS,
   filterIconNames,
+  iconSearchList,
   mergeIconNames,
+  type IconSearchEntry,
   moveInIconGrid,
 } from './iconPickerModel';
 import { ICON_PICKER_LABELS, type IconPickerLabels } from './labels';
@@ -153,8 +155,9 @@ export const IconPicker = ({
     if (loadForValue) startLoad();
   }, [loadForValue, startLoad]);
 
-  const names = useMemo(
-    () => mergeIconNames(Object.keys(icons), rest && Object.keys(rest)),
+  // Every name, ready to search: matched as typed once per list, not on each keystroke.
+  const entries = useMemo(
+    () => iconSearchList(mergeIconNames(Object.keys(icons), rest && Object.keys(rest))),
     [icons, rest]
   );
   const iconOf = (name: string) => (hasIcon(icons, name) ? icons[name] : rest?.[name]);
@@ -202,7 +205,7 @@ export const IconPicker = ({
         className="grid w-80 max-w-[calc(100vw-2rem)] gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-panel)] p-3 shadow-xl outline-none"
       >
         <IconPanel
-          names={names}
+          entries={entries}
           iconOf={iconOf}
           value={value}
           labels={labels}
@@ -219,7 +222,7 @@ export const IconPicker = ({
 };
 
 type IconPanelProps = {
-  names: readonly string[];
+  entries: readonly IconSearchEntry[];
   iconOf: (name: string) => IconMap[string] | undefined;
   value: string;
   labels: IconPickerLabels;
@@ -230,12 +233,12 @@ type IconPanelProps = {
 };
 
 // The content of the open panel: mounted on each opening, so the search starts empty.
-const IconPanel = ({ names, iconOf, value, labels, load, onLoad, onPick }: IconPanelProps) => {
+const IconPanel = ({ entries, iconOf, value, labels, load, onLoad, onPick }: IconPanelProps) => {
   const [search, setSearch] = useState('');
   const [active, setActive] = useState<string | undefined>(undefined);
   const searchRef = useRef<HTMLInputElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
-  const { shown, count } = useMemo(() => filterIconNames(names, search), [names, search]);
+  const { shown, count } = useMemo(() => filterIconNames(entries, search), [entries, search]);
 
   // The grid's tab stop: the icon last moved to, else the picked one, else the first.
   const indexOf = (name: string | undefined) => (name === undefined ? -1 : shown.indexOf(name));

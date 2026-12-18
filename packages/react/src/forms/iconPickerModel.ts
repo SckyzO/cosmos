@@ -12,18 +12,24 @@ export const ICON_GRID_COLUMNS = 8;
 /** A search as names are written: lower case, trimmed, a run of spaces read as one hyphen. */
 export const iconQuery = (search: string) => search.trim().toLowerCase().replace(/\s+/g, '-');
 
+/** A name and the form a search is matched against, worked out once per list. */
+export type IconSearchEntry = { name: string; key: string };
+
+export const iconSearchList = (names: readonly string[]): readonly IconSearchEntry[] =>
+  names.map((name) => ({ name, key: iconQuery(name) }));
+
 /**
  * The names a search finds, in the order given: `shown`, at most `cap` of them, for the grid, and
  * `count`, how many match in all.
  */
 export const filterIconNames = (
-  names: readonly string[],
+  entries: readonly IconSearchEntry[],
   search: string,
   cap: number = ICON_GRID_CAP
 ): { shown: readonly string[]; count: number } => {
   const query = iconQuery(search);
-  const matches = query === '' ? names : names.filter((name) => iconQuery(name).includes(query));
-  return { shown: matches.slice(0, cap), count: matches.length };
+  const matches = query === '' ? entries : entries.filter(({ key }) => key.includes(query));
+  return { shown: matches.slice(0, cap).map(({ name }) => name), count: matches.length };
 };
 
 /** The short list, then the names of the rest it does not hold already. */
