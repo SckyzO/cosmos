@@ -12,6 +12,11 @@ export type PalettePickerProps = FieldA11yProps & {
   /** First selected palette id, when uncontrolled. None when omitted. */
   defaultValue?: string;
   onChange?: (id: string) => void;
+  /**
+   * Dims every card and leaves the group read only: the selected card stays marked. Default
+   * `false`.
+   */
+  disabled?: boolean;
   /** Number of columns from the `sm:` breakpoint (640px) up. Default 4; below it the grid has 2 (1 if `cols` is 1). */
   cols?: number;
   className?: string;
@@ -29,6 +34,7 @@ export const PalettePicker = ({
   defaultValue,
   onChange,
   cols = 4,
+  disabled = false,
   className,
   ...a11y
 }: PalettePickerProps) => {
@@ -44,6 +50,7 @@ export const PalettePicker = ({
     <div
       role="radiogroup"
       {...fieldA11y}
+      aria-disabled={disabled || undefined}
       onKeyDown={onRadioGroupKeyDown}
       // Whole class names, so Tailwind finds them; the counts reach them as
       // variables (an inline `grid-template-columns` would beat the `sm:` one).
@@ -63,6 +70,7 @@ export const PalettePicker = ({
           key={p.id}
           meta={p}
           active={p.id === value}
+          disabled={disabled}
           onClick={() => setValue(p.id)}
           tabIndex={radioTabIndex(p.id === value, i, anyChecked)}
         />
