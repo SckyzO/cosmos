@@ -5,6 +5,13 @@ All notable changes to `@sckyzo/cosmos-charts` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.16.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-charts@0.15.0...@sckyzo/cosmos-charts@0.16.0) (2026-12-18)
+
+
+### Features
+
+* **charts:** draw reference lines on Sparkline ([5837439](https://github.com/SckyzO/cosmos/commit/5837439b237dcee57bf289409413690b503c430c))
+
 ## [0.15.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-charts@0.14.0...@sckyzo/cosmos-charts@0.15.0) (2026-12-18)
 
 
