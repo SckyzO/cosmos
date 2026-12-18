@@ -24,6 +24,12 @@ export type NumberInputProps = FieldA11yProps & {
   min?: number;
   max?: number;
   step?: number;
+  /**
+   * A whole-number field. Only a whole number reaches `onChange` while typing ("1.5" does not);
+   * leaving the field or pressing Enter rounds a decimal to the nearest whole number, then clamps
+   * it to `min`…`max`. The input takes `inputMode="numeric"`. `step` stays yours: give a whole one.
+   */
+  integer?: boolean;
   /** Text after the value, inside the border: `s`, `ms`, `kg`. */
   unit?: string;
   /**
@@ -87,7 +93,7 @@ const stackedButton =
  * stacked ↑ / ↓ arrows embedded inside the right edge (`stacked`).
  *
  * Typing can pass through an empty field or a value outside `min`…`max`;
- * only valid values reach `onChange`, and leaving the field clamps.
+ * only valid values reach `onChange`, and leaving the field, or Enter, clamps.
  */
 export const NumberInput = ({
   value: valueProp,
@@ -96,6 +102,7 @@ export const NumberInput = ({
   min = -Infinity,
   max = Infinity,
   step = 1,
+  integer = false,
   unit,
   prefix,
   size = 'md',
@@ -121,7 +128,7 @@ export const NumberInput = ({
     onChange,
     name: 'NumberInput.value',
   });
-  const draft = useNumberDraft({ value, onChange: setValue, min, max });
+  const draft = useNumberDraft({ value, onChange: setValue, min, max, integer });
   // `stacked` and `none` lay the value out the same way, start-aligned; only `stacked` has arrows.
   const startAligned = controls !== 'sides';
   // The arrows close the field; without them the end of the value takes the field's padding.
@@ -171,6 +178,7 @@ export const NumberInput = ({
             min={min}
             max={max}
             step={step}
+            inputMode={integer ? 'numeric' : undefined}
             className={clsx(
               // min-w-0: in a narrower container the input gives way, not the arrows.
               'h-full min-w-0 [appearance:textfield] bg-transparent font-medium text-gray-700 focus:outline-none disabled:cursor-not-allowed dark:text-gray-200 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
@@ -256,6 +264,7 @@ export const NumberInput = ({
               min={min}
               max={max}
               step={step}
+              inputMode={integer ? 'numeric' : undefined}
               className={clsx(
                 'h-full [appearance:textfield] border-0 bg-transparent text-center font-medium text-gray-700 focus:outline-none disabled:cursor-not-allowed dark:text-gray-200 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
                 FIELD_TEXT[size],
