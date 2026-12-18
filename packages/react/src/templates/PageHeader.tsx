@@ -28,8 +28,8 @@ export type PageHeaderProps = {
   /** Color of the icon tile, from `INTENT_STYLE`. Default `brand`. Needs `icon`. */
   iconIntent?: Intent;
   /**
-   * Actions at the end of the line (buttons, icon buttons, etc.). Below `sm` they wrap under the
-   * meta, at the start of the line.
+   * Actions at the end of the line (buttons, icon buttons, etc.). Below `sm` they go under the
+   * meta, at the start of the line, and wrap when they don't fit on one.
    */
   actions?: ReactNode;
   className?: string;
@@ -92,7 +92,9 @@ const Root = ({
       ) : (
         <div className="min-w-0 grow basis-64">{text}</div>
       )}
-      {actions && <div className="flex shrink-0 items-center gap-2 max-sm:w-full">{actions}</div>}
+      {actions && (
+        <div className="flex shrink-0 flex-wrap items-center gap-2 max-sm:w-full">{actions}</div>
+      )}
     </div>
   );
 };
