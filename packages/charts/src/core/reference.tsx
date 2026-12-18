@@ -37,8 +37,9 @@ const labelOf = (value: string, position: 'insideTopRight' | 'insideBottomLeft')
  * The `ReferenceArea`s then the `ReferenceLine`s of a chart's `referenceBands`
  * and `referenceLines`, to render inside it, before `children`. A mark outside
  * the data makes the axis reach it (`ifOverflow="extendDomain"`) instead of
- * vanishing; `overflow: 'discard'` on the lines keeps the scale and draws nothing. Colors come from `INTENT_COLORS`, so a theme switch repaints
- * them; labels are text, not markup.
+ * vanishing; `overflow: 'discard'` on the lines keeps the scale and draws
+ * nothing. Colors come from `INTENT_COLORS`, so a theme switch repaints them;
+ * labels are text, not markup.
  */
 export const referenceMarks = ({
   referenceLines = [],
