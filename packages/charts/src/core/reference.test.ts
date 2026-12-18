@@ -56,4 +56,38 @@ describe('referenceMarks', () => {
     expect(props(bare).label).toBeUndefined();
     expect(props(labelled).label).toMatchObject({ value: 'Limit' });
   });
+
+  it('draws a line at 1.5 wide, dashed 6 4, extending the scale, with no opacity by default', () => {
+    const [solid, dashed] = referenceMarks({
+      referenceLines: [{ value: 1 }, { value: 2, dashed: true }],
+    });
+    for (const line of [solid, dashed]) {
+      expect(props(line)).toMatchObject({ strokeWidth: 1.5, ifOverflow: 'extendDomain' });
+      expect(props(line).strokeOpacity).toBeUndefined();
+    }
+    expect(props(dashed).strokeDasharray).toBe('6 4');
+  });
+
+  it('draws a compact line thin, dashed 3 3, and faint', () => {
+    const [solid, dashed] = referenceMarks({
+      referenceLines: [{ value: 1 }, { value: 2, dashed: true }],
+      compact: true,
+    });
+    for (const line of [solid, dashed]) {
+      expect(props(line)).toMatchObject({ strokeWidth: 1, strokeOpacity: 0.75 });
+    }
+    expect(props(solid).strokeDasharray).toBeUndefined();
+    expect(props(dashed).strokeDasharray).toBe('3 3');
+  });
+
+  it('discards a line outside the scale when asked, and leaves bands alone', () => {
+    const [band, line] = referenceMarks({
+      referenceLines: [{ value: 1 }],
+      referenceBands: [{ from: 1, to: 2 }],
+      compact: true,
+      overflow: 'discard',
+    });
+    expect(props(line)).toMatchObject({ ifOverflow: 'discard' });
+    expect(props(band)).toMatchObject({ ifOverflow: 'extendDomain', fillOpacity: 0.14 });
+  });
 });
