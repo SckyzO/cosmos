@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { expect, fireEvent, fn, userEvent, within } from 'storybook/test';
+import { expect, fireEvent, fn, userEvent, waitFor, within } from 'storybook/test';
 import { LabelsProvider } from '../labels/LabelsProvider';
 import { AvatarUploader } from './AvatarUploader';
 import { expectTextContrast, inEachTheme } from '../storybook-helpers';
@@ -59,6 +59,9 @@ export const Controlled: Story = {
       <AvatarUploader
         {...args}
         src={src}
+        // The plain upload: `args` could hold the crop props of the other stories.
+        cropTo={undefined}
+        onCropped={undefined}
         onUpload={async (file) => {
           const reader = new FileReader();
           reader.onload = () => setSrc(reader.result as string);
@@ -214,5 +217,118 @@ export const LabelsFromProviderAndProp: Story = {
 
     const busy = within(canvas.getByRole('group', { name: 'En cours' }));
     await expect(busy.getByRole('status', { name: 'Envoi en cours' })).toBeVisible();
+  },
+};
+
+// ── Crop and resize ──────────────────────────────────────────────────────────
+
+// The crop stories take `onCropped` in place of `onUpload`, which `args` can't say: their spy is
+// their own, cleared before each play.
+const onCropped = fn();
+
+/**
+ * `cropTo` crops the picked image to its centered square and redraws it at that size, in the
+ * browser: `onCropped` gets a PNG data URL ready to show or store, and the file it was cut from.
+ */
+export const CropTo: Story = {
+  render: (args) => {
+    const [src, setSrc] = useState<string | null>(null);
+    return (
+      <AvatarUploader
+        name={args.name}
+        src={src}
+        cropTo={128}
+        onCropped={(dataUrl) => setSrc(dataUrl)}
+        onRemove={() => setSrc(null)}
+        helperText="JPG, PNG or GIF, up to 5 MB. Cropped to 128 × 128 px."
+      />
+    );
+  },
+};
+
+// A 200 × 100 PNG: a green square in the middle, red bands of 50px on each side, so a crop that
+// is not centered shows red.
+const bandedImage = async (type = 'image/png') => {
+  const canvas = document.createElement('canvas');
+  canvas.width = 200;
+  canvas.height = 100;
+  const context = canvas.getContext('2d')!;
+  context.fillStyle = '#ff0000';
+  context.fillRect(0, 0, 200, 100);
+  context.fillStyle = '#00ff00';
+  context.fillRect(50, 0, 100, 100);
+  const blob = await new Promise<Blob>((resolve) => canvas.toBlob((b) => resolve(b!), type));
+  return new File([blob], 'banded.png', { type });
+};
+
+const pixelsOf = async (dataUrl: string) => {
+  const image = new Image();
+  image.src = dataUrl;
+  await image.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = image.naturalWidth;
+  canvas.height = image.naturalHeight;
+  const context = canvas.getContext('2d')!;
+  context.drawImage(image, 0, 0);
+  const at = (x: number, y: number) => Array.from(context.getImageData(x, y, 1, 1).data);
+  return { width: image.naturalWidth, height: image.naturalHeight, at };
+};
+
+export const CropToHandsOverACenteredSquare: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: (args) => <AvatarUploader name={args.name} cropTo={32} onCropped={onCropped} />,
+  play: async ({ canvas }) => {
+    onCropped.mockClear();
+    const file = await bandedImage();
+    fireEvent.change(canvas.getByLabelText('Upload avatar'), { target: { files: [file] } });
+    await waitFor(() => expect(onCropped).toHaveBeenCalledTimes(1));
+    const [dataUrl, original] = onCropped.mock.calls[0] as [string, File];
+    await expect(original).toBe(file);
+    await expect(dataUrl).toMatch(/^data:image\/png;base64,/);
+    const pixels = await pixelsOf(dataUrl);
+    await expect([pixels.width, pixels.height]).toEqual([32, 32]);
+    // Every corner of the crop is in the green middle: the red bands were cut off.
+    for (const [x, y] of [
+      [1, 1],
+      [30, 1],
+      [1, 30],
+      [30, 30],
+    ]) {
+      const [r, g] = pixels.at(x, y);
+      await expect(r).toBeLessThan(40);
+      await expect(g).toBeGreaterThan(200);
+    }
+  },
+};
+
+export const CropToKeepsTheChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: (args) => (
+    <AvatarUploader name={args.name} cropTo={32} maxSizeMB={0.0001} onCropped={onCropped} />
+  ),
+  play: async ({ canvas }) => {
+    onCropped.mockClear();
+    const input = canvas.getByLabelText('Upload avatar');
+    fireEvent.change(input, {
+      target: { files: [new File(['not an image'], 'note.txt', { type: 'text/plain' })] },
+    });
+    await expect(await canvas.findByText('Please select an image file')).toBeVisible();
+    fireEvent.change(input, { target: { files: [await bandedImage()] } });
+    await expect(await canvas.findByText(/File too large/)).toBeVisible();
+    await expect(onCropped).not.toHaveBeenCalled();
+  },
+};
+
+export const CropToUnreadableImageShowsError: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: (args) => <AvatarUploader name={args.name} cropTo={32} onCropped={onCropped} />,
+  play: async ({ canvas }) => {
+    onCropped.mockClear();
+    const broken = new File(['these bytes are no PNG'], 'broken.png', { type: 'image/png' });
+    fireEvent.change(canvas.getByLabelText('Upload avatar'), { target: { files: [broken] } });
+    await expect(await canvas.findByText('This image could not be read')).toBeVisible();
+    await expect(onCropped).not.toHaveBeenCalled();
+    // The spinner is gone: the uploader is ready for another file.
+    await expect(canvas.queryByRole('status', { name: 'Uploading' })).toBeNull();
   },
 };

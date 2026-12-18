@@ -150,6 +150,7 @@ export const frenchLabels: CosmosLabels = {
     notImage: 'Veuillez sélectionner un fichier image',
     tooLarge: (maxSizeMB) => `Fichier trop volumineux — ${maxSizeMB}\u202fMo maximum`,
     failed: 'Échec du téléversement',
+    unreadable: 'Impossible de lire cette image',
     uploading: 'Téléversement en cours',
     input: 'Téléverser un avatar',
   },

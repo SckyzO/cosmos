@@ -5,19 +5,41 @@ import { useLabels } from '../labels/labelsContext';
 import { Avatar, type AvatarSize } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import { Spinner } from '../ui/Spinner';
+import { cropImageToSquare } from './avatarCrop';
 import { AVATAR_UPLOADER_LABELS, type AvatarUploaderLabels } from './labels';
 
 export type AvatarUploaderSize = 'md' | 'lg';
 
-export type AvatarUploaderProps = {
+/**
+ * What the uploader hands over. Without `cropTo`, the picked file as it is, to `onUpload`. With
+ * `cropTo`, the image cropped and resized in the browser, to `onCropped`: `onUpload` is not called.
+ */
+export type AvatarUploaderHandlers =
+  | {
+      cropTo?: undefined;
+      /** Called with the picked file once type/size validation has passed. */
+      onUpload: (file: File) => void | Promise<void>;
+      onCropped?: undefined;
+    }
+  | {
+      /**
+       * Crops the picked image to its centered square and redraws it at `cropTo` × `cropTo` pixels
+       * on a canvas, before `onCropped` gets it. `maxSizeMB` and the image type are checked first,
+       * on the picked file. An image the browser can't decode shows the `unreadable` error.
+       */
+      cropTo: number;
+      /** Called with the cropped image as a PNG data URL, and the file it was cut from. */
+      onCropped: (dataUrl: string, file: File) => void | Promise<void>;
+      onUpload?: undefined;
+    };
+
+export type AvatarUploaderProps = AvatarUploaderHandlers & {
   /** Current avatar URL (data URL or http). null/undefined → initials fallback. */
   src?: string | null;
   /** Used for the initials fallback when `src` is empty. */
   name?: string;
   /** Visual size. `md` = 80px (default), `lg` = 96px. */
   size?: AvatarUploaderSize;
-  /** Called with the picked file once type/size validation has passed. */
-  onUpload: (file: File) => void | Promise<void>;
   /** Called when the user clicks Remove. Hidden when omitted. */
   onRemove?: () => void | Promise<void>;
   /** Override the loading spinner externally (controlled). */
@@ -50,7 +72,9 @@ export const AvatarUploader = ({
   src,
   name,
   size = 'md',
+  cropTo,
   onUpload,
+  onCropped,
   onRemove,
   loading: loadingProp,
   error: errorProp,
@@ -86,7 +110,18 @@ export const AvatarUploader = ({
     setInternalError(null);
     setInternalLoading(true);
     try {
-      await onUpload(file);
+      if (cropTo === undefined) {
+        await onUpload?.(file);
+      } else {
+        let dataUrl: string;
+        try {
+          dataUrl = await cropImageToSquare(file, cropTo);
+        } catch {
+          setInternalError(labels.unreadable);
+          return;
+        }
+        await onCropped?.(dataUrl, file);
+      }
     } catch (err) {
       setInternalError(err instanceof Error ? err.message : labels.failed);
     } finally {
