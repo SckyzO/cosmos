@@ -106,7 +106,9 @@ const Root = ({
       {meta && metaPosition === 'below' && (
         // A line of its own in the wrapping row, 8px under the title or the actions (the row's gap
         // is 16px), from the title's start: past the tile and its gap when there is one.
-        <div className={clsx('-mt-2 basis-full', Icon && 'ps-13.5 sm:ps-15.5', META_ROW)}>{meta}</div>
+        <div className={clsx('-mt-2 basis-full', Icon && 'ps-13.5 sm:ps-15.5', META_ROW)}>
+          {meta}
+        </div>
       )}
     </div>
   );
