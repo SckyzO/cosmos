@@ -30,6 +30,7 @@ export * from './OtpInput';
 export * from './ActionPanel';
 export * from './Combobox';
 export * from './LineItemsEditor';
+export * from './Repeater';
 export * from './MultiSelect';
 export * from './TagInput';
 export * from './Slider';
@@ -72,6 +73,7 @@ export type {
   PasswordPolicyLabels,
   PasswordStrengthLabels,
   PhoneInputLabels,
+  RepeaterLabels,
   SearchInputLabels,
   SliderLabels,
   TagInputLabels,

@@ -937,6 +937,16 @@ export const frenchLabels: CosmosLabels = {
     chooseInterval: 'Choisir l’intervalle d’actualisation',
     off: 'Désactivé',
   },
+  repeater: {
+    add: 'Ajouter',
+    row: (n) => `Ligne ${n}`,
+    remove: (row) => `Retirer ${row}`,
+    empty: 'Rien pour l’instant',
+    added: (row) => `${row} ajoutée`,
+    removed: (row, remaining) =>
+      `${row} retirée, ${remaining} ${remaining <= 1 ? 'restante' : 'restantes'}`,
+    maxReached: (max) => `${max} au maximum`,
+  },
   resetPasswordForm: {
     title: 'Réinitialisez votre mot de passe',
     description:

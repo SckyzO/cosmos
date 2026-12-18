@@ -337,6 +337,23 @@ export type PhoneInputLabels = {
   invalid: string;
 };
 
+export type RepeaterLabels = {
+  /** The button that adds a row. Default `Add`. */
+  add: string;
+  /** The name of a row, by its number, when the host gives no `rowLabel`. Default `Row 2`. */
+  row: (n: number) => string;
+  /** Name of the remove button of a row, from the row's name. Default `Remove Row 2`, `Remove Wiki`. */
+  remove: (row: string) => string;
+  /** What is shown while there is no row. Default `Nothing added yet`. */
+  empty: string;
+  /** Said when a row is added, from its name. Default `Row 3 added`. */
+  added: (row: string) => string;
+  /** Said when a row is removed, from its name and how many are left. Default `Wiki removed, 2 left`. */
+  removed: (row: string, remaining: number) => string;
+  /** Next to the add button once `max` rows are there. Default `Up to 5`. */
+  maxReached: (max: number) => string;
+};
+
 export type SearchInputLabels = {
   /** The placeholder when the host gives none. Default `Search…` */
   placeholder: string;
@@ -635,6 +652,16 @@ export const PHONE_INPUT_LABELS: PhoneInputLabels = {
   countries: 'Countries',
   noMatches: 'No matches found.',
   invalid: 'Enter a phone number with 4 to 15 digits.',
+};
+
+export const REPEATER_LABELS: RepeaterLabels = {
+  add: 'Add',
+  row: (n) => `Row ${n}`,
+  remove: (row) => `Remove ${row}`,
+  empty: 'Nothing added yet',
+  added: (row) => `${row} added`,
+  removed: (row, remaining) => `${row} removed, ${remaining} left`,
+  maxReached: (max) => `Up to ${max}`,
 };
 
 export const SEARCH_INPUT_LABELS: SearchInputLabels = { placeholder: 'Search…' };
