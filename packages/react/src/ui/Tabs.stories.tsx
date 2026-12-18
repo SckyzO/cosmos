@@ -1724,3 +1724,89 @@ export const MarkerIsDecoration: Story = {
     await expect(within(list).getAllByRole('tab')).toHaveLength(3);
   },
 };
+
+// ── Unsaved changes ──────────────────────────────────────────────────────────
+
+const DirtyDemo = ({ variant }: { variant?: TabsProps['variant'] }) => {
+  const [tab, setTab] = useState('general');
+  return (
+    <Tabs value={tab} onChange={setTab} variant={variant}>
+      <Tabs.List>
+        <Tabs.Trigger value="general" icon={SettingsIcon} dirty>
+          General
+        </Tabs.Trigger>
+        <Tabs.Trigger value="notifications" icon={Bell} badge="3" dirty>
+          Notifications
+        </Tabs.Trigger>
+        <Tabs.Trigger value="billing" icon={CreditCard}>
+          Billing
+        </Tabs.Trigger>
+      </Tabs.List>
+      <Tabs.Panel value="general">
+        <p className="text-sm text-[var(--color-text-secondary)]">general-panel-content</p>
+      </Tabs.Panel>
+      <Tabs.Panel value="notifications">
+        <p className="text-sm text-[var(--color-text-secondary)]">notifications-panel-content</p>
+      </Tabs.Panel>
+      <Tabs.Panel value="billing">
+        <p className="text-sm text-[var(--color-text-secondary)]">billing-panel-content</p>
+      </Tabs.Panel>
+    </Tabs>
+  );
+};
+
+/**
+ * `dirty` marks a tab whose form holds unsaved changes: a dot in the warning colour after its
+ * text, next to its icon and its count, and `Unsaved changes` in its name.
+ */
+export const DirtyTabs: Story = {
+  render: () => (
+    <Wrap>
+      <div className="flex flex-col gap-8">
+        <DirtyDemo />
+        <DirtyDemo variant="pills" />
+        <DirtyDemo variant="raised" />
+      </div>
+    </Wrap>
+  ),
+};
+
+export const DirtyTabsChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Wrap>
+      <DirtyDemo />
+    </Wrap>
+  ),
+  play: async ({ canvas }) => {
+    // The label is read with the tab's name, after the text and before the count.
+    const general = canvas.getByRole('tab', { name: 'General Unsaved changes' });
+    await expect(
+      canvas.getByRole('tab', { name: 'Notifications Unsaved changes 3' })
+    ).toBeVisible();
+    // A clean tab has neither the dot nor the label.
+    const billing = canvas.getByRole('tab', { name: 'Billing' });
+    await expect(billing.querySelector('[data-tab-dirty]')).toBeNull();
+    // The dot is decoration, drawn in the warning colour.
+    const dot = general.querySelector<HTMLElement>('[data-tab-dirty]')!;
+    await expect(dot).toHaveAttribute('aria-hidden', 'true');
+    await expect(getComputedStyle(dot).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+    await expect(dot.getBoundingClientRect().width).toBe(8);
+  },
+};
+
+export const DirtyLabelTranslates: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Tabs defaultValue="general" labels={{ dirty: 'Modifié' }}>
+      <Tabs.List>
+        <Tabs.Trigger value="general" dirty>
+          General
+        </Tabs.Trigger>
+      </Tabs.List>
+    </Tabs>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('tab', { name: 'General Modifié' })).toBeVisible();
+  },
+};
