@@ -21,6 +21,14 @@ export type PageHeaderProps = {
    */
   meta?: ReactNode;
   /**
+   * Where `meta` goes. `title` (default): in the title's column, under the description, beside the
+   * actions. `below`: a row of its own under the title and the actions, as wide as the header, for
+   * a meta row too long to hold beside the actions (a state, a line of text, a group of buttons).
+   * A child with `ms-auto` ends that row at the header's end, under the actions. With `icon`, the
+   * row starts where the title does.
+   */
+  metaPosition?: 'title' | 'below';
+  /**
    * Icon in a rounded tile before the title and description: 48px, 40px below `sm`. It is
    * decorative (`aria-hidden`); the title says what the page is.
    */
@@ -35,6 +43,9 @@ export type PageHeaderProps = {
   className?: string;
 };
 
+const META_ROW =
+  'flex min-w-0 flex-wrap items-center gap-x-6 gap-y-1 text-sm text-[var(--color-text-secondary)]';
+
 /**
  * PageHeader — standard page header: an optional breadcrumb, the title, an optional description
  * and meta line, and actions.
@@ -48,6 +59,7 @@ const Root = ({
   description,
   breadcrumb,
   meta,
+  metaPosition = 'title',
   icon: Icon,
   iconIntent = 'brand',
   actions,
@@ -62,11 +74,7 @@ const Root = ({
       {description && (
         <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{description}</p>
       )}
-      {meta && (
-        <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-[var(--color-text-secondary)]">
-          {meta}
-        </div>
-      )}
+      {meta && metaPosition === 'title' && <div className={clsx('mt-2', META_ROW)}>{meta}</div>}
     </>
   );
   const intent = INTENT_STYLE[iconIntent];
@@ -94,6 +102,11 @@ const Root = ({
       )}
       {actions && (
         <div className="flex shrink-0 flex-wrap items-center gap-2 max-sm:w-full">{actions}</div>
+      )}
+      {meta && metaPosition === 'below' && (
+        // A line of its own in the wrapping row, 8px under the title or the actions (the row's gap
+        // is 16px), from the title's start: past the tile and its gap when there is one.
+        <div className={clsx('-mt-2 basis-full', Icon && 'ps-13.5 sm:ps-15.5', META_ROW)}>{meta}</div>
       )}
     </div>
   );
