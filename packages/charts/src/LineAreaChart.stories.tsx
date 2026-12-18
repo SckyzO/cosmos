@@ -634,6 +634,54 @@ export const ColorsOverridePalette: Story = {
   },
 };
 
+/** A clock time, `HH:MM:SS`, `seconds` after midnight. */
+const clockOf = (seconds: number) =>
+  [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+    .map((n) => String(n).padStart(2, '0'))
+    .join(':');
+
+// Half an hour of samples every 5 seconds from 10:47:35, as a monitoring page draws it.
+const HALF_HOUR = Array.from({ length: 360 }, (_, i) => clockOf(38_855 + i * 5));
+const ON_THE_FIVE = HALF_HOUR.filter((c) => c.endsWith(':00') && Number(c.slice(3, 5)) % 5 === 0);
+
+/**
+ * `xTicks` picks the categories the time axis labels, here every round 5 minutes, and
+ * `formatXTick` writes them without their seconds. The tooltip still names a point by its full
+ * category.
+ */
+export const TimeTicks: Story = {
+  args: {
+    series: [
+      { name: 'Load', data: HALF_HOUR.map((_, i) => Math.round(40 + 12 * Math.sin(i / 18))) },
+    ],
+    categories: HALF_HOUR,
+    xTicks: ON_THE_FIVE,
+    formatXTick: (category) => String(category).slice(0, 5),
+    xTitle: 'Time (UTC)',
+  },
+};
+
+export const TimeTicksChecks: Story = {
+  ...TimeTicks,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(tickTexts(canvasElement, 'xAxis')).toEqual([
+        '10:50',
+        '10:55',
+        '11:00',
+        '11:05',
+        '11:10',
+        '11:15',
+      ])
+    );
+    await openTooltip(canvasElement, 0.5);
+    // The card's title is the full category, seconds included.
+    await expect(tooltipCard(canvasElement)?.textContent).toMatch(/^\d\d:\d\d:\d\d(?!\d)/);
+    await closeTooltip(canvasElement);
+  },
+};
+
 /** `formatValue` formats the y-axis labels and the tooltip values. */
 export const FormatValueFormatsLabels: Story = {
   tags: ['!dev', '!autodocs'],
