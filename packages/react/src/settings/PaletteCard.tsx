@@ -33,6 +33,8 @@ export type PaletteMeta = {
 export type PaletteCardProps = {
   meta: PaletteMeta;
   active?: boolean;
+  /** Dims the card and takes it out of the tab order: it can't be picked. Default `false`. */
+  disabled?: boolean;
   onClick?: () => void;
   /** Roving tab stop, set by the picker's radio group. */
   tabIndex?: number;
@@ -49,6 +51,7 @@ export type PaletteCardProps = {
 export const PaletteCard = ({
   meta,
   active = false,
+  disabled = false,
   onClick,
   tabIndex,
   className,
@@ -60,6 +63,7 @@ export const PaletteCard = ({
       ref={ref}
       type="button"
       onClick={onClick && (() => onClick())}
+      disabled={disabled}
       role="radio"
       aria-checked={active}
       tabIndex={tabIndex}
@@ -68,10 +72,13 @@ export const PaletteCard = ({
         // No `overflow-hidden`: it would cut the strip that keeps the card's place while it is
         // lifted, so each part clips and rounds its own corners, a border's width inside the card's.
         'group focus-visible:focus-indicator relative flex flex-col rounded-xl border-2 transition-all',
-        CARD_LIFT,
+        // A disabled card neither rises nor answers the pointer.
+        disabled ? 'cursor-not-allowed opacity-50' : CARD_LIFT,
         active
           ? clsx(PICKER_SELECTED_BORDER, 'shadow-sm')
-          : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600',
+          : disabled
+            ? 'border-gray-200 dark:border-gray-700'
+            : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600',
         className
       )}
     >

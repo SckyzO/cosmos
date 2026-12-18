@@ -129,6 +129,7 @@ export const frenchLabels: CosmosLabels = {
     textSize: 'Taille du texte',
     density: 'Densité',
     motion: 'Animations',
+    system: 'Système',
   },
   auditDiff: {
     field: 'Champ',
