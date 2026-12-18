@@ -5,6 +5,18 @@ All notable changes to `@sckyzo/cosmos-react` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.15.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.14.0...@sckyzo/cosmos-react@0.15.0) (2026-12-18)
+
+
+### Features
+
+* **react:** add a System switch to AppearanceSettings ([c008be2](https://github.com/SckyzO/cosmos/commit/c008be29d724159ad7643a479e147fccdbd7e29e))
+* **react:** add NodeStateBar ([cfeddbb](https://github.com/SckyzO/cosmos/commit/cfeddbb89117a0198899320f016db90c93855095))
+* **react:** add Repeater ([4424313](https://github.com/SckyzO/cosmos/commit/44243130564fe3935bd63f8fe187337b1a034048))
+* **react:** crop and resize the picked avatar ([78f1f45](https://github.com/SckyzO/cosmos/commit/78f1f45bb5b9f1b8686893056d2b5701c0bd4b80))
+* **react:** mark a tab with unsaved changes ([7fef369](https://github.com/SckyzO/cosmos/commit/7fef369ff7602685f484da836095a952e13cdc82))
+* **react:** size the whole NumberInput with controlWidth ([001e548](https://github.com/SckyzO/cosmos/commit/001e54896ba382945cf0fd32fdcce49c1cf3979e))
+
 ## [0.14.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.13.0...@sckyzo/cosmos-react@0.14.0) (2026-12-15)
 
 
