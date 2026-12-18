@@ -7,8 +7,9 @@ import { hasNoData, safeId } from './core/data';
 import { ChartEmpty, ChartSkeleton, frameProps } from './core/frame';
 import { SPARKLINE_LABELS, type SparklineLabels, type CommonChartLabels } from './core/labels';
 import { useChartLabels } from './core/labelsContext';
+import { referenceMarks } from './core/reference';
 import { roundedBarShape } from './core/roundedBar';
-import type { ChartLoadingProps, ChartProps } from './types';
+import type { ChartLoadingProps, ChartProps, ChartReferenceProps } from './types';
 
 export type SparklineProps = ChartProps &
   ChartLoadingProps & {
@@ -33,6 +34,14 @@ export type SparklineProps = ChartProps &
     min?: number;
     /** Top of the scale. Default: the highest value of `data` (for `bar`, at least 0). */
     max?: number;
+    /**
+     * Lines across the plot at a value, such as the level a metric warns at:
+     * `{ value, label?, intent?, dashed? }`, as on the other charts. Two differences: they are
+     * thin (1 wide, dashed `3 3`) to suit a small chart, and they never move the scale. A line
+     * outside the scale (the data's, or the pinned `min` and `max`) is not drawn. There are no
+     * bands.
+     */
+    referenceLines?: ChartReferenceProps['referenceLines'];
     /** The texts it writes, over `ChartLabelsProvider`'s `sparkline` and `chart` and the English defaults. */
     labels?: Partial<CommonChartLabels & SparklineLabels>;
   };
@@ -45,6 +54,7 @@ export const Sparkline = ({
   formatValue,
   min,
   max,
+  referenceLines,
   labels: ownLabels,
   loading,
   ariaLabel,
@@ -55,6 +65,7 @@ export const Sparkline = ({
   const labels = useChartLabels('sparkline', SPARKLINE_LABELS, ownLabels);
   const uid = safeId(useId());
   const label = ownLabel ?? labels.label;
+  const marks = referenceMarks({ referenceLines, compact: true, overflow: 'discard' });
   const name = ariaLabel ?? labels.name(label);
   if (loading)
     return <ChartSkeleton ariaLabel={labels.loading(name)} height={height} width={width} />;
@@ -91,6 +102,7 @@ export const Sparkline = ({
         {hasNegative && (
           <ReferenceLine y={0} stroke={BORDER} strokeDasharray="3 3" ifOverflow="hidden" />
         )}
+        {marks}
         {children}
       </BarChart>
     );
@@ -128,6 +140,7 @@ export const Sparkline = ({
         activeDot={{ r: 4, fill: PANEL, stroke: color, strokeWidth: 2 }}
         {...ANIMATION}
       />
+      {marks}
       {children}
     </AreaChart>
   );

@@ -8,7 +8,9 @@ import {
   expectEmptyMessage,
   expectNoInjectedImage,
   HOSTILE,
+  linePixel,
   openTooltip,
+  referenceLineEls,
   surface,
   tooltipCard,
 } from './storybook-recharts';
@@ -49,6 +51,9 @@ const NODES = [
 ];
 const ms = (v: number) => `${v} ms`;
 const percent = (v: number) => `${v}%`;
+// A memory trend that crosses its warning level of 85%.
+const MEMORY = [62, 66, 71, 69, 75, 80, 84, 88, 91, 87, 83, 86];
+const WARN_85 = [{ value: 85, intent: 'warning', dashed: true }] as const;
 
 const Card = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <div className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
@@ -287,6 +292,118 @@ export const ReferenceLineInChildrenChecks: Story = {
   },
 };
 
+/**
+ * `referenceLines` draws a thin dashed line at a value, here the level a memory tile warns at.
+ * It never moves the scale: pinned to 0–100, a line outside that range is not drawn.
+ */
+export const Threshold: Story = {
+  args: {
+    variant: 'line',
+    data: MEMORY,
+    min: 0,
+    max: 100,
+    height: 34,
+    label: 'Memory',
+    formatValue: percent,
+    referenceLines: [...WARN_85],
+  },
+  render: (args) => (
+    <Card title="Memory">
+      <Sparkline {...args} />
+    </Card>
+  ),
+};
+
+// The margins of a sparkline's plot, in pixels: 6 above and 4 below.
+const plotY = (height: number, value: number, min: number, max: number) =>
+  6 + (1 - (value - min) / (max - min)) * (height - 10);
+
+export const ThresholdChecks: Story = {
+  ...Threshold,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(referenceLineEls(canvasElement)).toHaveLength(1));
+    const [line] = referenceLineEls(canvasElement);
+    await expect(linePixel(line, 'yAxis')).toBeCloseTo(plotY(34, 85, 0, 100), 0);
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--color-status-warn, #f59e0b)';
+    document.body.append(probe);
+    const warn = getComputedStyle(probe).color;
+    probe.remove();
+    await expect(getComputedStyle(line).stroke).toBe(warn);
+    await expect(line.getAttribute('stroke-width')).toBe('1');
+    await expect(line.getAttribute('stroke-dasharray')).toBe('3 3');
+  },
+};
+
+/** The line is a plain `ReferenceLine` of Recharts, so it takes the label like the other charts. */
+export const ThresholdWithLabel: Story = {
+  ...Threshold,
+  args: { ...Threshold.args, referenceLines: [{ ...WARN_85[0], label: 'Warn 85%' }], height: 60 },
+};
+
+export const ThresholdWithLabelChecks: Story = {
+  ...ThresholdWithLabel,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(canvasElement.querySelector('.recharts-reference-label')).toHaveTextContent('Warn 85%')
+    );
+  },
+};
+
+/** A line outside the pinned scale is not drawn, and the scale does not move to reach it. */
+export const ThresholdOutsideTheScaleIsNotDrawn: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="grid gap-4 md:grid-cols-2">
+      <div data-testid="without">
+        <Sparkline data={FLAT} variant="line" height={34} min={0} max={100} />
+      </div>
+      <div data-testid="with">
+        <Sparkline
+          data={FLAT}
+          variant="line"
+          height={34}
+          min={0}
+          max={100}
+          referenceLines={[{ value: 250, intent: 'danger' }]}
+        />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const part = (id: string) => canvasElement.querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
+    const curveTop = (id: string) =>
+      part(id).querySelector<SVGGraphicsElement>('.recharts-area-curve')?.getBBox().y ?? NaN;
+    await waitFor(() => expect(curveTop('with')).not.toBeNaN());
+    await expect(referenceLineEls(part('with'))).toHaveLength(0);
+    await expect(curveTop('with')).toBeCloseTo(curveTop('without'), 1);
+  },
+};
+
+/** Fitted to its data, a line above the data is not drawn either. */
+export const ThresholdOutsideTheDataIsNotDrawn: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { variant: 'line', data: FLAT, referenceLines: [{ value: 90 }] },
+  render: (args) => <Sparkline {...args} />,
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelector('.recharts-area-curve')).not.toBeNull());
+    await expect(referenceLineEls(canvasElement)).toHaveLength(0);
+    await expect(lineSpread(canvasElement)).toBeGreaterThan(0.6);
+  },
+};
+
+export const ThresholdWithoutLinesDrawsNone: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { variant: 'line', data: MEMORY, min: 0, max: 100 },
+  render: (args) => <Sparkline {...args} />,
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelector('.recharts-area-curve')).not.toBeNull());
+    await expect(referenceLineEls(canvasElement)).toHaveLength(0);
+  },
+};
+
 /** A sparkline is an image: screen readers read `ariaLabel`, and it stays out of the tab order. */
 export const NamedImage: Story = {
   tags: ['!dev', '!autodocs'],
@@ -382,6 +499,35 @@ export const BarNegativesAreDangerBelowAZeroLine: Story = {
         await expect(getComputedStyle(path).fill).not.toBe(danger);
       }
     }
+  },
+};
+
+/** The bar variant draws the same thin line over the columns. */
+export const BarThreshold: Story = {
+  args: {
+    variant: 'bar',
+    data: MEMORY,
+    min: 0,
+    max: 100,
+    height: 34,
+    referenceLines: [...WARN_85],
+  },
+  render: (args) => (
+    <Card title="Memory">
+      <Sparkline {...args} />
+    </Card>
+  ),
+};
+
+export const BarThresholdChecks: Story = {
+  ...BarThreshold,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(referenceLineEls(canvasElement)).toHaveLength(1));
+    const [line] = referenceLineEls(canvasElement);
+    await expect(linePixel(line, 'yAxis')).toBeCloseTo(plotY(34, 85, 0, 100), 0);
+    await expect(line.getAttribute('stroke-width')).toBe('1');
+    await expect(line.getAttribute('stroke-dasharray')).toBe('3 3');
   },
 };
 

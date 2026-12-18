@@ -8,9 +8,18 @@ type ReferenceOptions = ChartReferenceProps & {
   axis?: 'x' | 'y';
   /** The id of that axis, when the chart has several. */
   axisId?: string;
+  /** Lines for a small chart: 1 wide, dashed `3 3`, a little faint. Default: off. */
+  compact?: boolean;
+  /**
+   * What a line outside the scale does: `extendDomain` (default) makes the axis reach it,
+   * `discard` leaves it undrawn and the scale where it was.
+   */
+  overflow?: 'extendDomain' | 'discard';
 };
 
 const DASH = '6 4';
+const COMPACT_DASH = '3 3';
+const COMPACT_OPACITY = 0.75;
 // Behind the series (an area is at 100, a bar at 300) and above the grid.
 const BAND_LAYER = 50;
 
@@ -28,14 +37,17 @@ const labelOf = (value: string, position: 'insideTopRight' | 'insideBottomLeft')
  * The `ReferenceArea`s then the `ReferenceLine`s of a chart's `referenceBands`
  * and `referenceLines`, to render inside it, before `children`. A mark outside
  * the data makes the axis reach it (`ifOverflow="extendDomain"`) instead of
- * vanishing. Colors come from `INTENT_COLORS`, so a theme switch repaints
- * them; labels are text, not markup.
+ * vanishing; `overflow: 'discard'` on the lines keeps the scale and draws
+ * nothing. Colors come from `INTENT_COLORS`, so a theme switch repaints them;
+ * labels are text, not markup.
  */
 export const referenceMarks = ({
   referenceLines = [],
   referenceBands = [],
   axis = 'y',
   axisId,
+  compact = false,
+  overflow = 'extendDomain',
 }: ReferenceOptions) => {
   const onAxis = axisId === undefined ? {} : { [`${axis}AxisId`]: axisId };
   return [
@@ -62,9 +74,10 @@ export const referenceMarks = ({
         {...{ [axis]: line.value }}
         {...onAxis}
         stroke={INTENT_COLORS[line.intent ?? 'neutral']}
-        strokeWidth={1.5}
-        strokeDasharray={line.dashed ? DASH : undefined}
-        ifOverflow="extendDomain"
+        strokeWidth={compact ? 1 : 1.5}
+        strokeDasharray={line.dashed ? (compact ? COMPACT_DASH : DASH) : undefined}
+        strokeOpacity={compact ? COMPACT_OPACITY : undefined}
+        ifOverflow={overflow}
         label={line.label ? labelOf(line.label, 'insideTopRight') : undefined}
       />
     )),
