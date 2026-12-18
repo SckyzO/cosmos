@@ -936,7 +936,8 @@ export const frenchLabels: CosmosLabels = {
     remove: (row) => `Retirer ${row}`,
     empty: 'Rien pour l’instant',
     added: (row) => `${row} ajoutée`,
-    removed: (row, left) => `${row} retirée, ${left} ${left <= 1 ? 'restante' : 'restantes'}`,
+    removed: (row, remaining) =>
+      `${row} retirée, ${remaining} ${remaining <= 1 ? 'restante' : 'restantes'}`,
     maxReached: (max) => `${max} au maximum`,
   },
   resetPasswordForm: {

@@ -347,7 +347,7 @@ export type RepeaterLabels = {
   /** Said when a row is added, from its name. Default `Row 3 added`. */
   added: (row: string) => string;
   /** Said when a row is removed, from its name and how many are left. Default `Wiki removed, 2 left`. */
-  removed: (row: string, left: number) => string;
+  removed: (row: string, remaining: number) => string;
   /** Next to the add button once `max` rows are there. Default `Up to 5`. */
   maxReached: (max: number) => string;
 };
@@ -657,7 +657,7 @@ export const REPEATER_LABELS: RepeaterLabels = {
   remove: (row) => `Remove ${row}`,
   empty: 'Nothing added yet',
   added: (row) => `${row} added`,
-  removed: (row, left) => `${row} removed, ${left} left`,
+  removed: (row, remaining) => `${row} removed, ${remaining} left`,
   maxReached: (max) => `Up to ${max}`,
 };
 
