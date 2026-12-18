@@ -132,6 +132,7 @@ import type {
   SecretValueLabels,
   SpinnerLabels,
   StatefulSaveButtonLabels,
+  TabsLabels,
   TagLabels,
   ThemeToggleLabels,
   ToasterLabels,
@@ -264,6 +265,7 @@ export type CosmosLabels = {
   statusBadge: StatusBadgeLabels;
   stepper: StepperLabels;
   stickyScrollNav: StickyScrollNavLabels;
+  tabs: TabsLabels;
   tag: TagLabels;
   tagInput: TagInputLabels;
   themeToggle: ThemeToggleLabels;

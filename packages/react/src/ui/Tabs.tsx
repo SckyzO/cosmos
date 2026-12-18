@@ -15,6 +15,8 @@ import { useControllableState } from '../hooks/useControllableState';
 import { useIndicator } from '../hooks/useIndicator';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useScrollFade } from '../hooks/useScrollFade';
+import { useLabels } from '../labels/labelsContext';
+import { TABS_LABELS, type TabsLabels } from './labels';
 import { SlidingIndicator, type IndicatorAxes } from './SlidingIndicator';
 
 export type TabsOrientation = 'horizontal' | 'vertical';
@@ -54,6 +56,7 @@ type TabsContextValue = {
   /** Id of the tab that is the tab stop while no tab is selected: the first enabled one. */
   fallbackTabId: string | null;
   setFallbackTabId: (id: string | null) => void;
+  labels: TabsLabels;
 };
 
 const TabsContext = createContext<TabsContextValue | null>(null);
@@ -286,6 +289,8 @@ export type TabsProps = {
    * it, with no accent.
    */
   variant?: TabsVariant;
+  /** The texts the tabs write, over `LabelsProvider`'s `tabs` and the English defaults. */
+  labels?: Partial<TabsLabels>;
   children: ReactNode;
   className?: string;
 };
@@ -296,9 +301,11 @@ const Root = ({
   onChange: onChangeProp,
   orientation: orientationProp = 'horizontal',
   variant = 'underline',
+  labels: ownLabels,
   children,
   className,
 }: TabsProps) => {
+  const labels = useLabels('tabs', TABS_LABELS, ownLabels);
   // A vertical list beside its panel leaves the panel a few words per line on a phone: below `sm`
   // it lays out as a horizontal strip above the panel, and behaves as one (arrow keys, ARIA).
   const wide = useMediaQuery('(min-width: 40rem)', true);
@@ -333,6 +340,7 @@ const Root = ({
         registerPanel,
         fallbackTabId,
         setFallbackTabId,
+        labels,
       }}
     >
       <div
@@ -456,11 +464,24 @@ export type TabProps = {
   children: ReactNode;
   icon?: ElementType;
   badge?: ReactNode;
+  /**
+   * Marks the tab as holding unsaved changes: a small dot in the warning colour after its text,
+   * and the `dirty` label (`Unsaved changes`) added to its name for assistive technology.
+   */
+  dirty?: boolean;
   disabled?: boolean;
   className?: string;
 };
 
-const Trigger = ({ value, children, icon: Icon, badge, disabled, className }: TabProps) => {
+const Trigger = ({
+  value,
+  children,
+  icon: Icon,
+  badge,
+  dirty = false,
+  disabled,
+  className,
+}: TabProps) => {
   const {
     value: active,
     onChange,
@@ -469,6 +490,7 @@ const Trigger = ({ value, children, icon: Icon, badge, disabled, className }: Ta
     baseId,
     panels,
     fallbackTabId,
+    labels,
   } = useTabs();
   const isActive = value === active;
   const styles = TRIGGER_CLASSES[variant][orientation];
@@ -497,6 +519,20 @@ const Trigger = ({ value, children, icon: Icon, badge, disabled, className }: Ta
     >
       {Icon && <Icon className="h-4 w-4" />}
       {children}
+      {dirty && (
+        <>
+          <span
+            aria-hidden="true"
+            data-tab-dirty=""
+            className={clsx(
+              'size-2 shrink-0 rounded-full bg-amber-500',
+              // On the accent fill of an active pill, a white rim keeps the dot apart from it.
+              isActive && variant === 'pills' && 'ring-2 ring-white'
+            )}
+          />
+          <span className="sr-only">{labels.dirty}</span>
+        </>
+      )}
       {badge !== undefined && (
         <span
           className={clsx(
