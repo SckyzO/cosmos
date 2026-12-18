@@ -13,11 +13,13 @@ export {
 export { StaleBadge, type StaleBadgeProps } from './StaleBadge';
 export { NodeGrid, type NodeGridProps } from './NodeGrid';
 export { nodeGridStateClass } from './nodeGridLook';
+export { NodeStateBar, type NodeStateBarProps } from './NodeStateBar';
 export type {
   HealthMatrixLabels,
   HealthStatusLabels,
   HealthSummaryLabels,
   NodeGridLabels,
+  NodeStateBarLabels,
   StaleBadgeLabels,
   StatusBadgeLabels,
 } from './labels';

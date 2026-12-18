@@ -94,6 +94,7 @@ import type {
   HealthStatusLabels,
   HealthSummaryLabels,
   NodeGridLabels,
+  NodeStateBarLabels,
   StaleBadgeLabels,
   StatusBadgeLabels,
 } from '../status/labels';
@@ -226,6 +227,7 @@ export type CosmosLabels = {
   navbar: NavbarLabels;
   newPasswordForm: NewPasswordFormLabels;
   nodeGrid: NodeGridLabels;
+  nodeStateBar: NodeStateBarLabels;
   notificationCard: NotificationCardLabels;
   notificationRow: NotificationRowLabels;
   notificationsPanel: NotificationsPanelLabels;

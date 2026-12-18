@@ -73,6 +73,15 @@ export type NodeGridLabels = {
   groupSize: (count: number) => string;
 };
 
+export type NodeStateBarLabels = {
+  /** One state in the bar's name, from its label and its count. Default `Idle 6`. */
+  count: (label: string, count: number) => string;
+  /** The bar's name, from the states it draws, in their order. Default `Idle 6, Mixed 4`. */
+  summary: (parts: string[]) => string;
+  /** The bar's name when no state has a node. Default `No nodes`. */
+  empty: string;
+};
+
 export type StaleBadgeLabels = {
   /** The mark of stale data, handed the relative time as a node. Default `Stale · 4 minutes ago`. */
   stale: (since: ReactNode) => ReactNode;
@@ -132,6 +141,12 @@ export const NODE_GRID_LABELS: NodeGridLabels = {
   node: (name, status, marker) =>
     marker === undefined ? `${name}, ${status}` : `${name}, ${status}, ${marker}`,
   groupSize: (count) => `${count} ${count === 1 ? 'node' : 'nodes'}`,
+};
+
+export const NODE_STATE_BAR_LABELS: NodeStateBarLabels = {
+  count: (label, count) => `${label} ${count}`,
+  summary: (parts) => parts.join(', '),
+  empty: 'No nodes',
 };
 
 export const STALE_BADGE_LABELS: StaleBadgeLabels = {

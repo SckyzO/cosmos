@@ -92,6 +92,7 @@ import {
   HEALTH_STATUS_LABELS,
   HEALTH_SUMMARY_LABELS,
   NODE_GRID_LABELS,
+  NODE_STATE_BAR_LABELS,
   STALE_BADGE_LABELS,
   STATUS_BADGE_LABELS,
 } from '../status/labels';
@@ -228,6 +229,7 @@ export const englishLabels: EnglishLabels = {
   navbar: NAVBAR_LABELS,
   newPasswordForm: NEW_PASSWORD_FORM_LABELS,
   nodeGrid: NODE_GRID_LABELS,
+  nodeStateBar: NODE_STATE_BAR_LABELS,
   notificationCard: NOTIFICATION_CARD_LABELS,
   notificationRow: NOTIFICATION_ROW_LABELS,
   notificationsPanel: NOTIFICATIONS_PANEL_LABELS,
