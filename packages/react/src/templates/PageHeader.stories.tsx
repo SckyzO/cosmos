@@ -12,8 +12,9 @@ import {
   mobileViewport,
   startOffset,
 } from '../storybook-helpers';
-import { PageHeader } from './PageHeader';
+import { PageHeader, type PageHeaderProps } from './PageHeader';
 import { Breadcrumb } from '../navigation/Breadcrumb';
+import { Badge } from '../ui/Badge';
 import { PageActionButton } from '../ui/PageActionButton';
 
 const meta = {
@@ -97,6 +98,147 @@ export const WithMetaAndActions: Story = {
       }
     />
   ),
+};
+
+/** Five controls: on a phone they don't hold on one line. */
+const HOST_ACTIONS = (
+  <>
+    <PageActionButton>Last 30 minutes</PageActionButton>
+    <PageActionButton>Pause</PageActionButton>
+    <PageActionButton icon={RefreshCw} variant="primary">
+      Probe now
+    </PageActionButton>
+    <PageActionButton>Power</PageActionButton>
+    <PageActionButton>Actions</PageActionButton>
+  </>
+);
+
+/** A state, a line of text and a group of buttons that ends the row with `ms-auto`. */
+const HOST_META = (
+  <>
+    <Badge intent="warning" size="lg" icon={ShieldAlert}>
+      Out of production: 2 to fix
+    </Badge>
+    <span>Kernel errors failed 3 h ago; drained by supervision</span>
+    <div className="ms-auto flex items-center gap-2">
+      <span className="text-xs">Open in</span>
+      <PageActionButton icon={Server} aria-label="Open in Grafana" />
+      <PageActionButton icon={Clock} aria-label="Open in Loki" />
+    </div>
+  </>
+);
+
+const hostHeader = (extra: Partial<PageHeaderProps> = {}) => (
+  <PageHeader
+    title="compute-042"
+    as="h1"
+    description="fn_compute · rocky9 · rack r01 · 10.10.4.17"
+    metaPosition="below"
+    meta={HOST_META}
+    actions={HOST_ACTIONS}
+    {...extra}
+  />
+);
+
+/**
+ * A meta row too long to hold beside five actions, on a 1012px page: `metaPosition="below"` gives
+ * it a line of its own, as wide as the header, and its `ms-auto` group ends under the actions.
+ */
+export const MetaBelow: Story = {
+  render: () => <div className="max-w-[1012px]">{hostHeader()}</div>,
+};
+
+const follows = (a: Element, b: Element) =>
+  Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+export const MetaBelowChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => bothDirections(() => <div className="w-[1012px]">{hostHeader()}</div>),
+  play: ({ canvasElement }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const box = directionBox(canvasElement, dir);
+      const c = within(box);
+      const title = c.getByRole('heading', { name: 'compute-042' });
+      const description = c.getByText(/^fn_compute/);
+      const badge = c.getByText('Out of production: 2 to fix').parentElement!;
+      const actions = c.getByRole('button', { name: 'Actions' });
+      const loki = c.getByRole('button', { name: 'Open in Loki' });
+      // The row starts where the title does, under the description and under the actions.
+      expect(Math.abs(startOffset(badge, box) - startOffset(title, box)), dir).toBeLessThanOrEqual(
+        1
+      );
+      const top = badge.getBoundingClientRect().top;
+      expect(top, `${dir}: under the description`).toBeGreaterThanOrEqual(
+        description.getBoundingClientRect().bottom
+      );
+      expect(top, `${dir}: under the actions`).toBeGreaterThanOrEqual(
+        actions.getBoundingClientRect().bottom
+      );
+      // Its last group ends at the header's end, under the actions.
+      expect(Math.abs(endOffset(loki, box) - endOffset(actions, box)), dir).toBeLessThanOrEqual(1);
+      // Read after the actions, as it is drawn.
+      expect(follows(actions, badge), dir).toBe(true);
+    }
+  },
+};
+
+export const MetaBelowWithIconStartsAtTheTitle: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <div className="w-[1012px]">{hostHeader({ icon: Plug })}</div>,
+  play: async ({ canvasElement, canvas }) => {
+    const title = canvas.getByRole('heading', { name: 'compute-042' });
+    const badge = canvas.getByText('Out of production: 2 to fix').parentElement!;
+    await expect(
+      Math.abs(startOffset(badge, canvasElement) - startOffset(title, canvasElement))
+    ).toBeLessThanOrEqual(1);
+  },
+};
+
+/** On a phone the five actions wrap, under the title, and the meta row follows them. */
+export const MobileMetaBelowChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  render: () => hostHeader({ icon: Plug }),
+  play: async ({ canvasElement, canvas }) => {
+    expectNoHorizontalOverflow();
+    const title = canvas.getByRole('heading', { name: 'compute-042' });
+    const badge = canvas.getByText('Out of production: 2 to fix').parentElement!;
+    const first = canvas.getByRole('button', { name: 'Last 30 minutes' }).getBoundingClientRect();
+    const last = canvas.getByRole('button', { name: 'Actions' }).getBoundingClientRect();
+    await expect(last.top, 'the actions wrap').toBeGreaterThan(first.top);
+    await expect(badge.getBoundingClientRect().top).toBeGreaterThanOrEqual(last.bottom);
+    // From the start of the line, in either direction.
+    await expect(
+      Math.abs(startOffset(badge, canvasElement) - startOffset(title, canvasElement))
+    ).toBeLessThanOrEqual(1);
+  },
+};
+
+/** The fix on its own: five actions on a phone wrap instead of running off the screen. */
+export const MobileActionsWrapChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  args: { title: 'compute-042', description: 'fn_compute · rocky9', actions: HOST_ACTIONS },
+  play: async ({ canvas }) => {
+    expectNoHorizontalOverflow();
+    const first = canvas.getByRole('button', { name: 'Last 30 minutes' }).getBoundingClientRect();
+    const last = canvas.getByRole('button', { name: 'Actions' }).getBoundingClientRect();
+    await expect(last.top).toBeGreaterThan(first.top);
+  },
+};
+
+/** Actions that fit stay on one line beside the title: the wrap only takes a row too narrow. */
+export const ActionsThatFitStayOnOneLine: Story = {
+  ...WithMetaAndActions,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const tops = ['Silence', 'Edit', 'Drain'].map(
+      (name) => canvas.getByRole('button', { name }).getBoundingClientRect().top
+    );
+    await expect(new Set(tops).size).toBe(1);
+    const title = canvas.getByRole('heading', { name: 'compute-042' }).getBoundingClientRect();
+    await expect(tops[0]!).toBeLessThan(title.bottom);
+  },
 };
 
 // At phone width (a 320px screen minus its page gutters) the actions don't fit
