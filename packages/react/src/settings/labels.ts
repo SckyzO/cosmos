@@ -87,6 +87,8 @@ export type AppearanceSettingsLabels = {
   density: string;
   /** Heading of the animations group. Default `Animations`. */
   motion: string;
+  /** The System switch on the Theme row, with `systemSwitch`. Default `System`. */
+  system: string;
 };
 
 export type AppearanceMenuLabels = {
@@ -205,6 +207,7 @@ export const APPEARANCE_SETTINGS_LABELS: AppearanceSettingsLabels = {
   textSize: 'Text size',
   density: 'Density',
   motion: 'Animations',
+  system: 'System',
 };
 
 export const APPEARANCE_MENU_LABELS: AppearanceMenuLabels = {

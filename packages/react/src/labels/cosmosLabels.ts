@@ -95,6 +95,7 @@ import type {
   HealthStatusLabels,
   HealthSummaryLabels,
   NodeGridLabels,
+  NodeStateBarLabels,
   StaleBadgeLabels,
   StatusBadgeLabels,
 } from '../status/labels';
@@ -133,6 +134,7 @@ import type {
   SecretValueLabels,
   SpinnerLabels,
   StatefulSaveButtonLabels,
+  TabsLabels,
   TagLabels,
   ThemeToggleLabels,
   ToasterLabels,
@@ -226,6 +228,7 @@ export type CosmosLabels = {
   navbar: NavbarLabels;
   newPasswordForm: NewPasswordFormLabels;
   nodeGrid: NodeGridLabels;
+  nodeStateBar: NodeStateBarLabels;
   notificationCard: NotificationCardLabels;
   notificationRow: NotificationRowLabels;
   notificationsPanel: NotificationsPanelLabels;
@@ -266,6 +269,7 @@ export type CosmosLabels = {
   statusBadge: StatusBadgeLabels;
   stepper: StepperLabels;
   stickyScrollNav: StickyScrollNavLabels;
+  tabs: TabsLabels;
   tag: TagLabels;
   tagInput: TagInputLabels;
   themeToggle: ThemeToggleLabels;

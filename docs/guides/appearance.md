@@ -255,6 +255,23 @@ useEffect(() => {
 <AppearanceSettings {...appearance} themes={[COSMOS_SYSTEM_THEME, ...COSMOS_THEMES]} … />
 ```
 
+System is a card next to the others by default. With `systemSwitch`, `AppearanceSettings` shows it
+as a switch at the end of the Theme heading's row instead, as the Customizer's `sliders` variant
+does. While it is on, the theme cards are dimmed and read only, the one the device resolves to
+marked; turning it off sets that theme, so the page does not change. Only the theme follows the
+switch: the accent, font, text size, density and animations groups stay usable. Pass the
+`systemThemes` you give `applyAppearance` so the switch marks and sets the right card:
+
+```tsx
+<AppearanceSettings
+  {...appearance}
+  themes={[COSMOS_SYSTEM_THEME, ...COSMOS_THEMES]}
+  systemSwitch
+  onThemeChange={(theme) => setAppearance({ ...appearance, theme })}
+  …
+/>
+```
+
 ### Customizer
 
 `Customizer` is a panel on the end side (a `Drawer`) that puts the choices above in one place,

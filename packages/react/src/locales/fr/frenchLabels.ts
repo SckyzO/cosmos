@@ -129,6 +129,7 @@ export const frenchLabels: CosmosLabels = {
     textSize: 'Taille du texte',
     density: 'Densité',
     motion: 'Animations',
+    system: 'Système',
   },
   auditDiff: {
     field: 'Champ',
@@ -149,6 +150,7 @@ export const frenchLabels: CosmosLabels = {
     notImage: 'Veuillez sélectionner un fichier image',
     tooLarge: (maxSizeMB) => `Fichier trop volumineux — ${maxSizeMB}\u202fMo maximum`,
     failed: 'Échec du téléversement',
+    unreadable: 'Impossible de lire cette image',
     uploading: 'Téléversement en cours',
     input: 'Téléverser un avatar',
   },
@@ -812,6 +814,11 @@ export const frenchLabels: CosmosLabels = {
       marker === undefined ? `${name}, ${status}` : `${name}, ${status}, ${marker}`,
     groupSize: (count) => `${count} ${count <= 1 ? 'nœud' : 'nœuds'}`,
   },
+  nodeStateBar: {
+    count: (label, count) => `${label} ${count}`,
+    summary: (parts) => parts.join(', '),
+    empty: 'Aucun nœud',
+  },
   notificationCard: { dismiss: 'Fermer la notification' },
   // The badges are codes, as the English shows them.
   notificationRow: {
@@ -1100,6 +1107,7 @@ export const frenchLabels: CosmosLabels = {
     step: (step) => `Étape ${step}`,
   },
   stickyScrollNav: { jump: 'Aller à la section', landmark: 'Sur cette page' },
+  tabs: { dirty: 'Modifications non enregistrées' },
   tag: { remove: (name) => (name ? `Retirer ${name}` : 'Retirer') },
   tagInput: {
     suggestions: 'Suggestions',

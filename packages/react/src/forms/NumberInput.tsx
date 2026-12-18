@@ -48,8 +48,18 @@ export type NumberInputProps = FieldA11yProps & {
    * nothing; the arrow keys of the field still step.
    */
   controls?: 'sides' | 'stacked' | 'none';
-  /** Tailwind width class for the inner input — default `w-20`. */
+  /**
+   * Tailwind width class for the inner input — default `w-20`. The buttons, the prefix and the
+   * unit come on top of it, so two fields with the same `width` and different units differ in
+   * width: use `controlWidth` to line fields up.
+   */
   width?: string;
+  /**
+   * Tailwind width class for the whole control, buttons, prefix and unit included (`w-40`): the
+   * input takes what they leave, and `width` is not read. Fields with the same `controlWidth` line
+   * up whatever their unit. Default none: the control sizes to its content. `fullWidth` wins over it.
+   */
+  controlWidth?: string;
   /**
    * Stretch the whole control to fill its parent (`flex w-full`). Default
    * `false` — the control sizes to its content (buttons + input width + unit).
@@ -93,6 +103,7 @@ export const NumberInput = ({
   error = false,
   controls = 'sides',
   width = 'w-20',
+  controlWidth,
   fullWidth = false,
   labels: ownLabels,
   disabled = false,
@@ -115,6 +126,9 @@ export const NumberInput = ({
   const startAligned = controls !== 'sides';
   // The arrows close the field; without them the end of the value takes the field's padding.
   const endPad = controls === 'stacked' || unit ? 'pe-1' : FIELD_PAD_END[size];
+  // The width of the whole control, when the host sets one: the input then fills what is left.
+  const outerWidth = fullWidth ? 'w-full' : controlWidth;
+  const fills = outerWidth !== undefined;
 
   return (
     <div
@@ -123,8 +137,10 @@ export const NumberInput = ({
       aria-disabled={disabled || undefined}
       className={clsx(
         // `inline-flex` so the control sizes to its content by default; opt into
-        // `flex w-full` via `fullWidth` for form grids that need the column.
-        fullWidth ? 'flex w-full' : 'inline-flex',
+        // `flex w-full` via `fullWidth` for form grids that need the column, or a fixed
+        // width via `controlWidth`.
+        fullWidth ? 'flex' : 'inline-flex',
+        outerWidth,
         'overflow-hidden',
         fieldClass({ size, within: true, invalid: error }),
         disabled && 'opacity-50',
@@ -162,9 +178,10 @@ export const NumberInput = ({
               // The prefix carries the start padding, and the value sits close to it.
               prefix !== undefined ? 'ps-1' : FIELD_PAD_START[size],
               endPad,
-              // The input takes the room a wider field leaves (`fullWidth`, or a width in
-              // `className`), so the arrows stay on the end edge. `grow` leaves its size alone.
-              fullWidth ? 'flex-1' : clsx(width, 'grow')
+              // The input takes the room a wider field leaves (`fullWidth`, `controlWidth`, or a
+              // width in `className`), so the arrows stay on the end edge. `grow` leaves its size
+              // alone.
+              fills ? 'flex-1' : clsx(width, 'grow')
             )}
           />
           {unit && (
@@ -220,10 +237,7 @@ export const NumberInput = ({
           {/* The value, its prefix and its unit take the room a wider field leaves, centred
               between the buttons, so the `+` stays on the end edge. */}
           <div
-            className={clsx(
-              'flex items-center justify-center',
-              fullWidth ? 'min-w-0 flex-1' : 'grow'
-            )}
+            className={clsx('flex items-center justify-center', fills ? 'min-w-0 flex-1' : 'grow')}
           >
             {prefix !== undefined && (
               <span className="ps-1.5 text-xs text-gray-500 select-none dark:text-gray-400">
@@ -245,11 +259,14 @@ export const NumberInput = ({
               className={clsx(
                 'h-full [appearance:textfield] border-0 bg-transparent text-center font-medium text-gray-700 focus:outline-none disabled:cursor-not-allowed dark:text-gray-200 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
                 FIELD_TEXT[size],
-                fullWidth ? 'min-w-0 flex-1' : width
+                fills ? 'min-w-0 flex-1' : width
               )}
             />
             {unit && (
-              <span className="pe-1.5 text-xs text-gray-500 dark:text-gray-400">{unit}</span>
+              // shrink-0: in a fixed width the input gives way, and the unit stays on one line.
+              <span className="shrink-0 pe-1.5 text-xs text-gray-500 dark:text-gray-400">
+                {unit}
+              </span>
             )}
           </div>
           <button

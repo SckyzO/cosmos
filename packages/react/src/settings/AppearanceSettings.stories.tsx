@@ -146,6 +146,95 @@ export const WithSystemThemeChecks: Story = {
   },
 };
 
+/**
+ * `systemSwitch`: System is a switch on the Theme row, as in the Customizer's `sliders` variant.
+ * On, the theme cards are dimmed and read only, the one the device resolves to marked; the accent,
+ * font, text size, density and animations groups stay usable.
+ */
+export const WithSystemSwitch: Story = {
+  render: (args) => {
+    const [theme, setTheme] = useState<CosmosThemeChoice>('system');
+    const [accent, setAccent] = useState<CosmosAccent>('blue');
+    const [font, setFont] = useState<CosmosFont>('outfit');
+    const [textSize, setTextSize] = useState<CosmosTextSize>('md');
+    const [density, setDensity] = useState<CosmosDensity>('default');
+    const [motion, setMotion] = useState<CosmosMotion>('full');
+    return (
+      <AppearanceSettings
+        theme={theme}
+        accent={accent}
+        font={font}
+        textSize={textSize}
+        density={density}
+        motion={motion}
+        themes={[COSMOS_SYSTEM_THEME, ...COSMOS_THEMES]}
+        systemSwitch
+        onThemeChange={(next) => {
+          setTheme(next);
+          args.onThemeChange(next as CosmosTheme);
+        }}
+        onAccentChange={(next) => {
+          setAccent(next);
+          args.onAccentChange(next);
+        }}
+        onFontChange={setFont}
+        onTextSizeChange={setTextSize}
+        onDensityChange={setDensity}
+        onMotionChange={setMotion}
+      />
+    );
+  },
+};
+
+// What the device asks for in the test browser, as the switch reads it.
+const resolvedSystemTheme = () =>
+  window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+
+/**
+ * The switch sets `system` and dims the theme cards, the resolved one marked; the other groups
+ * stay usable. Off, it sets the resolved theme and the cards can be picked again.
+ */
+export const WithSystemSwitchChecks: Story = {
+  ...WithSystemSwitch,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas, args }) => {
+    const system = canvas.getByRole('switch', { name: 'System' });
+    const themes = canvas.getByRole('radiogroup', { name: 'Theme' });
+    const cards = within(themes).getAllByRole('radio');
+    await expect(within(themes).queryByRole('radio', { name: 'System' })).toBeNull();
+    await expect(cards).toHaveLength(4);
+    await expect(system).toBeChecked();
+    await expect(themes).toHaveAttribute('aria-disabled', 'true');
+    for (const card of cards) await expect(card).toBeDisabled();
+    const resolved = resolvedSystemTheme() === 'dark' ? 'Dark' : 'Light';
+    await expect(within(themes).getByRole('radio', { checked: true })).toHaveAccessibleName(
+      resolved
+    );
+
+    // Only the theme follows the switch: the accent and the other groups stay usable.
+    const accents = canvas.getByRole('radiogroup', { name: 'Accent color' });
+    await expect(accents).not.toHaveAttribute('aria-disabled');
+    await userEvent.click(within(accents).getByRole('radio', { name: 'Violet' }));
+    await expect(args.onAccentChange).toHaveBeenLastCalledWith('violet');
+    for (const name of ['Font', 'Text size', 'Density', 'Animations']) {
+      const group = canvas.getByRole('radiogroup', { name });
+      for (const option of within(group).getAllByRole('radio')) {
+        await expect(option).toBeEnabled();
+      }
+    }
+
+    await userEvent.click(system);
+    await expect(args.onThemeChange).toHaveBeenLastCalledWith(resolvedSystemTheme());
+    await expect(system).not.toBeChecked();
+    for (const card of cards) await expect(card).toBeEnabled();
+    await userEvent.click(within(themes).getByRole('radio', { name: 'Sand' }));
+    await expect(args.onThemeChange).toHaveBeenLastCalledWith('sand');
+
+    await userEvent.click(system);
+    await expect(args.onThemeChange).toHaveBeenLastCalledWith('system');
+  },
+};
+
 // The theme cards each get a column from `sm` up: five with the System card, four without.
 const cardRows = (canvas: ReturnType<typeof within>) => {
   const group = canvas.getByRole('radiogroup', { name: 'Theme' });

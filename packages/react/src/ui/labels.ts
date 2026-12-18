@@ -229,6 +229,11 @@ export type StatefulSaveButtonLabels = {
   retry: string;
 };
 
+export type TabsLabels = {
+  /** Read out after the name of a tab marked `dirty`. Default `Unsaved changes`. */
+  dirty: string;
+};
+
 export type TagLabels = {
   /** Name of the remove button, from the text of the tag (empty when it has none). Default `Remove Paris`, `Remove`. */
   remove: (name: string) => string;
@@ -397,6 +402,8 @@ export const STATEFUL_SAVE_BUTTON_LABELS: StatefulSaveButtonLabels = {
   saved: 'Saved',
   retry: 'Try again',
 };
+
+export const TABS_LABELS: TabsLabels = { dirty: 'Unsaved changes' };
 
 export const TAG_LABELS: TagLabels = {
   remove: (name) => (name ? `Remove ${name}` : 'Remove'),

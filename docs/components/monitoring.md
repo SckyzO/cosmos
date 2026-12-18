@@ -292,6 +292,32 @@ Color is never the only cue. Under a color deficiency some intents look alike (`
 with `neutral` and `danger`, `orange` with `danger`): the name always says the state, and two states
 of one layer that must be told apart at a glance should differ by fill or by shape as well.
 
+### Node state bar
+
+Storybook: [Node State Bar](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-node-state-bar--docs).
+
+`NodeStateBar` says how a set of nodes splits between states in one horizontal bar: a partition's
+line in a table, a rack's footer, the head of a card. It takes the same `states` as the grid and a
+count per state id, and draws a segment per state that has nodes, as long as its share, in the look
+of the state's marks.
+
+```tsx
+<NodeStateBar
+  states={states}
+  counts={{ idle: 6, mixed: 4, allocated: 18, drained: 2 }}
+  className="max-w-72"
+/>
+```
+
+- The segments follow the order of `states`. A state with no count, zero or less is left out; a
+  state with one node among thousands keeps a 4px segment.
+- The bar is 12px high and as wide as its parent; a `max-w-*` class caps it.
+- It is one image for assistive technology, named by its states and counts in order
+  ("Idle 6, Mixed 4, Allocated 18, Drained 2"): `labels.count(label, count)` writes one state and
+  `labels.summary(parts)` joins them. With no node at all it is an empty track named
+  `labels.empty` ("No nodes"). A segment has no tooltip: write the counts next to the bar when the
+  reader needs the numbers.
+
 ## Uptime monitoring
 
 Storybook: [Heartbeat Bar](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-heartbeat-bar--docs), [Uptime Bars](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-uptime-bars--docs), [Uptime Stat](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-uptime-stat--docs), [Monitor Row](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-monitor-row--docs), [Uptime Recipes](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-uptime-recipes--docs).

@@ -21,6 +21,8 @@ export type AvatarUploaderLabels = {
   tooLarge: (maxSizeMB: number) => string;
   /** The error when `onUpload` fails with something that carries no message. Default `Upload failed`. */
   failed: string;
+  /** The error when `cropTo` is set and the picked image can't be decoded. Default `This image could not be read`. */
+  unreadable: string;
   /** Name of the spinner shown while the file goes up. Default `Uploading`. */
   uploading: string;
   /** Name of the hidden file input. Default `Upload avatar`. */
@@ -450,6 +452,7 @@ export const AVATAR_UPLOADER_LABELS: AvatarUploaderLabels = {
   notImage: 'Please select an image file',
   tooLarge: (maxSizeMB) => `File too large — max ${maxSizeMB} MB`,
   failed: 'Upload failed',
+  unreadable: 'This image could not be read',
   uploading: 'Uploading',
   input: 'Upload avatar',
 };

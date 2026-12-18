@@ -302,6 +302,10 @@ comes before it: a currency sign, a protocol.
 - A field made wider than its content, by a width in `className` or by `fullWidth`, gives the room
   to the value: the arrows stay on the end edge (with `controls="sides"`, the buttons stay on both
   edges and the value is centred between them).
+- `width` sizes the input alone (`w-20` by default), and the buttons, the prefix and the unit come
+  on top of it: two fields with the same `width` and different units are not as wide. To line
+  fields up in a column, give the whole control one width with `controlWidth` (`controlWidth="w-48"`):
+  the input takes what the buttons and the unit leave. `fullWidth` wins over it.
 - `error` marks the field invalid: a red border and `aria-invalid`. It carries no message, a
   `NumberInput` having no text of its own: write it under the field and point `aria-describedby` at
   it (a `FormRow` does the same with its description).

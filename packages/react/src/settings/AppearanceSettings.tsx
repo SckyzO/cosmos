@@ -22,6 +22,7 @@ import {
   type CosmosTextSize,
   type CosmosTextSizeMeta,
   type CosmosSystemThemeMeta,
+  type CosmosSystemThemes,
   type CosmosTheme,
   type CosmosThemeChoice,
   type CosmosThemeMeta,
@@ -39,6 +40,7 @@ import {
   APPEARANCE_SETTINGS_LABELS,
   type AppearanceSettingsLabels,
 } from './labels';
+import { SystemThemeToggle, useSystemThemeSwitch } from './systemThemeSwitch';
 
 export type AppearanceSettingsProps<T extends CosmosThemeChoice = CosmosTheme> = {
   /** Selected theme (`'system'` when `themes` offers it: then type the state as `CosmosThemeChoice`). */
@@ -52,6 +54,19 @@ export type AppearanceSettingsProps<T extends CosmosThemeChoice = CosmosTheme> =
    * to offer "System", then resolve it with `applyAppearance`.
    */
   themes?: (CosmosThemeMeta | CosmosSystemThemeMeta)[];
+  /**
+   * Shows System as a switch at the end of the Theme heading's row, as the Customizer's `sliders`
+   * variant does, instead of a card; needs `COSMOS_SYSTEM_THEME` in `themes`. On, it sets
+   * `'system'`, and the theme cards are dimmed and read only, the one the system resolves to
+   * marked; off, it sets that theme, so the page does not change. Only the theme follows the
+   * switch: the other groups stay as they are. Default `false`: System is a card.
+   */
+  systemSwitch?: boolean;
+  /**
+   * The themes `'system'` resolves to, as given to `applyAppearance`, so the switch marks and sets
+   * the right card. Default `{ light: 'light', dark: 'dark' }`.
+   */
+  systemThemes?: CosmosSystemThemes;
   /** Accents to offer. Default: all of `COSMOS_ACCENTS`. */
   accents?: CosmosAccentMeta[];
   /**
@@ -137,6 +152,8 @@ export const AppearanceSettings = <T extends CosmosThemeChoice = CosmosTheme>({
   onThemeChange,
   onAccentChange,
   themes: themesProp,
+  systemSwitch = false,
+  systemThemes,
   accents: accentsProp,
   themeColumns: themeColumnsProp,
   font = 'outfit',
@@ -163,28 +180,44 @@ export const AppearanceSettings = <T extends CosmosThemeChoice = CosmosTheme>({
   const textSizes = nameTextSizes(textSizesProp ?? COSMOS_TEXT_SIZES, names);
   const densities = nameDensities(densitiesProp ?? COSMOS_DENSITIES, names);
   const motions = nameMotions(motionsProp ?? COSMOS_MOTIONS, names);
-  const themeColumns = themeColumnsProp ?? Math.max(4, themes.length);
+  const system = useSystemThemeSwitch(systemSwitch, themes, theme, systemThemes);
+  const themeColumns = themeColumnsProp ?? Math.max(4, system.cards.length);
   const themeHeadingId = useId();
   const accentHeadingId = useId();
   const fontHeadingId = useId();
   const textSizeHeadingId = useId();
   const densityHeadingId = useId();
   const motionHeadingId = useId();
-  const headingClass = clsx(
-    'text-sm font-medium text-gray-700 dark:text-gray-300',
-    stickyHeadings && 'sticky -top-4 z-10 -mx-4 bg-white px-4 py-2 dark:bg-gray-900'
-  );
+  const headingText = 'text-sm font-medium text-gray-700 dark:text-gray-300';
+  const sticky = stickyHeadings && 'sticky -top-4 z-10 -mx-4 bg-white px-4 py-2 dark:bg-gray-900';
+  const headingClass = clsx(headingText, sticky);
   return (
     <div className={clsx('space-y-6', className)}>
       <div>
-        <p id={themeHeadingId} className={headingClass}>
-          {labels.theme}
-        </p>
+        {system.shown ? (
+          // The switch stays out of the heading, so out of the cards' group name.
+          <div className={clsx('flex items-center justify-between gap-3', sticky)}>
+            <p id={themeHeadingId} className={headingText}>
+              {labels.theme}
+            </p>
+            <SystemThemeToggle
+              label={labels.system}
+              checked={system.followsSystem}
+              // `systemSwitch` needs System in `themes`, so T holds `'system'`.
+              onChange={(on) => onThemeChange(system.themeFor(on) as T)}
+            />
+          </div>
+        ) : (
+          <p id={themeHeadingId} className={headingClass}>
+            {labels.theme}
+          </p>
+        )}
         <PalettePicker
           aria-labelledby={themeHeadingId}
           className="mt-3"
-          palettes={themes}
-          value={theme}
+          palettes={system.cards}
+          value={system.shownTheme}
+          disabled={system.followsSystem}
           cols={themeColumns}
           // ids come from `themes`, so they are theme values.
           onChange={(id) => onThemeChange(id as T)}
