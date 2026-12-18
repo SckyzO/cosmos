@@ -905,7 +905,9 @@ const loadAll = () =>
 
 - The trigger is an outline icon button that shows the picked icon, and a dashed circle when none
   is picked or the name is in no list. Its name is the field's label (a `FormRow`'s, or your
-  `aria-label` or `aria-labelledby`), else `labels.trigger(name)`, "Icon: house".
+  `aria-label` or `aria-labelledby`, else `labels.label`, "Icon"), then the picked icon's name
+  (`labels.value(name)`, "none" with none): "Icon house". The panel is a dialog named by the field
+  alone.
 - It opens a panel under it: a search field, which takes the focus, then a grid of eight icons to
   a row, each a button named by its icon's name, the picked one pressed (`aria-pressed`). The
   search ignores case and reads a space as a hyphen: "arrow down" finds `arrow-down`. The grid
@@ -923,5 +925,5 @@ const loadAll = () =>
   field enters the grid. Escape, a click outside or the focus leaving the panel closes it.
 - `value`, `defaultValue` and `onChange`, and `open`, `defaultOpen` and `onOpenChange`, are each a
   controlled or uncontrolled pair. An empty value is `''`.
-- Its words are the `iconPicker` labels: `trigger(name)`, `search`, `noResults`,
+- Its words are the `iconPicker` labels: `label`, `value(name)`, `search`, `noResults`,
   `moreMatches(count)`, `allIcons`, `loading`, `loadError` and `retry`.

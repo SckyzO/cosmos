@@ -16,7 +16,7 @@ import { useControllableState } from '../hooks/useControllableState';
 import { useLabels } from '../labels/labelsContext';
 import { Button } from '../ui/Button';
 import { FloatingPanel } from '../ui/FloatingPanel';
-import { IconButton } from '../ui/IconButton';
+import { iconButtonClass } from '../ui/IconButton';
 import { mergeRefs } from '../ui/mergeRefs';
 import { useFieldA11y, type FieldA11yProps } from './fieldA11y';
 import {
@@ -76,7 +76,8 @@ const STATUS = 'm-0 text-xs text-gray-500 dark:text-gray-400';
 /**
  * IconPicker — a field that picks one icon from a list the app gives: a sidebar link's icon, a
  * category's. The trigger is an icon button that shows the picked icon (a dashed circle for none,
- * or for a name in no list), named "Icon: house" unless the app or a FormRow names it.
+ * or for a name in no list). It is named by the field (a FormRow's label, the app's `aria-label`,
+ * else "Icon"), then by the picked icon's name: "Icon house".
  *
  * It opens a panel: a search field, focused, then a grid of the icons, each a button named by its
  * icon's name, the picked one pressed. The search ignores case and reads a space as a hyphen
@@ -163,30 +164,38 @@ export const IconPicker = ({
   const iconOf = (name: string) => (hasIcon(icons, name) ? icons[name] : rest?.[name]);
   const Picked = (known && iconOf(value)) || CircleDashed;
 
-  // The field's name: a FormRow's label or the host's `aria-labelledby`, else the host's
-  // `aria-label`, else the picked icon's. The panel is a dialog named as the field.
+  // The field's name: a FormRow's label or the host's `aria-labelledby`, by id; else the host's
+  // `aria-label` or `labels.label`. The trigger reads it, then the picked icon: by its own id when
+  // it names itself, which gives its `aria-label`. The panel is a dialog named by the field alone.
   const labelledBy = a11y['aria-labelledby'];
-  const naming = labelledBy
-    ? { 'aria-labelledby': labelledBy }
-    : { 'aria-label': a11y['aria-label'] ?? labels.trigger(value) };
+  const ownName = labelledBy ? undefined : (a11y['aria-label'] ?? labels.label);
+  const valueId = `${baseId}-value`;
 
   return (
     <>
-      <IconButton
+      <button
         ref={setTrigger}
         id={triggerId}
-        variant="outline"
+        type="button"
         disabled={disabled}
         aria-haspopup="dialog"
         aria-expanded={open}
+        aria-label={ownName}
+        aria-labelledby={`${labelledBy ?? triggerId} ${valueId}`}
         aria-describedby={a11y['aria-describedby']}
         onClick={() => setOpen(!open)}
-        className={clsx('disabled:cursor-not-allowed disabled:opacity-50', className)}
-        {...naming}
+        className={clsx(
+          iconButtonClass({ variant: 'outline' }),
+          'disabled:cursor-not-allowed disabled:opacity-50',
+          className
+        )}
       >
         {/* Looked up by name, not declared here: `createElement` says so to the hooks lint. */}
         {createElement(Picked, { className: 'size-4' })}
-      </IconButton>
+        <span id={valueId} className="sr-only">
+          {labels.value(value)}
+        </span>
+      </button>
       <FloatingPanel
         open={open}
         onClose={() => setOpen(false)}
@@ -201,7 +210,8 @@ export const IconPicker = ({
         }}
         role="dialog"
         tabIndex={-1}
-        aria-labelledby={labelledBy ?? triggerId}
+        aria-label={ownName}
+        aria-labelledby={labelledBy}
         className="grid w-80 max-w-[calc(100vw-2rem)] gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-panel)] p-3 shadow-xl outline-none"
       >
         <IconPanel

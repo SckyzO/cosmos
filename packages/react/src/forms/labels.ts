@@ -191,11 +191,13 @@ export type FormFooterLabels = {
 
 /** What IconPicker writes: the name of its trigger, its search field and the lines of its grid. */
 export type IconPickerLabels = {
+  /** Name of the field when neither a FormRow nor the app names it. Default `Icon`. */
+  label: string;
   /**
-   * Name of the trigger, given the picked icon's name (empty when none is picked), unless the app
-   * names the field. Default `Icon: house`, and `Choose an icon` with none.
+   * The picked icon in words, read after the field's name on the trigger, given its name (empty
+   * when none is picked). Default the name, and `none` with none.
    */
-  trigger: (name: string) => string;
+  value: (name: string) => string;
   /** Name and placeholder of the search field. Default `Search icons`. */
   search: string;
   /** The line the grid shows when no icon matches. Default `No icon matches.` */
@@ -584,7 +586,8 @@ export const FORM_FOOTER_LABELS: FormFooterLabels = {
 };
 
 export const ICON_PICKER_LABELS: IconPickerLabels = {
-  trigger: (name) => (name ? `Icon: ${name}` : 'Choose an icon'),
+  label: 'Icon',
+  value: (name) => name || 'none',
   search: 'Search icons',
   noResults: 'No icon matches.',
   moreMatches: (count) =>

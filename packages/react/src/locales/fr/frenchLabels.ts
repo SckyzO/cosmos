@@ -575,7 +575,8 @@ export const frenchLabels: CosmosLabels = {
     then: 'puis',
   },
   iconPicker: {
-    trigger: (name) => (name ? `Icône\u202f: ${name}` : 'Choisir une icône'),
+    label: 'Icône',
+    value: (name) => name || 'aucune',
     search: 'Rechercher une icône',
     noResults: 'Aucune icône ne correspond.',
     moreMatches: (count) =>
