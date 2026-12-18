@@ -857,7 +857,7 @@ export const IntegerRoundsOnBlur: Story = {
   },
 };
 
-/** `integer`: Enter rounds, and rounding comes before clamping (9.6 over a maximum of 9 gives 9). */
+/** `integer`: Enter rounds the typed value, then clamps it (9.6 over a maximum of 9 gives 9). */
 export const IntegerRoundsOnEnter: Story = {
   tags: ['!dev', '!autodocs'],
   args: { value: 1, min: 0, max: 9, integer: true, onChange: fn() },
