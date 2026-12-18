@@ -878,3 +878,50 @@ const states: NodeGridState[] = SLURM.map(({ id, label }) => ({ id, label, ...st
   fill and shape, and `value(color, fill, shape)`, which writes the style from the three words, so
   another language orders and inflects them its own way. A color is named by its hue, not its
   meaning ("Green", not "Success"): a state such as Idle can take the green of `success`.
+
+## Icon picker
+
+Storybook: [Icon Picker](https://sckyzo.github.io/cosmos/?path=/docs/forms-icon-picker--docs).
+
+`IconPicker` picks one icon from a list the app gives, such as the icon of a sidebar link. It
+knows no icon set of its own: `icons` is the short list, 20 to 50 icons keyed by the name the app
+stores, in the order shown, and `loadMore`, if given, loads the rest when it is asked for. The
+value is the icon's name.
+
+```tsx
+const SHORT_LIST: IconMap = { house: House, server: Server, database: Database /* … */ };
+
+// lucide's whole set, in a chunk of its own, imported once; `kebab` turns ArrowDown into arrow-down.
+let rest: Promise<IconMap> | undefined;
+const loadAll = () =>
+  (rest ??= import('lucide-react').then(({ icons }) =>
+    Object.fromEntries(Object.entries(icons).map(([name, icon]) => [kebab(name), icon]))
+  ));
+
+<FormRow label="Link icon">
+  <IconPicker icons={SHORT_LIST} loadMore={loadAll} value={link.icon} onChange={setIcon} />
+</FormRow>;
+```
+
+- The trigger is an outline icon button that shows the picked icon, and a dashed circle when none
+  is picked or the name is in no list. Its name is the field's label (a `FormRow`'s, or your
+  `aria-label` or `aria-labelledby`), else `labels.trigger(name)`, "Icon: house".
+- It opens a panel under it: a search field, which takes the focus, then a grid of eight icons to
+  a row, each a button named by its icon's name, the picked one pressed (`aria-pressed`). The
+  search ignores case and reads a space as a hyphen: "arrow down" finds `arrow-down`. The grid
+  draws 240 icons at most; past that it says how many match and asks for a longer search, so a
+  full set of 1,600 icons never draws at once.
+- With `loadMore`, an "All icons" button ends the grid. It loads the rest once, shows "Loading
+  icons…" while it waits, then adds the loaded icons after the short list, each name once, and
+  keeps the search. A failed load says so and offers a retry. When the value is in no icon of the
+  short list, the picker loads the rest on mount, so an icon picked from it last time shows. The
+  picker calls `loadMore` once per picker: cache the import in your function, as above, so the
+  pickers of a page share it.
+- The grid is one tab stop. The arrow keys move by an icon and by a row, left and right following
+  the reading direction; Home and End go to the first and the last icon; Enter or Space picks,
+  calls `onChange`, closes the panel and gives the focus back to the trigger. Down from the search
+  field enters the grid. Escape, a click outside or the focus leaving the panel closes it.
+- `value`, `defaultValue` and `onChange`, and `open`, `defaultOpen` and `onOpenChange`, are each a
+  controlled or uncontrolled pair. An empty value is `''`.
+- Its words are the `iconPicker` labels: `trigger(name)`, `search`, `noResults`,
+  `moreMatches(count)`, `allIcons`, `loading`, `loadError` and `retry`.

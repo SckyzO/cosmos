@@ -189,6 +189,32 @@ export type FormFooterLabels = {
   submit: string;
 };
 
+/** What IconPicker writes: the name of its trigger, its search field and the lines of its grid. */
+export type IconPickerLabels = {
+  /**
+   * Name of the trigger, given the picked icon's name (empty when none is picked), unless the app
+   * names the field. Default `Icon: house`, and `Choose an icon` with none.
+   */
+  trigger: (name: string) => string;
+  /** Name and placeholder of the search field. Default `Search icons`. */
+  search: string;
+  /** The line the grid shows when no icon matches. Default `No icon matches.` */
+  noResults: string;
+  /**
+   * The line under a grid cut at its 240 icons, given how many match in all. Default
+   * `1,634 icons match. Type more to narrow them down.`
+   */
+  moreMatches: (count: number) => string;
+  /** The button that loads the rest of the icons, at the end of the grid. Default `All icons`. */
+  allIcons: string;
+  /** Shown while the rest loads. Default `Loading icons…`. */
+  loading: string;
+  /** Shown when the rest could not be loaded. Default `The icons could not be loaded.` */
+  loadError: string;
+  /** The button that loads them again. Default `Retry`. */
+  retry: string;
+};
+
 /** The words of the editor, for another language. Every one has an English default. */
 export type LineItemsLabels = {
   /** Column titles, and the names of the fields ("Quantity, line 2"). */
@@ -555,6 +581,18 @@ export const FILE_INPUT_LABELS: FileInputLabels = {
 export const FORM_FOOTER_LABELS: FormFooterLabels = {
   cancel: 'Cancel',
   submit: 'Save changes',
+};
+
+export const ICON_PICKER_LABELS: IconPickerLabels = {
+  trigger: (name) => (name ? `Icon: ${name}` : 'Choose an icon'),
+  search: 'Search icons',
+  noResults: 'No icon matches.',
+  moreMatches: (count) =>
+    `${count.toLocaleString('en-US')} icons match. Type more to narrow them down.`,
+  allIcons: 'All icons',
+  loading: 'Loading icons…',
+  loadError: 'The icons could not be loaded.',
+  retry: 'Retry',
 };
 
 const lines = (count: number) => (count === 1 ? 'line' : 'lines');

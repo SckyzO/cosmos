@@ -574,6 +574,17 @@ export const frenchLabels: CosmosLabels = {
     closeHintAfter: 'pour fermer',
     then: 'puis',
   },
+  iconPicker: {
+    trigger: (name) => (name ? `Icône\u202f: ${name}` : 'Choisir une icône'),
+    search: 'Rechercher une icône',
+    noResults: 'Aucune icône ne correspond.',
+    moreMatches: (count) =>
+      `${count.toLocaleString(LOCALE)} icônes correspondent. Précisez la recherche.`,
+    allIcons: 'Toutes les icônes',
+    loading: 'Chargement des icônes…',
+    loadError: 'Impossible de charger les icônes.',
+    retry: 'Réessayer',
+  },
   integrationCard: {
     connected: 'Connectée',
     available: 'Disponible',
