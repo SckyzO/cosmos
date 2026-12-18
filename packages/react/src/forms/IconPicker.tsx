@@ -318,7 +318,8 @@ const IconPanel = ({ names, iconOf, value, labels, load, onLoad, onPick }: IconP
           })}
         </div>
       )}
-      <div role="status" className={STATUS}>
+      {/* Always there, so a screen reader hears what comes in; out of the grid's flow when empty. */}
+      <div role="status" className={clsx(STATUS, 'empty:absolute')}>
         {status !== undefined && <p className="m-0">{status}</p>}
         {load === 'loading' && <p className="m-0">{labels.loading}</p>}
         {load === 'error' && <p className="m-0">{labels.loadError}</p>}
