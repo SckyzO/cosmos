@@ -85,6 +85,14 @@ export const Controlled: Story = {
   },
 };
 
+/**
+ * A field of whole numbers: `integer` takes only whole numbers while typing, and rounds a decimal
+ * to the nearest whole number when the field is left or Enter is pressed. `step` stays whole too.
+ */
+export const Integer: Story = {
+  args: { value: 4, min: 1, max: 99, step: 1, integer: true, unit: 'nodes' },
+};
+
 export const PlusFiresOnChange: Story = {
   tags: ['!dev'],
   args: { value: 10, min: 0, max: 100, step: 5, onChange: fn() },
@@ -765,5 +773,118 @@ export const LabelsFromProviderAndProp: Story = {
     await expect(own.getByRole('button', { name: 'Plus' })).toBeVisible();
     await expect(own.getByRole('button', { name: 'Diminuer' })).toBeVisible();
     await expect(own.queryByRole('button', { name: 'Augmenter' })).toBeNull();
+  },
+};
+
+/** Enter commits as leaving the field does: clamps, restores an empty field, reports the change. */
+export const EnterCommits: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { value: 20, min: 10, max: 100, onChange: fn() },
+  render: (args) => <Stateful {...args} />,
+  play: async ({ args, canvas }) => {
+    const input = canvas.getByRole('spinbutton');
+    await userEvent.clear(input);
+    await userEvent.type(input, '50{Enter}');
+    await expect(input).toHaveValue(50);
+    await expect(args.onChange).toHaveBeenLastCalledWith(50);
+    await expect(input).toHaveFocus();
+
+    await userEvent.clear(input);
+    await userEvent.type(input, '5{Enter}');
+    await expect(input).toHaveValue(10);
+    await expect(args.onChange).toHaveBeenLastCalledWith(10);
+
+    await userEvent.clear(input);
+    await userEvent.type(input, '500{Enter}');
+    await expect(input).toHaveValue(100);
+    await expect(args.onChange).toHaveBeenLastCalledWith(100);
+
+    // An empty field gets its value back, and nothing is reported.
+    const calls = (args.onChange as ReturnType<typeof fn>).mock.calls.length;
+    await userEvent.clear(input);
+    await userEvent.keyboard('{Enter}');
+    await expect(input).toHaveValue(100);
+    await expect(args.onChange).toHaveBeenCalledTimes(calls);
+  },
+};
+
+const submitted = fn();
+
+/** Enter is not prevented: the form's submit follows it and reads the value Enter committed. */
+export const EnterSubmitsTheCommittedValue: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { value: 20, min: 10, max: 100, onChange: fn() },
+  render: () => {
+    const [value, setValue] = useState(20);
+    return (
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          submitted(value);
+        }}
+      >
+        <NumberInput aria-label="Quantity" value={value} onChange={setValue} min={10} max={100} />
+        <button type="submit">Send</button>
+      </form>
+    );
+  },
+  play: async ({ canvas }) => {
+    submitted.mockClear();
+    const input = canvas.getByRole('spinbutton');
+    await userEvent.clear(input);
+    await userEvent.type(input, '500{Enter}');
+    await expect(submitted).toHaveBeenCalledTimes(1);
+    await expect(submitted).toHaveBeenLastCalledWith(100);
+    await expect(input).toHaveValue(100);
+  },
+};
+
+/** `integer`: "2.5" reports nothing while typed, and blur shows 3 and reports 3. */
+export const IntegerRoundsOnBlur: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { value: 1, min: 0, max: 9, integer: true, onChange: fn() },
+  render: (args) => <Stateful {...args} />,
+  play: async ({ args, canvas }) => {
+    const input = canvas.getByRole('spinbutton');
+    await expect(input).toHaveAttribute('inputmode', 'numeric');
+    await userEvent.clear(input);
+    await userEvent.type(input, '2.5');
+    await expect(input).toHaveDisplayValue('2.5');
+    await expect(args.onChange).not.toHaveBeenCalledWith(2.5);
+    await userEvent.tab();
+    await expect(input).toHaveValue(3);
+    await expect(args.onChange).toHaveBeenLastCalledWith(3);
+  },
+};
+
+/** `integer`: Enter rounds, and rounding comes before clamping (9.6 over a maximum of 9 gives 9). */
+export const IntegerRoundsOnEnter: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { value: 1, min: 0, max: 9, integer: true, onChange: fn() },
+  render: (args) => <Stateful {...args} />,
+  play: async ({ args, canvas }) => {
+    const input = canvas.getByRole('spinbutton');
+    await userEvent.clear(input);
+    await userEvent.type(input, '7.4{Enter}');
+    await expect(input).toHaveValue(7);
+    await expect(args.onChange).toHaveBeenLastCalledWith(7);
+    await userEvent.clear(input);
+    await userEvent.type(input, '9.6{Enter}');
+    await expect(input).toHaveValue(9);
+    await expect(args.onChange).toHaveBeenLastCalledWith(9);
+  },
+};
+
+/** Without `integer`, a decimal is typed and reported, and `inputMode` is left alone. */
+export const DecimalsByDefault: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { value: 1, min: 0, max: 9, step: 0.5, onChange: fn() },
+  render: (args) => <Stateful {...args} />,
+  play: async ({ args, canvas }) => {
+    const input = canvas.getByRole('spinbutton');
+    await expect(input).not.toHaveAttribute('inputmode');
+    await userEvent.clear(input);
+    await userEvent.type(input, '2.5');
+    await expect(args.onChange).toHaveBeenLastCalledWith(2.5);
   },
 };
