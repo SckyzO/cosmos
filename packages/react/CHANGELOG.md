@@ -5,6 +5,29 @@ All notable changes to `@sckyzo/cosmos-react` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.17.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.16.0...@sckyzo/cosmos-react@0.17.0) (2026-12-18)
+
+
+### Features
+
+* **react:** add IconPicker ([1453382](https://github.com/SckyzO/cosmos/commit/14533824a7de33c9fc70453eb15438847833e89e))
+* **react:** commit a NumberInput on Enter and add a whole-number mode ([5b650ea](https://github.com/SckyzO/cosmos/commit/5b650eaae8cca995569e40ae40fb32dceadfea01))
+* **react:** let StatefulSaveButton take a type and a description ([753e4eb](https://github.com/SckyzO/cosmos/commit/753e4eb895642d20dbceac80202d2bcaa3ce479b))
+* **react:** put PageHeader's meta on a row of its own under the actions ([79399b7](https://github.com/SckyzO/cosmos/commit/79399b73e9c018af38cb833d598ba2f954f5f1f6))
+
+
+### Bug Fixes
+
+* **react:** drop the padding of a PageContainer inside another ([fbd724c](https://github.com/SckyzO/cosmos/commit/fbd724c11dd21ed2bf43f321762487ce816fbefd))
+* **react:** keep the empty IconPicker status out of the panel flow ([be9d4ca](https://github.com/SckyzO/cosmos/commit/be9d4ca719271bd14bdd0e441537e0319a270bd2))
+* **react:** let PageHeader's actions wrap on a narrow screen ([f490d4f](https://github.com/SckyzO/cosmos/commit/f490d4fb9995b8339746000ed29e6749b4f17324))
+* **react:** name the IconPicker trigger by its field, then its icon ([0434340](https://github.com/SckyzO/cosmos/commit/0434340f4fd2b7b66406c807892b32d2fe8e3f8e))
+
+
+### Performance Improvements
+
+* **react:** match IconPicker names once per list ([077439a](https://github.com/SckyzO/cosmos/commit/077439ab77215edcb8dd9f699e8980ef87a0456d))
+
 ## [0.16.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.15.0...@sckyzo/cosmos-react@0.16.0) (2026-12-18)
 
 

@@ -5,6 +5,13 @@ All notable changes to `@sckyzo/cosmos-charts` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.17.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-charts@0.16.0...@sckyzo/cosmos-charts@0.17.0) (2026-12-18)
+
+
+### Features
+
+* **charts:** pick and write the time ticks of LineAreaChart ([23508da](https://github.com/SckyzO/cosmos/commit/23508da43479730edd23168c250de6deabcc7199))
+
 ## [0.16.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-charts@0.15.0...@sckyzo/cosmos-charts@0.16.0) (2026-12-18)
 
 
