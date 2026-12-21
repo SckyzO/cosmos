@@ -314,3 +314,109 @@ export const LongValueStaysInANarrowList: Story = {
     }
   },
 };
+
+// ── Columns ──────────────────────────────────────────────────────────────────
+
+const IDENTITY_ITEMS = (
+  <>
+    <DescriptionList.Item label="Groups" mono>
+      fn_compute, rack_c01
+    </DescriptionList.Item>
+    <DescriptionList.Item label="Address" mono>
+      10.10.3.42
+    </DescriptionList.Item>
+    <DescriptionList.Item label="BMC" mono>
+      10.11.3.42
+    </DescriptionList.Item>
+    <DescriptionList.Item label="Rack">C01, unit 12</DescriptionList.Item>
+    <DescriptionList.Item label="Partitions">compute, debug</DescriptionList.Item>
+  </>
+);
+
+/**
+ * `layout="columns"`: the labels in a column of their own, each value right after its label, for
+ * the identity of a thing in a card. `labelWidth` sets the column (here 110px); `divided={false}`
+ * takes the lines away and keeps 6px between the rows.
+ */
+export const Columns: Story = {
+  render: () => (
+    <div className="grid max-w-3xl gap-8 sm:grid-cols-2">
+      <DescriptionList layout="columns" labelWidth="110px" divided={false}>
+        {IDENTITY_ITEMS}
+      </DescriptionList>
+      <DescriptionList layout="columns">{IDENTITY_ITEMS}</DescriptionList>
+    </div>
+  ),
+};
+
+/**
+ * Every value starts at the end of one label column, `labelWidth` wide, in either direction; with
+ * no `labelWidth` the column is as wide as the longest label. Undivided rows are 6px apart and
+ * have no line; divided ones keep it.
+ */
+export const ColumnsChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () =>
+    bothDirections(() => (
+      <div className="w-96">
+        <DescriptionList layout="columns" labelWidth="110px" divided={false} data-list="fixed">
+          {IDENTITY_ITEMS}
+        </DescriptionList>
+        <DescriptionList layout="columns" className="mt-6" data-list="auto">
+          {IDENTITY_ITEMS}
+        </DescriptionList>
+      </div>
+    )),
+  play: ({ canvasElement }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const box = directionBox(canvasElement, dir);
+      const fixed = box.querySelector<HTMLElement>('[data-list="fixed"]')!;
+      const auto = box.querySelector<HTMLElement>('[data-list="auto"]')!;
+      const valuesOf = (list: HTMLElement) => Array.from(list.querySelectorAll('dd'));
+      const labelsOf = (list: HTMLElement) => Array.from(list.querySelectorAll('dt'));
+      // 110px of labels and a 12px gap: every value starts there.
+      for (const dd of valuesOf(fixed)) {
+        expect(startOffset(dd, fixed), dir).toBeCloseTo(110 + 12, 0);
+      }
+      for (const dt of labelsOf(fixed)) {
+        expect(startOffset(dt, fixed), dir).toBeCloseTo(0, 0);
+      }
+      // As wide as the longest label ("Partitions").
+      const widest = Math.max(...labelsOf(auto).map((dt) => dt.scrollWidth));
+      for (const dd of valuesOf(auto)) {
+        expect(startOffset(dd, auto), dir).toBeCloseTo(widest + 12, 0);
+      }
+      // Rows 6px apart with no line; the divided list keeps its lines.
+      const rows = Array.from(fixed.children);
+      for (let i = 1; i < rows.length; i += 1) {
+        const gap =
+          rows[i].getBoundingClientRect().top - rows[i - 1].getBoundingClientRect().bottom;
+        expect(gap, dir).toBeCloseTo(6, 0);
+        expect(getComputedStyle(rows[i - 1]).borderBottomWidth, dir).toBe('0px');
+      }
+      expect(getComputedStyle(auto.children[0]).borderBottomWidth, dir).toBe('1px');
+      // Still a list of terms and their values.
+      expect(within(fixed).getByText('Address').tagName, dir).toBe('DT');
+    }
+  },
+};
+
+/** The default layouts keep their lines, and lose them with `divided={false}`. */
+export const UndividedChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="w-96">
+      <DescriptionList data-list="wide">{SHARED_ITEMS}</DescriptionList>
+      <DescriptionList compact divided={false} data-list="compact">
+        {SHARED_ITEMS}
+      </DescriptionList>
+    </div>
+  ),
+  play: ({ canvasElement }) => {
+    const wide = canvasElement.querySelector('[data-list="wide"]')!;
+    const compact = canvasElement.querySelector('[data-list="compact"]')!;
+    // The line is the bottom border of every row but the last.
+    expect(getComputedStyle(wide.children[0]).borderBottomWidth).toBe('1px');
+    expect(getComputedStyle(compact.children[0]).borderBottomWidth).toBe('0px');
+  },
+};
