@@ -72,6 +72,11 @@ export type TimePickerProps = Omit<
    */
   hourCycle?: 'h12' | 'h23';
   /**
+   * Keeps the room of a label above a field that has none, so that it lines up with a labelled
+   * field beside it (a time next to its date). Name the field with `aria-label`.
+   */
+  labelSpace?: boolean;
+  /**
    * Stretch the input to fill its parent (`w-full`). Default `false` —
    * the input sizes itself with a sensible `min-w-[140px]`. Use `fullWidth`
    * in form grids that should fill the column.
@@ -106,6 +111,7 @@ export function TimePicker({
   min,
   max,
   hourCycle: ownHourCycle,
+  labelSpace = false,
   disabled,
   id,
   name,
@@ -239,7 +245,7 @@ export function TimePicker({
 
   return (
     <div ref={wrapperRef} className="block">
-      {label && (
+      {label ? (
         <label
           id={labelId}
           htmlFor={fieldId}
@@ -248,6 +254,13 @@ export function TimePicker({
           {label}
           {required && <RequiredMark />}
         </label>
+      ) : (
+        labelSpace && (
+          // The height of a label's line, with nothing to read.
+          <span aria-hidden className="mb-1.5 block text-sm font-medium">
+            {'\u00a0'}
+          </span>
+        )
       )}
       <div
         ref={fieldRef}

@@ -7,6 +7,7 @@ import {
   expectMirrored,
   expectTextContrast,
 } from '../storybook-helpers';
+import { DatePicker } from './DatePicker';
 import { TimePicker } from './TimePicker';
 
 const meta = {
@@ -137,6 +138,16 @@ export const IconSitsOnTheStartEdgeInRightToLeft: Story = {
 /** `hourCycle="h12"`: 8:30 PM in every browser, `h23` 20:30; the value stays `20:30`. */
 export const TwelveHourClock: Story = {
   args: { label: 'Reminder', hourCycle: 'h12', defaultValue: '20:30' },
+};
+
+/** `labelSpace`: a time with no label of its own lines up with its date. */
+export const TimeNextToItsDate: Story = {
+  render: () => (
+    <div className="flex items-start gap-3">
+      <DatePicker label="Start date" defaultValue={new Date(2026, 4, 7)} />
+      <TimePicker aria-label="Start time" labelSpace defaultValue="09:00" />
+    </div>
+  ),
 };
 
 // ICU writes a narrow no-break space before AM and PM.
@@ -275,5 +286,16 @@ export const ErrorDescribesTheField: Story = {
     const input = field(canvas, 'Reminder time');
     await expect(input).toHaveAttribute('aria-invalid', 'true');
     await expect(input).toHaveAccessibleDescription('Time must be in the future.');
+  },
+};
+
+/** With `labelSpace`, the time's field sits level with its date's. */
+export const TimeLinesUpWithItsDate: Story = {
+  ...TimeNextToItsDate,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const date = canvas.getByRole('button', { name: /Start date/ }).getBoundingClientRect();
+    const time = field(canvas, 'Start time').getBoundingClientRect();
+    await expect(Math.abs(time.top - date.top)).toBeLessThanOrEqual(1);
   },
 };
