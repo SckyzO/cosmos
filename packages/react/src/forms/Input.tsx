@@ -139,10 +139,12 @@ export function Input({
           htmlFor={inputId}
           className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-300"
         >
-          {required ? (
+          {/* A label node goes in one span, so its parts flow as text, not as flex items; a string
+              stays a bare text node, as it always was. */}
+          {required || typeof label !== 'string' ? (
             <span>
               {label}
-              <RequiredMark />
+              {required && <RequiredMark />}
             </span>
           ) : (
             label
