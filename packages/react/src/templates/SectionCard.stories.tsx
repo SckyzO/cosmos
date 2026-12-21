@@ -33,6 +33,7 @@ import type { Intent } from '../ui/intent';
 import { ProgressRing } from '../ui/ProgressRing';
 import { SectionCard, type SectionCardIconTone, type SectionCardProps } from './SectionCard';
 import {
+  directionBox,
   endEdge,
   endOffset,
   expectMirrored,
@@ -1687,18 +1688,19 @@ export const FooterChecks: Story = {
 // ── Size ────────────────────────────────────────────────────────────────────
 
 const SIZES = [
-  { size: 'sm', padding: 16, gap: 12, hint: 'For dense dashboards.' },
-  { size: 'md', padding: 20, gap: 12, hint: 'The Monitoring panels.' },
-  { size: 'lg', padding: 24, gap: 16, hint: 'The default.' },
+  { size: 'xs', padding: 12, inline: 14, gap: 8, hint: 'For a column of small cards.' },
+  { size: 'sm', padding: 16, inline: 16, gap: 12, hint: 'For dense dashboards.' },
+  { size: 'md', padding: 20, inline: 20, gap: 12, hint: 'The Monitoring panels.' },
+  { size: 'lg', padding: 24, inline: 24, gap: 16, hint: 'The default.' },
 ] as const;
 
 const SizeCards = () => (
-  <div className="grid max-w-4xl gap-4 sm:grid-cols-3">
-    {SIZES.map(({ size, padding, hint }) => (
+  <div className="grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {SIZES.map(({ size, padding, inline, hint }) => (
       <SectionCard
         key={size}
         title={`size="${size}"`}
-        desc={`${padding} px`}
+        desc={padding === inline ? `${padding} px` : `${padding} × ${inline} px`}
         icon={Server}
         size={size}
       >
@@ -1708,7 +1710,10 @@ const SizeCards = () => (
   </div>
 );
 
-/** `size` sets the padding of the card, `sm` 16px, `md` 20px, `lg` 24px (default), and the gap under the header with it. */
+/**
+ * `size` sets the padding of the card, `xs` 12 by 14px, `sm` 16px, `md` 20px, `lg` 24px (default),
+ * and the gap under the header with it.
+ */
 export const Sizes: Story = { args: { title: '' }, render: () => <SizeCards /> };
 
 export const SizeChecks: Story = {
@@ -1716,18 +1721,173 @@ export const SizeChecks: Story = {
   args: { title: '' },
   render: () => <SizeCards />,
   play: async ({ canvas }) => {
-    for (const { size, padding, gap, hint } of SIZES) {
+    for (const { size, padding, inline, gap, hint } of SIZES) {
       const card = region(canvas, `size="${size}"`);
       const style = getComputedStyle(surfaceOf(card));
       await expect(style.paddingTop, size).toBe(`${padding}px`);
-      await expect(style.paddingLeft, size).toBe(`${padding}px`);
+      await expect(style.paddingLeft, size).toBe(`${inline}px`);
+      await expect(style.paddingRight, size).toBe(`${inline}px`);
       await expect(style.paddingBottom, size).toBe(`${padding}px`);
-      const desc = within(card).getByText(`${padding} px`);
+      const desc = within(card).getByText(/ px$/);
       const body = within(card).getByText(hint);
       await expect(
         body.getBoundingClientRect().top - desc.getBoundingClientRect().bottom,
         size
       ).toBeCloseTo(gap, 0);
+    }
+  },
+};
+
+const SectionLink = ({ children }: { children: ReactNode }) => (
+  <a
+    href="#"
+    className="text-brand-600 dark:text-brand-400 text-sm font-medium no-underline hover:underline"
+  >
+    {children}
+  </a>
+);
+
+/** A column of small cards, as on a host's overview: the link to the section ends the title's line. */
+const SmallCards = () => (
+  <div className="grid max-w-sm gap-3">
+    <SectionCard
+      size="xs"
+      as="h2"
+      title="Probes"
+      icon={Activity}
+      badge={<StatusBadge status="CRIT" />}
+      action={<SectionLink>Probes</SectionLink>}
+    >
+      <Words>1 of 9 probes fails: ipmi_sel.</Words>
+    </SectionCard>
+    <SectionCard
+      size="xs"
+      as="h2"
+      title="Jobs running on this node"
+      icon={Cpu}
+      action={<SectionLink>Jobs</SectionLink>}
+    >
+      <Words>3 jobs, 2 users.</Words>
+    </SectionCard>
+    <SectionCard
+      size="xs"
+      as="h2"
+      title="Identity"
+      collapsible
+      togglePosition="start"
+      action={<SectionLink>Inventory</SectionLink>}
+    >
+      <Words>c042 · rack C01 · rocky9</Words>
+    </SectionCard>
+  </div>
+);
+
+/**
+ * `size="xs"`: 12 by 14px of padding and 8px under the header, for a column of small cards. Its
+ * `action` keeps the end of the title's line on a phone too, where the other sizes put it under the
+ * title: keep it short, a link or an icon button.
+ */
+export const ExtraSmall: Story = { args: { title: '' }, render: () => <SmallCards /> };
+
+/**
+ * On a phone an `xs` card keeps its action at the end of the title's line, folding or not, and a
+ * long title wraps before the action moves; the page does not scroll sideways.
+ */
+export const MobileExtraSmallKeepsTheActionChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  args: { title: '' },
+  render: () => <SmallCards />,
+  play: async ({ canvas }) => {
+    expectNoHorizontalOverflow();
+    for (const [name, link] of [
+      ['Probes', 'Probes'],
+      ['Jobs running on this node', 'Jobs'],
+      ['Identity', 'Inventory'],
+    ] as const) {
+      const card = region(canvas, name);
+      const surface = surfaceOf(card);
+      const title = within(card).getByRole('heading', { name });
+      const action = within(card).getByRole('link', { name: link });
+      // On the title's first line, at the end of the card's padding.
+      await expect(action.getBoundingClientRect().top, name).toBeLessThan(
+        title.getBoundingClientRect().top + 12
+      );
+      // 14px of padding inside the card's 1px border.
+      await expect(endOffset(action, surface), name).toBeCloseTo(14 + 1, 0);
+    }
+  },
+};
+
+// `suffix` keeps the names of the regions apart when the cards are drawn twice.
+const ToggleCards = ({ suffix = '' }: { suffix?: string }) => (
+  <div className="grid max-w-3xl items-start gap-4 sm:grid-cols-2">
+    <SectionCard title={`Identity${suffix}`} icon={Server} collapsible togglePosition="start">
+      <Words>c042 · rack C01 · rocky9</Words>
+    </SectionCard>
+    <SectionCard
+      title={`Network${suffix}`}
+      collapsible
+      togglePosition="start"
+      defaultOpen={false}
+      action={<ViewAll />}
+    >
+      <Words>Two links, one bond.</Words>
+    </SectionCard>
+  </div>
+);
+
+/**
+ * `togglePosition="start"` puts the fold toggle before the title, as a disclosure: its chevron
+ * points toward the end of the line while the card is folded, and down once open.
+ */
+export const ToggleAtTheStart: Story = { args: { title: '' }, render: () => <ToggleCards /> };
+
+/**
+ * The toggle comes first, before the icon and the title, in the reading order and on the line,
+ * centred on the title's line; its chevron points to the end of the line while folded (left in
+ * right to left) and down once open, and it still folds the body.
+ */
+export const ToggleAtTheStartChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { title: '' },
+  render: () => (
+    <>
+      {(['ltr', 'rtl'] as const).map((dir) => (
+        <div key={dir} dir={dir} data-direction={dir} className="mb-4">
+          <ToggleCards suffix={` ${dir}`} />
+        </div>
+      ))}
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const box = directionBox(canvasElement, dir);
+      const card = within(box).getByRole('region', { name: `Identity ${dir}` });
+      const surface = surfaceOf(card);
+      const toggle = within(card).getByRole('button', { name: `Toggle Identity ${dir}` });
+      const title = within(card).getByRole('heading', { name: `Identity ${dir}` });
+      const chevron = toggle.querySelector('svg')!;
+      await expect(
+        Boolean(toggle.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING),
+        dir
+      ).toBe(true);
+      await expect(startOffset(toggle, surface), dir).toBeLessThan(startOffset(title, surface));
+      const t = toggle.getBoundingClientRect();
+      const h = title.getBoundingClientRect();
+      await expect(
+        Math.abs((t.top + t.bottom) / 2 - (h.top + h.bottom) / 2),
+        dir
+      ).toBeLessThanOrEqual(1);
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      await expect(getComputedStyle(chevron).rotate, dir).toBe('none');
+      await userEvent.click(toggle);
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await expect(getComputedStyle(chevron).rotate, dir).toBe(dir === 'ltr' ? '-90deg' : '90deg');
+      // The folded card of the pair starts folded, the same way.
+      const folded = within(box).getByRole('button', { name: `Toggle Network ${dir}` });
+      await expect(folded).toHaveAttribute('aria-expanded', 'false');
+      await userEvent.click(toggle);
     }
   },
 };
