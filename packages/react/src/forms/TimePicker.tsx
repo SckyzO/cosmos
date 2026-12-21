@@ -30,7 +30,7 @@ import {
 } from './fieldRecipe';
 import { FieldMessage } from './FieldMessage';
 import { RequiredMark } from './RequiredMark';
-import { createTimeText, localeHourCycle, timeOptions } from './timeText';
+import { createTimeText, localeHourCycle, optionNear, timeOptions } from './timeText';
 
 export type TimePickerProps = Omit<
   ComponentPropsWithRef<'input'>,
@@ -145,14 +145,16 @@ export function TimePicker({
   });
   const time = timeState ?? '';
 
-  // What the field shows: the time as the field writes it, or the text being typed. The typed
-  // text stays while it still reads as the time; a time set from outside replaces it.
+  // What the field shows: the time as the field writes it, or the text being typed. The text a
+  // person is typing stays while it still reads as the time; a time set from outside, or a change
+  // of clock, rewrites the field.
   const shown = text.format(time);
   const [draft, setDraft] = useState(shown);
+  const [editing, setEditing] = useState(false);
   const [lastShown, setLastShown] = useState(shown);
   if (shown !== lastShown) {
     setLastShown(shown);
-    if (text.parse(draft, false) !== time) setDraft(shown);
+    if (!editing || text.parse(draft, false) !== time) setDraft(shown);
   }
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -164,16 +166,13 @@ export function TimePicker({
 
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  // The option of a time, or the first one after it, or the last.
-  const optionOf = (at: string) => {
-    const exact = times.indexOf(at);
-    if (exact !== -1) return exact;
-    const after = times.findIndex((option) => option > at);
-    return after === -1 ? times.length - 1 : after;
-  };
-  const openList = () => {
-    if (disabled || times.length === 0) return;
-    setActive(time ? optionOf(time) : 0);
+  // Whether the person chose the active option (an arrow, the pointer) since the text last changed:
+  // only then does Enter take it rather than what was typed.
+  const [chosen, setChosen] = useState(false);
+  const openList = (byArrow: boolean) => {
+    if (disabled || rest.readOnly || times.length === 0) return;
+    setActive(time ? optionNear(times, time) : 0);
+    setChosen(byArrow);
     setOpen(true);
   };
 
@@ -186,17 +185,24 @@ export function TimePicker({
   }, [open, active]);
 
   // Every change goes through the input's own change event: typed, picked or completed on leaving.
+  // What the field enters itself is not the person typing.
+  const entering = useRef(false);
   const enterText = (next: string) => {
-    if (inputRef.current) setNativeValue(inputRef.current, next);
+    if (!inputRef.current) return;
+    entering.current = true;
+    setNativeValue(inputRef.current, next);
+    entering.current = false;
   };
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const typed = e.target.value;
     setDraft(typed);
+    if (!entering.current) setEditing(true);
+    setChosen(false);
     const read = text.parse(typed, true);
     if (read === null) return;
     if (read !== time) setTime(read, e);
-    if (read && open) setActive(optionOf(read));
+    if (read && open) setActive(optionNear(times, read));
   };
 
   const pick = (option: string) => {
@@ -207,6 +213,7 @@ export function TimePicker({
   // Leaving the field (or Enter on it) settles the text: a bare hour is a time now, what is no
   // time goes back to the value, and a time is written as the field writes it.
   const settle = () => {
+    setEditing(false);
     const read = text.parse(draft, false);
     if (read !== null && read !== time) enterText(text.format(read));
     else setDraft(shown);
@@ -217,16 +224,21 @@ export function TimePicker({
     if (e.defaultPrevented) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      if (!open) openList();
-      else
+      if (!open) openList(true);
+      else {
+        setChosen(true);
         setActive((index) =>
           Math.min(Math.max(index + (e.key === 'ArrowDown' ? 1 : -1), 0), times.length - 1)
         );
+      }
     } else if (e.key === 'Enter') {
-      if (open && times[active] !== undefined) {
+      if (open && chosen && times[active] !== undefined) {
         e.preventDefault();
         pick(times[active]);
-      } else settle();
+      } else {
+        settle();
+        setOpen(false);
+      }
     } else if (e.key === 'Tab') {
       setOpen(false);
     }
@@ -240,7 +252,7 @@ export function TimePicker({
 
   const handleClick = (e: MouseEvent<HTMLInputElement>) => {
     onClick?.(e);
-    if (!e.defaultPrevented && !open) openList();
+    if (!e.defaultPrevented && !open) openList(false);
   };
 
   return (
@@ -315,7 +327,11 @@ export function TimePicker({
             className
           )}
         />
-        {name !== undefined && <input type="hidden" name={name} value={time} />}
+        {name !== undefined && (
+          // The form's value, HH:MM, sent as the field would be: not while disabled, and to the
+          // form the field names.
+          <input type="hidden" name={name} value={time} disabled={disabled} form={rest.form} />
+        )}
       </div>
       {/* Focus stays in the input (aria-activedescendant); Escape closes the list as the top
           overlay of the stack, so a dialog around the field stays open. */}
@@ -342,7 +358,10 @@ export function TimePicker({
               data-index={index}
               role="option"
               aria-selected={option === time}
-              onMouseEnter={() => setActive(index)}
+              onMouseEnter={() => {
+                setActive(index);
+                setChosen(true);
+              }}
               onMouseDown={(e) => {
                 // Before the input's blur: the focus stays in the field.
                 e.preventDefault();

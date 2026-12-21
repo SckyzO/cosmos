@@ -142,3 +142,23 @@ export const timeOptions = (step: number, min?: string, max?: string): string[] 
   for (let offset = 0; offset <= span; offset += every) times.push(toTime((from + offset) % DAY));
   return times;
 };
+
+/**
+ * The index in `times` (a list from `timeOptions`) of the option for `time`: its own, else the next
+ * one along the list, else the nearer of the list's two ends. A list that runs over midnight is
+ * followed as it runs.
+ */
+export const optionNear = (times: string[], time: string): number => {
+  const exact = times.indexOf(time);
+  if (exact !== -1) return exact;
+  const at = toMinutes(time);
+  const first = toMinutes(times[0]);
+  if (at === null || first === null) return 0;
+  // How far along the list a time is, from its first option.
+  const along = (minutes: number) => (minutes - first + DAY) % DAY;
+  const offset = along(at);
+  const next = times.findIndex((option) => along(toMinutes(option) ?? first) >= offset);
+  if (next !== -1) return next;
+  const last = along(toMinutes(times[times.length - 1]) ?? first);
+  return DAY - offset < offset - last ? 0 : times.length - 1;
+};

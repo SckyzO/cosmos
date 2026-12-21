@@ -299,3 +299,75 @@ export const TimeLinesUpWithItsDate: Story = {
     await expect(Math.abs(time.top - date.top)).toBeLessThanOrEqual(1);
   },
 };
+
+/** Typed with the list open, Enter takes what was typed, not the option the list was on. */
+export const EnterTakesWhatWasTyped: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { hourCycle: 'h23', step: 30, onChange: fn() },
+  play: async ({ args, canvas }) => {
+    const input = field(canvas, 'Time');
+    await userEvent.click(input);
+    await userEvent.type(input, '8{Enter}');
+    await expect(args.onChange).toHaveBeenLastCalledWith('08:00', expect.anything());
+    await expect(input.value).toBe('08:00');
+    await userEvent.clear(input);
+    await userEvent.click(input);
+    await userEvent.type(input, '8:31{Enter}');
+    await expect(args.onChange).toHaveBeenLastCalledWith('08:31', expect.anything());
+    await expect(input.value).toBe('08:31');
+  },
+};
+
+/** The form value follows the field: none from a disabled one, and to the form it names. */
+export const FormValueFollowsTheField: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <>
+      <form aria-label="Inside">
+        <TimePicker label="Locked" name="locked" disabled defaultValue="20:30" />
+      </form>
+      <form id="outside" aria-label="Outside" />
+      <TimePicker label="Away" name="away" form="outside" defaultValue="07:15" />
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const inside = canvas.getByRole('form', { name: 'Inside' }) as HTMLFormElement;
+    await expect(new FormData(inside).has('locked')).toBe(false);
+    const outside = canvas.getByRole('form', { name: 'Outside' }) as HTMLFormElement;
+    await expect(new FormData(outside).get('away')).toBe('07:15');
+  },
+};
+
+/** A read-only field opens no list. */
+export const ReadOnlyOpensNoList: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { readOnly: true, defaultValue: '09:00' },
+  play: async ({ canvas }) => {
+    const input = field(canvas, 'Time');
+    await userEvent.click(input);
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(within(document.body).queryByRole('listbox')).toBeNull();
+    await expect(input).toHaveAttribute('aria-expanded', 'false');
+  },
+};
+
+/** A change of clock rewrites the field at once. */
+export const ClockChangeRewritesTheField: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => {
+    const [cycle, setCycle] = useState<'h12' | 'h23'>('h12');
+    return (
+      <>
+        <TimePicker label="At" hourCycle={cycle} defaultValue="20:30" />
+        <button type="button" onClick={() => setCycle('h23')}>
+          24 hours
+        </button>
+      </>
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(plain(field(canvas, 'At').value)).toBe('8:30 PM');
+    await userEvent.click(canvas.getByRole('button', { name: '24 hours' }));
+    await expect(field(canvas, 'At').value).toBe('20:30');
+  },
+};

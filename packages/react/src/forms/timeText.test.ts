@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createTimeText, localeHourCycle, timeOptions } from './timeText';
+import { createTimeText, localeHourCycle, optionNear, timeOptions } from './timeText';
 
 // ICU writes a narrow no-break space before AM and PM.
 const plain = (text: string) => text.replace(/[\u202f\u00a0]/g, ' ');
@@ -129,5 +129,26 @@ describe('timeOptions', () => {
       '01:00',
       '02:00',
     ]);
+  });
+});
+
+describe('optionNear', () => {
+  it("is the time's option, else the next one", () => {
+    const times = timeOptions(30, '08:00', '18:00');
+    expect(times[optionNear(times, '09:00')]).toBe('09:00');
+    expect(times[optionNear(times, '09:10')]).toBe('09:30');
+  });
+
+  it('takes the nearer end for a time outside the list', () => {
+    const times = timeOptions(60, '08:00', '18:00');
+    expect(times[optionNear(times, '07:00')]).toBe('08:00');
+    expect(times[optionNear(times, '19:00')]).toBe('18:00');
+  });
+
+  it('follows a list that runs over midnight', () => {
+    const times = timeOptions(30, '22:00', '02:00');
+    expect(times[optionNear(times, '00:15')]).toBe('00:30');
+    expect(times[optionNear(times, '23:10')]).toBe('23:30');
+    expect(times[optionNear(times, '21:00')]).toBe('22:00');
   });
 });
