@@ -617,7 +617,7 @@ export const IntentColorsEachVariant: Story = {
       'hover:bg-red-700',
       'text-white',
       'shadow-sm',
-      'disabled:opacity-50'
+      'disabled:bg-gray-100'
     );
     await expect(button('primary danger')).not.toHaveClass('bg-brand-500');
     // The other emphases get a red counterpart in their own style.
@@ -976,5 +976,52 @@ export const PressSkipsMotionWhenReduced: Story = {
     const primary = canvas.getByRole('button', { name: 'Primary' });
     await expect(transitionMs(primary)).toBe(0);
     await expect(pressed(primary)).toBe(PUSHED);
+  },
+};
+
+/**
+ * A disabled primary button is drawn in a neutral grey, whatever its intent: it looks as disabled
+ * as the secondary button beside it, where the half-strength accent still looked clickable. A
+ * loading one keeps its colour: it is busy, not refused.
+ */
+export const DisabledPrimaryLooksDisabledChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Wrap>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button>enabled</Button>
+        {INTENTS.map((intent) => (
+          <Button key={intent} intent={intent} disabled>
+            {`disabled ${intent}`}
+          </Button>
+        ))}
+        <Button variant="secondary" disabled>
+          disabled secondary
+        </Button>
+        <Button loading>loading</Button>
+      </div>
+    </Wrap>
+  ),
+  play: async ({ canvas }) => {
+    const look = (name: string) => {
+      const style = getComputedStyle(canvas.getByRole('button', { name }));
+      return { background: style.backgroundColor, color: style.color, shadow: style.boxShadow };
+    };
+    const grey = look('disabled brand');
+    for (const intent of INTENTS) await expect(look(`disabled ${intent}`)).toEqual(grey);
+    // No shadow: every layer Tailwind composes is transparent.
+    const layers = grey.shadow.match(/rgba?\([^)]*\)/g) ?? [];
+    await expect(layers.every((layer) => /,\s*0\)$/.test(layer))).toBe(true);
+    await expect(grey.background).not.toBe(look('enabled').background);
+    // Not faded: the grey is the whole look.
+    await expect(
+      getComputedStyle(canvas.getByRole('button', { name: 'disabled danger' })).opacity
+    ).toBe('1');
+    // Hovering it changes nothing.
+    const brand = canvas.getByRole('button', { name: 'disabled brand' });
+    await userEvent.hover(brand);
+    await expect(getComputedStyle(brand).backgroundColor).toBe(grey.background);
+    // A loading primary keeps its accent.
+    await expect(look('loading').background).not.toBe(grey.background);
   },
 };

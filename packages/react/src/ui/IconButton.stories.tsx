@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Bell, Settings, Trash2 } from 'lucide-react';
-import { expect, fn, userEvent } from 'storybook/test';
+import { Bell, ExternalLink, Settings, Trash2 } from 'lucide-react';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { expectFocusRing } from '../storybook-helpers';
 import { IconButton } from './IconButton';
 
@@ -72,5 +72,73 @@ export const ClickChecks: Story = {
   play: async ({ args, canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Settings' }));
     await expect(args.onClick).toHaveBeenCalledTimes(1);
+  },
+};
+
+/**
+ * `tooltip` shows the button's name on hover and keyboard focus, for a sighted user who cannot
+ * guess what the icon does. A text of its own says more, and describes the button.
+ */
+export const WithTooltip: Story = {
+  render: () => (
+    <div className="flex items-center gap-3 p-12">
+      <IconButton variant="outline" aria-label="Open in Grafana" tooltip>
+        <ExternalLink />
+      </IconButton>
+      <IconButton aria-label="Settings" tooltip="Theme, language and density">
+        <Settings />
+      </IconButton>
+      <IconButton aria-label="Notifications">
+        <Bell />
+      </IconButton>
+    </div>
+  ),
+};
+
+// Tooltips render at the end of the page.
+const page = within(document.body);
+
+export const WithTooltipChecks: Story = {
+  ...WithTooltip,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const grafana = canvas.getByRole('button', { name: 'Open in Grafana' });
+    // `true`: the name, shown on hover; not linked as a description, which would repeat it.
+    await userEvent.hover(grafana);
+    const nameTip = await page.findByRole('tooltip', { name: 'Open in Grafana' });
+    await waitFor(() => expect(nameTip).toBeVisible());
+    await expect(grafana).toHaveAccessibleDescription('');
+    await userEvent.unhover(grafana);
+    await waitFor(() => expect(nameTip).not.toBeVisible());
+    // A text of its own: shown on keyboard focus too, and read as the button's description.
+    const settings = canvas.getByRole('button', { name: 'Settings' });
+    settings.focus();
+    const ownTip = page.getByRole('tooltip', { name: 'Theme, language and density' });
+    await waitFor(() => expect(ownTip).toBeVisible());
+    await expect(settings).toHaveAccessibleDescription('Theme, language and density');
+    // No tooltip without the prop.
+    await expect(page.getAllByRole('tooltip', { hidden: true })).toHaveLength(2);
+  },
+};
+
+/** The ref still reaches the button inside the tooltip's wrapper. */
+export const TooltipKeepsTheRefChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <IconButton
+      aria-label="Settings"
+      tooltip
+      ref={(node) => {
+        if (node) node.dataset.refd = 'yes';
+      }}
+    >
+      <Settings />
+    </IconButton>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Settings' })).toHaveAttribute(
+      'data-refd',
+      'yes'
+    );
   },
 };

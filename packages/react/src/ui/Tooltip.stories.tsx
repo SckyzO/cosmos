@@ -198,6 +198,30 @@ export const KeyboardFocusShowsTooltip: Story = {
   },
 };
 
+/**
+ * `describeTrigger={false}`: a tooltip that only repeats the trigger's name (an icon button's) is
+ * not linked as its description, which would read the name twice. It still shows.
+ */
+export const NameTooltipDescribesNothingChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Wrap>
+      <Tooltip content="Search" describeTrigger={false}>
+        <Button variant="secondary" size="sm" icon={Search} aria-label="Search" />
+      </Tooltip>
+    </Wrap>
+  ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole('button', { name: 'Search' });
+    await userEvent.tab();
+    await expect(trigger).toHaveFocus();
+    await waitFor(() => expect(page.getByRole('tooltip')).toBeVisible());
+    await expect(page.getByRole('tooltip')).toHaveTextContent('Search');
+    await expect(trigger).not.toHaveAttribute('aria-describedby');
+    await expect(trigger).toHaveAccessibleDescription('');
+  },
+};
+
 /** Escape also closes a tooltip opened by the pointer, wherever focus is. */
 export const EscapeClosesHoveredTooltip: Story = {
   tags: ['!dev'],

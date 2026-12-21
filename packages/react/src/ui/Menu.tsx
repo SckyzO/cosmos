@@ -263,11 +263,13 @@ const MenuContent = ({
 export type MenuGroupProps = {
   /** Heading of the group. The group is named by it. */
   label?: string;
+  /** An icon drawn before the heading, in its colour. Decoration: the group stays named by `label`. */
+  icon?: ComponentType<{ className?: string }>;
   className?: string;
   children: ReactNode;
 };
 
-const MenuGroup = ({ label, className, children }: MenuGroupProps) => {
+const MenuGroup = ({ label, icon: Icon, className, children }: MenuGroupProps) => {
   const labelId = useId();
   return (
     <div role="group" aria-labelledby={label ? labelId : undefined} className={className}>
@@ -277,8 +279,9 @@ const MenuGroup = ({ label, className, children }: MenuGroupProps) => {
           size="md"
           id={labelId}
           role="presentation"
-          className="px-4 pt-2 pb-1"
+          className={clsx('px-4 pt-2 pb-1', Icon && 'flex items-center gap-1.5')}
         >
+          {Icon && <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />}
           <bdi>{label}</bdi>
         </SectionLabel>
       )}
@@ -305,6 +308,7 @@ export type MenuItemProps = Omit<
   badge?: ReactNode;
   /**
    * A second line under the label, in muted text: a sentence on what the item does. It wraps. The
+   * label above it turns weight 500, in the primary text colour (a danger item's stays red). The
    * item stays named by its label alone, and the description is linked with `aria-describedby`.
    */
   description?: ReactNode;
@@ -372,7 +376,10 @@ function MenuItem({
       )}
       {described ? (
         <span className="min-w-0 flex-1">
-          <span className="block">
+          {/* Over a description, the name stands out: a title over its explanation. */}
+          <span
+            className={clsx('block font-medium', !danger && 'text-[var(--color-text-primary)]')}
+          >
             <bdi>{children}</bdi>
           </span>
           <span

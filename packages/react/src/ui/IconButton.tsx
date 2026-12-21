@@ -1,6 +1,7 @@
 import { clsx } from 'clsx';
-import type { ComponentPropsWithRef } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 import type { Intent } from './intent';
+import { Tooltip } from './Tooltip';
 
 // A button has a name: its text, or here its `aria-label` or the elements `aria-labelledby` points at.
 type Named =
@@ -28,6 +29,13 @@ export type IconButtonProps = Omit<
      * list of delete buttons does not shout.
      */
     intent?: Extract<Intent, 'neutral' | 'danger'>;
+    /**
+     * A `Tooltip` on hover and keyboard focus. `true` shows the button's `aria-label`, so a sighted
+     * user learns what the icon does (a button named by `aria-labelledby` has none to show: give it
+     * a text); a text of its own says more, and is also read as the button's description. Default:
+     * none.
+     */
+    tooltip?: boolean | ReactNode;
   };
 
 const SIZE = {
@@ -85,15 +93,27 @@ export const IconButton = ({
   variant,
   size,
   intent,
+  tooltip,
   type = 'button',
   className,
   ref,
   ...rest
-}: IconButtonProps) => (
-  <button
-    ref={ref}
-    type={type}
-    className={clsx(iconButtonClass({ variant, size, intent }), className)}
-    {...rest}
-  />
-);
+}: IconButtonProps) => {
+  const button = (
+    <button
+      ref={ref}
+      type={type}
+      className={clsx(iconButtonClass({ variant, size, intent }), className)}
+      {...rest}
+    />
+  );
+  const name = rest['aria-label'];
+  const content = tooltip === true ? name : tooltip === false ? undefined : tooltip;
+  if (content === undefined || content === null || content === '') return button;
+  // A tooltip that shows the name is not linked as the description: the name would be read twice.
+  return (
+    <Tooltip content={content} describeTrigger={content !== name}>
+      {button}
+    </Tooltip>
+  );
+};

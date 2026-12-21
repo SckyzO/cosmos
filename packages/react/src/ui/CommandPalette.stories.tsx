@@ -567,6 +567,127 @@ export const RichItemsChecks: Story = {
   },
 };
 
+/**
+ * A disabled item and its reason: the reason is the option's description, read after its name,
+ * never glued to it.
+ */
+export const DescriptionDescribesTheOptionChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <CommandPalette open onOpenChange={() => {}} hotkey={null}>
+      <CommandPalette.Input placeholder="Search" />
+      <CommandPalette.List>
+        <CommandPalette.Group heading="c[001-017]">
+          <CommandPalette.Item value="show">Show these hosts</CommandPalette.Item>
+          <CommandPalette.Item
+            value="reset"
+            disabled
+            description="Admin only on more than one node."
+          >
+            Power reset…
+          </CommandPalette.Item>
+        </CommandPalette.Group>
+      </CommandPalette.List>
+    </CommandPalette>
+  ),
+  play: async () => {
+    const option = await within(document.body).findByRole('option', { name: 'Power reset…' });
+    await expect(option).toHaveAccessibleDescription('Admin only on more than one node.');
+    // Still drawn under the name.
+    await expect(within(option).getByText('Admin only on more than one node.')).toBeVisible();
+  },
+};
+
+/** The items of a group, as the options of the list show them, top to bottom. */
+const optionNames = (group: HTMLElement) =>
+  within(group)
+    .getAllByRole('option')
+    .map((option) => option.textContent);
+
+/**
+ * A search sorts the enabled items of a group by match and keeps the disabled ones after them:
+ * cmdk moves only the enabled items, which left a disabled one above them.
+ */
+export const DisabledItemsStayLastWhileSearchingChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <CommandPalette open onOpenChange={() => {}} hotkey={null}>
+      <CommandPalette.Input placeholder="Search" />
+      <CommandPalette.List>
+        <CommandPalette.Group heading="17 nodes">
+          <CommandPalette.Item value="Show these hosts">Show these hosts</CommandPalette.Item>
+          <CommandPalette.Item value="Power reset" disabled>
+            Power reset
+          </CommandPalette.Item>
+          <CommandPalette.Item value="Set state">Set state</CommandPalette.Item>
+          <CommandPalette.Item value="Resume">Resume</CommandPalette.Item>
+        </CommandPalette.Group>
+        <CommandPalette.Item value="Sessions" disabled>
+          Sessions
+        </CommandPalette.Item>
+        <CommandPalette.Item value="Search logs">Search logs</CommandPalette.Item>
+      </CommandPalette.List>
+    </CommandPalette>
+  ),
+  play: async () => {
+    const body = within(document.body);
+    const group = await body.findByRole('group', { name: '17 nodes' });
+    await userEvent.type(body.getByRole('combobox'), 's');
+    await waitFor(() =>
+      expect(optionNames(group)).toEqual(['Show these hosts', 'Set state', 'Resume', 'Power reset'])
+    );
+    // Items outside any group, too.
+    const loose = body
+      .getAllByRole('option')
+      .filter((option) => !group.contains(option))
+      .map((option) => option.textContent);
+    await expect(loose).toEqual(['Search logs', 'Sessions']);
+  },
+};
+
+/** Results the host filters and orders itself, as they come from a server. */
+const SERVER_RESULTS = [
+  { name: 'Show these hosts', disabled: false },
+  { name: 'Power reset', disabled: true },
+  { name: 'Set state', disabled: false },
+  { name: 'Resume', disabled: false },
+];
+
+/** With `shouldFilter={false}` cmdk sorts nothing: the items keep the host's order, disabled ones too. */
+export const HostOrderKeptWithoutFilteringChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: function Render() {
+    const [search, setSearch] = useState('');
+    const results = SERVER_RESULTS.filter((result) =>
+      result.name.toLowerCase().includes(search.toLowerCase())
+    );
+    return (
+      <CommandPalette open onOpenChange={() => {}} hotkey={null} shouldFilter={false}>
+        <CommandPalette.Input placeholder="Search" value={search} onValueChange={setSearch} />
+        <CommandPalette.List>
+          <CommandPalette.Group heading="Results">
+            {results.map((result) => (
+              <CommandPalette.Item key={result.name} value={result.name} disabled={result.disabled}>
+                {result.name}
+              </CommandPalette.Item>
+            ))}
+          </CommandPalette.Group>
+        </CommandPalette.List>
+      </CommandPalette>
+    );
+  },
+  play: async () => {
+    const body = within(document.body);
+    const group = await body.findByRole('group', { name: 'Results' });
+    await userEvent.type(body.getByRole('combobox'), 'e');
+    await waitFor(() => expect(optionNames(group)).toHaveLength(4));
+    await userEvent.type(body.getByRole('combobox'), 's');
+    await waitFor(() =>
+      expect(optionNames(group)).toEqual(['Show these hosts', 'Power reset', 'Resume'])
+    );
+  },
+};
+
 /** The close button of the input calls `onClose`; without the prop there is none. */
 export const CloseButtonClosesThePalette: Story = {
   tags: ['!dev', '!autodocs'],
@@ -885,7 +1006,9 @@ export const DialogFromPaletteChecks: Story = {
     const button = within(canvasElement).getByRole('button', { name: 'Open palette' });
     await userEvent.click(button);
     await userEvent.click(await body.findByRole('option', { name: 'Settings' }));
-    await body.findByRole('dialog', { name: 'Settings' });
+    const modal = await body.findByRole('dialog', { name: 'Settings' });
+    // The palette lets go of the focus the modal took as it opened, in the same update.
+    await expect(modal).toContainElement(document.activeElement as HTMLElement);
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(body.queryByRole('dialog', { name: 'Settings' })).toBeNull());
     await waitFor(() => expect(button).toHaveFocus());
