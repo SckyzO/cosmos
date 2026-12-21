@@ -1,11 +1,22 @@
 import { clsx } from 'clsx';
 import { ChevronDown, CircleCheck } from 'lucide-react';
-import { useId, type ComponentPropsWithRef } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentPropsWithRef,
+  type ElementType,
+} from 'react';
 import { useFieldA11y } from './fieldA11y';
 import {
   FIELD_ICON_END,
   FIELD_ICON_SIZE,
+  FIELD_ICON_START,
   FIELD_PAD_START,
+  FIELD_PAD_START_ICON,
   FIELD_PAD_END_ICON,
   fieldClass,
   type FieldSize,
@@ -13,8 +24,20 @@ import {
 import { FieldHelp } from './FieldHelp';
 import { fieldHelp } from './fieldHelpModel';
 import { RequiredMark } from './RequiredMark';
+import { mergeRefs } from '../ui/mergeRefs';
 
-export type SelectOption = { value: string; label: string; disabled?: boolean };
+export type SelectOption = {
+  value: string;
+  label: string;
+  disabled?: boolean;
+  /**
+   * Icon of the option (lucide-react). The closed field shows it at its start while the option is
+   * picked, in place of the Select's `icon`. In the open list it is drawn before the label where
+   * the browser draws that list from CSS (`appearance: base-select`, Chromium); the native list of
+   * other browsers shows the label alone.
+   */
+  icon?: ElementType;
+};
 
 // The open list. A browser that can draw it itself (`appearance: base-select`, Chromium) gives it
 // the look of the field listboxes (Combobox): the same panel, rows of `py-row-8 px-3`, a check
@@ -105,6 +128,11 @@ export type SelectProps = Omit<ComponentPropsWithRef<'select'>, 'children' | 'si
    * `size` attribute (the number of visible rows), which is omitted from the props.
    */
   size?: FieldSize;
+  /**
+   * Icon at the start of the field (lucide-react), as on Input. An option's own `icon` takes its
+   * place while that option is picked.
+   */
+  icon?: ElementType;
   /** Marks the field required: an asterisk after the label, `required` and `aria-required` on the select. */
   required?: boolean;
   /**
@@ -148,9 +176,11 @@ export function Select({
   size = 'md',
   required,
   fullWidth = true,
+  icon: FieldIcon,
   className,
   id,
   ref,
+  onChange,
   'aria-label': ariaLabel,
   'aria-labelledby': labelledBy,
   'aria-describedby': describedBy,
@@ -171,6 +201,38 @@ export function Select({
   // without a default value the placeholder would never show.
   const defaultValue =
     rest.defaultValue ?? (placeholder && rest.value === undefined ? '' : undefined);
+  // The icon of the closed field is the picked option's. Uncontrolled, the select alone knows which
+  // that is: it is read once mounted and when the options change (the browser's own pick when no
+  // default matches, or when the picked option leaves the list), on each change, and after a reset
+  // of its form.
+  const anyIcon = FieldIcon !== undefined || options.some((opt) => opt.icon !== undefined);
+  const selectRef = useRef<HTMLSelectElement>(null);
+  const [ownPick, setOwnPick] = useState(() =>
+    defaultValue === undefined ? options.find((opt) => !opt.disabled)?.value : String(defaultValue)
+  );
+  useLayoutEffect(() => {
+    const shown = selectRef.current?.value;
+    if (anyIcon && shown !== undefined && shown !== ownPick) setOwnPick(shown);
+  }, [anyIcon, ownPick, options]);
+  useEffect(() => {
+    const form = selectRef.current?.form;
+    if (!anyIcon || !form) return;
+    // The reset event comes before the reset: the value is read once it is done.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onReset = () => {
+      timer = setTimeout(() => selectRef.current && setOwnPick(selectRef.current.value));
+    };
+    form.addEventListener('reset', onReset);
+    return () => {
+      form.removeEventListener('reset', onReset);
+      clearTimeout(timer);
+    };
+  }, [anyIcon]);
+  // One callback for the life of the caller's ref: a new one each render would detach and attach
+  // the caller's ref again.
+  const selectRefs = useMemo(() => mergeRefs(selectRef, ref), [ref]);
+  const picked = rest.value === undefined ? ownPick : String(rest.value);
+  const ShownIcon = options.find((opt) => opt.value === picked)?.icon ?? FieldIcon;
   return (
     <div className={fullWidth ? 'block' : 'inline-block'}>
       {label && (
@@ -183,8 +245,18 @@ export function Select({
         </label>
       )}
       <div className="relative">
+        {ShownIcon && (
+          <ShownIcon
+            aria-hidden
+            className={clsx(
+              'pointer-events-none absolute top-1/2 -translate-y-1/2 text-gray-400',
+              FIELD_ICON_START[size],
+              FIELD_ICON_SIZE[size]
+            )}
+          />
+        )}
         <select
-          ref={ref}
+          ref={selectRefs}
           id={selectId}
           aria-label={fieldA11y['aria-label']}
           aria-labelledby={fieldA11y['aria-labelledby']}
@@ -196,11 +268,15 @@ export function Select({
             BASE_SELECT,
             fieldClass({ size, invalid: !!error, success: !!successText }),
             successText ? FIELD_PAD_END_CHECK[size] : FIELD_PAD_END_ICON[size],
-            FIELD_PAD_START[size],
+            anyIcon ? FIELD_PAD_START_ICON[size] : FIELD_PAD_START[size],
             fullWidth && 'w-full',
             className
           )}
           {...rest}
+          onChange={(event) => {
+            if (anyIcon) setOwnPick(event.target.value);
+            onChange?.(event);
+          }}
           defaultValue={defaultValue}
         >
           {placeholder && (
@@ -208,14 +284,10 @@ export function Select({
               {placeholder}
             </option>
           )}
-          {options.map((opt) => (
-            <option
-              key={opt.value}
-              value={opt.value}
-              disabled={opt.disabled}
-              className={BASE_SELECT_OPTION}
-            >
-              {opt.label}
+          {options.map(({ value, label: text, disabled, icon: OptionIcon }) => (
+            <option key={value} value={value} disabled={disabled} className={BASE_SELECT_OPTION}>
+              {OptionIcon && <OptionIcon aria-hidden className="h-4 w-4 shrink-0" />}
+              {text}
             </option>
           ))}
         </select>

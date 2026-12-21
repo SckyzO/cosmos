@@ -33,3 +33,14 @@ export const CARD_LIFT_WITHIN = [
   'hover:-translate-y-0.5 hover:shadow-md',
   'has-focus-visible:-translate-y-0.5',
 ].join(' ');
+
+/**
+ * The same for a card that does not clip and holds its control: it keeps the strip of `CARD_LIFT`
+ * under the pointer, and rises on `:focus-visible` inside it (`OptionCard` with an action).
+ */
+export const CARD_LIFT_HOLDING = [
+  TIMING,
+  'hover:-translate-y-0.5 hover:shadow-md',
+  'hover:after:absolute hover:after:inset-x-0 hover:after:top-full hover:after:h-1',
+  'has-focus-visible:-translate-y-0.5',
+].join(' ');

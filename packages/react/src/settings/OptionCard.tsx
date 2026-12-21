@@ -1,6 +1,6 @@
 import { clsx } from 'clsx';
 import type { ReactNode, Ref } from 'react';
-import { CARD_LIFT } from '../ui/cardLift';
+import { CARD_LIFT, CARD_LIFT_HOLDING } from '../ui/cardLift';
 import { PICKER_SELECTED_BORDER, SelectedMark } from './SelectedMark';
 
 export type OptionCardProps = {
@@ -12,6 +12,14 @@ export type OptionCardProps = {
   desc?: string;
   /** Visual content rendered above the text — typically an icon, mockup, or preview. */
   preview?: ReactNode;
+  /**
+   * Content under the card, outside its radio: a line of state and a button that acts on the
+   * option ("Edited: 3 states", "Reset all"). It is not part of the radio's name, a click on it does
+   * not pick the option, and it is a Tab stop of its own after the radio. With an action the card
+   * is a frame holding the radio and the action; without, the card is the radio itself (in an
+   * element that draws no box, `display: contents`, which keeps the radio when an action comes).
+   */
+  action?: ReactNode;
   active?: boolean;
   onClick?: () => void;
   /** Roving tab stop, set by the picker's radio group. */
@@ -30,29 +38,74 @@ export const OptionCard = ({
   label,
   desc,
   preview,
+  action,
   active = false,
   onClick,
   tabIndex,
   className,
   ref,
-}: OptionCardProps) => (
-  <button
-    ref={ref}
-    type="button"
-    onClick={onClick && (() => onClick())}
-    role="radio"
-    aria-checked={active}
-    tabIndex={tabIndex}
-    aria-label={label}
-    className={clsx(
-      'focus-visible:focus-indicator relative flex flex-col items-center gap-2 rounded-xl border-2 px-2 py-3 transition-all',
-      CARD_LIFT,
-      active
-        ? clsx(PICKER_SELECTED_BORDER, 'bg-brand-50 dark:bg-brand-500/10')
-        : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600',
-      className
-    )}
-  >
+}: OptionCardProps) => {
+  const framed = action !== undefined && action !== null && action !== false;
+  // The card: its border, its picked state and its lift. With an action it is the frame, which
+  // draws the ring of the radio it holds.
+  const card = clsx(
+    'relative rounded-xl border-2 transition-all',
+    active
+      ? clsx(PICKER_SELECTED_BORDER, 'bg-brand-50 dark:bg-brand-500/10')
+      : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600',
+    className
+  );
+  const radio = (
+    <button
+      ref={ref}
+      type="button"
+      onClick={onClick && (() => onClick())}
+      role="radio"
+      aria-checked={active}
+      tabIndex={tabIndex}
+      aria-label={label}
+      className={clsx(
+        'flex flex-col items-center gap-2 px-2',
+        framed
+          ? 'w-full rounded-xl pt-3 pb-2 outline-hidden'
+          : clsx('focus-visible:focus-indicator py-3', CARD_LIFT, card)
+      )}
+    >
+      <OptionCardBody label={label} desc={desc} preview={preview} active={active} />
+      {!framed && active && <SelectedMark className="inset-e-1.5 absolute top-1.5" />}
+    </button>
+  );
+  // The radio stays the first child of one element whether there is an action or not, so a card
+  // that gains or loses its action keeps its radio, and the focus on it. Without an action that
+  // element draws no box: the radio is the card.
+  return (
+    <div
+      className={
+        framed
+          ? clsx(
+              'has-[>button:focus-visible]:focus-indicator flex flex-col',
+              CARD_LIFT_HOLDING,
+              card
+            )
+          : 'contents'
+      }
+    >
+      {radio}
+      {framed && (
+        <div className="flex flex-col items-center gap-1 px-2 pb-3 text-center">{action}</div>
+      )}
+      {framed && active && <SelectedMark className="inset-e-1.5 absolute top-1.5" />}
+    </div>
+  );
+};
+
+const OptionCardBody = ({
+  label,
+  desc,
+  preview,
+  active,
+}: Pick<OptionCardProps, 'label' | 'desc' | 'preview' | 'active'>) => (
+  <>
     {preview && <div className="flex h-10 w-10 items-center justify-center">{preview}</div>}
     <div className="text-center">
       <p
@@ -65,6 +118,5 @@ export const OptionCard = ({
       </p>
       {desc && <p className="text-3xs text-gray-600 dark:text-gray-400">{desc}</p>}
     </div>
-    {active && <SelectedMark className="inset-e-1.5 absolute top-1.5" />}
-  </button>
+  </>
 );

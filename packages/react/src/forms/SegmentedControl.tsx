@@ -1,5 +1,5 @@
 import { clsx } from 'clsx';
-import { useRef, type ElementType, type ReactNode, type Ref } from 'react';
+import { useId, useRef, type ElementType, type ReactNode, type Ref } from 'react';
 import { useFieldA11y, type FieldA11yProps } from './fieldA11y';
 import { onRadioGroupKeyDown, radioTabIndex } from './radioGroupA11y';
 import { Select } from './Select';
@@ -17,6 +17,18 @@ export type SegmentOption<T extends string> = {
    * name ("Active 4"). Not shown on an option that shows its icon alone (`iconOnly` and an `icon`).
    */
   badge?: ReactNode;
+  /**
+   * Offered but not available: drawn greyed out, `aria-disabled`, and never checked, by a click or
+   * an arrow key. It stays focusable, so an arrow key lands on it and the keyboard reaches its
+   * `disabledReason`; the next arrow moves on.
+   */
+  disabled?: boolean;
+  /**
+   * Why a `disabled` option is not available, short: shown in a tooltip on hover and keyboard focus
+   * and read as the radio's description. Under `narrow="select"`, the select's option is disabled
+   * and the reason is not shown.
+   */
+  disabledReason?: string;
 };
 
 export type SegmentedControlProps<T extends string> = FieldA11yProps & {
@@ -81,6 +93,7 @@ export const SegmentedControl = <T extends string>({
   ...a11y
 }: SegmentedControlProps<T>) => {
   const fieldA11y = useFieldA11y(a11y);
+  const reasonBase = useId();
   const [value, setValue] = useControllableState({
     value: valueProp,
     defaultValue,
@@ -147,6 +160,9 @@ export const SegmentedControl = <T extends string>({
         const glyph = iconOnly && Icon !== undefined;
         // The margin that sets the first and last pill in from the track's rounded ends.
         const edge = pills && clsx(i === 0 && 'ms-1.5', i === options.length - 1 && 'me-1.5');
+        const off = opt.disabled === true;
+        const reason = off && opt.disabledReason ? opt.disabledReason : undefined;
+        const reasonId = reason === undefined ? undefined : `${reasonBase}-${i}-reason`;
         const segment = (
           <button
             key={opt.value}
@@ -155,10 +171,14 @@ export const SegmentedControl = <T extends string>({
             role="radio"
             aria-checked={isActive}
             aria-label={glyph ? opt.label : undefined}
+            aria-disabled={off || undefined}
+            aria-describedby={reasonId}
             tabIndex={tabIndex}
-            onClick={() => setValue(opt.value)}
+            // A disabled option takes focus, from a click or an arrow key, and is never checked.
+            onClick={off ? undefined : () => setValue(opt.value)}
             className={clsx(
               'flex items-center font-medium transition-colors focus-visible:ring-inset',
+              off && 'cursor-not-allowed opacity-50',
               glyph ? 'justify-center' : 'gap-1.5',
               pills
                 ? clsx(
@@ -184,8 +204,14 @@ export const SegmentedControl = <T extends string>({
                 : clsx(
                     'focus-visible:focus-indicator',
                     pills
-                      ? 'text-[var(--color-text-muted)] hover:bg-gray-100 dark:hover:bg-white/5'
-                      : 'text-gray-500 hover:bg-gray-50 dark:text-gray-400 dark:hover:bg-white/5'
+                      ? clsx(
+                          'text-[var(--color-text-muted)]',
+                          !off && 'hover:bg-gray-100 dark:hover:bg-white/5'
+                        )
+                      : clsx(
+                          'text-gray-500 dark:text-gray-400',
+                          !off && 'hover:bg-gray-50 dark:hover:bg-white/5'
+                        )
                   )
             )}
           >
@@ -205,20 +231,28 @@ export const SegmentedControl = <T extends string>({
                 {opt.badge}
               </span>
             )}
+            {/* The reason the radio reads as its description; the tooltip shows it. */}
+            {reasonId && (
+              <span id={reasonId} hidden>
+                {reason}
+              </span>
+            )}
           </button>
         );
-        return glyph ? (
-          <span key={opt.value} className={clsx('flex', edge)}>
+        if (!glyph && reason === undefined) return segment;
+        return (
+          <span key={opt.value} className={clsx('flex', glyph && edge)}>
             {/* The tooltip points `aria-describedby` at itself on the element it wraps. On the radio
-                that would read the label a second time, as its description: it goes on a wrapper
-                that draws nothing, and the tooltip stays what a sighted pointer or keyboard user
-                gets. */}
-            <Tooltip content={opt.label}>
+                that would read the label, or the reason, a second time, as its description: it goes
+                on a wrapper that draws nothing, and the tooltip stays what a sighted pointer or
+                keyboard user gets. */}
+            <Tooltip
+              title={glyph && reason !== undefined ? opt.label : undefined}
+              content={reason ?? opt.label}
+            >
               <span className="contents">{segment}</span>
             </Tooltip>
           </span>
-        ) : (
-          segment
         );
       })}
     </div>
@@ -232,7 +266,11 @@ export const SegmentedControl = <T extends string>({
           // While nothing is picked the field shows an empty option, as the row shows no fill.
           options={[
             ...(anyChecked ? [] : [{ value: '', label: '', disabled: true }]),
-            ...options.map((opt) => ({ value: opt.value, label: opt.label })),
+            ...options.map((opt) => ({
+              value: opt.value,
+              label: opt.label,
+              disabled: opt.disabled,
+            })),
           ]}
           value={anyChecked ? value : ''}
           onChange={(event) => setValue(event.target.value as T)}

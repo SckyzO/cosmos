@@ -293,6 +293,24 @@ closed field is drawn by Cosmos in every browser. The open list is the browser's
 - For a list that looks the same in every browser, with typing to filter, descriptions or an icon on
   each option, use [`Combobox`](#combobox-with-typed-text).
 
+`icon` draws an icon at the start of the closed field, as on `Input`. An option's own `icon` takes
+its place while that option is picked, in every browser: the field follows the value, each change
+and the reset of its form. In the open list the option's icon is drawn before its label only where
+the browser draws that list from CSS; the system's list shows the label alone. An option holding an
+icon has it in its markup: in a test, `userEvent.selectOptions` picks it by its value, since it
+matches a text against the option's `innerHTML`.
+
+```tsx
+<Select
+  label="Kind"
+  icon={Tag}
+  options={[
+    { value: 'note', label: 'Note', icon: StickyNote },
+    { value: 'logbook', label: 'Logbook entry', icon: BookOpen },
+  ]}
+/>
+```
+
 ## Time range select
 
 Storybook: [Time Range Select](https://sckyzo.github.io/cosmos/?path=/docs/forms-time-range-select--docs).
@@ -885,6 +903,13 @@ A row of options can be too wide for a phone (a list of periods, of views). With
 options, value and `onChange`. The `Select` lists each option's `label`, without its icon or badge,
 and shows an empty field while no option is selected. The switch is CSS only, so a server render and
 the first frame agree. The default, `narrow="row"`, keeps the row at every width.
+
+An option can be offered and refused: `disabled` on a `SegmentOption` greys it out (`aria-disabled`),
+and `disabledReason` says why, in a tooltip on hover and keyboard focus and as the radio's
+description. The option stays focusable, so the keyboard reaches its reason: an arrow key lands on
+it without checking it, and the next one moves on; a click focuses it and checks nothing. Under
+`narrow="select"` the option is disabled in the `Select`, which cannot show the reason: say it
+elsewhere if a phone needs it.
 
 A `Radio`'s `description` (and the `description` of a `RadioGroup` option) is the radio's
 description, linked with `aria-describedby`, and not part of its name: a disabled choice reads as

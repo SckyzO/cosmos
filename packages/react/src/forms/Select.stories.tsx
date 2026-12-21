@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { createRef, useState } from 'react';
-import { expect, fn, userEvent } from 'storybook/test';
+import { createRef, useState, type ComponentProps } from 'react';
+import { BookOpen, Globe, StickyNote, Wrench } from 'lucide-react';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import {
   bothDirections,
   endOffset,
@@ -550,5 +551,218 @@ export const IconsSitOnTheEndEdgeInRightToLeft: Story = {
       expectMirrored(canvasElement, (box) => box.querySelectorAll('select ~ svg')[nth]);
     }
     expectMirrored(canvasElement, (box) => box.querySelector('select'));
+  },
+};
+
+// ── Icons (#752) ─────────────────────────────────────────────────────────────
+
+// Each icon says which it is, so a check can tell them apart.
+const NoteIcon = (props: ComponentProps<typeof StickyNote>) => (
+  <StickyNote data-icon="note" {...props} />
+);
+const LogbookIcon = (props: ComponentProps<typeof BookOpen>) => (
+  <BookOpen data-icon="logbook" {...props} />
+);
+const WrenchIcon = (props: ComponentProps<typeof Wrench>) => (
+  <Wrench data-icon="maintenance" {...props} />
+);
+const GlobeIcon = (props: ComponentProps<typeof Globe>) => <Globe data-icon="globe" {...props} />;
+
+const KINDS = [
+  { value: 'note', label: 'Note', icon: NoteIcon },
+  { value: 'logbook', label: 'Logbook entry', icon: LogbookIcon },
+  { value: 'maintenance', label: 'Maintenance', icon: WrenchIcon },
+  { value: 'other', label: 'Other' },
+];
+
+// An option with an icon holds it in its markup, so `selectOptions` picks it by its value: it
+// matches the text it is given against the option's `innerHTML`.
+
+/** The icon in front of the closed field. */
+const fieldIcon = (select: HTMLElement) => {
+  const before = select.previousElementSibling;
+  return before?.tagName.toLowerCase() === 'svg' ? before : null;
+};
+
+/**
+ * `icon` draws an icon at the start of the field, as Input does. An option's own `icon` takes its
+ * place while that option is picked, and is drawn in its row of the open list where the browser
+ * can draw that list itself (`appearance: base-select`).
+ */
+export const WithIcons: Story = {
+  render: () => (
+    <div className="max-w-xs space-y-4">
+      <Select label="Kind" options={KINDS} defaultValue="logbook" icon={GlobeIcon} />
+      <Select label="Region" options={REGIONS} defaultValue="eu-west-1" icon={GlobeIcon} />
+    </div>
+  ),
+};
+
+/**
+ * The icon sits at the start edge and the text clears it, as in Input. The closed field shows the
+ * picked option's icon, the field's own `icon` for an option without one, and follows the pick.
+ */
+export const IconChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { onChange: fn() },
+  render: (args) => (
+    <div className="max-w-xs space-y-4">
+      <Select
+        label="Kind"
+        options={KINDS}
+        defaultValue="logbook"
+        icon={GlobeIcon}
+        onChange={args.onChange}
+      />
+      <Select label="Plain" options={KINDS.slice(3)} />
+    </div>
+  ),
+  play: async ({ args, canvas }) => {
+    const kind = canvas.getByRole('combobox', { name: 'Kind' });
+    const icon = fieldIcon(kind);
+    await expect(icon).not.toBeNull();
+    await expect(icon).toHaveAttribute('data-icon', 'logbook');
+    await expect(icon).toHaveAttribute('aria-hidden', 'true');
+    await expect(parseFloat(getComputedStyle(kind).paddingInlineStart)).toBe(36);
+    await expect(startOffset(icon!, kind)).toBeCloseTo(12, 0);
+
+    await userEvent.selectOptions(kind, 'maintenance');
+    await expect(args.onChange).toHaveBeenCalledTimes(1);
+    await expect(fieldIcon(kind)).toHaveAttribute('data-icon', 'maintenance');
+    await userEvent.selectOptions(kind, 'other');
+    await expect(fieldIcon(kind)).toHaveAttribute('data-icon', 'globe');
+
+    // Each row holds its icon, hidden from the name, which stays the label.
+    const note = within(kind).getByRole('option', { name: 'Note' });
+    await expect(note.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    await expect(
+      within(kind).getByRole('option', { name: 'Other' }).querySelector('svg')
+    ).toBeNull();
+
+    // Without any icon the field keeps its padding and draws none.
+    const plain = canvas.getByRole('combobox', { name: 'Plain' });
+    await expect(fieldIcon(plain)).toBeNull();
+    await expect(parseFloat(getComputedStyle(plain).paddingInlineStart)).toBe(12);
+  },
+};
+
+/** Controlled, the icon follows `value`. */
+export const IconFollowsAControlledValue: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => {
+    const [kind, setKind] = useState('note');
+    return (
+      <div className="max-w-xs space-y-2">
+        <Select
+          label="Kind"
+          options={KINDS}
+          value={kind}
+          onChange={(event) => setKind(event.target.value)}
+        />
+        <button type="button" onClick={() => setKind('maintenance')}>
+          Maintenance
+        </button>
+      </div>
+    );
+  },
+  play: async ({ canvas }) => {
+    const kind = canvas.getByRole('combobox', { name: 'Kind' });
+    await expect(fieldIcon(kind)).toHaveAttribute('data-icon', 'note');
+    await userEvent.selectOptions(kind, 'logbook');
+    await expect(fieldIcon(kind)).toHaveAttribute('data-icon', 'logbook');
+    await userEvent.click(canvas.getByRole('button', { name: 'Maintenance' }));
+    await expect(fieldIcon(kind)).toHaveAttribute('data-icon', 'maintenance');
+  },
+};
+
+/** Uncontrolled in a form, a reset brings back the default option and its icon. */
+export const IconFollowsAFormReset: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <form className="max-w-xs space-y-2">
+      <Select label="Kind" name="kind" options={KINDS} defaultValue="note" />
+      <button type="reset">Reset</button>
+    </form>
+  ),
+  play: async ({ canvas }) => {
+    const kind = canvas.getByRole('combobox', { name: 'Kind' });
+    await userEvent.selectOptions(kind, 'maintenance');
+    await expect(fieldIcon(kind)).toHaveAttribute('data-icon', 'maintenance');
+    await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
+    await expect(kind).toHaveValue('note');
+    await waitFor(() => expect(fieldIcon(kind)).toHaveAttribute('data-icon', 'note'));
+  },
+};
+
+/** Without a default, the closed field shows the first option the browser picks, and its icon. */
+export const IconOfTheFirstOptionWithoutADefault: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Select label="Kind" options={[{ ...KINDS[0]!, disabled: true }, ...KINDS.slice(1)]} />
+  ),
+  play: async ({ canvas }) => {
+    const kind = canvas.getByRole('combobox', { name: 'Kind' });
+    await expect(kind).toHaveValue('logbook');
+    await expect(fieldIcon(kind)).toHaveAttribute('data-icon', 'logbook');
+  },
+};
+
+/** The icon sits on the start edge in right to left too. */
+export const IconSitsOnTheStartEdgeInRightToLeft: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () =>
+    bothDirections(() => (
+      <Select label="Kind" options={KINDS} defaultValue="note" icon={GlobeIcon} />
+    )),
+  play: ({ canvasElement }) => {
+    expectMirrored(canvasElement, (box) => box.querySelector('select')?.previousElementSibling);
+  },
+};
+
+/** Uncontrolled, when the picked option leaves the list, the icon follows the browser's new pick. */
+export const IconFollowsTheOptionsList: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => {
+    const [kinds, setKinds] = useState(KINDS);
+    return (
+      <div className="max-w-xs space-y-2">
+        <Select label="Kind" options={kinds} defaultValue="note" />
+        <button type="button" onClick={() => setKinds(KINDS.slice(1))}>
+          Drop notes
+        </button>
+      </div>
+    );
+  },
+  play: async ({ canvas }) => {
+    const kind = canvas.getByRole('combobox', { name: 'Kind' });
+    await expect(fieldIcon(kind)).toHaveAttribute('data-icon', 'note');
+    await userEvent.click(canvas.getByRole('button', { name: 'Drop notes' }));
+    await expect(kind).toHaveValue('logbook');
+    await expect(fieldIcon(kind)).toHaveAttribute('data-icon', 'logbook');
+  },
+};
+
+/** A callback ref gets the select once, and keeps it through the renders a pick causes. */
+export const CallbackRefStaysAttached: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ref: fn() },
+  render: (args) => {
+    const [, setPicks] = useState(0);
+    return (
+      <Select
+        ref={args.ref}
+        label="Kind"
+        options={KINDS}
+        defaultValue="note"
+        onChange={() => setPicks((n) => n + 1)}
+      />
+    );
+  },
+  play: async ({ args, canvas }) => {
+    const kind = canvas.getByRole('combobox', { name: 'Kind' });
+    await userEvent.selectOptions(kind, 'logbook');
+    await userEvent.selectOptions(kind, 'other');
+    await expect(args.ref).toHaveBeenCalledTimes(1);
+    await expect(args.ref).toHaveBeenCalledWith(kind);
   },
 };

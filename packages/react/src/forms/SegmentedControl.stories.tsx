@@ -861,3 +861,170 @@ export const NarrowSelectWithNothingPicked: Story = {
     await expect(select).toHaveValue('grid');
   },
 };
+
+// ── A disabled option (#752) ─────────────────────────────────────────────────
+
+const PLANS = [
+  { value: 'hour', label: 'Hourly' },
+  {
+    value: 'day',
+    label: 'Daily',
+    disabled: true,
+    disabledReason: 'Daily reports need the Team plan.',
+  },
+  { value: 'week', label: 'Weekly' },
+];
+
+const PLANS_ICON_ONLY = [
+  { value: 'grid', label: 'Grid', icon: LayoutGrid },
+  {
+    value: 'map',
+    label: 'Map',
+    icon: Map,
+    disabled: true,
+    disabledReason: 'No site has coordinates yet.',
+  },
+  { value: 'list', label: 'List', icon: List },
+];
+
+const ReportFrequency = ({ onChange }: { onChange?: (v: string) => void }) => {
+  const [v, setV] = useState('hour');
+  return (
+    <SegmentedControl<string>
+      aria-label="Frequency"
+      options={PLANS}
+      value={v}
+      onChange={(next) => {
+        setV(next);
+        onChange?.(next);
+      }}
+    />
+  );
+};
+
+/**
+ * An option can be offered and refused: `disabled` greys it out and `disabledReason` says why, in
+ * a tooltip on hover and keyboard focus and as the radio's description.
+ */
+export const WithADisabledOption: Story = {
+  render: () => (
+    <div className="space-y-3">
+      <ReportFrequency />
+      <div>
+        <SegmentedControl<string>
+          aria-label="Frequency (pills)"
+          appearance="pills"
+          options={PLANS}
+          defaultValue="hour"
+        />
+      </div>
+      <SegmentedControl<string>
+        aria-label="Layout"
+        iconOnly
+        options={PLANS_ICON_ONLY}
+        defaultValue="grid"
+      />
+    </div>
+  ),
+};
+
+/**
+ * The disabled option is a radio that says so and stays focusable, so the keyboard reaches its
+ * reason. A click or an arrow key never checks it: the arrow lands on it, shows the reason, and the
+ * next one moves on.
+ */
+export const DisabledOptionChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { onChange: fn() },
+  render: (args) => <ReportFrequency onChange={args.onChange} />,
+  play: async ({ args, canvas }) => {
+    const page = within(document.body);
+    const daily = canvas.getByRole('radio', { name: 'Daily' });
+    await expect(daily).toHaveAttribute('aria-disabled', 'true');
+    await expect(daily).toHaveAccessibleDescription('Daily reports need the Team plan.');
+    await expect(daily).toHaveStyle({ opacity: '0.5', cursor: 'not-allowed' });
+
+    await userEvent.click(daily);
+    await expect(args.onChange).not.toHaveBeenCalled();
+    await expect(daily).not.toBeChecked();
+    await expect(canvas.getByRole('radio', { name: 'Hourly' })).toBeChecked();
+    // The click focused it, and it is no tab stop: start again from outside the group.
+    await expect(daily).toHaveFocus();
+    daily.blur();
+
+    await userEvent.tab();
+    await expect(canvas.getByRole('radio', { name: 'Hourly' })).toHaveFocus();
+    await userEvent.keyboard(`{${keyToEnd()}}`);
+    await expect(daily).toHaveFocus();
+    await expect(daily).not.toBeChecked();
+    await expect(args.onChange).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(page.getByRole('tooltip', { name: 'Daily reports need the Team plan.' })).toBeVisible()
+    );
+    await userEvent.keyboard(`{${keyToEnd()}}`);
+    await expect(canvas.getByRole('radio', { name: 'Weekly', checked: true })).toHaveFocus();
+    await expect(args.onChange).toHaveBeenLastCalledWith('week');
+  },
+};
+
+/** An option disabled with no reason given has no description and no tooltip. */
+export const DisabledWithoutAReason: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <SegmentedControl<string>
+      aria-label="Frequency"
+      options={[PLANS[0], { value: 'day', label: 'Daily', disabled: true }, PLANS[2]]}
+      defaultValue="hour"
+    />
+  ),
+  play: async ({ canvas }) => {
+    const daily = canvas.getByRole('radio', { name: 'Daily' });
+    await expect(daily).toHaveAttribute('aria-disabled', 'true');
+    await expect(daily).not.toHaveAccessibleDescription();
+    await userEvent.hover(daily);
+    await expect(within(document.body).queryByRole('tooltip')).toBeNull();
+  },
+};
+
+/** Icon only: the label stays the name, and the tooltip gives the label and the reason under it. */
+export const DisabledIconOnlyChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <SegmentedControl<string>
+      aria-label="Layout"
+      iconOnly
+      options={PLANS_ICON_ONLY}
+      defaultValue="grid"
+    />
+  ),
+  play: async ({ canvas }) => {
+    const map = canvas.getByRole('radio', { name: 'Map' });
+    await expect(map).toHaveAttribute('aria-disabled', 'true');
+    await expect(map).toHaveAccessibleDescription('No site has coordinates yet.');
+    await userEvent.hover(map);
+    const tip = within(document.body).getByRole('tooltip', { name: /No site has coordinates yet/ });
+    await waitFor(() => expect(tip).toBeVisible());
+    await expect(tip).toHaveTextContent('MapNo site has coordinates yet.');
+    await userEvent.click(map);
+    await expect(map).not.toBeChecked();
+  },
+};
+
+/** Under `narrow="select"`, the option is disabled in the select; its reason is not shown there. */
+export const DisabledOptionInTheNarrowSelect: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  render: () => (
+    <SegmentedControl<string>
+      aria-label="Frequency"
+      narrow="select"
+      options={PLANS}
+      defaultValue="hour"
+    />
+  ),
+  play: async ({ canvas }) => {
+    const select = canvas.getByRole('combobox', { name: 'Frequency' });
+    await expect(within(select).getByRole('option', { name: 'Daily' })).toBeDisabled();
+    await expect(within(select).getByRole('option', { name: 'Weekly' })).toBeEnabled();
+  },
+};
