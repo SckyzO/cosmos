@@ -10,6 +10,11 @@ export type PageHeaderProps = {
    * (the default) passes `h1` so it keeps exactly one.
    */
   as?: 'h1' | 'h2';
+  /**
+   * A node on the title's line, after the title: a `Badge` that qualifies the page (Demo, Beta,
+   * Read only), a status. It wraps under the title when the line is too narrow.
+   */
+  badge?: ReactNode;
   /** Optional description shown below the title, with or without a `breadcrumb`. */
   description?: string;
   /** Breadcrumb shown above the title. */
@@ -57,6 +62,7 @@ const META_ROW =
 const Root = ({
   title,
   as: Heading = 'h2',
+  badge,
   description,
   breadcrumb,
   meta,
@@ -66,12 +72,22 @@ const Root = ({
   actions,
   className,
 }: PageHeaderProps) => {
+  const heading = (
+    <Heading className="text-xl font-bold text-[var(--color-text-primary)]">
+      <bdi>{title}</bdi>
+    </Heading>
+  );
   const text = (
     <>
       {breadcrumb && <div className="mb-1.5">{breadcrumb}</div>}
-      <Heading className="text-xl font-bold text-[var(--color-text-primary)]">
-        <bdi>{title}</bdi>
-      </Heading>
+      {badge ? (
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          {heading}
+          {badge}
+        </div>
+      ) : (
+        heading
+      )}
       {description && (
         <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{description}</p>
       )}

@@ -18,9 +18,11 @@ import {
   transitions,
 } from '../storybook-motion';
 import { Avatar } from './Avatar';
+import { Badge } from './Badge';
 import { Card } from './Card';
 import { Button } from './Button';
 import { IconBox } from './IconBox';
+import { Link } from './Link';
 
 // The arrow points toward the end of the line, so it turns around in right to left.
 const ForwardIcon = mirroredIcon(ArrowRight);
@@ -550,6 +552,97 @@ export const BorderKeepsThemeColorInLight: Story = {
   play: async ({ canvas }) => {
     const card = canvas.getByText('Body').parentElement!;
     await expect(getComputedStyle(card).borderTopColor).toBe(cardBorder('--color-border'));
+  },
+};
+
+// ── Intent ──────────────────────────────────────────────────────────────────
+
+const CARD_INTENTS = ['neutral', 'brand', 'info', 'success', 'warning', 'danger'] as const;
+
+const NEXT_STEP: Record<(typeof CARD_INTENTS)[number], string> = {
+  neutral: 'No step planned',
+  brand: 'New: plans can repeat',
+  info: 'Step 3 is running: drain the node',
+  success: 'Back in production',
+  warning: 'Next: 3. Drain the node',
+  danger: 'Step 3 stopped: the drain timed out',
+};
+
+/** A line of parts that carries a state: the step, its progress and a link. */
+const StepLine = ({ intent }: { intent: (typeof CARD_INTENTS)[number] }) => (
+  <Card intent={intent} padding="none">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3.5 py-2 text-sm">
+      <span className="font-medium text-[var(--color-text-primary)]">{NEXT_STEP[intent]}</span>
+      <Badge>2 of 6 done</Badge>
+      <span className="ms-auto">
+        <Link href="#">Steps on Overview</Link>
+      </span>
+    </div>
+  </Card>
+);
+
+/**
+ * `intent` gives the card a tone: the border in the intent's color and a tint of it as the
+ * background, mixed into the theme's panel. For a line of parts that carries a state; a single
+ * message is an `AlertBanner`.
+ */
+export const Intents: Story = {
+  render: () => (
+    <Wrap>
+      <div className="space-y-3">
+        {CARD_INTENTS.map((intent) => (
+          <StepLine key={intent} intent={intent} />
+        ))}
+        <Card intent="warning" padding="none">
+          <Card.Header>
+            <span className="text-sm font-semibold text-[var(--color-text-primary)]">
+              Out of production
+            </span>
+            <Badge intent="warning">2 to fix</Badge>
+          </Card.Header>
+          <Card.Body>
+            <p className="text-sm text-[var(--color-text-secondary)]">
+              The node is drained. Fix the two failed probes, then put it back.
+            </p>
+          </Card.Body>
+        </Card>
+      </div>
+    </Wrap>
+  ),
+};
+
+/**
+ * Every intent draws its own border and tint, apart from the plain card's, and the header's divider
+ * takes the card's border color; a card without one keeps the plain surface.
+ */
+export const IntentChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Wrap>
+      <div className="space-y-3">
+        <Card>Plain</Card>
+        {CARD_INTENTS.map((intent) => (
+          <Card key={intent} intent={intent} padding="none">
+            <Card.Header>{`Header ${intent}`}</Card.Header>
+            <Card.Body>{`Body ${intent}`}</Card.Body>
+          </Card>
+        ))}
+      </div>
+    </Wrap>
+  ),
+  play: async ({ canvas }) => {
+    const plain = getComputedStyle(canvas.getByText('Plain'));
+    await expect(plain.backgroundColor).toBe(cardBorder('--color-bg-panel'));
+    const seen = new Set<string>();
+    for (const intent of CARD_INTENTS) {
+      const header = canvas.getByText(`Header ${intent}`);
+      const card = getComputedStyle(header.parentElement!);
+      await expect(card.backgroundColor, intent).not.toBe(plain.backgroundColor);
+      await expect(getComputedStyle(header).borderBottomColor, intent).toBe(card.borderTopColor);
+      seen.add(`${card.borderTopColor} ${card.backgroundColor}`);
+    }
+    // Six intents, six surfaces.
+    await expect(seen.size).toBe(CARD_INTENTS.length);
   },
 };
 

@@ -1,5 +1,11 @@
 import { clsx } from 'clsx';
-import { createContext, useContext, type ReactNode, type ComponentPropsWithRef } from 'react';
+import {
+  createContext,
+  useContext,
+  type ComponentPropsWithRef,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 
 // TUI Plus reference (Pattern 1 — "Left-aligned"):
 //   <div>
@@ -21,8 +27,19 @@ import { createContext, useContext, type ReactNode, type ComponentPropsWithRef }
 // Pattern 2 — "Left-aligned in card": wraps the <dl> in a card surface with
 // border + rounded + shadow.
 
-// The list's `compact` mode reaches its items without a prop on each of them.
-const CompactContext = createContext(false);
+/**
+ * How the items are laid out. `wide` (default): the label above the value on a phone, a third of
+ * the width from `sm`. `compact`: flat rows, the label at the start and the value at the end.
+ * `columns`: the labels in a column of their own (`labelWidth`), each value right after its label.
+ */
+export type DescriptionListLayout = 'wide' | 'compact' | 'columns';
+
+// The list's layout reaches its items without a prop on each of them, and so does whether its
+// rows are divided (a `columns` row pads itself only between dividers).
+const LayoutContext = createContext<{ layout: DescriptionListLayout; divided: boolean }>({
+  layout: 'wide',
+  divided: true,
+});
 
 // ── Item ─────────────────────────────────────────────────────────────────────
 
@@ -50,8 +67,33 @@ function Item({
   ref,
   ...rest
 }: DescriptionListItemProps) {
-  const compact = useContext(CompactContext);
-  if (compact) {
+  const { layout, divided } = useContext(LayoutContext);
+  if (layout === 'columns') {
+    // A row of the list's grid: the label in the first column, the value in the second.
+    return (
+      <div
+        ref={ref}
+        className={clsx(
+          // The column gap is the list's: a subgrid with a gap of its own would split the difference.
+          'col-span-2 grid grid-cols-subgrid items-baseline',
+          divided && 'py-row-6',
+          className
+        )}
+        {...rest}
+      >
+        <dt className="text-sm text-[var(--color-text-secondary)]">{label}</dt>
+        <dd
+          className={clsx(
+            'min-w-0 text-sm break-words text-[var(--color-text-primary)]',
+            mono && 'font-mono text-xs'
+          )}
+        >
+          {isolate(children)}
+        </dd>
+      </div>
+    );
+  }
+  if (layout === 'compact') {
     return (
       <div
         ref={ref}
@@ -110,9 +152,26 @@ export type DescriptionListProps = ComponentPropsWithRef<'dl'> & {
   /**
    * When `true`, items are flat label/value rows, the label at the start and the value at the
    * end, for the metadata of a card (ID, template, last seen…). The default items are
-   * wide, with the label above the value on a phone.
+   * wide, with the label above the value on a phone. The same as `layout="compact"`.
    */
   compact?: boolean;
+  /**
+   * How the items are laid out: `wide` (default), `compact` (as `compact`) or `columns`, the
+   * labels in a column of their own and each value right after its label, at every width, for
+   * the identity of a thing in a card (address, rack, groups). Wins over `compact`.
+   */
+  layout?: DescriptionListLayout;
+  /**
+   * The width of the label column of `layout="columns"`, as a CSS length or track size (`110px`,
+   * `8rem`). Default: as wide as the longest label, up to 40% of the list. Only read with
+   * `columns`.
+   */
+  labelWidth?: string;
+  /**
+   * A line between the rows. Default `true`. `false` takes the lines away; a `columns` list then
+   * keeps 6px between its rows.
+   */
+  divided?: boolean;
   children: ReactNode;
 };
 
@@ -122,17 +181,36 @@ function DescriptionListRoot({
   inCard = false,
   striped = false,
   compact = false,
+  layout: layoutProp,
+  labelWidth,
+  divided = true,
   className,
+  style,
   children,
   ref,
   ...rest
 }: DescriptionListProps) {
+  const layout = layoutProp ?? (compact ? 'compact' : 'wide');
+  const columns = layout === 'columns';
   const dl = (
-    <CompactContext value={compact}>
+    <LayoutContext value={{ layout, divided }}>
       <dl
         ref={ref}
+        style={
+          columns
+            ? ({
+                '--dl-label-width': labelWidth ?? 'fit-content(40%)',
+                ...style,
+              } as CSSProperties)
+            : style
+        }
         className={clsx(
-          'divide-y divide-gray-100 dark:divide-white/5',
+          divided && 'divide-y divide-gray-100 dark:divide-white/5',
+          // Every item is a row of this grid (`subgrid`), so the labels share one column.
+          columns && [
+            'grid grid-cols-[var(--dl-label-width)_minmax(0,1fr)] gap-x-3',
+            !divided && 'gap-y-row-6',
+          ],
           striped &&
             '[&>div:nth-child(even)]:bg-gray-50 dark:[&>div:nth-child(even)]:bg-white/[0.03]',
           inCard && 'px-4 sm:px-6',
@@ -142,7 +220,7 @@ function DescriptionListRoot({
       >
         {children}
       </dl>
-    </CompactContext>
+    </LayoutContext>
   );
 
   const header =

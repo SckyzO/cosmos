@@ -2,6 +2,8 @@ import { clsx } from 'clsx';
 import { createContext, useContext } from 'react';
 import type { ImgHTMLAttributes, ReactNode } from 'react';
 import { CARD_LIFT_WITHIN } from './cardLift';
+import type { Intent } from './intent';
+import { INTENT_BORDER, INTENT_TINT } from './intentSurface';
 
 export type CardProps = {
   children: ReactNode;
@@ -29,12 +31,23 @@ export type CardProps = {
    * below it.
    */
   orientation?: CardOrientation;
+  /**
+   * The meaning of the card, as a tone: its border in the intent's color and its background a tint
+   * of it, mixed into the theme's panel, as a `tinted` `SectionCard`'s; the dividers of
+   * `Card.Header` and `Card.Footer` take the border's color. For a line of parts that carries a
+   * state (a next step, a run under way); a single message is an `AlertBanner`. The card says
+   * nothing to assistive technology: say the meaning in its text. Default none: the plain card.
+   */
+  intent?: Intent;
 };
 
 export type CardOrientation = 'vertical' | 'horizontal';
 
 // `Card.Image` sizes itself by the orientation of the card around it.
 const OrientationContext = createContext<CardOrientation>('vertical');
+
+// The dividers of `Card.Header` and `Card.Footer`: the plain border, or the intent's.
+const RuleContext = createContext('border-[var(--color-border)]');
 
 const PADDING_CLASS = {
   none: '',
@@ -50,34 +63,40 @@ const Root = ({
   interactive = false,
   edgeToEdgeMobile = false,
   orientation = 'vertical',
+  intent,
 }: CardProps) => (
   <OrientationContext value={orientation}>
-    <div
-      className={clsx(
-        // The outline is one step stronger in dark, where the theme's border fades into the page;
-        // the dividers of Header and Footer keep the plain border.
-        'overflow-hidden bg-[var(--color-bg-panel)] [--card-border:var(--color-border)] dark:[--card-border:var(--color-gray-600)]',
-        edgeToEdgeMobile
-          ? 'border-y border-[var(--card-border)] sm:rounded-2xl sm:border'
-          : 'rounded-2xl border border-[var(--card-border)]',
-        interactive && [
-          'has-focus-visible:focus-indicator cursor-pointer transition-all',
-          CARD_LIFT_WITHIN,
-        ],
-        orientation === 'horizontal' && 'flex flex-col sm:flex-row',
-        PADDING_CLASS[padding],
-        className
-      )}
-    >
-      {children}
-    </div>
+    <RuleContext value={intent ? INTENT_BORDER[intent] : 'border-[var(--color-border)]'}>
+      <div
+        className={clsx(
+          'overflow-hidden',
+          // The outline is one step stronger in dark, where the theme's border fades into the page;
+          // the dividers of Header and Footer keep the plain border. With an intent, the border and
+          // the tint are the intent's.
+          intent
+            ? [INTENT_BORDER[intent], INTENT_TINT[intent]]
+            : 'border-[var(--card-border)] bg-[var(--color-bg-panel)] [--card-border:var(--color-border)] dark:[--card-border:var(--color-gray-600)]',
+          edgeToEdgeMobile ? 'border-y sm:rounded-2xl sm:border' : 'rounded-2xl border',
+          interactive && [
+            'has-focus-visible:focus-indicator cursor-pointer transition-all',
+            CARD_LIFT_WITHIN,
+          ],
+          orientation === 'horizontal' && 'flex flex-col sm:flex-row',
+          PADDING_CLASS[padding],
+          className
+        )}
+      >
+        {children}
+      </div>
+    </RuleContext>
   </OrientationContext>
 );
 
 const Header = ({ children, className }: { children: ReactNode; className?: string }) => (
   <div
     className={clsx(
-      'flex items-center justify-between border-b border-[var(--color-border)] px-4 py-3',
+      'flex items-center justify-between border-b px-4 py-3',
+      useContext(RuleContext),
       className
     )}
   >
@@ -92,7 +111,8 @@ const Body = ({ children, className }: { children: ReactNode; className?: string
 const Footer = ({ children, className }: { children: ReactNode; className?: string }) => (
   <div
     className={clsx(
-      'flex items-center justify-end gap-2 border-t border-[var(--color-border)] px-4 py-3',
+      'flex items-center justify-end gap-2 border-t px-4 py-3',
+      useContext(RuleContext),
       className
     )}
   >

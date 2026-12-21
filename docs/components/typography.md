@@ -33,3 +33,24 @@ and `café` marks `cafe`, while the text is still drawn as written. It covers th
 decomposes (`é`, `ü`, `å`, `ñ`); a letter such as `ø` or `ß` is its own letter and only matches
 itself. Filter the list yourself: `Highlight` only marks what you decide to show, so a filter that
 ignores accents needs the same rule on your side.
+
+## Description list
+
+Storybook: [Description List](https://sckyzo.github.io/cosmos/?path=/docs/typography-description-list--docs).
+
+`DescriptionList` lists terms and their values (`<dl>`). `layout` sets how: `wide` (default), the
+label above the value on a phone and a third of the width from `sm`; `compact` (the same as the
+`compact` prop), flat rows with the value at the end; `columns`, the labels in a column of their
+own and each value right after its label, at every width, for the identity of a thing in a card.
+`labelWidth` sets that column (`110px`, `8rem`); without it the column is as wide as the longest
+label, up to 40% of the list. `divided={false}` takes the lines between the rows away, in any
+layout; a `columns` list then keeps 6px between its rows.
+
+```tsx
+<DescriptionList layout="columns" labelWidth="110px" divided={false}>
+  <DescriptionList.Item label="Address" mono>
+    10.10.3.42
+  </DescriptionList.Item>
+  <DescriptionList.Item label="Rack">C01, unit 12</DescriptionList.Item>
+</DescriptionList>
+```

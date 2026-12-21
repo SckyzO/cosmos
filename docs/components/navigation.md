@@ -111,6 +111,30 @@ the text size or a web font, and it is placed with no transition the first time.
 measured (a server render) the active tab draws its own line or fill. `folder` has no marker: its
 active tab is joined to the panel. Under the reduced motion setting the marker jumps.
 
+`Tabs` are for panels of one page. When each tab is a page of its own (a route), give every
+`Tabs.Trigger` an `href`: the triggers are drawn as links through the app's `LinkProvider`, and the
+list is a `nav` of links named by `Tabs.List`'s `aria-label` (`labels.navigation`, "Sections", by
+default) instead of a `tablist`. Pass the current page, read from the router, as the `Tabs`'
+`value`: its link takes `aria-current="page"` and the marker. There are no `Tabs.Panel`s, the page
+is the panel. The Tab key moves through the links, as through any links, and the arrow keys are the
+page's. The row keeps what the tabs do on a narrow screen: it scrolls sideways inside itself, and
+the current link scrolls into view. When the page changes while the focus was on the row, or was
+lost because the router drew the links again, the focus goes to the new current link. Put the
+triggers in the list directly, in a fragment or from a `map`: the list reads their `href` to know
+it holds links.
+
+```tsx
+<Tabs value={section}>
+  <Tabs.List aria-label="Host sections">
+    {SECTIONS.map((s) => (
+      <Tabs.Trigger key={s.id} value={s.id} href={`/hosts/${host}/${s.id}`} badge={s.count}>
+        {s.label}
+      </Tabs.Trigger>
+    ))}
+  </Tabs.List>
+</Tabs>
+```
+
 ## Vertical navigation
 
 Storybook: [Vertical Navigation](https://sckyzo.github.io/cosmos/?path=/docs/navigation-vertical-navigation--docs).
