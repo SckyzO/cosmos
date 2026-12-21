@@ -28,7 +28,8 @@ import {
   fieldClass,
   type FieldSize,
 } from './fieldRecipe';
-import { FieldMessage } from './FieldMessage';
+import { FieldHelp } from './FieldHelp';
+import { fieldHelp } from './fieldHelpModel';
 import { RequiredMark } from './RequiredMark';
 import { createTimeText, localeHourCycle, optionNear, timeOptions } from './timeText';
 
@@ -37,7 +38,9 @@ export type TimePickerProps = Omit<
   'type' | 'value' | 'onChange' | 'size'
 > & {
   label?: string;
+  /** A hint under the field. It stays when there is an error, above it. */
   description?: string;
+  /** The error, under the description: a red message, and `aria-invalid` on the field. */
   error?: string;
   /**
    * Height and text size, aligned on Button's. Default `md`. Replaces the native
@@ -129,8 +132,7 @@ export function TimePicker({
   const fieldId = id ?? name ?? generatedId;
   const labelId = `${generatedId}-label`;
   const listboxId = `${generatedId}-times`;
-  const messageId = `${generatedId}-message`;
-  const hasMessage = !!(error || description);
+  const help = fieldHelp(generatedId, { description, error });
 
   const locale = useLocale();
   const hourCycle = ownHourCycle ?? localeHourCycle(locale);
@@ -311,7 +313,7 @@ export function TimePicker({
           }
           aria-invalid={error ? true : undefined}
           aria-describedby={
-            [hasMessage ? messageId : undefined, describedBy].filter(Boolean).join(' ') || undefined
+            [...help.describedBy, describedBy].filter(Boolean).join(' ') || undefined
           }
           aria-required={required || undefined}
           required={required}
@@ -381,17 +383,7 @@ export function TimePicker({
           ))}
         </ul>
       </FloatingPanel>
-      <FieldMessage
-        show={hasMessage}
-        id={messageId}
-        as="p"
-        className={clsx(
-          'mt-1 text-xs',
-          error ? 'text-red-700 dark:text-red-400' : 'text-gray-500 dark:text-gray-400'
-        )}
-      >
-        {error ?? description}
-      </FieldMessage>
+      <FieldHelp help={help} description={description} />
     </div>
   );
 }
