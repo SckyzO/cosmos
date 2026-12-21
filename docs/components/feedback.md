@@ -46,6 +46,11 @@ and slides 4px out from its trigger: it waits that far toward the trigger, on th
 on as the screen sees it, so `start` and `end` mirror in right to left. It stays mounted while it
 is hidden, since `aria-describedby` points at it.
 
+A modal overlay that opens over a shown tooltip (a `Modal`, a `Drawer` with a backdrop) hides it,
+so the tooltip never sits above the scrim and the first Escape closes the dialog. A tooltip inside
+that overlay stays. A trigger that takes the focus and loses it in one task, as a menu does when
+the item it closes on opens a dialog, leaves its tooltip hidden.
+
 `TooltipHelp` is the small question-mark button that opens a `Tooltip`. Its `icon` prop is `help`
 (default, a question mark named `labels.label`) or `info` (an "i" named `labels.info`, "More
 information"), for a note that explains rather than helps. Size, colors, focus and tooltip are the same.
