@@ -1079,6 +1079,8 @@ export const DataTable = <T,>({
     return (
       <Fragment key={key}>
         <tr
+          // The handle a host finds the row of a key by (to focus it, to scroll to it).
+          data-row-key={key}
           // The header is row 1; a windowed table says where each drawn row sits in the whole list.
           aria-rowindex={windowed ? index + 2 : undefined}
           aria-busy={rowInEdit?.saving || undefined}

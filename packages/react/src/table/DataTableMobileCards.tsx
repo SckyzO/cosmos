@@ -160,6 +160,8 @@ export const DataTableMobileCards = <T,>({
         return (
           <li
             key={key}
+            // The same handle as the table's row: a host finds whichever of the two is drawn.
+            data-row-key={key}
             tabIndex={focusableRow ? 0 : undefined}
             onClick={
               onRowClick
