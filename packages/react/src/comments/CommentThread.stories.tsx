@@ -1504,6 +1504,7 @@ export const TranslatedByProvider: Story = {
 
 export const ALimitShowsACounterAndStopsTyping: Story = {
   ...tagged,
+  tags: ['!dev', '!autodocs'],
   render: () => (
     <Frame>
       <CommentComposer label="Short" maxLength={10} onSubmit={() => {}} />
@@ -1551,6 +1552,7 @@ export const ALimitShowsACounterAndStopsTyping: Story = {
 const refusedCalls = fn(() => false);
 export const ARefusedCommentKeepsItsText: Story = {
   ...tagged,
+  tags: ['!dev', '!autodocs'],
   render: () => (
     <Frame>
       <CommentComposer onSubmit={refusedCalls} />
@@ -1572,6 +1574,7 @@ export const ARefusedCommentKeepsItsText: Story = {
 let settle: { resolve: () => void; reject: () => void } | undefined;
 export const APromiseHoldsTheComposerUntilItSettles: Story = {
   ...tagged,
+  tags: ['!dev', '!autodocs'],
   render: () => (
     <Frame>
       <CommentComposer
@@ -1615,15 +1618,59 @@ export const AnErrorShowsUnderTheField: Story = {
     await expect(field).toHaveAccessibleDescription(
       'The note could not be saved. Try again in a moment.'
     );
-    await expect(
-      canvas.getByText('The note could not be saved. Try again in a moment.')
-    ).toBeVisible();
+    const [shown] = canvas.getAllByText('The note could not be saved. Try again in a moment.');
+    await expect(shown).toBeVisible();
+  },
+};
+
+const RefusingHost = () => {
+  const [error, setError] = useState<string>();
+  return (
+    <CommentComposer
+      maxLength={20}
+      error={error}
+      onChange={() => setError(undefined)}
+      onSubmit={() => {
+        setError('Notes are 20 characters at most here.');
+        return false;
+      }}
+    />
+  );
+};
+
+export const ARefusalIsAnnouncedAndClearedByTheHost: Story = {
+  ...tagged,
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Frame>
+      <RefusingHost />
+    </Frame>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const field = canvas.getByRole('textbox', { name: 'Comment' });
+    const live = canvasElement.querySelector('[aria-live="polite"]');
+    await expect(live).toBeEmptyDOMElement();
+    await userEvent.type(field, 'Draining c145');
+    await userEvent.keyboard('{Control>}{Enter}{/Control}');
+    // Said as it appears, the focus already being in the field; shown and linked under it.
+    await expect(live).toHaveTextContent('Notes are 20 characters at most here.');
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(field).toHaveAccessibleDescription(
+      expect.stringContaining('Notes are 20 characters at most here.')
+    );
+    await expect(field).toHaveValue('Draining c145');
+    await expect(field).toHaveFocus();
+    // The host clears it once the text changes.
+    await userEvent.type(field, '!');
+    await expect(live).toBeEmptyDOMElement();
+    await expect(field).not.toHaveAttribute('aria-invalid');
   },
 };
 
 const singleLineCalls = fn();
 export const SingleLineEnterSendsAndKeepsOneLine: Story = {
   ...tagged,
+  tags: ['!dev', '!autodocs'],
   render: () => (
     <Frame>
       <CommentComposer singleLine onSubmit={singleLineCalls} />
@@ -1653,6 +1700,7 @@ export const SingleLineEnterSendsAndKeepsOneLine: Story = {
 
 export const SingleLineSendsAStartingTextOnOneLine: Story = {
   ...tagged,
+  tags: ['!dev', '!autodocs'],
   render: () => (
     <Frame>
       <CommentComposer singleLine defaultValue={'kept\nfrom before'} onSubmit={singleLineCalls} />
@@ -1677,6 +1725,7 @@ const leftOf = (element: Element, part: string) => {
 
 export const TheCounterReadsInItsOwnOrderInEitherDirection: Story = {
   ...tagged,
+  tags: ['!dev', '!autodocs'],
   render: () =>
     bothDirections(() => (
       <Frame>
