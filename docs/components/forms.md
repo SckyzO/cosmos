@@ -826,6 +826,22 @@ transition the first time. Until it is measured (a server render) the selected o
 fill. In a `Checkbox` and a `Radio` the check, the dash of the indeterminate state and the dot grow
 from half their size as they fade in, in 120ms, and shrink back as they fade out.
 
+A row of options can be too wide for a phone (a list of periods, of views). With
+`narrow="select"`, below `sm` a `SegmentedControl` puts a `Select` in its place, with the same
+options, value and `onChange`. The `Select` lists each option's `label`, without its icon or badge,
+and shows an empty field while no option is selected. The switch is CSS only, so a server render and
+the first frame agree. The default, `narrow="row"`, keeps the row at every width.
+
+```tsx
+<SegmentedControl
+  aria-label="Period"
+  narrow="select"
+  options={periods}
+  value={period}
+  onChange={setPeriod}
+/>
+```
+
 ## Mark style picker
 
 Storybook: [Mark Style Picker](https://sckyzo.github.io/cosmos/?path=/docs/forms-mark-style-picker--docs).

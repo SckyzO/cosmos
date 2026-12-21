@@ -449,7 +449,8 @@ by kind. None of them may widen the page.
   into a menu, the current crumb stays), `Topbar` (the title goes, `moreActions` becomes a "More"
   menu), `Pagination` (the info on its own row, "Page 2 / 9" in place of the numbers),
   `EventCalendar` (one-letter weekdays, the picked day listed under the grid; a week becomes a
-  strip of its seven days over the grid of the picked day). A layout with a side column stacks it
+  strip of its seven days over the grid of the picked day), `SegmentedControl` with
+  `narrow="select"` (a `Select` in place of the row). A layout with a side column stacks it
   under the main one (`Shell`'s `secondary`, vertical `Tabs`).
 
 Prefer a responsive class (`sm:`, `max-sm:`) to JavaScript, and use `useMediaQuery` only when the

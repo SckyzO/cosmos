@@ -2,6 +2,7 @@ import { clsx } from 'clsx';
 import { useRef, type ElementType, type ReactNode, type Ref } from 'react';
 import { useFieldA11y, type FieldA11yProps } from './fieldA11y';
 import { onRadioGroupKeyDown, radioTabIndex } from './radioGroupA11y';
+import { Select } from './Select';
 import { useControllableState } from '../hooks/useControllableState';
 import { useIndicator } from '../hooks/useIndicator';
 import { SlidingIndicator } from '../ui/SlidingIndicator';
@@ -47,6 +48,15 @@ export type SegmentedControlProps<T extends string> = FieldA11yProps & {
    * group sizes to its options.
    */
   fullWidth?: boolean;
+  /**
+   * What the control is below `sm` (640px). `row` (default) keeps the row of options. `select`
+   * puts a `Select` in its place, with the same options, value and `onChange`, for a row too wide
+   * for a phone. The `Select` lists each option's `label`, without its icon or badge, the group's
+   * `icon` is not drawn, and it shows an empty field while no option is selected. The switch is a
+   * CSS one (`max-sm:`), so a server render and the first frame agree. `className` goes to both;
+   * `id` and `ref` stay on the row, hidden below `sm`.
+   */
+  narrow?: 'row' | 'select';
   className?: string;
   /**
    * Ref to the segment `<button>` that is the group's tab stop: the selected
@@ -65,6 +75,7 @@ export const SegmentedControl = <T extends string>({
   iconOnly = false,
   icon: GroupIcon,
   fullWidth = false,
+  narrow = 'row',
   className,
   ref,
   ...a11y
@@ -87,7 +98,7 @@ export const SegmentedControl = <T extends string>({
   });
   // Until it is in place (server render, the first frame of a hydration) the option fills itself.
   const marked = marker.box !== null;
-  return (
+  const group = (
     <div
       ref={groupRef}
       role="radiogroup"
@@ -97,6 +108,7 @@ export const SegmentedControl = <T extends string>({
         // `relative isolate`: the fill is placed against the group and sits behind the options.
         'relative isolate',
         fullWidth ? 'flex w-full' : 'inline-flex',
+        narrow === 'select' && 'max-sm:hidden',
         'overflow-hidden rounded-lg border',
         pills
           ? clsx('items-center gap-1 border-[var(--color-border)]', sm ? 'h-ctrl-32' : 'h-ctrl-36')
@@ -210,5 +222,27 @@ export const SegmentedControl = <T extends string>({
         );
       })}
     </div>
+  );
+  if (narrow === 'row') return group;
+  return (
+    <>
+      {group}
+      <div className={clsx('sm:hidden', className)}>
+        <Select
+          // While nothing is picked the field shows an empty option, as the row shows no fill.
+          options={[
+            ...(anyChecked ? [] : [{ value: '', label: '', disabled: true }]),
+            ...options.map((opt) => ({ value: opt.value, label: opt.label })),
+          ]}
+          value={anyChecked ? value : ''}
+          onChange={(event) => setValue(event.target.value as T)}
+          size={size}
+          fullWidth={fullWidth}
+          aria-label={fieldA11y['aria-label']}
+          aria-labelledby={fieldA11y['aria-labelledby']}
+          aria-describedby={fieldA11y['aria-describedby']}
+        />
+      </div>
+    </>
   );
 };
