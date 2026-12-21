@@ -74,8 +74,16 @@ export type EventCalendarProps = {
   events: CalendarEvent[];
   /** What is shown: `month` (default), `week` or `day`. Set it with `onViewChange` to control it. */
   view?: CalendarView;
-  /** The view shown first when `view` is not set. Defaults to `month`. */
+  /**
+   * The view shown first when `view` is not set. Defaults to `month`, or to the first of `views`
+   * when they leave the month out.
+   */
   defaultView?: CalendarView;
+  /**
+   * The views the switch offers, always in the order month, week, day. With one view there is no
+   * switch: `['week']` shows the week only. Defaults to the three; an empty list counts as the three.
+   */
+  views?: CalendarView[];
   /** Fires with the view picked in the toolbar. */
   onViewChange?: (view: CalendarView) => void;
   /** Day that sets the period shown (any day in it). Set it with `onDateChange` to control the calendar. */
@@ -135,6 +143,9 @@ export type EventCalendarProps = {
    */
   className?: string;
 };
+
+// The views, in the order the switch lists them.
+const VIEWS: CalendarView[] = ['month', 'week', 'day'];
 
 // Chips beyond this go behind the "+N more" button.
 const MAX_CHIPS = 3;
@@ -226,7 +237,8 @@ const NAV_BUTTON = clsx(
 export const EventCalendar = ({
   events,
   view: viewProp,
-  defaultView = 'month',
+  defaultView,
+  views,
   onViewChange,
   date,
   defaultDate,
@@ -249,9 +261,10 @@ export const EventCalendar = ({
     () => readEvents(events, timeZone),
     [events, timeZone]
   );
+  const offered = views?.length ? VIEWS.filter((option) => views.includes(option)) : VIEWS;
   const [view, setView] = useControllableState({
     value: viewProp,
-    defaultValue: defaultView,
+    defaultValue: defaultView ?? (offered.includes('month') ? 'month' : offered[0]),
     onChange: onViewChange,
     name: 'EventCalendar.view',
   });
@@ -310,11 +323,7 @@ export const EventCalendar = ({
   const timeOn = (event: CalendarEvent, day: Date) =>
     !isAllDay(event) && sameDay(event.start, day) ? fmt.time(event.start) : undefined;
 
-  const viewOptions = [
-    { label: labels.month, value: 'month' },
-    { label: labels.week, value: 'week' },
-    { label: labels.day, value: 'day' },
-  ] satisfies { label: string; value: CalendarView }[];
+  const viewOptions = offered.map((option) => ({ label: labels[option], value: option }));
   const title =
     view === 'month'
       ? fmt.monthYear(shown)
@@ -394,15 +403,17 @@ export const EventCalendar = ({
               <ChevronRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
             </button>
           </div>
-          <SegmentedControl
-            aria-label={labels.viewSwitch}
-            size="sm"
-            options={viewOptions}
-            value={view}
-            onChange={changeView}
-            fullWidth={narrow}
-            className="max-sm:order-last sm:ms-2"
-          />
+          {viewOptions.length > 1 && (
+            <SegmentedControl
+              aria-label={labels.viewSwitch}
+              size="sm"
+              options={viewOptions}
+              value={view}
+              onChange={changeView}
+              fullWidth={narrow}
+              className="max-sm:order-last sm:ms-2"
+            />
+          )}
         </div>
       </div>
 

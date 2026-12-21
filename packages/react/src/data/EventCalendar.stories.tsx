@@ -1026,6 +1026,52 @@ export const ControlledViewChecks: Story = {
   },
 };
 
+/** `views={['week']}`: the week alone, with no switch. */
+export const WeekOnly: Story = {
+  args: { ...gridArgs, views: ['week'] },
+  globals: laptop,
+};
+
+/** The switch offers the views of `views`, and the first of them opens when the month is not one. */
+export const ViewsChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...gridArgs, views: ['day', 'week'] },
+  play: async ({ args, canvas }) => {
+    const views = canvas.getByRole('radiogroup', { name: 'Calendar view' });
+    // In the switch's own order, whatever the order given.
+    await expect(
+      within(views)
+        .getAllByRole('radio')
+        .map((option) => option.textContent)
+    ).toEqual(['Week', 'Day']);
+    await expect(within(views).getByRole('radio', { name: 'Week' })).toBeChecked();
+    await expect(canvas.getByRole('heading', { name: /^May 4\s*–\s*10, 2026$/ })).toBeVisible();
+    await userEvent.click(within(views).getByRole('radio', { name: 'Day' }));
+    await expect(args.onViewChange).toHaveBeenLastCalledWith('day');
+  },
+};
+
+/** One view: no switch at all. */
+export const WeekOnlyChecks: Story = {
+  ...WeekOnly,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('radiogroup')).toBeNull();
+    await expect(canvas.getByRole('heading', { name: /^May 4\s*–\s*10, 2026$/ })).toBeVisible();
+  },
+};
+
+/** An empty `views` offers the three views, the month first. */
+export const EmptyViewsOfferTheThree: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { views: [] },
+  play: async ({ canvas }) => {
+    const views = canvas.getByRole('radiogroup', { name: 'Calendar view' });
+    await expect(within(views).getAllByRole('radio')).toHaveLength(3);
+    await expect(within(views).getByRole('radio', { name: 'Month' })).toBeChecked();
+  },
+};
+
 /** The week in French: titles, weekdays, hours and times are `locale`'s, the grid does not move. */
 export const FrenchWeekChecks: Story = {
   ...FrenchWeek,
