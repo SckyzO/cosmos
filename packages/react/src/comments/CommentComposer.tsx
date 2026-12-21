@@ -1,12 +1,14 @@
 import { clsx } from 'clsx';
 import { Lock } from 'lucide-react';
-import { useEffect, useRef, type Ref } from 'react';
+import { useEffect, useId, useRef, useState, type Ref } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
+import { FIELD_PLAINTEXT } from '../forms/fieldRecipe';
 import { SegmentedControl } from '../forms/SegmentedControl';
 import { Textarea } from '../forms/Textarea';
 import { useLabels } from '../labels/labelsContext';
 import { Button } from '../ui/Button';
 import { mergeRefs } from '../ui/mergeRefs';
+import { flattenLines, submitTaken } from './commentComposerModel';
 import { COMMENT_COMPOSER_LABELS, type CommentComposerLabels } from './labels';
 
 /** One thing the composer can write: a reply to the customer, an internal note. */
@@ -31,8 +33,14 @@ export type CommentComposerProps = {
   /**
    * Called with the trimmed text when the user submits a non-empty comment, and with the selected
    * mode's `value` when the composer has `modes` (the text alone otherwise).
+   *
+   * What it returns says whether the comment was taken. Nothing (or anything but `false`): taken,
+   * the field empties for the next one. `false`: refused, the text stays to be fixed and the focus
+   * goes back to the field; say why with `error`. A promise: the composer is sending until it
+   * settles (as with `submitting`), then empties if it resolves, and keeps the text if it rejects
+   * or resolves to `false`. The rejection is the answer: the composer does not report it.
    */
-  onSubmit: (text: string, mode?: string) => void;
+  onSubmit: (text: string, mode?: string) => void | boolean | PromiseLike<unknown>;
   /**
    * What the text can be (Reply, Internal note), as a segmented control above the field. Without
    * it the composer has no control and `onSubmit` gets the text alone.
@@ -60,11 +68,28 @@ export type CommentComposerProps = {
    * is read-only. The host clears `value` (or unmounts the composer) when it is done.
    */
   submitting?: boolean;
+  /**
+   * Message under the field, which is marked invalid: why the host refused the comment. The host
+   * clears it, from `onChange` once the text changes for instance.
+   */
+  error?: string;
+  /**
+   * Most characters of the text, with a counter (`labels.count`, `12 / 1000`) next to the
+   * buttons. Typing stops at the limit and a paste is cut there; a starting text over it is kept,
+   * flagged, and cannot be sent until it is cut below.
+   */
+  maxLength?: number;
+  /**
+   * The comment is one line: Enter sends (Shift+Enter does nothing), a line break typed or pasted
+   * becomes a space, and the text sent has none. The field starts on one row and grows as the
+   * text wraps. Default `false`: Enter adds a line, Ctrl/Cmd+Enter sends.
+   */
+  singleLine?: boolean;
   /** Accessible name of the field. Default `labels.field`, `Comment`. */
   label?: string;
   /** The texts it writes, over `LabelsProvider`'s `commentComposer` and the English defaults. */
   labels?: Partial<CommentComposerLabels>;
-  /** Rows the field starts with before it grows. Default `2`. */
+  /** Rows the field starts with before it grows. Default `2`, `1` with `singleLine`. */
   rows?: number;
   /** Rows the field grows to before it scrolls. Default `10`. */
   maxRows?: number;
@@ -77,9 +102,10 @@ export type CommentComposerProps = {
 
 /**
  * The field to write, reply to or edit a comment. Enter adds a line (a comment is not a chat
- * message); the submit button, or Ctrl/Cmd+Enter, sends. Built on `Textarea` with `autoResize`.
- * Submit stays disabled while the text is empty or `submitting`. `modes` adds a segmented control
- * to choose what is being written.
+ * message), unless `singleLine`; the submit button, or Ctrl/Cmd+Enter, sends. Built on `Textarea`
+ * with `autoResize`. Submit stays disabled while the text is empty, over `maxLength` or being sent.
+ * `onSubmit` may refuse the comment, which keeps the text. `modes` adds a segmented control to
+ * choose what is being written.
  */
 export function CommentComposer({
   onSubmit,
@@ -92,9 +118,12 @@ export function CommentComposer({
   defaultValue = '',
   onChange,
   submitting = false,
+  error,
+  maxLength,
+  singleLine = false,
   label,
   labels: ownLabels,
-  rows = 2,
+  rows = singleLine ? 1 : 2,
   maxRows = 10,
   autoFocus = false,
   className,
@@ -116,7 +145,26 @@ export function CommentComposer({
   const activeMode = modes?.find((m) => m.value === mode);
   const internal = activeMode?.internal === true;
   const field = useRef<HTMLTextAreaElement | null>(null);
-  const canSubmit = !submitting && text.trim() !== '';
+  const counterId = useId();
+  // A promise `onSubmit` returned and that has not settled yet.
+  const [pending, setPending] = useState(false);
+  // Bumped when the host refuses a comment, to give the field the focus once `error` is rendered.
+  const [refused, setRefused] = useState(0);
+  const mounted = useRef(true);
+  const busy = submitting || pending;
+  const overLimit = maxLength !== undefined && text.length > maxLength;
+  const canSubmit = !busy && !overLimit && text.trim() !== '';
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (refused > 0) field.current?.focus();
+  }, [refused]);
 
   useEffect(() => {
     if (!autoFocus) return;
@@ -127,12 +175,28 @@ export function CommentComposer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const settle = (taken: boolean) => {
+    // Taken: ready for the next comment (a controlled host gets `onChange('')`). Refused: the text
+    // stays, and the field takes the focus back to fix it.
+    if (taken) setText('');
+    else setRefused((n) => n + 1);
+  };
+
   const submit = () => {
     if (!canSubmit) return;
-    if (modes) onSubmit(text.trim(), mode);
-    else onSubmit(text.trim());
-    // Uncontrolled: ready for the next comment. A controlled host clears `value` itself.
-    setText('');
+    const sent = (singleLine ? flattenLines(text) : text).trim();
+    const taken = submitTaken(modes ? onSubmit(sent, mode) : onSubmit(sent));
+    if (typeof taken === 'boolean') {
+      settle(taken);
+      return;
+    }
+    setPending(true);
+    void taken.then((ok) => {
+      // Gone meanwhile (the host closed it): nothing left to clear or focus.
+      if (!mounted.current) return;
+      setPending(false);
+      settle(ok);
+    });
   };
 
   return (
@@ -162,19 +226,29 @@ export function CommentComposer({
         <Textarea
           ref={mergeRefs(field, ref)}
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => setText(singleLine ? flattenLines(e.target.value) : e.target.value)}
           aria-label={label ?? labels.field}
-          aria-keyshortcuts="Control+Enter Meta+Enter"
-          aria-busy={submitting || undefined}
+          aria-keyshortcuts={singleLine ? 'Enter' : 'Control+Enter Meta+Enter'}
+          aria-busy={busy || undefined}
+          aria-describedby={maxLength !== undefined ? counterId : undefined}
           placeholder={activeMode?.placeholder ?? labels.placeholder}
           rows={rows}
           maxRows={maxRows}
+          maxLength={maxLength}
+          // The composer draws its own counter, whose text is a label.
+          showCount={false}
+          error={error}
           autoResize
-          readOnly={submitting}
+          readOnly={busy}
           onKeyDown={(e) => {
-            // isComposing: the Enter that confirms an IME candidate must not submit.
-            if (e.nativeEvent.isComposing) return;
-            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+            // isComposing: the Enter that confirms an IME candidate must not submit. Safari sends
+            // that Enter after the composition ends, with keyCode 229.
+            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+            if (e.key === 'Enter' && singleLine) {
+              // One line: Enter sends, and Shift+Enter adds no line either.
+              e.preventDefault();
+              if (!e.shiftKey) submit();
+            } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
               e.preventDefault();
               submit();
             } else if (e.key === 'Escape' && onCancel) {
@@ -184,6 +258,11 @@ export function CommentComposer({
             }
           }}
         />
+        {/* Textarea shows `error` under the field without announcing it, and a refusal comes
+            after a send, when the focus may already be in the field: said here as it appears. */}
+        <span aria-live="polite" className="sr-only">
+          {error}
+        </span>
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2">
         {modes && (
@@ -200,6 +279,21 @@ export function CommentComposer({
             )}
           </p>
         )}
+        {maxLength !== undefined && (
+          // Read with the field (`aria-describedby`), not announced at each key. Its direction
+          // comes from its own text: the default `12 / 1000`, which has no letter, reads left to
+          // right on any page, and a translated text in the direction of its letters.
+          <span
+            id={counterId}
+            className={clsx(
+              'shrink-0 font-mono text-xs tabular-nums',
+              FIELD_PLAINTEXT,
+              overLimit ? 'text-red-700 dark:text-red-400' : 'text-gray-500 dark:text-gray-400'
+            )}
+          >
+            {labels.count(text.length, maxLength)}
+          </span>
+        )}
         {onCancel && (
           <Button variant="ghost" size="sm" onClick={() => onCancel()}>
             {labels.cancel}
@@ -208,7 +302,7 @@ export function CommentComposer({
         <Button
           size="sm"
           intent={internal ? 'warning' : 'brand'}
-          loading={submitting}
+          loading={busy}
           disabled={!canSubmit}
           onClick={submit}
         >

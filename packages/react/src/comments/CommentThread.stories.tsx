@@ -473,6 +473,47 @@ export const ComposerInternalNote: Story = {
   ),
 };
 
+/**
+ * `maxLength`: a counter next to the buttons, and typing stops at the limit (a paste is cut
+ * there). Its text is `labels.count`.
+ */
+export const ComposerWithALimit: Story = {
+  render: () => (
+    <Frame>
+      <CommentComposer
+        maxLength={280}
+        defaultValue="Worker 7 restarted at 10:42, the queue is draining."
+        onSubmit={fn()}
+      />
+    </Frame>
+  ),
+};
+
+/**
+ * A comment the host refused: `onSubmit` returned `false` (or its promise rejected), so the text
+ * stays to be fixed, and `error` says why under the field.
+ */
+export const ComposerRefused: Story = {
+  render: () => (
+    <Frame>
+      <CommentComposer
+        defaultValue="Draining the node before the firmware update."
+        error="The note could not be saved. Try again in a moment."
+        onSubmit={() => false}
+      />
+    </Frame>
+  ),
+};
+
+/** `singleLine`: one row that grows as the text wraps, Enter sends, a pasted line break is a space. */
+export const ComposerSingleLine: Story = {
+  render: () => (
+    <Frame>
+      <CommentComposer singleLine maxLength={1000} onSubmit={fn()} />
+    </Frame>
+  ),
+};
+
 /** A ticket detail page: the record on one side, its discussion on the other. */
 export const TicketDetailPage: Story = {
   parameters: { layout: 'fullscreen' },
@@ -1458,5 +1499,256 @@ export const TranslatedByProvider: Story = {
     const reply = await canvas.findByRole('textbox', { name: 'Répondre à Camille Durand' });
     await expect(reply).toHaveAttribute('placeholder', 'Écrire une réponse…');
     await expect(canvas.getByRole('button', { name: 'Publier la réponse' })).toBeVisible();
+  },
+};
+
+export const ALimitShowsACounterAndStopsTyping: Story = {
+  ...tagged,
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Frame>
+      <CommentComposer label="Short" maxLength={10} onSubmit={() => {}} />
+      <div className="mt-6">
+        <CommentComposer
+          label="Too long"
+          maxLength={10}
+          defaultValue="twelve chars"
+          onSubmit={() => {}}
+        />
+      </div>
+      <div className="mt-6">
+        <CommentComposer
+          label="Counted down"
+          maxLength={10}
+          labels={{ count: (length, max) => `${max - length} left` }}
+          onSubmit={() => {}}
+        />
+      </div>
+    </Frame>
+  ),
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole('textbox', { name: 'Short' });
+    const counter = canvas.getByText('0 / 10');
+    // The counter describes the field, so it is read with it.
+    await expect(field.getAttribute('aria-describedby')?.split(' ')).toContain(counter.id);
+    await userEvent.type(field, 'hello world!');
+    await expect(field).toHaveValue('hello worl');
+    await expect(counter).toHaveTextContent('10 / 10');
+    await expect(field).not.toHaveAttribute('aria-invalid');
+    // A starting text over the limit is kept, flagged, and cannot be sent until it is cut.
+    const over = canvas.getByRole('textbox', { name: 'Too long' });
+    await expect(over).toHaveAttribute('aria-invalid', 'true');
+    await expect(canvas.getByText('12 / 10')).toBeVisible();
+    const [, overSubmit] = canvas.getAllByRole('button', { name: 'Comment' });
+    await expect(overSubmit).toBeDisabled();
+    await userEvent.type(over, '{Backspace}{Backspace}');
+    await expect(overSubmit).toBeEnabled();
+    // The counter's text is a label.
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Counted down' }), 'abc');
+    await expect(canvas.getByText('7 left')).toBeVisible();
+  },
+};
+
+const refusedCalls = fn(() => false);
+export const ARefusedCommentKeepsItsText: Story = {
+  ...tagged,
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Frame>
+      <CommentComposer onSubmit={refusedCalls} />
+    </Frame>
+  ),
+  play: async ({ canvas }) => {
+    refusedCalls.mockClear();
+    const field = canvas.getByRole('textbox', { name: 'Comment' });
+    await userEvent.type(field, 'Too long for the store');
+    await userEvent.click(canvas.getByRole('button', { name: 'Comment' }));
+    await expect(refusedCalls).toHaveBeenCalledWith('Too long for the store');
+    // Refused: the text stays, and the focus goes back to the field to fix it.
+    await expect(field).toHaveValue('Too long for the store');
+    await waitFor(() => expect(field).toHaveFocus());
+  },
+};
+
+// The promise `onSubmit` returned last, settled by the play function.
+let settle: { resolve: () => void; reject: () => void } | undefined;
+export const APromiseHoldsTheComposerUntilItSettles: Story = {
+  ...tagged,
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Frame>
+      <CommentComposer
+        onSubmit={() =>
+          new Promise<void>((resolve, reject) => {
+            settle = { resolve, reject: () => reject(new Error('Refused')) };
+          })
+        }
+      />
+    </Frame>
+  ),
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole('textbox', { name: 'Comment' });
+    const submit = canvas.getByRole('button', { name: 'Comment' });
+    await userEvent.type(field, 'Rebooting c145');
+    await userEvent.click(submit);
+    // Sending: read-only, busy, and no second send.
+    await expect(field).toHaveAttribute('readonly');
+    await expect(field).toHaveAttribute('aria-busy', 'true');
+    await expect(submit).toBeDisabled();
+    settle?.reject();
+    // Refused: the text stays, editable, with the focus.
+    await waitFor(() => expect(field).not.toHaveAttribute('readonly'));
+    await expect(field).toHaveValue('Rebooting c145');
+    await waitFor(() => expect(field).toHaveFocus());
+    await userEvent.click(submit);
+    await expect(field).toHaveAttribute('readonly');
+    settle?.resolve();
+    // Taken: the field empties, ready for the next one.
+    await waitFor(() => expect(field).toHaveValue(''));
+    await expect(field).not.toHaveAttribute('readonly');
+  },
+};
+
+export const AnErrorShowsUnderTheField: Story = {
+  ...ComposerRefused,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole('textbox', { name: 'Comment' });
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(field).toHaveAccessibleDescription(
+      'The note could not be saved. Try again in a moment.'
+    );
+    const [shown] = canvas.getAllByText('The note could not be saved. Try again in a moment.');
+    await expect(shown).toBeVisible();
+  },
+};
+
+const RefusingHost = () => {
+  const [error, setError] = useState<string>();
+  return (
+    <CommentComposer
+      maxLength={20}
+      error={error}
+      onChange={() => setError(undefined)}
+      onSubmit={() => {
+        setError('Notes are 20 characters at most here.');
+        return false;
+      }}
+    />
+  );
+};
+
+export const ARefusalIsAnnouncedAndClearedByTheHost: Story = {
+  ...tagged,
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Frame>
+      <RefusingHost />
+    </Frame>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const field = canvas.getByRole('textbox', { name: 'Comment' });
+    const live = canvasElement.querySelector('[aria-live="polite"]');
+    await expect(live).toBeEmptyDOMElement();
+    await userEvent.type(field, 'Draining c145');
+    await userEvent.keyboard('{Control>}{Enter}{/Control}');
+    // Said as it appears, the focus already being in the field; shown and linked under it.
+    await expect(live).toHaveTextContent('Notes are 20 characters at most here.');
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(field).toHaveAccessibleDescription(
+      expect.stringContaining('Notes are 20 characters at most here.')
+    );
+    await expect(field).toHaveValue('Draining c145');
+    await expect(field).toHaveFocus();
+    // The host clears it once the text changes.
+    await userEvent.type(field, '!');
+    await expect(live).toBeEmptyDOMElement();
+    await expect(field).not.toHaveAttribute('aria-invalid');
+  },
+};
+
+const singleLineCalls = fn();
+export const SingleLineEnterSendsAndKeepsOneLine: Story = {
+  ...tagged,
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Frame>
+      <CommentComposer singleLine onSubmit={singleLineCalls} />
+    </Frame>
+  ),
+  play: async ({ canvas }) => {
+    singleLineCalls.mockClear();
+    const field = canvas.getByRole('textbox', { name: 'Comment' });
+    await expect(field).toHaveAttribute('rows', '1');
+    await expect(field).toHaveAttribute('aria-keyshortcuts', 'Enter');
+    // Shift+Enter adds no line either.
+    await userEvent.type(field, 'first{Shift>}{Enter}{/Shift}');
+    await expect(field).toHaveValue('first');
+    await expect(singleLineCalls).not.toHaveBeenCalled();
+    // A pasted line break becomes a space.
+    await userEvent.paste('\nsecond\r\nthird');
+    await expect(field).toHaveValue('first second third');
+    await userEvent.keyboard('{Enter}');
+    await expect(singleLineCalls).toHaveBeenCalledTimes(1);
+    await expect(singleLineCalls).toHaveBeenLastCalledWith('first second third');
+    await expect(field).toHaveValue('');
+    // Nothing to send: Enter does nothing.
+    await userEvent.keyboard('{Enter}');
+    await expect(singleLineCalls).toHaveBeenCalledTimes(1);
+  },
+};
+
+export const SingleLineSendsAStartingTextOnOneLine: Story = {
+  ...tagged,
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Frame>
+      <CommentComposer singleLine defaultValue={'kept\nfrom before'} onSubmit={singleLineCalls} />
+    </Frame>
+  ),
+  play: async ({ canvas }) => {
+    singleLineCalls.mockClear();
+    await userEvent.click(canvas.getByRole('button', { name: 'Comment' }));
+    await expect(singleLineCalls).toHaveBeenLastCalledWith('kept from before');
+  },
+};
+
+// Where `part` of `element`'s text starts on the screen, from the left.
+const leftOf = (element: Element, part: string) => {
+  const node = element.firstChild!;
+  const at = node.textContent!.indexOf(part);
+  const range = document.createRange();
+  range.setStart(node, at);
+  range.setEnd(node, at + part.length);
+  return range.getBoundingClientRect().left;
+};
+
+export const TheCounterReadsInItsOwnOrderInEitherDirection: Story = {
+  ...tagged,
+  tags: ['!dev', '!autodocs'],
+  render: () =>
+    bothDirections(() => (
+      <Frame>
+        <CommentComposer maxLength={1000} defaultValue="Draining c145." onSubmit={() => {}} />
+        <div className="mt-6">
+          <CommentComposer
+            label="Arabic"
+            maxLength={1000}
+            labels={{ count: (length, max) => `${length} من ${max}` }}
+            onSubmit={() => {}}
+          />
+        </div>
+      </Frame>
+    )),
+  play: async ({ canvasElement }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const box = within(directionBox(canvasElement, dir));
+      // A count with no letter is a code: `14 / 1000` reads left to right on a right-to-left page.
+      const count = box.getByText('14 / 1000');
+      await expect(leftOf(count, '14')).toBeLessThan(leftOf(count, '1000'));
+      // A translated text with letters reads in their direction, on either page.
+      const arabic = box.getByText('0 من 1000');
+      await expect(leftOf(arabic, '1000')).toBeLessThan(leftOf(arabic, '0 '));
+    }
   },
 };

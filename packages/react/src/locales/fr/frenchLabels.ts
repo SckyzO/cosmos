@@ -304,6 +304,7 @@ export const frenchLabels: CosmosLabels = {
     placeholder: 'Écrire un commentaire…',
     submit: 'Commenter',
     cancel: 'Annuler',
+    count: (length, max) => `${length} / ${max}`,
   },
   commentThread: {
     label: 'Commentaires',
