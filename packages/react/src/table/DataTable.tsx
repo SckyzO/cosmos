@@ -44,6 +44,8 @@ import {
 import { newViewId, recordToFilters, type ViewState } from './savedViews';
 import { useControllableState } from '../hooks/useControllableState';
 import type { DataAttributes } from '../ui/dataAttributes';
+import type { Intent } from '../ui/intent';
+import { rowIntentClass } from './rowIntent';
 import { toCsv } from './csv';
 import { downloadCsv } from './download';
 import { TOOLBAR_BUTTON } from './toolbarButton';
@@ -93,6 +95,13 @@ export type DataTableProps<T> = DataAttributes & {
    * others' as many as you want: they stay clickable above the row.
    */
   rowHref?: (row: T) => string | undefined;
+  /**
+   * Draws a 4px band in the returned intent's colour on the start side of the row (in its first
+   * cell), and of its card on a phone; a row that returns `undefined` has none. The colour only
+   * repeats what the row already says: name the reason in a cell ("yours", a severity), since a
+   * colour alone is not read aloud and not seen by everyone.
+   */
+  rowIntent?: (row: T) => Intent | undefined;
   /** Optional end-edge action column (typically a `RowActionButton` or a `RowActionsMenu`). */
   renderRowAction?: (row: T) => React.ReactNode;
   /**
@@ -454,6 +463,7 @@ export const DataTable = <T,>({
   rowKey,
   onRowClick,
   rowHref,
+  rowIntent,
   renderRowAction,
   pageSize: pageSizeProp,
   manual = false,
@@ -1134,7 +1144,8 @@ export const DataTable = <T,>({
             'group/row',
             focusableRow && 'focus-visible:focus-indicator focus-visible:ring-inset',
             href &&
-              'has-[[data-row-link]:focus-visible]:focus-indicator relative has-[[data-row-link]:focus-visible]:ring-inset'
+              'has-[[data-row-link]:focus-visible]:focus-indicator relative has-[[data-row-link]:focus-visible]:ring-inset',
+            rowIntentClass(rowIntent?.(row))
           )}
         >
           {expandable && (
@@ -1480,6 +1491,7 @@ export const DataTable = <T,>({
           idBase={tableId}
           onRowClick={onRowClick}
           rowHref={rowHref}
+          rowIntent={rowIntent}
           loading={showSkeleton}
           dimmed={dimRows}
           loadingRows={loadingRows}
