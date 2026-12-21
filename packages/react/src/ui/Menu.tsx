@@ -263,11 +263,13 @@ const MenuContent = ({
 export type MenuGroupProps = {
   /** Heading of the group. The group is named by it. */
   label?: string;
+  /** An icon drawn before the heading, in its colour. Decoration: the group stays named by `label`. */
+  icon?: ComponentType<{ className?: string }>;
   className?: string;
   children: ReactNode;
 };
 
-const MenuGroup = ({ label, className, children }: MenuGroupProps) => {
+const MenuGroup = ({ label, icon: Icon, className, children }: MenuGroupProps) => {
   const labelId = useId();
   return (
     <div role="group" aria-labelledby={label ? labelId : undefined} className={className}>
@@ -277,8 +279,9 @@ const MenuGroup = ({ label, className, children }: MenuGroupProps) => {
           size="md"
           id={labelId}
           role="presentation"
-          className="px-4 pt-2 pb-1"
+          className={clsx('px-4 pt-2 pb-1', Icon && 'flex items-center gap-1.5')}
         >
+          {Icon && <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />}
           <bdi>{label}</bdi>
         </SectionLabel>
       )}

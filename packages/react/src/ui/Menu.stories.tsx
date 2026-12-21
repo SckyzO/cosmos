@@ -1,7 +1,21 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { Copy, Download, Filter, MoreVertical, Pencil, Share2, Trash2 } from 'lucide-react';
+import {
+  Copy,
+  Cpu,
+  DoorOpen,
+  Download,
+  Filter,
+  MoreVertical,
+  Pause,
+  Pencil,
+  Play,
+  Power,
+  Share2,
+  ShieldCheck,
+  Trash2,
+} from 'lucide-react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import {
   bothDirections,
@@ -323,6 +337,56 @@ export const WithDescriptionsChecks: Story = {
     // A disabled item keeps its description and stays out of reach; a link item stays a link.
     await expect(items[3]).toBeDisabled();
     await expect(items[2]).toHaveAttribute('href', '#logs');
+  },
+};
+
+/** `Menu.Group` takes an `icon`, drawn before its name: a door for production, a shield for supervision. */
+export const GroupIcons: Story = {
+  render: () => (
+    <div className="flex h-[26rem] items-start justify-center pt-8">
+      <Menu defaultOpen>
+        <Menu.Trigger>Actions</Menu.Trigger>
+        <Menu.Content width="w-72" aria-label="Node actions">
+          <Menu.Group label="Production" icon={DoorOpen}>
+            <Menu.Item icon={Pause} description="Slurm stops giving it new jobs.">
+              Drain
+            </Menu.Item>
+            <Menu.Item icon={Play}>Resume</Menu.Item>
+          </Menu.Group>
+          <Menu.Separator />
+          <Menu.Group label="Supervision" icon={ShieldCheck}>
+            <Menu.Item icon={Pencil}>Silence alerts…</Menu.Item>
+          </Menu.Group>
+          <Menu.Separator />
+          <Menu.Group label="Slurm" icon={Cpu}>
+            <Menu.Item icon={Power} intent="danger" description="Admin only on more than one node.">
+              Power reset…
+            </Menu.Item>
+          </Menu.Group>
+        </Menu.Content>
+      </Menu>
+    </div>
+  ),
+};
+
+export const GroupIconsChecks: Story = {
+  ...GroupIcons,
+  tags: ['!dev', '!autodocs'],
+  play: async () => {
+    const inside = within(await waitFor(() => menu()!));
+    // The group is still named by its label alone; the icon is decoration.
+    const group = inside.getByRole('group', { name: 'Production' });
+    const heading = document.getElementById(group.getAttribute('aria-labelledby')!)!;
+    const icon = heading.querySelector('svg')!;
+    await expect(icon).toHaveAttribute('aria-hidden', 'true');
+    // Before the name, in the direction of the line, and centred on it.
+    const name = within(heading).getByText('Production');
+    const iconBox = icon.getBoundingClientRect();
+    const nameBox = name.getBoundingClientRect();
+    await expect(startOffset(icon, heading)).toBeLessThan(startOffset(name, heading));
+    await expect(
+      Math.abs(iconBox.top + iconBox.height / 2 - (nameBox.top + nameBox.height / 2))
+    ).toBeLessThanOrEqual(1);
   },
 };
 
