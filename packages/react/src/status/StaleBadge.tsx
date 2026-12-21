@@ -7,6 +7,9 @@ import { useLabels } from '../labels/labelsContext';
 import { freshnessOf } from './freshness';
 import { STALE_BADGE_LABELS, type StaleBadgeLabels } from './labels';
 
+/** `pill` is the badge; `text` is the same words as plain text, for the end of a line. */
+export type StaleBadgeAppearance = 'pill' | 'text';
+
 export type StaleBadgeProps = {
   /** When the last data came in. `null`: the source never answered. */
   since: DateTimeValue | null;
@@ -21,13 +24,24 @@ export type StaleBadgeProps = {
   timeZone?: string;
   /** Shows the full time of the data in a tooltip, as `RelativeTime`'s `tooltip`. Default `false`. */
   tooltip?: boolean;
+  /**
+   * `pill` (default) is a badge: a gray fill, amber once stale. `text` writes the same words with no
+   * fill and no padding, in the line's own size and weight: the secondary text color while fresh
+   * (and with no data yet), amber once stale. For the end of a sentence or a reason ("… · Updated 20
+   * seconds ago"), where a pill would take the room of the words before it.
+   */
+  appearance?: StaleBadgeAppearance;
   /** The text it writes, over `LabelsProvider`'s `staleBadge` and the English defaults. */
   labels?: Partial<StaleBadgeLabels>;
   className?: string;
 };
 
+const PILL = 'gap-1 rounded-md px-2 py-0.5 text-xs font-semibold';
 const NEUTRAL = 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-300';
 const AMBER = 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300';
+// The text form: no fill, so the amber is the one of amber text on the page, 4.5:1 in every theme.
+const TEXT_NEUTRAL = 'text-(--color-text-secondary)';
+const TEXT_AMBER = 'text-amber-700 dark:text-amber-400';
 
 /**
  * The mark of data that may have stopped coming in. Three states: "Updated 12 seconds ago"
@@ -40,6 +54,7 @@ export const StaleBadge = ({
   now,
   timeZone,
   tooltip,
+  appearance = 'pill',
   labels: ownLabels,
   className,
 }: StaleBadgeProps) => {
@@ -64,8 +79,12 @@ export const StaleBadge = ({
   return (
     <span
       className={clsx(
-        'inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap',
-        freshness === 'stale' ? AMBER : NEUTRAL,
+        'inline-flex shrink-0 items-center whitespace-nowrap',
+        appearance === 'text'
+          ? freshness === 'stale'
+            ? TEXT_AMBER
+            : TEXT_NEUTRAL
+          : [PILL, freshness === 'stale' ? AMBER : NEUTRAL],
         className
       )}
     >
