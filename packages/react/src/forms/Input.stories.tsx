@@ -52,6 +52,43 @@ export const WithError: Story = {
   },
 };
 
+/** The description stays while the field is in error: the error goes under it. */
+export const WithDescriptionAndError: Story = {
+  args: {
+    label: 'Reason',
+    placeholder: 'Why the nodes are drained',
+    description: 'Slurm shows it as the drain reason.',
+    error: 'Give a reason.',
+  },
+};
+
+/** The label takes a node: a part of it set apart, here the count to type. */
+export const LabelWithMarkup: Story = {
+  args: {
+    label: (
+      <>
+        Type <strong className="font-semibold text-gray-900 dark:text-white">17</strong> to confirm
+      </>
+    ),
+    placeholder: '17',
+    inputMode: 'numeric',
+  },
+};
+
+/** The text of the label node is the field's name, and a click on any part of it focuses it. */
+export const LabelWithMarkupChecks: Story = {
+  ...LabelWithMarkup,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole('textbox', { name: 'Type 17 to confirm' });
+    // The parts flow as text: the bold count sits one space from its words, not a flex gap.
+    const count = canvas.getByText('17');
+    await expect(getComputedStyle(count.parentElement!).display).not.toBe('flex');
+    await userEvent.click(canvas.getByText('17'));
+    await expect(field).toHaveFocus();
+  },
+};
+
 export const WithEndSlot: Story = {
   args: {
     label: 'Scrape interval',
@@ -612,9 +649,10 @@ export const CallerDescribedByIsMergedWithOwn: Story = {
     // The field's own message comes first, then the caller's.
     expect(field('Both')).toHaveAttribute('aria-describedby', `${own('Both')} note`);
     expect(field('Both')).toHaveAccessibleDescription('Used on the invoice. Extra note');
+    // The error has a line of its own, `-msg`.
     expect(field('Error and caller')).toHaveAttribute(
       'aria-describedby',
-      `${own('Error and caller')} note`
+      `${field('Error and caller').id}-msg note`
     );
     expect(field('Neither')).not.toHaveAttribute('aria-describedby');
   },

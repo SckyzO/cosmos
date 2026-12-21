@@ -10,7 +10,8 @@ import {
   fieldClass,
   type FieldSize,
 } from './fieldRecipe';
-import { FieldMessage } from './FieldMessage';
+import { FieldHelp } from './FieldHelp';
+import { fieldHelp } from './fieldHelpModel';
 import { RequiredMark } from './RequiredMark';
 
 export type SelectOption = { value: string; label: string; disabled?: boolean };
@@ -88,12 +89,15 @@ const FIELD_PAD_END_CHECK: Record<FieldSize, string> = {
 export type SelectProps = Omit<ComponentPropsWithRef<'select'>, 'children' | 'size'> & {
   options: SelectOption[];
   label?: string;
+  /** A hint under the field. It stays when there is an error or a success message, above it. */
   description?: string;
+  /** The error, under the description: a red border and message, and `aria-invalid`. */
   error?: string;
   /**
    * Message shown once the choice is valid: a green border and message, and a
-   * check icon beside the chevron. The message is linked as the description and
-   * announced politely when it appears. `error` wins when both are set.
+   * check icon beside the chevron. The message is linked as the description,
+   * after the `description`, and announced politely when it appears. `error`
+   * wins when both are set.
    */
   success?: string;
   /**
@@ -132,7 +136,7 @@ export type SelectProps = Omit<ComponentPropsWithRef<'select'>, 'children' | 'si
  * `htmlFor` and `aria-describedby`. Without a `label`, it takes its name and
  * description from the enclosing FormRow instead, like the other bare controls;
  * a row description or an `aria-describedby` you pass is read after the
- * `description` or `error`, never in place of it.
+ * `description` and the `error`, never in place of them.
  */
 export function Select({
   options,
@@ -154,17 +158,15 @@ export function Select({
 }: SelectProps) {
   const generatedId = useId();
   const selectId = id ?? rest.name ?? generatedId;
-  const descId = `${selectId}-desc`;
   const successText = error ? undefined : success || undefined;
-  const hasDesc = !!(error || successText || description);
+  const help = fieldHelp(selectId, { description, error, success: successText });
   const fieldA11y = useFieldA11y(
     { 'aria-label': ariaLabel, 'aria-labelledby': labelledBy, 'aria-describedby': describedBy },
     { ownLabel: !!label }
   );
-  // The message under the select, then whatever the caller or the row adds.
+  // The description and the message under the select, then whatever the caller or the row adds.
   const describedByIds =
-    [hasDesc ? descId : undefined, fieldA11y['aria-describedby']].filter(Boolean).join(' ') ||
-    undefined;
+    [...help.describedBy, fieldA11y['aria-describedby']].filter(Boolean).join(' ') || undefined;
   // A disabled first option is skipped by the browser's initial selection:
   // without a default value the placeholder would never show.
   const defaultValue =
@@ -235,21 +237,7 @@ export function Select({
           )}
         />
       </div>
-      <FieldMessage
-        show={hasDesc}
-        id={descId}
-        aria-live={successText ? 'polite' : undefined}
-        className={clsx(
-          'mt-1 block text-xs',
-          error
-            ? 'text-red-700 dark:text-red-400'
-            : successText
-              ? 'text-green-700 dark:text-green-400'
-              : 'text-gray-500 dark:text-gray-400'
-        )}
-      >
-        {successText ?? error ?? description}
-      </FieldMessage>
+      <FieldHelp help={help} description={description} />
     </div>
   );
 }

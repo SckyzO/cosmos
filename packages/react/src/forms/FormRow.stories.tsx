@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { TriangleAlert } from 'lucide-react';
 import { expect, within } from 'storybook/test';
 import {
   bothDirections,
@@ -47,6 +48,37 @@ export const WithToggle: Story = {
           </FormRow>
         </div>
       </div>
+    );
+  },
+};
+
+/** The label takes a node: a sign beside a setting that needs attention. */
+export const LabelWithMarkup: Story = {
+  render: () => (
+    <div className="max-w-xl">
+      <FormRow
+        label={
+          <span className="inline-flex items-center gap-1.5">
+            Down
+            <TriangleAlert aria-hidden className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+          </span>
+        }
+        description="Same colour as Unreachable: the two states look alike."
+      >
+        <Select options={[{ value: 'red', label: 'Red' }]} defaultValue="red" fullWidth={false} />
+      </FormRow>
+    </div>
+  ),
+};
+
+/** The text of the label node names the control; a decorative sign adds nothing to it. */
+export const LabelWithMarkupChecks: Story = {
+  ...LabelWithMarkup,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const select = canvas.getByRole('combobox', { name: 'Down' });
+    await expect(select).toHaveAccessibleDescription(
+      'Same colour as Unreachable: the two states look alike.'
     );
   },
 };

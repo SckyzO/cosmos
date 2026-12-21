@@ -12,18 +12,22 @@ import {
   type FieldSize,
 } from './fieldRecipe';
 import { useFieldA11y } from './fieldA11y';
+import { FieldHelp } from './FieldHelp';
+import { fieldHelp } from './fieldHelpModel';
 import { RequiredMark } from './RequiredMark';
 
 export type TextareaResize = 'none' | 'vertical' | 'horizontal' | 'both';
 
 export type TextareaProps = ComponentPropsWithRef<'textarea'> & {
   label?: string;
+  /** A hint under the field. It stays when there is an error or a success message, above it. */
   description?: string;
+  /** The error, under the description: a red border and message, and `aria-invalid`. */
   error?: string;
   /**
    * Message shown once the text is valid: a green border and message, no icon. The message is
-   * linked as the description and announced politely when it appears. `error` wins when both are
-   * set, and so does going over `maxLength`.
+   * linked as the description, after the `description`, and announced politely when it appears.
+   * `error` wins when both are set, and so does going over `maxLength`.
    */
   success?: string;
   /** Text size and padding, aligned on Button's. Default `md`. The height follows `rows`. */
@@ -96,9 +100,8 @@ export function Textarea({
   useAutoGrow(inner, { value: currentValue, enabled: autoResize, maxRows });
   const counterEnabled = showCount ?? maxLength !== undefined;
   const overLimit = maxLength !== undefined && currentValue.length > maxLength;
-  const descId = `${fieldId}-desc`;
   const successText = error || overLimit ? undefined : success || undefined;
-  const hasDesc = !!(error || successText || description);
+  const help = fieldHelp(fieldId, { description, error, success: successText });
 
   return (
     <div className="block">
@@ -129,7 +132,7 @@ export function Textarea({
         aria-label={row['aria-label']}
         aria-labelledby={row['aria-labelledby']}
         aria-describedby={
-          [hasDesc && descId, describedBy, row['aria-describedby']].filter(Boolean).join(' ') ||
+          [...help.describedBy, describedBy, row['aria-describedby']].filter(Boolean).join(' ') ||
           undefined
         }
         aria-invalid={error || overLimit ? true : undefined}
@@ -153,19 +156,8 @@ export function Textarea({
         {...rest}
       />
       <div className="mt-1 flex items-start justify-between gap-2">
-        <span
-          id={descId}
-          aria-live={successText ? 'polite' : undefined}
-          className={clsx(
-            'block min-h-[1rem] text-xs',
-            error
-              ? 'text-red-700 dark:text-red-400'
-              : successText
-                ? 'text-green-700 dark:text-green-400'
-                : 'text-gray-500 dark:text-gray-400'
-          )}
-        >
-          {successText ?? error ?? description ?? ''}
+        <span className="flex min-h-[1rem] flex-col">
+          <FieldHelp help={help} description={description} motion="static" />
         </span>
         {counterEnabled && (
           // A count is a code: "12 / 100" reads in this order whatever the page's direction.

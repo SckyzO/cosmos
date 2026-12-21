@@ -15,7 +15,8 @@ import { setRef } from '../ui/mergeRefs';
 import { Calendar, type CalendarProps } from './Calendar';
 import { useControllableState } from '../hooks/useControllableState';
 import { FIELD_ICON_SIZE, FIELD_PAD_X, fieldClass, type FieldSize } from './fieldRecipe';
-import { FieldMessage } from './FieldMessage';
+import { FieldHelp } from './FieldHelp';
+import { fieldHelp } from './fieldHelpModel';
 import { DATE_PICKER_LABELS, type DatePickerLabels } from './labels';
 import { RequiredMark } from './RequiredMark';
 import { outsideBounds, resolvePreset, sameRange, startOfDay } from './rangePresets';
@@ -77,7 +78,9 @@ type RangeProps = {
 
 type CommonProps = {
   label?: string;
+  /** A hint under the field. It stays when there is an error, above it. */
   description?: string;
+  /** The error, under the description: a red message, and `aria-invalid` on the field. */
   error?: string;
   /** Height and text size of the trigger(s), aligned on Button's. Default `md`. */
   size?: FieldSize;
@@ -184,12 +187,11 @@ export const DatePicker = (props: DatePickerProps) => {
 
   const isRange = props.mode === 'range';
   const fieldId = useId();
-  // The line under the field (the error, else the description) describes the trigger(s), and the
-  // host's own ids follow it.
-  const messageId = `${fieldId}-message`;
-  const hasMessage = !!(error || description);
+  // The lines under the field (the description, then the error) describe the trigger(s), and the
+  // host's own ids follow them.
+  const help = fieldHelp(fieldId, { description, error });
   const triggerDescribedBy =
-    [hasMessage ? messageId : undefined, describedBy].filter(Boolean).join(' ') || undefined;
+    [...help.describedBy, describedBy].filter(Boolean).join(' ') || undefined;
   const fromRef = useRef<HTMLButtonElement>(null);
   const toRef = useRef<HTMLButtonElement>(null);
   // The consumer's `ref` gets the same trigger as `fromRef`, the one the label points at.
@@ -455,17 +457,7 @@ export const DatePicker = (props: DatePickerProps) => {
         )
       )}
 
-      <FieldMessage
-        show={hasMessage}
-        id={messageId}
-        as="p"
-        className={clsx(
-          'mt-1 text-xs',
-          error ? 'text-red-700 dark:text-red-400' : 'text-gray-500 dark:text-gray-400'
-        )}
-      >
-        {error ?? description}
-      </FieldMessage>
+      <FieldHelp help={help} description={description} />
 
       {/* Kept under the trigger that opened it while the page scrolls or resizes. A
           ref object per side, so switching sides re-measures. */}

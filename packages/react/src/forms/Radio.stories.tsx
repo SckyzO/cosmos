@@ -37,6 +37,36 @@ export const WithDescription: Story = {
   },
 };
 
+/**
+ * The description is the radio's description, not part of its name: the name is the label alone.
+ * A description the caller links comes after it.
+ */
+export const DescriptionIsOutOfTheName: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="flex flex-col gap-3">
+      <Radio {...WithDescription.args} />
+      <Radio label="Starter" description="Free." aria-describedby="plan-note" name="demo3" />
+      <Radio label="Custom" name="demo3" />
+      <p id="plan-note">Billed yearly.</p>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const pro = canvas.getByRole('radio', { name: 'Pro plan' });
+    await expect(pro).toHaveAccessibleDescription(
+      '$29 / month — unlimited members and 1 TB storage.'
+    );
+    const starter = canvas.getByRole('radio', { name: 'Starter' });
+    await expect(starter).toHaveAccessibleDescription('Free. Billed yearly.');
+    await expect(canvas.getByRole('radio', { name: 'Custom' })).not.toHaveAttribute(
+      'aria-describedby'
+    );
+    // A click on the description still picks the radio.
+    await userEvent.click(canvas.getByText('Free.'));
+    await expect(starter).toBeChecked();
+  },
+};
+
 export const Disabled: Story = {
   args: { label: 'Locked option', disabled: true, name: 'demo4' },
 };
@@ -60,6 +90,20 @@ const PLANS = [
 
 export const Group: Story = {
   render: () => <RadioGroup legend="Choose a plan" options={PLANS} defaultValue="pro" />,
+};
+
+/** In a group too: a disabled option's reason is its description, out of its name. */
+export const GroupDescriptionIsOutOfTheName: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <RadioGroup legend="Choose a plan" options={PLANS} defaultValue="pro" />,
+  play: async ({ canvas }) => {
+    const enterprise = canvas.getByRole('radio', { name: 'Enterprise' });
+    await expect(enterprise).toBeDisabled();
+    await expect(enterprise).toHaveAccessibleDescription('Contact sales');
+    await expect(canvas.getByRole('radio', { name: 'Pro' })).toHaveAccessibleDescription(
+      '29 € / month — 10 users'
+    );
+  },
 };
 
 export const GroupHorizontal: Story = {

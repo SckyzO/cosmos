@@ -158,13 +158,18 @@ The line under a field (its `description`, `error` or `success` message) is the 
 `FileInput`, `TimePicker`, the card fields and the `CheckboxGroup` and `RadioGroup`. A message that
 shows after the first render, such as an error after a submit, unfolds under the field in 200ms
 instead of pushing the rest of the form down at once, and folds back and is removed when it clears.
-A field that has its message from the first render simply has it, and an error that takes the place
-of a description changes its text in place. How it is read does not change: it is the same element
-with the same `id` and `aria-live`, in the accessibility tree and named by the field from the
-render that shows it, and out of both from the render that hides it. `Textarea` keeps a line for
-its message and counter, so its error shows in place and nothing moves. `DatePicker` and
-`TimePicker` are described by that line too, and marked `aria-invalid` while it is an error; the
-range picker describes both its triggers, and an `aria-describedby` of the host is read after it.
+A field that has its message from the first render simply has it. How it is read does not change:
+it is the same element with the same `id` and `aria-live`, in the accessibility tree and named by the
+field from the render that shows it, and out of both from the render that hides it. `Textarea` keeps
+a line for its message and counter, so its error shows in place and nothing moves. `DatePicker` and
+`TimePicker` are described by those lines too, and marked `aria-invalid` while there is an error; the
+range picker describes both its triggers, and an `aria-describedby` of the host is read after them.
+
+A `description` stays when the field is in error or shows a success message: the hint it gives
+still holds while the value is refused ("Slurm shows it as the drain reason"). The message is a line
+of its own under it, and the field is described by both, the description first (`<id>-desc`, then
+`<id>-msg`). Every field with a `description` does so: `Input`, `Textarea`, `Select`, `FileInput`,
+the card fields, `ColorInput`, `PhoneInput`, `DatePicker`, `TimePicker` and `RichTextEditor`.
 
 ## Time picker
 
@@ -414,6 +419,21 @@ and the control would swallow what it clones.
 
 `descriptionId` is `undefined` when the row has no description. `FormRowIds` is the type of the
 argument.
+
+The `label` of a `FormRow`, like the `label` of an `Input`, takes a node as well as a string: a word
+set apart ("Type **17** to confirm"), a sign beside the name. Its text is the control's accessible
+name, so a decorative icon in it takes `aria-hidden`, and the spaces between its parts stay in the
+text.
+
+```tsx
+<Input
+  label={
+    <>
+      Type <strong>{count}</strong> to confirm
+    </>
+  }
+/>
+```
 
 ## Toggle
 
@@ -865,6 +885,10 @@ A row of options can be too wide for a phone (a list of periods, of views). With
 options, value and `onChange`. The `Select` lists each option's `label`, without its icon or badge,
 and shows an empty field while no option is selected. The switch is CSS only, so a server render and
 the first frame agree. The default, `narrow="row"`, keeps the row at every width.
+
+A `Radio`'s `description` (and the `description` of a `RadioGroup` option) is the radio's
+description, linked with `aria-describedby`, and not part of its name: a disabled choice reads as
+"Until the maintenance ends, dimmed", then its reason. A click on it still picks the radio.
 
 ```tsx
 <SegmentedControl

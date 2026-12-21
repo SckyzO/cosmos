@@ -1430,8 +1430,11 @@ export const LabelAndErrorAreLinkedToTheField: Story = {
     await expect(text).toHaveAttribute('aria-invalid', 'true');
     await expect(text).toHaveAttribute('aria-required', 'true');
     await expect(text).toHaveAttribute('aria-multiline', 'true');
-    // The error replaces the description, in the one element the field points at.
-    await expect(text).toHaveAccessibleDescription('Write a reply before sending.');
+    // The description stays, and the error is read after it.
+    await expect(text).toHaveAccessibleDescription(
+      'Visible to the customer. Write a reply before sending.'
+    );
+    await expect(within(canvasElement).getByText('Visible to the customer.')).toBeVisible();
     // A click on the label puts the caret in the text.
     await userEvent.click(within(canvasElement).getByText('Reply'));
     await waitFor(() => expect(text).toHaveFocus());

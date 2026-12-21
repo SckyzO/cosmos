@@ -17,19 +17,27 @@ import {
   fieldClass,
   type FieldSize,
 } from './fieldRecipe';
-import { FieldMessage } from './FieldMessage';
+import { FieldHelp } from './FieldHelp';
+import { fieldHelp } from './fieldHelpModel';
 import { useFieldA11y } from './fieldA11y';
 import { RequiredMark } from './RequiredMark';
 
 export type InputProps = Omit<ComponentPropsWithRef<'input'>, 'size'> & {
-  label?: string;
+  /**
+   * The field's name, above it. A node sets part of it apart ("Type **17** to confirm"); its text is
+   * the field's accessible name, so keep the spaces between its parts in the text.
+   */
+  label?: ReactNode;
+  /** A hint under the field. It stays when there is an error or a success message, above it. */
   description?: string;
+  /** The error, under the description: a red border and message, and `aria-invalid`. */
   error?: string;
   /**
    * Message shown once the value is valid (a free username, an accepted code):
    * a green border and message, and a check icon on the end edge, which
-   * `endSlot` replaces. The message is linked as the description and
-   * announced politely when it appears. `error` wins when both are set.
+   * `endSlot` replaces. The message is linked as the description, after the
+   * `description`, and announced politely when it appears. `error` wins when
+   * both are set.
    */
   success?: string;
   /**
@@ -95,13 +103,12 @@ export function Input({
   // what is typed: it keeps the page's direction until it is shown.
   const plaintext = rest.type !== 'password' && FIELD_PLAINTEXT;
   const inputId = id ?? rest.name ?? generatedId;
-  const descId = `${inputId}-desc`;
   const successText = error ? undefined : success || undefined;
-  const hasDesc = !!(error || successText || description);
-  // The caller's ids (a strength meter, a hint below the field) come after the field's own message,
-  // then the row's description.
+  const help = fieldHelp(inputId, { description, error, success: successText });
+  // The caller's ids (a strength meter, a hint below the field) come after the field's own
+  // description and message, then the row's description.
   const describedByIds =
-    [hasDesc && descId, describedBy, row['aria-describedby']].filter(Boolean).join(' ') ||
+    [...help.describedBy, describedBy, row['aria-describedby']].filter(Boolean).join(' ') ||
     undefined;
   const controlProps = {
     readOnly,
@@ -132,10 +139,12 @@ export function Input({
           htmlFor={inputId}
           className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-300"
         >
-          {required ? (
+          {/* A label node goes in one span, so its parts flow as text, not as flex items; a string
+              stays a bare text node, as it always was. */}
+          {required || typeof label !== 'string' ? (
             <span>
               {label}
-              <RequiredMark />
+              {required && <RequiredMark />}
             </span>
           ) : (
             label
@@ -231,21 +240,7 @@ export function Input({
           )}
         </div>
       )}
-      <FieldMessage
-        show={hasDesc}
-        id={descId}
-        aria-live={successText ? 'polite' : undefined}
-        className={clsx(
-          'mt-1 block text-xs',
-          error
-            ? 'text-red-700 dark:text-red-400'
-            : successText
-              ? 'text-green-700 dark:text-green-400'
-              : 'text-gray-500 dark:text-gray-400'
-        )}
-      >
-        {successText ?? error ?? description}
-      </FieldMessage>
+      <FieldHelp help={help} description={description} />
     </div>
   );
 }

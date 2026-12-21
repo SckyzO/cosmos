@@ -6,7 +6,8 @@ import { useLabels } from '../labels/labelsContext';
 import { markInk, normalizeHex } from './colorHex';
 import { useFieldA11y, type FieldA11yProps } from './fieldA11y';
 import { FIELD_PAD_X, FIELD_PLACEHOLDER, fieldClass, type FieldSize } from './fieldRecipe';
-import { FieldMessage } from './FieldMessage';
+import { FieldHelp } from './FieldHelp';
+import { fieldHelp } from './fieldHelpModel';
 import { COLOR_INPUT_LABELS, type ColorInputLabels } from './labels';
 import { onRadioGroupKeyDown, radioTabIndex } from './radioGroupA11y';
 import { RequiredMark } from './RequiredMark';
@@ -42,9 +43,9 @@ const SWATCH_GAP: Record<FieldSize, string> = {
 
 export type ColorInputProps = FieldA11yProps & {
   label?: string;
-  /** Helper text under the field. */
+  /** Helper text under the field. It stays when there is an error, above it. */
   description?: string;
-  /** Error message, replaces `description`. It wins over the one shown for an invalid hex draft. */
+  /** Error message, under `description`. It wins over the one shown for an invalid hex draft. */
   error?: string;
   /** Height and text size of the hex field, aligned on Button's. Default `md`. */
   size?: FieldSize;
@@ -118,8 +119,7 @@ export const ColorInput = ({
 
   const fieldA11y = useFieldA11y({ ...a11y, id: inputId }, { ownLabel: !!label });
   const message = error ?? (leftInvalid ? labels.invalid : undefined);
-  const descId = `${id}-desc`;
-  const helper = message ?? description;
+  const help = fieldHelp(id, { description, error: message });
   const checked = presets.findIndex((p) => normalizeHex(p.value) === hex);
 
   const pick = (preset: ColorPreset) => {
@@ -211,9 +211,8 @@ export const ColorInput = ({
           ref={ref}
           {...fieldA11y}
           aria-describedby={
-            [fieldA11y['aria-describedby'], helper ? descId : undefined]
-              .filter(Boolean)
-              .join(' ') || undefined
+            [fieldA11y['aria-describedby'], ...help.describedBy].filter(Boolean).join(' ') ||
+            undefined
           }
           aria-label={
             fieldA11y['aria-label'] ??
@@ -247,16 +246,7 @@ export const ColorInput = ({
           )}
         />
       </div>
-      <FieldMessage
-        show={!!helper}
-        id={descId}
-        className={clsx(
-          'mt-1 block text-xs',
-          message ? 'text-red-700 dark:text-red-400' : 'text-gray-500 dark:text-gray-400'
-        )}
-      >
-        {helper}
-      </FieldMessage>
+      <FieldHelp help={help} description={description} />
     </div>
   );
 };

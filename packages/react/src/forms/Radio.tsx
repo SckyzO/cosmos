@@ -14,6 +14,10 @@ export type RadioProps = Omit<
   'size' | 'type' | 'onChange' | 'children'
 > & {
   label?: ReactNode;
+  /**
+   * A line under the label. It is the radio's description (`aria-describedby`), not part of its
+   * name: a disabled choice's reason ("c301 is not in maintenance.") is read after the choice.
+   */
   description?: string;
   /** Called with the next checked state (true when this radio becomes selected). */
   onChange?: (checked: boolean, e: ChangeEvent<HTMLInputElement>) => void;
@@ -36,10 +40,18 @@ export function Radio({
   id,
   className,
   ref,
+  'aria-label': ariaLabel,
+  'aria-labelledby': labelledBy,
+  'aria-describedby': describedBy,
   ...rest
 }: RadioProps) {
   const generatedId = useId();
   const fieldId = id ?? generatedId;
+  // The `<label>` wraps the text and the description, so a click on either picks the radio. With a
+  // description the name points at the label's text alone, and the description is linked as one.
+  const labelId = `${fieldId}-label`;
+  const descriptionId = `${fieldId}-desc`;
+  const nameFromText = !!label && !!description && !ariaLabel && !labelledBy;
   const [checkedState, setChecked, isControlled] = useControllableState({
     value: checked,
     defaultValue: defaultChecked ?? false,
@@ -74,6 +86,11 @@ export function Radio({
           defaultChecked={!isControlled ? defaultChecked : undefined}
           disabled={disabled}
           onChange={(e) => setChecked(e.target.checked, e)}
+          aria-label={ariaLabel}
+          aria-labelledby={labelledBy ?? (nameFromText ? labelId : undefined)}
+          aria-describedby={
+            [description && descriptionId, describedBy].filter(Boolean).join(' ') || undefined
+          }
           className="peer sr-only"
           {...rest}
         />
@@ -101,10 +118,14 @@ export function Radio({
       {(label || description) && (
         <span className="flex flex-col">
           {label && (
-            <span className={clsx('text-gray-700 dark:text-gray-300', sizes.label)}>{label}</span>
+            <span id={labelId} className={clsx('text-gray-700 dark:text-gray-300', sizes.label)}>
+              {label}
+            </span>
           )}
           {description && (
-            <span className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{description}</span>
+            <span id={descriptionId} className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+              {description}
+            </span>
           )}
         </span>
       )}
