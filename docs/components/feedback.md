@@ -51,6 +51,10 @@ so the tooltip never sits above the scrim and the first Escape closes the dialog
 that overlay stays. A trigger that takes the focus and loses it in one task, as a menu does when
 the item it closes on opens a dialog, leaves its tooltip hidden.
 
+A tooltip is linked to its trigger as its description. `describeTrigger={false}` leaves it
+unlinked, for a tooltip that only repeats the trigger's name (an icon button's): linked, the name
+would be read twice. `IconButton`'s `tooltip` does it for you.
+
 `TooltipHelp` is the small question-mark button that opens a `Tooltip`. Its `icon` prop is `help`
 (default, a question mark named `labels.label`) or `info` (an "i" named `labels.info`, "More
 information"), for a note that explains rather than helps. Size, colors, focus and tooltip are the same.
