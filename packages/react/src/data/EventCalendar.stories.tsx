@@ -1467,6 +1467,21 @@ export const GridRefFollowsTheView: Story = {
   },
 };
 
+/** Events the host froze (a store that freezes its state) are drawn as any other, in a zone too. */
+export const FrozenEventsAreDrawn: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    timeZone: 'UTC',
+    events: EVENTS.map((event) => Object.freeze({ ...event })),
+  },
+  play: async ({ args, canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /Release 2\.4/ }));
+    await expect(args.onEventClick).toHaveBeenCalledWith(
+      args.events.find((event) => event.id === 'release')
+    );
+  },
+};
+
 // ── Time zone (#747) ──────────────────────────────────────────────────────────
 
 /**

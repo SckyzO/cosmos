@@ -206,9 +206,12 @@ const indexByDay = (events: CalendarEvent[], first: Date, last: Date) => {
 const readEvents = (events: CalendarEvent[], timeZone: string | undefined) => {
   const hostEvent = new Map<CalendarEvent, CalendarEvent>();
   const read = events.map((event) => {
-    const onClock: CalendarEvent = Object.create(event);
-    onClock.start = toWall(event.start, timeZone);
-    onClock.end = event.end && toWall(event.end, timeZone);
+    // Defined, not assigned: assigning would throw on an event the host froze, whose `start` is
+    // read-only all the way down to this copy.
+    const onClock: CalendarEvent = Object.create(event, {
+      start: { value: toWall(event.start, timeZone), enumerable: true },
+      end: { value: event.end && toWall(event.end, timeZone), enumerable: true },
+    });
     hostEvent.set(onClock, event);
     return onClock;
   });
