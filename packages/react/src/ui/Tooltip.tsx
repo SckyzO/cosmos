@@ -128,6 +128,12 @@ export type TooltipProps = {
   defaultOpen?: boolean;
   /** Called with the shown state to move to. */
   onOpenChange?: (open: boolean) => void;
+  /**
+   * Link the tooltip to its trigger as its description (`aria-describedby`). Default `true`. `false`
+   * for a tooltip that only repeats the trigger's name, as an icon button's does: linked, the name
+   * would be read twice.
+   */
+  describeTrigger?: boolean;
 };
 
 /**
@@ -150,6 +156,7 @@ export const Tooltip = ({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  describeTrigger = true,
 }: TooltipProps) => {
   const id = useId();
   const anchorRef = useRef<HTMLSpanElement>(null);
@@ -233,11 +240,12 @@ export const Tooltip = ({
     { side: position, align: 'center', offset: OFFSET },
     container
   );
-  const trigger = isValidElement<{ 'aria-describedby'?: string }>(children)
-    ? cloneElement(children, {
-        'aria-describedby': [children.props['aria-describedby'], id].filter(Boolean).join(' '),
-      })
-    : children;
+  const trigger =
+    describeTrigger && isValidElement<{ 'aria-describedby'?: string }>(children)
+      ? cloneElement(children, {
+          'aria-describedby': [children.props['aria-describedby'], id].filter(Boolean).join(' '),
+        })
+      : children;
   return (
     // `inline-block w-fit` keeps the wrapper exactly the size of the children even
     // inside grid/flex parents, so the tooltip stays anchored on the trigger rather
