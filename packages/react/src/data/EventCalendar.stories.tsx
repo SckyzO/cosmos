@@ -1073,6 +1073,29 @@ export const EmptyViewsOfferTheThree: Story = {
   },
 };
 
+/**
+ * One time format in every view: in en-GB the month's chip writes `09:00`, as the week's block
+ * writes `09:00–10:30`, not `9:00` next to it.
+ */
+export const OneTimeFormatInEveryView: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: laptop,
+  args: {
+    className: 'h-[640px]',
+    locale: 'en-GB',
+    events: [{ id: 'release', title: 'Release', start: at(7, 9), end: at(7, 10, 30) }],
+  },
+  play: async ({ canvas }) => {
+    await expect(plain(canvas.getByRole('button', { name: /Release/ }).textContent)).toMatch(
+      /^09:00/
+    );
+    await userEvent.click(canvas.getByRole('radio', { name: 'Week' }));
+    await expect(plain(canvas.getByRole('button', { name: /Release/ }).textContent)).toMatch(
+      /09:00\s*[–-]\s*10:30/
+    );
+  },
+};
+
 /** The week in French: titles, weekdays, hours and times are `locale`'s, the grid does not move. */
 export const FrenchWeekChecks: Story = {
   ...FrenchWeek,

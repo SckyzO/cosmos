@@ -210,7 +210,21 @@ describe('createCalendarFormats', () => {
       expect(plain(en.time(wall(2026, 4, 7, 14, 5)))).toBe('2:05 PM');
       expect(plain(en.time(wall(2026, 4, 7, 0, 0)))).toBe('12:00 AM');
       expect(createCalendarFormats('fr-FR').time(wall(2026, 4, 7, 14, 5))).toBe('14:05');
-      expect(createCalendarFormats('de-DE').time(wall(2026, 4, 7, 9, 30))).toBe('9:30');
+      expect(createCalendarFormats('de-DE').time(wall(2026, 4, 7, 9, 30))).toBe('09:30');
+    });
+
+    it('is written as the ranges of the same calendar write it', () => {
+      // A chip of the month and a block of the week show one format: `08:00` and `08:00–10:30`
+      // in en-GB, `8:00` and `8:00–10:30` in es-ES, never `8:00` next to `08:00–10:30`.
+      const start = wall(2026, 4, 7, 8);
+      const end = wall(2026, 4, 7, 10, 30);
+      const range = /^(\S+)\s*[–-]\s*(\S+)/;
+      for (const locale of ['en-GB', 'es-ES', 'fr-FR', 'de-DE', 'it-IT', 'zh-CN']) {
+        const fmt = createCalendarFormats(locale);
+        const [, from, to] = plain(fmt.timeRange(start, end)).match(range) ?? [];
+        expect([fmt.time(start), fmt.time(end)], locale).toEqual([from, to]);
+      }
+      expect(createCalendarFormats('en-GB').time(start)).toBe('08:00');
     });
 
     it('is local time', () => {

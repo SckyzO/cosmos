@@ -53,7 +53,10 @@ export type CalendarFormats = {
   fullDate: (d: Date) => string;
   /** The day of the month alone, in the locale's digits: `7`, never `7日`. */
   dayNumber: (d: Date) => string;
-  /** The time of day, hours and minutes: `9:30 AM` in en-US, `09:30` in fr-FR. */
+  /**
+   * The time of day, hours and minutes, in the locale's short form: `9:30 AM` in en-US, `09:30` in
+   * en-GB and fr-FR. The one form of every view, the same as the ends of `timeRange`.
+   */
   time: (d: Date) => string;
   /** The time of day from `a` to `b`, without dates, even over midnight: `9:30 – 11:00 AM`. */
   timeRange: (a: Date, b: Date) => string;
@@ -81,7 +84,9 @@ export const createCalendarFormats = (locale?: string): CalendarFormats => {
   const monthYear = formatter({ month: 'long', year: 'numeric' });
   const fullDate = formatter({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const dayNumber = formatter({ day: 'numeric' });
-  const time = formatter({ hour: 'numeric', minute: '2-digit' });
+  // The locale's short time, the form its ranges take too. Hours and minutes asked for one by one
+  // (`hour: 'numeric'`) write `8:00` in en-GB, next to ranges written `08:00–10:30`.
+  const time = formatter({ timeStyle: 'short' });
   const hour = formatter({ hour: 'numeric' });
   const dateRange = formatter({ month: 'short', day: 'numeric', year: 'numeric' });
   return {
