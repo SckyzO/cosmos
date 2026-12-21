@@ -337,6 +337,42 @@ export const WithDescriptionsChecks: Story = {
     // A disabled item keeps its description and stays out of reach; a link item stays a link.
     await expect(items[3]).toBeDisabled();
     await expect(items[2]).toHaveAttribute('href', '#logs');
+    // Over its description, the name stands out: weight 500, in the primary text colour, and a
+    // danger item's in its red.
+    const primary = getComputedStyle(document.documentElement)
+      .getPropertyValue('--color-text-primary')
+      .trim();
+    const probe = document.createElement('span');
+    probe.style.color = primary;
+    document.body.append(probe);
+    const primaryColor = getComputedStyle(probe).color;
+    probe.remove();
+    for (const [i, name] of names.entries()) {
+      const label = getComputedStyle(inside.getByText(name));
+      await expect(label.fontWeight).toBe('500');
+      await expect(label.color).toBe(i === 4 ? muted(danger) : primaryColor);
+    }
+  },
+};
+
+/** An item with no description keeps the item's own text style: one line needs no hierarchy. */
+export const NameWithoutDescriptionChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Spot>
+      <Menu defaultOpen>
+        <Menu.Trigger>Actions</Menu.Trigger>
+        <Menu.Content>
+          <Menu.Item icon={Pencil}>Rename</Menu.Item>
+        </Menu.Content>
+      </Menu>
+    </Spot>
+  ),
+  play: async () => {
+    const item = within(await waitFor(() => menu()!)).getByRole('menuitem', { name: 'Rename' });
+    const label = getComputedStyle(within(item).getByText('Rename'));
+    await expect(label.fontWeight).toBe('400');
+    await expect(label.color).toBe(getComputedStyle(item).color);
   },
 };
 

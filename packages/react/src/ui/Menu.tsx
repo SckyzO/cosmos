@@ -308,6 +308,7 @@ export type MenuItemProps = Omit<
   badge?: ReactNode;
   /**
    * A second line under the label, in muted text: a sentence on what the item does. It wraps. The
+   * label above it turns weight 500, in the primary text colour (a danger item's stays red). The
    * item stays named by its label alone, and the description is linked with `aria-describedby`.
    */
   description?: ReactNode;
@@ -375,7 +376,10 @@ function MenuItem({
       )}
       {described ? (
         <span className="min-w-0 flex-1">
-          <span className="block">
+          {/* Over a description, the name stands out: a title over its explanation. */}
+          <span
+            className={clsx('block font-medium', !danger && 'text-[var(--color-text-primary)]')}
+          >
             <bdi>{children}</bdi>
           </span>
           <span
