@@ -645,6 +645,49 @@ export const DisabledItemsStayLastWhileSearchingChecks: Story = {
   },
 };
 
+/** Results the host filters and orders itself, as they come from a server. */
+const SERVER_RESULTS = [
+  { name: 'Show these hosts', disabled: false },
+  { name: 'Power reset', disabled: true },
+  { name: 'Set state', disabled: false },
+  { name: 'Resume', disabled: false },
+];
+
+/** With `shouldFilter={false}` cmdk sorts nothing: the items keep the host's order, disabled ones too. */
+export const HostOrderKeptWithoutFilteringChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: function Render() {
+    const [search, setSearch] = useState('');
+    const results = SERVER_RESULTS.filter((result) =>
+      result.name.toLowerCase().includes(search.toLowerCase())
+    );
+    return (
+      <CommandPalette open onOpenChange={() => {}} hotkey={null} shouldFilter={false}>
+        <CommandPalette.Input placeholder="Search" value={search} onValueChange={setSearch} />
+        <CommandPalette.List>
+          <CommandPalette.Group heading="Results">
+            {results.map((result) => (
+              <CommandPalette.Item key={result.name} value={result.name} disabled={result.disabled}>
+                {result.name}
+              </CommandPalette.Item>
+            ))}
+          </CommandPalette.Group>
+        </CommandPalette.List>
+      </CommandPalette>
+    );
+  },
+  play: async () => {
+    const body = within(document.body);
+    const group = await body.findByRole('group', { name: 'Results' });
+    await userEvent.type(body.getByRole('combobox'), 'e');
+    await waitFor(() => expect(optionNames(group)).toHaveLength(4));
+    await userEvent.type(body.getByRole('combobox'), 's');
+    await waitFor(() =>
+      expect(optionNames(group)).toEqual(['Show these hosts', 'Power reset', 'Resume'])
+    );
+  },
+};
+
 /** The close button of the input calls `onClose`; without the prop there is none. */
 export const CloseButtonClosesThePalette: Story = {
   tags: ['!dev', '!autodocs'],

@@ -50,6 +50,8 @@ export type CommandPaletteProps = ComponentPropsWithoutRef<typeof Command.Dialog
 
 // What the root's `labels` prop gave, for the input.
 const PaletteLabelsContext = createContext<Partial<CommandPaletteLabels> | undefined>(undefined);
+// Whether cmdk filters and sorts the items: not with `shouldFilter={false}`, where the host orders them.
+const PaletteSortsContext = createContext(true);
 
 const CommandPaletteRoot = ({
   hotkey = 'mod+k',
@@ -160,7 +162,9 @@ const CommandPaletteRoot = ({
       className={className}
       {...rest}
     >
-      <PaletteLabelsContext value={ownLabels}>{children}</PaletteLabelsContext>
+      <PaletteLabelsContext value={ownLabels}>
+        <PaletteSortsContext value={rest.shouldFilter !== false}>{children}</PaletteSortsContext>
+      </PaletteLabelsContext>
     </Command.Dialog>
   );
 };
@@ -258,16 +262,19 @@ function CommandPaletteList({ className, ref, ...rest }: CommandPaletteListProps
   // items back after the enabled ones. Without a search, cmdk sorts nothing and the items keep the
   // order they were written in. (Not an observer on the list's ref: cmdk sets that ref again on
   // every render, and a `disconnect` drops the moves not yet reported.)
+  // With `shouldFilter={false}` cmdk sorts nothing, and the host's order stands.
+  const sorts = useContext(PaletteSortsContext);
   useEffect(() => {
     const root = loadingSlot?.closest<HTMLElement>('[cmdk-root]');
-    if (!root) return;
+    if (!root || !sorts) return;
     const observer = new MutationObserver(() => {
       const input = root.querySelector<HTMLInputElement>('[cmdk-input]');
-      if (input && input.value !== '') keepDisabledLast(root);
+      if (!input || input.value === '') return;
+      if (root.querySelector('[cmdk-item][aria-disabled="true"]')) keepDisabledLast(root);
     });
     observer.observe(root, { childList: true, subtree: true });
     return () => observer.disconnect();
-  }, [loadingSlot]);
+  }, [loadingSlot, sorts]);
   return (
     <LoadingSlotContext.Provider value={loadingSlot}>
       <Command.List
