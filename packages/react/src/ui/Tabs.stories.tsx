@@ -11,8 +11,9 @@ import {
   Settings as SettingsIcon,
   User,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { LinkProvider, type LinkComponentProps } from './LinkProvider';
 import { Tabs, type TabsProps } from './Tabs';
 import {
   bothDirections,
@@ -1808,5 +1809,174 @@ export const DirtyLabelTranslates: Story = {
   ),
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('tab', { name: 'General Modifié' })).toBeVisible();
+  },
+};
+
+// ── Links ────────────────────────────────────────────────────────────────────
+
+const HOST_SECTIONS = [
+  { value: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { value: 'probes', label: 'Probes', icon: Bell, badge: '1/9' },
+  { value: 'metrics', label: 'Metrics', icon: FileText },
+  { value: 'jobs', label: 'Jobs', icon: Archive, badge: 3 },
+  { value: 'logs', label: 'Logs', icon: ScrollText },
+  { value: 'settings', label: 'Settings', icon: SettingsIcon },
+];
+
+/**
+ * A router in a few lines: the links of the components come through it, and it keeps the current
+ * address instead of loading a page. `redraw` draws the links again on every page, as a router that
+ * keys them by route would, which drops the focus.
+ */
+const HostSectionLinks = ({
+  label,
+  redraw = false,
+  onVisit,
+}: {
+  label?: string;
+  redraw?: boolean;
+  onVisit?: (href: string) => void;
+}) => {
+  const [path, setPath] = useState('/hosts/c042/overview');
+  const section = path.split('/').pop()!;
+  const RouterLink = useMemo(
+    () =>
+      function RouterLink({ href, onClick, ...props }: LinkComponentProps) {
+        return (
+          <a
+            {...props}
+            href={href}
+            onClick={(event) => {
+              onClick?.(event);
+              event.preventDefault();
+              onVisit?.(href);
+              setPath(href);
+            }}
+          />
+        );
+      },
+    [onVisit]
+  );
+  return (
+    <LinkProvider component={RouterLink}>
+      <Tabs value={section}>
+        <Tabs.List aria-label={label}>
+          {HOST_SECTIONS.map((s) => (
+            <Tabs.Trigger
+              key={redraw ? `${s.value}-${path}` : s.value}
+              value={s.value}
+              href={`/hosts/c042/${s.value}`}
+              icon={s.icon}
+              badge={s.badge}
+            >
+              {s.label}
+            </Tabs.Trigger>
+          ))}
+        </Tabs.List>
+      </Tabs>
+      <p className="mt-4 text-sm text-[var(--color-text-secondary)]">
+        Page: <code>{path}</code>
+      </p>
+    </LinkProvider>
+  );
+};
+
+/**
+ * Tabs that are pages of their own: each trigger takes an `href`, and the list becomes a `nav` of
+ * links drawn through the app's `LinkProvider`. The `Tabs`' `value` is the current page, read from
+ * the router; there are no panels, the page is the panel.
+ */
+export const Links: Story = {
+  render: () => (
+    <Wrap>
+      <HostSectionLinks label="Host sections" />
+    </Wrap>
+  ),
+};
+
+const visitSpy = fn();
+
+export const LinksChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Wrap>
+      <HostSectionLinks label="Host sections" onVisit={visitSpy} />
+      <div className="mt-4">
+        <HostSectionLinks />
+      </div>
+    </Wrap>
+  ),
+  play: async ({ canvas }) => {
+    visitSpy.mockClear();
+    await expect(canvas.queryByRole('tablist')).toBeNull();
+    await expect(canvas.queryByRole('tab')).toBeNull();
+    const nav = canvas.getByRole('navigation', { name: 'Host sections' });
+    // A list with no name takes the `navigation` label.
+    await expect(canvas.getByRole('navigation', { name: 'Sections' })).toBeInTheDocument();
+    const links = within(nav).getAllByRole('link');
+    await expect(links).toHaveLength(HOST_SECTIONS.length);
+    await expect(links[0]).toHaveAttribute('aria-current', 'page');
+    await expect(links[0]).toHaveAttribute('href', '/hosts/c042/overview');
+    await expect(links.filter((l) => l.hasAttribute('aria-current'))).toHaveLength(1);
+    // Every link is in the tab order, in the order it is drawn.
+    links[0].focus();
+    await userEvent.tab();
+    await expect(links[1]).toHaveFocus();
+    // Through the router: the new page is current, the focus stays on its link.
+    await userEvent.click(within(nav).getByRole('link', { name: /Jobs/ }));
+    await expect(visitSpy).toHaveBeenCalledWith('/hosts/c042/jobs');
+    const jobs = within(nav).getByRole('link', { name: /Jobs/ });
+    await waitFor(() => expect(jobs).toHaveAttribute('aria-current', 'page'));
+    await expect(links[0]).not.toHaveAttribute('aria-current');
+    await expect(jobs).toHaveFocus();
+    // The marker slides under the current link.
+    await waitFor(() => {
+      const gap = indicatorGap(indicatorOf(nav), jobs);
+      expect(gap.start).toBeLessThanOrEqual(1);
+      expect(gap.inline).toBeLessThanOrEqual(1);
+    });
+    // The arrow keys belong to the page, not to the row.
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(jobs).toHaveFocus();
+  },
+};
+
+/** A router that draws the links again on a change of page: the focus goes to the new current link. */
+export const LinksFocusFollowsThePageChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Wrap>
+      <HostSectionLinks label="Host sections" redraw />
+    </Wrap>
+  ),
+  play: async ({ canvas }) => {
+    const nav = canvas.getByRole('navigation', { name: 'Host sections' });
+    within(nav).getByRole('link', { name: 'Logs' }).focus();
+    await userEvent.keyboard('{Enter}');
+    const logs = await waitFor(() => {
+      const link = within(nav).getByRole('link', { name: 'Logs' });
+      expect(link).toHaveAttribute('aria-current', 'page');
+      return link;
+    });
+    await waitFor(() => expect(logs).toHaveFocus());
+  },
+};
+
+/** On a phone the row of links scrolls inside itself, the page does not. */
+export const MobileLinksChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  render: () => <HostSectionLinks label="Host sections" />,
+  play: async ({ canvas }) => {
+    expectNoHorizontalOverflow();
+    const nav = canvas.getByRole('navigation', { name: 'Host sections' });
+    const strip = nav.firstElementChild as HTMLElement;
+    await expect(getComputedStyle(strip).overflowX).toBe('auto');
+    await expect(strip.scrollWidth).toBeGreaterThan(strip.clientWidth);
+    const last = within(nav).getByRole('link', { name: 'Settings' });
+    await userEvent.click(last);
+    await waitFor(() => expect(Math.abs(strip.scrollLeft)).toBeGreaterThan(0));
+    await waitFor(() => expect(endOffset(last, strip)).toBeGreaterThanOrEqual(-1));
+    expectNoHorizontalOverflow();
   },
 };
