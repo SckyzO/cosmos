@@ -371,3 +371,24 @@ export const ClockChangeRewritesTheField: Story = {
     await expect(field(canvas, 'At').value).toBe('20:30');
   },
 };
+
+/**
+ * The field is as wide as before it wrote its own text (140px), not a text input's 20 characters,
+ * and an empty one shows its format, as the browser's time field did; a `placeholder` wins.
+ */
+export const KeepsItsWidthAndFormatHint: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <>
+      <TimePicker label="Day" hourCycle="h23" />
+      <TimePicker label="Evening" hourCycle="h12" />
+      <TimePicker label="Own" placeholder="Any time" />
+    </>
+  ),
+  play: async ({ canvas }) => {
+    await expect(field(canvas, 'Day').getBoundingClientRect().width).toBeLessThanOrEqual(141);
+    await expect(field(canvas, 'Day')).toHaveAttribute('placeholder', '--:--');
+    await expect(field(canvas, 'Evening')).toHaveAttribute('placeholder', '--:-- --');
+    await expect(field(canvas, 'Own')).toHaveAttribute('placeholder', 'Any time');
+  },
+};

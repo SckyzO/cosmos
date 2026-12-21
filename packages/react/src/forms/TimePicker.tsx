@@ -298,6 +298,10 @@ export function TimePicker({
           role="combobox"
           inputMode={hourCycle === 'h23' ? 'numeric' : undefined}
           autoComplete="off"
+          // An empty field shows its format, as the browser's time field did: `--:--`, `--:-- --`.
+          placeholder={rest.placeholder ?? text.format('12:00').replace(/[\p{L}\d]/gu, '-')}
+          // The width comes from the field's `min-w-[140px]`, not a text input's 20 characters.
+          size={1}
           aria-label={ariaLabel}
           aria-expanded={open}
           aria-controls={listboxId}
