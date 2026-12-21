@@ -10,6 +10,7 @@ import {
   type ComponentType,
   type MouseEventHandler,
   type ReactNode,
+  type Ref,
 } from 'react';
 import { Checkbox } from '../forms/Checkbox';
 import { useControllableState } from '../hooks/useControllableState';
@@ -22,17 +23,33 @@ import { STACKED_LIST_LABELS, type StackedListLabels } from './labels';
 
 // The `card` mode of the list reaches its items without a prop on each of them.
 const CardContext = createContext(false);
+// So does its density.
+const DensityContext = createContext<StackedListDensity>('default');
 
 // ── Root ─────────────────────────────────────────────────────────────────────
 // TUI reference: <ul role="list" class="divide-y divide-gray-100">
 //                light pattern; dark variant uses divide-white/5
 
+/** How tall the rows are: `compact` is a short list of steps or facts, with a regular title. */
+export type StackedListDensity = 'default' | 'compact';
+
 export type StackedListProps = Omit<ComponentPropsWithRef<'ul'>, 'children' | 'title'> & {
   children: ReactNode;
   /**
+   * `ol` for rows whose order counts (steps, a ranking), so that a screen reader says the list is
+   * ordered. No number is drawn: give the items a `rank`, or a `StepMark` as their `avatar`.
+   * Default `ul`.
+   */
+  as?: 'ul' | 'ol';
+  /**
+   * `compact` puts 8px above and below each row in place of 20px (12px in a triage list) and sets
+   * the titles in a regular weight; an `unread` title keeps its own. Default `default`.
+   */
+  density?: StackedListDensity;
+  /**
    * Put the list on a card surface (ring, shadow, rounded from `sm` up) and inset its items
    * so their content clears the card edge. `className` then styles the card; `ref` and the
-   * other props stay on the `<ul>`.
+   * other props stay on the list.
    */
   card?: boolean;
   /** Card header title, above the rows. Only with `card`. */
@@ -56,8 +73,12 @@ export type StackedListProps = Omit<ComponentPropsWithRef<'ul'>, 'children' | 't
  * A triage list (a mail inbox, notifications) takes `unread`, `selected`, a checkbox
  * (`checked`), a star (`starred`) and `actions` on its items, and a select-all on the
  * header. The host keeps the state.
+ *
+ * `as="ol"` makes it an ordered list, and `density="compact"` tightens its rows.
  */
 function StackedListRoot({
+  as: List = 'ul',
+  density = 'default',
   card = false,
   title,
   description,
@@ -68,14 +89,15 @@ function StackedListRoot({
   ...rest
 }: StackedListProps) {
   const list = (
-    <ul
-      ref={ref}
+    <List
+      // An `<ol>` has every member of a `<ul>`, so the ref's type holds for both.
+      ref={ref as Ref<HTMLUListElement & HTMLOListElement>}
       role="list"
       className={clsx('divide-y divide-gray-100 dark:divide-white/5', !card && className)}
       {...rest}
     >
-      {children}
-    </ul>
+      <DensityContext value={density}>{children}</DensityContext>
+    </List>
   );
   if (!card) return list;
 
@@ -334,6 +356,7 @@ function StackedListItem({
   const isClickable = isLinked || onClick !== undefined;
   // In a card the rows clear the card edge, which the bare list gets from its container.
   const inCard = useContext(CardContext);
+  const compact = useContext(DensityContext) === 'compact';
   const detailItems = details ? Children.toArray(details) : [];
 
   const [checked, setChecked] = useControllableState({
@@ -366,7 +389,7 @@ function StackedListItem({
       ? 'font-bold text-gray-900 dark:text-white'
       : unread === false
         ? 'font-medium text-gray-700 dark:text-gray-300'
-        : 'font-semibold text-gray-900 dark:text-white';
+        : clsx(compact ? 'font-normal' : 'font-semibold', 'text-gray-900 dark:text-white');
   const unreadLabel = unread === true && <span className="sr-only">{labels.unread} </span>;
   const titleText = <bdi id={titleId}>{title}</bdi>;
   // The title of a clickable row is its one link or button; the overlay stretches it over the row.
@@ -519,7 +542,7 @@ function StackedListItem({
       ref={ref}
       aria-current={isClickable ? undefined : current}
       className={clsx(
-        triage ? 'py-row-12' : 'py-row-20',
+        compact ? 'py-row-8' : triage ? 'py-row-12' : 'py-row-20',
         'flex justify-between gap-x-6',
         (badge || detailItems.length > 0) && 'items-center',
         (isClickable || unread !== undefined || selected) && 'relative',
@@ -553,7 +576,11 @@ function StackedListItem({
           data-row-dot
           aria-hidden
           className={clsx(
-            'bg-brand-500 absolute top-[calc(var(--spacing-row-12)+0.5rem)] size-2 rounded-full',
+            'bg-brand-500 absolute size-2 rounded-full',
+            // Level with the first line of the title, under the row's padding.
+            compact
+              ? 'top-[calc(var(--spacing-row-8)+0.5rem)]'
+              : 'top-[calc(var(--spacing-row-12)+0.5rem)]',
             inCard ? 'inset-s-1 sm:inset-s-2' : 'inset-s-1'
           )}
         />

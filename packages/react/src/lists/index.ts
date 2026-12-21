@@ -4,6 +4,7 @@ export {
   type StackedListItemProps,
   type StackedListHeaderProps,
   type StackedListAction,
+  type StackedListDensity,
 } from './StackedList';
 export { Row, type RowProps } from './Row';
 export {

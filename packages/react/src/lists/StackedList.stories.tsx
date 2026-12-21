@@ -14,6 +14,7 @@ import {
   mobileViewport,
   startOffset,
 } from '../storybook-helpers';
+import { StepMark } from '../navigation/StepMark';
 import { AvatarGroup } from '../ui/AvatarGroup';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
@@ -1345,6 +1346,69 @@ export const Checklist: Story = {
       </StackedList>
     </div>
   ),
+};
+
+/** An ordered list with tight rows: the steps of a run, each with its mark. */
+export const OrderedAndCompact: Story = {
+  render: () => (
+    <div className="max-w-md">
+      <StackedList as="ol" density="compact" card title="Release">
+        <StackedList.Item
+          avatar={<StepMark status="done" />}
+          title="Tag the version"
+          subtitle="Done by Mei Tanaka"
+        />
+        <StackedList.Item
+          avatar={<StepMark status="active">2</StepMark>}
+          title="Publish the packages"
+          subtitle="Waits for an approval"
+          trailing={<Button size="sm">Approve</Button>}
+        />
+        <StackedList.Item avatar={<StepMark>3</StepMark>} title="Announce it" />
+      </StackedList>
+    </div>
+  ),
+};
+
+/** `as` changes the element, `density` the rows; without them the list is as it always was. */
+export const OrderedAndCompactChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <>
+      <StackedList as="ol" density="compact" aria-label="Compact">
+        <StackedList.Item title="Compact row" />
+        <StackedList.Item title="Unread row" unread />
+      </StackedList>
+      <StackedList aria-label="Default">
+        <StackedList.Item title="Default row" />
+        <StackedList.Item title="Triage row" unread />
+      </StackedList>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const compact = canvas.getByRole('list', { name: 'Compact' });
+    await expect(compact.tagName).toBe('OL');
+    await expect(getComputedStyle(compact).listStyleType).toBe('none');
+    await expect(canvas.getByRole('list', { name: 'Default' }).tagName).toBe('UL');
+    const styleOf = (title: string) => {
+      const text = canvas.getByText(title);
+      return {
+        padding: getComputedStyle(text.closest('li')!).paddingTop,
+        weight: getComputedStyle(text).fontWeight,
+      };
+    };
+    await expect(styleOf('Compact row')).toEqual({ padding: '8px', weight: '400' });
+    await expect(styleOf('Unread row')).toEqual({ padding: '8px', weight: '700' });
+    await expect(styleOf('Default row')).toEqual({ padding: '20px', weight: '600' });
+    await expect(styleOf('Triage row')).toEqual({ padding: '12px', weight: '700' });
+    // The unread dot stays level with its title in both.
+    for (const title of ['Unread row', 'Triage row']) {
+      const text = canvas.getByText(title);
+      const dot = text.closest('li')!.querySelector('[data-row-dot]')!.getBoundingClientRect();
+      const line = text.closest('p')!.getBoundingClientRect();
+      await expect(dot.top + dot.height / 2).toBeCloseTo(line.top + line.height / 2, 0);
+    }
+  },
 };
 
 // ── Interaction tests: selection, read state, star and actions ───────────────
