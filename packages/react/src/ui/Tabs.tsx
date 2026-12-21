@@ -169,7 +169,8 @@ type BadgeClasses = { active: string; inactive: string };
 
 const PAGE_BADGE: BadgeClasses = {
   active: 'bg-brand-100 text-brand-600 dark:bg-brand-500/20 dark:text-brand-400',
-  inactive: 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400',
+  // gray-500 on gray-100 is 4.39:1: the idle count takes gray-600.
+  inactive: 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400',
 };
 
 // The count's colors follow what the tab sits on: the page, or a gray track.
