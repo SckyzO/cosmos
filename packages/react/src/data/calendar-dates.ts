@@ -1,28 +1,34 @@
-// Date helpers shared by MiniCalendar and EventCalendar: local time, ISO weeks
-// (Monday first), and the formatting of every date text they show. Internal:
-// not re-exported from the package.
+// Date helpers shared by MiniCalendar and EventCalendar: ISO weeks (Monday first), and the
+// formatting of every date text they show. Internal: not re-exported from the package.
+//
+// Every date here is a wall-clock reading (`wallClock.ts`): a Date whose UTC fields are the date
+// and time a clock shows. The helpers read and build UTC fields only, and the formats print them in
+// UTC, so the browser's time zone never moves a day or an hour.
 
-/** `YYYY-MM-DD` in local time. */
+import { wallDate } from './wallClock';
+
+/** `YYYY-MM-DD` of a reading. */
 export const isoDate = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
 
 export const sameDay = (a: Date, b: Date) =>
-  a.getFullYear() === b.getFullYear() &&
-  a.getMonth() === b.getMonth() &&
-  a.getDate() === b.getDate();
+  a.getUTCFullYear() === b.getUTCFullYear() &&
+  a.getUTCMonth() === b.getUTCMonth() &&
+  a.getUTCDate() === b.getUTCDate();
 
 /** Days since the Monday of `d`'s week: JS 0=Sun..6=Sat → ISO 0=Mon..6=Sun. */
-export const isoWeekday = (d: Date) => (d.getDay() + 6) % 7;
+export const isoWeekday = (d: Date) => (d.getUTCDay() + 6) % 7;
 
 /** `d` moved by `n` days (negative goes back), at 00:00. A day count, not 24 hours a day. */
 export const addDays = (d: Date, n: number) =>
-  new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  wallDate(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + n);
 
 /** 00:00 of `d`'s day. */
-export const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+export const startOfDay = (d: Date) =>
+  wallDate(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
 
 /** The 1st of `d`'s month, at 00:00. */
-export const startOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
+export const startOfMonth = (d: Date) => wallDate(d.getUTCFullYear(), d.getUTCMonth(), 1);
 
 /** The Monday on or before `d`, at 00:00. Weeks run Monday to Sunday, whatever the locale. */
 export const weekStart = (d: Date) => addDays(d, -isoWeekday(d));
@@ -64,11 +70,12 @@ export type CalendarFormats = {
  *
  * The grids are Gregorian, built from `Date` components, so every formatter pins
  * `calendar: 'gregory'`. Without it `ar-SA` or `fa-IR` would label a Gregorian grid
- * with Islamic or Persian dates, and the option also wins over a `-u-ca-` tag.
+ * with Islamic or Persian dates, and the option also wins over a `-u-ca-` tag. The
+ * dates are readings, so every formatter prints them in UTC.
  */
 export const createCalendarFormats = (locale?: string): CalendarFormats => {
   const formatter = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(locale, { ...options, calendar: 'gregory' });
+    new Intl.DateTimeFormat(locale, { ...options, calendar: 'gregory', timeZone: 'UTC' });
   const weekday = formatter({ weekday: 'short' });
   const weekdayNarrow = formatter({ weekday: 'narrow' });
   const monthYear = formatter({ month: 'long', year: 'numeric' });
@@ -79,9 +86,9 @@ export const createCalendarFormats = (locale?: string): CalendarFormats => {
   const dateRange = formatter({ month: 'short', day: 'numeric', year: 'numeric' });
   return {
     // 2024-01-01 is a Monday.
-    weekdays: Array.from({ length: 7 }, (_, i) => weekday.format(new Date(2024, 0, 1 + i))),
+    weekdays: Array.from({ length: 7 }, (_, i) => weekday.format(wallDate(2024, 0, 1 + i))),
     weekdaysNarrow: Array.from({ length: 7 }, (_, i) =>
-      weekdayNarrow.format(new Date(2024, 0, 1 + i))
+      weekdayNarrow.format(wallDate(2024, 0, 1 + i))
     ),
     monthYear: monthYear.format,
     fullDate: fullDate.format,
@@ -96,7 +103,7 @@ export const createCalendarFormats = (locale?: string): CalendarFormats => {
     // `formatRange` writes the dates as well when the two are on different days.
     timeRange: (a, b) =>
       sameDay(a, b) ? time.formatRange(a, b) : `${time.format(a)} – ${time.format(b)}`,
-    hour: (h) => hour.format(new Date(2024, 0, 1, h)),
+    hour: (h) => hour.format(wallDate(2024, 0, 1, h)),
     dateRange: (a, b) => dateRange.formatRange(a, b),
   };
 };

@@ -17,11 +17,15 @@ import {
   stepPeriod,
 } from './calendar-grid';
 
-// Every date here is built from local components (`new Date(2026, 4, 7, 9, 30)`), and the helpers
-// read them back as local components: a moment is a wall-clock time, so these tests give the same
-// result in any time zone. Run them under another one to check it: `env TZ=America/New_York`.
+// Every date here is a wall-clock reading built from its parts, and the helpers read them back as
+// UTC fields: these tests give the same result in any time zone. Run them under another one to
+// check it: `env TZ=America/New_York`.
+// A wall-clock reading (`wallClock.ts`) from its parts, as the helpers take one: the parts are its
+// UTC fields. `wall(2026, 4, 7, 9, 30)` is 7 May 2026, 09:30 on the clock.
+const wall = (y: number, m: number, d = 1, h = 0, min = 0, s = 0, ms = 0) =>
+  new Date(Date.UTC(y, m, d, h, min, s, ms));
 
-const day = (d: number, h = 0, m = 0) => new Date(2026, 4, d, h, m);
+const day = (d: number, h = 0, m = 0) => wall(2026, 4, d, h, m);
 
 describe('isAllDay', () => {
   it('is true for a date-only event: midnight, with no end', () => {
@@ -35,8 +39,8 @@ describe('isAllDay', () => {
   it('is false as soon as the start has a time', () => {
     expect(isAllDay({ start: day(7, 9) })).toBe(false);
     expect(isAllDay({ start: day(7, 0, 15) })).toBe(false);
-    expect(isAllDay({ start: new Date(2026, 4, 7, 0, 0, 30) })).toBe(false);
-    expect(isAllDay({ start: new Date(2026, 4, 7, 0, 0, 0, 1) })).toBe(false);
+    expect(isAllDay({ start: wall(2026, 4, 7, 0, 0, 30) })).toBe(false);
+    expect(isAllDay({ start: wall(2026, 4, 7, 0, 0, 0, 1) })).toBe(false);
   });
 
   it('is false when a midnight start has an end with a time', () => {
@@ -55,8 +59,8 @@ describe('isAllDay', () => {
 
   it('reads the day on which the clocks change like any other', () => {
     // 8 March 2026 is a spring-forward day in the United States, 29 March in Europe.
-    expect(isAllDay({ start: new Date(2026, 2, 8) })).toBe(true);
-    expect(isAllDay({ start: new Date(2026, 2, 8, 22), end: new Date(2026, 2, 9) })).toBe(false);
+    expect(isAllDay({ start: wall(2026, 2, 8) })).toBe(true);
+    expect(isAllDay({ start: wall(2026, 2, 8, 22), end: wall(2026, 2, 9) })).toBe(false);
   });
 });
 
@@ -92,9 +96,7 @@ describe('lastDay', () => {
   });
 
   it('crosses a month and a year end', () => {
-    expect(lastDay({ start: new Date(2025, 11, 30), end: new Date(2026, 0, 2) })).toEqual(
-      new Date(2026, 0, 2)
-    );
+    expect(lastDay({ start: wall(2025, 11, 30), end: wall(2026, 0, 2) })).toEqual(wall(2026, 0, 2));
   });
 });
 
@@ -233,8 +235,8 @@ describe('segmentOn', () => {
 
   it('counts wall-clock minutes on the day the clocks change', () => {
     // 22:00 to 03:30 across the night of 29 March: 5.5 hours on the wall clock, whatever the zone.
-    const event = { start: new Date(2026, 2, 28, 22), end: new Date(2026, 2, 29, 3, 30) };
-    expect(segmentOn(event, new Date(2026, 2, 29))?.endMin).toBe(210);
+    const event = { start: wall(2026, 2, 28, 22), end: wall(2026, 2, 29, 3, 30) };
+    expect(segmentOn(event, wall(2026, 2, 29))?.endMin).toBe(210);
   });
 });
 
@@ -579,17 +581,17 @@ describe('moveCursor', () => {
 
   it('moves a whole period with Page Up and Page Down, at the same time', () => {
     expect(key(at(7, 14), 'PageDown')).toEqual(at(14, 14));
-    expect(key(at(7, 14), 'PageUp')).toEqual({ date: new Date(2026, 3, 30), minutes: 840 });
+    expect(key(at(7, 14), 'PageUp')).toEqual({ date: wall(2026, 3, 30), minutes: 840 });
     expect(key(at(7, 14), 'PageDown', { periodDays: 1, rtl: false })).toEqual(at(8, 14));
   });
 
   it('crosses a month end by dates, not by hours', () => {
-    expect(key({ date: new Date(2026, 4, 31), minutes: 600 }, 'ArrowRight')).toEqual({
-      date: new Date(2026, 5, 1),
+    expect(key({ date: wall(2026, 4, 31), minutes: 600 }, 'ArrowRight')).toEqual({
+      date: wall(2026, 5, 1),
       minutes: 600,
     });
-    expect(key({ date: new Date(2026, 2, 28), minutes: 600 }, 'PageDown')).toEqual({
-      date: new Date(2026, 3, 4),
+    expect(key({ date: wall(2026, 2, 28), minutes: 600 }, 'PageDown')).toEqual({
+      date: wall(2026, 3, 4),
       minutes: 600,
     });
   });
@@ -597,7 +599,7 @@ describe('moveCursor', () => {
 
 describe('periodStart and stepPeriod', () => {
   it('starts a month on the 1st, a week on its Monday and a day on itself', () => {
-    expect(periodStart(day(20, 15), 'month')).toEqual(new Date(2026, 4, 1));
+    expect(periodStart(day(20, 15), 'month')).toEqual(wall(2026, 4, 1));
     expect(periodStart(day(7, 15), 'week')).toEqual(day(4));
     expect(periodStart(day(7, 15), 'day')).toEqual(day(7));
   });
@@ -608,12 +610,12 @@ describe('periodStart and stepPeriod', () => {
   });
 
   it('steps by months, weeks and days, back or forward', () => {
-    expect(stepPeriod(new Date(2026, 4, 1), 'month', 1)).toEqual(new Date(2026, 5, 1));
-    expect(stepPeriod(new Date(2026, 0, 1), 'month', -1)).toEqual(new Date(2025, 11, 1));
+    expect(stepPeriod(wall(2026, 4, 1), 'month', 1)).toEqual(wall(2026, 5, 1));
+    expect(stepPeriod(wall(2026, 0, 1), 'month', -1)).toEqual(wall(2025, 11, 1));
     expect(stepPeriod(day(4), 'week', 1)).toEqual(day(11));
-    expect(stepPeriod(day(4), 'week', -1)).toEqual(new Date(2026, 3, 27));
+    expect(stepPeriod(day(4), 'week', -1)).toEqual(wall(2026, 3, 27));
     expect(stepPeriod(day(4), 'day', 3)).toEqual(day(7));
-    expect(stepPeriod(day(31), 'day', 1)).toEqual(new Date(2026, 5, 1));
+    expect(stepPeriod(day(31), 'day', 1)).toEqual(wall(2026, 5, 1));
   });
 });
 

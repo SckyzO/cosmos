@@ -35,6 +35,7 @@ import {
 } from './calendar-grid';
 import type { CalendarEvent } from './EventCalendar';
 import type { EventCalendarLabels } from './labels';
+import { wallDate } from './wallClock';
 import {
   DayEventsPopover,
   EventChip,
@@ -78,7 +79,7 @@ const CURSOR_KEYS = new Set<string>([
 ]);
 
 const slotStart = (day: Date, minutes: number) =>
-  new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, minutes);
+  wallDate(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), 0, minutes);
 
 const ROUND = { none: 'rounded-md', before: 'rounded-b-md', after: 'rounded-t-md', both: '' };
 
@@ -147,7 +148,10 @@ const TimedEvent = ({
 };
 
 export type EventCalendarTimeGridProps = {
-  /** The days to draw, consecutive, at 00:00: seven for a week, one for a day. */
+  /**
+   * The days to draw, consecutive, at 00:00: seven for a week, one for a day. Every date the grid
+   * takes and gives is a clock reading (`wallClock.ts`).
+   */
   days: Date[];
   events: CalendarEvent[];
   /** The current moment: the line sits at its time, on its day. */
