@@ -58,11 +58,15 @@ updates:
         update-types:
           - 'minor'
           - 'patch'
+      # `@vitest/browser` and `@vitest/browser-playwright` peer on the exact `vitest` version:
+      # without them in the group, the December bump moved vitest to 5.1.2 alone and left them
+      # on 5.0.5, with a peer warning on every install.
       vite:
         patterns:
           - 'vite'
           - '@vitejs/*'
           - 'vitest'
+          - '@vitest/*'
         update-types:
           - 'minor'
           - 'patch'
