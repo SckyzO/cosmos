@@ -200,6 +200,26 @@ export function useOutsideClick<T extends HTMLElement>({
 
 const isVisible = (el: HTMLElement) => el.getClientRects().length > 0;
 
+const isGroupedRadio = (el: HTMLElement): el is HTMLInputElement =>
+  el instanceof HTMLInputElement && el.type === 'radio' && el.name !== '';
+
+/**
+ * The Tab stops among `elements`, in their order: the browser skips a control with
+ * `tabindex="-1"` (a menu item, a roving segment), and every radio of a named group but one, the
+ * checked one (the first when none is).
+ */
+const tabStops = (elements: HTMLElement[]): HTMLElement[] => {
+  const groupStop = new Map<string, HTMLInputElement>();
+  for (const el of elements) {
+    if (!isGroupedRadio(el)) continue;
+    const kept = groupStop.get(el.name);
+    if (!kept || (el.checked && !kept.checked)) groupStop.set(el.name, el);
+  }
+  return elements.filter(
+    (el) => el.tabIndex >= 0 && (!isGroupedRadio(el) || groupStop.get(el.name) === el)
+  );
+};
+
 // What each open overlay noted as it opened, by its root element, so an overlay opened from
 // inside it can pass the focus on to where it came from.
 const focusRecords = new WeakMap<Element, FocusRecord>();
@@ -320,9 +340,7 @@ export function useFocusTrap<T extends HTMLElement>(
       // A floating panel open in the container renders inside it and moves focus out of
       // itself on Tab (`usePortalFocus`): leave a Tab it handled alone.
       if (e.key !== 'Tab' || e.defaultPrevented || latest.current.modal === false) return;
-      // The Tab stops only: a control with `tabindex="-1"` (a menu item, a roving radio) is one
-      // the browser skips.
-      const items = focusables().filter((el) => el.tabIndex >= 0);
+      const items = tabStops(focusables());
       if (items.length === 0) {
         e.preventDefault();
         return;

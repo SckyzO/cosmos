@@ -21,6 +21,7 @@ import { Popover } from './Popover';
 import { Tooltip } from './Tooltip';
 import { Combobox } from '../forms/Combobox';
 import { Input } from '../forms/Input';
+import { RadioGroup } from '../forms/Radio';
 import { Select } from '../forms/Select';
 import { Textarea } from '../forms/Textarea';
 import { SectionCard } from '../templates/SectionCard';
@@ -914,6 +915,45 @@ export const TabStaysInsideTheModal: Story = {
     await userEvent.tab({ shift: true });
     await expect(dialog.getByRole('button', { name: 'Delete' })).toHaveFocus();
     await expect(canvas.getByRole('button', { name: 'After' })).not.toHaveFocus();
+  },
+};
+
+/**
+ * A radio group is one Tab stop, its checked radio: last in the modal, Tab from it wraps to the first
+ * control, even when the checked radio is not the group's last radio.
+ */
+export const TabWrapsFromARadioGroupChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Wrap>
+      <Button variant="secondary">After</Button>
+      <Modal open onClose={() => {}} ariaLabel="Power">
+        <Modal.Body className="space-y-4">
+          <Button size="sm">Apply</Button>
+          <RadioGroup
+            legend="State"
+            defaultValue="on"
+            options={[
+              { value: 'on', label: 'On' },
+              { value: 'off', label: 'Off' },
+              { value: 'cycle', label: 'Cycle' },
+            ]}
+          />
+        </Modal.Body>
+      </Modal>
+    </Wrap>
+  ),
+  play: async () => {
+    const dialog = within(await within(document.body).findByRole('dialog', { name: 'Power' }));
+    const apply = dialog.getByRole('button', { name: 'Apply' });
+    const on = dialog.getByRole('radio', { name: 'On' });
+
+    on.focus();
+    await userEvent.tab();
+    await expect(apply).toHaveFocus();
+
+    await userEvent.tab({ shift: true });
+    await expect(on).toHaveFocus();
   },
 };
 
