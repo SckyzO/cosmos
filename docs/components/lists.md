@@ -4,8 +4,8 @@ Storybook group: Lists, with the upload components of Forms that go with the fil
 notifications panel of Overlays that goes with the notification row.
 
 The words these components write ("Select", "Star", "Unread:", "More actions", "Shared") are their
-`labels`: `<StackedList.Item labels={{ star: 'Favori' }} />` for one, or the `stackedList` and `fileTile`
-keys of `LabelsProvider` for every one; see [Translating](../guides/translating.md).
+`labels`: `<StackedList.Item labels={{ star: 'Favori' }} />` for one, or the `stackedList`, `checklist`
+and `fileTile` keys of `LabelsProvider` for every one; see [Translating](../guides/translating.md).
 
 ## Stacked list rows
 
@@ -75,6 +75,10 @@ holds no selection, no read flags and no open row of its own.
   the row; the checkbox, the star and the actions are its siblings, above it. Each control is one tab
   stop, in the order they sit on the line: checkbox, title, actions, star. Every control is named
   after the row, so a list of them reads "Archive Ana Ruiz", "Star Ana Ruiz".
+- `as="ol"` makes the list an ordered one, for rows whose order counts. It draws no number: give the
+  items a `rank`, or a [`StepMark`](navigation.md#step-mark) as their `avatar`. `density="compact"`
+  puts 8px above and below each row in place of 20px (12px in a triage list), with titles in a regular
+  weight; it adds to the page's density setting, which still scales the rows.
 - A bare list gets no inset from its container: give its rows and its header a `className` such as
   `px-4`, as in a `SplitView` pane. A `card` list insets them itself.
 
@@ -85,6 +89,42 @@ description, the avatar, the time or the `meta` as much as on the title itself. 
 the controls drawn above it: the checkbox, the star, the actions (and the "More actions" menu they
 fold into) and what `trailing` holds. A click on one of them goes to that control and no longer
 reaches `onClick`: a handler that must see those clicks belongs on your own wrapper.
+
+## Checklist
+
+Storybook: [Checklist](https://sckyzo.github.io/cosmos/?path=/docs/lists-checklist--docs).
+
+`Checklist` shows steps to work through in any order. The ones done fold into one line, a tick and
+the `fact` of each joined by " · "; the ones left are an ordered list under it, each with its number
+among all the steps. The host keeps the state and gives each step its `status`, the same as
+[`StepMark`](navigation.md#step-mark)'s.
+
+```tsx
+<Checklist
+  steps={[
+    { id: 'drain', title: 'Drain', status: 'done', fact: 'Drained 2 h ago' },
+    {
+      id: 'record',
+      title: 'Write down the repair',
+      status: 'active',
+      description: 'A note, or a logbook entry',
+      action: <Button size="sm">Add a note</Button>,
+    },
+    { id: 'resume', title: 'Resume', statusLabel: 'blocked', description: 'After the repair note' },
+  ]}
+/>
+```
+
+- `fact` defaults to the step's `title`; `null` leaves the step out of the line. `doneAction` puts a
+  control at the end of that line.
+- A screen reader hears the number and the state before each title ("Step 2, next: Write down the
+  repair"). `statusLabel` replaces the word for a state of your own, such as "blocked".
+- The description of a `failed` step is red. `mark` replaces the mark, with a `StepMark` of another
+  status for instance.
+- From 40rem wide, the list's own width and not the screen's, the action is at the end of the row;
+  below, it goes under the text.
+- A step that becomes `done` leaves the list with its action. If that button had the focus, move the
+  focus yourself, to the next step's button for instance.
 
 ## Files and uploads
 

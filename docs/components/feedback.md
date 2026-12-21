@@ -25,6 +25,14 @@ under the bar, with what is left on the track. `aria-valuetext` lists the parts
 />
 ```
 
+`steps` makes it a run of equal steps, the first `value` of them filled, for a run short enough to
+count (a dozen at most). It is a `progressbar` from 0 to `steps`, read "2 of 6" (`labels.steps`), and
+`label="outside"` writes that count beside it.
+
+```tsx
+<ProgressBar aria-label="Steps done" steps={6} value={2} intent="success" className="w-24" />
+```
+
 `ProgressRing` is the same meter as an SVG ring (no dependency), drawn in the same colors as the
 bar: `value`, `max`, `intent`, `size` (`sm` 32px, `md` 56px, `lg` 96px, or a number of pixels), `thickness`,
 and `children` for the center (a value, an icon). It is a `progressbar` too, so name it
