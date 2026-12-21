@@ -29,8 +29,6 @@ export type DialogRole = 'dialog' | 'alertdialog';
 
 export type DialogProps = ModalProps & {
   role?: DialogRole;
-  /** Id of the element holding the message, for `aria-describedby`. */
-  ariaDescribedBy?: string;
 };
 
 export const Dialog = ({

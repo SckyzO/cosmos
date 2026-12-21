@@ -27,6 +27,8 @@ export type ModalProps = {
    * automatically and this is unnecessary.
    */
   ariaLabel?: string;
+  /** The id of the element that describes the dialog, for `aria-describedby`: what it asks, the list of what it changes. */
+  ariaDescribedBy?: string;
   /**
    * The element that takes the focus when it opens. Focus goes in, first match wins: this, an
    * element inside that already has the focus (`autoFocus`), the first focusable element, the

@@ -1350,6 +1350,25 @@ export const ReturnFocusChecks: Story = {
   },
 };
 
+/** `ariaDescribedBy` names what describes the dialog. */
+export const AriaDescribedByChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Modal open onClose={() => {}} ariaDescribedBy="power-impact">
+      <Modal.Header title="Power off" />
+      <Modal.Body>
+        <ul id="power-impact">
+          <li>12 jobs stop.</li>
+        </ul>
+      </Modal.Body>
+    </Modal>
+  ),
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Power off' });
+    await expect(dialog).toHaveAccessibleDescription('12 jobs stop.');
+  },
+};
+
 /** `Modal.Alert` is described by its message, and by nothing when it has none. */
 export const AlertDescriptionChecks: Story = {
   tags: ['!dev', '!autodocs'],
