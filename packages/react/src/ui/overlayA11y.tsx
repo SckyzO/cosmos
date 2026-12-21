@@ -299,20 +299,22 @@ export function useFocusTrap<T extends HTMLElement>(
       // A floating panel open in the container renders inside it and moves focus out of
       // itself on Tab (`usePortalFocus`): leave a Tab it handled alone.
       if (e.key !== 'Tab' || e.defaultPrevented) return;
-      const items = focusables();
+      // The Tab stops only: a control with `tabindex="-1"` (a menu item, a roving radio) is one
+      // the browser skips.
+      const items = focusables().filter((el) => el.tabIndex >= 0);
       if (items.length === 0) {
         e.preventDefault();
         return;
       }
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
+      // The browser moves on from where the focus is in the document, which may be no Tab stop (a
+      // heading given the focus, the container itself): it leaves the container when no Tab stop
+      // lies that way, and the focus wraps to the other end instead.
+      const current = document.activeElement;
+      const side = e.shiftKey ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
+      const leaving = !current || !items.some((el) => current.compareDocumentPosition(el) & side);
+      if (!leaving) return;
+      e.preventDefault();
+      (e.shiftKey ? items[items.length - 1] : items[0]).focus();
     };
 
     node.addEventListener('keydown', onKeyDown);

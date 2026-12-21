@@ -674,6 +674,42 @@ export const ShiftTabWrapsInsideTheDrawer: Story = {
   },
 };
 
+/**
+ * The focus can sit on an element of the drawer that is not a Tab stop (`tabindex="-1"`, a heading
+ * given the focus). From there, Tab and Shift+Tab still wrap inside the drawer: by the element's
+ * place in the document, not only from the first and the last Tab stops.
+ */
+export const TabWrapsFromAnElementOffTheTabOrder: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Wrap>
+      <Button variant="secondary">Page button</Button>
+      <Drawer open onClose={() => {}} ariaLabel="Plan">
+        <Drawer.Body>
+          <p tabIndex={-1}>Before the steps</p>
+          <Button size="sm">Apply</Button>
+          <p tabIndex={-1}>After the steps</p>
+        </Drawer.Body>
+      </Drawer>
+    </Wrap>
+  ),
+  play: async () => {
+    const dialog = within(await within(document.body).findByRole('dialog', { name: 'Plan' }));
+    const apply = dialog.getByRole('button', { name: 'Apply' });
+    await waitFor(() => expect(apply).toHaveFocus());
+
+    // Before every Tab stop of the drawer, Shift+Tab wraps to the last one.
+    dialog.getByText('Before the steps').focus();
+    await userEvent.tab({ shift: true });
+    await expect(apply).toHaveFocus();
+
+    // After every Tab stop, Tab wraps to the first one.
+    dialog.getByText('After the steps').focus();
+    await userEvent.tab();
+    await expect(apply).toHaveFocus();
+  },
+};
+
 /** The backdrop, the header's close icon and Escape each call `onClose`. */
 export const CloseTriggers: Story = {
   tags: ['!dev', '!autodocs'],
