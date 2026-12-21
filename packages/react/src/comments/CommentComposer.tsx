@@ -241,8 +241,9 @@ export function CommentComposer({
           autoResize
           readOnly={busy}
           onKeyDown={(e) => {
-            // isComposing: the Enter that confirms an IME candidate must not submit.
-            if (e.nativeEvent.isComposing) return;
+            // isComposing: the Enter that confirms an IME candidate must not submit. Safari sends
+            // that Enter after the composition ends, with keyCode 229.
+            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
             if (e.key === 'Enter' && singleLine) {
               // One line: Enter sends, and Shift+Enter adds no line either.
               e.preventDefault();
@@ -257,6 +258,11 @@ export function CommentComposer({
             }
           }}
         />
+        {/* Textarea shows `error` under the field without announcing it, and a refusal comes
+            after a send, when the focus may already be in the field: said here as it appears. */}
+        <span aria-live="polite" className="sr-only">
+          {error}
+        </span>
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2">
         {modes && (
