@@ -124,7 +124,11 @@ const TimedEvent = ({
       <span
         className={clsx(
           'font-medium',
-          oneLine ? 'min-w-0 truncate' : 'line-clamp-(--title-lines) min-h-0 break-words'
+          oneLine
+            ? 'min-w-0 truncate'
+            : // A block narrower than 6rem (events side by side) wraps at spaces only: cutting
+              // its words would leave a letter or two on a line of their own.
+              'line-clamp-(--title-lines) min-h-0 @min-[6rem]:break-words'
         )}
         style={oneLine ? undefined : ({ '--title-lines': titleLines } as CSSProperties)}
       >
