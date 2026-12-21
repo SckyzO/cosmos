@@ -23,7 +23,11 @@ import { useFieldA11y } from './fieldA11y';
 import { RequiredMark } from './RequiredMark';
 
 export type InputProps = Omit<ComponentPropsWithRef<'input'>, 'size'> & {
-  label?: string;
+  /**
+   * The field's name, above it. A node sets part of it apart ("Type **17** to confirm"); its text is
+   * the field's accessible name, so keep the spaces between its parts in the text.
+   */
+  label?: ReactNode;
   /** A hint under the field. It stays when there is an error or a success message, above it. */
   description?: string;
   /** The error, under the description: a red border and message, and `aria-invalid`. */

@@ -4,7 +4,11 @@ import { TooltipHelp } from '../ui/Tooltip';
 import { FormRowContext, type FormRowIds } from '../ui/formRowContext';
 
 export type FormRowProps = {
-  label: string;
+  /**
+   * The setting's name. A node may carry a sign beside the words (a warning); its text names the
+   * control, so mark a decorative icon `aria-hidden` or give a meaningful one a name of its own.
+   */
+  label: ReactNode;
   description?: string;
   /** Renders a `(?)` help icon next to the label. */
   tooltip?: string;

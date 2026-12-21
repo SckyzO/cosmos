@@ -387,6 +387,21 @@ and the control would swallow what it clones.
 `descriptionId` is `undefined` when the row has no description. `FormRowIds` is the type of the
 argument.
 
+The `label` of a `FormRow`, like the `label` of an `Input`, takes a node as well as a string: a word
+set apart ("Type **17** to confirm"), a sign beside the name. Its text is the control's accessible
+name, so a decorative icon in it takes `aria-hidden`, and the spaces between its parts stay in the
+text.
+
+```tsx
+<Input
+  label={
+    <>
+      Type <strong>{count}</strong> to confirm
+    </>
+  }
+/>
+```
+
 ## Toggle
 
 Storybook: [Toggle](https://sckyzo.github.io/cosmos/?path=/docs/forms-toggle--docs).
