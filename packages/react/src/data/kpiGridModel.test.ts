@@ -2,20 +2,25 @@ import { describe, expect, it } from 'vitest';
 import {
   KPI_CELL_CLASSES,
   KPI_GRID_CLASSES,
-  KPI_GRID_STEPS,
+  KPI_GRID_COLUMNS,
+  KPI_GRID_MIN_CARD_WIDTHS,
   kpiGridLayout,
   kpiGridRows,
+  kpiGridStepRem,
 } from './kpiGridModel';
 
-describe('KPI_GRID_STEPS', () => {
-  it('fits two columns from 30rem and one more every 15rem, to six', () => {
-    expect(KPI_GRID_STEPS).toEqual([
-      { minRem: 30, columns: 2 },
-      { minRem: 45, columns: 3 },
-      { minRem: 60, columns: 4 },
-      { minRem: 75, columns: 5 },
-      { minRem: 90, columns: 6 },
+describe('kpiGridStepRem', () => {
+  it('fits two columns of the default 14rem from 30rem and one more every 15rem, to six', () => {
+    expect(KPI_GRID_COLUMNS.map((columns) => kpiGridStepRem('14rem', columns))).toEqual([
+      30, 45, 60, 75, 90,
     ]);
+  });
+
+  it('gives each card its width and a 1rem gap', () => {
+    expect(KPI_GRID_COLUMNS.map((columns) => kpiGridStepRem('8rem', columns))).toEqual([
+      18, 27, 36, 45, 54,
+    ]);
+    expect(kpiGridStepRem('11rem', 4)).toBe(48);
   });
 });
 
@@ -84,14 +89,20 @@ describe('kpiGridLayout', () => {
 
 describe('the class strings', () => {
   // Tailwind reads the classes as written, so they stay literal: this keeps them with the steps.
-  it('write the threshold and the column count of each step', () => {
-    expect(KPI_GRID_CLASSES).toHaveLength(KPI_GRID_STEPS.length);
-    expect(KPI_CELL_CLASSES).toHaveLength(KPI_GRID_STEPS.length);
-    KPI_GRID_STEPS.forEach(({ minRem, columns }, i) => {
-      expect(KPI_GRID_CLASSES[i]).toContain(`@min-[${minRem}rem]:`);
-      expect(KPI_GRID_CLASSES[i]).toContain(`-${columns})`);
-      expect(KPI_CELL_CLASSES[i]).toContain(`@min-[${minRem}rem]:`);
-      expect(KPI_CELL_CLASSES[i]).toContain(`-${columns})`);
-    });
+  it('write the threshold and the column count of each step, for every card width', () => {
+    expect(Object.keys(KPI_GRID_CLASSES)).toEqual([...KPI_GRID_MIN_CARD_WIDTHS]);
+    expect(Object.keys(KPI_CELL_CLASSES)).toEqual([...KPI_GRID_MIN_CARD_WIDTHS]);
+    for (const width of KPI_GRID_MIN_CARD_WIDTHS)
+      expect({
+        grid: KPI_GRID_CLASSES[width],
+        cell: KPI_CELL_CLASSES[width],
+      }).toEqual({
+        grid: KPI_GRID_COLUMNS.map(
+          (n) => `@min-[${kpiGridStepRem(width, n)}rem]:grid-cols-(--kpi-grid-cols-${n})`
+        ),
+        cell: KPI_GRID_COLUMNS.map(
+          (n) => `@min-[${kpiGridStepRem(width, n)}rem]:col-span-(--kpi-cell-span-${n})`
+        ),
+      });
   });
 });
