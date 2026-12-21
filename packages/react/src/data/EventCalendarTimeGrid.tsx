@@ -5,6 +5,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type FocusEvent,
   type KeyboardEvent,
   type Ref,
@@ -67,6 +68,10 @@ const GRID_LINES = [
 const MORE_ROOM = 32;
 // An event shorter than this has no room for a second line: the title and the time share one.
 const ONE_LINE_BELOW = 38;
+// A line of a block's text (`text-xs`, `leading-snug`) and the block's padding, in px, at the
+// default text size: what the title of a taller block may take, once the time has its line.
+const BLOCK_LINE = 16.5;
+const BLOCK_PADDING = 4;
 const SLOT_HEIGHT = minutesToPx(SLOT_MINUTES);
 
 const CURSOR_KEYS = new Set<string>([
@@ -103,6 +108,8 @@ const TimedEvent = ({
 }) => {
   const intent = event.intent ?? 'brand';
   const oneLine = height < ONE_LINE_BELOW;
+  // The title wraps over the lines the block has, the last one left to the time.
+  const titleLines = Math.max(1, Math.floor((height - BLOCK_PADDING) / BLOCK_LINE) - 1);
   const start = fmt.time(event.start);
   const range = event.end ? fmt.timeRange(event.start, event.end) : start;
   const className = clsx(
@@ -114,13 +121,19 @@ const TimedEvent = ({
   );
   const content = (
     <>
-      <span className={clsx('truncate font-medium', oneLine && 'min-w-0')}>
+      <span
+        className={clsx(
+          'font-medium',
+          oneLine ? 'min-w-0 truncate' : 'line-clamp-(--title-lines) min-h-0 break-words'
+        )}
+        style={oneLine ? undefined : ({ '--title-lines': titleLines } as CSSProperties)}
+      >
         <bdi>{event.title}</bdi>
       </span>
       <span
         className={clsx(
-          'text-2xs truncate text-gray-600 tabular-nums dark:text-gray-300',
-          oneLine && 'shrink-0 @max-[6rem]:hidden'
+          'text-2xs shrink-0 truncate text-gray-600 tabular-nums dark:text-gray-300',
+          oneLine && '@max-[6rem]:hidden'
         )}
       >
         <bdi>{oneLine ? start : range}</bdi>
@@ -425,7 +438,8 @@ export const EventCalendarTimeGrid = ({
                   'pointer-events-none relative m-0 grid list-none gap-y-0.5 p-0',
                   COLUMNS[count]
                 )}
-                style={{ gridAutoRows: 22, minHeight: 22 }}
+                // A lane is as tall as the tallest title in it, one line at least.
+                style={{ gridAutoRows: 'minmax(22px, auto)', minHeight: 22 }}
               >
                 {bars.map((bar) => {
                   const event = events[bar.index];

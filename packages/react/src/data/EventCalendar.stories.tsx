@@ -514,7 +514,7 @@ export const MonthChipsKeepTheirTitleOnATablet: Story = {
   globals: tablet,
   play: async ({ canvas }) => {
     const day = canvas.getByRole('group', { name: 'Thursday, May 7, 2026' });
-    const titles = [...day.querySelectorAll<HTMLElement>('li span.truncate')];
+    const titles = [...day.querySelectorAll<HTMLElement>('li span.break-words')];
     await expect(titles).toHaveLength(3);
     for (const title of titles) {
       await expect(title.getBoundingClientRect().width, title.textContent!).toBeGreaterThanOrEqual(
@@ -536,12 +536,76 @@ export const MonthChipsStayOnOneLineWithRoom: Story = {
   globals: laptop,
   play: async ({ canvas }) => {
     const day = canvas.getByRole('group', { name: 'Thursday, May 7, 2026' });
-    const chip = day.querySelector<HTMLElement>('li span.truncate')!.parentElement!;
-    const title = chip.querySelector<HTMLElement>('span.truncate')!;
+    const chip = day.querySelector<HTMLElement>('li span.break-words')!.parentElement!;
+    const title = chip.querySelector<HTMLElement>('span.break-words')!;
     const time = chip.querySelector<HTMLElement>('span.tabular-nums')!;
     await expect(
       Math.abs(title.getBoundingClientRect().top - time.getBoundingClientRect().top)
     ).toBeLessThan(4);
+  },
+};
+
+// A title longer than a chip or a block is wide.
+const LONG_TITLE = 'Rack r02 firmware upgrade, 32 nodes drained, by mlefevre';
+const LONG_EVENTS: CalendarEvent[] = [
+  { id: 'firmware', title: LONG_TITLE, start: at(7, 9), end: at(7, 12), intent: 'warning' },
+  {
+    id: 'switch',
+    title: 'Core switch reboot, row B, both fabrics',
+    start: at(5, 14),
+    end: at(5, 15),
+  },
+];
+
+/** A long title wraps: the month's chip grows to hold it, the week's block wraps it in its height. */
+export const LongTitlesWrap: Story = {
+  args: { events: LONG_EVENTS, className: 'h-[640px]' },
+  globals: laptop,
+};
+
+/** In the month, a long title wraps over several lines of its chip, whole, the dot on its first. */
+export const LongTitlesWrapInTheMonth: Story = {
+  ...LongTitlesWrap,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const chip = canvas.getByRole('button', { name: new RegExp(LONG_TITLE) });
+    const title = within(chip).getByText(LONG_TITLE).parentElement!;
+    const line = parseFloat(getComputedStyle(title).lineHeight);
+    await expect(title.getBoundingClientRect().height).toBeGreaterThan(1.5 * line);
+    await expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth + 1);
+    const dot = chip.querySelector<HTMLElement>('span.rounded-full')!;
+    const dotCenter = (dot.getBoundingClientRect().top + dot.getBoundingClientRect().bottom) / 2;
+    await expect(dotCenter - title.getBoundingClientRect().top).toBeLessThan(line);
+  },
+};
+
+/**
+ * In the week, a block's title wraps over the lines its height gives, and the time keeps the last
+ * one: three hours hold the whole title, one hour a line of it.
+ */
+export const LongTitlesWrapInTheWeek: Story = {
+  ...LongTitlesWrap,
+  tags: ['!dev', '!autodocs'],
+  args: { ...LongTitlesWrap.args, defaultView: 'week' },
+  play: async ({ canvas }) => {
+    for (const [name, lines] of [
+      [LONG_TITLE, 'several'],
+      ['Core switch reboot', 'one'],
+    ] as const) {
+      const block = canvas.getByRole('button', { name: new RegExp(`^${name}`) });
+      const [title, time] = [...block.children] as HTMLElement[];
+      const line = parseFloat(getComputedStyle(title).lineHeight);
+      if (lines === 'several') {
+        await expect(title.getBoundingClientRect().height, name).toBeGreaterThan(1.5 * line);
+        // Whole: nothing of it is clamped away.
+        await expect(title.scrollHeight, name).toBeLessThanOrEqual(title.clientHeight + 1);
+      } else {
+        await expect(title.getBoundingClientRect().height, name).toBeLessThan(1.5 * line);
+      }
+      await expect(time.getBoundingClientRect().bottom, name).toBeLessThanOrEqual(
+        block.getBoundingClientRect().bottom + 0.5
+      );
+    }
   },
 };
 
