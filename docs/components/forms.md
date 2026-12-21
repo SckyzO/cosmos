@@ -853,6 +853,10 @@ options, value and `onChange`. The `Select` lists each option's `label`, without
 and shows an empty field while no option is selected. The switch is CSS only, so a server render and
 the first frame agree. The default, `narrow="row"`, keeps the row at every width.
 
+A `Radio`'s `description` (and the `description` of a `RadioGroup` option) is the radio's
+description, linked with `aria-describedby`, and not part of its name: a disabled choice reads as
+"Until the maintenance ends, dimmed", then its reason. A click on it still picks the radio.
+
 ```tsx
 <SegmentedControl
   aria-label="Period"
