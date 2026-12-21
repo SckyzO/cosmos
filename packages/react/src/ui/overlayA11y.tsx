@@ -42,6 +42,20 @@ const onEscapeKeyDown = (e: KeyboardEvent) => {
 /** The open overlays, bottom first: what a page shortcut checks for a modal above it. */
 export const openOverlayLayers = (): readonly OverlayLayer[] => openLayers;
 
+// Told of each overlay as it joins the stack.
+const openListeners = new Set<(layer: OverlayLayer) => void>();
+
+/**
+ * Calls `listener` with each overlay that opens from now on, as it joins the stack (a layout
+ * effect): a tooltip hides when a modal opens over it. Returns the function that stops it.
+ */
+export const onOverlayOpen = (listener: (layer: OverlayLayer) => void): (() => void) => {
+  openListeners.add(listener);
+  return () => {
+    openListeners.delete(listener);
+  };
+};
+
 const OverlayLayerContext = createContext<OverlayLayer | null>(null);
 /** Wraps an overlay's content, so the overlays opened from it stack above it. */
 export const OverlayLayerProvider = OverlayLayerContext.Provider;
@@ -101,6 +115,7 @@ export function useOverlayLayer(
     if (!open) return;
     openLayers = pushLayer(openLayers, layer);
     document.addEventListener('keydown', onEscapeKeyDown);
+    for (const listener of [...openListeners]) listener(layer);
     return () => {
       openLayers = openLayers.filter((other) => other !== layer);
       if (openLayers.length === 0) document.removeEventListener('keydown', onEscapeKeyDown);

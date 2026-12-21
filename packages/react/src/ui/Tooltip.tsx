@@ -5,6 +5,8 @@ import {
   isValidElement,
   useEffect,
   useId,
+  useInsertionEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -16,7 +18,8 @@ import { Kbd } from '../typography/Kbd';
 import { TOOLTIP_Z } from './FloatingPanel';
 import type { Intent } from './intent';
 import { TOOLTIP_HELP_LABELS, type TooltipHelpLabels } from './labels';
-import { useOverlayLayer, usePortalContainer } from './overlayA11y';
+import { onOverlayOpen, useOverlayLayer, usePortalContainer } from './overlayA11y';
+import { modalAbove } from './overlayStack';
 import { useAnchorPosition, type AnchorSide } from '../hooks/useAnchorPosition';
 import { useControllableState } from '../hooks/useControllableState';
 import { useIsClient } from '../hooks/useIsClient';
@@ -157,9 +160,18 @@ export const Tooltip = ({
     onChange: onOpenChange,
     name: 'Tooltip.open',
   });
-  // The pointer and focus both show it: only a change reaches `onOpenChange`.
+  // The pointer and focus both show it: only a change reaches `onOpenChange`. The change is
+  // measured against the state as last set, not as rendered: a focus and a blur read in one task
+  // (a menu gives the focus back to its trigger, and the dialog its item opens takes it at once)
+  // end hidden, where the blur compared with the rendered state was dropped as no change.
+  const latestOpen = useRef(open);
+  useInsertionEffect(() => {
+    latestOpen.current = open;
+  });
   const setOpen = (next: boolean) => {
-    if (next !== open) setOpenState(next);
+    if (next === latestOpen.current) return;
+    latestOpen.current = next;
+    setOpenState(next);
   };
   // Pointer over or focus inside, shown or still waiting for `delay`.
   const [engaged, setEngaged] = useState(false);
@@ -181,7 +193,17 @@ export const Tooltip = ({
   // Escape hides it wherever focus is, even when it was opened by the pointer or
   // by the host (WCAG 1.4.13). Shown, it is an overlay of the stack: a modal
   // around it stays open, and an overlay opened above it closes first.
-  useOverlayLayer(open, () => setOpenState(false));
+  const layer = useOverlayLayer(open, () => setOpen(false));
+  // A modal that opens over it hides it: it would stay above the modal's scrim and take the first
+  // Escape. A modal it sits in, opening with it, does not.
+  useLayoutEffect(() => {
+    if (!open) return;
+    return onOverlayOpen((opened) => {
+      if (modalAbove([opened], layer)) setOpen(false);
+    });
+    // `setOpen` reads the latest state through refs: only `open` re-subscribes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, layer]);
   // Escape also cancels a show still waiting for `delay`.
   useEffect(() => {
     if (!engaged) return;
