@@ -49,6 +49,53 @@ export const WithError: Story = {
   args: { label: 'Due date', error: 'Date must be in the future.' },
 };
 
+/**
+ * The error describes the trigger, which is marked invalid, and an `aria-describedby` of the host's
+ * is read after it.
+ */
+export const ErrorDescribesTheTrigger: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...WithError.args, 'aria-describedby': 'due-hint' },
+  render: (args) => (
+    <>
+      <p id="due-hint">Plans start on a working day.</p>
+      <DatePicker {...args} />
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole('button', { name: /Due date/ });
+    await expect(trigger).toHaveAttribute('aria-invalid', 'true');
+    await expect(trigger).toHaveAccessibleDescription(
+      'Date must be in the future. Plans start on a working day.'
+    );
+  },
+};
+
+/** A range's two triggers are both described by the error, and both invalid. */
+export const RangeErrorDescribesBothTriggers: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { mode: 'range', label: 'Window', error: 'A plan lasts 7 days at most.' },
+  play: async ({ canvas }) => {
+    const triggers = canvas.getAllByRole('button', { expanded: false });
+    await expect(triggers).toHaveLength(2);
+    for (const trigger of triggers) {
+      await expect(trigger).toHaveAttribute('aria-invalid', 'true');
+      await expect(trigger).toHaveAccessibleDescription('A plan lasts 7 days at most.');
+    }
+  },
+};
+
+/** A description describes the trigger too, which is not invalid without an error. */
+export const DescriptionDescribesTheTrigger: Story = {
+  ...WithDescription,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ args, canvas }) => {
+    const trigger = canvas.getByRole('button', { expanded: false });
+    await expect(trigger).not.toHaveAttribute('aria-invalid');
+    await expect(trigger).toHaveAccessibleDescription(args.description!);
+  },
+};
+
 export const Disabled: Story = {
   args: { label: 'Locked', disabled: true, defaultValue: new Date() },
 };
