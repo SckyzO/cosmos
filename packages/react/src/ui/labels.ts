@@ -232,6 +232,8 @@ export type StatefulSaveButtonLabels = {
 export type TabsLabels = {
   /** Read out after the name of a tab marked `dirty`. Default `Unsaved changes`. */
   dirty: string;
+  /** Name of a list of links (`Tabs.Trigger` with `href`), when it has no `aria-label`. Default `Sections`. */
+  navigation: string;
 };
 
 export type TagLabels = {
@@ -403,7 +405,7 @@ export const STATEFUL_SAVE_BUTTON_LABELS: StatefulSaveButtonLabels = {
   retry: 'Try again',
 };
 
-export const TABS_LABELS: TabsLabels = { dirty: 'Unsaved changes' };
+export const TABS_LABELS: TabsLabels = { dirty: 'Unsaved changes', navigation: 'Sections' };
 
 export const TAG_LABELS: TagLabels = {
   remove: (name) => (name ? `Remove ${name}` : 'Remove'),

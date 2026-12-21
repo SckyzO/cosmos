@@ -1,6 +1,9 @@
 import { clsx } from 'clsx';
 import {
+  Children,
   createContext,
+  Fragment,
+  isValidElement,
   useCallback,
   useContext,
   useEffect,
@@ -11,6 +14,7 @@ import {
 } from 'react';
 import type { ElementType, KeyboardEvent, ReactNode } from 'react';
 import { directionOf } from '../hooks/direction';
+import { AppLink } from './AppLink';
 import { useControllableState } from '../hooks/useControllableState';
 import { useIndicator } from '../hooks/useIndicator';
 import { useMediaQuery } from '../hooks/useMediaQuery';
@@ -70,6 +74,24 @@ const useTabs = () => {
   if (!ctx) throw new Error('Tabs.* must be used inside <Tabs>');
   return ctx;
 };
+
+// Whether the list holds links (`Tabs.Trigger` with `href`): it is then a `nav`, not a tablist.
+const LinksContext = createContext(false);
+
+// A list is a row of links when one of its triggers has an `href`. Read from the children, so the
+// first render, on the server too, already has the right roles: put the triggers in the list
+// directly, in a fragment or from a `map`.
+const holdsLinks = (children: ReactNode): boolean =>
+  Children.toArray(children).some(
+    (child) =>
+      isValidElement<{ href?: unknown; children?: ReactNode }>(child) &&
+      (child.props.href !== undefined ||
+        (child.type === Fragment && holdsLinks(child.props.children)))
+  );
+
+// What the marker and the scroll follow: the selected tab, or the link to the current page.
+const ACTIVE = '[role="tab"][aria-selected="true"], [data-tab-link][aria-current="page"]';
+const OPTIONS = '[role="tab"], [data-tab-link]';
 
 // Tab values may hold characters an id reference can't (spaces split IDREF lists).
 const tabId = (baseId: string, value: string) => `${baseId}-tab-${encodeURIComponent(value)}`;
@@ -360,20 +382,40 @@ const Root = ({
   );
 };
 
-const List = ({ children, className }: { children: ReactNode; className?: string }) => {
-  const { orientation, variant, setFallbackTabId } = useTabs();
+export type TabsListProps = {
+  children: ReactNode;
+  className?: string;
+  /**
+   * The name of the list. A list of links is a `nav`, named by default by `labels.navigation`
+   * (`Sections`): name it after what it moves between (`Host sections`).
+   */
+  'aria-label'?: string;
+};
+
+const List = ({ children, className, 'aria-label': ariaLabel }: TabsListProps) => {
+  const { value, orientation, variant, setFallbackTabId, labels } = useTabs();
+  const links = holdsLinks(children);
   const listRef = useRef<HTMLDivElement>(null);
   // The line or fill of the active tab is one element that slides from tab to tab.
   const hasMarker = variant !== 'folder';
-  const marker = useIndicator(
-    listRef,
-    { active: '[role="tab"][aria-selected="true"]', options: '[role="tab"]' },
-    hasMarker
-  );
+  const marker = useIndicator(listRef, { active: ACTIVE, options: OPTIONS }, hasMarker);
   const look = hasMarker ? MARKER[variant][orientation] : undefined;
+  // A change of page moves the focus to the link of the new one when the focus was on the row or
+  // was lost (a router that drew the links again), as a tab takes the focus it selects. Not on
+  // mount, and not when the focus is elsewhere on the page.
+  const shownValue = useRef(value);
+  useEffect(() => {
+    if (!links || shownValue.current === value) return;
+    shownValue.current = value;
+    const list = listRef.current;
+    const focused = document.activeElement;
+    if (!list || (focused && focused !== document.body && !list.contains(focused))) return;
+    list.querySelector<HTMLElement>('[aria-current="page"]')?.focus({ preventScroll: true });
+  }, [links, value]);
   // With no tab selected (a value that matches none), every tab would be out of the tab
-  // sequence: the first enabled one takes the tab stop until one is selected.
+  // sequence: the first enabled one takes the tab stop until one is selected. Links are all in it.
   useLayoutEffect(() => {
+    if (links) return;
     const list = listRef.current;
     const selected = list?.querySelector('[role="tab"][aria-selected="true"]');
     setFallbackTabId(
@@ -416,9 +458,11 @@ const List = ({ children, className }: { children: ReactNode; className?: string
   const list = (
     <div
       ref={listRef}
-      role="tablist"
-      aria-orientation={orientation}
-      onKeyDown={onKeyDown}
+      // A row of links moves with Tab, as links do: no arrow keys, no tablist.
+      role={links ? undefined : 'tablist'}
+      aria-label={links ? undefined : ariaLabel}
+      aria-orientation={links ? undefined : orientation}
+      onKeyDown={links ? undefined : onKeyDown}
       // `relative isolate`: the marker is placed against the list and sits behind the tabs.
       className={clsx(
         hasMarker && 'relative isolate',
@@ -427,10 +471,13 @@ const List = ({ children, className }: { children: ReactNode; className?: string
       )}
     >
       {look && <SlidingIndicator marker={marker} axes={look.axes} className={look.className} />}
-      <MarkedContext value={marker.box !== null}>{children}</MarkedContext>
+      <LinksContext value={links}>
+        <MarkedContext value={marker.box !== null}>{children}</MarkedContext>
+      </LinksContext>
     </div>
   );
-  return orientation === 'vertical' ? list : <ScrollStrip>{list}</ScrollStrip>;
+  const strip = orientation === 'vertical' ? list : <ScrollStrip>{list}</ScrollStrip>;
+  return links ? <nav aria-label={ariaLabel ?? labels.navigation}>{strip}</nav> : strip;
 };
 
 // The horizontal list scrolls instead of overflowing the page: the scrollbar is hidden, the active
@@ -444,9 +491,7 @@ const ScrollStrip = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     if (shown.current === value) return;
     shown.current = value;
-    ref.current
-      ?.querySelector('[role="tab"][aria-selected="true"]')
-      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    ref.current?.querySelector(ACTIVE)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [value]);
   return (
     <div
@@ -462,6 +507,14 @@ const ScrollStrip = ({ children }: { children: ReactNode }) => {
 export type TabProps = {
   value: string;
   children: ReactNode;
+  /**
+   * Makes the trigger a link to this address, for tabs that are pages of their own (routes): it
+   * is drawn through the app's `LinkProvider`, the one whose `value` is the `Tabs`' value is the
+   * current page (`aria-current="page"`), and the list becomes a `nav` of links, which the Tab key
+   * moves through. Give every trigger of the list an `href`. Pass the current page as the `Tabs`'
+   * `value`; there are no `Tabs.Panel`s, the page is the panel.
+   */
+  href?: string;
   icon?: ElementType;
   badge?: ReactNode;
   /**
@@ -477,6 +530,7 @@ const Trigger = ({
   value,
   children,
   icon: Icon,
+  href,
   badge,
   dirty = false,
   disabled,
@@ -495,28 +549,18 @@ const Trigger = ({
   const isActive = value === active;
   const styles = TRIGGER_CLASSES[variant][orientation];
   const marked = useContext(MarkedContext);
-  return (
-    <button
-      type="button"
-      role="tab"
-      id={tabId(baseId, value)}
-      aria-selected={isActive}
-      // Only the selected panel is rendered, and a set of tabs may have no panels at all
-      // (navigation tabs): point at the panel from its own tab, and only if it exists.
-      aria-controls={isActive && panels.has(value) ? panelId(baseId, value) : undefined}
-      tabIndex={isActive || fallbackTabId === tabId(baseId, value) ? 0 : -1}
-      disabled={disabled}
-      onClick={() => onChange(value)}
-      className={clsx(
-        'flex shrink-0 items-center gap-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-inset disabled:cursor-not-allowed',
-        isActive && styles.activeFocus ? styles.activeFocus : 'focus-visible:focus-indicator',
-        styles.base,
-        isActive
-          ? (marked && styles.marked) || styles.active
-          : [styles.inactive, disabled ? DISABLED_TEXT : [styles.idle ?? IDLE_TEXT, styles.hover]],
-        className
-      )}
-    >
+  const inLinks = useContext(LinksContext);
+  const classes = clsx(
+    'flex shrink-0 items-center gap-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-inset',
+    isActive && styles.activeFocus ? styles.activeFocus : 'focus-visible:focus-indicator',
+    styles.base,
+    isActive
+      ? (marked && styles.marked) || styles.active
+      : [styles.inactive, disabled ? DISABLED_TEXT : [styles.idle ?? IDLE_TEXT, styles.hover]],
+    className
+  );
+  const content = (
+    <>
       {Icon && <Icon className="h-4 w-4" />}
       {children}
       {dirty && (
@@ -543,6 +587,38 @@ const Trigger = ({
           <bdi>{badge}</bdi>
         </span>
       )}
+    </>
+  );
+  if (inLinks) {
+    // A disabled link has no address (a plain `<a>`, out of the tab order) and says it is off.
+    return (
+      <AppLink
+        data-tab-link=""
+        href={disabled ? undefined : href}
+        aria-current={isActive ? 'page' : undefined}
+        aria-disabled={disabled || undefined}
+        onClick={disabled ? undefined : () => onChange(value)}
+        className={clsx(classes, 'no-underline', disabled && 'cursor-not-allowed')}
+      >
+        {content}
+      </AppLink>
+    );
+  }
+  return (
+    <button
+      type="button"
+      role="tab"
+      id={tabId(baseId, value)}
+      aria-selected={isActive}
+      // Only the selected panel is rendered, and a set of tabs may have no panels at all
+      // (navigation tabs): point at the panel from its own tab, and only if it exists.
+      aria-controls={isActive && panels.has(value) ? panelId(baseId, value) : undefined}
+      tabIndex={isActive || fallbackTabId === tabId(baseId, value) ? 0 : -1}
+      disabled={disabled}
+      onClick={() => onChange(value)}
+      className={clsx(classes, 'disabled:cursor-not-allowed')}
+    >
+      {content}
     </button>
   );
 };
