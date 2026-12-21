@@ -122,6 +122,10 @@ never answered are neutral; only stale is amber.
   `0` and an empty string are dates, so they read as stale.
 - `tooltip` and `timeZone` give the full time of the data, as `RelativeTime` does; the time then
   takes a tab stop. The badge says whether data still comes in, never how the system is.
+- `appearance="text"` writes the same words with no fill and no padding, in the size and weight of
+  the line around it: the secondary text color while fresh or never answered, amber once stale. For
+  the end of a reason or a sentence ("Drained for maintenance · Updated 20 seconds ago"), where a pill
+  would take the room of the words before it.
 
 Every one takes `now`, which freezes the relative times, for stories and tests. One check shown as a
 card, and a dependency tree, need no component of their own: see the stories of the Monitoring group.

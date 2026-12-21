@@ -66,7 +66,7 @@ export const InitialsAndImageChecks: Story = {
     const boxes = [...canvasElement.querySelectorAll('[data-size]')].map(
       (cell) => cell.firstElementChild!.getBoundingClientRect().width
     );
-    await expect(boxes).toEqual([24, 32, 40, 48, 64, 80, 96]);
+    await expect(boxes).toEqual([20, 24, 32, 40, 48, 64, 80, 96]);
   },
 };
 
@@ -517,5 +517,104 @@ export const StatusDotMirrorsInRightToLeft: Story = {
     const avatar = rtl.parentElement!.getBoundingClientRect();
     const dot = rtl.getBoundingClientRect();
     expect(dot.left + dot.width / 2).toBeLessThan(avatar.left + avatar.width / 2);
+  },
+};
+
+// ── Solid appearance and the 2xs size ───────────────────────────────────────
+
+/**
+ * `appearance="solid"` fills the avatar with its intent and writes the initials in white (dark ink
+ * on the warning orange): a small mark of who holds something, such as a claim. The smallest size,
+ * `2xs`, is 20px, for a line of text.
+ */
+export const Solid: Story = {
+  render: () => (
+    <Wrap>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center gap-4">
+          {INTENTS.map((intent) => (
+            <Avatar key={intent} appearance="solid" intent={intent} name="Ana Costa" />
+          ))}
+        </div>
+        <p className="flex items-center gap-2 text-sm">
+          <Avatar appearance="solid" size="2xs" name="Ana Costa" />
+          Claimed by Ana Costa
+        </p>
+      </div>
+    </Wrap>
+  ),
+};
+
+// The fill and ink of each intent, as `solidIntent.ts` writes them in a light theme.
+const SOLID_FILL = {
+  neutral: ['bg-gray-900', 'text-white'],
+  brand: ['bg-brand-600', 'text-white'],
+  info: ['bg-blue-700', 'text-white'],
+  success: ['bg-green-700', 'text-white'],
+  warning: ['bg-warning-500', 'text-gray-900'],
+  danger: ['bg-red-700', 'text-white'],
+} as const satisfies Record<Intent, readonly string[]>;
+
+/** Each intent fills the solid avatar; over an image the appearance changes nothing. */
+export const SolidFillsWithTheIntentChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="flex flex-wrap items-center gap-4">
+      {INTENTS.map((intent) => (
+        <div key={intent} data-case={intent}>
+          <Avatar appearance="solid" intent={intent} name="Ana Costa" />
+        </div>
+      ))}
+      <div data-case="light">
+        <Avatar name="Ana Costa" />
+      </div>
+      <div data-case="photo">
+        <Avatar name="Ana Costa" src={PHOTO} />
+      </div>
+      <div data-case="photo-solid">
+        <Avatar appearance="solid" intent="danger" name="Ana Costa" src={PHOTO} />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const intent of INTENTS)
+      await expect(boxIn(canvasElement, `[data-case="${intent}"]`)).toHaveClass(
+        ...SOLID_FILL[intent]
+      );
+    // The default stays the tint.
+    await expect(boxIn(canvasElement, '[data-case="light"]')).not.toHaveClass('bg-brand-600');
+    const plain = boxIn(canvasElement, '[data-case="photo"]');
+    const solid = boxIn(canvasElement, '[data-case="photo-solid"]');
+    await expect(solid.querySelector('img')).not.toBeNull();
+    await expect(getComputedStyle(solid).backgroundColor).toBe(
+      getComputedStyle(plain).backgroundColor
+    );
+  },
+};
+
+/** `2xs` is a 20px box, under `xs`'s 24px, and its initials stay inside it. */
+export const TwoXsIsTwentyPixelsChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="flex items-center gap-4">
+      <div data-case="2xs">
+        <Avatar size="2xs" appearance="solid" name="Wanda Maximoff" status="online" />
+      </div>
+      <div data-case="xs">
+        <Avatar size="xs" name="Wanda Maximoff" />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const small = boxIn(canvasElement, '[data-case="2xs"]').getBoundingClientRect();
+    const xs = boxIn(canvasElement, '[data-case="xs"]').getBoundingClientRect();
+    await expect([small.width, small.height]).toEqual([20, 20]);
+    await expect(xs.width).toBe(24);
+    const initials = boxIn(canvasElement, '[data-case="2xs"]').querySelector('span')!;
+    const text = initials.getBoundingClientRect();
+    await expect(text.width).toBeLessThanOrEqual(small.width);
+    // The presence dot keeps its 10px.
+    const dot = canvasElement.querySelector<HTMLElement>('[data-case="2xs"] [data-status]')!;
+    await expect(dot.getBoundingClientRect().width).toBeGreaterThanOrEqual(10);
   },
 };

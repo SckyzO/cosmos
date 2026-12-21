@@ -3,12 +3,15 @@ import { useState } from 'react';
 import { STATUS_DOT } from '../status/types';
 import { AVATAR_SHAPE_CLASS, AVATAR_SIZE_CLASS } from './avatarSizes';
 import type { Intent } from './intent';
+import { SOLID } from './solidIntent';
 
-export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
+export type AvatarSize = '2xs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
 
 export type AvatarShape = 'circle' | 'rounded' | 'square';
 
 export type AvatarRing = 'brand' | 'success' | 'warning' | 'danger';
+
+export type AvatarAppearance = 'light' | 'solid';
 
 export type AvatarStatus = 'online' | 'away' | 'busy' | 'offline';
 
@@ -34,6 +37,13 @@ export type AvatarProps = {
    */
   intent?: Intent;
   /**
+   * The look of the initials. `light` (default) is the tint of the `intent` with initials in its
+   * color; `solid` fills the avatar with it and writes the initials in white (in dark ink on the
+   * warning orange, and on the neutral fill of a dark theme), as `Badge`'s `solid`. It has no
+   * effect over an image.
+   */
+  appearance?: AvatarAppearance;
+  /**
    * Presence dot at the bottom-right (bottom-left in right to left). The status is also text: it joins the accessible name
    * ("Ana Costa, online").
    */
@@ -45,6 +55,7 @@ export type AvatarProps = {
 
 // About 30% of the avatar, 10px at the least; ringed with the surface so it reads on any theme.
 const DOT_SIZE_CLASS: Record<AvatarSize, string> = {
+  '2xs': 'h-2.5 w-2.5',
   xs: 'h-2.5 w-2.5',
   sm: 'h-2.5 w-2.5',
   md: 'h-3 w-3',
@@ -100,6 +111,7 @@ export const Avatar = ({
   shape = 'circle',
   ring,
   intent = 'brand',
+  appearance = 'light',
   status,
   statusLabel,
   className,
@@ -115,8 +127,13 @@ export const Avatar = ({
       className={clsx(
         'relative inline-flex shrink-0 items-center justify-center font-semibold',
         AVATAR_SHAPE_CLASS[shape],
-        // Over an image the tint is the accent one, whatever the intent: it only tints initials.
-        INTENT_CLASS[showImage ? 'brand' : intent],
+        // Over an image the tint is the accent one, whatever the intent and the appearance: they
+        // only color initials. The solid fills keep 4.5:1 for the initials in the four themes.
+        showImage
+          ? INTENT_CLASS.brand
+          : appearance === 'solid'
+            ? SOLID[intent].fill
+            : INTENT_CLASS[intent],
         ring && ['ring-2 ring-offset-2 ring-offset-[var(--color-bg-panel)]', RING_CLASS[ring]],
         AVATAR_SIZE_CLASS[size],
         className

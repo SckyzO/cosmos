@@ -403,7 +403,9 @@ on the fill.
 narrow card, and before the icon chip. `label` stays a string: it is the card's name for a screen
 reader, and the card sets it in capitals and hyphenates it. On a card with `href` or `onClick`, which
 is one link or button, `labelTrailing` must hold nothing that takes the focus: in development the card
-warns once when it does.
+warns once when it does. `labelTrailingPosition="end"` sets it at the end of the label's row instead,
+before the icon chip: the age of the data against the card's edge. The label then takes the room
+left and wraps before it does.
 
 ```tsx
 <KpiCard
@@ -448,6 +450,20 @@ leave such a card out with a condition instead.
 `KpiGrid` is a container with inline-size containment, so it needs a definite width: in a
 shrink-to-fit parent (a flex item without `flex-1`, `w-fit`, an inline block) it collapses. Inside
 it, a `className` such as `lg:col-span-2` on a card has no effect: each card fills its own cell.
+
+`minCardWidth` lowers the 14rem a card needs, in whole rem from `8rem` to `14rem`, for small cards (a
+state, a short figure) that should stay on one row in a narrow column. The grid takes one column more
+each time its width holds one more card and its 1rem gap: with `10rem`, two columns from 22rem, three
+from 33rem, four from 44rem. The card's own content has to fit in that width.
+
+```tsx
+<KpiGrid minCardWidth="10rem">
+  <KpiCard label="Supervision" value="OK" />
+  <KpiCard label="Slurm" value="Idle" />
+  <KpiCard label="Power" value="On" />
+  <KpiCard label="Alerts" value="0" />
+</KpiGrid>
+```
 
 ```tsx
 <KpiGrid>
