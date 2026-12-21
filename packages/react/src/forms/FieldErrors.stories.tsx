@@ -355,7 +355,7 @@ const DESCRIBED: { name: string; render: (error?: string) => ReactNode }[] = [
 
 /**
  * Every field keeps its description while it is in error: the error is a line of its own under
- * the description, and the field is described by both, the description first.
+ * the description, the field is described by both, the description first, and it is invalid.
  */
 export const EveryFieldKeepsItsDescriptionUnderTheError: Story = {
   tags: ['!dev', '!autodocs'],
@@ -373,9 +373,9 @@ export const EveryFieldKeepsItsDescriptionUnderTheError: Story = {
       const box = within(canvas.getByTestId(name));
       await expect(box.getByText(HINT), name).toBeVisible();
       await expect(box.getByText('Check this one.'), name).toBeVisible();
-      await expect(box.getByLabelText(name), name).toHaveAccessibleDescription(
-        `${HINT} Check this one.`
-      );
+      const field = box.getByLabelText(name);
+      await expect(field, name).toHaveAccessibleDescription(`${HINT} Check this one.`);
+      await expect(field, name).toHaveAttribute('aria-invalid', 'true');
     }
   },
 };
