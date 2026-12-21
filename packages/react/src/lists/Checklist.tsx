@@ -22,7 +22,7 @@ export type ChecklistStep = {
   description?: ReactNode;
   /**
    * What the folded line says of the step once it is done ("Drained 2 h ago"). Default: its
-   * `title`. `null` leaves the step out of the line.
+   * `title`. `null`, `false` or an empty string leaves the step out of the line.
    */
   fact?: ReactNode;
   /** The step's button, at the end of the row; under the text when the list is narrow. */
@@ -44,8 +44,14 @@ export type ChecklistProps = Omit<ComponentPropsWithRef<'div'>, 'children'> & {
 // 40rem up. The width is the list's own, not the screen's: it often sits in a card.
 const ROW =
   'py-row-8 grid grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-x-2.5 @min-[40rem]:grid-cols-[1.5rem_minmax(0,1fr)_auto] @min-[40rem]:items-center';
+// A pasted URL breaks rather than widening the page.
+const TEXT = 'min-w-0 [overflow-wrap:anywhere]';
 const ACTION =
   'col-start-2 mt-2 @min-[40rem]:col-start-3 @min-[40rem]:row-start-1 @min-[40rem]:mt-0';
+
+// What React draws as nothing: a fact written `at !== null && <>…</>` leaves no separator behind.
+const isEmpty = (node: ReactNode) =>
+  node === null || node === undefined || typeof node === 'boolean' || node === '';
 
 /**
  * Steps to work through, in any order. The ones done fold into one line, a tick and their `fact`s;
@@ -68,7 +74,7 @@ export const Checklist = ({
   const facts = steps
     .filter((step) => step.status === 'done')
     .map(({ id, title, fact = title }) => ({ id, fact }))
-    .filter(({ fact }) => fact !== null);
+    .filter(({ fact }) => !isEmpty(fact));
   const anyDone = steps.some((step) => step.status === 'done');
   const anyLeft = steps.some((step) => step.status !== 'done');
   const hasLine = facts.length > 0 || (anyDone && Boolean(doneAction));
@@ -80,7 +86,7 @@ export const Checklist = ({
           data-checklist-done=""
         >
           <StepMark status="done" />
-          <div className="min-w-0 text-sm text-(--color-text-secondary)">
+          <div className={clsx(TEXT, 'text-sm text-(--color-text-secondary)')}>
             {facts.length > 0 && <span className="sr-only">{labels.done} </span>}
             {facts.map(({ id, fact }, i) => (
               <Fragment key={id}>
@@ -104,7 +110,12 @@ export const Checklist = ({
               status === 'done' ? null : (
                 <li key={id} className={ROW}>
                   {mark ?? <StepMark status={status}>{i + 1}</StepMark>}
-                  <div className="min-w-0 @min-[64rem]:flex @min-[64rem]:flex-wrap @min-[64rem]:items-baseline @min-[64rem]:gap-x-2">
+                  <div
+                    className={clsx(
+                      TEXT,
+                      '@min-[64rem]:flex @min-[64rem]:flex-wrap @min-[64rem]:items-baseline @min-[64rem]:gap-x-2'
+                    )}
+                  >
                     <div className="text-sm text-(--color-text-primary)">
                       <span className="sr-only">
                         {labels.step(i + 1, statusLabel ?? labels[status])}{' '}

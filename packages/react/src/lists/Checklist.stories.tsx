@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ListChecks, Lock, RefreshCw, Wrench } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { LabelsProvider } from '../labels/LabelsProvider';
 import { StepMark } from '../navigation/StepMark';
@@ -156,8 +156,18 @@ const WorkThrough = ({ onDone }: { onDone: (id: string) => void }) => {
   const titles = ['Choose a name', 'Invite the team', 'Connect a repository'];
   const [done, setDone] = useState<string[]>([]);
   const next = titles.find((title) => !done.includes(title));
+  // A step done leaves the list with the button that had the focus: hand the focus to the first
+  // step left, or to the checklist itself after the last one.
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (done.length === 0) return;
+    (root.current?.querySelector<HTMLElement>('ol button') ?? root.current)?.focus();
+  }, [done]);
   return (
     <Checklist
+      ref={root}
+      tabIndex={-1}
+      className="focus-visible:focus-indicator rounded-sm"
       aria-label="Set up the project"
       steps={titles.map((title) => ({
         id: title,
@@ -273,10 +283,68 @@ export const InAnyOrderChecks: Story = {
       'Step 1, next: Choose a name',
       'Step 3, to do: Connect a repository',
     ]);
+    // The focus follows the work, to the end.
+    await expect(canvas.getByRole('button', { name: 'Finish: Choose a name' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect(
+      canvas.getByRole('button', { name: 'Finish: Connect a repository' })
+    ).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect(canvas.queryByRole('list')).toBeNull();
+    await expect(doneLine(canvasElement).parentElement!.parentElement).toHaveFocus();
   },
 };
 
-/** `fact: null` leaves a step out; with no fact and no action there is no line at all. */
+/** The control of the done line shows with that line only, even when no step has a fact. */
+export const DoneActionChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => {
+    const action = (
+      <Button size="sm" variant="ghost">
+        Reopen
+      </Button>
+    );
+    return (
+      <>
+        <div data-testid="done" className="w-[44rem]">
+          <Checklist steps={STEPS} doneAction={action} />
+        </div>
+        <div data-testid="no-fact">
+          <Checklist
+            aria-label="No fact"
+            doneAction={action}
+            steps={[
+              { id: 'a', title: 'First', status: 'done', fact: null },
+              { id: 'b', title: 'Second' },
+            ]}
+          />
+        </div>
+        <div data-testid="none-done">
+          <Checklist
+            aria-label="None done"
+            doneAction={action}
+            steps={[{ id: 'a', title: 'First' }]}
+          />
+        </div>
+      </>
+    );
+  },
+  play: async ({ canvas }) => {
+    const line = canvas.getByTestId('done').querySelector('[data-checklist-done]')!;
+    const button = within(canvas.getByTestId('done')).getByRole('button', { name: 'Reopen' });
+    await expect(line).toContainElement(button);
+    await expect(endOffset(button, line)).toBeCloseTo(0, 0);
+    const noFact = canvas
+      .getByTestId('no-fact')
+      .querySelector<HTMLElement>('[data-checklist-done]')!;
+    await expect(noFact).toHaveTextContent(/^Reopen$/);
+    await expect(
+      within(canvas.getByTestId('none-done')).queryByRole('button', { name: 'Reopen' })
+    ).toBeNull();
+  },
+};
+
+/** An empty `fact` leaves a step out; with no fact and no action there is no line at all. */
 export const FactsLeftOut: Story = {
   tags: ['!dev', '!autodocs'],
   render: () => (
@@ -286,7 +354,10 @@ export const FactsLeftOut: Story = {
           steps={[
             { id: 'a', title: 'First', status: 'done', fact: null },
             { id: 'b', title: 'Second', status: 'done', fact: 'Second is in' },
-            { id: 'c', title: 'Third' },
+            { id: 'c', title: 'Third', status: 'done', fact: false },
+            { id: 'd', title: 'Fourth', status: 'done', fact: '' },
+            { id: 'e', title: 'Fifth', status: 'done', fact: 'Fifth too' },
+            { id: 'f', title: 'Sixth' },
           ]}
         />
       </div>
@@ -302,7 +373,9 @@ export const FactsLeftOut: Story = {
     </>
   ),
   play: async ({ canvas }) => {
-    await expect(doneLine(canvas.getByTestId('one')).textContent).toBe('Done: Second is in');
+    await expect(doneLine(canvas.getByTestId('one')).textContent).toBe(
+      'Done: Second is in · Fifth too'
+    );
     const none = canvas.getByTestId('none');
     await expect(none.querySelector('[data-checklist-done]')).toBeNull();
     await expect(rowTexts(none)).toEqual(['Step 2, to do: Second']);
@@ -353,22 +426,38 @@ export const ActionFollowsTheWidth: Story = {
   play: async ({ canvas }) => {
     const at = (id: string) => {
       const box = within(canvas.getByTestId(id));
-      return {
-        title: box.getByText('Write down the repair').getBoundingClientRect(),
-        button: box.getByRole('button', { name: 'Add a note' }).getBoundingClientRect(),
-      };
+      const title = box.getByText('Write down the repair');
+      const button = box.getByRole('button', { name: 'Add a note' });
+      return { title, button, row: title.closest('li')! };
     };
+    const top = (el: Element) => el.getBoundingClientRect().top;
+    const bottom = (el: Element) => el.getBoundingClientRect().bottom;
     const wide = at('wide');
-    await expect(wide.button.top).toBeLessThan(wide.title.bottom);
+    await expect(top(wide.button)).toBeLessThan(bottom(wide.title));
+    await expect(endOffset(wide.button, wide.row)).toBeCloseTo(0, 0);
     const narrow = at('narrow');
-    await expect(narrow.button.top).toBeGreaterThan(narrow.title.bottom);
-    await expect(narrow.button.left).toBeCloseTo(narrow.title.left, 0);
+    await expect(top(narrow.button)).toBeGreaterThan(bottom(narrow.title));
+    await expect(startOffset(narrow.button, narrow.row)).toBeCloseTo(
+      startOffset(narrow.title, narrow.row),
+      0
+    );
   },
 };
 
 export const FitsAPhone: Story = {
   tags: ['!dev', '!autodocs'],
   globals: mobileViewport,
+  render: () => {
+    const url = `https://tickets.example.com/browse/${'repair'.repeat(20)}`;
+    return (
+      <Checklist
+        steps={[
+          { id: 'a', title: 'First', status: 'done', fact: url },
+          { id: 'b', title: url, description: url, action: <Button size="sm">Open</Button> },
+        ]}
+      />
+    );
+  },
   play: async () => {
     expectNoHorizontalOverflow();
   },
@@ -377,7 +466,12 @@ export const FitsAPhone: Story = {
 /** The marks start the line and the actions end it, on the other side in right to left. */
 export const MirrorsInRightToLeft: Story = {
   tags: ['!dev', '!autodocs'],
-  render: () => bothDirections(() => <Checklist steps={STEPS.slice(0, 2)} />),
+  render: () =>
+    bothDirections(() => (
+      <div className="w-[44rem]">
+        <Checklist steps={STEPS.slice(0, 2)} />
+      </div>
+    )),
   play: async ({ canvasElement }) => {
     for (const dir of ['ltr', 'rtl'] as const) {
       const box = directionBox(canvasElement, dir);
@@ -385,6 +479,8 @@ export const MirrorsInRightToLeft: Story = {
       const mark = row.querySelector('[data-status]')!;
       await expect(startOffset(mark, row)).toBeCloseTo(0, 0);
       await expect(endOffset(mark, row)).toBeGreaterThan(0);
+      const action = within(row).getByRole('button', { name: 'Add a note' });
+      await expect(endOffset(action, row)).toBeCloseTo(0, 0);
     }
     expectMirrored(canvasElement, (box) => within(box).getByText('Write down the repair'));
   },

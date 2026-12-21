@@ -115,14 +115,16 @@ among all the steps. The host keeps the state and gives each step its `status`, 
 />
 ```
 
-- `fact` defaults to the step's `title`; `null` leaves the step out of the line. `doneAction` puts a
+- `fact` defaults to the step's `title`; `null`, `false` or an empty string leaves the step out of the
+  line. `doneAction` puts a
   control at the end of that line.
 - A screen reader hears the number and the state before each title ("Step 2, next: Write down the
   repair"). `statusLabel` replaces the word for a state of your own, such as "blocked".
 - The description of a `failed` step is red. `mark` replaces the mark, with a `StepMark` of another
   status for instance.
 - From 40rem wide, the list's own width and not the screen's, the action is at the end of the row;
-  below, it goes under the text.
+  below, it goes under the text. The list has no width of its own to give a parent that shrinks to its
+  content (`items-start`, an inline flex): give it one there, such as `className="w-full"`.
 - A step that becomes `done` leaves the list with its action. If that button had the focus, move the
   focus yourself, to the next step's button for instance.
 
