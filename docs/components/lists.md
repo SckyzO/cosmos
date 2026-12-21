@@ -172,7 +172,36 @@ only http(s) URLs become links.
   without the color.
 - `CommentComposer` is a `Textarea` with `autoResize`: Enter adds a line, Ctrl or Cmd+Enter and the
   submit button send, Escape cancels when `onCancel` is given. Submit is disabled while the text
-  is empty or `submitting`. `value` / `defaultValue` / `onChange` work as on other fields.
+  is empty, over `maxLength` or being sent (`submitting`). `value` / `defaultValue` / `onChange`
+  work as on other fields.
+- `maxLength` caps the text: typing stops at the limit, a paste is cut there, and a counter next to
+  the buttons reads `12 / 1000` (`labels.count(length, max)`), linked to the field so it is read
+  with it. A starting text over the limit is kept, marked invalid, and cannot be sent until it is
+  cut.
+- The host can refuse a comment, and the text then stays to be fixed. `onSubmit` returning
+  nothing clears the field, as before; returning `false` keeps the text and gives the field the
+  focus back. A promise holds the composer in its sending state until it settles: it clears the
+  field if it resolves, keeps the text if it rejects or resolves to `false`. `error` shows why
+  under the field and marks it invalid; the host clears it, from `onChange` for instance.
+
+  ```tsx
+  <CommentComposer
+    maxLength={1000}
+    error={error}
+    onChange={() => setError(undefined)}
+    onSubmit={async (text) => {
+      try {
+        await save(text);
+      } catch (e) {
+        setError(messageOf(e));
+        throw e; // keeps the text
+      }
+    }}
+  />
+  ```
+
+- `singleLine` makes the comment one line: the field starts on one row and grows as the text
+  wraps, Enter sends (Shift+Enter does nothing), and a line break typed or pasted becomes a space.
 - `modes` gives the composer a segmented control above the field, for what is being written
   (`{ value: 'reply', label: 'Reply to customer' }`, `{ value: 'note', label: 'Internal note',
 internal: true }`). `onSubmit(text, mode)` receives the selected mode's `value`; without `modes`
@@ -184,7 +213,8 @@ internal: true }`). `onSubmit(text, mode)` receives the selected mode's `value`;
 - `time` is a node, as in `Timeline`: a `RelativeTime`, a `<time>` or your own text.
 - Every text can be translated: `labels` on `CommentThread` reaches all its comments (a
   comment's own `labels` win), `emptyTitle` and `label` on the thread, and on the composer its
-  `label` and its `labels` (`placeholder`, `submit`, `cancel`, `modeLabel`, `internalNotice`). The
+  `label` and its `labels` (`placeholder`, `submit`, `cancel`, `modeLabel`, `internalNotice`,
+  `count`). The
   provider has a key for each: `comment`, `commentThread` (the list's name and the empty title) and
   `commentComposer`.
 
