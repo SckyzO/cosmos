@@ -116,6 +116,15 @@ export type EventCalendarProps = {
    */
   locale?: string;
   /**
+   * The time zone it draws in, an IANA name (`'UTC'`, `'Europe/Paris'`). Each date it is given
+   * (`events`, `today`, `date`, `defaultDate`) is drawn at the date and time a clock in that zone
+   * shows then, and each date it gives back (`onDateChange`, `onDayClick`, `onSlotClick`) is the
+   * moment that zone shows the day or the slot: an all-day event starts at 00:00 there. Defaults to
+   * the browser's zone. Every hour of the zone's days has its place, even one the browser's own
+   * clocks skip. An unknown zone throws a `RangeError`.
+   */
+  timeZone?: string;
+  /**
    * The texts it writes (the view switch, the buttons, the names of the days and lists, the empty
    * lines…), over `LabelsProvider`'s `eventCalendar` and the English defaults.
    */
@@ -177,12 +186,12 @@ const indexByDay = (events: CalendarEvent[], first: Date, last: Date) => {
  * of them, which is what `onEventClick` gives back. Each read event has its own `start` and `end`
  * and takes every other field from the host's, read when the calendar draws it, not copied once.
  */
-const readEvents = (events: CalendarEvent[]) => {
+const readEvents = (events: CalendarEvent[], timeZone: string | undefined) => {
   const hostEvent = new Map<CalendarEvent, CalendarEvent>();
   const read = events.map((event) => {
     const onClock: CalendarEvent = Object.create(event);
-    onClock.start = toWall(event.start);
-    onClock.end = event.end && toWall(event.end);
+    onClock.start = toWall(event.start, timeZone);
+    onClock.end = event.end && toWall(event.end, timeZone);
     hostEvent.set(onClock, event);
     return onClock;
   });
@@ -227,15 +236,19 @@ export const EventCalendar = ({
   onDayClick,
   onSlotClick,
   locale: ownLocale,
+  timeZone,
   labels: ownLabels,
   className,
 }: EventCalendarProps) => {
   const labels = useLabels('eventCalendar', EVENT_CALENDAR_LABELS, ownLabels);
-  // Everything below works on clock readings (`wallClock.ts`): the host's dates are read on the
-  // way in, and the dates it gets back are moments again.
+  // Everything below works on clock readings (`wallClock.ts`) in `timeZone`: the host's dates are
+  // read on the way in, and the dates it gets back are moments again.
   const moment = useNow(today);
-  const now = useMemo(() => toWall(moment), [moment]);
-  const { read: shownEvents, hostEvent } = useMemo(() => readEvents(events), [events]);
+  const now = useMemo(() => toWall(moment, timeZone), [moment, timeZone]);
+  const { read: shownEvents, hostEvent } = useMemo(
+    () => readEvents(events, timeZone),
+    [events, timeZone]
+  );
   const [view, setView] = useControllableState({
     value: viewProp,
     defaultValue: defaultView,
@@ -244,17 +257,19 @@ export const EventCalendar = ({
   });
   const [currentMoment, goToMoment] = useControllableState({
     value: date,
-    defaultValue: () => fromWall(periodStart(defaultDate ? toWall(defaultDate) : now, view)),
+    defaultValue: () =>
+      fromWall(periodStart(defaultDate ? toWall(defaultDate, timeZone) : now, view), timeZone),
     onChange: onDateChange,
     name: 'EventCalendar.date',
   });
-  const current = useMemo(() => toWall(currentMoment), [currentMoment]);
-  const goTo = (day: Date) => goToMoment(fromWall(day));
+  const current = useMemo(() => toWall(currentMoment, timeZone), [currentMoment, timeZone]);
+  const goTo = (day: Date) => goToMoment(fromWall(day, timeZone));
   const eventClick =
     onEventClick && ((event: CalendarEvent) => onEventClick(hostEvent.get(event) ?? event));
-  const dayClick = onDayClick && ((day: Date) => onDayClick(fromWall(day)));
+  const dayClick = onDayClick && ((day: Date) => onDayClick(fromWall(day, timeZone)));
   const slotClick =
-    onSlotClick && ((start: Date, info: { allDay: boolean }) => onSlotClick(fromWall(start), info));
+    onSlotClick &&
+    ((start: Date, info: { allDay: boolean }) => onSlotClick(fromWall(start, timeZone), info));
   const [openDay, setOpenDay] = useState<string | null>(null);
   // Below `sm` a cell has room for a dot only: the picked day's events are listed under the grid.
   const narrow = !useMediaQuery('(min-width: 40rem)', true);

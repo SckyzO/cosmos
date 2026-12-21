@@ -1263,6 +1263,87 @@ export const WeekMirrorsInRightToLeft: Story = {
   },
 };
 
+// ── Time zone (#747) ──────────────────────────────────────────────────────────
+
+/**
+ * The week in Tokyo time (`timeZone="Asia/Tokyo"`): each event sits at the hour a clock in Tokyo
+ * shows when it happens, whatever the zone of the browser, and so do today and the line of the
+ * current time.
+ */
+export const WeekInTokyo: Story = {
+  args: { ...gridArgs, defaultView: 'week', timeZone: 'Asia/Tokyo' },
+  globals: laptop,
+};
+
+// A moment given in UTC, so the checks hold in any browser zone.
+const utc = (month: number, day: number, hour: number, minute = 0) =>
+  new Date(Date.UTC(2026, month, day, hour, minute));
+
+/**
+ * In a zone, an event is drawn at that zone's time, Today, the arrows and a slot give back the
+ * moments that zone shows, and a click on an event gives the host its own event.
+ */
+export const TimeZoneChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: laptop,
+  args: {
+    className: 'h-[640px]',
+    defaultView: 'week',
+    timeZone: 'Asia/Tokyo',
+    // 10:42 on Thursday 7 May in Tokyo.
+    today: utc(4, 7, 1, 42),
+    // 09:30 to 11:00 in Tokyo.
+    events: [{ id: 'plan', title: 'Firmware r02', start: utc(4, 7, 0, 30), end: utc(4, 7, 2) }],
+    onSlotClick: fn(),
+  },
+  play: async ({ args, canvas }) => {
+    const thursday = canvas.getByRole('group', { name: 'Thursday, May 7, 2026' });
+    const plan = within(thursday).getByRole('button', { name: /^Firmware r02/ });
+    await expect(plain(plan.textContent)).toMatch(/9:30 – 11:00 AM/);
+    await expect(getComputedStyle(plan.parentElement!).top).toBe(`${9.5 * 48}px`);
+    await expect(getComputedStyle(plan.parentElement!).height).toBe(`${1.5 * 48 - 2}px`);
+    await userEvent.click(plan);
+    await expect(args.onEventClick).toHaveBeenCalledWith(args.events[0]);
+
+    // 10:00 on Thursday in Tokyo is 01:00 UTC.
+    const rect = thursday.getBoundingClientRect();
+    await userEvent.pointer({
+      keys: '[MouseLeft]',
+      target: thursday,
+      coords: { clientX: rect.right - 8, clientY: rect.top + 10.25 * 48 },
+    });
+    await expect(args.onSlotClick).toHaveBeenLastCalledWith(utc(4, 7, 1), { allDay: false });
+
+    // Monday 11 May starts at 00:00 in Tokyo, 15:00 UTC the day before.
+    await userEvent.click(canvas.getByRole('button', { name: 'Next week' }));
+    await expect(args.onDateChange).toHaveBeenLastCalledWith(utc(4, 10, 15));
+  },
+};
+
+/**
+ * A time the browser's own clocks skip keeps its place in the zone drawn. Paris skips 02:00 to 03:00
+ * on 29 March 2026; in UTC, 02:30 that day exists, and a calendar in UTC draws it at 02:30 in a
+ * Paris browser too. Run the story tests with `env TZ=Europe/Paris` to see it there.
+ */
+export const TimeZoneKeepsAnHourTheBrowserSkips: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: laptop,
+  args: {
+    className: 'h-[640px]',
+    defaultView: 'day',
+    timeZone: 'UTC',
+    today: utc(2, 29, 10),
+    events: [
+      { id: 'night', title: 'Night plan', start: utc(2, 29, 2, 30), end: utc(2, 29, 3, 30) },
+    ],
+  },
+  play: async ({ canvas }) => {
+    const plan = canvas.getByRole('button', { name: /^Night plan/ });
+    await expect(plain(plan.textContent)).toMatch(/2:30 – 3:30 AM/);
+    await expect(getComputedStyle(plan.parentElement!).top).toBe(`${2.5 * 48}px`);
+  },
+};
+
 // ── The week and the day on a phone ─────────────────────────────────────────
 
 /**
