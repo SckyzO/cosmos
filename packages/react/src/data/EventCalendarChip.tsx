@@ -46,7 +46,7 @@ export const INTENT_EDGE: Record<EventCalendarIntent, string> = {
 
 /**
  * An event as a chip: a color dot, the start time when it has one, the title. A button when
- * `onClick` is given.
+ * `onClick` is given. A long title wraps: the chip grows to hold it, the dot stays on its first line.
  */
 export const EventChip = ({
   event,
@@ -79,7 +79,10 @@ export const EventChip = ({
   const stacks = compact && time !== undefined && !continuation;
   const content = (
     <>
-      <span aria-hidden className={clsx('h-1.5 w-1.5 shrink-0 rounded-full', INTENT_DOT[intent])} />
+      {/* As tall as a line of the text, so the dot stays on the first line of a long title. */}
+      <span className="flex h-lh shrink-0 items-center">
+        <span aria-hidden className={clsx('h-1.5 w-1.5 rounded-full', INTENT_DOT[intent])} />
+      </span>
       {time && !continuation && (
         <span
           className={clsx(
@@ -92,7 +95,7 @@ export const EventChip = ({
       )}
       <span
         className={clsx(
-          'truncate',
+          'min-w-0 break-words',
           continuation ? 'sr-only' : compact && 'max-sm:sr-only',
           stacks && '@max-[9rem]:basis-full'
         )}
@@ -103,7 +106,7 @@ export const EventChip = ({
     </>
   );
   const className = clsx(
-    'flex min-w-0 items-center gap-1.5 px-1.5 py-0.5 text-start text-xs text-gray-700 dark:text-gray-200',
+    'flex min-w-0 items-start gap-1.5 px-1.5 py-0.5 text-start text-xs text-gray-700 dark:text-gray-200',
     flat === 'start' ? 'rounded-e-md' : flat === 'end' ? 'rounded-s-md' : 'rounded-md',
     stacks && '@max-[9rem]:flex-wrap @max-[9rem]:gap-y-0',
     // Without a title the chip keeps the height of one that has it, so the rows stay aligned.

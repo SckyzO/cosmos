@@ -2,6 +2,7 @@ import { clsx } from 'clsx';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { createCalendarFormats, isoDate, isoWeekday, sameDay } from './calendar-dates';
+import { fromWall, toWall, wallDate } from './wallClock';
 import { MINI_CALENDAR_LABELS, type MiniCalendarLabels } from './labels';
 import { useControllableState } from '../hooks/useControllableState';
 import { useLabels, useLocale } from '../labels/labelsContext';
@@ -49,19 +50,23 @@ export const MiniCalendar = ({
     onChange: onSelect,
     name: 'MiniCalendar.selected',
   });
+  // The grid works on clock readings (`wallClock.ts`): the dates the host gives are read in the
+  // browser's zone, and the day picked goes back as that day's midnight in it.
+  const todayWall = toWall(today);
+  const selectedWall = selected && toWall(selected);
   // Opens on the selected day's month, or today's when none is.
   const [view, setView] = useState(() => {
-    const shown = selected ?? today;
-    return new Date(shown.getFullYear(), shown.getMonth(), 1);
+    const shown = selectedWall ?? todayWall;
+    return wallDate(shown.getUTCFullYear(), shown.getUTCMonth(), 1);
   });
 
   const cells = useMemo(() => {
-    const firstOfMonth = new Date(view.getFullYear(), view.getMonth(), 1);
-    const daysInMonth = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
-    const isoOffset = isoWeekday(firstOfMonth);
+    const year = view.getUTCFullYear();
+    const month = view.getUTCMonth();
+    const daysInMonth = wallDate(year, month + 1, 0).getUTCDate();
+    const isoOffset = isoWeekday(wallDate(year, month, 1));
     const arr: (Date | null)[] = Array(isoOffset).fill(null);
-    for (let d = 1; d <= daysInMonth; d++)
-      arr.push(new Date(view.getFullYear(), view.getMonth(), d));
+    for (let d = 1; d <= daysInMonth; d++) arr.push(wallDate(year, month, d));
     while (arr.length % 7 !== 0) arr.push(null);
     return arr;
   }, [view]);
@@ -71,9 +76,9 @@ export const MiniCalendar = ({
   const locale = useLocale(ownLocale);
   const fmt = useMemo(() => createCalendarFormats(locale), [locale]);
 
-  const goPrev = () => setView((v) => new Date(v.getFullYear(), v.getMonth() - 1, 1));
-  const goNext = () => setView((v) => new Date(v.getFullYear(), v.getMonth() + 1, 1));
-  const goToday = () => setView(new Date(today.getFullYear(), today.getMonth(), 1));
+  const goPrev = () => setView((v) => wallDate(v.getUTCFullYear(), v.getUTCMonth() - 1, 1));
+  const goNext = () => setView((v) => wallDate(v.getUTCFullYear(), v.getUTCMonth() + 1, 1));
+  const goToday = () => setView(wallDate(todayWall.getUTCFullYear(), todayWall.getUTCMonth(), 1));
 
   return (
     <div
@@ -121,14 +126,14 @@ export const MiniCalendar = ({
         ))}
         {cells.map((d, i) => {
           if (!d) return <span key={`e-${i}`} />;
-          const isToday = sameDay(d, today);
-          const isSelected = !!selected && sameDay(d, selected);
+          const isToday = sameDay(d, todayWall);
+          const isSelected = !!selectedWall && sameDay(d, selectedWall);
           const hasEvent = eventDays?.has(isoDate(d));
           return (
             <button
               type="button"
               key={d.toISOString()}
-              onClick={() => select(d)}
+              onClick={() => select(fromWall(d))}
               aria-label={fmt.fullDate(d)}
               aria-pressed={isSelected}
               aria-current={isToday ? 'date' : undefined}

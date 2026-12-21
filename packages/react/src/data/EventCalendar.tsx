@@ -1,6 +1,6 @@
 import { clsx } from 'clsx';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type Ref } from 'react';
 import { SegmentedControl } from '../forms/SegmentedControl';
 import { useControllableState } from '../hooks/useControllableState';
 import { useMediaQuery } from '../hooks/useMediaQuery';
@@ -34,6 +34,7 @@ import { EventCalendarStrip } from './EventCalendarStrip';
 import { EventCalendarTimeGrid } from './EventCalendarTimeGrid';
 import { EVENT_CALENDAR_LABELS, type EventCalendarLabels } from './labels';
 import { clockTick, nextClockDelay } from './time';
+import { fromWall, toWall, wallDate } from './wallClock';
 
 export type { CalendarView } from './calendar-grid';
 
@@ -73,8 +74,17 @@ export type EventCalendarProps = {
   events: CalendarEvent[];
   /** What is shown: `month` (default), `week` or `day`. Set it with `onViewChange` to control it. */
   view?: CalendarView;
-  /** The view shown first when `view` is not set. Defaults to `month`. */
+  /**
+   * The view shown first when `view` is not set. Defaults to `month`, or to the first of `views`
+   * when they leave the month out.
+   */
   defaultView?: CalendarView;
+  /**
+   * The views the switch offers, always in the order month, week, day. With one view there is no
+   * switch: `['week']` shows the week only. Defaults to the three; an empty list counts as the three.
+   * It limits the switch only: a `view` or a `defaultView` outside it is still shown.
+   */
+  views?: CalendarView[];
   /** Fires with the view picked in the toolbar. */
   onViewChange?: (view: CalendarView) => void;
   /** Day that sets the period shown (any day in it). Set it with `onDateChange` to control the calendar. */
@@ -107,6 +117,12 @@ export type EventCalendarProps = {
    */
   onSlotClick?: (start: Date, info: { allDay: boolean }) => void;
   /**
+   * Ref to the hour grid of the week and day views: the area that scrolls the hours, which is the
+   * one tab stop of the slots when `onSlotClick` is set. A dialog that a slot opens can hand it back
+   * the focus with it (`returnFocus`). `null` in the month view, which has no hour grid.
+   */
+  gridRef?: Ref<HTMLDivElement>;
+  /**
    * BCP 47 language tag (`'fr-FR'`) for the weekday names, the titles, the times and the
    * date in the accessible name of each day and of its "+N more" list. Defaults to
    * `LabelsProvider`'s `locale`, else the browser's. The grid itself stays Gregorian, weeks starting on
@@ -114,6 +130,15 @@ export type EventCalendarProps = {
    * month, "+N more") are `labels`. An invalid tag throws a `RangeError`.
    */
   locale?: string;
+  /**
+   * The time zone it draws in, an IANA name (`'UTC'`, `'Europe/Paris'`). Each date it is given
+   * (`events`, `today`, `date`, `defaultDate`) is drawn at the date and time a clock in that zone
+   * shows then, and each date it gives back (`onDateChange`, `onDayClick`, `onSlotClick`) is the
+   * moment that zone shows the day or the slot: an all-day event starts at 00:00 there. Defaults to
+   * the browser's zone. Every hour of the zone's days has its place, even one the browser's own
+   * clocks skip. An unknown zone throws a `RangeError`.
+   */
+  timeZone?: string;
   /**
    * The texts it writes (the view switch, the buttons, the names of the days and lists, the empty
    * lines…), over `LabelsProvider`'s `eventCalendar` and the English defaults.
@@ -125,6 +150,9 @@ export type EventCalendarProps = {
    */
   className?: string;
 };
+
+// The views, in the order the switch lists them.
+const VIEWS: CalendarView[] = ['month', 'week', 'day'];
 
 // Chips beyond this go behind the "+N more" button.
 const MAX_CHIPS = 3;
@@ -142,7 +170,7 @@ const useNow = (today?: Date) => {
 /** Monday on or before the 1st through the Sunday on or after the last day. */
 const monthGrid = (month: Date) => {
   const first = startOfMonth(month);
-  const last = new Date(first.getFullYear(), first.getMonth() + 1, 0);
+  const last = wallDate(first.getUTCFullYear(), first.getUTCMonth() + 1, 0);
   const end = addDays(last, 6 - isoWeekday(last));
   const days: Date[] = [];
   for (let d = addDays(first, -isoWeekday(first)); d <= end; d = addDays(d, 1)) days.push(d);
@@ -169,6 +197,26 @@ const indexByDay = (events: CalendarEvent[], first: Date, last: Date) => {
     }
   }
   return byDay;
+};
+
+/**
+ * The events with their dates read on the clock (`wallClock.ts`), and the host's own event for each
+ * of them, which is what `onEventClick` gives back. Each read event has its own `start` and `end`
+ * and takes every other field from the host's, read when the calendar draws it, not copied once.
+ */
+const readEvents = (events: CalendarEvent[], timeZone: string | undefined) => {
+  const hostEvent = new Map<CalendarEvent, CalendarEvent>();
+  const read = events.map((event) => {
+    // Defined, not assigned: assigning would throw on an event the host froze, whose `start` is
+    // read-only all the way down to this copy.
+    const onClock: CalendarEvent = Object.create(event, {
+      start: { value: toWall(event.start, timeZone), enumerable: true },
+      end: { value: event.end && toWall(event.end, timeZone), enumerable: true },
+    });
+    hostEvent.set(onClock, event);
+    return onClock;
+  });
+  return { read, hostEvent };
 };
 
 const NAV_BUTTON = clsx(
@@ -199,7 +247,8 @@ const NAV_BUTTON = clsx(
 export const EventCalendar = ({
   events,
   view: viewProp,
-  defaultView = 'month',
+  defaultView,
+  views,
   onViewChange,
   date,
   defaultDate,
@@ -208,24 +257,43 @@ export const EventCalendar = ({
   onEventClick,
   onDayClick,
   onSlotClick,
+  gridRef,
   locale: ownLocale,
+  timeZone,
   labels: ownLabels,
   className,
 }: EventCalendarProps) => {
   const labels = useLabels('eventCalendar', EVENT_CALENDAR_LABELS, ownLabels);
-  const now = useNow(today);
+  // Everything below works on clock readings (`wallClock.ts`) in `timeZone`: the host's dates are
+  // read on the way in, and the dates it gets back are moments again.
+  const moment = useNow(today);
+  const now = useMemo(() => toWall(moment, timeZone), [moment, timeZone]);
+  const { read: shownEvents, hostEvent } = useMemo(
+    () => readEvents(events, timeZone),
+    [events, timeZone]
+  );
+  const offered = views?.length ? VIEWS.filter((option) => views.includes(option)) : VIEWS;
   const [view, setView] = useControllableState({
     value: viewProp,
-    defaultValue: defaultView,
+    defaultValue: defaultView ?? (offered.includes('month') ? 'month' : offered[0]),
     onChange: onViewChange,
     name: 'EventCalendar.view',
   });
-  const [current, goTo] = useControllableState({
+  const [currentMoment, goToMoment] = useControllableState({
     value: date,
-    defaultValue: () => periodStart(defaultDate ?? now, view),
+    defaultValue: () =>
+      fromWall(periodStart(defaultDate ? toWall(defaultDate, timeZone) : now, view), timeZone),
     onChange: onDateChange,
     name: 'EventCalendar.date',
   });
+  const current = useMemo(() => toWall(currentMoment, timeZone), [currentMoment, timeZone]);
+  const goTo = (day: Date) => goToMoment(fromWall(day, timeZone));
+  const eventClick =
+    onEventClick && ((event: CalendarEvent) => onEventClick(hostEvent.get(event) ?? event));
+  const dayClick = onDayClick && ((day: Date) => onDayClick(fromWall(day, timeZone)));
+  const slotClick =
+    onSlotClick &&
+    ((start: Date, info: { allDay: boolean }) => onSlotClick(fromWall(start, timeZone), info));
   const [openDay, setOpenDay] = useState<string | null>(null);
   // Below `sm` a cell has room for a dot only: the picked day's events are listed under the grid.
   const narrow = !useMediaQuery('(min-width: 40rem)', true);
@@ -239,18 +307,20 @@ export const EventCalendar = ({
     const shownDays = periodDays(periodStart(current, view), view);
     return {
       days: shownDays,
-      byDay: indexByDay(events, shownDays[0], shownDays[shownDays.length - 1]),
+      byDay: indexByDay(shownEvents, shownDays[0], shownDays[shownDays.length - 1]),
     };
-  }, [events, current, view]);
+  }, [shownEvents, current, view]);
   // In the month view, the greyed days of the neighbouring months do not count.
   const isEmptyPeriod = !days.some(
-    (day) => (view !== 'month' || day.getMonth() === shown.getMonth()) && byDay.has(isoDate(day))
+    (day) =>
+      (view !== 'month' || day.getUTCMonth() === shown.getUTCMonth()) && byDay.has(isoDate(day))
   );
   const isCurrentPeriod = periodStart(now, view).getTime() === shownTime;
   // The picked day if it is in the period shown, else today, else the first day.
   const pickedDay =
     days.find(
-      (d) => isoDate(d) === pickedKey && (view !== 'month' || d.getMonth() === shown.getMonth())
+      (d) =>
+        isoDate(d) === pickedKey && (view !== 'month' || d.getUTCMonth() === shown.getUTCMonth())
     ) ?? (isCurrentPeriod ? now : shown);
   const pickedEvents = byDay.get(isoDate(pickedDay)) ?? [];
   // The one column of hours the phone draws under the strip: the picked day of the week.
@@ -264,11 +334,7 @@ export const EventCalendar = ({
   const timeOn = (event: CalendarEvent, day: Date) =>
     !isAllDay(event) && sameDay(event.start, day) ? fmt.time(event.start) : undefined;
 
-  const viewOptions = [
-    { label: labels.month, value: 'month' },
-    { label: labels.week, value: 'week' },
-    { label: labels.day, value: 'day' },
-  ] satisfies { label: string; value: CalendarView }[];
+  const viewOptions = offered.map((option) => ({ label: labels[option], value: option }));
   const title =
     view === 'month'
       ? fmt.monthYear(shown)
@@ -348,15 +414,17 @@ export const EventCalendar = ({
               <ChevronRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
             </button>
           </div>
-          <SegmentedControl
-            aria-label={labels.viewSwitch}
-            size="sm"
-            options={viewOptions}
-            value={view}
-            onChange={changeView}
-            fullWidth={narrow}
-            className="max-sm:order-last sm:ms-2"
-          />
+          {viewOptions.length > 1 && (
+            <SegmentedControl
+              aria-label={labels.viewSwitch}
+              size="sm"
+              options={viewOptions}
+              value={view}
+              onChange={changeView}
+              fullWidth={narrow}
+              className="max-sm:order-last sm:ms-2"
+            />
+          )}
         </div>
       </div>
 
@@ -381,7 +449,7 @@ export const EventCalendar = ({
               const label = fmt.fullDate(day);
               const dayEvents = byDay.get(key) ?? [];
               const hidden = dayEvents.length - MAX_CHIPS;
-              const outside = day.getMonth() !== shown.getMonth();
+              const outside = day.getUTCMonth() !== shown.getUTCMonth();
               const isToday = sameDay(day, now);
               const numberClass = clsx(
                 'inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-xs font-medium',
@@ -411,7 +479,7 @@ export const EventCalendar = ({
                       aria-pressed={narrow ? sameDay(day, pickedDay) : undefined}
                       onClick={() => {
                         setPickedKey(key);
-                        onDayClick?.(day);
+                        dayClick?.(day);
                       }}
                       className={clsx(
                         numberClass,
@@ -439,7 +507,7 @@ export const EventCalendar = ({
                           <EventChip
                             event={event}
                             time={timeOn(event, day)}
-                            onClick={onEventClick}
+                            onClick={eventClick}
                             compact
                             // The first shown day also carries it, for an event that began before the grid.
                             continuation={!sameDay(startOfDay(event.start), day) && i > 0}
@@ -458,7 +526,7 @@ export const EventCalendar = ({
                       hidden={hidden}
                       events={dayEvents}
                       timeOn={(event) => timeOn(event, day)}
-                      onEventClick={onEventClick}
+                      onEventClick={eventClick}
                       triggerClassName="mt-0.5 rounded-sm px-1.5 text-xs font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
                     >
                       <bdi>
@@ -484,23 +552,24 @@ export const EventCalendar = ({
               labels={labels}
               onPick={(day) => {
                 setPickedKey(isoDate(day));
-                onDayClick?.(day);
+                dayClick?.(day);
               }}
             />
           )}
           <EventCalendarTimeGrid
             days={stripped ? pickedColumn : days}
-            events={events}
+            events={shownEvents}
             now={now}
             fmt={fmt}
             labels={labels}
             label={labels.schedule(title)}
             periodDays={view === 'week' ? 7 : 1}
             header={!stripped}
-            onEventClick={onEventClick}
-            onDayClick={onDayClick}
-            onSlotClick={onSlotClick}
+            onEventClick={eventClick}
+            onDayClick={dayClick}
+            onSlotClick={slotClick}
             onShowDay={showDay}
+            gridRef={gridRef}
           />
         </>
       )}
@@ -523,7 +592,7 @@ export const EventCalendar = ({
             <ul className="space-y-1">
               {pickedEvents.map((event) => (
                 <li key={event.id}>
-                  <EventChip event={event} time={timeOn(event, pickedDay)} onClick={onEventClick} />
+                  <EventChip event={event} time={timeOn(event, pickedDay)} onClick={eventClick} />
                 </li>
               ))}
             </ul>

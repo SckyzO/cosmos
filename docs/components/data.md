@@ -96,6 +96,9 @@ colours it (`brand` by default, `violet` as a category colour that carries no me
 
 - **Views.** `view` (`month`, `week` or `day`; `month` by default), `defaultView` and `onViewChange`
   follow the usual controlled/uncontrolled pair, and a segmented control in the toolbar picks one.
+  `views` limits what it offers (`['week', 'day']`), always in the order month, week, day; with
+  one view (`['week']`) there is no switch, and without the month `defaultView` falls back to the
+  first view offered.
   Previous and Next move by a month, a week or a day, and Today goes to the period that holds
   `today`. Switching view from the period that holds today lands on today's period in the new view;
   from any other, on the period that starts with the one shown (a week gives its Thursday's month).
@@ -107,18 +110,26 @@ colours it (`brand` by default, `violet` as a category colour that carries no me
   its time. Leave it unset in an app, where it is now and the line moves every minute; set it to
   freeze the calendar in a story or a test.
 - **Time.** An event with a time writes its start before its title on a month chip ("9:30 AM
-  Release 2.4", in the `locale`). An all-day event writes none. In a day cell narrower than 9rem
+  Release 2.4", in the `locale`). An all-day event writes none. Every view writes a time in the
+  locale's short form, the one its ranges take: `09:00` on a chip and `09:00–10:30` on a block of
+  the week in en-GB, `9:00 AM` and `9:00 – 10:30 AM` in en-US. In a day cell narrower than 9rem
   (about a tablet, 640 to 1000px) the title goes under the time, so it still reads. A multi-day
   event writes its title once, on its first day: each later day has a bare chip, a coloured dot in
-  a pill, whose title is there for screen readers.
+  a pill, whose title is there for screen readers. A long title wraps: the chip grows to hold it,
+  its dot on the first line, and so do the chips of a day's list and of the all-day row.
 - **All-day.** `allDay` is inferred: an event is all-day when `start` is at 00:00 and `end` is
   missing or at 00:00, so an event made of dates alone (`new Date(2026, 4, 7)`) stays all-day. For
   an all-day event `end` is the last day, included. Set `allDay` to force the answer either way: a
   meeting that really starts at midnight is `allDay: false`, and then `end` is the moment it ends.
-- **Dates are local.** A `Date` is read in the browser's time zone, by its day and its clock time
-  there: build one with `new Date(2026, 4, 7, 9, 30)`. A host that keeps ISO strings in UTC converts
-  them to local `Date`s before it passes them. A day on which the clocks change is still one day,
-  and the grid counts its hours on the wall clock.
+- **Time zone.** A `Date` is drawn at its day and its clock time in the browser's time zone, or in
+  `timeZone` (an IANA name: `'UTC'`, `'Europe/Paris'`). Without it, build a date with
+  `new Date(2026, 4, 7, 9, 30)`. With it, pass the moments themselves (an ISO string in UTC, parsed):
+  each is drawn at the time a clock in that zone shows then, and `onDateChange`, `onDayClick` and
+  `onSlotClick` give back the moments that zone shows the day or the slot. An all-day event then
+  starts at 00:00 in that zone. Every hour of the zone's days has its place, even one the browser's
+  own clocks skip (02:30 UTC on the night Paris goes to summer time, in a Paris browser). A day on
+  which the clocks change is still one day, and the grid counts its hours on the wall clock. An
+  unknown zone throws a `RangeError`.
 
 ### Week and day
 
@@ -136,7 +147,8 @@ under them as bars over the days they cover.
   hidden event, which opens the list of the whole day, the same one the month's "+N more" opens.
   The button is at least 24px by 24px, and follows the page's density.
 - **Short and long events.** An event shorter than 20px (about 25 minutes) is drawn at 20px, on one
-  line with its start time. One that runs past midnight is cut at 24:00, square where it is cut, and
+  line with its start time. In a taller block the title wraps over the lines the block's height
+  gives, and the time keeps the last one. One that runs past midnight is cut at 24:00, square where it is cut, and
   carries on at 00:00 the next day; a screen reader hears that it continues.
 - **The current time.** A line in the accent colour (red means danger in Cosmos), with a dot at its
   start and the time in the gutter, on today's column. It is not read out.
@@ -154,6 +166,9 @@ under them as bars over the days they cover.
   to the grid. A click on a slot does not show the cursor, nor the line (the grid is focused by the
   pointer, not the keyboard): the first key pressed after it does. Without `onSlotClick` the grid is
   an area you can scroll, and nothing more.
+- **`gridRef`** points at that area, the grid's one tab stop, in the week and the day (`null` in
+  the month). A dialog that a slot opens names it as its `returnFocus`, so the focus goes back to
+  the grid when it closes.
 - **Keyboard and screen readers.** The hour grid is not an ARIA `grid`: events that overlap and run
   over several rows are not cells. Each day is a group named by its date and holds a list of its
   timed events in time order, each a button when `onEventClick` is set; the all-day events are one
