@@ -62,8 +62,11 @@ export type SectionCardIconPosition = 'start' | 'end' | 'top';
 /** The shape of the icon tile: a rounded square (default) or a circle. */
 export type SectionCardIconShape = 'square' | 'round';
 
-/** The card's padding: `sm` (16px), `md` (20px) or `lg` (24px, default). */
-export type SectionCardSize = 'sm' | 'md' | 'lg';
+/** The card's padding: `xs` (12px by 14px), `sm` (16px), `md` (20px) or `lg` (24px, default). */
+export type SectionCardSize = 'xs' | 'sm' | 'md' | 'lg';
+
+/** Where the fold toggle of a `collapsible` card sits: before the title, or at the end of the header (default). */
+export type SectionCardTogglePosition = 'start' | 'end';
 
 /** The side of the card the `accent` band sits on. `start` and `end` follow the reading direction. */
 export type SectionCardAccentSide = 'top' | 'end' | 'bottom' | 'start';
@@ -96,6 +99,17 @@ const SIZE: Record<
     tableInset: string;
   }
 > = {
+  // 12px above and below, 14px at the sides; the table's cells line up with the 14px.
+  xs: {
+    pad: 'px-3.5 py-3',
+    padBleed: 'px-3.5 pt-3',
+    gap: 'mb-2',
+    gapTop: 'mt-2',
+    bleed: '-mx-3.5',
+    inset: 'px-3.5',
+    tableInset:
+      '[--cosmos-table-inset:0.875rem] [&_tr>:first-child]:ps-3.5 [&_tr>:last-child]:pe-3.5',
+  },
   sm: {
     pad: 'p-4',
     padBleed: 'px-4 pt-4',
@@ -243,8 +257,10 @@ export type SectionCardProps = {
   /** The shape of the icon tile: `square` (default, rounded corners) or `round`. */
   iconShape?: SectionCardIconShape;
   /**
-   * At the end of the header: a button, a menu, a link. Below `sm` it goes under the title. It
-   * stays in every state; remove it yourself where it makes no sense (`action={empty ? undefined : …}`).
+   * At the end of the header: a button, a menu, a link. Below `sm` it goes under the title, except
+   * on an `xs` card, where it keeps the end of the title's line and the title wraps instead: keep
+   * it short there (a link, an icon button). It stays in every state; remove it yourself where it
+   * makes no sense (`action={empty ? undefined : …}`).
    */
   action?: ReactNode;
   /**
@@ -352,8 +368,17 @@ export type SectionCardProps = {
   /** Called when the toggle is used, with the state to move to. */
   onOpenChange?: (open: boolean) => void;
   /**
-   * The padding of the card: `sm` (16px), `md` (20px) or `lg` (24px, default). The gap between
-   * the header and the body shrinks with it, from 16px to 12px.
+   * Where the toggle of a `collapsible` card sits. `end` (default): at the end of the header, its
+   * chevron pointing down while folded. `start`: before the title (and its icon), its chevron
+   * pointing toward the end of the line while folded and down once unfolded, as a disclosure.
+   * Follows the reading direction.
+   */
+  togglePosition?: SectionCardTogglePosition;
+  /**
+   * The padding of the card: `xs` (12px by 14px), `sm` (16px), `md` (20px) or `lg` (24px,
+   * default). The gap between the header and the body shrinks with it, from 16px to 12px, and 8px
+   * at `xs`, for a small card in a dense column; an `xs` card keeps its `action` on the title's
+   * line on a phone.
    */
   size?: SectionCardSize;
   /** Card content */
@@ -411,6 +436,7 @@ export const SectionCard = ({
   open: openProp,
   defaultOpen = true,
   onOpenChange,
+  togglePosition = 'end',
   size = 'lg',
   children,
   className,
@@ -530,6 +556,38 @@ export const SectionCard = ({
       )}
     </>
   );
+  // An `xs` card keeps its action on the title's line at every width.
+  const compact = size === 'xs';
+  const toggleAtStart = togglePosition === 'start';
+  const toggle = collapsible && (
+    <button
+      type="button"
+      aria-expanded={open}
+      aria-controls={bodyId}
+      aria-label={labels.toggle(title)}
+      onClick={() => setOpen(!open)}
+      className={clsx(
+        // Before the title it takes no more height than the title's line, centred on it.
+        toggleAtStart && '-my-1',
+        solid
+          ? [
+              'flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors [&>svg]:size-4',
+              SOLID_TOGGLE[intent],
+            ]
+          : iconButtonClass()
+      )}
+    >
+      <ChevronDown
+        aria-hidden
+        className={clsx(
+          'transition-transform duration-(--cosmos-motion-base) ease-(--cosmos-ease-in-out)',
+          // At the end it points down while folded and up once open. Before the title it is a
+          // disclosure: toward the end of the line while folded, down once open.
+          toggleAtStart ? !open && '-rotate-90 rtl:rotate-90' : open && 'rotate-180'
+        )}
+      />
+    </button>
+  );
   const surface = clsx(
     'flex flex-1 flex-col overflow-hidden rounded-2xl border',
     bleedsDown ? SIZE[size].padBleed : SIZE[size].pad,
@@ -539,7 +597,11 @@ export const SectionCard = ({
         open ? 'ease-(--cosmos-ease-out)' : 'ease-(--cosmos-ease-in)',
       ],
     accent && 'relative',
-    solid ? SOLID[intent].fill : variant === 'tinted' ? INTENT_TINT[intent] : 'bg-[var(--color-bg-panel)]',
+    solid
+      ? SOLID[intent].fill
+      : variant === 'tinted'
+        ? INTENT_TINT[intent]
+        : 'bg-[var(--color-bg-panel)]',
     // With a halo the card's own border is clear and its background stops at the padding box, so
     // the gradient layer behind it is the border.
     halo ? 'border-transparent bg-clip-padding' : solid ? SOLID[intent].edge : INTENT_BORDER[intent]
@@ -581,24 +643,30 @@ export const SectionCard = ({
           />
         )}
         {/* Below `sm` the action goes under the title; from `sm` it ends the row. A collapsible
-            card keeps its toggle on the title's row: the action wraps under it instead. */}
+            card keeps its toggle on the title's row: the action wraps under it instead. An `xs`
+            card keeps its action at the end of the title's row at every width. */}
         <div
           className={clsx(
             collapsible
-              ? 'flex flex-wrap items-start gap-3 sm:flex-nowrap'
-              : [
-                  'flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between',
-                  SIZE[size].gap,
-                ]
+              ? ['flex items-start', compact ? 'gap-2' : 'flex-wrap gap-3 sm:flex-nowrap']
+              : compact
+                ? ['flex items-start justify-between gap-2', SIZE[size].gap]
+                : [
+                    'flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between',
+                    SIZE[size].gap,
+                  ]
           )}
         >
+          {toggleAtStart && iconPosition === 'top' && toggle}
           <div
             className={clsx(
               'flex min-w-0 gap-3',
               iconPosition === 'top' ? 'flex-col items-start' : 'items-center',
-              collapsible ? 'flex-1' : iconPosition === 'end' && 'sm:flex-1'
+              collapsible || compact ? 'flex-1' : iconPosition === 'end' && 'sm:flex-1'
             )}
           >
+            {/* Before the title, the toggle is centred on the title block as the icon is. */}
+            {toggleAtStart && iconPosition !== 'top' && toggle}
             {iconPosition !== 'end' && iconTile}
             <div className={clsx('min-w-0', iconPosition === 'end' && 'flex-1')}>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -641,38 +709,17 @@ export const SectionCard = ({
           {action && (
             <div
               className={clsx(
-                'shrink-0 max-sm:max-w-full max-sm:self-start',
-                collapsible && 'max-sm:order-last max-sm:basis-full'
+                'shrink-0',
+                !compact && [
+                  'max-sm:max-w-full max-sm:self-start',
+                  collapsible && 'max-sm:order-last max-sm:basis-full',
+                ]
               )}
             >
               {action}
             </div>
           )}
-          {collapsible && (
-            <button
-              type="button"
-              aria-expanded={open}
-              aria-controls={bodyId}
-              aria-label={labels.toggle(title)}
-              onClick={() => setOpen(!open)}
-              className={
-                solid
-                  ? clsx(
-                      'flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors [&>svg]:size-4',
-                      SOLID_TOGGLE[intent]
-                    )
-                  : iconButtonClass()
-              }
-            >
-              <ChevronDown
-                aria-hidden
-                className={clsx(
-                  'transition-transform duration-(--cosmos-motion-base) ease-(--cosmos-ease-in-out)',
-                  open && 'rotate-180'
-                )}
-              />
-            </button>
-          )}
+          {!toggleAtStart && toggle}
         </div>
         {collapsible ? (
           <Fold id={bodyId} open={open} className={clsx(bleeds && SIZE[size].bleed)}>
