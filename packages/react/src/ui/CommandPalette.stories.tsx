@@ -963,7 +963,9 @@ export const DialogFromPaletteChecks: Story = {
     const button = within(canvasElement).getByRole('button', { name: 'Open palette' });
     await userEvent.click(button);
     await userEvent.click(await body.findByRole('option', { name: 'Settings' }));
-    await body.findByRole('dialog', { name: 'Settings' });
+    const modal = await body.findByRole('dialog', { name: 'Settings' });
+    // The palette lets go of the focus the modal took as it opened, in the same update.
+    await expect(modal).toContainElement(document.activeElement as HTMLElement);
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(body.queryByRole('dialog', { name: 'Settings' })).toBeNull());
     await waitFor(() => expect(button).toHaveFocus());

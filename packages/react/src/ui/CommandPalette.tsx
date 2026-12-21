@@ -7,6 +7,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useInsertionEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -80,15 +81,38 @@ const CommandPaletteRoot = ({
     content.current = node?.closest(OVERLAY_ROOT_SELECTOR) ?? null;
     if (content.current && opened.current) keepFocusRecord(content.current, opened.current);
   }, []);
+  // An overlay that opens in the update that closes the palette (an item's Modal) moves the focus
+  // into itself during that commit, while the Radix focus trap is still on: the trap pulls it back
+  // into the palette. The element it went to is noted, from the start of that commit (an insertion
+  // effect runs before every layout effect), and gets the focus once the trap is off.
+  const closing = useRef(false);
+  useInsertionEffect(() => {
+    closing.current = !open;
+  }, [open]);
   // After Radix has let go of the focus (its own effects clean up first, children before parents),
   // and only if the focus was left in the palette: an item that opened a dialog moved it there.
   useEffect(() => {
     if (!open) return;
     const record = opened.current;
+    // The trap takes the focus back as it leaves (`focusout`), before it lands: the element it was
+    // going to is the event's `relatedTarget`.
+    let taken: Element | null = null;
+    const noteTaken = (e: FocusEvent) => {
+      const to = e.relatedTarget;
+      if (!closing.current || !(to instanceof Element)) return;
+      if (!content.current?.contains(to)) taken = to;
+    };
+    document.addEventListener('focusout', noteTaken, true);
     return () => {
+      document.removeEventListener('focusout', noteTaken, true);
       const active = document.activeElement;
       const left = !active || active === document.body || !!content.current?.contains(active);
-      if (record && left) returnFocusTo(record);
+      if (!left) return;
+      if (taken instanceof HTMLElement && taken.isConnected) {
+        taken.focus({ preventScroll: true });
+        if (document.activeElement === taken) return;
+      }
+      if (record) returnFocusTo(record);
     };
   }, [open]);
 
