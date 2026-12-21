@@ -172,21 +172,19 @@ export const FormInModal: Story = {
         <SectionCard title="Closed it? Open it again">
           <Button onClick={() => setOpen(true)}>Edit server</Button>
         </SectionCard>
-        <Modal open={open} onClose={close} className="flex max-h-[85vh] flex-col">
+        <Modal open={open} onClose={close}>
           <Modal.Header
-            className="shrink-0"
             title="Edit server"
             description="Changes apply to the next deploy."
             onClose={close}
           />
           <form
-            className="flex min-h-0 flex-1 flex-col"
             onSubmit={(event) => {
               event.preventDefault();
               close();
             }}
           >
-            <Modal.Body className="min-h-0 flex-1 space-y-4 overflow-y-auto">
+            <Modal.Body className="space-y-4">
               <Input
                 label="Name"
                 required
@@ -204,7 +202,7 @@ export const FormInModal: Story = {
               />
               <Textarea label="Notes" rows={3} description="Visible to your team only." />
             </Modal.Body>
-            <Modal.Footer className="shrink-0 justify-between">
+            <Modal.Footer className="justify-between">
               <Button type="button" variant="ghost" intent="danger" size="sm">
                 Delete server
               </Button>
@@ -240,6 +238,98 @@ export const FormInModalChecks: Story = {
     await expect(save).toBeEnabled();
     await userEvent.clear(dialog.getByRole('textbox', { name: /^Name/ }));
     await expect(save).toBeDisabled();
+  },
+};
+
+const NODES = Array.from({ length: 60 }, (_, i) => `c${String(i + 1).padStart(3, '0')}`);
+
+/**
+ * A dialog taller than the screen stays on it: the body scrolls between the title and the
+ * buttons, and is a Tab stop while it scrolls, so the keyboard scrolls it too.
+ */
+export const TallerThanTheScreen: Story = {
+  tags: ['!autodocs'],
+  render: () => {
+    const [open, setOpen] = useState(true);
+    const close = () => setOpen(false);
+    return (
+      <Wrap>
+        <SectionCard title="Closed it? Open it again">
+          <Button onClick={() => setOpen(true)}>Power off</Button>
+        </SectionCard>
+        <Modal open={open} onClose={close}>
+          <Modal.Header
+            title="Power off 60 nodes"
+            description="Each node drains first."
+            onClose={close}
+          />
+          <Modal.Body>
+            <ul className="space-y-1 text-sm text-gray-600 dark:text-gray-400">
+              {NODES.map((node) => (
+                <li key={node}>{node}: no job running</li>
+              ))}
+            </ul>
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="secondary" size="sm" onClick={close}>
+              Cancel
+            </Button>
+            <Button size="sm" onClick={close}>
+              Confirm
+            </Button>
+          </Modal.Footer>
+        </Modal>
+      </Wrap>
+    );
+  },
+};
+
+// The title and the buttons are on screen, and the body between them scrolls, as a Tab stop.
+const expectBodyScrollsOnScreen = async (dialog: HTMLElement) => {
+  const scope = within(dialog);
+  const title = scope.getByRole('heading', { name: 'Power off 60 nodes' });
+  const confirm = scope.getByRole('button', { name: 'Confirm' });
+  const body = scope.getByText('c001: no job running').closest('ul')!.parentElement!;
+  await expect(title.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+  await expect(confirm.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
+  await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+  await waitFor(() => expect(body).toHaveAttribute('tabindex', '0'));
+};
+
+export const TallerThanTheScreenChecks: Story = {
+  ...TallerThanTheScreen,
+  tags: ['!dev', '!autodocs'],
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Power off 60 nodes' });
+    await expectBodyScrollsOnScreen(dialog);
+  },
+};
+
+/** A `<form>` around the body and the footer lays them out the same way. */
+export const TallFormStaysOnScreenChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Modal open onClose={() => {}}>
+      <Modal.Header title="Power off 60 nodes" />
+      <form onSubmit={(event) => event.preventDefault()}>
+        <Modal.Body>
+          <ul className="space-y-1 text-sm">
+            {NODES.map((node) => (
+              <li key={node}>{node}: no job running</li>
+            ))}
+          </ul>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button type="submit" size="sm">
+            Confirm
+          </Button>
+        </Modal.Footer>
+      </form>
+    </Modal>
+  ),
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Power off 60 nodes' });
+    await expectBodyScrollsOnScreen(dialog);
   },
 };
 

@@ -101,13 +101,17 @@ export const Dialog = ({
       <Backdrop variant={backdrop} zIndex={0} open={open} onClick={onClose} />
       <div
         className={clsx(
-          'relative w-full overflow-hidden border border-gray-200 bg-white shadow-2xl transition-[opacity,scale] dark:border-gray-800 dark:bg-gray-900',
+          // A column no taller than the screen: `Modal.Body` shrinks and scrolls between the header
+          // and the footer, in a `<form>` around them too. Content laid out otherwise scrolls with
+          // the panel, so nothing is out of reach.
+          'relative flex w-full flex-col overflow-x-hidden overflow-y-auto border border-gray-200 bg-white shadow-2xl transition-[opacity,scale] dark:border-gray-800 dark:bg-gray-900',
+          '[&>form]:flex [&>form]:min-h-0 [&>form]:flex-col',
           // Fades in and scales up from 95%, over the base duration easing out (from the first
           // frame, `starting:`); fades out and shrinks back over the shorter exit, easing in.
           open
             ? 'scale-none opacity-100 duration-(--cosmos-motion-base) ease-(--cosmos-ease-out) starting:scale-95 starting:opacity-0'
             : 'scale-95 opacity-0 duration-(--cosmos-motion-exit-lg) ease-(--cosmos-ease-in)',
-          isFull ? '' : 'rounded-2xl',
+          isFull ? '' : 'max-h-full rounded-2xl',
           SIZE_CLASS[size],
           className
         )}
