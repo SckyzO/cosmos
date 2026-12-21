@@ -238,6 +238,15 @@ export const frenchLabels: CosmosLabels = {
     conversationWith: (title) => `Conversation avec ${title}`,
     retry: 'Réessayer',
   },
+  checklist: {
+    list: 'Étapes',
+    done: 'Fait\u202f:',
+    step: (step, state) => `Étape ${step}, ${state}\u202f:`,
+    active: 'la prochaine',
+    pending: 'à faire',
+    running: 'en cours',
+    failed: 'en échec',
+  },
   clipboard: { copy: 'Copier', copied: 'Copié\u202f!' },
   codeBlock: {
     untitled: 'Code',

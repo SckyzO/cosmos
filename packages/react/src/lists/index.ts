@@ -6,6 +6,7 @@ export {
   type StackedListAction,
   type StackedListDensity,
 } from './StackedList';
+export { Checklist, type ChecklistProps, type ChecklistStep } from './Checklist';
 export { Row, type RowProps } from './Row';
 export {
   ActivityFeed,
@@ -22,4 +23,4 @@ export {
   type GridListCols,
 } from './GridList';
 export { FileTile, type FileTileProps, type FileTileLayout, type FileKind } from './FileTile';
-export type { FileTileLabels, StackedListLabels } from './labels';
+export type { ChecklistLabels, FileTileLabels, StackedListLabels } from './labels';
