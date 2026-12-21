@@ -524,3 +524,69 @@ export const LabelIsIsolated: Story = {
     expect(getComputedStyle(latin!).unicodeBidi).toBe('isolate');
   },
 };
+
+// ── Category color and data attributes ──────────────────────────────────────
+
+const APPEARANCES = ['light', 'solid', 'outline', 'dot'] as const;
+
+/**
+ * `violet` is a category color: it carries no meaning of its own, so it marks a kind of entry
+ * (a demo record, an update in a plan) next to badges whose color does mean something.
+ */
+export const Violet: Story = {
+  render: () => (
+    <Wrap>
+      <div className="flex flex-wrap items-center gap-2">
+        {APPEARANCES.map((appearance) => (
+          <Badge key={appearance} intent="violet" appearance={appearance}>
+            {appearance}
+          </Badge>
+        ))}
+        <Badge intent="violet" size="sm">
+          Demo
+        </Badge>
+      </div>
+    </Wrap>
+  ),
+};
+
+const VIOLET_CLASSES: Record<(typeof APPEARANCES)[number], string[]> = {
+  light: ['bg-violet-100', 'text-violet-700'],
+  solid: ['bg-violet-600', 'text-white'],
+  outline: ['border', 'border-violet-300', 'text-violet-700'],
+  dot: ['border', 'border-gray-200', 'text-gray-700'],
+};
+
+/** Each appearance takes the violet of its kind; the dot of `dot` is the violet one. */
+export const VioletChecks: Story = {
+  ...Violet,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    for (const appearance of APPEARANCES)
+      await expect(canvas.getByText(appearance).parentElement).toHaveClass(
+        ...VIOLET_CLASSES[appearance]
+      );
+    await expect(canvas.getByText('dot').parentElement!.querySelector('[aria-hidden]')).toHaveClass(
+      'bg-violet-500'
+    );
+  },
+};
+
+/** A `data-*` attribute lands on the badge itself, so a test or a script finds it by that mark. */
+export const DataAttributesReachTheBadgeChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Wrap>
+      <Badge intent="warning" data-testid="claim" data-kind="claimed">
+        Claimed
+      </Badge>
+    </Wrap>
+  ),
+  play: async ({ canvas }) => {
+    const badge = canvas.getByTestId('claim');
+    await expect(badge).toHaveAttribute('data-kind', 'claimed');
+    // The badge's own box, the one that holds the label: not a wrapper around it.
+    await expect(badge).toBe(canvas.getByText('Claimed').parentElement);
+    await expect(badge).toHaveClass('bg-amber-100');
+  },
+};

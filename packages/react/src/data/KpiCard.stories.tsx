@@ -1285,3 +1285,79 @@ export const TranslatedByLabels: Story = {
     await expect(await within(document.body).findAllByText('Valeur exacte')).not.toHaveLength(0);
   },
 };
+
+// ── labelTrailing at the end of the row ─────────────────────────────────────
+
+/**
+ * `labelTrailingPosition="end"` puts `labelTrailing` at the end of the label's row, before the icon:
+ * the age of the data against the card's edge, away from the name.
+ */
+export const LabelTrailingAtTheEnd: Story = {
+  render: () => (
+    <div className="grid max-w-xl grid-cols-2 gap-4">
+      <KpiCard
+        label="Slurm"
+        value="Allocated"
+        icon={Server}
+        variant="tinted"
+        intent="success"
+        labelTrailingPosition="end"
+        labelTrailing={<span className="text-xs text-gray-500 dark:text-gray-400">20 s ago</span>}
+      />
+      <KpiCard
+        label="Power"
+        value="On"
+        labelTrailingPosition="end"
+        labelTrailing={<span className="text-xs text-gray-500 dark:text-gray-400">2 min ago</span>}
+      />
+    </div>
+  ),
+};
+
+// What a card leaves between its edge and its content: the 20px padding and the 1px border.
+const CARD_INSET = 21;
+
+/**
+ * At the end, the node ends 12px before the icon chip, or at the card's content edge with no icon,
+ * and the label keeps the start of the row: the same, mirrored, in right to left.
+ */
+export const LabelTrailingAtTheEndChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () =>
+    bothDirections(() => (
+      <div className="grid w-[36rem] grid-cols-2 gap-4">
+        <KpiCard
+          label="Slurm"
+          value="Allocated"
+          icon={Server}
+          labelTrailingPosition="end"
+          labelTrailing={<span data-age="icon">20 s ago</span>}
+        />
+        <KpiCard
+          label="Power"
+          value="On"
+          labelTrailingPosition="end"
+          labelTrailing={<span data-age="plain">2 min ago</span>}
+        />
+      </div>
+    )),
+  play: async ({ canvasElement }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const box = directionBox(canvasElement, dir);
+      const withIcon = box.querySelector<HTMLElement>('[data-age="icon"]')!;
+      const card = withIcon.closest<HTMLElement>('.rounded-2xl')!;
+      const chip = card.querySelector('svg')!.parentElement!;
+      await expect(
+        endOffset(withIcon, card) - endOffset(chip, card) - chip.offsetWidth,
+        dir
+      ).toBeCloseTo(12, 0);
+      const plain = box.querySelector<HTMLElement>('[data-age="plain"]')!;
+      await expect(endOffset(plain, plain.closest('.rounded-2xl')!), dir).toBeCloseTo(
+        CARD_INSET,
+        0
+      );
+      const label = within(card).getByText('Slurm');
+      await expect(startOffset(label, card), dir).toBeCloseTo(CARD_INSET, 0);
+    }
+  },
+};

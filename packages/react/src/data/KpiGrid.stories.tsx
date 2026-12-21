@@ -182,3 +182,71 @@ export const MobileChecks: Story = {
     expectNoHorizontalOverflow(canvas.getByTestId('box'));
   },
 };
+
+// ── minCardWidth ────────────────────────────────────────────────────────────
+
+const STATES = [
+  <KpiCard key="sup" label="Supervision" value="OK" />,
+  <KpiCard key="slurm" label="Slurm" value="Idle" />,
+  <KpiCard key="power" label="Power" value="On" />,
+  <KpiCard key="alerts" label="Alerts" value="0" />,
+];
+
+/**
+ * `minCardWidth` lowers the 14rem a card needs, for small cards that should stay on one row in a
+ * narrow column: in this 44rem column, four cards of 10rem make one row, where the default makes
+ * two by two.
+ */
+export const MinCardWidth: Story = {
+  render: () => (
+    <div className="max-w-[44rem] space-y-8">
+      <KpiGrid minCardWidth="10rem">{STATES}</KpiGrid>
+      <KpiGrid>{STATES}</KpiGrid>
+    </div>
+  ),
+};
+
+const BoxedStates = ({ rem, minCardWidth }: { rem: number; minCardWidth?: '10rem' | '11rem' }) => (
+  <div data-testid="box" style={{ width: `${rem}rem` }}>
+    <KpiGrid data-testid="grid" minCardWidth={minCardWidth}>
+      {STATES}
+    </KpiGrid>
+  </div>
+);
+
+/** Four cards of 10rem fit one row from 44rem, and the row stays full. */
+export const MinCardWidthMakesOneRowChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <BoxedStates rem={44} minCardWidth="10rem" />,
+  play: async ({ canvas }) => {
+    await expect(shape(canvas)).toEqual([4]);
+    expectFullRows(canvas.getByTestId('grid'), canvas.getByTestId('box'));
+  },
+};
+
+/** Just under that step, two by two: the step is the cards' width and their gaps. */
+export const MinCardWidthStepsAtItsWidthChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <BoxedStates rem={43.5} minCardWidth="10rem" />,
+  play: async ({ canvas }) => {
+    await expect(shape(canvas)).toEqual([2, 2]);
+  },
+};
+
+/** 11rem gives four columns from 48rem; the default keeps two by two at that width. */
+export const MinCardWidthAgainstTheDefaultChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="space-y-4">
+      <BoxedStates rem={48} minCardWidth="11rem" />
+      <div data-testid="default" style={{ width: '48rem' }}>
+        <KpiGrid>{STATES}</KpiGrid>
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(shape(canvas)).toEqual([4]);
+    const fallback = canvas.getByTestId('default').firstElementChild as HTMLElement;
+    await expect(rowsOf(fallback).map((row) => row.length)).toEqual([2, 2]);
+  },
+};

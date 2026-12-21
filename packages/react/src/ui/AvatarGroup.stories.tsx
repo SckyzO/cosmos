@@ -76,7 +76,7 @@ export const SizesChecks: Story = {
     const first = canvas
       .getAllByRole('group')
       .map((group) => within(group).getAllByRole('img')[0]!.getBoundingClientRect().width);
-    await expect(first).toEqual([24, 32, 40, 48, 64, 80, 96]);
+    await expect(first).toEqual([20, 24, 32, 40, 48, 64, 80, 96]);
   },
 };
 
