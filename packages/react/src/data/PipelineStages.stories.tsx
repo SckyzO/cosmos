@@ -4,6 +4,7 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 import {
   bothDirections,
   directionBox,
+  endEdge,
   expectFocusRing,
   expectMirrored,
   expectNoHorizontalOverflow,
@@ -58,7 +59,12 @@ export const Controlled: Story = {
     const label = DEALS.find((stage) => stage.id === selectedId)?.label;
     return (
       <div className="grid gap-4">
-        <PipelineStages {...args} selectedId={selectedId} onSelectedChange={setSelectedId} />
+        <PipelineStages
+          stages={args.stages}
+          aria-label={args['aria-label']}
+          selectedId={selectedId}
+          onSelectedChange={setSelectedId}
+        />
         <p className="text-sm text-[var(--color-text-secondary)]">Selected: {label}</p>
       </div>
     );
@@ -85,6 +91,19 @@ export const CountGrows: Story = {
   },
 };
 
+/**
+ * `clearable`: picking the picked stage again clears the pick, so the strip itself can go back to
+ * "every stage". The stages are toggle buttons, at most one pressed.
+ */
+export const Clearable: Story = {
+  args: {
+    stages: DEALS,
+    clearable: true,
+    defaultSelectedId: 'qualified',
+    'aria-label': 'Deal pipeline',
+  },
+};
+
 /** At 375px the stages stack, one row each, with the arrow and the rate between two rows. */
 const onNarrowScreen: Story = {
   globals: mobileViewport,
@@ -102,6 +121,50 @@ export const OnNarrowScreenChecks: Story = {
       expect(boxes[i].top).toBeGreaterThanOrEqual(boxes[i - 1].bottom);
       expect(Math.round(boxes[i].left)).toBe(Math.round(boxes[0].left));
       expect(boxes[i].height).toBeGreaterThanOrEqual(44);
+    }
+  },
+};
+
+/**
+ * Below `sm` a long label keeps its words: it wraps instead of being cut, and the amount goes on
+ * the line under it, so the count stays at the end of the first line.
+ */
+const LONG_LABELS: PipelineStage[] = [
+  { id: 'out', label: 'Out of production', count: 1240, amount: 'median time out 2 d 4 h' },
+  {
+    id: 'returned',
+    label: 'Returned since your visit',
+    count: 36,
+    amount: 'median time out 13 h 28',
+  },
+  { id: 'today', label: 'Back today', count: 12, amount: 'median time out 6 h 05' },
+];
+
+export const LongLabelsKeepTheirWordsOnNarrowScreenChecks: Story = {
+  globals: mobileViewport,
+  tags: ['!dev', '!autodocs'],
+  args: { stages: LONG_LABELS, 'aria-label': 'Out of production' },
+  play: async ({ canvas }) => {
+    expectNoHorizontalOverflow();
+    for (const stage of LONG_LABELS) {
+      // The box of the label (the text is an inline <bdi> in it, which has no scroll size).
+      const label = canvas.getByText(stage.label as string).closest<HTMLElement>('[title]')!;
+      // The card: the item's last child, after the connector.
+      const card = label.closest('li')!.lastElementChild as HTMLElement;
+      // Not cut: no ellipsis, and the whole label fits in its box.
+      expect(getComputedStyle(label).textOverflow).not.toBe('ellipsis');
+      expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+      const box = label.getBoundingClientRect();
+      const amount = within(card)
+        .getByText(stage.amount as string)
+        .getBoundingClientRect();
+      const count = within(card)
+        .getByText(/^[\d,]+$/)
+        .getBoundingClientRect();
+      // The amount is under the label; the count on the label's first line, at its end.
+      expect(amount.top).toBeGreaterThanOrEqual(box.bottom - 1);
+      expect(count.top).toBeLessThan(box.top + parseFloat(getComputedStyle(label).lineHeight));
+      expect(endEdge(count, card)).toBeGreaterThan(endEdge(box, card));
     }
   },
 };
@@ -332,6 +395,121 @@ export const TabLandsOnTheCheckedStage: Story = {
     expect(radios[3]).toHaveFocus();
     expect(radios[3]).toBeChecked();
     expect(radios[2]).not.toBeChecked();
+  },
+};
+
+/** `clearable`: a group named by `aria-label`, one toggle button per stage, none pressed at first. */
+export const ClearableIsAGroupOfToggleButtons: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { stages: DEALS, clearable: true, 'aria-label': 'Deal pipeline' },
+  play: async ({ canvas }) => {
+    const group = canvas.getByRole('group', { name: 'Deal pipeline' });
+    const buttons = within(group).getAllByRole('button');
+    expect(buttons).toHaveLength(5);
+    for (const button of buttons) expect(button).toHaveAttribute('aria-pressed', 'false');
+    expect(canvas.queryByRole('radiogroup')).toBeNull();
+    expect(canvas.queryAllByRole('radio')).toHaveLength(0);
+    expect(canvas.queryByRole('list')).toBeNull();
+    // Every stage is a tab stop: a toggle button is not a roving radio.
+    expect(buttons.every((button) => button.tabIndex === 0)).toBe(true);
+    expect(buttons[1]).toHaveAccessibleName(/54\.8% from Lead/);
+  },
+};
+
+/** Picking the picked stage again clears the pick and reports `null`; picking another moves it. */
+export const ClearablePickClearsOnSecondPick: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { stages: DEALS, clearable: true, onSelectedChange: fn(), 'aria-label': 'Deal pipeline' },
+  play: async ({ canvas, args }) => {
+    const stage = (name: RegExp) => canvas.getByRole('button', { name });
+    await userEvent.click(stage(/^Proposal/));
+    expect(stage(/^Proposal/)).toHaveAttribute('aria-pressed', 'true');
+    expect(args.onSelectedChange).toHaveBeenLastCalledWith('proposal');
+    await userEvent.click(stage(/^Won/));
+    expect(stage(/^Won/)).toHaveAttribute('aria-pressed', 'true');
+    expect(stage(/^Proposal/)).toHaveAttribute('aria-pressed', 'false');
+    expect(args.onSelectedChange).toHaveBeenLastCalledWith('won');
+    await userEvent.click(stage(/^Won/));
+    expect(canvas.queryAllByRole('button', { pressed: true })).toHaveLength(0);
+    expect(args.onSelectedChange).toHaveBeenLastCalledWith(null);
+    expect(args.onSelectedChange).toHaveBeenCalledTimes(3);
+  },
+};
+
+/** The keyboard: Tab goes from stage to stage, Space and Enter press and release. */
+export const ClearableKeyboard: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    stages: DEALS,
+    clearable: true,
+    defaultSelectedId: 'lead',
+    onSelectedChange: fn(),
+    'aria-label': 'Deal pipeline',
+  },
+  play: async ({ canvas, args }) => {
+    const buttons = canvas.getAllByRole('button');
+    await userEvent.tab();
+    expect(buttons[0]).toHaveFocus();
+    await expectFocusRing(buttons[0]);
+    await userEvent.keyboard(' ');
+    expect(buttons[0]).toHaveAttribute('aria-pressed', 'false');
+    expect(args.onSelectedChange).toHaveBeenLastCalledWith(null);
+    await userEvent.tab();
+    expect(buttons[1]).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    expect(buttons[1]).toHaveAttribute('aria-pressed', 'true');
+    expect(args.onSelectedChange).toHaveBeenLastCalledWith('qualified');
+  },
+};
+
+/** Controlled, the host clears with `null` and the pressed stage follows what it passes back. */
+export const ClearableControlledByTheHost: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { stages: DEALS, 'aria-label': 'Deal pipeline' },
+  render: (args) => {
+    const [selectedId, setSelectedId] = useState<string | null>('proposal');
+    return (
+      <div className="grid gap-4">
+        <PipelineStages
+          stages={args.stages}
+          aria-label="Deal pipeline"
+          clearable
+          selectedId={selectedId}
+          onSelectedChange={setSelectedId}
+        />
+        <p className="text-sm">Selected: {selectedId ?? 'every stage'}</p>
+      </div>
+    );
+  },
+  play: async ({ canvas }) => {
+    const proposal = canvas.getByRole('button', { name: /^Proposal/ });
+    expect(proposal).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(proposal);
+    expect(proposal).toHaveAttribute('aria-pressed', 'false');
+    expect(canvas.getByText('Selected: every stage')).toBeVisible();
+  },
+};
+
+/** The pressed card of a clearable strip looks like the checked card of a strict one. */
+export const ClearablePressedCardHasTheBrandBorder: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    stages: DEALS,
+    clearable: true,
+    defaultSelectedId: 'qualified',
+    'aria-label': 'Deal pipeline',
+  },
+  play: async ({ canvas }) => {
+    const brand = document.createElement('div');
+    brand.style.borderColor = 'var(--color-brand-500)';
+    brand.style.borderStyle = 'solid';
+    document.body.append(brand);
+    const brandColor = getComputedStyle(brand).borderTopColor;
+    brand.remove();
+    const pressed = canvas.getByRole('button', { name: /^Qualified/ });
+    const idle = canvas.getByRole('button', { name: /^Lead/ });
+    expect(getComputedStyle(pressed).borderTopColor).toBe(brandColor);
+    expect(getComputedStyle(idle).borderTopColor).not.toBe(brandColor);
   },
 };
 

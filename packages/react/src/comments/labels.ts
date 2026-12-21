@@ -59,6 +59,11 @@ export type CommentComposerLabels = {
   submit: string;
   /** The Cancel button, shown with `onCancel`. Default `Cancel`. */
   cancel: string;
+  /**
+   * The counter shown with `maxLength`, from the characters typed and the limit. Default
+   * `12 / 1000`.
+   */
+  count: (length: number, max: number) => string;
 };
 
 export const COMMENT_LABELS: CommentLabels = {
@@ -91,4 +96,5 @@ export const COMMENT_COMPOSER_LABELS: CommentComposerLabels = {
   placeholder: 'Write a comment…',
   submit: 'Comment',
   cancel: 'Cancel',
+  count: (length, max) => `${length} / ${max}`,
 };

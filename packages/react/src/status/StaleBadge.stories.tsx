@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { expectNoHorizontalOverflow, mobileViewport } from '../storybook-helpers';
+import { expectNoHorizontalOverflow, inEachTheme, mobileViewport } from '../storybook-helpers';
 import { StaleBadge } from './StaleBadge';
 
 const NOW = Date.parse('2026-01-15T12:00:00Z');
@@ -195,5 +195,70 @@ export const MobileChecks: Story = {
   args: { since: NOW - 400 * 24 * 60 * MINUTE, tooltip: true },
   play: async () => {
     expectNoHorizontalOverflow();
+  },
+};
+
+// ── Text form ───────────────────────────────────────────────────────────────
+
+/**
+ * `appearance="text"` writes the same words as plain text, at the end of a line: the secondary
+ * color while fresh, amber once stale, in the size and weight of the line around it.
+ */
+export const TextAppearance: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-2 text-sm text-gray-700 dark:text-gray-300">
+      <p data-case="fresh">
+        Drained for maintenance ·{' '}
+        <StaleBadge {...args} appearance="text" since={NOW - 12 * SECOND} staleAfter={5 * MINUTE} />
+      </p>
+      <p data-case="stale">
+        Drained for maintenance ·{' '}
+        <StaleBadge {...args} appearance="text" since={NOW - 12 * MINUTE} staleAfter={5 * MINUTE} />
+      </p>
+      <p data-case="never">
+        No reason given · <StaleBadge {...args} appearance="text" since={null} />
+      </p>
+    </div>
+  ),
+};
+
+// A color as the browser resolves it, to compare with the text's.
+const colorOf = (value: string) => {
+  const probe = document.createElement('div');
+  probe.style.color = value;
+  document.body.appendChild(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+};
+
+/** No fill, no padding, the line's size and weight; secondary text, amber once stale. */
+export const TextAppearanceChecks: Story = {
+  ...TextAppearance,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement }) => {
+    const markOf = (state: string) =>
+      canvasElement.querySelector<HTMLElement>(`[data-case="${state}"] span.inline-flex`)!;
+    for (const state of ['fresh', 'stale', 'never']) {
+      const mark = markOf(state);
+      const line = getComputedStyle(mark.parentElement!);
+      const style = getComputedStyle(mark);
+      await expect(style.backgroundColor, state).toBe('rgba(0, 0, 0, 0)');
+      await expect(style.paddingInlineStart, state).toBe('0px');
+      await expect(style.paddingBlockStart, state).toBe('0px');
+      await expect(style.fontSize, state).toBe(line.fontSize);
+      await expect(style.fontWeight, state).toBe(line.fontWeight);
+    }
+    await expect(markOf('fresh').textContent).toBe('Updated 12 seconds ago');
+    await expect(markOf('stale').textContent).toBe('Stale · 12 minutes ago');
+    inEachTheme(() => {
+      const dark = document.documentElement.matches('.dark, .deep-blue');
+      const secondary = colorOf('var(--color-text-secondary)');
+      expect(getComputedStyle(markOf('fresh')).color).toBe(secondary);
+      expect(getComputedStyle(markOf('never')).color).toBe(secondary);
+      expect(getComputedStyle(markOf('stale')).color).toBe(
+        colorOf(`var(--color-amber-${dark ? 400 : 700})`)
+      );
+    });
   },
 };
