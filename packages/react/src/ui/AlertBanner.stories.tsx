@@ -174,7 +174,30 @@ export const NeutralBody: Story = {
   ),
 };
 
+/**
+ * `role="status"`, for a state the page reports: a screen reader reads it once it is idle instead
+ * of interrupting what it is reading. The banner looks the same as with the default `alert`.
+ */
+export const StatusRole: Story = {
+  args: {
+    intent: 'success',
+    role: 'status',
+    title: 'Backup done',
+    children: 'The nightly backup finished at 02:14.',
+  },
+};
+
 // ── Interaction tests ────────────────────────────────────────────────────────
+
+/** `role` reaches the banner, which is then no longer an alert. */
+export const StatusRoleChecks: Story = {
+  ...StatusRole,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('status')).toHaveTextContent('Backup done');
+    await expect(canvas.queryByRole('alert')).toBeNull();
+  },
+};
 
 /** Each `intent` keeps its colors, `danger` being the red the old `error` was; `info` is the default. */
 export const IntentColorsTheBanner: Story = {
