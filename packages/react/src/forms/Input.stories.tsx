@@ -81,6 +81,9 @@ export const LabelWithMarkupChecks: Story = {
   tags: ['!dev', '!autodocs'],
   play: async ({ canvas }) => {
     const field = canvas.getByRole('textbox', { name: 'Type 17 to confirm' });
+    // The parts flow as text: the bold count sits one space from its words, not a flex gap.
+    const count = canvas.getByText('17');
+    await expect(getComputedStyle(count.parentElement!).display).not.toBe('flex');
     await userEvent.click(canvas.getByText('17'));
     await expect(field).toHaveFocus();
   },
