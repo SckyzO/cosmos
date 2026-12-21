@@ -2011,3 +2011,82 @@ export const IdleCountHoldsContrastInLight: Story = {
     }
   },
 };
+
+const changeSpy = fn();
+
+// A router link that keeps every click on the page, so the story sees what the tabs did.
+const InertLink = ({ onClick, ...props }: LinkComponentProps) => (
+  <a
+    {...props}
+    onClick={(event) => {
+      onClick?.(event);
+      event.preventDefault();
+    }}
+  />
+);
+
+/**
+ * A click that opens the link elsewhere (with a modifier key, or a middle click) leaves the current
+ * page alone: only a plain click calls `onChange`.
+ */
+export const LinksModifiedClickChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <LinkProvider component={InertLink}>
+      <Tabs defaultValue="overview" onChange={changeSpy}>
+        <Tabs.List aria-label="Host sections">
+          <Tabs.Trigger value="overview" href="/overview">
+            Overview
+          </Tabs.Trigger>
+          <Tabs.Trigger value="jobs" href="/jobs">
+            Jobs
+          </Tabs.Trigger>
+        </Tabs.List>
+      </Tabs>
+    </LinkProvider>
+  ),
+  play: async ({ canvas }) => {
+    changeSpy.mockClear();
+    const jobs = canvas.getByRole('link', { name: 'Jobs' });
+    await userEvent.keyboard('{Control>}');
+    await userEvent.click(jobs);
+    await userEvent.keyboard('{/Control}');
+    await userEvent.pointer({ keys: '[MouseMiddle]', target: jobs });
+    await expect(changeSpy).not.toHaveBeenCalled();
+    await expect(jobs).not.toHaveAttribute('aria-current');
+    await userEvent.click(jobs);
+    await expect(changeSpy).toHaveBeenCalledWith('jobs');
+    await expect(jobs).toHaveAttribute('aria-current', 'page');
+  },
+};
+
+/** A vertical row of links runs the full height of the content beside it, as a tablist does. */
+export const VerticalLinksChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: { viewport: { value: 'laptop', isRotated: false } },
+  render: () => (
+    <LinkProvider component={InertLink}>
+      <Tabs defaultValue="account" orientation="vertical">
+        <Tabs.List aria-label="Settings sections">
+          <Tabs.Trigger value="account" href="/account">
+            Account
+          </Tabs.Trigger>
+          <Tabs.Trigger value="billing" href="/billing">
+            Billing
+          </Tabs.Trigger>
+        </Tabs.List>
+        <div className="h-80" data-testid="page">
+          The page
+        </div>
+      </Tabs>
+    </LinkProvider>
+  ),
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole('link', { name: 'Account' }).parentElement!;
+    const page = canvas.getByTestId('page');
+    await expect(list.getBoundingClientRect().height).toBeCloseTo(
+      page.getBoundingClientRect().height,
+      0
+    );
+  },
+};
