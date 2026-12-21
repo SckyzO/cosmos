@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { useState, type RefObject } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { LabelsProvider } from '../labels/LabelsProvider';
+import { Modal } from '../ui/Modal';
 import { EventCalendar, type CalendarEvent, type EventCalendarProps } from './EventCalendar';
 import type { EventCalendarLabels } from './labels';
 import {
@@ -513,7 +514,7 @@ export const MonthChipsKeepTheirTitleOnATablet: Story = {
   globals: tablet,
   play: async ({ canvas }) => {
     const day = canvas.getByRole('group', { name: 'Thursday, May 7, 2026' });
-    const titles = [...day.querySelectorAll<HTMLElement>('li span.truncate')];
+    const titles = [...day.querySelectorAll<HTMLElement>('li span.break-words')];
     await expect(titles).toHaveLength(3);
     for (const title of titles) {
       await expect(title.getBoundingClientRect().width, title.textContent!).toBeGreaterThanOrEqual(
@@ -535,12 +536,76 @@ export const MonthChipsStayOnOneLineWithRoom: Story = {
   globals: laptop,
   play: async ({ canvas }) => {
     const day = canvas.getByRole('group', { name: 'Thursday, May 7, 2026' });
-    const chip = day.querySelector<HTMLElement>('li span.truncate')!.parentElement!;
-    const title = chip.querySelector<HTMLElement>('span.truncate')!;
+    const chip = day.querySelector<HTMLElement>('li span.break-words')!.parentElement!;
+    const title = chip.querySelector<HTMLElement>('span.break-words')!;
     const time = chip.querySelector<HTMLElement>('span.tabular-nums')!;
     await expect(
       Math.abs(title.getBoundingClientRect().top - time.getBoundingClientRect().top)
     ).toBeLessThan(4);
+  },
+};
+
+// A title longer than a chip or a block is wide.
+const LONG_TITLE = 'Rack r02 firmware upgrade, 32 nodes drained, by mlefevre';
+const LONG_EVENTS: CalendarEvent[] = [
+  { id: 'firmware', title: LONG_TITLE, start: at(7, 9), end: at(7, 12), intent: 'warning' },
+  {
+    id: 'switch',
+    title: 'Core switch reboot, row B, both fabrics',
+    start: at(5, 14),
+    end: at(5, 15),
+  },
+];
+
+/** A long title wraps: the month's chip grows to hold it, the week's block wraps it in its height. */
+export const LongTitlesWrap: Story = {
+  args: { events: LONG_EVENTS, className: 'h-[640px]' },
+  globals: laptop,
+};
+
+/** In the month, a long title wraps over several lines of its chip, whole, the dot on its first. */
+export const LongTitlesWrapInTheMonth: Story = {
+  ...LongTitlesWrap,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const chip = canvas.getByRole('button', { name: new RegExp(LONG_TITLE) });
+    const title = within(chip).getByText(LONG_TITLE).parentElement!;
+    const line = parseFloat(getComputedStyle(title).lineHeight);
+    await expect(title.getBoundingClientRect().height).toBeGreaterThan(1.5 * line);
+    await expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth + 1);
+    const dot = chip.querySelector<HTMLElement>('span.rounded-full')!;
+    const dotCenter = (dot.getBoundingClientRect().top + dot.getBoundingClientRect().bottom) / 2;
+    await expect(dotCenter - title.getBoundingClientRect().top).toBeLessThan(line);
+  },
+};
+
+/**
+ * In the week, a block's title wraps over the lines its height gives, and the time keeps the last
+ * one: three hours hold the whole title, one hour a line of it.
+ */
+export const LongTitlesWrapInTheWeek: Story = {
+  ...LongTitlesWrap,
+  tags: ['!dev', '!autodocs'],
+  args: { ...LongTitlesWrap.args, defaultView: 'week' },
+  play: async ({ canvas }) => {
+    for (const [name, lines] of [
+      [LONG_TITLE, 'several'],
+      ['Core switch reboot', 'one'],
+    ] as const) {
+      const block = canvas.getByRole('button', { name: new RegExp(`^${name}`) });
+      const [title, time] = [...block.children] as HTMLElement[];
+      const line = parseFloat(getComputedStyle(title).lineHeight);
+      if (lines === 'several') {
+        await expect(title.getBoundingClientRect().height, name).toBeGreaterThan(1.5 * line);
+        // Whole: nothing of it is clamped away.
+        await expect(title.scrollHeight, name).toBeLessThanOrEqual(title.clientHeight + 1);
+      } else {
+        await expect(title.getBoundingClientRect().height, name).toBeLessThan(1.5 * line);
+      }
+      await expect(time.getBoundingClientRect().bottom, name).toBeLessThanOrEqual(
+        block.getBoundingClientRect().bottom + 0.5
+      );
+    }
   },
 };
 
@@ -1026,6 +1091,75 @@ export const ControlledViewChecks: Story = {
   },
 };
 
+/** `views={['week']}`: the week alone, with no switch. */
+export const WeekOnly: Story = {
+  args: { ...gridArgs, views: ['week'] },
+  globals: laptop,
+};
+
+/** The switch offers the views of `views`, and the first of them opens when the month is not one. */
+export const ViewsChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...gridArgs, views: ['day', 'week'] },
+  play: async ({ args, canvas }) => {
+    const views = canvas.getByRole('radiogroup', { name: 'Calendar view' });
+    // In the switch's own order, whatever the order given.
+    await expect(
+      within(views)
+        .getAllByRole('radio')
+        .map((option) => option.textContent)
+    ).toEqual(['Week', 'Day']);
+    await expect(within(views).getByRole('radio', { name: 'Week' })).toBeChecked();
+    await expect(canvas.getByRole('heading', { name: /^May 4\s*–\s*10, 2026$/ })).toBeVisible();
+    await userEvent.click(within(views).getByRole('radio', { name: 'Day' }));
+    await expect(args.onViewChange).toHaveBeenLastCalledWith('day');
+  },
+};
+
+/** One view: no switch at all. */
+export const WeekOnlyChecks: Story = {
+  ...WeekOnly,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('radiogroup')).toBeNull();
+    await expect(canvas.getByRole('heading', { name: /^May 4\s*–\s*10, 2026$/ })).toBeVisible();
+  },
+};
+
+/** An empty `views` offers the three views, the month first. */
+export const EmptyViewsOfferTheThree: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { views: [] },
+  play: async ({ canvas }) => {
+    const views = canvas.getByRole('radiogroup', { name: 'Calendar view' });
+    await expect(within(views).getAllByRole('radio')).toHaveLength(3);
+    await expect(within(views).getByRole('radio', { name: 'Month' })).toBeChecked();
+  },
+};
+
+/**
+ * One time format in every view: in en-GB the month's chip writes `09:00`, as the week's block
+ * writes `09:00–10:30`, not `9:00` next to it.
+ */
+export const OneTimeFormatInEveryView: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: laptop,
+  args: {
+    className: 'h-[640px]',
+    locale: 'en-GB',
+    events: [{ id: 'release', title: 'Release', start: at(7, 9), end: at(7, 10, 30) }],
+  },
+  play: async ({ canvas }) => {
+    await expect(plain(canvas.getByRole('button', { name: /Release/ }).textContent)).toMatch(
+      /^09:00/
+    );
+    await userEvent.click(canvas.getByRole('radio', { name: 'Week' }));
+    await expect(plain(canvas.getByRole('button', { name: /Release/ }).textContent)).toMatch(
+      /09:00\s*[–-]\s*10:30/
+    );
+  },
+};
+
 /** The week in French: titles, weekdays, hours and times are `locale`'s, the grid does not move. */
 export const FrenchWeekChecks: Story = {
   ...FrenchWeek,
@@ -1260,6 +1394,172 @@ export const WeekMirrorsInRightToLeft: Story = {
       const sunday = group(box, 'Sunday, May 10, 2026').getBoundingClientRect();
       expect(startEdge(monday, box)).toBeLessThan(startEdge(sunday, box));
     }
+  },
+};
+
+// ── The hour grid's ref (#747) ──────────────────────────────────────────────
+
+// The ref the stories below give `gridRef`, read back by their checks.
+const slotGrid: RefObject<HTMLDivElement | null> = { current: null };
+
+// A week whose slots open a dialog that gives the focus back to the hour grid when it closes.
+const SlotOpensADialog = (args: EventCalendarProps) => {
+  const [slot, setSlot] = useState<Date | null>(null);
+  return (
+    <>
+      <EventCalendar
+        {...args}
+        gridRef={slotGrid}
+        onSlotClick={(start, info) => {
+          args.onSlotClick?.(start, info);
+          setSlot(start);
+        }}
+      />
+      <Modal open={slot !== null} onClose={() => setSlot(null)} returnFocus={slotGrid}>
+        <Modal.Header title="New plan" />
+        <Modal.Body>
+          Starts {slot?.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}
+        </Modal.Body>
+      </Modal>
+    </>
+  );
+};
+
+/**
+ * `gridRef` points at the hour grid, the one tab stop of the slots: a dialog that a slot opens
+ * names it as its `returnFocus`, and the focus goes back to the grid when it closes.
+ */
+export const WeekSlotOpensADialog: Story = {
+  args: { ...gridArgs, defaultView: 'week', onSlotClick: fn() },
+  globals: laptop,
+  render: (args) => <SlotOpensADialog {...args} />,
+};
+
+/** From the keyboard: Enter on a slot opens the dialog, Escape closes it on the hour grid. */
+export const WeekSlotDialogGivesTheFocusBack: Story = {
+  ...WeekSlotOpensADialog,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ args, canvas }) => {
+    const grid = canvas.getByRole('group', { name: /^Schedule for/ });
+    await expect(slotGrid.current).toBe(grid);
+    grid.focus({ preventScroll: true });
+    // The first key shows the cursor, the second picks its slot.
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onSlotClick).toHaveBeenCalledTimes(1);
+    const dialog = await within(document.body).findByRole('dialog', { name: 'New plan' });
+    await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(within(document.body).queryByRole('dialog')).toBeNull());
+    await expect(grid).toHaveFocus();
+  },
+};
+
+/** The month has no hour grid: `gridRef` is `null` there, and the grid once the week shows. */
+export const GridRefFollowsTheView: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...gridArgs },
+  render: (args) => <EventCalendar {...args} gridRef={slotGrid} />,
+  play: async ({ canvas }) => {
+    await expect(slotGrid.current).toBeNull();
+    await userEvent.click(canvas.getByRole('radio', { name: 'Week' }));
+    await expect(slotGrid.current).toBe(canvas.getByRole('group', { name: /^Schedule for/ }));
+  },
+};
+
+/** Events the host froze (a store that freezes its state) are drawn as any other, in a zone too. */
+export const FrozenEventsAreDrawn: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    timeZone: 'UTC',
+    events: EVENTS.map((event) => Object.freeze({ ...event })),
+  },
+  play: async ({ args, canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /Release 2\.4/ }));
+    await expect(args.onEventClick).toHaveBeenCalledWith(
+      args.events.find((event) => event.id === 'release')
+    );
+  },
+};
+
+// ── Time zone (#747) ──────────────────────────────────────────────────────────
+
+/**
+ * The week in Tokyo time (`timeZone="Asia/Tokyo"`): each event sits at the hour a clock in Tokyo
+ * shows when it happens, whatever the zone of the browser, and so do today and the line of the
+ * current time.
+ */
+export const WeekInTokyo: Story = {
+  args: { ...gridArgs, defaultView: 'week', timeZone: 'Asia/Tokyo' },
+  globals: laptop,
+};
+
+// A moment given in UTC, so the checks hold in any browser zone.
+const utc = (month: number, day: number, hour: number, minute = 0) =>
+  new Date(Date.UTC(2026, month, day, hour, minute));
+
+/**
+ * In a zone, an event is drawn at that zone's time, Today, the arrows and a slot give back the
+ * moments that zone shows, and a click on an event gives the host its own event.
+ */
+export const TimeZoneChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: laptop,
+  args: {
+    className: 'h-[640px]',
+    defaultView: 'week',
+    timeZone: 'Asia/Tokyo',
+    // 10:42 on Thursday 7 May in Tokyo.
+    today: utc(4, 7, 1, 42),
+    // 09:30 to 11:00 in Tokyo.
+    events: [{ id: 'plan', title: 'Firmware r02', start: utc(4, 7, 0, 30), end: utc(4, 7, 2) }],
+    onSlotClick: fn(),
+  },
+  play: async ({ args, canvas }) => {
+    const thursday = canvas.getByRole('group', { name: 'Thursday, May 7, 2026' });
+    const plan = within(thursday).getByRole('button', { name: /^Firmware r02/ });
+    await expect(plain(plan.textContent)).toMatch(/9:30 – 11:00 AM/);
+    await expect(getComputedStyle(plan.parentElement!).top).toBe(`${9.5 * 48}px`);
+    await expect(getComputedStyle(plan.parentElement!).height).toBe(`${1.5 * 48 - 2}px`);
+    await userEvent.click(plan);
+    await expect(args.onEventClick).toHaveBeenCalledWith(args.events[0]);
+
+    // 10:00 on Thursday in Tokyo is 01:00 UTC.
+    const rect = thursday.getBoundingClientRect();
+    await userEvent.pointer({
+      keys: '[MouseLeft]',
+      target: thursday,
+      coords: { clientX: rect.right - 8, clientY: rect.top + 10.25 * 48 },
+    });
+    await expect(args.onSlotClick).toHaveBeenLastCalledWith(utc(4, 7, 1), { allDay: false });
+
+    // Monday 11 May starts at 00:00 in Tokyo, 15:00 UTC the day before.
+    await userEvent.click(canvas.getByRole('button', { name: 'Next week' }));
+    await expect(args.onDateChange).toHaveBeenLastCalledWith(utc(4, 10, 15));
+  },
+};
+
+/**
+ * A time the browser's own clocks skip keeps its place in the zone drawn. Paris skips 02:00 to 03:00
+ * on 29 March 2026; in UTC, 02:30 that day exists, and a calendar in UTC draws it at 02:30 in a
+ * Paris browser too. Run the story tests with `env TZ=Europe/Paris` to see it there.
+ */
+export const TimeZoneKeepsAnHourTheBrowserSkips: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: laptop,
+  args: {
+    className: 'h-[640px]',
+    defaultView: 'day',
+    timeZone: 'UTC',
+    today: utc(2, 29, 10),
+    events: [
+      { id: 'night', title: 'Night plan', start: utc(2, 29, 2, 30), end: utc(2, 29, 3, 30) },
+    ],
+  },
+  play: async ({ canvas }) => {
+    const plan = canvas.getByRole('button', { name: /^Night plan/ });
+    await expect(plain(plan.textContent)).toMatch(/2:30 – 3:30 AM/);
+    await expect(getComputedStyle(plan.parentElement!).top).toBe(`${2.5 * 48}px`);
   },
 };
 

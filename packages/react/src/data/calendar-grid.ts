@@ -1,12 +1,13 @@
 // The logic of EventCalendar that needs no DOM: which events are all-day, which days an event
 // covers, in what order a day lists them. Internal: not re-exported from the package.
 //
-// A moment here is a wall-clock time: every helper reads a `Date` through its local components
-// (`getHours`, `getDate`…) and builds days with `new Date(y, m, d)`, never by adding 24 hours of
-// milliseconds. It is the same reading `calendar-dates.ts` makes, and it does not depend on the
-// machine's time zone: a day on which the clocks change still starts at 00:00 and has one date.
+// A moment here is a wall-clock reading (`wallClock.ts`): every helper reads a `Date` through its
+// UTC components (`getUTCHours`, `getUTCDate`…) and builds days with `wallDate(y, m, d)`, never by
+// adding 24 hours of milliseconds. It is the same reading `calendar-dates.ts` makes, and it does not
+// depend on the machine's time zone: every day starts at 00:00, has one date and 24 hours.
 
 import { addDays, sameDay, startOfDay, startOfMonth, weekStart } from './calendar-dates';
+import { wallDate } from './wallClock';
 
 /** What the calendar reads of an event. The helpers take no more, so they need no component type. */
 export type EventSpan = {
@@ -16,7 +17,10 @@ export type EventSpan = {
 };
 
 const atMidnight = (d: Date) =>
-  d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0 && d.getMilliseconds() === 0;
+  d.getUTCHours() === 0 &&
+  d.getUTCMinutes() === 0 &&
+  d.getUTCSeconds() === 0 &&
+  d.getUTCMilliseconds() === 0;
 
 /**
  * Whether the event goes in the all-day row: `allDay` when it is set, else true when `start` is at
@@ -82,7 +86,7 @@ const OPEN_HOUR = 7;
 const MIN_EVENT_MINUTES = (MIN_EVENT_HEIGHT / HOUR_HEIGHT) * 60;
 
 /** Minutes since 00:00 on the wall clock. */
-export const minutesOfDay = (d: Date) => d.getHours() * 60 + d.getMinutes();
+export const minutesOfDay = (d: Date) => d.getUTCHours() * 60 + d.getUTCMinutes();
 
 /** Distance from the top of the grid of a time of day, in px. */
 export const minutesToPx = (minutes: number) => (minutes * HOUR_HEIGHT) / 60;
@@ -349,5 +353,5 @@ export const periodStart = (date: Date, view: CalendarView) =>
 /** The first day of the period `n` periods after the one starting at `start` (before, if negative). */
 export const stepPeriod = (start: Date, view: CalendarView, n: number) =>
   view === 'month'
-    ? new Date(start.getFullYear(), start.getMonth() + n, 1)
+    ? wallDate(start.getUTCFullYear(), start.getUTCMonth() + n, 1)
     : addDays(start, n * (view === 'week' ? 7 : 1));

@@ -42,6 +42,20 @@ const onEscapeKeyDown = (e: KeyboardEvent) => {
 /** The open overlays, bottom first: what a page shortcut checks for a modal above it. */
 export const openOverlayLayers = (): readonly OverlayLayer[] => openLayers;
 
+// Told of each overlay as it joins the stack.
+const openListeners = new Set<(layer: OverlayLayer) => void>();
+
+/**
+ * Calls `listener` with each overlay that opens from now on, as it joins the stack (a layout
+ * effect): a tooltip hides when a modal opens over it. Returns the function that stops it.
+ */
+export const onOverlayOpen = (listener: (layer: OverlayLayer) => void): (() => void) => {
+  openListeners.add(listener);
+  return () => {
+    openListeners.delete(listener);
+  };
+};
+
 const OverlayLayerContext = createContext<OverlayLayer | null>(null);
 /** Wraps an overlay's content, so the overlays opened from it stack above it. */
 export const OverlayLayerProvider = OverlayLayerContext.Provider;
@@ -101,6 +115,7 @@ export function useOverlayLayer(
     if (!open) return;
     openLayers = pushLayer(openLayers, layer);
     document.addEventListener('keydown', onEscapeKeyDown);
+    for (const listener of [...openListeners]) listener(layer);
     return () => {
       openLayers = openLayers.filter((other) => other !== layer);
       if (openLayers.length === 0) document.removeEventListener('keydown', onEscapeKeyDown);
@@ -185,6 +200,26 @@ export function useOutsideClick<T extends HTMLElement>({
 
 const isVisible = (el: HTMLElement) => el.getClientRects().length > 0;
 
+const isGroupedRadio = (el: HTMLElement): el is HTMLInputElement =>
+  el instanceof HTMLInputElement && el.type === 'radio' && el.name !== '';
+
+/**
+ * The Tab stops among `elements`, in their order: the browser skips a control with
+ * `tabindex="-1"` (a menu item, a roving segment), and every radio of a named group but one, the
+ * checked one (the first when none is).
+ */
+const tabStops = (elements: HTMLElement[]): HTMLElement[] => {
+  const groupStop = new Map<string, HTMLInputElement>();
+  for (const el of elements) {
+    if (!isGroupedRadio(el)) continue;
+    const kept = groupStop.get(el.name);
+    if (!kept || (el.checked && !kept.checked)) groupStop.set(el.name, el);
+  }
+  return elements.filter(
+    (el) => el.tabIndex >= 0 && (!isGroupedRadio(el) || groupStop.get(el.name) === el)
+  );
+};
+
 // What each open overlay noted as it opened, by its root element, so an overlay opened from
 // inside it can pass the focus on to where it came from.
 const focusRecords = new WeakMap<Element, FocusRecord>();
@@ -231,6 +266,12 @@ export type FocusTrapOptions = {
    * gone, the opener of the overlay it sat in.
    */
   returnFocus?: RefObject<HTMLElement | null>;
+  /**
+   * Keep Tab inside the container. Default `true`. `false` for a non-modal overlay (a drawer with
+   * no backdrop): the focus still moves in and back, and Tab leaves it at either end. Read when Tab
+   * is pressed, so an overlay that gains or loses its backdrop while open follows.
+   */
+  modal?: boolean;
 };
 
 /**
@@ -238,7 +279,7 @@ export type FocusTrapOptions = {
  * - moves focus in, first match wins: `initialFocus`, an element inside that already has the
  *   focus (`autoFocus`), the first focusable element inside, the container itself,
  * - traps Tab / Shift+Tab so focus cannot leave the container into the inert
- *   background,
+ *   background, unless `modal` is `false`,
  * - on close/unmount, gives focus back, first match wins: `returnFocus`, whatever was focused
  *   before opening, then, when that is gone (a menu item whose menu closed) or inert, the opener
  *   of the overlay it sat in.
@@ -298,21 +339,21 @@ export function useFocusTrap<T extends HTMLElement>(
     const onKeyDown = (e: KeyboardEvent) => {
       // A floating panel open in the container renders inside it and moves focus out of
       // itself on Tab (`usePortalFocus`): leave a Tab it handled alone.
-      if (e.key !== 'Tab' || e.defaultPrevented) return;
-      const items = focusables();
+      if (e.key !== 'Tab' || e.defaultPrevented || latest.current.modal === false) return;
+      const items = tabStops(focusables());
       if (items.length === 0) {
         e.preventDefault();
         return;
       }
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
+      // The browser moves on from where the focus is in the document, which may be no Tab stop (a
+      // heading given the focus, the container itself): it leaves the container when no Tab stop
+      // lies that way, and the focus wraps to the other end instead.
+      const current = document.activeElement;
+      const side = e.shiftKey ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
+      const leaving = !current || !items.some((el) => current.compareDocumentPosition(el) & side);
+      if (!leaving) return;
+      e.preventDefault();
+      (e.shiftKey ? items[items.length - 1] : items[0]).focus();
     };
 
     node.addEventListener('keydown', onKeyDown);
@@ -479,3 +520,6 @@ export function usePortalFocus<T extends HTMLElement>({
 const DialogTitleContext = createContext<string | undefined>(undefined);
 export const DialogTitleProvider = DialogTitleContext.Provider;
 export const useDialogTitleId = () => useContext(DialogTitleContext);
+
+/** The id of the description a dialog's header writes under its title, from the title's id. */
+export const dialogDescriptionId = (titleId: string) => `${titleId}-description`;

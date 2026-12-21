@@ -389,6 +389,65 @@ const fitsAPhone = (size: 'md' | 'lg', side: 'start' | 'end'): Story => ({
   },
 });
 
+/**
+ * `width` takes a Tailwind width class for a panel past `lg` (28rem), here the 45rem of an issue
+ * panel. It replaces the width of `size`, and the screen still caps it.
+ */
+export const Width: Story = {
+  render: () => {
+    const [open, setOpen] = useState(false);
+    return (
+      <Wrap>
+        <SectionCard title="A wider panel">
+          <Button variant="secondary" onClick={() => setOpen(true)}>
+            Open the issue
+          </Button>
+        </SectionCard>
+        <Drawer open={open} onClose={() => setOpen(false)} width="w-[45rem]">
+          <Drawer.Header title="c042: GPU 2 at 86 °C" onClose={() => setOpen(false)} />
+          <Drawer.Body>
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              The panel is 45rem wide, past the 28rem of the `lg` size.
+            </p>
+          </Drawer.Body>
+        </Drawer>
+      </Wrap>
+    );
+  },
+};
+
+export const WidthChecks: Story = {
+  ...Width,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Open the issue' }));
+    const panel = await within(document.body).findByRole('dialog', {
+      name: 'c042: GPU 2 at 86 °C',
+    });
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    await expect(panel.getBoundingClientRect().width).toBe(
+      Math.min(45 * rem, document.documentElement.clientWidth)
+    );
+  },
+};
+
+/** On a phone the screen caps `width` too: the panel stops at the far edge. */
+export const WidthFitsAPhone: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  render: () => (
+    <Drawer open onClose={() => {}} width="w-[45rem]" ariaLabel="Issue">
+      <p className="p-6">A 45rem drawer on a phone.</p>
+    </Drawer>
+  ),
+  play: async () => {
+    const panel = await within(document.body).findByRole('dialog', { name: 'Issue' });
+    await waitFor(() => expect(window.innerWidth).toBeLessThanOrEqual(400));
+    await expect(panel.getBoundingClientRect().width).toBe(document.documentElement.clientWidth);
+    expectNoHorizontalOverflow();
+  },
+};
+
 export const MediumDrawerFitsAPhone: Story = {
   ...fitsAPhone('md', 'end'),
   tags: ['!dev', '!autodocs'],
@@ -514,6 +573,39 @@ export const NoBackdropOmitsOverlay: Story = {
 };
 
 const inDialog = (el: Element | null) => !!el?.closest('[role="dialog"]');
+
+/**
+ * Without a backdrop the drawer is not modal: the page beside it stays in the Tab order. The focus
+ * still moves in as it opens, but Tab and Shift+Tab leave it at either end instead of wrapping.
+ */
+export const NoBackdropKeepsThePageInTheTabOrder: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Wrap>
+      <Button variant="secondary">Page button</Button>
+      <Drawer open onClose={() => {}} withBackdrop={false}>
+        <Drawer.Header title="Issue" onClose={() => {}} />
+        <Drawer.Footer>
+          <Button size="sm">Take it</Button>
+        </Drawer.Footer>
+      </Drawer>
+    </Wrap>
+  ),
+  play: async ({ canvasElement }) => {
+    const dialog = within(await within(document.body).findByRole('dialog', { name: 'Issue' }));
+    const close = dialog.getByRole('button', { name: 'Close drawer' });
+    await waitFor(() => expect(close).toHaveFocus());
+
+    // Shift+Tab from its first control goes back to the page.
+    await userEvent.tab({ shift: true });
+    await expect(within(canvasElement).getByRole('button', { name: 'Page button' })).toHaveFocus();
+
+    // Tab from its last control leaves it too.
+    dialog.getByRole('button', { name: 'Take it' }).focus();
+    await userEvent.tab();
+    await expect(inDialog(document.activeElement)).toBe(false);
+  },
+};
 
 /**
  * A closed drawer stays out of the tab order, and closing it hands focus back
@@ -671,6 +763,42 @@ export const ShiftTabWrapsInsideTheDrawer: Story = {
     await expect(dialog.getByRole('button', { name: 'Apply' })).toHaveFocus();
     await userEvent.tab();
     await expect(dialog.getByRole('button', { name: 'Close drawer' })).toHaveFocus();
+  },
+};
+
+/**
+ * The focus can sit on an element of the drawer that is not a Tab stop (`tabindex="-1"`, a heading
+ * given the focus). From there, Tab and Shift+Tab still wrap inside the drawer: by the element's
+ * place in the document, not only from the first and the last Tab stops.
+ */
+export const TabWrapsFromAnElementOffTheTabOrder: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Wrap>
+      <Button variant="secondary">Page button</Button>
+      <Drawer open onClose={() => {}} ariaLabel="Plan">
+        <Drawer.Body>
+          <p tabIndex={-1}>Before the steps</p>
+          <Button size="sm">Apply</Button>
+          <p tabIndex={-1}>After the steps</p>
+        </Drawer.Body>
+      </Drawer>
+    </Wrap>
+  ),
+  play: async () => {
+    const dialog = within(await within(document.body).findByRole('dialog', { name: 'Plan' }));
+    const apply = dialog.getByRole('button', { name: 'Apply' });
+    await waitFor(() => expect(apply).toHaveFocus());
+
+    // Before every Tab stop of the drawer, Shift+Tab wraps to the last one.
+    dialog.getByText('Before the steps').focus();
+    await userEvent.tab({ shift: true });
+    await expect(apply).toHaveFocus();
+
+    // After every Tab stop, Tab wraps to the first one.
+    dialog.getByText('After the steps').focus();
+    await userEvent.tab();
+    await expect(apply).toHaveFocus();
   },
 };
 
@@ -1752,6 +1880,142 @@ export const FocusPropsChecks: Story = {
     );
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(canvas.getByRole('button', { name: 'Fallback' })).toHaveFocus());
+  },
+};
+
+/**
+ * `initialFocus="title"` gives the focus to the title of `Drawer.Header` as the drawer opens, so a
+ * screen reader starts on what the panel is about. The title takes the focus without being a Tab
+ * stop, and Shift+Tab from it still wraps inside the drawer.
+ */
+export const InitialFocusOnTheTitleChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open the issue</Button>
+        <Drawer open={open} onClose={() => setOpen(false)} initialFocus="title">
+          <Drawer.Header title="c042: GPU 2 at 86 °C" onClose={() => setOpen(false)} />
+          <Drawer.Body>
+            <Button size="sm">Take it</Button>
+          </Drawer.Body>
+        </Drawer>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open the issue' }));
+    const dialog = within(
+      await within(document.body).findByRole('dialog', { name: 'c042: GPU 2 at 86 °C' })
+    );
+    const title = dialog.getByRole('heading', { name: 'c042: GPU 2 at 86 °C' });
+    await waitFor(() => expect(title).toHaveFocus());
+    await expect(title).toHaveAttribute('tabindex', '-1');
+    await userEvent.tab({ shift: true });
+    await expect(dialog.getByRole('button', { name: 'Take it' })).toHaveFocus();
+  },
+};
+
+/** The description of `Drawer.Header` is the drawer's accessible description, as in `Modal`. */
+export const HeaderDescriptionDescribesTheDrawerChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Drawer open onClose={() => {}}>
+      <Drawer.Header title="c042" description="GPU 2 above 85 °C" />
+    </Drawer>
+  ),
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', { name: 'c042' });
+    await expect(dialog).toHaveAccessibleDescription('GPU 2 above 85 °C');
+  },
+};
+
+/**
+ * A title or a description longer than the panel wraps, as in `Modal.Header`: nothing is cut,
+ * and the close button stays in the panel.
+ */
+export const LongTitleWraps: Story = {
+  render: () => {
+    const [open, setOpen] = useState(false);
+    return (
+      <Wrap>
+        <SectionCard title="A long title">
+          <Button variant="secondary" onClick={() => setOpen(true)}>
+            Open the issue
+          </Button>
+        </SectionCard>
+        <Drawer open={open} onClose={() => setOpen(false)}>
+          <Drawer.Header
+            title="c042: GPU 2 above 85 °C for 12 minutes on rack R07, slot 14"
+            description="Raised by the thermal probe gpu-temp, warning since 06:42, claimed by nobody yet"
+            onClose={() => setOpen(false)}
+          />
+          <Drawer.Body>
+            <Button size="sm">Take it</Button>
+          </Drawer.Body>
+        </Drawer>
+      </Wrap>
+    );
+  },
+};
+
+export const LongTitleWrapsChecks: Story = {
+  ...LongTitleWraps,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Open the issue' }));
+    const panel = await within(document.body).findByRole('dialog', { name: /^c042/ });
+    const title = within(panel).getByRole('heading', { name: /^c042/ });
+    const description = within(panel)
+      .getByText(/^Raised by/)
+      .closest('p')!;
+    for (const text of [title, description]) {
+      // Not cut: the whole text is in the box, over more than one line.
+      await expect(text.scrollWidth).toBeLessThanOrEqual(text.clientWidth);
+      await expect(text.getClientRects().length).toBe(1);
+      await expect(text.getBoundingClientRect().height).toBeGreaterThan(
+        parseFloat(getComputedStyle(text).lineHeight) * 1.5
+      );
+    }
+    const close = within(panel)
+      .getByRole('button', { name: 'Close drawer' })
+      .getBoundingClientRect();
+    const box = panel.getBoundingClientRect();
+    await expect(close.left).toBeGreaterThanOrEqual(box.left);
+    await expect(close.right).toBeLessThanOrEqual(box.right);
+    // The wrapped title keeps the header's gap from the close button, on either side of the line.
+    const titleBox = title.getBoundingClientRect();
+    const gap = Math.max(close.left - titleBox.right, titleBox.left - close.right);
+    await expect(gap).toBeGreaterThanOrEqual(16);
+  },
+};
+
+/** A header with no description leaves the drawer undescribed: no dangling `aria-describedby`. */
+export const HeaderWithoutDescriptionChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Drawer open onClose={() => {}}>
+      <Drawer.Header title="Filters" />
+    </Drawer>
+  ),
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Filters' });
+    await expect(dialog).not.toHaveAttribute('aria-describedby');
+  },
+};
+
+/** Without `initialFocus="title"` the title is no focus target. */
+export const TitleIsNoFocusTargetByDefaultChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Drawer open onClose={() => {}}>
+      <Drawer.Header title="Filters" />
+    </Drawer>
+  ),
+  play: async () => {
+    const dialog = within(await within(document.body).findByRole('dialog', { name: 'Filters' }));
+    await expect(dialog.getByRole('heading', { name: 'Filters' })).not.toHaveAttribute('tabindex');
   },
 };
 

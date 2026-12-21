@@ -21,6 +21,7 @@ import { Popover } from './Popover';
 import { Tooltip } from './Tooltip';
 import { Combobox } from '../forms/Combobox';
 import { Input } from '../forms/Input';
+import { RadioGroup } from '../forms/Radio';
 import { Select } from '../forms/Select';
 import { Textarea } from '../forms/Textarea';
 import { SectionCard } from '../templates/SectionCard';
@@ -172,21 +173,19 @@ export const FormInModal: Story = {
         <SectionCard title="Closed it? Open it again">
           <Button onClick={() => setOpen(true)}>Edit server</Button>
         </SectionCard>
-        <Modal open={open} onClose={close} className="flex max-h-[85vh] flex-col">
+        <Modal open={open} onClose={close}>
           <Modal.Header
-            className="shrink-0"
             title="Edit server"
             description="Changes apply to the next deploy."
             onClose={close}
           />
           <form
-            className="flex min-h-0 flex-1 flex-col"
             onSubmit={(event) => {
               event.preventDefault();
               close();
             }}
           >
-            <Modal.Body className="min-h-0 flex-1 space-y-4 overflow-y-auto">
+            <Modal.Body className="space-y-4">
               <Input
                 label="Name"
                 required
@@ -204,7 +203,7 @@ export const FormInModal: Story = {
               />
               <Textarea label="Notes" rows={3} description="Visible to your team only." />
             </Modal.Body>
-            <Modal.Footer className="shrink-0 justify-between">
+            <Modal.Footer className="justify-between">
               <Button type="button" variant="ghost" intent="danger" size="sm">
                 Delete server
               </Button>
@@ -240,6 +239,115 @@ export const FormInModalChecks: Story = {
     await expect(save).toBeEnabled();
     await userEvent.clear(dialog.getByRole('textbox', { name: /^Name/ }));
     await expect(save).toBeDisabled();
+  },
+};
+
+const NODES = Array.from({ length: 60 }, (_, i) => `c${String(i + 1).padStart(3, '0')}`);
+
+/**
+ * A dialog taller than the screen stays on it: the body scrolls between the title and the
+ * buttons, and is a Tab stop while it scrolls, so the keyboard scrolls it too.
+ */
+export const TallerThanTheScreen: Story = {
+  tags: ['!autodocs'],
+  render: () => {
+    const [open, setOpen] = useState(true);
+    const close = () => setOpen(false);
+    return (
+      <Wrap>
+        <SectionCard title="Closed it? Open it again">
+          <Button onClick={() => setOpen(true)}>Power off</Button>
+        </SectionCard>
+        <Modal open={open} onClose={close}>
+          <Modal.Header
+            title="Power off 60 nodes"
+            description="Each node drains first."
+            onClose={close}
+          />
+          <Modal.Body>
+            <ul className="space-y-1 text-sm text-gray-600 dark:text-gray-400">
+              {NODES.map((node) => (
+                <li key={node}>{node}: no job running</li>
+              ))}
+            </ul>
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="secondary" size="sm" onClick={close}>
+              Cancel
+            </Button>
+            <Button size="sm" onClick={close}>
+              Confirm
+            </Button>
+          </Modal.Footer>
+        </Modal>
+      </Wrap>
+    );
+  },
+};
+
+// The title and the buttons are on screen, and the body between them scrolls, as a Tab stop.
+const expectBodyScrollsOnScreen = async (dialog: HTMLElement) => {
+  const scope = within(dialog);
+  const title = scope.getByRole('heading', { name: 'Power off 60 nodes' });
+  const confirm = scope.getByRole('button', { name: 'Confirm' });
+  const body = scope.getByText('c001: no job running').closest('ul')!.parentElement!;
+  await expect(title.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+  await expect(confirm.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
+  await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+  await waitFor(() => expect(body).toHaveAttribute('tabindex', '0'));
+};
+
+export const TallerThanTheScreenChecks: Story = {
+  ...TallerThanTheScreen,
+  tags: ['!dev', '!autodocs'],
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Power off 60 nodes' });
+    await expectBodyScrollsOnScreen(dialog);
+  },
+};
+
+/** A `<form>` around the body and the footer lays them out the same way. */
+export const TallFormStaysOnScreenChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Modal open onClose={() => {}}>
+      <Modal.Header title="Power off 60 nodes" />
+      <form onSubmit={(event) => event.preventDefault()}>
+        <Modal.Body>
+          <ul className="space-y-1 text-sm">
+            {NODES.map((node) => (
+              <li key={node}>{node}: no job running</li>
+            ))}
+          </ul>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button type="submit" size="sm">
+            Confirm
+          </Button>
+        </Modal.Footer>
+      </form>
+    </Modal>
+  ),
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Power off 60 nodes' });
+    await expectBodyScrollsOnScreen(dialog);
+  },
+};
+
+/** A `<form>` that lays itself out (a grid here) keeps its own layout: the column is a default only. */
+export const FormWithItsOwnLayoutKeepsItChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Modal open onClose={() => {}} ariaLabel="Address">
+      <form className="grid grid-cols-2 gap-4 p-5" onSubmit={(event) => event.preventDefault()}>
+        <Input label="City" />
+        <Input label="Postcode" />
+      </form>
+    </Modal>
+  ),
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Address' });
+    await expect(getComputedStyle(dialog.querySelector('form')!).display).toBe('grid');
   },
 };
 
@@ -810,6 +918,45 @@ export const TabStaysInsideTheModal: Story = {
   },
 };
 
+/**
+ * A radio group is one Tab stop, its checked radio: last in the modal, Tab from it wraps to the first
+ * control, even when the checked radio is not the group's last radio.
+ */
+export const TabWrapsFromARadioGroupChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Wrap>
+      <Button variant="secondary">After</Button>
+      <Modal open onClose={() => {}} ariaLabel="Power">
+        <Modal.Body className="space-y-4">
+          <Button size="sm">Apply</Button>
+          <RadioGroup
+            legend="State"
+            defaultValue="on"
+            options={[
+              { value: 'on', label: 'On' },
+              { value: 'off', label: 'Off' },
+              { value: 'cycle', label: 'Cycle' },
+            ]}
+          />
+        </Modal.Body>
+      </Modal>
+    </Wrap>
+  ),
+  play: async () => {
+    const dialog = within(await within(document.body).findByRole('dialog', { name: 'Power' }));
+    const apply = dialog.getByRole('button', { name: 'Apply' });
+    const on = dialog.getByRole('radio', { name: 'On' });
+
+    on.focus();
+    await userEvent.tab();
+    await expect(apply).toHaveFocus();
+
+    await userEvent.tab({ shift: true });
+    await expect(on).toHaveFocus();
+  },
+};
+
 /** However the modal closes, focus goes back to the button that opened it. */
 export const FocusReturnsToTheTrigger: Story = {
   tags: ['!dev', '!autodocs'],
@@ -1347,6 +1494,77 @@ export const ReturnFocusChecks: Story = {
     await waitFor(() =>
       expect(within(canvasElement).getByRole('button', { name: 'Fallback' })).toHaveFocus()
     );
+  },
+};
+
+/** `Modal.Alert` takes `returnFocus` too: the focus goes there on close, over its opener. */
+export const AlertReturnFocusChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    const claim = useRef<HTMLButtonElement>(null);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Take over</Button>
+        <Button ref={claim} variant="secondary">
+          Claimed by alice
+        </Button>
+        <Modal.Alert
+          open={open}
+          onClose={() => setOpen(false)}
+          intent="warning"
+          title="Take the claim over?"
+          cancelLabel="Keep"
+          returnFocus={claim}
+        />
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Take over' }));
+    await within(document.body).findByRole('alertdialog', { name: 'Take the claim over?' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Claimed by alice' })).toHaveFocus()
+    );
+  },
+};
+
+/** The description of `Modal.Header` is the dialog's accessible description. */
+export const HeaderDescriptionDescribesTheDialogChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Modal open onClose={() => {}}>
+      <Modal.Header title="Take over" description="Say why you take the claim over." />
+      <Modal.Body>
+        <Input label="Reason" />
+      </Modal.Body>
+    </Modal>
+  ),
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Take over' });
+    await expect(dialog).toHaveAccessibleDescription('Say why you take the claim over.');
+  },
+};
+
+/** `ariaDescribedBy` names what describes the dialog, over the header's description. */
+export const AriaDescribedByWinsChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Modal open onClose={() => {}} ariaDescribedBy="power-impact">
+      <Modal.Header title="Power off" description="96 nodes" />
+      <Modal.Body>
+        <ul id="power-impact">
+          <li>12 jobs stop.</li>
+        </ul>
+      </Modal.Body>
+    </Modal>
+  ),
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Power off' });
+    await expect(dialog).toHaveAccessibleDescription('12 jobs stop.');
   },
 };
 

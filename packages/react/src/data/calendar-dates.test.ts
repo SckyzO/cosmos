@@ -11,63 +11,66 @@ import {
   weekStart,
 } from './calendar-dates';
 
-// Every date here is built from local components, like the helpers read them,
-// so the tests do not depend on the machine's time zone.
+// The helpers read UTC fields only, so the tests do not depend on the machine's time zone.
+// A wall-clock reading (`wallClock.ts`) from its parts, as the helpers take one: the parts are its
+// UTC fields. `wall(2026, 4, 7, 9, 30)` is 7 May 2026, 09:30 on the clock.
+const wall = (y: number, m: number, d = 1, h = 0, min = 0, s = 0, ms = 0) =>
+  new Date(Date.UTC(y, m, d, h, min, s, ms));
 
 describe('isoDate', () => {
   it('formats YYYY-MM-DD with zero padding', () => {
-    expect(isoDate(new Date(2024, 0, 5))).toBe('2024-01-05');
-    expect(isoDate(new Date(2024, 11, 31))).toBe('2024-12-31');
+    expect(isoDate(wall(2024, 0, 5))).toBe('2024-01-05');
+    expect(isoDate(wall(2024, 11, 31))).toBe('2024-12-31');
   });
 
-  it('is local time: the last minute of a day stays that day', () => {
-    expect(isoDate(new Date(2024, 5, 9, 23, 59, 59))).toBe('2024-06-09');
-    expect(isoDate(new Date(2024, 5, 10, 0, 0, 0))).toBe('2024-06-10');
+  it('reads the clock: the last minute of a day stays that day', () => {
+    expect(isoDate(wall(2024, 5, 9, 23, 59, 59))).toBe('2024-06-09');
+    expect(isoDate(wall(2024, 5, 10, 0, 0, 0))).toBe('2024-06-10');
   });
 });
 
 describe('sameDay', () => {
   it('ignores the time of day', () => {
-    expect(sameDay(new Date(2024, 2, 8, 0, 0), new Date(2024, 2, 8, 23, 59))).toBe(true);
+    expect(sameDay(wall(2024, 2, 8, 0, 0), wall(2024, 2, 8, 23, 59))).toBe(true);
   });
 
   it('tells apart days, months and years', () => {
-    const day = new Date(2024, 2, 8);
-    expect(sameDay(day, new Date(2024, 2, 9))).toBe(false);
-    expect(sameDay(day, new Date(2024, 3, 8))).toBe(false);
-    expect(sameDay(day, new Date(2025, 2, 8))).toBe(false);
+    const day = wall(2024, 2, 8);
+    expect(sameDay(day, wall(2024, 2, 9))).toBe(false);
+    expect(sameDay(day, wall(2024, 3, 8))).toBe(false);
+    expect(sameDay(day, wall(2025, 2, 8))).toBe(false);
   });
 });
 
 describe('isoWeekday', () => {
   it('counts from Monday = 0 to Sunday = 6', () => {
     // 2024-01-01 is a Monday.
-    const week = Array.from({ length: 7 }, (_, i) => isoWeekday(new Date(2024, 0, 1 + i)));
+    const week = Array.from({ length: 7 }, (_, i) => isoWeekday(wall(2024, 0, 1 + i)));
     expect(week).toEqual([0, 1, 2, 3, 4, 5, 6]);
   });
 
   it('puts Sunday last, not first', () => {
-    expect(new Date(2024, 0, 7).getDay()).toBe(0);
-    expect(isoWeekday(new Date(2024, 0, 7))).toBe(6);
+    expect(wall(2024, 0, 7).getUTCDay()).toBe(0);
+    expect(isoWeekday(wall(2024, 0, 7))).toBe(6);
   });
 });
 
 describe('addDays', () => {
   it('moves by whole days, across a month and a year end', () => {
-    expect(addDays(new Date(2026, 4, 7), 3)).toEqual(new Date(2026, 4, 10));
-    expect(addDays(new Date(2026, 4, 30), 3)).toEqual(new Date(2026, 5, 2));
-    expect(addDays(new Date(2025, 11, 30), 3)).toEqual(new Date(2026, 0, 2));
-    expect(addDays(new Date(2026, 0, 2), -3)).toEqual(new Date(2025, 11, 30));
+    expect(addDays(wall(2026, 4, 7), 3)).toEqual(wall(2026, 4, 10));
+    expect(addDays(wall(2026, 4, 30), 3)).toEqual(wall(2026, 5, 2));
+    expect(addDays(wall(2025, 11, 30), 3)).toEqual(wall(2026, 0, 2));
+    expect(addDays(wall(2026, 0, 2), -3)).toEqual(wall(2025, 11, 30));
   });
 
   it('returns midnight, whatever the time it was given', () => {
-    expect(addDays(new Date(2026, 4, 7, 15, 40), 1)).toEqual(new Date(2026, 4, 8));
-    expect(addDays(new Date(2026, 4, 7, 15, 40), 0)).toEqual(new Date(2026, 4, 7));
+    expect(addDays(wall(2026, 4, 7, 15, 40), 1)).toEqual(wall(2026, 4, 8));
+    expect(addDays(wall(2026, 4, 7, 15, 40), 0)).toEqual(wall(2026, 4, 7));
   });
 
   it('counts days, not 24 hours, on a day the clocks change', () => {
     // 8 March 2026 has 23 hours in New York, 29 March 2026 in Paris, 5 April 2026 in Auckland:
-    // in whichever zone this runs, a day later is the next date at 00:00, never 23:00 or 01:00.
+    // on the clock, a day later is the next date at 00:00, never 23:00 or 01:00.
     for (const [month, date] of [
       [2, 7],
       [2, 28],
@@ -75,53 +78,53 @@ describe('addDays', () => {
       [9, 24],
       [9, 31],
     ]) {
-      const next = addDays(new Date(2026, month, date), 1);
-      expect([next.getHours(), next.getMinutes()]).toEqual([0, 0]);
-      expect(next.getDate()).toBe(new Date(2026, month, date + 1).getDate());
+      const next = addDays(wall(2026, month, date), 1);
+      expect([next.getUTCHours(), next.getUTCMinutes()]).toEqual([0, 0]);
+      expect(next.getUTCDate()).toBe(wall(2026, month, date + 1).getUTCDate());
     }
   });
 });
 
 describe('startOfDay and startOfMonth', () => {
   it('cut a date back to its midnight and to the 1st', () => {
-    expect(startOfDay(new Date(2026, 4, 7, 23, 59, 59, 999))).toEqual(new Date(2026, 4, 7));
-    expect(startOfMonth(new Date(2026, 4, 31, 12))).toEqual(new Date(2026, 4, 1));
+    expect(startOfDay(wall(2026, 4, 7, 23, 59, 59, 999))).toEqual(wall(2026, 4, 7));
+    expect(startOfMonth(wall(2026, 4, 31, 12))).toEqual(wall(2026, 4, 1));
   });
 });
 
 describe('weekStart and weekDays', () => {
   it('start the week on the Monday on or before the date, at midnight', () => {
-    expect(weekStart(new Date(2026, 4, 7, 15, 30))).toEqual(new Date(2026, 4, 4));
-    expect(weekStart(new Date(2026, 4, 4))).toEqual(new Date(2026, 4, 4));
+    expect(weekStart(wall(2026, 4, 7, 15, 30))).toEqual(wall(2026, 4, 4));
+    expect(weekStart(wall(2026, 4, 4))).toEqual(wall(2026, 4, 4));
   });
 
   it('put a Sunday at the end of its week, not at the start of the next', () => {
-    expect(weekStart(new Date(2026, 4, 10))).toEqual(new Date(2026, 4, 4));
-    expect(weekStart(new Date(2026, 4, 11))).toEqual(new Date(2026, 4, 11));
+    expect(weekStart(wall(2026, 4, 10))).toEqual(wall(2026, 4, 4));
+    expect(weekStart(wall(2026, 4, 11))).toEqual(wall(2026, 4, 11));
   });
 
   it('cross a month and a year end', () => {
-    expect(weekStart(new Date(2026, 0, 1))).toEqual(new Date(2025, 11, 29));
-    expect(weekStart(new Date(2026, 4, 1))).toEqual(new Date(2026, 3, 27));
+    expect(weekStart(wall(2026, 0, 1))).toEqual(wall(2025, 11, 29));
+    expect(weekStart(wall(2026, 4, 1))).toEqual(wall(2026, 3, 27));
   });
 
   it('list seven consecutive days, Monday first', () => {
-    const days = weekDays(new Date(2025, 11, 31, 9));
+    const days = weekDays(wall(2025, 11, 31, 9));
     expect(days).toHaveLength(7);
-    expect(days.map((d) => d.getDay())).toEqual([1, 2, 3, 4, 5, 6, 0]);
-    expect(days[0]).toEqual(new Date(2025, 11, 29));
-    expect(days[6]).toEqual(new Date(2026, 0, 4));
-    expect(days.every((d) => d.getHours() === 0 && d.getMinutes() === 0)).toBe(true);
+    expect(days.map((d) => d.getUTCDay())).toEqual([1, 2, 3, 4, 5, 6, 0]);
+    expect(days[0]).toEqual(wall(2025, 11, 29));
+    expect(days[6]).toEqual(wall(2026, 0, 4));
+    expect(days.every((d) => d.getUTCHours() === 0 && d.getUTCMinutes() === 0)).toBe(true);
   });
 
   it('stay a week of seven dates when the clocks change in it', () => {
     // 8 March 2026 (New York), 29 March (Paris), 5 April (Auckland), 25 October (Paris).
-    for (const sunday of [new Date(2026, 2, 8), new Date(2026, 2, 29), new Date(2026, 3, 5)]) {
+    for (const sunday of [wall(2026, 2, 8), wall(2026, 2, 29), wall(2026, 3, 5)]) {
       const days = weekDays(sunday);
       expect(days[6]).toEqual(sunday);
-      expect(days.map((d) => d.getDate())).toEqual(
+      expect(days.map((d) => d.getUTCDate())).toEqual(
         Array.from({ length: 7 }, (_, i) =>
-          new Date(2026, sunday.getMonth(), sunday.getDate() - 6 + i).getDate()
+          wall(2026, sunday.getUTCMonth(), sunday.getUTCDate() - 6 + i).getUTCDate()
         )
       );
     }
@@ -129,7 +132,7 @@ describe('weekStart and weekDays', () => {
 });
 
 describe('createCalendarFormats', () => {
-  const thursday = new Date(2026, 4, 7);
+  const thursday = wall(2026, 4, 7);
 
   it('formats in en-US', () => {
     const fmt = createCalendarFormats('en-US');
@@ -164,10 +167,10 @@ describe('createCalendarFormats', () => {
     expect(createCalendarFormats('de-DE').weekdays[6]).toMatch(/^So/);
   });
 
-  it('is local time: the last minute of a day stays that day', () => {
+  it('reads the clock: the last minute of a day stays that day', () => {
     const fmt = createCalendarFormats('en-US');
-    expect(fmt.fullDate(new Date(2026, 4, 7, 23, 59, 59))).toBe('Thursday, May 7, 2026');
-    expect(fmt.fullDate(new Date(2026, 4, 8, 0, 0, 0))).toBe('Friday, May 8, 2026');
+    expect(fmt.fullDate(wall(2026, 4, 7, 23, 59, 59))).toBe('Thursday, May 7, 2026');
+    expect(fmt.fullDate(wall(2026, 4, 8, 0, 0, 0))).toBe('Friday, May 8, 2026');
   });
 
   it('follows the runtime default locale when none is given', () => {
@@ -203,15 +206,29 @@ describe('createCalendarFormats', () => {
 
     it('is the hour and the minutes in the locale', () => {
       const en = createCalendarFormats('en-US');
-      expect(plain(en.time(new Date(2026, 4, 7, 9, 30)))).toBe('9:30 AM');
-      expect(plain(en.time(new Date(2026, 4, 7, 14, 5)))).toBe('2:05 PM');
-      expect(plain(en.time(new Date(2026, 4, 7, 0, 0)))).toBe('12:00 AM');
-      expect(createCalendarFormats('fr-FR').time(new Date(2026, 4, 7, 14, 5))).toBe('14:05');
-      expect(createCalendarFormats('de-DE').time(new Date(2026, 4, 7, 9, 30))).toBe('9:30');
+      expect(plain(en.time(wall(2026, 4, 7, 9, 30)))).toBe('9:30 AM');
+      expect(plain(en.time(wall(2026, 4, 7, 14, 5)))).toBe('2:05 PM');
+      expect(plain(en.time(wall(2026, 4, 7, 0, 0)))).toBe('12:00 AM');
+      expect(createCalendarFormats('fr-FR').time(wall(2026, 4, 7, 14, 5))).toBe('14:05');
+      expect(createCalendarFormats('de-DE').time(wall(2026, 4, 7, 9, 30))).toBe('09:30');
+    });
+
+    it('is written as the ranges of the same calendar write it', () => {
+      // A chip of the month and a block of the week show one format: `08:00` and `08:00–10:30`
+      // in en-GB, `8:00` and `8:00–10:30` in es-ES, never `8:00` next to `08:00–10:30`.
+      const start = wall(2026, 4, 7, 8);
+      const end = wall(2026, 4, 7, 10, 30);
+      const range = /^(\S+)\s*[–-]\s*(\S+)/;
+      for (const locale of ['en-GB', 'es-ES', 'fr-FR', 'de-DE', 'it-IT', 'zh-CN']) {
+        const fmt = createCalendarFormats(locale);
+        const [, from, to] = plain(fmt.timeRange(start, end)).match(range) ?? [];
+        expect([fmt.time(start), fmt.time(end)], locale).toEqual([from, to]);
+      }
+      expect(createCalendarFormats('en-GB').time(start)).toBe('08:00');
     });
 
     it('is local time', () => {
-      expect(plain(createCalendarFormats('en-US').time(new Date(2026, 4, 7, 23, 59, 59)))).toBe(
+      expect(plain(createCalendarFormats('en-US').time(wall(2026, 4, 7, 23, 59, 59)))).toBe(
         '11:59 PM'
       );
     });
@@ -220,7 +237,7 @@ describe('createCalendarFormats', () => {
   describe('timeRange, hour and dateRange', () => {
     // ICU writes thin and narrow no-break spaces around the dash and before AM and PM.
     const plain = (text: string) => text.replace(/[\u202f\u2009\u00a0]/g, ' ');
-    const at = (h: number, m = 0, d = 7) => new Date(2026, 4, d, h, m);
+    const at = (h: number, m = 0, d = 7) => wall(2026, 4, d, h, m);
 
     it('writes the time of an event from its start to its end', () => {
       const en = createCalendarFormats('en-US');
@@ -246,48 +263,46 @@ describe('createCalendarFormats', () => {
 
     it('folds the repeated parts of a range of dates', () => {
       const en = createCalendarFormats('en-US');
-      expect(plain(en.dateRange(new Date(2026, 4, 4), new Date(2026, 4, 10)))).toBe(
-        'May 4 – 10, 2026'
-      );
-      expect(plain(en.dateRange(new Date(2026, 3, 27), new Date(2026, 4, 3)))).toBe(
-        'Apr 27 – May 3, 2026'
-      );
-      expect(plain(en.dateRange(new Date(2025, 11, 29), new Date(2026, 0, 4)))).toBe(
+      expect(plain(en.dateRange(wall(2026, 4, 4), wall(2026, 4, 10)))).toBe('May 4 – 10, 2026');
+      expect(plain(en.dateRange(wall(2026, 3, 27), wall(2026, 4, 3)))).toBe('Apr 27 – May 3, 2026');
+      expect(plain(en.dateRange(wall(2025, 11, 29), wall(2026, 0, 4)))).toBe(
         'Dec 29, 2025 – Jan 4, 2026'
       );
     });
 
     it('is one date when the two are the same day, and keeps the Gregorian calendar', () => {
       const en = createCalendarFormats('en-US');
-      expect(en.dateRange(new Date(2026, 4, 4), new Date(2026, 4, 4))).toBe('May 4, 2026');
+      expect(en.dateRange(wall(2026, 4, 4), wall(2026, 4, 4))).toBe('May 4, 2026');
       expect(
-        createCalendarFormats('th-TH').dateRange(new Date(2026, 4, 4), new Date(2026, 4, 10))
+        createCalendarFormats('th-TH').dateRange(wall(2026, 4, 4), wall(2026, 4, 10))
       ).not.toContain('2569');
     });
 
     it('names the dates in the locale', () => {
-      expect(
-        createCalendarFormats('fr-FR').dateRange(new Date(2026, 4, 4), new Date(2026, 4, 10))
-      ).toMatch(/4.*10 mai 2026/);
+      expect(createCalendarFormats('fr-FR').dateRange(wall(2026, 4, 4), wall(2026, 4, 10))).toMatch(
+        /4.*10 mai 2026/
+      );
     });
   });
 
   describe('dayNumber', () => {
     it('is the bare number, unpadded', () => {
       const fmt = createCalendarFormats('en-US');
-      expect(fmt.dayNumber(new Date(2026, 4, 1))).toBe('1');
-      expect(fmt.dayNumber(new Date(2026, 4, 31))).toBe('31');
+      expect(fmt.dayNumber(wall(2026, 4, 1))).toBe('1');
+      expect(fmt.dayNumber(wall(2026, 4, 31))).toBe('31');
     });
 
     it('drops the day suffix some locales add', () => {
       // `Intl` formats a lone day as `7日` in Japanese.
-      expect(new Intl.DateTimeFormat('ja-JP', { day: 'numeric' }).format(thursday)).toBe('7日');
+      expect(
+        new Intl.DateTimeFormat('ja-JP', { day: 'numeric', timeZone: 'UTC' }).format(thursday)
+      ).toBe('7日');
       expect(createCalendarFormats('ja-JP').dayNumber(thursday)).toBe('7');
     });
 
     it('uses the digits of the locale', () => {
       expect(createCalendarFormats('ar-EG').dayNumber(thursday)).toBe('٧');
-      expect(createCalendarFormats('en-u-nu-arab').dayNumber(new Date(2026, 4, 12))).toBe('١٢');
+      expect(createCalendarFormats('en-u-nu-arab').dayNumber(wall(2026, 4, 12))).toBe('١٢');
     });
   });
 

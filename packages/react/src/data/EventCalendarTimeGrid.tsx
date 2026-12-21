@@ -5,11 +5,14 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type FocusEvent,
   type KeyboardEvent,
+  type Ref,
 } from 'react';
 import { directionOf } from '../hooks/direction';
 import { useElementWidth } from '../hooks/useElementWidth';
+import { mergeRefs } from '../ui/mergeRefs';
 import { isoDate, isoWeekday, sameDay, startOfDay, type CalendarFormats } from './calendar-dates';
 import {
   DAY_MINUTES,
@@ -35,6 +38,7 @@ import {
 } from './calendar-grid';
 import type { CalendarEvent } from './EventCalendar';
 import type { EventCalendarLabels } from './labels';
+import { wallDate } from './wallClock';
 import {
   DayEventsPopover,
   EventChip,
@@ -64,6 +68,10 @@ const GRID_LINES = [
 const MORE_ROOM = 32;
 // An event shorter than this has no room for a second line: the title and the time share one.
 const ONE_LINE_BELOW = 38;
+// A line of a block's text (`text-xs`, `leading-snug`) and the block's padding, in px, at the
+// default text size: what the title of a taller block may take, once the time has its line.
+const BLOCK_LINE = 16.5;
+const BLOCK_PADDING = 4;
 const SLOT_HEIGHT = minutesToPx(SLOT_MINUTES);
 
 const CURSOR_KEYS = new Set<string>([
@@ -78,7 +86,7 @@ const CURSOR_KEYS = new Set<string>([
 ]);
 
 const slotStart = (day: Date, minutes: number) =>
-  new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, minutes);
+  wallDate(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), 0, minutes);
 
 const ROUND = { none: 'rounded-md', before: 'rounded-b-md', after: 'rounded-t-md', both: '' };
 
@@ -100,6 +108,8 @@ const TimedEvent = ({
 }) => {
   const intent = event.intent ?? 'brand';
   const oneLine = height < ONE_LINE_BELOW;
+  // The title wraps over the lines the block has, the last one left to the time.
+  const titleLines = Math.max(1, Math.floor((height - BLOCK_PADDING) / BLOCK_LINE) - 1);
   const start = fmt.time(event.start);
   const range = event.end ? fmt.timeRange(event.start, event.end) : start;
   const className = clsx(
@@ -111,13 +121,23 @@ const TimedEvent = ({
   );
   const content = (
     <>
-      <span className={clsx('truncate font-medium', oneLine && 'min-w-0')}>
+      <span
+        className={clsx(
+          'font-medium',
+          oneLine
+            ? 'min-w-0 truncate'
+            : // A block narrower than 6rem (events side by side) wraps at spaces only: cutting
+              // its words would leave a letter or two on a line of their own.
+              'line-clamp-(--title-lines) min-h-0 @min-[6rem]:break-words'
+        )}
+        style={oneLine ? undefined : ({ '--title-lines': titleLines } as CSSProperties)}
+      >
         <bdi>{event.title}</bdi>
       </span>
       <span
         className={clsx(
-          'text-2xs truncate text-gray-600 tabular-nums dark:text-gray-300',
-          oneLine && 'shrink-0 @max-[6rem]:hidden'
+          'text-2xs shrink-0 truncate text-gray-600 tabular-nums dark:text-gray-300',
+          oneLine && '@max-[6rem]:hidden'
         )}
       >
         <bdi>{oneLine ? start : range}</bdi>
@@ -147,7 +167,10 @@ const TimedEvent = ({
 };
 
 export type EventCalendarTimeGridProps = {
-  /** The days to draw, consecutive, at 00:00: seven for a week, one for a day. */
+  /**
+   * The days to draw, consecutive, at 00:00: seven for a week, one for a day. Every date the grid
+   * takes and gives is a clock reading (`wallClock.ts`).
+   */
   days: Date[];
   events: CalendarEvent[];
   /** The current moment: the line sits at its time, on its day. */
@@ -165,6 +188,8 @@ export type EventCalendarTimeGridProps = {
   onSlotClick?: (start: Date, info: { allDay: boolean }) => void;
   /** The keyboard cursor went to a day that is not drawn: show it. */
   onShowDay: (date: Date) => void;
+  /** The area that scrolls the hours, the grid's one tab stop. */
+  gridRef?: Ref<HTMLDivElement>;
 };
 
 export const EventCalendarTimeGrid = ({
@@ -180,8 +205,10 @@ export const EventCalendarTimeGrid = ({
   onDayClick,
   onSlotClick,
   onShowDay,
+  gridRef,
 }: EventCalendarTimeGridProps) => {
   const scroller = useRef<HTMLDivElement>(null);
+  const scrollerRef = useMemo(() => mergeRefs(scroller, gridRef), [gridRef]);
   const top = useRef<HTMLDivElement>(null);
   const firstColumn = useRef<HTMLDivElement>(null);
   const cursorBox = useRef<HTMLDivElement>(null);
@@ -322,7 +349,7 @@ export const EventCalendarTimeGrid = ({
   return (
     <>
       <div
-        ref={scroller}
+        ref={scrollerRef}
         role="group"
         aria-label={label}
         tabIndex={0}
@@ -415,7 +442,8 @@ export const EventCalendarTimeGrid = ({
                   'pointer-events-none relative m-0 grid list-none gap-y-0.5 p-0',
                   COLUMNS[count]
                 )}
-                style={{ gridAutoRows: 22, minHeight: 22 }}
+                // A lane is as tall as the tallest title in it, one line at least.
+                style={{ gridAutoRows: 'minmax(22px, auto)', minHeight: 22 }}
               >
                 {bars.map((bar) => {
                   const event = events[bar.index];

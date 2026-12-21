@@ -49,6 +49,87 @@ export const WithError: Story = {
   args: { label: 'Due date', error: 'Date must be in the future.' },
 };
 
+/**
+ * The error describes the trigger, which is marked invalid, and an `aria-describedby` of the host's
+ * is read after it.
+ */
+export const ErrorDescribesTheTrigger: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...WithError.args, 'aria-describedby': 'due-hint' },
+  render: (args) => (
+    <>
+      <p id="due-hint">Plans start on a working day.</p>
+      <DatePicker {...args} />
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole('button', { name: /Due date/ });
+    await expect(trigger).toHaveAttribute('aria-invalid', 'true');
+    await expect(trigger).toHaveAccessibleDescription(
+      'Date must be in the future. Plans start on a working day.'
+    );
+  },
+};
+
+/** A range's two triggers are both described by the error, and both invalid. */
+export const RangeErrorDescribesBothTriggers: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { mode: 'range', label: 'Window', error: 'A plan lasts 7 days at most.' },
+  play: async ({ canvas }) => {
+    const triggers = canvas.getAllByRole('button', { expanded: false });
+    await expect(triggers).toHaveLength(2);
+    for (const trigger of triggers) {
+      await expect(trigger).toHaveAttribute('aria-invalid', 'true');
+      await expect(trigger).toHaveAccessibleDescription('A plan lasts 7 days at most.');
+    }
+  },
+};
+
+/** A description describes the trigger too, which is not invalid without an error. */
+export const DescriptionDescribesTheTrigger: Story = {
+  ...WithDescription,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ args, canvas }) => {
+    const trigger = canvas.getByRole('button', { expanded: false });
+    await expect(trigger).not.toHaveAttribute('aria-invalid');
+    await expect(trigger).toHaveAccessibleDescription(args.description!);
+  },
+};
+
+/** `weekStartsOn={1}`: the calendar starts its weeks on Monday, as `EventCalendar` does. */
+export const WeekStartsOnMonday: Story = {
+  args: { label: 'Start date', weekStartsOn: 1, defaultValue: new Date(2026, 4, 7) },
+};
+
+// The weekdays of the open calendar, in their order. Their row is hidden from assistive technology
+// (each day's name says its weekday), so they are read from the markup.
+const weekdays = (calendar: HTMLElement) =>
+  [...calendar.querySelectorAll('thead th[aria-label]')].map((day) =>
+    day.getAttribute('aria-label')
+  );
+
+/** Monday first with `weekStartsOn={1}`; `weekStartsOn={0}` wins over a Monday-first locale. */
+export const WeekStartsOnChecks: Story = {
+  ...WeekStartsOnMonday,
+  tags: ['!dev', '!autodocs'],
+  render: (args) => (
+    <>
+      <DatePicker {...args} />
+      <DatePicker label="Sunday first" calendarLocale={fr} weekStartsOn={0} />
+    </>
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /Start date/ }));
+    let calendar = await within(document.body).findByRole('dialog');
+    await expect(weekdays(calendar)[0]).toBe('Monday');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(within(document.body).queryByRole('dialog')).toBeNull());
+    await userEvent.click(canvas.getByRole('button', { name: /Sunday first/ }));
+    calendar = await within(document.body).findByRole('dialog');
+    await expect(weekdays(calendar)[0]).toBe('dimanche');
+  },
+};
+
 export const Disabled: Story = {
   args: { label: 'Locked', disabled: true, defaultValue: new Date() },
 };
