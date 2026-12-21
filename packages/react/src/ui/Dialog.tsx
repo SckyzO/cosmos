@@ -103,9 +103,10 @@ export const Dialog = ({
         className={clsx(
           // A column no taller than the screen: `Modal.Body` shrinks and scrolls between the header
           // and the footer, in a `<form>` around them too. Content laid out otherwise scrolls with
-          // the panel, so nothing is out of reach.
+          // the panel, so nothing is out of reach. The form's column has no specificity (`:where`):
+          // a form that lays itself out (a grid) keeps its own classes.
           'relative flex w-full flex-col overflow-x-hidden overflow-y-auto border border-gray-200 bg-white shadow-2xl transition-[opacity,scale] dark:border-gray-800 dark:bg-gray-900',
-          '[&>form]:flex [&>form]:min-h-0 [&>form]:flex-col',
+          '[:where(&>form)]:flex [:where(&>form)]:min-h-0 [:where(&>form)]:flex-col',
           // Fades in and scales up from 95%, over the base duration easing out (from the first
           // frame, `starting:`); fades out and shrinks back over the shorter exit, easing in.
           open

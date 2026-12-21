@@ -333,6 +333,23 @@ export const TallFormStaysOnScreenChecks: Story = {
   },
 };
 
+/** A `<form>` that lays itself out (a grid here) keeps its own layout: the column is a default only. */
+export const FormWithItsOwnLayoutKeepsItChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Modal open onClose={() => {}} ariaLabel="Address">
+      <form className="grid grid-cols-2 gap-4 p-5" onSubmit={(event) => event.preventDefault()}>
+        <Input label="City" />
+        <Input label="Postcode" />
+      </form>
+    </Modal>
+  ),
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Address' });
+    await expect(getComputedStyle(dialog.querySelector('form')!).display).toBe('grid');
+  },
+};
+
 export const FullScreen: Story = {
   render: () => {
     const [open, setOpen] = useState(false);
