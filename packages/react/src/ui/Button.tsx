@@ -50,17 +50,14 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const VARIANT_CLASS: Record<ButtonVariant, Record<ButtonIntent, string>> = {
+  // A primary's disabled look comes from `PRIMARY_DISABLED` or `PRIMARY_LOADING`.
   primary: {
-    brand:
-      'bg-brand-500 hover:bg-brand-600 text-white shadow-sm disabled:bg-brand-500/50 disabled:cursor-not-allowed',
+    brand: 'bg-brand-500 hover:bg-brand-600 text-white shadow-sm disabled:cursor-not-allowed',
     // Dark text on the green fill: white on green-500 is about 2.3:1, under 4.5:1.
-    success:
-      'bg-green-500 hover:bg-green-600 text-gray-900 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed',
+    success: 'bg-green-500 hover:bg-green-600 text-gray-900 shadow-sm disabled:cursor-not-allowed',
     // Dark text on the amber fill too (8.31:1), the pair of `Badge` `solid` and `Ribbon`.
-    warning:
-      'bg-amber-500 hover:bg-amber-600 text-gray-900 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed',
-    danger:
-      'bg-red-600 hover:bg-red-700 text-white shadow-sm disabled:opacity-50 disabled:cursor-not-allowed',
+    warning: 'bg-amber-500 hover:bg-amber-600 text-gray-900 shadow-sm disabled:cursor-not-allowed',
+    danger: 'bg-red-600 hover:bg-red-700 text-white shadow-sm disabled:cursor-not-allowed',
   },
   secondary: {
     brand:
@@ -105,6 +102,19 @@ const VARIANT_CLASS: Record<ButtonVariant, Record<ButtonIntent, string>> = {
     danger:
       'text-red-700 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 disabled:opacity-50 disabled:cursor-not-allowed',
   },
+};
+
+// A disabled primary, whatever its intent: a neutral grey fill with grey text and no shadow. The
+// accent at half strength still looked clickable next to a disabled secondary button.
+const PRIMARY_DISABLED =
+  'disabled:bg-gray-100 disabled:text-gray-400 disabled:shadow-none dark:disabled:bg-gray-800 dark:disabled:text-gray-500';
+
+// A loading primary is disabled too, but busy rather than refused: it keeps its colour, faded.
+const PRIMARY_LOADING: Record<ButtonIntent, string> = {
+  brand: 'disabled:bg-brand-500/50',
+  success: 'disabled:opacity-50',
+  warning: 'disabled:opacity-50',
+  danger: 'disabled:opacity-50',
 };
 
 // Text size and the gap to the icon: all `variant="link"` takes from `size`.
@@ -177,18 +187,20 @@ export const BUTTON_ICON_SIZE: Record<ButtonSize, string> = {
 /**
  * The classes of a Button, without a `className`: `Button` and a drawn `Menu.Trigger` both call it,
  * so there is one look. It lives in this file, not its own: an app that imports `Button` ships
- * `ui/Button.js` alone (`react-dist.spec.ts`).
+ * `ui/Button.js` alone (`react-dist.spec.ts`). `loading` keeps a disabled primary in its colour.
  */
 export const buttonClass = ({
   variant,
   intent,
   size,
   shape,
+  loading = false,
 }: {
   variant: ButtonVariant;
   intent: ButtonIntent;
   size: ButtonSize;
   shape: ButtonShape;
+  loading?: boolean;
 }): string =>
   clsx(
     // A label on one line in a button of fixed height: a row too narrow for it wraps or
@@ -197,6 +209,7 @@ export const buttonClass = ({
     // The colours and the press share the exit duration: 80 ms, to be pushed in and to come back.
     'transition-[color,background-color,border-color,text-decoration-color,translate] duration-(--cosmos-motion-exit) ease-(--cosmos-ease-out)',
     VARIANT_CLASS[variant][intent],
+    variant === 'primary' && (loading ? PRIMARY_LOADING[intent] : PRIMARY_DISABLED),
     TEXT_CLASS[size],
     variant === 'link'
       ? LINK_CLASS
@@ -235,7 +248,7 @@ export const Button = ({
     ref={ref}
     type={type}
     disabled={disabled || loading}
-    className={clsx(buttonClass({ variant, intent, size, shape }), className)}
+    className={clsx(buttonClass({ variant, intent, size, shape, loading }), className)}
     {...rest}
   >
     {Icon && iconPosition === 'start' && !loading && (
