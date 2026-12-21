@@ -1931,6 +1931,62 @@ export const HeaderDescriptionDescribesTheDrawerChecks: Story = {
   },
 };
 
+/**
+ * A title or a description longer than the panel wraps, as in `Modal.Header`: nothing is cut,
+ * and the close button stays in the panel.
+ */
+export const LongTitleWraps: Story = {
+  render: () => {
+    const [open, setOpen] = useState(false);
+    return (
+      <Wrap>
+        <SectionCard title="A long title">
+          <Button variant="secondary" onClick={() => setOpen(true)}>
+            Open the issue
+          </Button>
+        </SectionCard>
+        <Drawer open={open} onClose={() => setOpen(false)}>
+          <Drawer.Header
+            title="c042: GPU 2 above 85 °C for 12 minutes on rack R07, slot 14"
+            description="Raised by the thermal probe gpu-temp, warning since 06:42, claimed by nobody yet"
+            onClose={() => setOpen(false)}
+          />
+          <Drawer.Body>
+            <Button size="sm">Take it</Button>
+          </Drawer.Body>
+        </Drawer>
+      </Wrap>
+    );
+  },
+};
+
+export const LongTitleWrapsChecks: Story = {
+  ...LongTitleWraps,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Open the issue' }));
+    const panel = await within(document.body).findByRole('dialog', { name: /^c042/ });
+    const title = within(panel).getByRole('heading', { name: /^c042/ });
+    const description = within(panel)
+      .getByText(/^Raised by/)
+      .closest('p')!;
+    for (const text of [title, description]) {
+      // Not cut: the whole text is in the box, over more than one line.
+      await expect(text.scrollWidth).toBeLessThanOrEqual(text.clientWidth);
+      await expect(text.getClientRects().length).toBe(1);
+      await expect(text.getBoundingClientRect().height).toBeGreaterThan(
+        parseFloat(getComputedStyle(text).lineHeight) * 1.5
+      );
+    }
+    const close = within(panel)
+      .getByRole('button', { name: 'Close drawer' })
+      .getBoundingClientRect();
+    const box = panel.getBoundingClientRect();
+    await expect(close.left).toBeGreaterThanOrEqual(box.left);
+    await expect(close.right).toBeLessThanOrEqual(box.right);
+  },
+};
+
 /** A header with no description leaves the drawer undescribed: no dangling `aria-describedby`. */
 export const HeaderWithoutDescriptionChecks: Story = {
   tags: ['!dev', '!autodocs'],

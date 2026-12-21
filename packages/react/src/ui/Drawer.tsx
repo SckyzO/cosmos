@@ -444,7 +444,7 @@ const Header = ({
             ref={titleFocus ?? undefined}
             tabIndex={titleFocus ? -1 : undefined}
             className={clsx(
-              'truncate text-base font-semibold text-gray-900 dark:text-white',
+              'text-base font-semibold break-words text-gray-900 dark:text-white',
               titleFocus && 'focus-visible:focus-indicator rounded-sm'
             )}
           >
@@ -453,7 +453,7 @@ const Header = ({
           {description && (
             <p
               id={titleId && dialogDescriptionId(titleId)}
-              className="mt-0.5 truncate text-sm text-gray-500 dark:text-gray-400"
+              className="mt-0.5 text-sm break-words text-gray-500 dark:text-gray-400"
             >
               <bdi>{description}</bdi>
             </p>
