@@ -30,6 +30,12 @@ export type AlertBannerProps = {
   action?: ReactNode;
   /** Shows a close button that calls this. The host removes the banner. */
   onDismiss?: () => void;
+  /**
+   * How assistive technology announces the banner. `alert` (default) interrupts what is being
+   * read, for a problem the user has to deal with. `status` waits until the reader is idle, for a
+   * state the page reports (a backup done, a maintenance window).
+   */
+  role?: 'alert' | 'status';
   /** The texts it writes (the close button), over `LabelsProvider`'s `alertBanner` and the English defaults. */
   labels?: Partial<AlertBannerLabels>;
   className?: string;
@@ -43,6 +49,7 @@ export const AlertBanner = ({
   children,
   action,
   onDismiss,
+  role = 'alert',
   labels: ownLabels,
   className,
 }: AlertBannerProps) => {
@@ -53,7 +60,7 @@ export const AlertBanner = ({
   const bodyText = hasTitle && bodyTone === 'neutral' ? INTENT_STYLE.neutral.text : v.text;
   return (
     <div
-      role="alert"
+      role={role}
       className={clsx(
         'flex gap-3 rounded-lg px-5 py-3.5',
         hasTitle ? 'items-start' : 'items-center',
