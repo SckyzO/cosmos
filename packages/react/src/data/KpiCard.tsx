@@ -29,6 +29,9 @@ export type KpiCardIntent = Intent;
  */
 export type KpiCardVariant = 'outline' | 'tinted' | 'solid';
 
+/** Where `labelTrailing` goes: right after the label, or at the end of the label's row. */
+export type KpiCardLabelTrailingPosition = 'inline' | 'end';
+
 /** Where the `chart` goes: under the delta, or at the end of the line beside the value. */
 export type KpiCardChartPosition = 'bottom' | 'end';
 
@@ -45,6 +48,12 @@ export type KpiCardProps = {
    * development the card warns once when it does.
    */
   labelTrailing?: ReactNode;
+  /**
+   * Where `labelTrailing` goes. `inline` (default) is right after the label, on its line. `end` sets
+   * it at the end of the label's row, before the `icon`: the age of the data against the card's
+   * edge. The label takes the room left and wraps before it does.
+   */
+  labelTrailingPosition?: KpiCardLabelTrailingPosition;
   value: ReactNode;
   /**
    * The exact figure behind an abbreviated `value` (`€12,418,906.40` for `€12.4M`). A tooltip shows
@@ -160,6 +169,7 @@ const Slot = ({
 export const KpiCard = ({
   label,
   labelTrailing,
+  labelTrailingPosition = 'inline',
   value,
   exactValue,
   sub,
@@ -312,10 +322,24 @@ export const KpiCard = ({
       {chart}
     </Slot>
   );
+  const trailingEnd = labelTrailingPosition === 'end';
+  const trailing = (
+    <span
+      ref={trailingRef}
+      className={clsx('inline-flex items-center gap-1.5', trailingEnd && 'shrink-0')}
+    >
+      {labelTrailing}
+    </span>
+  );
   const content = (
     <>
       <span className="flex items-center justify-between gap-3">
-        <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
+        <span
+          className={clsx(
+            'flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1',
+            trailingEnd && 'flex-1'
+          )}
+        >
           {/* A one-word label longer than its room breaks, with a hyphen where the language allows,
               rather than running under the icon. */}
           <span
@@ -326,12 +350,9 @@ export const KpiCard = ({
           >
             <bdi>{label}</bdi>
           </span>
-          {labelTrailing && (
-            <span ref={trailingRef} className="inline-flex items-center gap-1.5">
-              {labelTrailing}
-            </span>
-          )}
+          {labelTrailing && !trailingEnd && trailing}
         </span>
+        {labelTrailing && trailingEnd && trailing}
         {Icon && (
           <span
             className={clsx(
