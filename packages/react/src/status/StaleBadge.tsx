@@ -39,7 +39,8 @@ export type StaleBadgeProps = {
 const PILL = 'gap-1 rounded-md px-2 py-0.5 text-xs font-semibold';
 const NEUTRAL = 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-300';
 const AMBER = 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300';
-// The text form: no fill, so the amber is the one of amber text on the page, 4.5:1 in every theme.
+// The text form: no fill, so the amber is the one of amber text on the page: 4.5:1 on the page and
+// panel surfaces of the four themes, not on an amber or sand tint.
 const TEXT_NEUTRAL = 'text-(--color-text-secondary)';
 const TEXT_AMBER = 'text-amber-700 dark:text-amber-400';
 
