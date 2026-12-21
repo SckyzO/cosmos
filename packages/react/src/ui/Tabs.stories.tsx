@@ -12,7 +12,7 @@ import {
   User,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fireEvent, fn, userEvent, waitFor, within } from 'storybook/test';
 import { LinkProvider, type LinkComponentProps } from './LinkProvider';
 import { Tabs, type TabsProps } from './Tabs';
 import {
@@ -2048,10 +2048,10 @@ export const LinksModifiedClickChecks: Story = {
   play: async ({ canvas }) => {
     changeSpy.mockClear();
     const jobs = canvas.getByRole('link', { name: 'Jobs' });
-    await userEvent.keyboard('{Control>}');
-    await userEvent.click(jobs);
-    await userEvent.keyboard('{/Control}');
-    await userEvent.pointer({ keys: '[MouseMiddle]', target: jobs });
+    fireEvent.click(jobs, { ctrlKey: true });
+    fireEvent.click(jobs, { metaKey: true });
+    fireEvent.click(jobs, { shiftKey: true });
+    fireEvent.click(jobs, { button: 1 });
     await expect(changeSpy).not.toHaveBeenCalled();
     await expect(jobs).not.toHaveAttribute('aria-current');
     await userEvent.click(jobs);
