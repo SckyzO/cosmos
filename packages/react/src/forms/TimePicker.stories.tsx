@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { expect, fn, userEvent } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import {
   bothDirections,
   expectFocusBorder,
@@ -87,12 +87,9 @@ export const ChangingFiresHandler: Story = {
   args: { label: 'Test', onChange: fn() },
   play: async ({ args, canvas }) => {
     const input = canvas.getByLabelText('Test') as HTMLInputElement;
-    // Setting value directly + dispatching change is more reliable than
-    // userEvent.type for type="time" (which has segmented input behaviour).
     await userEvent.clear(input);
     await userEvent.type(input, '0930AM');
-    // Validate the value is parsed by the browser.
-    await expect(args.onChange).toHaveBeenCalled();
+    await expect(args.onChange).toHaveBeenCalledWith('09:30', expect.anything());
   },
 };
 
@@ -132,5 +129,151 @@ export const IconSitsOnTheStartEdgeInRightToLeft: Story = {
   render: () => bothDirections(() => <TimePicker label="Time" defaultValue="09:30" />),
   play: ({ canvasElement }) => {
     expectMirrored(canvasElement, (box) => box.querySelector('svg'));
+  },
+};
+
+// ── The field's own text and its list (#747) ─────────────────────────────────
+
+/** `hourCycle="h12"`: 8:30 PM in every browser, `h23` 20:30; the value stays `20:30`. */
+export const TwelveHourClock: Story = {
+  args: { label: 'Reminder', hourCycle: 'h12', defaultValue: '20:30' },
+};
+
+// ICU writes a narrow no-break space before AM and PM.
+const plain = (text: string) => text.replace(/[\u202f\u00a0]/g, ' ');
+const field = (
+  canvas: { getByRole: (role: string, options: object) => HTMLElement },
+  name: string
+) => canvas.getByRole('combobox', { name }) as HTMLInputElement;
+
+/** The field writes its time on its own clock, whatever the browser's language. */
+export const WritesItsOwnText: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <>
+      <TimePicker label="Day" hourCycle="h23" defaultValue="08:05" />
+      <TimePicker label="Evening" hourCycle="h12" defaultValue="20:30" />
+    </>
+  ),
+  play: async ({ canvas }) => {
+    await expect(field(canvas, 'Day').value).toBe('08:05');
+    await expect(plain(field(canvas, 'Evening').value)).toBe('8:30 PM');
+  },
+};
+
+/** A typed time reaches `onChange` with the input's change event; it is written out once left. */
+export const TypingATime: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { hourCycle: 'h23', onChange: fn() },
+  play: async ({ args, canvas }) => {
+    const input = field(canvas, 'Time');
+    await userEvent.type(input, '2030');
+    await expect(args.onChange).toHaveBeenCalledTimes(1);
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      '20:30',
+      expect.objectContaining({ target: input })
+    );
+    await expect(input.value).toBe('2030');
+    await userEvent.tab();
+    await expect(input.value).toBe('20:30');
+    await expect(args.onChange).toHaveBeenCalledTimes(1);
+  },
+};
+
+/** A bare hour is a time once the field is left; a text that is no time goes back to the value. */
+export const LeavingSettlesTheText: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: (args) => (
+    <>
+      <TimePicker {...args} label="Start" />
+      <TimePicker label="End" hourCycle="h23" defaultValue="09:00" onChange={args.onChange} />
+    </>
+  ),
+  args: { hourCycle: 'h23', onChange: fn() },
+  play: async ({ args, canvas }) => {
+    await userEvent.type(field(canvas, 'Start'), '8');
+    await expect(args.onChange).not.toHaveBeenCalled();
+    await userEvent.tab();
+    await expect(args.onChange).toHaveBeenLastCalledWith('08:00', expect.anything());
+    await expect(field(canvas, 'Start').value).toBe('08:00');
+
+    await userEvent.clear(field(canvas, 'End'));
+    await expect(args.onChange).toHaveBeenLastCalledWith('', expect.anything());
+    await userEvent.type(field(canvas, 'End'), 'soon');
+    await userEvent.tab();
+    await expect(field(canvas, 'End').value).toBe('');
+  },
+};
+
+/** A click opens the list on the time; the arrows move in it, Enter picks, and the focus stays. */
+export const ListPicksATime: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { hourCycle: 'h23', defaultValue: '09:00', onChange: fn() },
+  play: async ({ args, canvas }) => {
+    const input = field(canvas, 'Time');
+    await userEvent.click(input);
+    const list = await within(document.body).findByRole('listbox', { name: 'Time' });
+    await expect(input).toHaveAttribute('aria-expanded', 'true');
+    const active = () => document.getElementById(input.getAttribute('aria-activedescendant')!);
+    await expect(active()).toHaveTextContent('09:00');
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(active()).toHaveTextContent('09:30');
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      '09:30',
+      expect.objectContaining({ target: input })
+    );
+    await waitFor(() => expect(list).not.toBeInTheDocument());
+    await expect(input).toHaveFocus();
+    await expect(input.value).toBe('09:30');
+
+    // With the pointer.
+    await userEvent.click(input);
+    await userEvent.click(await within(document.body).findByRole('option', { name: '10:00' }));
+    await expect(args.onChange).toHaveBeenLastCalledWith('10:00', expect.anything());
+    await expect(input).toHaveFocus();
+  },
+};
+
+/** The list keeps to `min` and `max`, every `step`; Escape closes it and leaves the focus in the field. */
+export const ListKeepsToMinAndMax: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { hourCycle: 'h23', min: '08:00', max: '18:00', step: 60 },
+  play: async ({ canvas }) => {
+    const input = field(canvas, 'Time');
+    await userEvent.click(input);
+    const list = await within(document.body).findByRole('listbox', { name: 'Time' });
+    const options = within(list).getAllByRole('option');
+    await expect(options).toHaveLength(11);
+    await expect(options[0]).toHaveTextContent('08:00');
+    await expect(options.at(-1)).toHaveTextContent('18:00');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(list).not.toBeInTheDocument());
+    await expect(input).toHaveFocus();
+  },
+};
+
+/** A form gets the time as HH:MM on 24 hours, whatever the field writes. */
+export const FormGetsTheValue: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <form aria-label="Reminder">
+      <TimePicker label="At" name="at" hourCycle="h12" defaultValue="20:30" />
+    </form>
+  ),
+  play: async ({ canvas }) => {
+    const form = canvas.getByRole('form', { name: 'Reminder' }) as HTMLFormElement;
+    await expect(new FormData(form).get('at')).toBe('20:30');
+  },
+};
+
+/** The error describes the field, which is marked invalid. */
+export const ErrorDescribesTheField: Story = {
+  ...WithError,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const input = field(canvas, 'Reminder time');
+    await expect(input).toHaveAttribute('aria-invalid', 'true');
+    await expect(input).toHaveAccessibleDescription('Time must be in the future.');
   },
 };
