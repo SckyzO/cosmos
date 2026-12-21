@@ -52,6 +52,30 @@ export const WithError: Story = {
   },
 };
 
+/** The label takes a node: a part of it set apart, here the count to type. */
+export const LabelWithMarkup: Story = {
+  args: {
+    label: (
+      <>
+        Type <strong className="font-semibold text-gray-900 dark:text-white">17</strong> to confirm
+      </>
+    ),
+    placeholder: '17',
+    inputMode: 'numeric',
+  },
+};
+
+/** The text of the label node is the field's name, and a click on any part of it focuses it. */
+export const LabelWithMarkupChecks: Story = {
+  ...LabelWithMarkup,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole('textbox', { name: 'Type 17 to confirm' });
+    await userEvent.click(canvas.getByText('17'));
+    await expect(field).toHaveFocus();
+  },
+};
+
 export const WithEndSlot: Story = {
   args: {
     label: 'Scrape interval',
