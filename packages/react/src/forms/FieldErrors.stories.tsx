@@ -168,6 +168,10 @@ export const ErrorThereFromTheStartDoesNotMove: Story = {
 export const ErrorUnfoldsUnderTheDescription: Story = {
   parameters: { settleMotion: false },
   render: () => <EmailForm description="We never share it." />,
+  // Shows the field in error: the description stays, the error under it.
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Check' }));
+  },
 };
 
 /** The description stays in place and in the description; the error is read after it. */

@@ -52,6 +52,16 @@ export const WithError: Story = {
   },
 };
 
+/** The description stays while the field is in error: the error goes under it. */
+export const WithDescriptionAndError: Story = {
+  args: {
+    label: 'Reason',
+    placeholder: 'Why the nodes are drained',
+    description: 'Slurm shows it as the drain reason.',
+    error: 'Give a reason.',
+  },
+};
+
 /** The label takes a node: a part of it set apart, here the count to type. */
 export const LabelWithMarkup: Story = {
   args: {
