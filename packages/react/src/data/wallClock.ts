@@ -84,7 +84,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  */
 export const fromWall = (wall: Date, timeZone?: string): Date => {
   if (timeZone === undefined) {
-    const moment = new Date(0);
+    // From noon, a time no clock change falls on, so the date is set before the time.
+    const moment = new Date(2000, 0, 1, 12);
     moment.setFullYear(wall.getUTCFullYear(), wall.getUTCMonth(), wall.getUTCDate());
     moment.setHours(
       wall.getUTCHours(),
