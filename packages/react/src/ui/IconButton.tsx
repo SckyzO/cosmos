@@ -31,8 +31,9 @@ export type IconButtonProps = Omit<
     intent?: Extract<Intent, 'neutral' | 'danger'>;
     /**
      * A `Tooltip` on hover and keyboard focus. `true` shows the button's `aria-label`, so a sighted
-     * user learns what the icon does; a text of its own says more, and is also read as the
-     * button's description. Default: none.
+     * user learns what the icon does (a button named by `aria-labelledby` has none to show: give it
+     * a text); a text of its own says more, and is also read as the button's description. Default:
+     * none.
      */
     tooltip?: boolean | ReactNode;
   };
