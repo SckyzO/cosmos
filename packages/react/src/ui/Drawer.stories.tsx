@@ -389,6 +389,65 @@ const fitsAPhone = (size: 'md' | 'lg', side: 'start' | 'end'): Story => ({
   },
 });
 
+/**
+ * `width` takes a Tailwind width class for a panel past `lg` (28rem), here the 45rem of an issue
+ * panel. It replaces the width of `size`, and the screen still caps it.
+ */
+export const Width: Story = {
+  render: () => {
+    const [open, setOpen] = useState(false);
+    return (
+      <Wrap>
+        <SectionCard title="A wider panel">
+          <Button variant="secondary" onClick={() => setOpen(true)}>
+            Open the issue
+          </Button>
+        </SectionCard>
+        <Drawer open={open} onClose={() => setOpen(false)} width="w-[45rem]">
+          <Drawer.Header title="c042: GPU 2 at 86 °C" onClose={() => setOpen(false)} />
+          <Drawer.Body>
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              The panel is 45rem wide, past the 28rem of the `lg` size.
+            </p>
+          </Drawer.Body>
+        </Drawer>
+      </Wrap>
+    );
+  },
+};
+
+export const WidthChecks: Story = {
+  ...Width,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Open the issue' }));
+    const panel = await within(document.body).findByRole('dialog', {
+      name: 'c042: GPU 2 at 86 °C',
+    });
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    await expect(panel.getBoundingClientRect().width).toBe(
+      Math.min(45 * rem, document.documentElement.clientWidth)
+    );
+  },
+};
+
+/** On a phone the screen caps `width` too: the panel stops at the far edge. */
+export const WidthFitsAPhone: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  render: () => (
+    <Drawer open onClose={() => {}} width="w-[45rem]" ariaLabel="Issue">
+      <p className="p-6">A 45rem drawer on a phone.</p>
+    </Drawer>
+  ),
+  play: async () => {
+    const panel = await within(document.body).findByRole('dialog', { name: 'Issue' });
+    await waitFor(() => expect(window.innerWidth).toBeLessThanOrEqual(400));
+    await expect(panel.getBoundingClientRect().width).toBe(document.documentElement.clientWidth);
+    expectNoHorizontalOverflow();
+  },
+};
+
 export const MediumDrawerFitsAPhone: Story = {
   ...fitsAPhone('md', 'end'),
   tags: ['!dev', '!autodocs'],

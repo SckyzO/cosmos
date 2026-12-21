@@ -105,6 +105,11 @@ export type DrawerProps = {
   /** The width of a `start` or `end` drawer. Ignored on `bottom`, where the content sets the height. Default `md`. */
   size?: DrawerSize;
   /**
+   * A Tailwind width class for a `start` or `end` drawer, in place of the width of `size`: a panel
+   * past `lg` (28rem), such as `w-[45rem]`. The screen still caps it. Ignored on `bottom`.
+   */
+  width?: string;
+  /**
    * Show a grab handle at the top of a bottom sheet: a visual cue that the sheet can be dragged
    * away, not a control (`aria-hidden`). Set `false` to remove it. Only `side="bottom"` has one.
    * Default `true`.
@@ -175,6 +180,7 @@ const Root = ({
   onClose,
   side = 'end',
   size = 'md',
+  width,
   handle = true,
   withBackdrop = true,
   backdrop = 'dim',
@@ -332,7 +338,7 @@ const Root = ({
             ? 'duration-(--cosmos-motion-slow) ease-(--cosmos-ease-out)'
             : 'pointer-events-none duration-(--cosmos-motion-base) ease-(--cosmos-ease-in)',
           SIDE_CLASS[side],
-          !vertical && SIZE_CLASS[size],
+          !vertical && (width ?? SIZE_CLASS[size]),
           // On a screen narrower than the size, the panel stops short of the far edge; with the
           // close-outside button, short enough to leave it on screen.
           !vertical && (withBackdrop && closeOutside ? 'max-w-[calc(100%-3rem)]' : 'max-w-full'),
