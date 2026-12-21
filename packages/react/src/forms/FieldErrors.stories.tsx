@@ -327,8 +327,7 @@ export const EveryFieldUnfoldsAndFoldsItsError: Story = {
 
 const HINT = 'Shown on the invoice.';
 
-// Every field that takes a description, given one and an error. DatePicker and TimePicker are not
-// here yet: they follow in their own change.
+// Every field that takes a description, given one and an error.
 const DESCRIBED: { name: string; render: (error?: string) => ReactNode }[] = [
   { name: 'Input', render: (error) => <Input label="Input" description={HINT} error={error} /> },
   {
@@ -354,6 +353,14 @@ const DESCRIBED: { name: string; render: (error?: string) => ReactNode }[] = [
   {
     name: 'PhoneInput',
     render: (error) => <PhoneInput label="PhoneInput" description={HINT} error={error} />,
+  },
+  {
+    name: 'DatePicker',
+    render: (error) => <DatePicker label="DatePicker" description={HINT} error={error} />,
+  },
+  {
+    name: 'TimePicker',
+    render: (error) => <TimePicker label="TimePicker" description={HINT} error={error} />,
   },
 ];
 
