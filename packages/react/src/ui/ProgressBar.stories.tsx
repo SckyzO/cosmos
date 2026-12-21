@@ -518,6 +518,17 @@ export const StepsWithCountChecks: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText('1 of 4')).toBeVisible();
     await expect(canvas.getByText('4 of 4')).toBeVisible();
+    // The steps done take the intent's colour, the ones left the gray of an empty step.
+    const [first, second] = stepsOf(canvas.getByRole('progressbar', { name: 'Size xs' }));
+    const probe = document.createElement('div');
+    probe.className = 'bg-green-500';
+    first!.after(probe);
+    const colorOf = (el: Element) => getComputedStyle(el).backgroundColor;
+    inEachTheme(() => {
+      expect(colorOf(first!)).toBe(colorOf(probe));
+      expect(colorOf(second!)).not.toBe(colorOf(first!));
+    });
+    probe.remove();
   },
 };
 
