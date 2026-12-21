@@ -102,7 +102,8 @@ jobs:
         # NODE_AUTH_TOKEN export, and OIDC trusted publishing here relies on npm
         # reading an empty NODE_AUTH_TOKEN and falling through to OIDC. v6 is the
         # version that published 0.0.3; revisit v7 only once a real publish
-        # confirms the OIDC fallthrough still works. Dependabot: do not bump.
+        # confirms the OIDC fallthrough still works. dependabot.yml ignores
+        # setup-node majors for this; drop that rule when moving here to v7.
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: '24'

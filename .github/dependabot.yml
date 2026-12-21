@@ -122,6 +122,14 @@ updates:
     commit-message:
       prefix: 'chore(ci)'
       include: 'scope'
+    # publish.yml stays on setup-node v6 until a real publish confirms the OIDC flow under v7 (the
+    # reason is next to its pin). Dependabot bumps every copy of an action to the same version, so
+    # without this it moves publish.yml to the next major each month. Remove once publish.yml is on
+    # v7; the other workflows still get its minors and patches meanwhile.
+    ignore:
+      - dependency-name: 'actions/setup-node'
+        update-types:
+          - 'version-update:semver-major'
     groups:
       github-actions:
         patterns:
