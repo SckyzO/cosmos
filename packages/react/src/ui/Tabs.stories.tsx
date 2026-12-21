@@ -22,6 +22,7 @@ import {
   expectFocusRing,
   expectMirrored,
   expectNoHorizontalOverflow,
+  expectTextContrast,
   keyToEnd,
   keyToStart,
   mobileViewport,
@@ -1978,5 +1979,35 @@ export const MobileLinksChecks: Story = {
     await waitFor(() => expect(Math.abs(strip.scrollLeft)).toBeGreaterThan(0));
     await waitFor(() => expect(endOffset(last, strip)).toBeGreaterThanOrEqual(-1));
     expectNoHorizontalOverflow();
+  },
+};
+
+/**
+ * The count of an idle tab on the page (`underline`, `folder`) holds 4.5:1 in the light theme,
+ * where gray-500 on its gray-100 pill fell to 4.39:1.
+ */
+export const IdleCountHoldsContrastInLight: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: { theme: 'light' },
+  render: () => (
+    <Wrap>
+      {(['underline', 'folder'] as const).map((variant) => (
+        <Tabs key={variant} defaultValue="all" variant={variant} className="mb-6">
+          <Tabs.List aria-label={`Notices, ${variant}`}>
+            <Tabs.Trigger value="all" badge={12}>
+              All
+            </Tabs.Trigger>
+            <Tabs.Trigger value="unread" badge={3}>
+              Unread
+            </Tabs.Trigger>
+          </Tabs.List>
+        </Tabs>
+      ))}
+    </Wrap>
+  ),
+  play: ({ canvas }) => {
+    for (const tab of canvas.getAllByRole('tab', { name: /Unread/ })) {
+      expectTextContrast(within(tab).getByText('3'));
+    }
   },
 };
