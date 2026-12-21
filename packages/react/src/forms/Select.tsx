@@ -4,6 +4,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ComponentPropsWithRef,
@@ -201,25 +202,35 @@ export function Select({
   const defaultValue =
     rest.defaultValue ?? (placeholder && rest.value === undefined ? '' : undefined);
   // The icon of the closed field is the picked option's. Uncontrolled, the select alone knows which
-  // that is: it is read once mounted (the browser's own pick when no default matches), on each
-  // change, and after a reset of its form.
+  // that is: it is read after each render (the browser's own pick when no default matches, or when
+  // the picked option leaves the list), on each change, and after a reset of its form. A value set
+  // from a script, which fires no event, shows at the next render.
   const anyIcon = FieldIcon !== undefined || options.some((opt) => opt.icon !== undefined);
   const selectRef = useRef<HTMLSelectElement>(null);
   const [ownPick, setOwnPick] = useState(() =>
     defaultValue === undefined ? options.find((opt) => !opt.disabled)?.value : String(defaultValue)
   );
   useLayoutEffect(() => {
-    if (anyIcon && selectRef.current) setOwnPick(selectRef.current.value);
-  }, [anyIcon]);
+    const shown = selectRef.current?.value;
+    if (anyIcon && shown !== undefined && shown !== ownPick) setOwnPick(shown);
+  });
   useEffect(() => {
     const form = selectRef.current?.form;
     if (!anyIcon || !form) return;
     // The reset event comes before the reset: the value is read once it is done.
-    const onReset = () =>
-      setTimeout(() => selectRef.current && setOwnPick(selectRef.current.value));
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onReset = () => {
+      timer = setTimeout(() => selectRef.current && setOwnPick(selectRef.current.value));
+    };
     form.addEventListener('reset', onReset);
-    return () => form.removeEventListener('reset', onReset);
+    return () => {
+      form.removeEventListener('reset', onReset);
+      clearTimeout(timer);
+    };
   }, [anyIcon]);
+  // One callback for the life of the caller's ref: a new one each render would detach and attach
+  // the caller's ref again.
+  const selectRefs = useMemo(() => mergeRefs(selectRef, ref), [ref]);
   const picked = rest.value === undefined ? ownPick : String(rest.value);
   const ShownIcon = options.find((opt) => opt.value === picked)?.icon ?? FieldIcon;
   return (
@@ -245,7 +256,7 @@ export function Select({
           />
         )}
         <select
-          ref={mergeRefs(selectRef, ref)}
+          ref={selectRefs}
           id={selectId}
           aria-label={fieldA11y['aria-label']}
           aria-labelledby={fieldA11y['aria-labelledby']}
@@ -263,7 +274,7 @@ export function Select({
           )}
           {...rest}
           onChange={(event) => {
-            setOwnPick(event.target.value);
+            if (anyIcon) setOwnPick(event.target.value);
             onChange?.(event);
           }}
           defaultValue={defaultValue}
