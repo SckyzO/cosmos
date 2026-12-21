@@ -7,7 +7,7 @@ import type { BackdropVariant } from './Backdrop';
 import { Dialog } from './Dialog';
 import type { Intent } from './intent';
 import { MODAL_LABELS, type ModalLabels } from './labels';
-import { useDialogTitleId } from './overlayA11y';
+import { dialogDescriptionId, useDialogTitleId } from './overlayA11y';
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
 
@@ -27,7 +27,10 @@ export type ModalProps = {
    * automatically and this is unnecessary.
    */
   ariaLabel?: string;
-  /** The id of the element that describes the dialog, for `aria-describedby`: what it asks, the list of what it changes. */
+  /**
+   * The id of the element that describes the dialog, for `aria-describedby`: what it asks, the
+   * list of what it changes. Without it, the description of `Modal.Header` describes the dialog.
+   */
   ariaDescribedBy?: string;
   /**
    * The element that takes the focus when it opens. Focus goes in, first match wins: this, an
@@ -81,7 +84,10 @@ const Header = ({ title, description, onClose, className, children }: ModalHeade
           </h2>
         )}
         {description && (
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <p
+            id={titleId && dialogDescriptionId(titleId)}
+            className="mt-1 text-sm text-gray-500 dark:text-gray-400"
+          >
             <bdi>{description}</bdi>
           </p>
         )}

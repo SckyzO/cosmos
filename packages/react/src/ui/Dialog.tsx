@@ -7,6 +7,7 @@ import { Backdrop } from './Backdrop';
 import { HoldWhileClosed } from './HoldWhileClosed';
 import type { ModalProps, ModalSize } from './Modal';
 import {
+  dialogDescriptionId,
   DialogTitleProvider,
   OverlayLayerProvider,
   PortalContainerProvider,
@@ -45,7 +46,9 @@ export const Dialog = ({
   children,
 }: DialogProps) => {
   const titleId = useId();
+  const descriptionId = dialogDescriptionId(titleId);
   const [hasTitle, setHasTitle] = useState(false);
+  const [hasDescription, setHasDescription] = useState(false);
   const trapRef = useFocusTrap<HTMLDivElement>(open, { initialFocus, returnFocus });
   // Escape closes the dialog, unless an overlay opened above it takes it.
   const layer = useOverlayLayer(open, onClose, { modal: true });
@@ -54,11 +57,14 @@ export const Dialog = ({
   // it, and the page under the fading scrim takes clicks: the leaving dialog is `inert`.
   const mounted = useExitTransition(open, trapRef);
 
-  // Only point `aria-labelledby` at the title once a `Modal.Header` rendered it.
-  // A Header comes and goes with `children`, so re-check when they change.
+  // Only point `aria-labelledby` at the title, and `aria-describedby` at the description, once a
+  // `Modal.Header` rendered them. A Header comes and goes with `children`, so re-check when they
+  // change.
   useLayoutEffect(() => {
-    setHasTitle(!!trapRef.current?.querySelector(`[id="${titleId}"]`));
-  }, [open, children, titleId, trapRef]);
+    const node = trapRef.current;
+    setHasTitle(!!node?.querySelector(`[id="${titleId}"]`));
+    setHasDescription(!!node?.querySelector(`[id="${descriptionId}"]`));
+  }, [open, children, titleId, descriptionId, trapRef]);
 
   // The floating panels opened in the dialog render into its element, once mounted:
   // `aria-modal` tells assistive technology to skip everything outside it. Not
@@ -90,7 +96,7 @@ export const Dialog = ({
       aria-modal="true"
       aria-label={ariaLabel}
       aria-labelledby={!ariaLabel && hasTitle ? titleId : undefined}
-      aria-describedby={ariaDescribedBy}
+      aria-describedby={ariaDescribedBy ?? (hasDescription ? descriptionId : undefined)}
     >
       <Backdrop variant={backdrop} zIndex={0} open={open} onClick={onClose} />
       <div

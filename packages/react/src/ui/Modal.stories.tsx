@@ -1350,12 +1350,29 @@ export const ReturnFocusChecks: Story = {
   },
 };
 
-/** `ariaDescribedBy` names what describes the dialog. */
-export const AriaDescribedByChecks: Story = {
+/** The description of `Modal.Header` is the dialog's accessible description. */
+export const HeaderDescriptionDescribesTheDialogChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Modal open onClose={() => {}}>
+      <Modal.Header title="Take over" description="Say why you take the claim over." />
+      <Modal.Body>
+        <Input label="Reason" />
+      </Modal.Body>
+    </Modal>
+  ),
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Take over' });
+    await expect(dialog).toHaveAccessibleDescription('Say why you take the claim over.');
+  },
+};
+
+/** `ariaDescribedBy` names what describes the dialog, over the header's description. */
+export const AriaDescribedByWinsChecks: Story = {
   tags: ['!dev', '!autodocs'],
   render: () => (
     <Modal open onClose={() => {}} ariaDescribedBy="power-impact">
-      <Modal.Header title="Power off" />
+      <Modal.Header title="Power off" description="96 nodes" />
       <Modal.Body>
         <ul id="power-impact">
           <li>12 jobs stop.</li>

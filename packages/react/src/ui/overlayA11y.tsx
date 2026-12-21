@@ -502,3 +502,6 @@ export function usePortalFocus<T extends HTMLElement>({
 const DialogTitleContext = createContext<string | undefined>(undefined);
 export const DialogTitleProvider = DialogTitleContext.Provider;
 export const useDialogTitleId = () => useContext(DialogTitleContext);
+
+/** The id of the description a dialog's header writes under its title, from the title's id. */
+export const dialogDescriptionId = (titleId: string) => `${titleId}-description`;
