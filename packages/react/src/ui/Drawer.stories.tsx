@@ -1984,6 +1984,10 @@ export const LongTitleWrapsChecks: Story = {
     const box = panel.getBoundingClientRect();
     await expect(close.left).toBeGreaterThanOrEqual(box.left);
     await expect(close.right).toBeLessThanOrEqual(box.right);
+    // The wrapped title keeps the header's gap from the close button, on either side of the line.
+    const titleBox = title.getBoundingClientRect();
+    const gap = Math.max(close.left - titleBox.right, titleBox.left - close.right);
+    await expect(gap).toBeGreaterThanOrEqual(16);
   },
 };
 

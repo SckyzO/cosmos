@@ -428,7 +428,7 @@ const Header = ({
   return (
     <div
       className={clsx(
-        'flex shrink-0 items-center justify-between border-b border-gray-200 p-5 dark:border-gray-800',
+        'flex shrink-0 items-center justify-between gap-4 border-b border-gray-200 p-5 dark:border-gray-800',
         className
       )}
     >
