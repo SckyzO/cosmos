@@ -412,3 +412,31 @@ export const SuccessStaysUnderTheDescription: Story = {
       await expect(hint).not.toHaveAttribute('aria-live');
   },
 };
+
+/**
+ * Over its `maxLength` a Textarea is invalid and still shows its description. A caller's
+ * `aria-describedby` is read after the field's own lines (FileInput here).
+ */
+export const DescriptionStaysOverTheLimitAndBeforeTheCallersIds: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="max-w-sm space-y-5">
+      <Textarea label="Notes" description={HINT} maxLength={3} defaultValue="Too long" />
+      <FileInput
+        label="Logs"
+        description={HINT}
+        error="Pick a file."
+        aria-describedby="logs-note"
+      />
+      <p id="logs-note">Up to 10 MB.</p>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const notes = canvas.getByLabelText('Notes');
+    await expect(notes).toHaveAttribute('aria-invalid', 'true');
+    await expect(notes).toHaveAccessibleDescription(HINT);
+    await expect(canvas.getByLabelText('Logs')).toHaveAccessibleDescription(
+      `${HINT} Pick a file. Up to 10 MB.`
+    );
+  },
+};
