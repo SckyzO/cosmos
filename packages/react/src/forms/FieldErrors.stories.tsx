@@ -15,6 +15,7 @@ import { MultiSelect } from './MultiSelect';
 import { PhoneInput } from './PhoneInput';
 import { RadioGroup } from './Radio';
 import { Select } from './Select';
+import { Textarea } from './Textarea';
 import { TimePicker } from './TimePicker';
 
 /**
@@ -161,29 +162,41 @@ export const ErrorThereFromTheStartDoesNotMove: Story = {
 };
 
 /**
- * With a description under the field, the error takes the line's place: the line was there, so
- * it neither unfolds nor folds, and the description is back when the error goes.
+ * With a description under the field, the description stays: the hint it gives still holds while
+ * the value is refused. The error unfolds under it, and folds away when it goes.
  */
-export const ErrorReplacesTheDescriptionInPlace: Story = {
-  tags: ['!dev', '!autodocs'],
+export const ErrorUnfoldsUnderTheDescription: Story = {
   parameters: { settleMotion: false },
   render: () => <EmailForm description="We never share it." />,
+};
+
+/** The description stays in place and in the description; the error is read after it. */
+export const ErrorUnfoldsUnderTheDescriptionChecks: Story = {
+  ...ErrorUnfoldsUnderTheDescription,
+  tags: ['!dev', '!autodocs'],
   play: async ({ canvas }) => {
     const input = canvas.getByRole('textbox', { name: 'Email' });
     const description = canvas.getByText('We never share it.');
     const fold = foldAround(description);
     await expect(isFading(fold)).toBe(false);
+    await expect(input).toHaveAccessibleDescription('We never share it.');
 
     await userEvent.click(canvas.getByRole('button', { name: 'Check' }));
     const message = canvas.getByText(MESSAGE);
-    await expect(foldAround(message)).toBe(fold);
+    expectReachable(message);
+    // The error has a line of its own, which unfolds; the description's does not move.
+    await expect(foldAround(message)).not.toBe(fold);
+    await expect(isFading(foldAround(message))).toBe(true);
     await expect(isFading(fold)).toBe(false);
-    await expect(input).toHaveAccessibleDescription(MESSAGE);
+    await expect(canvas.getByText('We never share it.')).toBeVisible();
+    await expect(
+      description.compareDocumentPosition(message) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    await expect(input).toHaveAccessibleDescription(`We never share it. ${MESSAGE}`);
 
     await userEvent.type(input, 'user@example.com');
-    await expect(canvas.getByText('We never share it.')).toBeVisible();
+    await waitFor(() => expect(canvas.queryByText(MESSAGE)).toBeNull(), { timeout: 2000 });
     await expect(foldAround(canvas.getByText('We never share it.'))).toBe(fold);
-    await expect(isFading(fold)).toBe(false);
     await expect(input).toHaveAccessibleDescription('We never share it.');
   },
 };
@@ -303,5 +316,88 @@ export const EveryFieldUnfoldsAndFoldsItsError: Story = {
       () => boxes.forEach((box, i) => expect(box.queryByText(MARK), FIELDS[i]!.name).toBeNull()),
       { timeout: 2000 }
     );
+  },
+};
+
+// ── Description and message ──────────────────────────────────────────────────
+
+const HINT = 'Shown on the invoice.';
+
+// Every field that takes a description, given one and an error. DatePicker and TimePicker are not
+// here yet: they follow in their own change.
+const DESCRIBED: { name: string; render: (error?: string) => ReactNode }[] = [
+  { name: 'Input', render: (error) => <Input label="Input" description={HINT} error={error} /> },
+  {
+    name: 'Textarea',
+    render: (error) => <Textarea label="Textarea" description={HINT} error={error} />,
+  },
+  {
+    name: 'Select',
+    render: (error) => <Select label="Select" options={OPTIONS} description={HINT} error={error} />,
+  },
+  {
+    name: 'FileInput',
+    render: (error) => <FileInput label="FileInput" description={HINT} error={error} />,
+  },
+  {
+    name: 'CardNumberInput',
+    render: (error) => <CardNumberInput label="CardNumberInput" description={HINT} error={error} />,
+  },
+  {
+    name: 'ColorInput',
+    render: (error) => <ColorInput label="ColorInput" description={HINT} error={error} />,
+  },
+  {
+    name: 'PhoneInput',
+    render: (error) => <PhoneInput label="PhoneInput" description={HINT} error={error} />,
+  },
+];
+
+/**
+ * Every field keeps its description while it is in error: the error is a line of its own under
+ * the description, and the field is described by both, the description first.
+ */
+export const EveryFieldKeepsItsDescriptionUnderTheError: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="max-w-sm space-y-5">
+      {DESCRIBED.map(({ name, render }) => (
+        <div key={name} data-testid={name}>
+          {render('Check this one.')}
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const { name } of DESCRIBED) {
+      const box = within(canvas.getByTestId(name));
+      await expect(box.getByText(HINT), name).toBeVisible();
+      await expect(box.getByText('Check this one.'), name).toBeVisible();
+      await expect(box.getByLabelText(name), name).toHaveAccessibleDescription(
+        `${HINT} Check this one.`
+      );
+    }
+  },
+};
+
+/** Input, Textarea and Select keep the description with a success message too. */
+export const SuccessStaysUnderTheDescription: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="max-w-sm space-y-5">
+      <Input label="Input" description={HINT} success="Looks good." />
+      <Textarea label="Textarea" description={HINT} success="Looks good." />
+      <Select label="Select" options={OPTIONS} description={HINT} success="Looks good." />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const name of ['Input', 'Textarea', 'Select']) {
+      const field = canvas.getByLabelText(name);
+      await expect(field, name).toHaveAccessibleDescription(`${HINT} Looks good.`);
+    }
+    for (const message of canvas.getAllByText('Looks good.'))
+      await expect(message).toHaveAttribute('aria-live', 'polite');
+    for (const hint of canvas.getAllByText(HINT))
+      await expect(hint).not.toHaveAttribute('aria-live');
   },
 };
