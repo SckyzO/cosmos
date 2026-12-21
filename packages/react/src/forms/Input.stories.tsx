@@ -612,9 +612,10 @@ export const CallerDescribedByIsMergedWithOwn: Story = {
     // The field's own message comes first, then the caller's.
     expect(field('Both')).toHaveAttribute('aria-describedby', `${own('Both')} note`);
     expect(field('Both')).toHaveAccessibleDescription('Used on the invoice. Extra note');
+    // The error has a line of its own, `-msg`.
     expect(field('Error and caller')).toHaveAttribute(
       'aria-describedby',
-      `${own('Error and caller')} note`
+      `${field('Error and caller').id}-msg note`
     );
     expect(field('Neither')).not.toHaveAttribute('aria-describedby');
   },
