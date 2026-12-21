@@ -1,6 +1,6 @@
 import { clsx } from 'clsx';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type Ref } from 'react';
 import { SegmentedControl } from '../forms/SegmentedControl';
 import { useControllableState } from '../hooks/useControllableState';
 import { useMediaQuery } from '../hooks/useMediaQuery';
@@ -115,6 +115,12 @@ export type EventCalendarProps = {
    * `allDay: true` and Down comes back.
    */
   onSlotClick?: (start: Date, info: { allDay: boolean }) => void;
+  /**
+   * Ref to the hour grid of the week and day views: the area that scrolls the hours, which is the
+   * one tab stop of the slots when `onSlotClick` is set. A dialog that a slot opens can hand it back
+   * the focus with it (`returnFocus`). `null` in the month view, which has no hour grid.
+   */
+  gridRef?: Ref<HTMLDivElement>;
   /**
    * BCP 47 language tag (`'fr-FR'`) for the weekday names, the titles, the times and the
    * date in the accessible name of each day and of its "+N more" list. Defaults to
@@ -247,6 +253,7 @@ export const EventCalendar = ({
   onEventClick,
   onDayClick,
   onSlotClick,
+  gridRef,
   locale: ownLocale,
   timeZone,
   labels: ownLabels,
@@ -558,6 +565,7 @@ export const EventCalendar = ({
             onDayClick={dayClick}
             onSlotClick={slotClick}
             onShowDay={showDay}
+            gridRef={gridRef}
           />
         </>
       )}

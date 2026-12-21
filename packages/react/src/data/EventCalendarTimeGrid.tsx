@@ -7,9 +7,11 @@ import {
   useState,
   type FocusEvent,
   type KeyboardEvent,
+  type Ref,
 } from 'react';
 import { directionOf } from '../hooks/direction';
 import { useElementWidth } from '../hooks/useElementWidth';
+import { mergeRefs } from '../ui/mergeRefs';
 import { isoDate, isoWeekday, sameDay, startOfDay, type CalendarFormats } from './calendar-dates';
 import {
   DAY_MINUTES,
@@ -169,6 +171,8 @@ export type EventCalendarTimeGridProps = {
   onSlotClick?: (start: Date, info: { allDay: boolean }) => void;
   /** The keyboard cursor went to a day that is not drawn: show it. */
   onShowDay: (date: Date) => void;
+  /** The area that scrolls the hours, the grid's one tab stop. */
+  gridRef?: Ref<HTMLDivElement>;
 };
 
 export const EventCalendarTimeGrid = ({
@@ -184,8 +188,10 @@ export const EventCalendarTimeGrid = ({
   onDayClick,
   onSlotClick,
   onShowDay,
+  gridRef,
 }: EventCalendarTimeGridProps) => {
   const scroller = useRef<HTMLDivElement>(null);
+  const scrollerRef = useMemo(() => mergeRefs(scroller, gridRef), [gridRef]);
   const top = useRef<HTMLDivElement>(null);
   const firstColumn = useRef<HTMLDivElement>(null);
   const cursorBox = useRef<HTMLDivElement>(null);
@@ -326,7 +332,7 @@ export const EventCalendarTimeGrid = ({
   return (
     <>
       <div
-        ref={scroller}
+        ref={scrollerRef}
         role="group"
         aria-label={label}
         tabIndex={0}

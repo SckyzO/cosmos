@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { useState, type RefObject } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { LabelsProvider } from '../labels/LabelsProvider';
+import { Modal } from '../ui/Modal';
 import { EventCalendar, type CalendarEvent, type EventCalendarProps } from './EventCalendar';
 import type { EventCalendarLabels } from './labels';
 import {
@@ -1306,6 +1307,76 @@ export const WeekMirrorsInRightToLeft: Story = {
       const sunday = group(box, 'Sunday, May 10, 2026').getBoundingClientRect();
       expect(startEdge(monday, box)).toBeLessThan(startEdge(sunday, box));
     }
+  },
+};
+
+// ── The hour grid's ref (#747) ──────────────────────────────────────────────
+
+// The ref the stories below give `gridRef`, read back by their checks.
+const slotGrid: RefObject<HTMLDivElement | null> = { current: null };
+
+// A week whose slots open a dialog that gives the focus back to the hour grid when it closes.
+const SlotOpensADialog = (args: EventCalendarProps) => {
+  const [slot, setSlot] = useState<Date | null>(null);
+  return (
+    <>
+      <EventCalendar
+        {...args}
+        gridRef={slotGrid}
+        onSlotClick={(start, info) => {
+          args.onSlotClick?.(start, info);
+          setSlot(start);
+        }}
+      />
+      <Modal open={slot !== null} onClose={() => setSlot(null)} returnFocus={slotGrid}>
+        <Modal.Header title="New plan" />
+        <Modal.Body>
+          Starts {slot?.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}
+        </Modal.Body>
+      </Modal>
+    </>
+  );
+};
+
+/**
+ * `gridRef` points at the hour grid, the one tab stop of the slots: a dialog that a slot opens
+ * names it as its `returnFocus`, and the focus goes back to the grid when it closes.
+ */
+export const WeekSlotOpensADialog: Story = {
+  args: { ...gridArgs, defaultView: 'week', onSlotClick: fn() },
+  globals: laptop,
+  render: (args) => <SlotOpensADialog {...args} />,
+};
+
+/** From the keyboard: Enter on a slot opens the dialog, Escape closes it on the hour grid. */
+export const WeekSlotDialogGivesTheFocusBack: Story = {
+  ...WeekSlotOpensADialog,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ args, canvas }) => {
+    const grid = canvas.getByRole('group', { name: /^Schedule for/ });
+    await expect(slotGrid.current).toBe(grid);
+    grid.focus({ preventScroll: true });
+    // The first key shows the cursor, the second picks its slot.
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onSlotClick).toHaveBeenCalledTimes(1);
+    const dialog = await within(document.body).findByRole('dialog', { name: 'New plan' });
+    await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(within(document.body).queryByRole('dialog')).toBeNull());
+    await expect(grid).toHaveFocus();
+  },
+};
+
+/** The month has no hour grid: `gridRef` is `null` there, and the grid once the week shows. */
+export const GridRefFollowsTheView: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...gridArgs },
+  render: (args) => <EventCalendar {...args} gridRef={slotGrid} />,
+  play: async ({ canvas }) => {
+    await expect(slotGrid.current).toBeNull();
+    await userEvent.click(canvas.getByRole('radio', { name: 'Week' }));
+    await expect(slotGrid.current).toBe(canvas.getByRole('group', { name: /^Schedule for/ }));
   },
 };
 
