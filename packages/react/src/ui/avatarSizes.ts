@@ -2,6 +2,7 @@ import type { AvatarShape, AvatarSize } from './Avatar';
 
 /** Box and initials size per `AvatarSize`, shared by `Avatar` and the "+N" of `AvatarGroup`. */
 export const AVATAR_SIZE_CLASS: Record<AvatarSize, string> = {
+  '2xs': 'h-5 w-5 text-3xs',
   xs: 'h-6 w-6 text-3xs',
   sm: 'h-8 w-8 text-xs',
   md: 'h-10 w-10 text-sm',

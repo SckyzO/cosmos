@@ -42,9 +42,11 @@ export type AvatarGroupProps = {
   className?: string;
 };
 
-// About a quarter of each size, and about a third for `tight`. Whole class names, for Tailwind.
+// About a quarter of each size, and about a third for `tight`, except at `2xs`: two initials take
+// 15px of its 20px, so `tight` keeps the overlap of `normal` there. Whole class names, for Tailwind.
 const OVERLAP_CLASS: Record<'tight' | 'normal', Record<AvatarSize, string>> = {
   normal: {
+    '2xs': '-ms-1',
     xs: '-ms-1.5',
     sm: '-ms-2',
     md: '-ms-2.5',
@@ -54,6 +56,7 @@ const OVERLAP_CLASS: Record<'tight' | 'normal', Record<AvatarSize, string>> = {
     '3xl': '-ms-6',
   },
   tight: {
+    '2xs': '-ms-1',
     xs: '-ms-2',
     sm: '-ms-2.5',
     md: '-ms-3.5',
@@ -70,6 +73,7 @@ const OVERLAP_CLASS: Record<'tight' | 'normal', Record<AvatarSize, string>> = {
 // follows the direction, where a translate would not. Whole class names, for Tailwind.
 const INITIALS_SHIFT_CLASS: Record<'tight' | 'normal', Record<AvatarSize, string>> = {
   normal: {
+    '2xs': '[&>[role=img]>span:first-child]:me-1.5',
     xs: '[&>[role=img]>span:first-child]:me-2',
     sm: '[&>[role=img]>span:first-child]:me-2.5',
     md: '[&>[role=img]>span:first-child]:me-3',
@@ -79,6 +83,7 @@ const INITIALS_SHIFT_CLASS: Record<'tight' | 'normal', Record<AvatarSize, string
     '3xl': '[&>[role=img]>span:first-child]:me-6.5',
   },
   tight: {
+    '2xs': '[&>[role=img]>span:first-child]:me-1.5',
     xs: '[&>[role=img]>span:first-child]:me-2.5',
     sm: '[&>[role=img]>span:first-child]:me-3',
     md: '[&>[role=img]>span:first-child]:me-4',
