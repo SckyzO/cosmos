@@ -179,6 +179,11 @@ export type ModalAlertProps = {
   fullWidthAction?: boolean;
   /** The scrim behind the alert, as `Modal`'s `backdrop`. Default `dim`. */
   backdrop?: BackdropVariant;
+  /**
+   * The element that takes the focus back when it closes, as `Modal`'s `returnFocus`: this, then
+   * what had the focus when it opened, then the opener of the overlay that sat in, and so on.
+   */
+  returnFocus?: RefObject<HTMLElement | null>;
   /** The texts it writes (the primary button), over `LabelsProvider`'s `modal` and the English defaults. */
   labels?: Partial<ModalLabels>;
 };
@@ -196,6 +201,7 @@ const Alert = ({
   layout = 'centered',
   fullWidthAction = false,
   backdrop,
+  returnFocus,
   labels: ownLabels,
 }: ModalAlertProps) => {
   const labels = useLabels('modal', MODAL_LABELS, ownLabels);
@@ -212,6 +218,7 @@ const Alert = ({
         onClose={onClose}
         size="lg"
         backdrop={backdrop}
+        returnFocus={returnFocus}
         ariaLabel={title}
         role="alertdialog"
         ariaDescribedBy={message ? messageId : undefined}
@@ -261,6 +268,7 @@ const Alert = ({
       onClose={onClose}
       size="sm"
       backdrop={backdrop}
+      returnFocus={returnFocus}
       ariaLabel={title}
       role="alertdialog"
       ariaDescribedBy={message ? messageId : undefined}

@@ -1350,6 +1350,41 @@ export const ReturnFocusChecks: Story = {
   },
 };
 
+/** `Modal.Alert` takes `returnFocus` too: the focus goes there on close, over its opener. */
+export const AlertReturnFocusChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    const claim = useRef<HTMLButtonElement>(null);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Take over</Button>
+        <Button ref={claim} variant="secondary">
+          Claimed by alice
+        </Button>
+        <Modal.Alert
+          open={open}
+          onClose={() => setOpen(false)}
+          intent="warning"
+          title="Take the claim over?"
+          cancelLabel="Keep"
+          returnFocus={claim}
+        />
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Take over' }));
+    await within(document.body).findByRole('alertdialog', { name: 'Take the claim over?' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Claimed by alice' })).toHaveFocus()
+    );
+  },
+};
+
 /** The description of `Modal.Header` is the dialog's accessible description. */
 export const HeaderDescriptionDescribesTheDialogChecks: Story = {
   tags: ['!dev', '!autodocs'],
