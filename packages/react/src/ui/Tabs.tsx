@@ -478,7 +478,17 @@ const List = ({ children, className, 'aria-label': ariaLabel }: TabsListProps) =
     </div>
   );
   const strip = orientation === 'vertical' ? list : <ScrollStrip>{list}</ScrollStrip>;
-  return links ? <nav aria-label={ariaLabel ?? labels.navigation}>{strip}</nav> : strip;
+  return links ? (
+    // Vertical, the nav takes the list's place in the row, and the list runs its full height in it.
+    <nav
+      aria-label={ariaLabel ?? labels.navigation}
+      className={orientation === 'vertical' ? 'flex shrink-0' : undefined}
+    >
+      {strip}
+    </nav>
+  ) : (
+    strip
+  );
 };
 
 // The horizontal list scrolls instead of overflowing the page: the scrollbar is hidden, the active
@@ -598,7 +608,21 @@ const Trigger = ({
         href={disabled ? undefined : href}
         aria-current={isActive ? 'page' : undefined}
         aria-disabled={disabled || undefined}
-        onClick={disabled ? undefined : () => onChange(value)}
+        onClick={
+          disabled
+            ? undefined
+            : (event) => {
+                // A click that opens the page elsewhere (a modifier key, another button) leaves
+                // the current one alone.
+                const elsewhere =
+                  event.button !== 0 ||
+                  event.metaKey ||
+                  event.ctrlKey ||
+                  event.shiftKey ||
+                  event.altKey;
+                if (!elsewhere) onChange(value);
+              }
+        }
         className={clsx(classes, 'no-underline', disabled && 'cursor-not-allowed')}
       >
         {content}
