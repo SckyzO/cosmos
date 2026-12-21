@@ -12,6 +12,7 @@ import {
 import type { ElementType, PointerEvent as ReactPointerEvent, ReactNode, RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  dialogDescriptionId,
   DialogTitleProvider,
   OverlayLayerProvider,
   PortalContainerProvider,
@@ -199,6 +200,8 @@ const Root = ({
 }: DrawerProps) => {
   const labels = useLabels('drawer', DRAWER_LABELS, ownLabels);
   const titleId = useId();
+  const descriptionId = dialogDescriptionId(titleId);
+  const [hasDescription, setHasDescription] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const focusTitle = initialFocus === 'title';
   // Without a backdrop the page stays in reach: the focus moves in and back, and Tab is not held.
@@ -216,6 +219,12 @@ const Root = ({
 
   // Escape closes the drawer, unless an overlay opened above it takes it.
   const layer = useOverlayLayer(open, onClose, { modal: withBackdrop });
+
+  // Only point `aria-describedby` at the description once a `Drawer.Header` rendered it. A Header
+  // comes and goes with `children`, so re-check when they change.
+  useLayoutEffect(() => {
+    setHasDescription(!!trapRef.current?.querySelector(`[id="${descriptionId}"]`));
+  }, [isClient, open, children, descriptionId, trapRef]);
 
   // The floating panels opened in the drawer render into the panel, once mounted:
   // `aria-modal` tells assistive technology to skip everything outside it. Its
@@ -356,6 +365,7 @@ const Root = ({
         aria-modal={withBackdrop ? true : undefined}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabel ? undefined : titleId}
+        aria-describedby={hasDescription ? descriptionId : undefined}
       >
         {vertical && handle && (
           <div
@@ -441,7 +451,10 @@ const Header = ({
             <bdi>{title}</bdi>
           </h2>
           {description && (
-            <p className="mt-0.5 truncate text-sm text-gray-500 dark:text-gray-400">
+            <p
+              id={titleId && dialogDescriptionId(titleId)}
+              className="mt-0.5 truncate text-sm text-gray-500 dark:text-gray-400"
+            >
               <bdi>{description}</bdi>
             </p>
           )}

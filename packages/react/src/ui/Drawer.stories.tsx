@@ -1917,6 +1917,34 @@ export const InitialFocusOnTheTitleChecks: Story = {
   },
 };
 
+/** The description of `Drawer.Header` is the drawer's accessible description, as in `Modal`. */
+export const HeaderDescriptionDescribesTheDrawerChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Drawer open onClose={() => {}}>
+      <Drawer.Header title="c042" description="GPU 2 above 85 °C" />
+    </Drawer>
+  ),
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', { name: 'c042' });
+    await expect(dialog).toHaveAccessibleDescription('GPU 2 above 85 °C');
+  },
+};
+
+/** A header with no description leaves the drawer undescribed: no dangling `aria-describedby`. */
+export const HeaderWithoutDescriptionChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Drawer open onClose={() => {}}>
+      <Drawer.Header title="Filters" />
+    </Drawer>
+  ),
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Filters' });
+    await expect(dialog).not.toHaveAttribute('aria-describedby');
+  },
+};
+
 /** Without `initialFocus="title"` the title is no focus target. */
 export const TitleIsNoFocusTargetByDefaultChecks: Story = {
   tags: ['!dev', '!autodocs'],
