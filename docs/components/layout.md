@@ -182,7 +182,8 @@ with it the heading takes `tabIndex={-1}`, so `focus()` reaches it and Tab never
 too, so a link, or a `StickyScrollNav` section, can jump to the card.
 
 `action` puts a button, a menu or a link at the end of the header. Below `sm` it goes under the
-title, in every card, so the cards of a grid stay aligned.
+title, in every card, so the cards of a grid stay aligned; an `xs` card keeps it at the end of the
+title's line, and its title wraps instead.
 
 A card can load, come back empty or fail on its own: `loading`, `empty` and `error` replace the
 body, and the header, action included, stays, so the reader knows which card it is and the rest of
@@ -285,14 +286,20 @@ them is the card it was.
   `DataTable` put directly in it gives up its own border and corners, the card draws them, and its
   first and last columns line up with the card's padding; so do a `DataTable`'s tabs, toolbar and
   pager. In `loading`, `error` and `empty` the state is padded as usual.
-- `size` is the padding of the card: `sm` (16px), `md` (20px) or `lg` (24px, default). The gap
-  between the header and the body goes from 16px to 12px with `sm` and `md`.
+- `size` is the padding of the card: `xs` (12px above and below, 14px at the sides), `sm` (16px),
+  `md` (20px) or `lg` (24px, default). The gap between the header and the body goes from 16px to
+  12px with `sm` and `md`, and to 8px with `xs`. `xs` is for a column of small cards, and keeps
+  its `action` at the end of the title's line on a phone too: keep that action short (a link, an
+  icon button).
 - `collapsible` adds a toggle at the end of the header that folds the body, and the footer with
   it; the header, its badge and its action stay. The toggle is a button named "Toggle" and the
   title, with `aria-expanded` and `aria-controls`, and the folded body is out of the tab order.
   `defaultOpen` (default `true`) starts it folded when `false`; `open` and `onOpenChange(open)`
   are the usual controlled pair, and only read with `collapsible`. Below `sm` the toggle stays
-  on the title's row and the action goes under it.
+  on the title's row and the action goes under it. `togglePosition="start"` puts the toggle
+  before the title and its icon, as a disclosure: its chevron points toward the end of the line
+  while the card is folded (left in right to left) and down once it is open. The default, `end`,
+  keeps it at the end of the header.
 - `stale` dims the body to 65% and shows `staleLabel` ("Stale" by default; say how old:
   `staleLabel="Stale · 4 min ago"`) by the title. That is all it does. What to show of the last
   data under a failure is yours: the cause in `desc` and a "Retry" in `action` keep the header
@@ -300,6 +307,38 @@ them is the card it was.
   text colors read as the primary one, because their own would drop under 4.5:1; a color you set
   with your own class is only dimmed. A `solid` card is not dimmed (white ink over its fill
   cannot be), and neither is a `loading`, `error` or `empty` state: the label says it.
+
+## Page header
+
+Storybook: [Page Header](https://sckyzo.github.io/cosmos/?path=/docs/layout-page-header--docs).
+
+`PageHeader` is the top of a page: an optional breadcrumb, the title, an optional description and
+meta row, and actions. `badge` puts a node on the title's line, after the title: a `Badge` that
+qualifies the whole page (Demo, Beta, Read only). It is read after the title, is not part of the
+heading's name, and wraps under the title when the line is too narrow.
+
+```tsx
+<PageHeader title="Operations" badge={<Badge intent="info">Demo</Badge>} actions={…} />
+```
+
+## Cards
+
+Storybook: [Card](https://sckyzo.github.io/cosmos/?path=/docs/layout-card--docs).
+
+`Card` is the plain surface. `intent` gives it a tone: its border in the intent's color and a tint
+of it as its background, mixed into the theme's panel as a `tinted` `SectionCard` is, and the
+dividers of `Card.Header` and `Card.Footer` in the border's color. It is for a line of parts that
+carries a state (the next step of a procedure, a run under way, with its progress and a link); a
+single message is an `AlertBanner`. The tone says nothing to a screen reader: the card's text
+says what it means. A card without `intent` is the plain card it was.
+
+```tsx
+<Card intent="warning" padding="none">
+  <div className="flex flex-wrap items-center gap-3 px-3.5 py-2 text-sm">
+    Next: 3. Drain the node <Badge>2 of 6 done</Badge>
+  </div>
+</Card>
+```
 
 ## Site footer
 
