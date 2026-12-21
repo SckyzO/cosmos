@@ -194,16 +194,21 @@ export const Tooltip = ({
   // by the host (WCAG 1.4.13). Shown, it is an overlay of the stack: a modal
   // around it stays open, and an overlay opened above it closes first.
   const layer = useOverlayLayer(open, () => setOpen(false));
-  // A modal that opens over it hides it: it would stay above the modal's scrim and take the first
-  // Escape. A modal it sits in, opening with it, does not.
+  // A modal that opens over it hides it, or cancels a show still waiting for `delay`: it would
+  // stay above the modal's scrim and take the first Escape. A modal it sits in, opening with it,
+  // does not.
+  const watching = open || engaged;
   useLayoutEffect(() => {
-    if (!open) return;
+    if (!watching) return;
     return onOverlayOpen((opened) => {
-      if (modalAbove([opened], layer)) setOpen(false);
+      if (!modalAbove([opened], layer)) return;
+      clearTimeout(timer.current);
+      setEngaged(false);
+      setOpen(false);
     });
-    // `setOpen` reads the latest state through refs: only `open` re-subscribes.
+    // `setOpen` reads the latest state through refs: only `watching` re-subscribes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, layer]);
+  }, [watching, layer]);
   // Escape also cancels a show still waiting for `delay`.
   useEffect(() => {
     if (!engaged) return;

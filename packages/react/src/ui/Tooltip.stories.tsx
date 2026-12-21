@@ -331,6 +331,46 @@ export const ModalOpeningOverAShownTooltipHidesIt: Story = {
   },
 };
 
+/**
+ * A tooltip still waiting for its `delay` when a modal opens over it never shows: the modal cancels
+ * the pending show, as it hides a shown tooltip.
+ */
+export const ModalOpeningCancelsAPendingShow: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    useEffect(() => {
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'n') setOpen(true);
+      };
+      document.addEventListener('keydown', onKeyDown);
+      return () => document.removeEventListener('keydown', onKeyDown);
+    }, []);
+    return (
+      <Wrap>
+        <Tooltip content="Deletes the selected rows" delay={500}>
+          <Button variant="secondary" size="sm">
+            Delete
+          </Button>
+        </Tooltip>
+        <Modal open={open} onClose={() => setOpen(false)} ariaLabel="New rule">
+          <Modal.Body>Name the rule.</Modal.Body>
+        </Modal>
+      </Wrap>
+    );
+  },
+  play: async ({ canvas }) => {
+    const tip = page.getByRole('tooltip');
+    await userEvent.hover(canvas.getByRole('button', { name: 'Delete' }));
+    await userEvent.keyboard('n');
+    await page.findByRole('dialog', { name: 'New rule' });
+    // Past the delay, the show it was waiting for has not come.
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    await expect(tip).not.toBeVisible();
+  },
+};
+
 /** A tooltip inside a dialog, shown as the dialog opens, stays: the dialog is not above it. */
 export const TooltipShownInAnOpeningModalStays: Story = {
   tags: ['!dev', '!autodocs'],
