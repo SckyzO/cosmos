@@ -9,7 +9,8 @@ import { Sk } from '../feedback/Skeleton';
 import { useAfterSkeleton } from '../feedback/useAfterSkeleton';
 import { Fold } from '../ui/Fold';
 import { iconButtonClass } from '../ui/IconButton';
-import { INTENT_STYLE, type Intent } from '../ui/intent';
+import type { Intent } from '../ui/intent';
+import { INTENT_BORDER, INTENT_TINT } from '../ui/intentSurface';
 import { SOLID, SOLID_TILE } from '../ui/solidIntent';
 import { SECTION_CARD_LABELS, type SectionCardLabels } from './labels';
 
@@ -126,33 +127,6 @@ const SIZE: Record<
 
 // ── Surface ───────────────────────────────────────────────────────────────────
 // Tailwind scans for whole class names, so every one is written out.
-
-// The border of a card, plain or in the color of the intent. `outline` and `tinted` read it.
-const BORDER: Record<Intent, string> = {
-  neutral: 'border-[var(--color-border)] dark:border-gray-600',
-  brand: INTENT_STYLE.brand.border,
-  info: INTENT_STYLE.info.border,
-  success: INTENT_STYLE.success.border,
-  warning: INTENT_STYLE.warning.border,
-  danger: INTENT_STYLE.danger.border,
-};
-
-// The tint is mixed into the theme's panel color, not laid on the page as a translucent layer:
-// the surface stays opaque (a halo behind it does not show through) and follows the theme's panel
-// (sand, deep blue) instead of a fixed `-50` of the palette.
-const TINT: Record<Intent, string> = {
-  neutral:
-    'bg-[color-mix(in_oklab,var(--color-gray-500)_6%,var(--color-bg-panel))] dark:bg-[color-mix(in_oklab,var(--color-gray-500)_12%,var(--color-bg-panel))]',
-  brand:
-    'bg-[color-mix(in_oklab,var(--color-brand-500)_6%,var(--color-bg-panel))] dark:bg-[color-mix(in_oklab,var(--color-brand-500)_12%,var(--color-bg-panel))]',
-  info: 'bg-[color-mix(in_oklab,var(--color-blue-500)_6%,var(--color-bg-panel))] dark:bg-[color-mix(in_oklab,var(--color-blue-500)_12%,var(--color-bg-panel))]',
-  success:
-    'bg-[color-mix(in_oklab,var(--color-green-500)_6%,var(--color-bg-panel))] dark:bg-[color-mix(in_oklab,var(--color-green-500)_12%,var(--color-bg-panel))]',
-  warning:
-    'bg-[color-mix(in_oklab,var(--color-amber-500)_6%,var(--color-bg-panel))] dark:bg-[color-mix(in_oklab,var(--color-amber-500)_12%,var(--color-bg-panel))]',
-  danger:
-    'bg-[color-mix(in_oklab,var(--color-red-500)_6%,var(--color-bg-panel))] dark:bg-[color-mix(in_oklab,var(--color-red-500)_12%,var(--color-bg-panel))]',
-};
 
 // The line above a footer or a flush body on a `solid` card: a veil of the ink.
 const SOLID_RULE: Record<Intent, string> = {
@@ -565,10 +539,10 @@ export const SectionCard = ({
         open ? 'ease-(--cosmos-ease-out)' : 'ease-(--cosmos-ease-in)',
       ],
     accent && 'relative',
-    solid ? SOLID[intent].fill : variant === 'tinted' ? TINT[intent] : 'bg-[var(--color-bg-panel)]',
+    solid ? SOLID[intent].fill : variant === 'tinted' ? INTENT_TINT[intent] : 'bg-[var(--color-bg-panel)]',
     // With a halo the card's own border is clear and its background stops at the padding box, so
     // the gradient layer behind it is the border.
-    halo ? 'border-transparent bg-clip-padding' : solid ? SOLID[intent].edge : BORDER[intent]
+    halo ? 'border-transparent bg-clip-padding' : solid ? SOLID[intent].edge : INTENT_BORDER[intent]
   );
   return (
     <section
