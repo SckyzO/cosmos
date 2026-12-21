@@ -96,6 +96,40 @@ export const DescriptionDescribesTheTrigger: Story = {
   },
 };
 
+/** `weekStartsOn={1}`: the calendar starts its weeks on Monday, as `EventCalendar` does. */
+export const WeekStartsOnMonday: Story = {
+  args: { label: 'Start date', weekStartsOn: 1, defaultValue: new Date(2026, 4, 7) },
+};
+
+// The weekdays of the open calendar, in their order. Their row is hidden from assistive technology
+// (each day's name says its weekday), so they are read from the markup.
+const weekdays = (calendar: HTMLElement) =>
+  [...calendar.querySelectorAll('thead th[aria-label]')].map((day) =>
+    day.getAttribute('aria-label')
+  );
+
+/** Monday first with `weekStartsOn={1}`; `weekStartsOn={0}` wins over a Monday-first locale. */
+export const WeekStartsOnChecks: Story = {
+  ...WeekStartsOnMonday,
+  tags: ['!dev', '!autodocs'],
+  render: (args) => (
+    <>
+      <DatePicker {...args} />
+      <DatePicker label="Sunday first" calendarLocale={fr} weekStartsOn={0} />
+    </>
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /Start date/ }));
+    let calendar = await within(document.body).findByRole('dialog');
+    await expect(weekdays(calendar)[0]).toBe('Monday');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(within(document.body).queryByRole('dialog')).toBeNull());
+    await userEvent.click(canvas.getByRole('button', { name: /Sunday first/ }));
+    calendar = await within(document.body).findByRole('dialog');
+    await expect(weekdays(calendar)[0]).toBe('dimanche');
+  },
+};
+
 export const Disabled: Story = {
   args: { label: 'Locked', disabled: true, defaultValue: new Date() },
 };

@@ -108,6 +108,12 @@ type CommonProps = {
    * names of the months and weekdays, and the first day of the week. Default English.
    */
   calendarLocale?: CalendarProps['locale'];
+  /**
+   * The first day of the calendar's week, from 0 (Sunday) to 6 (Saturday): `1` starts it on Monday,
+   * as `EventCalendar` does. Wins over `calendarLocale`'s. Default: `calendarLocale`'s, Sunday in
+   * English.
+   */
+  weekStartsOn?: CalendarProps['weekStartsOn'];
   /** Single mode only — fully replace the default footer (Today button) with custom JSX. */
   calendarFooter?: ReactNode;
   /** The texts it writes, over `LabelsProvider`'s `datePicker` and the English defaults. */
@@ -161,6 +167,7 @@ export const DatePicker = (props: DatePickerProps) => {
     showTodayButton = true,
     format: ownFormat,
     calendarLocale,
+    weekStartsOn,
     calendarFooter,
     labels: ownLabels,
     fullWidth = false,
@@ -341,6 +348,7 @@ export const DatePicker = (props: DatePickerProps) => {
     <Calendar
       mode="range"
       locale={calendarLocale}
+      weekStartsOn={weekStartsOn}
       resetOnSelect
       selected={selectedRange.from || selectedRange.to ? selectedRange : undefined}
       onSelect={(r) => commitRange({ from: r?.from, to: r?.to })}
@@ -507,6 +515,7 @@ export const DatePicker = (props: DatePickerProps) => {
           <Calendar
             mode="single"
             locale={calendarLocale}
+            weekStartsOn={weekStartsOn}
             selected={selectedSingle}
             onSelect={commitSingle}
             month={month}
