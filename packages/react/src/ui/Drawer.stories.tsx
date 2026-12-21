@@ -1884,6 +1884,54 @@ export const FocusPropsChecks: Story = {
 };
 
 /**
+ * `initialFocus="title"` gives the focus to the title of `Drawer.Header` as the drawer opens, so a
+ * screen reader starts on what the panel is about. The title takes the focus without being a Tab
+ * stop, and Shift+Tab from it still wraps inside the drawer.
+ */
+export const InitialFocusOnTheTitleChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open the issue</Button>
+        <Drawer open={open} onClose={() => setOpen(false)} initialFocus="title">
+          <Drawer.Header title="c042: GPU 2 at 86 °C" onClose={() => setOpen(false)} />
+          <Drawer.Body>
+            <Button size="sm">Take it</Button>
+          </Drawer.Body>
+        </Drawer>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open the issue' }));
+    const dialog = within(
+      await within(document.body).findByRole('dialog', { name: 'c042: GPU 2 at 86 °C' })
+    );
+    const title = dialog.getByRole('heading', { name: 'c042: GPU 2 at 86 °C' });
+    await waitFor(() => expect(title).toHaveFocus());
+    await expect(title).toHaveAttribute('tabindex', '-1');
+    await userEvent.tab({ shift: true });
+    await expect(dialog.getByRole('button', { name: 'Take it' })).toHaveFocus();
+  },
+};
+
+/** Without `initialFocus="title"` the title is no focus target. */
+export const TitleIsNoFocusTargetByDefaultChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Drawer open onClose={() => {}}>
+      <Drawer.Header title="Filters" />
+    </Drawer>
+  ),
+  play: async () => {
+    const dialog = within(await within(document.body).findByRole('dialog', { name: 'Filters' }));
+    await expect(dialog.getByRole('heading', { name: 'Filters' })).not.toHaveAttribute('tabindex');
+  },
+};
+
+/**
  * The drawer is in the page from the start, `inert`, and `open` turns true from a timer: an
  * Escape pressed the moment the panel stops being inert reaches it. Without the layout effect
  * the layer joins the stack in a passive effect, after that frame, and the Escape is lost.

@@ -156,9 +156,10 @@ export type DrawerProps = {
   /**
    * The element that takes the focus when it opens. Focus goes in, first match wins: this, an
    * element inside that already has the focus (`autoFocus`), the first focusable element, the
-   * panel itself.
+   * panel itself. `'title'` names the title of `Drawer.Header`, which then takes the focus without
+   * being a Tab stop (`tabindex="-1"`): a screen reader starts on what the panel is about.
    */
-  initialFocus?: RefObject<HTMLElement | null>;
+  initialFocus?: RefObject<HTMLElement | null> | 'title';
   /**
    * The element that takes the focus back when it closes. Focus goes out, first match wins: this,
    * what had the focus when it opened, then, when that is gone or inert (a menu item whose menu
@@ -174,6 +175,9 @@ export type DrawerProps = {
 
 // What the root's `labels` prop gave, for `Drawer.Header`.
 const DrawerLabelsContext = createContext<Partial<DrawerLabels> | undefined>(undefined);
+
+// The ref `Drawer.Header` puts on its title when `initialFocus` is `'title'`, `null` otherwise.
+const TitleFocusContext = createContext<RefObject<HTMLHeadingElement | null> | null>(null);
 
 const Root = ({
   open,
@@ -195,9 +199,11 @@ const Root = ({
 }: DrawerProps) => {
   const labels = useLabels('drawer', DRAWER_LABELS, ownLabels);
   const titleId = useId();
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const focusTitle = initialFocus === 'title';
   // Without a backdrop the page stays in reach: the focus moves in and back, and Tab is not held.
   const trapRef = useFocusTrap<HTMLDivElement>(open, {
-    initialFocus,
+    initialFocus: focusTitle ? titleRef : initialFocus,
     returnFocus,
     modal: withBackdrop,
   });
@@ -362,7 +368,9 @@ const Root = ({
           <PortalContainerProvider value={container}>
             <SheetSwipeContext.Provider value={vertical && swipeToClose}>
               <DrawerLabelsContext value={ownLabels}>
-                <DialogTitleProvider value={titleId}>{children}</DialogTitleProvider>
+                <TitleFocusContext value={focusTitle ? titleRef : null}>
+                  <DialogTitleProvider value={titleId}>{children}</DialogTitleProvider>
+                </TitleFocusContext>
               </DrawerLabelsContext>
             </SheetSwipeContext.Provider>
           </PortalContainerProvider>
@@ -406,6 +414,7 @@ const Header = ({
 }: DrawerHeaderProps) => {
   const labels = useLabels('drawer', DRAWER_LABELS, useContext(DrawerLabelsContext));
   const titleId = useDialogTitleId();
+  const titleFocus = useContext(TitleFocusContext);
   return (
     <div
       className={clsx(
@@ -422,7 +431,12 @@ const Header = ({
         <div className="min-w-0">
           <h2
             id={titleId}
-            className="truncate text-base font-semibold text-gray-900 dark:text-white"
+            ref={titleFocus ?? undefined}
+            tabIndex={titleFocus ? -1 : undefined}
+            className={clsx(
+              'truncate text-base font-semibold text-gray-900 dark:text-white',
+              titleFocus && 'focus-visible:focus-indicator rounded-sm'
+            )}
           >
             <bdi>{title}</bdi>
           </h2>
