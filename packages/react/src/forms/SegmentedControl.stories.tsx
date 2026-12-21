@@ -948,6 +948,9 @@ export const DisabledOptionChecks: Story = {
     await expect(args.onChange).not.toHaveBeenCalled();
     await expect(daily).not.toBeChecked();
     await expect(canvas.getByRole('radio', { name: 'Hourly' })).toBeChecked();
+    // The click focused it, and it is no tab stop: start again from outside the group.
+    await expect(daily).toHaveFocus();
+    daily.blur();
 
     await userEvent.tab();
     await expect(canvas.getByRole('radio', { name: 'Hourly' })).toHaveFocus();
