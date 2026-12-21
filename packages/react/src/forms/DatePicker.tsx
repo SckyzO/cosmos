@@ -108,12 +108,23 @@ type CommonProps = {
    * names of the months and weekdays, and the first day of the week. Default English.
    */
   calendarLocale?: CalendarProps['locale'];
+  /**
+   * The first day of the calendar's week, from 0 (Sunday) to 6 (Saturday): `1` starts it on Monday,
+   * as `EventCalendar` does. Wins over `calendarLocale`'s. Default: `calendarLocale`'s, Sunday in
+   * English.
+   */
+  weekStartsOn?: CalendarProps['weekStartsOn'];
   /** Single mode only — fully replace the default footer (Today button) with custom JSX. */
   calendarFooter?: ReactNode;
   /** The texts it writes, over `LabelsProvider`'s `datePicker` and the English defaults. */
   labels?: Partial<DatePickerLabels>;
   /** Stretch the trigger(s) to fill the parent. */
   fullWidth?: boolean;
+  /**
+   * Ids of more elements that describe the trigger(s), read after the field's own `error` or
+   * `description`.
+   */
+  'aria-describedby'?: string;
   className?: string;
   /**
    * Open state of the calendar, when controlled. Opened this way, it anchors to the
@@ -156,10 +167,12 @@ export const DatePicker = (props: DatePickerProps) => {
     showTodayButton = true,
     format: ownFormat,
     calendarLocale,
+    weekStartsOn,
     calendarFooter,
     labels: ownLabels,
     fullWidth = false,
     className,
+    'aria-describedby': describedBy,
     ref,
     open: openProp,
     defaultOpen = false,
@@ -171,6 +184,12 @@ export const DatePicker = (props: DatePickerProps) => {
 
   const isRange = props.mode === 'range';
   const fieldId = useId();
+  // The line under the field (the error, else the description) describes the trigger(s), and the
+  // host's own ids follow it.
+  const messageId = `${fieldId}-message`;
+  const hasMessage = !!(error || description);
+  const triggerDescribedBy =
+    [hasMessage ? messageId : undefined, describedBy].filter(Boolean).join(' ') || undefined;
   const fromRef = useRef<HTMLButtonElement>(null);
   const toRef = useRef<HTMLButtonElement>(null);
   // The consumer's `ref` gets the same trigger as `fromRef`, the one the label points at.
@@ -329,6 +348,7 @@ export const DatePicker = (props: DatePickerProps) => {
     <Calendar
       mode="range"
       locale={calendarLocale}
+      weekStartsOn={weekStartsOn}
       resetOnSelect
       selected={selectedRange.from || selectedRange.to ? selectedRange : undefined}
       onSelect={(r) => commitRange({ from: r?.from, to: r?.to })}
@@ -367,6 +387,8 @@ export const DatePicker = (props: DatePickerProps) => {
       disabled={disabled}
       aria-haspopup="dialog"
       aria-expanded={open}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={triggerDescribedBy}
       onClick={() => toggle(!open, side)}
       className={clsx(
         fullWidth
@@ -434,7 +456,8 @@ export const DatePicker = (props: DatePickerProps) => {
       )}
 
       <FieldMessage
-        show={!!(error || description)}
+        show={hasMessage}
+        id={messageId}
         as="p"
         className={clsx(
           'mt-1 text-xs',
@@ -492,6 +515,7 @@ export const DatePicker = (props: DatePickerProps) => {
           <Calendar
             mode="single"
             locale={calendarLocale}
+            weekStartsOn={weekStartsOn}
             selected={selectedSingle}
             onSelect={commitSingle}
             month={month}
