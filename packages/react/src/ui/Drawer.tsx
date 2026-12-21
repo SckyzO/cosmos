@@ -12,6 +12,7 @@ import {
 import type { ElementType, PointerEvent as ReactPointerEvent, ReactNode, RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  dialogDescriptionId,
   DialogTitleProvider,
   OverlayLayerProvider,
   PortalContainerProvider,
@@ -105,6 +106,11 @@ export type DrawerProps = {
   /** The width of a `start` or `end` drawer. Ignored on `bottom`, where the content sets the height. Default `md`. */
   size?: DrawerSize;
   /**
+   * A Tailwind width class for a `start` or `end` drawer, in place of the width of `size`: a panel
+   * past `lg` (28rem), such as `w-[45rem]`. The screen still caps it. Ignored on `bottom`.
+   */
+  width?: string;
+  /**
    * Show a grab handle at the top of a bottom sheet: a visual cue that the sheet can be dragged
    * away, not a control (`aria-hidden`). Set `false` to remove it. Only `side="bottom"` has one.
    * Default `true`.
@@ -114,7 +120,8 @@ export type DrawerProps = {
    * Render a translucent overlay behind the panel that closes on click.
    * Default `true`, which makes the drawer a modal dialog (`aria-modal`).
    * Set `false` for the TUI "Empty" slide-over pattern where the page stays
-   * interactive behind the panel; the drawer is then a non-modal dialog.
+   * interactive behind the panel; the drawer is then a non-modal dialog: the focus
+   * still moves in as it opens and back as it closes, but Tab leaves it at either end.
    */
   withBackdrop?: boolean;
   /**
@@ -150,9 +157,10 @@ export type DrawerProps = {
   /**
    * The element that takes the focus when it opens. Focus goes in, first match wins: this, an
    * element inside that already has the focus (`autoFocus`), the first focusable element, the
-   * panel itself.
+   * panel itself. `'title'` names the title of `Drawer.Header`, which then takes the focus without
+   * being a Tab stop (`tabindex="-1"`): a screen reader starts on what the panel is about.
    */
-  initialFocus?: RefObject<HTMLElement | null>;
+  initialFocus?: RefObject<HTMLElement | null> | 'title';
   /**
    * The element that takes the focus back when it closes. Focus goes out, first match wins: this,
    * what had the focus when it opened, then, when that is gone or inert (a menu item whose menu
@@ -169,11 +177,15 @@ export type DrawerProps = {
 // What the root's `labels` prop gave, for `Drawer.Header`.
 const DrawerLabelsContext = createContext<Partial<DrawerLabels> | undefined>(undefined);
 
+// The ref `Drawer.Header` puts on its title when `initialFocus` is `'title'`, `null` otherwise.
+const TitleFocusContext = createContext<RefObject<HTMLHeadingElement | null> | null>(null);
+
 const Root = ({
   open,
   onClose,
   side = 'end',
   size = 'md',
+  width,
   handle = true,
   withBackdrop = true,
   backdrop = 'dim',
@@ -188,7 +200,16 @@ const Root = ({
 }: DrawerProps) => {
   const labels = useLabels('drawer', DRAWER_LABELS, ownLabels);
   const titleId = useId();
-  const trapRef = useFocusTrap<HTMLDivElement>(open, { initialFocus, returnFocus });
+  const descriptionId = dialogDescriptionId(titleId);
+  const [hasDescription, setHasDescription] = useState(false);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const focusTitle = initialFocus === 'title';
+  // Without a backdrop the page stays in reach: the focus moves in and back, and Tab is not held.
+  const trapRef = useFocusTrap<HTMLDivElement>(open, {
+    initialFocus: focusTitle ? titleRef : initialFocus,
+    returnFocus,
+    modal: withBackdrop,
+  });
   const scrimRef = useRef<HTMLDivElement>(null);
   const isClient = useIsClient();
   // The drawer stays on screen while it slides out, and is hidden once the slide has played, at
@@ -198,6 +219,12 @@ const Root = ({
 
   // Escape closes the drawer, unless an overlay opened above it takes it.
   const layer = useOverlayLayer(open, onClose, { modal: withBackdrop });
+
+  // Only point `aria-describedby` at the description once a `Drawer.Header` rendered it. A Header
+  // comes and goes with `children`, so re-check when they change.
+  useLayoutEffect(() => {
+    setHasDescription(!!trapRef.current?.querySelector(`[id="${descriptionId}"]`));
+  }, [isClient, open, children, descriptionId, trapRef]);
 
   // The floating panels opened in the drawer render into the panel, once mounted:
   // `aria-modal` tells assistive technology to skip everything outside it. Its
@@ -326,7 +353,7 @@ const Root = ({
             ? 'duration-(--cosmos-motion-slow) ease-(--cosmos-ease-out)'
             : 'pointer-events-none duration-(--cosmos-motion-base) ease-(--cosmos-ease-in)',
           SIDE_CLASS[side],
-          !vertical && SIZE_CLASS[size],
+          !vertical && (width ?? SIZE_CLASS[size]),
           // On a screen narrower than the size, the panel stops short of the far edge; with the
           // close-outside button, short enough to leave it on screen.
           !vertical && (withBackdrop && closeOutside ? 'max-w-[calc(100%-3rem)]' : 'max-w-full'),
@@ -338,6 +365,7 @@ const Root = ({
         aria-modal={withBackdrop ? true : undefined}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabel ? undefined : titleId}
+        aria-describedby={hasDescription ? descriptionId : undefined}
       >
         {vertical && handle && (
           <div
@@ -350,7 +378,9 @@ const Root = ({
           <PortalContainerProvider value={container}>
             <SheetSwipeContext.Provider value={vertical && swipeToClose}>
               <DrawerLabelsContext value={ownLabels}>
-                <DialogTitleProvider value={titleId}>{children}</DialogTitleProvider>
+                <TitleFocusContext value={focusTitle ? titleRef : null}>
+                  <DialogTitleProvider value={titleId}>{children}</DialogTitleProvider>
+                </TitleFocusContext>
               </DrawerLabelsContext>
             </SheetSwipeContext.Provider>
           </PortalContainerProvider>
@@ -394,10 +424,11 @@ const Header = ({
 }: DrawerHeaderProps) => {
   const labels = useLabels('drawer', DRAWER_LABELS, useContext(DrawerLabelsContext));
   const titleId = useDialogTitleId();
+  const titleFocus = useContext(TitleFocusContext);
   return (
     <div
       className={clsx(
-        'flex shrink-0 items-center justify-between border-b border-gray-200 p-5 dark:border-gray-800',
+        'flex shrink-0 items-center justify-between gap-4 border-b border-gray-200 p-5 dark:border-gray-800',
         className
       )}
     >
@@ -410,12 +441,20 @@ const Header = ({
         <div className="min-w-0">
           <h2
             id={titleId}
-            className="truncate text-base font-semibold text-gray-900 dark:text-white"
+            ref={titleFocus ?? undefined}
+            tabIndex={titleFocus ? -1 : undefined}
+            className={clsx(
+              'text-base font-semibold break-words text-gray-900 dark:text-white',
+              titleFocus && 'focus-visible:focus-indicator rounded-sm'
+            )}
           >
             <bdi>{title}</bdi>
           </h2>
           {description && (
-            <p className="mt-0.5 truncate text-sm text-gray-500 dark:text-gray-400">
+            <p
+              id={titleId && dialogDescriptionId(titleId)}
+              className="mt-0.5 text-sm break-words text-gray-500 dark:text-gray-400"
+            >
               <bdi>{description}</bdi>
             </p>
           )}

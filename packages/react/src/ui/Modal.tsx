@@ -1,13 +1,21 @@
 import { clsx } from 'clsx';
 import { AlertTriangle, CheckCircle2, Info, X, XCircle, type LucideIcon } from 'lucide-react';
-import { createContext, useContext, useId, type ReactNode, type RefObject } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useId,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { useLabels } from '../labels/labelsContext';
 import { Button, type ButtonIntent } from './Button';
 import type { BackdropVariant } from './Backdrop';
 import { Dialog } from './Dialog';
 import type { Intent } from './intent';
 import { MODAL_LABELS, type ModalLabels } from './labels';
-import { useDialogTitleId } from './overlayA11y';
+import { dialogDescriptionId, useDialogTitleId } from './overlayA11y';
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
 
@@ -27,6 +35,11 @@ export type ModalProps = {
    * automatically and this is unnecessary.
    */
   ariaLabel?: string;
+  /**
+   * The id of the element that describes the dialog, for `aria-describedby`: what it asks, the
+   * list of what it changes. Without it, the description of `Modal.Header` describes the dialog.
+   */
+  ariaDescribedBy?: string;
   /**
    * The element that takes the focus when it opens. Focus goes in, first match wins: this, an
    * element inside that already has the focus (`autoFocus`), the first focusable element, the
@@ -68,7 +81,7 @@ const Header = ({ title, description, onClose, className, children }: ModalHeade
   return (
     <div
       className={clsx(
-        'flex items-start justify-between gap-4 border-b border-gray-200 px-5 py-4 dark:border-gray-800',
+        'flex shrink-0 items-start justify-between gap-4 border-b border-gray-200 px-5 py-4 dark:border-gray-800',
         className
       )}
     >
@@ -79,7 +92,10 @@ const Header = ({ title, description, onClose, className, children }: ModalHeade
           </h2>
         )}
         {description && (
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <p
+            id={titleId && dialogDescriptionId(titleId)}
+            className="mt-1 text-sm text-gray-500 dark:text-gray-400"
+          >
             <bdi>{description}</bdi>
           </p>
         )}
@@ -99,14 +115,49 @@ const Header = ({ title, description, onClose, className, children }: ModalHeade
   );
 };
 
-const Body = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <div className={clsx('px-5 py-4', className)}>{children}</div>
-);
+const Body = ({ children, className }: { children: ReactNode; className?: string }) => {
+  // In a dialog taller than the screen the body shrinks and scrolls. While it scrolls it is a Tab
+  // stop, so the keyboard scrolls it too, even when it holds no control. Measured as it resizes,
+  // and as its content does, which changes no size of its own once the body is capped.
+  const [scrolls, setScrolls] = useState(false);
+  const watchOverflow = useCallback((el: HTMLDivElement | null) => {
+    if (!el) return;
+    const measure = () => setScrolls(el.scrollHeight > el.clientHeight);
+    const resizes = new ResizeObserver(measure);
+    const observeAll = () => {
+      resizes.disconnect();
+      resizes.observe(el);
+      for (const child of el.children) resizes.observe(child);
+    };
+    const mutations = new MutationObserver(observeAll);
+    mutations.observe(el, { childList: true });
+    observeAll();
+    // At once as well: the observers answer after the frame is laid out, and the first frame must
+    // already have the Tab stop.
+    measure();
+    return () => {
+      mutations.disconnect();
+      resizes.disconnect();
+    };
+  }, []);
+  return (
+    <div
+      ref={watchOverflow}
+      tabIndex={scrolls ? 0 : undefined}
+      className={clsx(
+        'focus-visible:focus-indicator min-h-0 overflow-y-auto px-5 py-4 focus-visible:ring-inset',
+        className
+      )}
+    >
+      {children}
+    </div>
+  );
+};
 
 const Footer = ({ children, className }: { children: ReactNode; className?: string }) => (
   <div
     className={clsx(
-      'flex items-center justify-end gap-2 border-t border-gray-200 bg-gray-50 px-5 py-3 dark:border-gray-800 dark:bg-gray-800/50',
+      'flex shrink-0 items-center justify-end gap-2 border-t border-gray-200 bg-gray-50 px-5 py-3 dark:border-gray-800 dark:bg-gray-800/50',
       className
     )}
   >
@@ -171,6 +222,11 @@ export type ModalAlertProps = {
   fullWidthAction?: boolean;
   /** The scrim behind the alert, as `Modal`'s `backdrop`. Default `dim`. */
   backdrop?: BackdropVariant;
+  /**
+   * The element that takes the focus back when it closes, as `Modal`'s `returnFocus`: this, then
+   * what had the focus when it opened, then the opener of the overlay that sat in, and so on.
+   */
+  returnFocus?: RefObject<HTMLElement | null>;
   /** The texts it writes (the primary button), over `LabelsProvider`'s `modal` and the English defaults. */
   labels?: Partial<ModalLabels>;
 };
@@ -188,6 +244,7 @@ const Alert = ({
   layout = 'centered',
   fullWidthAction = false,
   backdrop,
+  returnFocus,
   labels: ownLabels,
 }: ModalAlertProps) => {
   const labels = useLabels('modal', MODAL_LABELS, ownLabels);
@@ -204,6 +261,7 @@ const Alert = ({
         onClose={onClose}
         size="lg"
         backdrop={backdrop}
+        returnFocus={returnFocus}
         ariaLabel={title}
         role="alertdialog"
         ariaDescribedBy={message ? messageId : undefined}
@@ -253,6 +311,7 @@ const Alert = ({
       onClose={onClose}
       size="sm"
       backdrop={backdrop}
+      returnFocus={returnFocus}
       ariaLabel={title}
       role="alertdialog"
       ariaDescribedBy={message ? messageId : undefined}

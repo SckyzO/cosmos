@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Save, Search, Undo2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import {
   bothDirections,
@@ -246,6 +246,147 @@ export const EscapeInAModalHidesOnlyTheTooltip: Story = {
     await expect(page.getByRole('dialog', { name: 'Selected rows' })).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(page.queryByRole('dialog')).toBeNull());
+  },
+};
+
+/**
+ * The trigger takes the focus and loses it in one task, before the tooltip renders again: a menu
+ * item opens a dialog, the menu gives the focus back to its trigger and the dialog takes it at
+ * once. The blur is read against the latest state, not the state the tooltip rendered, so the
+ * tooltip stays hidden.
+ */
+export const FocusAndBlurInOneTaskLeaveItHidden: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: function Render() {
+    const trigger = useRef<HTMLButtonElement>(null);
+    const after = useRef<HTMLButtonElement>(null);
+    return (
+      <Wrap>
+        <div className="flex gap-3">
+          <Tooltip content="Power actions">
+            <Button ref={trigger} variant="secondary" size="sm">
+              Power
+            </Button>
+          </Tooltip>
+          <Button ref={after} variant="secondary" size="sm">
+            Dialog
+          </Button>
+          <Button
+            size="sm"
+            onClick={() => {
+              trigger.current?.focus();
+              after.current?.focus();
+            }}
+          >
+            Pass through
+          </Button>
+        </div>
+      </Wrap>
+    );
+  },
+  play: async ({ canvas }) => {
+    const tip = page.getByRole('tooltip');
+    await userEvent.click(canvas.getByRole('button', { name: 'Pass through' }));
+    await expect(canvas.getByRole('button', { name: 'Dialog' })).toHaveFocus();
+    await expect(tip).not.toBeVisible();
+  },
+};
+
+/**
+ * A tooltip shown by the pointer hides as a modal opens over it (here from a key the page
+ * handles): the pointer has not moved, but the tooltip would stay above the dialog's scrim.
+ */
+export const ModalOpeningOverAShownTooltipHidesIt: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    useEffect(() => {
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'n') setOpen(true);
+      };
+      document.addEventListener('keydown', onKeyDown);
+      return () => document.removeEventListener('keydown', onKeyDown);
+    }, []);
+    return (
+      <Wrap>
+        <Tooltip content="Deletes the selected rows">
+          <Button variant="secondary" size="sm">
+            Delete
+          </Button>
+        </Tooltip>
+        <Modal open={open} onClose={() => setOpen(false)} ariaLabel="New rule">
+          <Modal.Body>Name the rule.</Modal.Body>
+        </Modal>
+      </Wrap>
+    );
+  },
+  play: async ({ canvas }) => {
+    const tip = page.getByRole('tooltip');
+    await userEvent.hover(canvas.getByRole('button', { name: 'Delete' }));
+    await waitFor(() => expect(tip).toBeVisible());
+    await userEvent.keyboard('n');
+    await page.findByRole('dialog', { name: 'New rule' });
+    await waitFor(() => expect(tip).not.toBeVisible());
+  },
+};
+
+/**
+ * A tooltip still waiting for its `delay` when a modal opens over it never shows: the modal cancels
+ * the pending show, as it hides a shown tooltip.
+ */
+export const ModalOpeningCancelsAPendingShow: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    useEffect(() => {
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'n') setOpen(true);
+      };
+      document.addEventListener('keydown', onKeyDown);
+      return () => document.removeEventListener('keydown', onKeyDown);
+    }, []);
+    return (
+      <Wrap>
+        <Tooltip content="Deletes the selected rows" delay={500}>
+          <Button variant="secondary" size="sm">
+            Delete
+          </Button>
+        </Tooltip>
+        <Modal open={open} onClose={() => setOpen(false)} ariaLabel="New rule">
+          <Modal.Body>Name the rule.</Modal.Body>
+        </Modal>
+      </Wrap>
+    );
+  },
+  play: async ({ canvas }) => {
+    const tip = page.getByRole('tooltip');
+    await userEvent.hover(canvas.getByRole('button', { name: 'Delete' }));
+    await userEvent.keyboard('n');
+    await page.findByRole('dialog', { name: 'New rule' });
+    // Past the delay, the show it was waiting for has not come.
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    await expect(tip).not.toBeVisible();
+  },
+};
+
+/** A tooltip inside a dialog, shown as the dialog opens, stays: the dialog is not above it. */
+export const TooltipShownInAnOpeningModalStays: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
+  render: () => (
+    <Modal open onClose={() => {}} ariaLabel="Rules">
+      <Modal.Body>
+        <Tooltip content="Deletes the selected rows" defaultOpen>
+          <span>Delete</span>
+        </Tooltip>
+      </Modal.Body>
+    </Modal>
+  ),
+  play: async () => {
+    await page.findByRole('dialog', { name: 'Rules' });
+    await waitFor(() => expect(page.getByRole('tooltip')).toBeVisible());
   },
 };
 
