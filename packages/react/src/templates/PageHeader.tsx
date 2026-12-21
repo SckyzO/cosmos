@@ -36,8 +36,9 @@ export type PageHeaderProps = {
   /** Color of the icon tile, from `INTENT_STYLE`. Default `brand`. Needs `icon`. */
   iconIntent?: Intent;
   /**
-   * Actions at the end of the line (buttons, icon buttons, etc.). Below `sm` they go under the
-   * meta, at the start of the line, and wrap when they don't fit on one.
+   * Actions at the end of the line (buttons, icon buttons, etc.). Below `sm` they take the whole
+   * line, at its start, and wrap when they don't fit on one: under the meta with the default
+   * `metaPosition` (`title`), above it with `below`, whose row comes last.
    */
   actions?: ReactNode;
   className?: string;

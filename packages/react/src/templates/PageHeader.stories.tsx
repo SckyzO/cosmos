@@ -486,8 +486,10 @@ export const BreadcrumbComesBeforeTheTitleInTheDom: Story = {
 };
 
 /**
- * Below `sm` the actions wrap under the meta items, at the start of the line, even when they would
- * fit beside the title. The icon tile stays beside the text column, which holds the breadcrumb.
+ * Below `sm` the actions wrap under the meta items (default `metaPosition="title"`), at the start
+ * of the line, even when they would fit beside the title. With `metaPosition="below"` the meta row
+ * comes after them, so they sit above it. The icon tile stays beside the text column with the
+ * breadcrumb.
  */
 const mobileBreadcrumbMetaAndActions: Story = {
   globals: mobileViewport,
