@@ -35,6 +35,63 @@ export const WithDescription: Story = {
   args: { title: 'Production Dashboard', description: 'High-level summary of the cluster.' },
 };
 
+/** A badge on the title's line, for what qualifies the whole page: here, data that is not real. */
+export const WithBadge: Story = {
+  args: {
+    title: 'Operations',
+    badge: <Badge intent="info">Demo</Badge>,
+    description: 'Claims, notes and plans of the cluster.',
+    actions: <PageActionButton icon={Plus}>New plan</PageActionButton>,
+  },
+};
+
+/**
+ * The badge follows the title on its line, centred on it, from the start in either direction,
+ * and is read after the title; on a line too narrow for both it wraps under the title.
+ */
+export const BadgeChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () =>
+    bothDirections(() => (
+      <>
+        <PageHeader title="Operations" badge={<Badge intent="info">Demo</Badge>} />
+        <div className="mt-4 w-40">
+          <PageHeader title="Operations overview" badge={<Badge intent="info">Demo</Badge>} />
+        </div>
+      </>
+    )),
+  play: ({ canvasElement }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const box = directionBox(canvasElement, dir);
+      const c = within(box);
+      const title = c.getByRole('heading', { name: 'Operations' });
+      // The badge's own box, not its text inside its padding.
+      const badge = title.parentElement!.lastElementChild!;
+      const t = title.getBoundingClientRect();
+      const b = badge.getBoundingClientRect();
+      // On the title's line, centred on it, after it in the reading direction.
+      expect(Math.abs((b.top + b.bottom) / 2 - (t.top + t.bottom) / 2), dir).toBeLessThanOrEqual(1);
+      expect(startOffset(badge, box), dir).toBeGreaterThan(startOffset(title, box));
+      expect(
+        Boolean(title.compareDocumentPosition(badge) & Node.DOCUMENT_POSITION_FOLLOWING),
+        dir
+      ).toBe(true);
+      // The heading's name is the title alone.
+      expect(title.textContent, dir).toBe('Operations');
+      // Too narrow: under the title, at the start of the line.
+      const narrowTitle = c.getByRole('heading', { name: 'Operations overview' });
+      const narrowBadge = narrowTitle.parentElement!.lastElementChild!;
+      expect(narrowBadge.getBoundingClientRect().top, dir).toBeGreaterThanOrEqual(
+        narrowTitle.getBoundingClientRect().bottom
+      );
+      expect(
+        Math.abs(startOffset(narrowBadge, box) - startOffset(narrowTitle, box)),
+        dir
+      ).toBeLessThanOrEqual(1);
+    }
+  },
+};
+
 export const WithBreadcrumb: Story = {
   args: {
     title: 'Production Dashboard',
