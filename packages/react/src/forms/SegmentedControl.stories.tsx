@@ -5,9 +5,11 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import {
   endOffset,
   expectFocusRing,
+  expectNoHorizontalOverflow,
   expectRefFocuses,
   keyToEnd,
   keyToStart,
+  mobileViewport,
   startOffset,
 } from '../storybook-helpers';
 import { indicatorGap, indicatorOf, isSliding, tokenMs, transitionMs } from '../storybook-motion';
@@ -777,5 +779,85 @@ export const NoFillWithoutASelection: Story = {
     await waitFor(() =>
       fills(indicatorOf(group), within(group).getByRole('radio', { name: 'Grid' }))
     );
+  },
+};
+
+// ── Narrow screens ───────────────────────────────────────────────────────────
+
+const PERIODS = [
+  { value: 'hour', label: 'Last hour' },
+  { value: 'day', label: 'Last 24 hours' },
+  { value: 'week', label: 'Last 7 days' },
+  { value: 'month', label: 'Last 30 days' },
+  { value: 'quarter', label: 'Last quarter' },
+];
+
+const NarrowPeriods = () => {
+  const [period, setPeriod] = useState('week');
+  return (
+    <div>
+      <SegmentedControl<string>
+        aria-label="Period"
+        narrow="select"
+        options={PERIODS}
+        value={period}
+        onChange={setPeriod}
+      />
+      <p className="mt-3 text-xs text-[var(--color-text-muted)]">
+        Selected: <code>{period}</code>
+      </p>
+    </div>
+  );
+};
+
+/**
+ * `narrow="select"`: below `sm` the row, too wide for a phone, gives way to a `Select` with the same
+ * options and value. Pick a phone in the toolbar's Viewport menu to see it.
+ */
+export const NarrowSelect: Story = {
+  render: () => <NarrowPeriods />,
+};
+
+const narrowOnAPhone: Story = { ...NarrowSelect, globals: mobileViewport };
+
+/** On a phone the row is gone, the select drives the same value, and the page holds its width. */
+export const NarrowSelectOnAPhone: Story = {
+  ...narrowOnAPhone,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('radiogroup')).toBeNull();
+    const select = canvas.getByRole('combobox', { name: 'Period' });
+    await expect(select).toBeVisible();
+    await expect(select).toHaveValue('week');
+    await userEvent.selectOptions(select, 'Last quarter');
+    await expect(select).toHaveValue('quarter');
+    await expect(canvas.getByText('quarter')).toBeVisible();
+    expectNoHorizontalOverflow();
+  },
+};
+
+/** From `sm` up the row is shown and the select is not. */
+export const NarrowSelectKeepsTheRowFromSm: Story = {
+  ...NarrowSelect,
+  tags: ['!dev', '!autodocs'],
+  globals: { viewport: { value: 'laptop', isRotated: false } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('radiogroup', { name: 'Period' })).toBeVisible();
+    await expect(canvas.queryByRole('combobox')).toBeNull();
+  },
+};
+
+/** With nothing picked the select shows an empty field, as the row shows no fill. */
+export const NarrowSelectWithNothingPicked: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  render: () => (
+    <SegmentedControl<string> aria-label="Nothing" narrow="select" options={[...VIEWS]} />
+  ),
+  play: async ({ canvas }) => {
+    const select = canvas.getByRole('combobox', { name: 'Nothing' });
+    await expect(select).toHaveValue('');
+    await userEvent.selectOptions(select, 'Grid');
+    await expect(select).toHaveValue('grid');
   },
 };
