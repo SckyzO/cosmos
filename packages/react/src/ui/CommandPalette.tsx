@@ -194,9 +194,56 @@ export type CommandPaletteListProps = ComponentPropsWithRef<typeof Command.List>
 // `undefined`: not in a list. `null`: the list has not mounted its slot yet.
 const LoadingSlotContext = createContext<HTMLElement | null | undefined>(undefined);
 
+// The item a direct child of a group (or of the list) is, or wraps; a group is none.
+const itemOf = (child: Element): Element | null =>
+  child.matches('[cmdk-item]')
+    ? child
+    : child.matches('[cmdk-group]')
+      ? null
+      : child.querySelector('[cmdk-item]');
+
+const isDisabledItem = (item: Element | null) => item?.getAttribute('aria-disabled') === 'true';
+
+/**
+ * Puts the disabled items of each group, and of the list itself, after its last enabled item,
+ * in the order they had. Moves nothing when they already are.
+ */
+const keepDisabledLast = (root: HTMLElement) => {
+  const containers = [
+    root.querySelector('[cmdk-list-sizer]'),
+    ...root.querySelectorAll('[cmdk-group-items]'),
+  ];
+  for (const container of containers) {
+    if (!container) continue;
+    const children = Array.from(container.children);
+    const items = children.map(itemOf);
+    let last = items.length - 1;
+    while (last >= 0 && (items[last] === null || isDisabledItem(items[last]))) last--;
+    const misplaced = children.filter((_, i) => i < last && isDisabledItem(items[i]));
+    if (misplaced.length > 0) children[last].after(...misplaced);
+  }
+};
+
 function CommandPaletteList({ className, ref, ...rest }: CommandPaletteListProps) {
   const [loadingSlot, setLoadingSlot] = useState<HTMLDivElement | null>(null);
   const noMatch = useCommandState((state) => state.filtered.count === 0);
+  // A search sorts the matches: cmdk moves the enabled items of a group to its end, best first,
+  // and leaves the disabled ones where they were, so a disabled item rose above the enabled ones.
+  // It sorts in the input's change event, before React renders: an observer of the palette's root,
+  // which stays the same element while the palette is open, sees the moves, and puts the disabled
+  // items back after the enabled ones. Without a search, cmdk sorts nothing and the items keep the
+  // order they were written in. (Not an observer on the list's ref: cmdk sets that ref again on
+  // every render, and a `disconnect` drops the moves not yet reported.)
+  useEffect(() => {
+    const root = loadingSlot?.closest<HTMLElement>('[cmdk-root]');
+    if (!root) return;
+    const observer = new MutationObserver(() => {
+      const input = root.querySelector<HTMLInputElement>('[cmdk-input]');
+      if (input && input.value !== '') keepDisabledLast(root);
+    });
+    observer.observe(root, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [loadingSlot]);
   return (
     <LoadingSlotContext.Provider value={loadingSlot}>
       <Command.List

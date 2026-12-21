@@ -598,6 +598,53 @@ export const DescriptionDescribesTheOptionChecks: Story = {
   },
 };
 
+/** The items of a group, as the options of the list show them, top to bottom. */
+const optionNames = (group: HTMLElement) =>
+  within(group)
+    .getAllByRole('option')
+    .map((option) => option.textContent);
+
+/**
+ * A search sorts the enabled items of a group by match and keeps the disabled ones after them:
+ * cmdk moves only the enabled items, which left a disabled one above them.
+ */
+export const DisabledItemsStayLastWhileSearchingChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <CommandPalette open onOpenChange={() => {}} hotkey={null}>
+      <CommandPalette.Input placeholder="Search" />
+      <CommandPalette.List>
+        <CommandPalette.Group heading="17 nodes">
+          <CommandPalette.Item value="Show these hosts">Show these hosts</CommandPalette.Item>
+          <CommandPalette.Item value="Power reset" disabled>
+            Power reset
+          </CommandPalette.Item>
+          <CommandPalette.Item value="Set state">Set state</CommandPalette.Item>
+          <CommandPalette.Item value="Resume">Resume</CommandPalette.Item>
+        </CommandPalette.Group>
+        <CommandPalette.Item value="Sessions" disabled>
+          Sessions
+        </CommandPalette.Item>
+        <CommandPalette.Item value="Search logs">Search logs</CommandPalette.Item>
+      </CommandPalette.List>
+    </CommandPalette>
+  ),
+  play: async () => {
+    const body = within(document.body);
+    const group = await body.findByRole('group', { name: '17 nodes' });
+    await userEvent.type(body.getByRole('combobox'), 's');
+    await waitFor(() =>
+      expect(optionNames(group)).toEqual(['Show these hosts', 'Set state', 'Resume', 'Power reset'])
+    );
+    // Items outside any group, too.
+    const loose = body
+      .getAllByRole('option')
+      .filter((option) => !group.contains(option))
+      .map((option) => option.textContent);
+    await expect(loose).toEqual(['Search logs', 'Sessions']);
+  },
+};
+
 /** The close button of the input calls `onClose`; without the prop there is none. */
 export const CloseButtonClosesThePalette: Story = {
   tags: ['!dev', '!autodocs'],
