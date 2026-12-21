@@ -82,6 +82,7 @@ export type EventCalendarProps = {
   /**
    * The views the switch offers, always in the order month, week, day. With one view there is no
    * switch: `['week']` shows the week only. Defaults to the three; an empty list counts as the three.
+   * It limits the switch only: a `view` or a `defaultView` outside it is still shown.
    */
   views?: CalendarView[];
   /** Fires with the view picked in the toolbar. */
