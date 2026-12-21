@@ -14,7 +14,10 @@ react-day-picker as its `labels`, from its `calendar` key. The month and weekday
 there: they come from react-day-picker's `locale`, a date-fns `Locale` that `Calendar` takes as a
 prop (`react-day-picker/locale` has translated ones, with names of their own for the buttons, which
 the dictionary overrides when the app sets them). `DatePicker` takes no `locale`, so its calendar
-writes the months and weekdays in English whatever the dictionary says.
+writes the months and weekdays in English whatever the dictionary says. Its weeks start on the day
+its `calendarLocale` starts them, Sunday in English; `weekStartsOn` (0 for Sunday to 6 for Saturday)
+sets that day and wins over the locale's: `weekStartsOn={1}` matches `EventCalendar`, which starts
+on Monday.
 
 ## Slider
 
@@ -159,7 +162,38 @@ A field that has its message from the first render simply has it, and an error t
 of a description changes its text in place. How it is read does not change: it is the same element
 with the same `id` and `aria-live`, in the accessibility tree and named by the field from the
 render that shows it, and out of both from the render that hides it. `Textarea` keeps a line for
-its message and counter, so its error shows in place and nothing moves.
+its message and counter, so its error shows in place and nothing moves. `DatePicker` and
+`TimePicker` are described by that line too, and marked `aria-invalid` while it is an error; the
+range picker describes both its triggers, and an `aria-describedby` of the host is read after it.
+
+## Time picker
+
+Storybook: [Time Picker](https://sckyzo.github.io/cosmos/?path=/docs/forms-time-picker--docs).
+
+`TimePicker` writes its own text, on the clock of `hourCycle`: `h23` writes `08:30` and `20:30`,
+`h12` writes `8:30 AM` and `8:30 PM`, in every browser. It defaults to the clock of the app's
+`locale` (`LabelsProvider`), else the browser's. What is typed is read as a time: `830`, `0830`,
+`8:30`, `20h30`, `9.45`, `8:30 pm`, or the locale's own day periods. While the person types,
+`onChange` waits for the minutes (or a day period): `8` becomes 08:00 once the field is left. A
+text that is no time goes back to the value when the field is left. The value is always `HH:MM` on
+24 hours (`''` for no time), and `onChange(time, event)` gets the input's change event, whether the
+time was typed or picked.
+
+A click, or Up or Down, opens the list of the times of the day: every `step` minutes from 15 up,
+every 30 minutes below (the default `step` is 1), from `min` (or midnight) to `max` (or the end of
+the day). A `max` before `min` runs over midnight. The focus stays in the field: the arrows move in
+the list, Enter picks, Escape closes it, as in `Combobox`. With `name`, a form gets the `HH:MM`
+value from a hidden input, whatever the field writes.
+
+A time that sits next to its date with no label of its own takes `labelSpace`: it keeps the room of
+a label above the field, so the two fields line up. Name it with `aria-label`:
+
+```tsx
+<div className="flex items-start gap-3">
+  <DatePicker label="Start date" value={day} onChange={setDay} weekStartsOn={1} />
+  <TimePicker aria-label="Start time" labelSpace hourCycle="h23" value={time} onChange={setTime} />
+</div>
+```
 
 ## Date range presets
 
