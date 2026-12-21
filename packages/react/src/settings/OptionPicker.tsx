@@ -4,7 +4,7 @@ import { onRadioGroupKeyDown, radioTabIndex } from '../forms/radioGroupA11y';
 import { OptionCard, type OptionCardProps } from './OptionCard';
 import { useControllableState } from '../hooks/useControllableState';
 
-export type OptionItem = Pick<OptionCardProps, 'id' | 'label' | 'desc' | 'preview'>;
+export type OptionItem = Pick<OptionCardProps, 'id' | 'label' | 'desc' | 'preview' | 'action'>;
 
 export type OptionPickerProps = FieldA11yProps & {
   options: OptionItem[];
@@ -54,6 +54,7 @@ export const OptionPicker = ({
           label={o.label}
           desc={o.desc}
           preview={o.preview}
+          action={o.action}
           active={o.id === value}
           onClick={() => setValue(o.id)}
           tabIndex={radioTabIndex(o.id === value, i, anyChecked)}
