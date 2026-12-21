@@ -17,6 +17,7 @@ import {
   transitionMs,
   transitions,
 } from '../storybook-motion';
+import { Button } from '../ui/Button';
 import { OptionCard } from './OptionCard';
 import { OptionPicker, type OptionItem } from './OptionPicker';
 
@@ -418,5 +419,144 @@ export const OptionCardSkipsMotionWhenReduced: Story = {
   render: () => <LiftingOptions />,
   play: async ({ canvas }) => {
     await expect(transitionMs(canvas.getAllByRole('radio')[0])).toBe(0);
+  },
+};
+
+// ── An action on a card (#752) ───────────────────────────────────────────────
+
+const PRESETS: OptionItem[] = [
+  { id: 'health', label: 'Health', desc: 'By alert state' },
+  { id: 'load', label: 'Load', desc: 'By CPU use' },
+  { id: 'power', label: 'Power', desc: 'By draw' },
+];
+
+// A preset whose states were edited by hand: the checked card says so and offers to undo it.
+const EditedPresets = ({
+  onReset,
+  onChange,
+}: {
+  onReset?: () => void;
+  onChange?: (id: string) => void;
+}) => {
+  const [value, setValue] = useState('health');
+  const [edited, setEdited] = useState(3);
+  return (
+    <Wrap>
+      <OptionPicker
+        aria-label="Preset"
+        cols={3}
+        value={value}
+        onChange={(id) => {
+          onChange?.(id);
+          setValue(id);
+        }}
+        options={PRESETS.map((preset) =>
+          preset.id === value && edited > 0
+            ? {
+                ...preset,
+                action: (
+                  <>
+                    <span className="text-3xs text-gray-600 dark:text-gray-400">
+                      Edited: {edited} states
+                    </span>
+                    <Button
+                      size="xs"
+                      variant="ghost"
+                      onClick={() => {
+                        onReset?.();
+                        setEdited(0);
+                      }}
+                    >
+                      Reset all
+                    </Button>
+                  </>
+                ),
+              }
+            : preset
+        )}
+      />
+    </Wrap>
+  );
+};
+
+/**
+ * `action` puts content under a card, outside its radio: a line of state and a button that acts on
+ * the option, such as "Reset all" on a preset edited by hand.
+ */
+export const WithAnActionOnTheCheckedCard: Story = {
+  render: () => <EditedPresets />,
+};
+
+/**
+ * The action is not part of the radio: the radio's name stays its label, a click on the action
+ * neither picks nor changes the option, arrow keys skip it, and Tab reaches it after the radio.
+ */
+export const ActionSitsOutsideTheRadio: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { onChange: fn() },
+  render: (args) => <EditedPresets onChange={args.onChange} onReset={fn()} />,
+  play: async ({ args, canvas }) => {
+    const health = canvas.getByRole('radio', { name: 'Health', checked: true });
+    const reset = canvas.getByRole('button', { name: 'Reset all' });
+    await expect(health).toHaveAccessibleName('Health');
+    await expect(health.contains(reset)).toBe(false);
+    await expect(health).toHaveTextContent('HealthBy alert state');
+
+    await userEvent.tab();
+    await expect(health).toHaveFocus();
+    await userEvent.tab();
+    await expect(reset).toHaveFocus();
+    await userEvent.keyboard(`{${keyToEnd()}}`);
+    await expect(reset).toHaveFocus();
+    await expect(args.onChange).not.toHaveBeenCalled();
+
+    await userEvent.click(reset);
+    await expect(args.onChange).not.toHaveBeenCalled();
+    await expect(canvas.queryByRole('button', { name: 'Reset all' })).toBeNull();
+    await expect(canvas.getByRole('radio', { name: 'Health' })).toBeChecked();
+  },
+};
+
+/**
+ * With an action the card is a frame that holds the radio and the action: the frame takes the
+ * picked border and badge, the focus ring of the radio, and the lift.
+ */
+export const CardWithAnActionKeepsTheCardLook: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <EditedPresets />,
+  play: async ({ canvas }) => {
+    const health = canvas.getByRole('radio', { name: 'Health', checked: true });
+    const frame = health.parentElement!;
+    const reset = canvas.getByRole('button', { name: 'Reset all' });
+    await expect(frame.contains(reset)).toBe(true);
+    await expect(frame).not.toBe(canvas.getByRole('radiogroup', { name: 'Preset' }));
+
+    // The picked border and the badge are the frame's; the radio draws no border of its own.
+    const probe = document.createElement('span');
+    probe.className = 'border-brand-500 border-2';
+    document.body.append(probe);
+    const brand = getComputedStyle(probe).borderTopColor;
+    probe.remove();
+    await expect(getComputedStyle(frame).borderTopColor).toBe(brand);
+    await expect(getComputedStyle(health).borderTopWidth).toBe('0px');
+    await expect(frame.querySelectorAll('.bg-brand-500.rounded-full')).toHaveLength(1);
+
+    expectLiftsOnHover(frame);
+    expectKeepsItsPlace(frame);
+    await expectFocusRing(health, { ring: frame });
+    // The radio draws no ring of its own inside the frame.
+    await expect(getComputedStyle(health).boxShadow).toBe('none');
+  },
+};
+
+/** Without an action the card is still the radio itself, as before. */
+export const CardWithoutAnActionIsTheRadio: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <EditedPresets />,
+  play: async ({ canvas }) => {
+    const group = canvas.getByRole('radiogroup', { name: 'Preset' });
+    for (const name of ['Load', 'Power']) {
+      await expect(canvas.getByRole('radio', { name }).parentElement).toBe(group);
+    }
   },
 };
