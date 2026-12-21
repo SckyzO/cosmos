@@ -567,6 +567,37 @@ export const RichItemsChecks: Story = {
   },
 };
 
+/**
+ * A disabled item and its reason: the reason is the option's description, read after its name,
+ * never glued to it.
+ */
+export const DescriptionDescribesTheOptionChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <CommandPalette open onOpenChange={() => {}} hotkey={null}>
+      <CommandPalette.Input placeholder="Search" />
+      <CommandPalette.List>
+        <CommandPalette.Group heading="c[001-017]">
+          <CommandPalette.Item value="show">Show these hosts</CommandPalette.Item>
+          <CommandPalette.Item
+            value="reset"
+            disabled
+            description="Admin only on more than one node."
+          >
+            Power reset…
+          </CommandPalette.Item>
+        </CommandPalette.Group>
+      </CommandPalette.List>
+    </CommandPalette>
+  ),
+  play: async () => {
+    const option = await within(document.body).findByRole('option', { name: 'Power reset…' });
+    await expect(option).toHaveAccessibleDescription('Admin only on more than one node.');
+    // Still drawn under the name.
+    await expect(within(option).getByText('Admin only on more than one node.')).toBeVisible();
+  },
+};
+
 /** The close button of the input calls `onClose`; without the prop there is none. */
 export const CloseButtonClosesThePalette: Story = {
   tags: ['!dev', '!autodocs'],

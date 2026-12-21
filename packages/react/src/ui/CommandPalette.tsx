@@ -6,6 +6,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -244,7 +245,11 @@ export type CommandPaletteItemProps = Omit<
   icon?: ElementType;
   /** Keyboard shortcut hint at the end of the item (e.g. "⌘D"). */
   shortcut?: ReactNode;
-  /** Second line under the label: what the command does. The item stays one line without it. */
+  /**
+   * Second line under the label: what the command does, or why it is disabled. The item stays one
+   * line without it. The option stays named by its label alone, and the description is linked with
+   * `aria-describedby`.
+   */
   description?: ReactNode;
   /** Trailing text before the shortcut: a path, a count, a type. */
   meta?: ReactNode;
@@ -261,6 +266,8 @@ function CommandPaletteItem({
   ref,
   ...rest
 }: CommandPaletteItemProps) {
+  const descriptionId = useId();
+  const described = description !== undefined && description !== null && description !== false;
   return (
     <Command.Item
       ref={ref}
@@ -272,14 +279,23 @@ function CommandPaletteItem({
         className
       )}
       {...rest}
+      // The description is read as a description, never as part of the name: it is hidden from the
+      // name computation, which `aria-describedby` still reaches.
+      aria-describedby={
+        described ? clsx(rest['aria-describedby'], descriptionId) : rest['aria-describedby']
+      }
     >
       {Icon && <Icon className="h-4 w-4 shrink-0 text-gray-400" aria-hidden />}
       <span className="min-w-0 flex-1">
         <span className="block truncate">
           <bdi>{children}</bdi>
         </span>
-        {description && (
-          <span className="text-2xs block truncate text-gray-600 dark:text-gray-400">
+        {described && (
+          <span
+            id={descriptionId}
+            aria-hidden
+            className="text-2xs block truncate text-gray-600 dark:text-gray-400"
+          >
             <bdi>{description}</bdi>
           </span>
         )}
