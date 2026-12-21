@@ -26,7 +26,7 @@ export type PipelineStage = {
   intent?: PipelineStageIntent;
 };
 
-export type PipelineStagesProps = {
+type PipelineStagesBaseProps = {
   /** The stages in pipeline order, first to last. */
   stages: PipelineStage[];
   /**
@@ -42,12 +42,8 @@ export type PipelineStagesProps = {
    * same on every machine. `formatCount` wins for the counts.
    */
   locale?: string;
-  /** The picked stage, when controlled. */
-  selectedId?: string;
   /** The picked stage, when uncontrolled. None is picked when omitted. */
   defaultSelectedId?: string;
-  /** Called with the id of the stage the user picks. */
-  onSelectedChange?: (id: string) => void;
   /** Names the list, or the group of stages when they can be picked. */
   'aria-label'?: string;
   /** The texts it writes, over `LabelsProvider`'s `pipelineStages` and the English defaults. */
@@ -56,6 +52,31 @@ export type PipelineStagesProps = {
   /** Ref to the root: an `ol`, or a `div` when the stages can be picked. */
   ref?: Ref<HTMLElement>;
 };
+
+/** Once a stage is picked, one stays picked: picking the picked stage again changes nothing. */
+type StrictPickProps = {
+  clearable?: false;
+  /** The picked stage, when controlled. */
+  selectedId?: string;
+  /** Called with the id of the stage the user picks. */
+  onSelectedChange?: (id: string) => void;
+};
+
+/** Picking the picked stage again clears the pick: the host shows every stage again. */
+type ClearablePickProps = {
+  /**
+   * Picking the picked stage again clears the pick, so the strip can go back to "every stage"
+   * without a control of the host's. The stages are then toggle buttons (`aria-pressed`) in a
+   * group, at most one pressed, each a tab stop, instead of radios. Makes the stages pickable.
+   */
+  clearable: true;
+  /** The picked stage, when controlled; `null` when none is. */
+  selectedId?: string | null;
+  /** Called with the id of the stage the user picks, or `null` when the pick is cleared. */
+  onSelectedChange?: (id: string | null) => void;
+};
+
+export type PipelineStagesProps = PipelineStagesBaseProps & (StrictPickProps | ClearablePickProps);
 
 const DOT: Record<PipelineStageIntent, string> = {
   brand: 'bg-brand-500',
@@ -75,31 +96,35 @@ const SELECTED_EDGE =
  * count and amount, and between two cards an arrow with the share of the previous stage that
  * made it there. Below `sm` the stages stack, one row each. Without selection props it is an
  * `ol`; with `selectedId`, `defaultSelectedId` or `onSelectedChange` it is a `radiogroup` where
- * one stage stays picked once the user has picked one: a host that needs an "All" choice adds it
- * next to the strip.
+ * one stage stays picked once the user has picked one. With `clearable`, picking the picked stage
+ * again clears the pick.
  */
-export const PipelineStages = ({
-  stages,
-  showConversion = true,
-  formatCount,
-  locale: ownLocale,
-  labels: ownLabels,
-  selectedId: selectedIdProp,
-  defaultSelectedId,
-  onSelectedChange,
-  'aria-label': ariaLabel,
-  className,
-  ref,
-}: PipelineStagesProps) => {
+export const PipelineStages = (props: PipelineStagesProps) => {
+  const {
+    stages,
+    showConversion = true,
+    formatCount,
+    locale: ownLocale,
+    labels: ownLabels,
+    selectedId: selectedIdProp,
+    defaultSelectedId,
+    clearable = false,
+    'aria-label': ariaLabel,
+    className,
+    ref,
+  } = props;
+  // Called with `null` only when `clearable`, which is when the type lets it take one.
+  const onSelectedChange = props.onSelectedChange as ((id: string | null) => void) | undefined;
   const labels = useLabels('pipelineStages', PIPELINE_STAGES_LABELS, ownLabels);
   const locale = useLocale(ownLocale);
   const grouped = useNumberFormat(locale);
   const format = formatCount ?? ((count: number) => grouped.format(count));
   const selectable =
+    clearable ||
     selectedIdProp !== undefined ||
     defaultSelectedId !== undefined ||
     onSelectedChange !== undefined;
-  const [selectedId, setSelectedId] = useControllableState({
+  const [selectedId, setSelectedId] = useControllableState<string | null, [], string | undefined>({
     value: selectedIdProp,
     defaultValue: defaultSelectedId,
     onChange: onSelectedChange,
@@ -197,6 +222,22 @@ export const PipelineStages = ({
         </li>
       );
 
+    // A clearable strip is toggle buttons, each a tab stop; a strict one a roving radiogroup.
+    if (clearable)
+      return (
+        <div key={stage.id} className={wrapperClass}>
+          {connector}
+          <button
+            type="button"
+            aria-pressed={checked}
+            onClick={() => setSelectedId(checked ? null : stage.id)}
+            className={cardClass}
+          >
+            {content}
+          </button>
+        </div>
+      );
+
     return (
       <div key={stage.id} className={wrapperClass}>
         {connector}
@@ -220,6 +261,18 @@ export const PipelineStages = ({
       <ol ref={ref as Ref<HTMLOListElement>} aria-label={ariaLabel} className={rootClass}>
         {items}
       </ol>
+    );
+
+  if (clearable)
+    return (
+      <div
+        ref={ref as Ref<HTMLDivElement>}
+        role="group"
+        aria-label={ariaLabel}
+        className={rootClass}
+      >
+        {items}
+      </div>
     );
 
   return (
