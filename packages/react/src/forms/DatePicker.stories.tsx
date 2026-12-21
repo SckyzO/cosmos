@@ -14,6 +14,7 @@ import {
   mobileViewport,
   portalDocsParams,
   startOffset,
+  transitionsEnd,
   withCanvasPadding,
 } from '../storybook-helpers';
 import { monthAnimations, monthSlideNames, tokenMs } from '../storybook-motion';
@@ -860,7 +861,11 @@ export const RangeClickOnAFinishedRangeStartsANewOne: Story = {
 
 // ── Motion ───────────────────────────────────────────────────────────────────
 
-/** The month slides in the picker's calendar, over the theme's base duration. */
+/**
+ * The month slides in the picker's calendar, over the theme's base duration. The panel fades in
+ * first: the slide is checked once that fade is over, since a loaded run that has not drawn a frame
+ * since the panel opened reads it at opacity 0, and the new month as not visible.
+ */
 export const MonthSlidesInThePicker: Story = {
   tags: ['!dev', '!autodocs'],
   parameters: { settleMotion: false },
@@ -870,6 +875,7 @@ export const MonthSlidesInThePicker: Story = {
     const calendar = await within(document.body).findByRole('dialog');
     const root = calendar.querySelector<HTMLElement>('.rdp-root')!;
     await within(calendar).findByRole('grid', { name: 'May 2026' });
+    await transitionsEnd(calendar);
     await userEvent.click(within(calendar).getByRole('button', { name: 'Go to the Next Month' }));
     await expect(within(calendar).getByRole('grid', { name: 'June 2026' })).toBeVisible();
     const running = monthAnimations(root);
