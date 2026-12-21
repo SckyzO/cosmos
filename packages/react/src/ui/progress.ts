@@ -35,6 +35,16 @@ export const fitSegments = (values: readonly number[], max: number): FittedSegme
   return { segments, rest: left, percent: toPercent(total - left, total) };
 };
 
+/**
+ * A run of whole steps: `total` of them, and `done` held between 0 and `total`. A part of a step is
+ * not a step done, so both are rounded down.
+ */
+export const fitSteps = (value: number, steps: number): { done: number; total: number } => {
+  const total = Number.isFinite(steps) ? Math.max(0, Math.floor(steps)) : 0;
+  const done = Number.isNaN(value) ? 0 : Math.max(0, Math.min(total, Math.floor(value)));
+  return { done, total };
+};
+
 export type RingGeometry = {
   radius: number;
   circumference: number;

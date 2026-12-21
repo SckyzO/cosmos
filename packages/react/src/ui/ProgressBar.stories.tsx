@@ -454,6 +454,113 @@ export const SegmentsOnNarrowScreenChecks: Story = {
   },
 };
 
+// ── Steps ────────────────────────────────────────────────────────────────────
+
+/** A run of six equal steps, two of them done. */
+export const Steps: Story = {
+  render: () => (
+    <div className="max-w-md">
+      <ProgressBar steps={6} value={2} aria-label="Steps done" />
+    </div>
+  ),
+};
+
+/** Short, next to a title, with the count written beside it. */
+export const StepsWithCount: Story = {
+  render: () => (
+    <div className="space-y-3">
+      {(['xs', 'sm', 'md', 'lg'] as ProgressBarSize[]).map((s, i) => (
+        <ProgressBar
+          key={s}
+          steps={4}
+          value={i + 1}
+          size={s}
+          intent="success"
+          label="outside"
+          aria-label={`Size ${s}`}
+          className="w-40"
+        />
+      ))}
+    </div>
+  ),
+};
+
+const stepsOf = (bar: HTMLElement) => [...bar.querySelectorAll<HTMLElement>('[data-step]')];
+
+export const StepsChecks: Story = {
+  ...Steps,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const bar = canvas.getByRole('progressbar', { name: 'Steps done' });
+    await expect(bar).toHaveAttribute('aria-valuenow', '2');
+    await expect(bar).toHaveAttribute('aria-valuemin', '0');
+    await expect(bar).toHaveAttribute('aria-valuemax', '6');
+    await expect(bar).toHaveAttribute('aria-valuetext', '2 of 6');
+    const steps = stepsOf(bar);
+    await expect(steps.map((el) => el.dataset.step)).toEqual([
+      'done',
+      'done',
+      'left',
+      'left',
+      'left',
+      'left',
+    ]);
+    // Equal parts, 2px apart, over the whole width.
+    const boxes = steps.map((el) => el.getBoundingClientRect());
+    for (const { width } of boxes) await expect(width).toBeCloseTo(boxes[0]!.width, 1);
+    await expect(boxes[0]!.width * 6 + 5 * 2).toBeCloseTo(bar.getBoundingClientRect().width, 0);
+  },
+};
+
+export const StepsWithCountChecks: Story = {
+  ...StepsWithCount,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('1 of 4')).toBeVisible();
+    await expect(canvas.getByText('4 of 4')).toBeVisible();
+  },
+};
+
+/** Out of range counts are held to the run; `labels` and `labelContent` change the words. */
+export const StepsHeldAndTranslated: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <LabelsProvider labels={{ progressBar: { steps: (done, total) => `${done} sur ${total}` } }}>
+      <ProgressBar steps={3} value={7} label="outside" aria-label="Trop" />
+      <ProgressBar steps={3} aria-label="Rien" />
+      <ProgressBar
+        steps={3}
+        value={1}
+        label="outside"
+        labelContent="Presque"
+        aria-label="Propre"
+        labels={{ steps: (done, total) => `${done}/${total}` }}
+      />
+    </LabelsProvider>
+  ),
+  play: async ({ canvas }) => {
+    const bar = (name: string) => canvas.getByRole('progressbar', { name });
+    await expect(bar('Trop')).toHaveAttribute('aria-valuenow', '3');
+    await expect(canvas.getByText('3 sur 3')).toBeVisible();
+    await expect(bar('Rien')).toHaveAttribute('aria-valuetext', '0 sur 3');
+    await expect(bar('Propre')).toHaveAttribute('aria-valuetext', '1/3');
+    await expect(canvas.getByText('Presque')).toBeVisible();
+  },
+};
+
+/** The first steps are at the start edge: the right one in right to left. */
+export const StepsFillFromTheStartEdge: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => bothDirections(() => <ProgressBar steps={4} value={1} aria-label="Steps done" />),
+  play: ({ canvasElement }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const track = trackOf(directionBox(canvasElement, dir));
+      expect(startOffset(stepsOf(track)[0]!, track)).toBeCloseTo(0, 1);
+    }
+    expectMirrored(canvasElement, (box) => stepsOf(trackOf(box))[0]);
+  },
+};
+
 const trackOf = (box: HTMLElement) => within(box).getAllByRole('progressbar')[0]!;
 
 /** The fill grows from the start edge: the left one, the right one in right to left. */

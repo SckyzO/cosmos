@@ -926,7 +926,7 @@ export const frenchLabels: CosmosLabels = {
     included: 'Inclus\u202f:',
     notIncluded: 'Non inclus\u202f:',
   },
-  progressBar: { free: 'Libre' },
+  progressBar: { free: 'Libre', steps: (done, total) => `${done} sur ${total}` },
   rating: {
     group: 'Note',
     rated: (value, max) => `Noté ${decimal(value)} sur ${decimal(max)}`,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitSegments, ringGeometry, toPercent } from './progress';
+import { fitSegments, fitSteps, ringGeometry, toPercent } from './progress';
 
 describe('toPercent', () => {
   it('holds the value between 0 and 100', () => {
@@ -48,6 +48,25 @@ describe('fitSegments', () => {
     const fit = fitSegments([5], 0);
     expect(fit.segments).toEqual([{ index: 0, value: 0 }]);
     expect(fit.percent).toBe(0);
+  });
+});
+
+describe('fitSteps', () => {
+  it('holds the steps done between 0 and the number of steps', () => {
+    expect(fitSteps(2, 6)).toEqual({ done: 2, total: 6 });
+    expect(fitSteps(9, 6)).toEqual({ done: 6, total: 6 });
+    expect(fitSteps(-1, 6)).toEqual({ done: 0, total: 6 });
+  });
+
+  it('counts whole steps only', () => {
+    expect(fitSteps(2.9, 6.5)).toEqual({ done: 2, total: 6 });
+  });
+
+  it('has no step for a number that is not one', () => {
+    expect(fitSteps(Number.NaN, 6)).toEqual({ done: 0, total: 6 });
+    expect(fitSteps(2, Number.NaN)).toEqual({ done: 0, total: 0 });
+    expect(fitSteps(2, -3)).toEqual({ done: 0, total: 0 });
+    expect(fitSteps(2, Infinity)).toEqual({ done: 0, total: 0 });
   });
 });
 
