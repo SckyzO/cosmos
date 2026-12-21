@@ -718,3 +718,51 @@ export const IconSitsOnTheStartEdgeInRightToLeft: Story = {
     expectMirrored(canvasElement, (box) => box.querySelector('select')?.previousElementSibling);
   },
 };
+
+/** Uncontrolled, when the picked option leaves the list, the icon follows the browser's new pick. */
+export const IconFollowsTheOptionsList: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => {
+    const [kinds, setKinds] = useState(KINDS);
+    return (
+      <div className="max-w-xs space-y-2">
+        <Select label="Kind" options={kinds} defaultValue="note" />
+        <button type="button" onClick={() => setKinds(KINDS.slice(1))}>
+          Drop notes
+        </button>
+      </div>
+    );
+  },
+  play: async ({ canvas }) => {
+    const kind = canvas.getByRole('combobox', { name: 'Kind' });
+    await expect(fieldIcon(kind)).toHaveAttribute('data-icon', 'note');
+    await userEvent.click(canvas.getByRole('button', { name: 'Drop notes' }));
+    await expect(kind).toHaveValue('logbook');
+    await expect(fieldIcon(kind)).toHaveAttribute('data-icon', 'logbook');
+  },
+};
+
+/** A callback ref gets the select once, and keeps it through the renders a pick causes. */
+export const CallbackRefStaysAttached: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ref: fn() },
+  render: (args) => {
+    const [, setPicks] = useState(0);
+    return (
+      <Select
+        ref={args.ref}
+        label="Kind"
+        options={KINDS}
+        defaultValue="note"
+        onChange={() => setPicks((n) => n + 1)}
+      />
+    );
+  },
+  play: async ({ args, canvas }) => {
+    const kind = canvas.getByRole('combobox', { name: 'Kind' });
+    await userEvent.selectOptions(kind, 'logbook');
+    await userEvent.selectOptions(kind, 'other');
+    await expect(args.ref).toHaveBeenCalledTimes(1);
+    await expect(args.ref).toHaveBeenCalledWith(kind);
+  },
+};

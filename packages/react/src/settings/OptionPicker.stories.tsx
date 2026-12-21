@@ -549,14 +549,61 @@ export const CardWithAnActionKeepsTheCardLook: Story = {
   },
 };
 
-/** Without an action the card is still the radio itself, as before. */
+/**
+ * Without an action the card is still the radio itself, as before: it draws the border, and what
+ * holds it draws no box.
+ */
 export const CardWithoutAnActionIsTheRadio: Story = {
   tags: ['!dev', '!autodocs'],
   render: () => <EditedPresets />,
   play: async ({ canvas }) => {
-    const group = canvas.getByRole('radiogroup', { name: 'Preset' });
     for (const name of ['Load', 'Power']) {
-      await expect(canvas.getByRole('radio', { name }).parentElement).toBe(group);
+      const radio = canvas.getByRole('radio', { name });
+      await expect(getComputedStyle(radio).borderTopWidth).toBe('2px');
+      await expect(getComputedStyle(radio.parentElement!).display).toBe('contents');
     }
+  },
+};
+
+// The checked card always offers an action, so each pick moves the action to another card.
+const CustomizablePresets = () => {
+  const [value, setValue] = useState('health');
+  return (
+    <OptionPicker
+      aria-label="Preset"
+      cols={3}
+      value={value}
+      onChange={setValue}
+      options={PRESETS.map((preset) =>
+        preset.id === value
+          ? {
+              ...preset,
+              action: (
+                <Button size="xs" variant="ghost">
+                  Customize
+                </Button>
+              ),
+            }
+          : preset
+      )}
+    />
+  );
+};
+
+/**
+ * A card that gains or loses its action keeps its radio: an arrow key that checks a card which
+ * then shows an action leaves the focus on that radio.
+ */
+export const CardKeepsItsRadioWhenTheActionComesAndGoes: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <CustomizablePresets />,
+  play: async ({ canvas }) => {
+    const load = canvas.getByRole('radio', { name: 'Load' });
+    await userEvent.tab();
+    await expect(canvas.getByRole('radio', { name: 'Health' })).toHaveFocus();
+    await userEvent.keyboard(`{${keyToEnd()}}`);
+    await expect(canvas.getByRole('radio', { name: 'Load', checked: true })).toBe(load);
+    await expect(load).toHaveFocus();
+    await expect(canvas.getAllByRole('button', { name: 'Customize' })).toHaveLength(1);
   },
 };
