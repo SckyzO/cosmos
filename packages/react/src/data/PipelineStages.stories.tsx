@@ -58,7 +58,12 @@ export const Controlled: Story = {
     const label = DEALS.find((stage) => stage.id === selectedId)?.label;
     return (
       <div className="grid gap-4">
-        <PipelineStages {...args} selectedId={selectedId} onSelectedChange={setSelectedId} />
+        <PipelineStages
+          stages={args.stages}
+          aria-label={args['aria-label']}
+          selectedId={selectedId}
+          onSelectedChange={setSelectedId}
+        />
         <p className="text-sm text-[var(--color-text-secondary)]">Selected: {label}</p>
       </div>
     );
