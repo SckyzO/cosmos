@@ -155,11 +155,17 @@ The line under a field (its `description`, `error` or `success` message) is the 
 `FileInput`, `TimePicker`, the card fields and the `CheckboxGroup` and `RadioGroup`. A message that
 shows after the first render, such as an error after a submit, unfolds under the field in 200ms
 instead of pushing the rest of the form down at once, and folds back and is removed when it clears.
-A field that has its message from the first render simply has it, and an error that takes the place
-of a description changes its text in place. How it is read does not change: it is the same element
-with the same `id` and `aria-live`, in the accessibility tree and named by the field from the
-render that shows it, and out of both from the render that hides it. `Textarea` keeps a line for
-its message and counter, so its error shows in place and nothing moves.
+A field that has its message from the first render simply has it. How it is read does not change:
+it is the same element with the same `id` and `aria-live`, in the accessibility tree and named by the
+field from the render that shows it, and out of both from the render that hides it. `Textarea` keeps
+a line for its message and counter, so its error shows in place and nothing moves.
+
+A `description` stays when the field is in error or shows a success message: the hint it gives
+still holds while the value is refused ("Slurm shows it as the drain reason"). The message is a line
+of its own under it, and the field is described by both, the description first (`<id>-desc`, then
+`<id>-msg`). `Input`, `Textarea`, `Select`, `FileInput`, the card fields, `ColorInput`, `PhoneInput`
+and `RichTextEditor` do so; `DatePicker` and `TimePicker` still show their error in place of their
+description.
 
 ## Date range presets
 
