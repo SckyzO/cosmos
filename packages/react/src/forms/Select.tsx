@@ -202,9 +202,9 @@ export function Select({
   const defaultValue =
     rest.defaultValue ?? (placeholder && rest.value === undefined ? '' : undefined);
   // The icon of the closed field is the picked option's. Uncontrolled, the select alone knows which
-  // that is: it is read after each render (the browser's own pick when no default matches, or when
-  // the picked option leaves the list), on each change, and after a reset of its form. A value set
-  // from a script, which fires no event, shows at the next render.
+  // that is: it is read once mounted and when the options change (the browser's own pick when no
+  // default matches, or when the picked option leaves the list), on each change, and after a reset
+  // of its form.
   const anyIcon = FieldIcon !== undefined || options.some((opt) => opt.icon !== undefined);
   const selectRef = useRef<HTMLSelectElement>(null);
   const [ownPick, setOwnPick] = useState(() =>
@@ -213,7 +213,7 @@ export function Select({
   useLayoutEffect(() => {
     const shown = selectRef.current?.value;
     if (anyIcon && shown !== undefined && shown !== ownPick) setOwnPick(shown);
-  });
+  }, [anyIcon, ownPick, options]);
   useEffect(() => {
     const form = selectRef.current?.form;
     if (!anyIcon || !form) return;
