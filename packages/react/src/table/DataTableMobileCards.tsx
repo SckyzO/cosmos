@@ -13,6 +13,8 @@ import { DIMMED, LoadingVeil, UNDIMMED } from './LoadingVeil';
 import { useAfterSkeleton } from '../feedback/useAfterSkeleton';
 import { RowChevron } from './RowChevron';
 import { isRowClick, RAISE_CONTROLS, ROW_LINK } from './rowInteraction';
+import { cardIntentClass } from './rowIntent';
+import type { Intent } from '../ui/intent';
 import {
   mobileLabelOf,
   mobileSortOptions,
@@ -51,6 +53,8 @@ type DataTableMobileCardsProps<T> = {
   idBase: string;
   onRowClick?: (row: T) => void;
   rowHref?: (row: T) => string | undefined;
+  /** DataTable's `rowIntent`: the band on the start side of the card. */
+  rowIntent?: (row: T) => Intent | undefined;
   /** Placeholder cards in place of the rows (nothing to show yet). */
   loading: boolean;
   /** The rows stay, dimmed and inert, under a spinner: a reload with rows on screen. */
@@ -82,6 +86,7 @@ export const DataTableMobileCards = <T,>({
   idBase,
   onRowClick,
   rowHref,
+  rowIntent,
   loading,
   dimmed,
   loadingRows,
@@ -160,6 +165,8 @@ export const DataTableMobileCards = <T,>({
         return (
           <li
             key={key}
+            // The same handle as the table's row: a host finds whichever of the two is drawn.
+            data-row-key={key}
             tabIndex={focusableRow ? 0 : undefined}
             onClick={
               onRowClick
@@ -186,7 +193,8 @@ export const DataTableMobileCards = <T,>({
               (onRowClick || href) && 'cursor-pointer',
               focusableRow && 'focus-visible:focus-indicator focus-visible:ring-inset',
               href &&
-                'has-[[data-row-link]:focus-visible]:focus-indicator relative has-[[data-row-link]:focus-visible]:ring-inset'
+                'has-[[data-row-link]:focus-visible]:focus-indicator relative has-[[data-row-link]:focus-visible]:ring-inset',
+              cardIntentClass(rowIntent?.(row))
             )}
           >
             <div className="flex items-center gap-3 text-sm">

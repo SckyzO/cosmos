@@ -3,6 +3,7 @@ import { Archive, Copy, Download, Pencil, Trash2 } from 'lucide-react';
 import { StrictMode, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import {
+  bothDirections,
   directionBox,
   endOffset,
   expectBelow,
@@ -32,6 +33,8 @@ import {
   FRENCH_COLUMN_FILTER_LABELS,
   FRENCH_COLUMN_HEADER_LABELS,
   FRENCH_TABLE_LABELS,
+  HOSTS,
+  type Host,
   makeHosts,
   PEOPLE,
   peopleColumns,
@@ -2686,5 +2689,147 @@ export const CardlessChecks: Story = {
     await expect(style.borderTopLeftRadius).toBe('0px');
     await expect(canvas.getByRole('searchbox', { name: 'Search rows' })).toBeVisible();
     await expect(canvas.getByRole('navigation', { name: 'Cardless pagination' })).toBeVisible();
+  },
+};
+
+// ── Row intent and row keys ─────────────────────────────────────────────────
+
+const severityIntent = (r: Host) =>
+  r.status === 'CRIT' ? 'danger' : r.status === 'WARN' ? 'warning' : undefined;
+
+/**
+ * `rowIntent` draws an edge in an intent's colour on the start side of a row, and of its card on a
+ * phone. The colour only adds to what a cell already says, here the Severity column: a row that
+ * returns `undefined` has none.
+ */
+export const RowIntent: Story = {
+  render: () => (
+    <DataTable
+      aria-label="Alerts"
+      rows={HOSTS}
+      columns={columns}
+      rowKey={(r) => r.host}
+      rowIntent={severityIntent}
+      selectable
+      pagination={false}
+      mobileLayout="cards"
+    />
+  ),
+};
+
+// The first cell of a row, and how its edge is drawn: a gradient that stops at 4px.
+const edgeOf = (element: Element) => getComputedStyle(element).backgroundImage;
+const firstCellOf = (table: HTMLElement, key: string) =>
+  table.querySelector(`tr[data-row-key="${key}"]`)!.firstElementChild!;
+
+/**
+ * The edge is on the toned rows only, in the first cell whatever it holds, and starts at the start
+ * side in both directions. node-a02 is WARN, node-b07 CRIT, node-a01 OK.
+ */
+export const RowIntentChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () =>
+    bothDirections(() => (
+      <DataTable
+        aria-label="Alerts"
+        rows={HOSTS}
+        columns={columns}
+        rowKey={(r) => r.host}
+        rowIntent={severityIntent}
+        selectable
+        pagination={false}
+      />
+    )),
+  play: async ({ canvasElement }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const box = directionBox(canvasElement, dir);
+      const side = dir === 'rtl' ? 'to left' : 'to right';
+      for (const key of ['node-a02', 'node-b07']) {
+        const edge = edgeOf(firstCellOf(box, key));
+        await expect(edge).toContain(`linear-gradient(${side}`);
+        await expect(edge).toContain('4px');
+      }
+      await expect(edgeOf(firstCellOf(box, 'node-a01'))).toBe('none');
+      // Two intents, two colours.
+      await expect(edgeOf(firstCellOf(box, 'node-a02'))).not.toBe(
+        edgeOf(firstCellOf(box, 'node-b07'))
+      );
+      // Only the first cell carries it.
+      const row = box.querySelector('tr[data-row-key="node-b07"]')!;
+      for (const cell of Array.from(row.children).slice(1)) await expect(edgeOf(cell)).toBe('none');
+    }
+  },
+};
+
+/** On a phone the card of a toned row carries the same edge. */
+export const RowIntentOnCardsChecks: Story = {
+  ...RowIntent,
+  globals: mobileViewport,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement }) => {
+    const card = (key: string) => canvasElement.querySelector(`li[data-row-key="${key}"]`)!;
+    await expect(card('node-b07')).toBeVisible();
+    const side = getComputedStyle(card('node-b07')).direction === 'rtl' ? 'to left' : 'to right';
+    await expect(edgeOf(card('node-b07'))).toContain(`linear-gradient(${side}`);
+    await expect(edgeOf(card('node-a01'))).toBe('none');
+    expectNoHorizontalOverflow();
+  },
+};
+
+/**
+ * Each row and each card carries its `rowKey` as `data-row-key`, so a host can find, scroll to or
+ * focus the row of a key; the detail row under an open one does not. A number key is written as
+ * a string.
+ */
+export const EachRowCarriesItsKeyChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="grid gap-6">
+      <DataTable
+        aria-label="Alerts"
+        rows={HOSTS.slice(0, 3)}
+        columns={columns}
+        rowKey={(r) => r.host}
+        onRowClick={() => {}}
+        renderExpandedRow={(r) => <p>Details of {r.host}</p>}
+        defaultExpandedRows={new Set(['node-a01'])}
+        pagination={false}
+        mobileLayout="cards"
+      />
+      <DataTable
+        aria-label="Numbered"
+        rows={HOSTS.slice(0, 2)}
+        columns={columns}
+        rowKey={(r) => HOSTS.indexOf(r)}
+        pagination={false}
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const alerts = canvas.getByRole('table', { name: 'Alerts' });
+    const keyed = Array.from(alerts.querySelectorAll('tbody tr[data-row-key]'));
+    await expect(keyed.map((tr) => tr.getAttribute('data-row-key'))).toEqual([
+      'node-a01',
+      'node-a02',
+      'node-b07',
+    ]);
+    // The detail row is open under node-a01, and has no key of its own.
+    await expect(alerts.querySelectorAll('tbody tr')).toHaveLength(4);
+    await expect(alerts.querySelector('thead tr[data-row-key]')).toBeNull();
+    // The cards carry the same keys.
+    const cards = Array.from(document.querySelectorAll('li[data-row-key]'));
+    await expect(cards.map((li) => li.getAttribute('data-row-key'))).toEqual([
+      'node-a01',
+      'node-a02',
+      'node-b07',
+    ]);
+    // What a host does with it: focus the row of a key.
+    const row = alerts.querySelector<HTMLElement>('tr[data-row-key="node-a02"]')!;
+    row.focus();
+    await expect(row).toHaveFocus();
+    const numbered = canvas.getByRole('table', { name: 'Numbered' });
+    await expect(
+      Array.from(numbered.querySelectorAll('tbody tr')).map((tr) => tr.getAttribute('data-row-key'))
+    ).toEqual(['0', '1']);
   },
 };

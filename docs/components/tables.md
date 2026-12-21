@@ -58,6 +58,14 @@ first column (`DataTable` pins columns with `pin`, below). `TableIdentityCell`, 
 `TableAmountCell` are the cells tables keep rebuilding. `TableAmountCell` is an `Amount` (see
 [Data](data.md)) with a plus in front of a gain, so it writes a figure like the rest of the page.
 
+`rowIntent(row)` returns an `Intent` and draws a 4px band of its colour on the start side of
+the row (in its first cell) and of its card on a phone; a row that returns `undefined` has none.
+The band repeats what a cell already says ("yours", a severity): a colour is not read aloud.
+Each row and each card carries its `rowKey` as `data-row-key`, the handle to find the row of a
+key, to focus it or scroll to it. With `mobileLayout="cards"` the table and the cards are both
+in the page, one hidden, so take the one that shows (`checkVisibility()`). A row on another page,
+or outside the window of a virtualized table, is not in the page.
+
 `DataTable`'s column filters can be controlled: `filters`, `defaultFilters` and
 `onFiltersChange(filters)` hold a record of column `key` to the set of selected
 values. `filterTabs` (`{ columnKey, options: [{ value, label, count }], allCount }`)
