@@ -16,7 +16,8 @@ export type OptionCardProps = {
    * Content under the card, outside its radio: a line of state and a button that acts on the
    * option ("Edited: 3 states", "Reset all"). It is not part of the radio's name, a click on it does
    * not pick the option, and it is a Tab stop of its own after the radio. With an action the card
-   * is a frame holding the radio and the action; without, the card is the radio itself.
+   * is a frame holding the radio and the action; without, the card is the radio itself (in an
+   * element that draws no box, `display: contents`, which keeps the radio when an action comes).
    */
   action?: ReactNode;
   active?: boolean;
@@ -74,18 +75,26 @@ export const OptionCard = ({
       {!framed && active && <SelectedMark className="inset-e-1.5 absolute top-1.5" />}
     </button>
   );
-  if (!framed) return radio;
+  // The radio stays the first child of one element whether there is an action or not, so a card
+  // that gains or loses its action keeps its radio, and the focus on it. Without an action that
+  // element draws no box: the radio is the card.
   return (
     <div
-      className={clsx(
-        'has-[>button:focus-visible]:focus-indicator flex flex-col',
-        CARD_LIFT_HOLDING,
-        card
-      )}
+      className={
+        framed
+          ? clsx(
+              'has-[>button:focus-visible]:focus-indicator flex flex-col',
+              CARD_LIFT_HOLDING,
+              card
+            )
+          : 'contents'
+      }
     >
       {radio}
-      <div className="flex flex-col items-center gap-1 px-2 pb-3 text-center">{action}</div>
-      {active && <SelectedMark className="inset-e-1.5 absolute top-1.5" />}
+      {framed && (
+        <div className="flex flex-col items-center gap-1 px-2 pb-3 text-center">{action}</div>
+      )}
+      {framed && active && <SelectedMark className="inset-e-1.5 absolute top-1.5" />}
     </div>
   );
 };
