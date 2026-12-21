@@ -16,7 +16,8 @@ import { useLabels } from '../labels/labelsContext';
 import { FloatingPanel } from '../ui/FloatingPanel';
 import { useFieldA11y, type FieldA11yProps } from './fieldA11y';
 import { FIELD_PAD_X, FIELD_PLACEHOLDER, fieldClass, type FieldSize } from './fieldRecipe';
-import { FieldMessage } from './FieldMessage';
+import { FieldHelp } from './FieldHelp';
+import { fieldHelp } from './fieldHelpModel';
 import { PHONE_INPUT_LABELS, type PhoneInputLabels } from './labels';
 import { useListboxNavigation } from './listboxNavigation';
 import { PHONE_COUNTRIES } from './phoneCountries';
@@ -54,9 +55,9 @@ const useCountryNames = () => {
 
 export type PhoneInputProps = FieldA11yProps & {
   label?: string;
-  /** Helper text under the field. */
+  /** Helper text under the field. It stays when there is an error, above it. */
   description?: string;
-  /** Error message, replaces `description`. It wins over the one shown for an invalid number. */
+  /** Error message, under `description`. It wins over the one shown for an invalid number. */
   error?: string;
   /** Height and text size, aligned on Button's. Default `md`. */
   size?: FieldSize;
@@ -150,7 +151,6 @@ export const PhoneInput = ({
   const id = useId();
   const inputId = a11y.id ?? `${id}-number`;
   const listboxId = `${id}-listbox`;
-  const descId = `${id}-desc`;
   const allowed = resolveCountries(countries);
   const allowedKey = allowed.join();
   const { locale, nameOf } = useCountryNames();
@@ -220,7 +220,7 @@ export const PhoneInput = ({
       ? (current.message ?? labels.invalid)
       : undefined;
   const message = error ?? invalidMessage;
-  const helper = message ?? description;
+  const help = fieldHelp(id, { description, error: message });
 
   const fieldA11y = useFieldA11y({ ...a11y, id: inputId }, { ownLabel: !!label });
 
@@ -342,9 +342,8 @@ export const PhoneInput = ({
           inputMode="tel"
           autoComplete="tel-national"
           aria-describedby={
-            [fieldA11y['aria-describedby'], helper ? descId : undefined]
-              .filter(Boolean)
-              .join(' ') || undefined
+            [fieldA11y['aria-describedby'], ...help.describedBy].filter(Boolean).join(' ') ||
+            undefined
           }
           aria-invalid={message ? true : undefined}
           aria-required={required || undefined}
@@ -438,16 +437,7 @@ export const PhoneInput = ({
           )}
         </div>
       </FloatingPanel>
-      <FieldMessage
-        show={!!helper}
-        id={descId}
-        className={clsx(
-          'mt-1 block text-xs',
-          message ? 'text-red-700 dark:text-red-400' : 'text-gray-500 dark:text-gray-400'
-        )}
-      >
-        {helper}
-      </FieldMessage>
+      <FieldHelp help={help} description={description} />
     </div>
   );
 };

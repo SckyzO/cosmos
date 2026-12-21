@@ -16,7 +16,8 @@ import {
   fieldClass,
   type FieldSize,
 } from './fieldRecipe';
-import { FieldMessage } from './FieldMessage';
+import { FieldHelp } from './FieldHelp';
+import { fieldHelp } from './fieldHelpModel';
 import { RequiredMark } from './RequiredMark';
 
 // What every card field takes besides its own value: the attributes of the `<input>` it draws,
@@ -36,9 +37,9 @@ type CardInputAttributes = Omit<
 
 export type CardFieldProps = CardInputAttributes & {
   label?: string;
-  /** Helper text under the field. */
+  /** Helper text under the field. It stays when there is an error, above it. */
   description?: string;
-  /** Error message, replaces `description`. The page decides when and with which words. */
+  /** Error message, under `description`. The page decides when and with which words. */
   error?: string;
   /** Height and text size, aligned on Button's. Default `md`. */
   size?: FieldSize;
@@ -92,9 +93,9 @@ type CardFieldShellProps = CardFieldProps & {
 
 /**
  * The frame the three card fields share: label, one border around the input and what sits inside
- * it, and the helper or error under it, all from the field recipe. A card number, an expiry and a
- * code read left to right in any page, so the field is a `dir="ltr"` island (the label and the
- * message keep the page's side), as PhoneInput's is.
+ * it, and the helper and the error under it, all from the field recipe. A card number, an expiry
+ * and a code read left to right in any page, so the field is a `dir="ltr"` island (the label and
+ * the message keep the page's side), as PhoneInput's is.
  */
 export const CardField = ({
   label,
@@ -127,10 +128,9 @@ export const CardField = ({
   );
   const inputId = a11y.id ?? generatedId;
   const endId = `${inputId}-end`;
-  const descId = `${inputId}-desc`;
-  const helper = error || description;
+  const help = fieldHelp(inputId, { description, error });
   const describedByIds =
-    [a11y['aria-describedby'], endSlot ? endId : undefined, helper ? descId : undefined]
+    [a11y['aria-describedby'], endSlot ? endId : undefined, ...help.describedBy]
       .filter(Boolean)
       .join(' ') || undefined;
 
@@ -196,16 +196,7 @@ export const CardField = ({
           </span>
         )}
       </div>
-      <FieldMessage
-        show={!!helper}
-        id={descId}
-        className={clsx(
-          'mt-1 block text-xs',
-          error ? 'text-red-700 dark:text-red-400' : 'text-gray-500 dark:text-gray-400'
-        )}
-      >
-        {helper}
-      </FieldMessage>
+      <FieldHelp help={help} description={description} />
     </div>
   );
 };

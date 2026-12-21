@@ -10,6 +10,8 @@ import StarterKit from '@tiptap/starter-kit';
 import TextAlign from '@tiptap/extension-text-align';
 import { useControllableState } from '../hooks/useControllableState';
 import { isSafeLinkUrl } from '../chat/httpUrl';
+import { FieldHelp } from '../forms/FieldHelp';
+import { fieldHelp } from '../forms/fieldHelpModel';
 import { fieldClass, type FieldSize } from '../forms/fieldRecipe';
 import { RequiredMark } from '../forms/RequiredMark';
 import {
@@ -54,8 +56,12 @@ export type RichTextEditorProps<F extends RichTextFormat = 'html'> = {
   /** Replaces any text the editor draws itself: the buttons, their tooltips and menus, the link and image fields. */
   labels?: RichTextLabels;
   label?: string;
+  /** A hint under the editor. It stays when there is an error, above it. */
   description?: string;
-  /** Message under the editor, in red. The editable text is `aria-invalid` and described by it. */
+  /**
+   * Message under the description, in red. The editable text is `aria-invalid` and described by
+   * it, after the description.
+   */
   error?: string;
   /** Marks the field required: an asterisk after the label and `aria-required` on the text. */
   required?: boolean;
@@ -213,7 +219,6 @@ export function RichTextEditor<F extends RichTextFormat = 'html'>({
   const generatedId = useId();
   const fieldId = id ?? generatedId;
   const labelId = `${fieldId}-label`;
-  const descId = `${fieldId}-desc`;
   const labels = useLabels('richTextEditor', RICH_TEXT_EDITOR_LABELS, labelProps);
   const actions = toolbar ?? (variant === 'bubble' ? BUBBLE_ACTIONS : RICH_TEXT_ACTIONS);
   const hasLinkField = variant !== 'minimal' && actions.includes('link');
@@ -315,7 +320,8 @@ export function RichTextEditor<F extends RichTextFormat = 'html'>({
 
   const overLimit = maxLength !== undefined && characters > maxLength;
   const invalid = !!error || overLimit;
-  const hasDesc = !!(error || description);
+  const help = fieldHelp(fieldId, { description, error });
+  const describedBy = help.describedBy.join(' ');
 
   // The attributes of the editable element: its name, its description and its state, read by
   // assistive technology. `role="textbox"` is Tiptap's own.
@@ -326,7 +332,7 @@ export function RichTextEditor<F extends RichTextFormat = 'html'>({
       style: `min-height: ${rows * 1.5 + 1}em`,
       'aria-multiline': 'true',
       ...(label ? { 'aria-labelledby': labelId } : ariaLabel ? { 'aria-label': ariaLabel } : {}),
-      ...(hasDesc ? { 'aria-describedby': descId } : {}),
+      ...(describedBy ? { 'aria-describedby': describedBy } : {}),
       ...(invalid ? { 'aria-invalid': 'true' } : {}),
       ...(required ? { 'aria-required': 'true' } : {}),
       ...(readOnly ? { 'aria-readonly': 'true' } : {}),
@@ -340,8 +346,7 @@ export function RichTextEditor<F extends RichTextFormat = 'html'>({
       label,
       labelId,
       ariaLabel,
-      hasDesc,
-      descId,
+      describedBy,
       invalid,
       required,
       readOnly,
@@ -445,14 +450,8 @@ export function RichTextEditor<F extends RichTextFormat = 'html'>({
         )}
       </div>
       <div className="mt-1 flex items-start justify-between gap-2">
-        <span
-          id={descId}
-          className={clsx(
-            'block min-h-[1rem] text-xs',
-            error ? 'text-red-700 dark:text-red-400' : 'text-gray-500 dark:text-gray-400'
-          )}
-        >
-          {error ?? description ?? ''}
+        <span className="flex min-h-[1rem] flex-col">
+          <FieldHelp help={help} description={description} motion="static" />
         </span>
         {counter && (
           // A count is a code: "12 / 100" reads in this order whatever the page's direction.

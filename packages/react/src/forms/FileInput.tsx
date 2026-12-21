@@ -3,12 +3,15 @@ import { Paperclip } from 'lucide-react';
 import { useId, useRef, useState, type ChangeEvent, type ComponentPropsWithRef } from 'react';
 import { useLabels } from '../labels/labelsContext';
 import { mergeRefs } from '../ui/mergeRefs';
-import { FieldMessage } from './FieldMessage';
+import { FieldHelp } from './FieldHelp';
+import { fieldHelp } from './fieldHelpModel';
 import { FILE_INPUT_LABELS, type FileInputLabels } from './labels';
 
 export type FileInputProps = Omit<ComponentPropsWithRef<'input'>, 'type' | 'onChange' | 'value'> & {
   label?: string;
+  /** A hint under the field. It stays when there is an error, above it. */
   description?: string;
+  /** The error, under the description: a red border and message, and `aria-invalid`. */
   error?: string;
   /** Called with the array of selected files. */
   onChange?: (files: File[]) => void;
@@ -45,6 +48,7 @@ export function FileInput({
   name,
   className,
   ref,
+  'aria-describedby': describedBy,
   ...rest
 }: FileInputProps) {
   const labels = useLabels('fileInput', FILE_INPUT_LABELS, ownLabels);
@@ -52,6 +56,7 @@ export function FileInput({
   const fieldId = id ?? name ?? generatedId;
   const innerRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
+  const help = fieldHelp(fieldId, { description, error });
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const list = Array.from(e.target.files ?? []);
@@ -113,20 +118,15 @@ export function FileInput({
           accept={accept}
           disabled={disabled}
           onChange={handleChange}
+          aria-describedby={
+            [...help.describedBy, describedBy].filter(Boolean).join(' ') || undefined
+          }
+          aria-invalid={error ? true : undefined}
           className="sr-only"
           {...rest}
         />
       </div>
-      <FieldMessage
-        show={!!(error || description)}
-        as="p"
-        className={clsx(
-          'mt-1 text-xs',
-          error ? 'text-red-700 dark:text-red-400' : 'text-gray-500 dark:text-gray-400'
-        )}
-      >
-        {error ?? description}
-      </FieldMessage>
+      <FieldHelp help={help} description={description} />
     </div>
   );
 }
