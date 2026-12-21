@@ -575,6 +575,9 @@ const KINDS = [
   { value: 'other', label: 'Other' },
 ];
 
+// An option with an icon holds it in its markup, so `selectOptions` picks it by its value: it
+// matches the text it is given against the option's `innerHTML`.
+
 /** The icon in front of the closed field. */
 const fieldIcon = (select: HTMLElement) => {
   const before = select.previousElementSibling;
@@ -623,10 +626,10 @@ export const IconChecks: Story = {
     await expect(parseFloat(getComputedStyle(kind).paddingInlineStart)).toBe(36);
     await expect(startOffset(icon!, kind)).toBeCloseTo(12, 0);
 
-    await userEvent.selectOptions(kind, 'Maintenance');
+    await userEvent.selectOptions(kind, 'maintenance');
     await expect(args.onChange).toHaveBeenCalledTimes(1);
     await expect(fieldIcon(kind)).toHaveAttribute('data-icon', 'maintenance');
-    await userEvent.selectOptions(kind, 'Other');
+    await userEvent.selectOptions(kind, 'other');
     await expect(fieldIcon(kind)).toHaveAttribute('data-icon', 'globe');
 
     // Each row holds its icon, hidden from the name, which stays the label.
@@ -665,7 +668,7 @@ export const IconFollowsAControlledValue: Story = {
   play: async ({ canvas }) => {
     const kind = canvas.getByRole('combobox', { name: 'Kind' });
     await expect(fieldIcon(kind)).toHaveAttribute('data-icon', 'note');
-    await userEvent.selectOptions(kind, 'Logbook entry');
+    await userEvent.selectOptions(kind, 'logbook');
     await expect(fieldIcon(kind)).toHaveAttribute('data-icon', 'logbook');
     await userEvent.click(canvas.getByRole('button', { name: 'Maintenance' }));
     await expect(fieldIcon(kind)).toHaveAttribute('data-icon', 'maintenance');
@@ -683,7 +686,7 @@ export const IconFollowsAFormReset: Story = {
   ),
   play: async ({ canvas }) => {
     const kind = canvas.getByRole('combobox', { name: 'Kind' });
-    await userEvent.selectOptions(kind, 'Maintenance');
+    await userEvent.selectOptions(kind, 'maintenance');
     await expect(fieldIcon(kind)).toHaveAttribute('data-icon', 'maintenance');
     await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
     await expect(kind).toHaveValue('note');
