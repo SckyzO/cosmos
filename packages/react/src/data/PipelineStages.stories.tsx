@@ -147,21 +147,24 @@ export const LongLabelsKeepTheirWordsOnNarrowScreenChecks: Story = {
   play: async ({ canvas }) => {
     expectNoHorizontalOverflow();
     for (const stage of LONG_LABELS) {
-      const label = canvas.getByText(stage.label as string);
+      // The box of the label (the text is an inline <bdi> in it, which has no scroll size).
+      const label = canvas.getByText(stage.label as string).closest<HTMLElement>('[title]')!;
       // The card: the item's last child, after the connector.
       const card = label.closest('li')!.lastElementChild as HTMLElement;
-      // Not cut: the whole label fits in its box.
+      // Not cut: no ellipsis, and the whole label fits in its box.
+      expect(getComputedStyle(label).textOverflow).not.toBe('ellipsis');
       expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+      const box = label.getBoundingClientRect();
       const amount = within(card)
         .getByText(stage.amount as string)
         .getBoundingClientRect();
       const count = within(card)
         .getByText(/^[\d,]+$/)
         .getBoundingClientRect();
-      // The amount is under the label, the count on the label's first line, at its end.
-      expect(amount.top).toBeGreaterThanOrEqual(label.getBoundingClientRect().bottom - 1);
-      expect(count.bottom).toBeLessThanOrEqual(amount.top + 1);
-      expect(endEdge(count, card)).toBeGreaterThan(endEdge(label.getBoundingClientRect(), card));
+      // The amount is under the label; the count on the label's first line, at its end.
+      expect(amount.top).toBeGreaterThanOrEqual(box.bottom - 1);
+      expect(count.top).toBeLessThan(box.top + parseFloat(getComputedStyle(label).lineHeight));
+      expect(endEdge(count, card)).toBeGreaterThan(endEdge(box, card));
     }
   },
 };
