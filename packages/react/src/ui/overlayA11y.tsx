@@ -231,6 +231,12 @@ export type FocusTrapOptions = {
    * gone, the opener of the overlay it sat in.
    */
   returnFocus?: RefObject<HTMLElement | null>;
+  /**
+   * Keep Tab inside the container. Default `true`. `false` for a non-modal overlay (a drawer with
+   * no backdrop): the focus still moves in and back, and Tab leaves it at either end. Read when Tab
+   * is pressed, so an overlay that gains or loses its backdrop while open follows.
+   */
+  modal?: boolean;
 };
 
 /**
@@ -238,7 +244,7 @@ export type FocusTrapOptions = {
  * - moves focus in, first match wins: `initialFocus`, an element inside that already has the
  *   focus (`autoFocus`), the first focusable element inside, the container itself,
  * - traps Tab / Shift+Tab so focus cannot leave the container into the inert
- *   background,
+ *   background, unless `modal` is `false`,
  * - on close/unmount, gives focus back, first match wins: `returnFocus`, whatever was focused
  *   before opening, then, when that is gone (a menu item whose menu closed) or inert, the opener
  *   of the overlay it sat in.
@@ -298,7 +304,7 @@ export function useFocusTrap<T extends HTMLElement>(
     const onKeyDown = (e: KeyboardEvent) => {
       // A floating panel open in the container renders inside it and moves focus out of
       // itself on Tab (`usePortalFocus`): leave a Tab it handled alone.
-      if (e.key !== 'Tab' || e.defaultPrevented) return;
+      if (e.key !== 'Tab' || e.defaultPrevented || latest.current.modal === false) return;
       // The Tab stops only: a control with `tabindex="-1"` (a menu item, a roving radio) is one
       // the browser skips.
       const items = focusables().filter((el) => el.tabIndex >= 0);

@@ -114,7 +114,8 @@ export type DrawerProps = {
    * Render a translucent overlay behind the panel that closes on click.
    * Default `true`, which makes the drawer a modal dialog (`aria-modal`).
    * Set `false` for the TUI "Empty" slide-over pattern where the page stays
-   * interactive behind the panel; the drawer is then a non-modal dialog.
+   * interactive behind the panel; the drawer is then a non-modal dialog: the focus
+   * still moves in as it opens and back as it closes, but Tab leaves it at either end.
    */
   withBackdrop?: boolean;
   /**
@@ -188,7 +189,12 @@ const Root = ({
 }: DrawerProps) => {
   const labels = useLabels('drawer', DRAWER_LABELS, ownLabels);
   const titleId = useId();
-  const trapRef = useFocusTrap<HTMLDivElement>(open, { initialFocus, returnFocus });
+  // Without a backdrop the page stays in reach: the focus moves in and back, and Tab is not held.
+  const trapRef = useFocusTrap<HTMLDivElement>(open, {
+    initialFocus,
+    returnFocus,
+    modal: withBackdrop,
+  });
   const scrimRef = useRef<HTMLDivElement>(null);
   const isClient = useIsClient();
   // The drawer stays on screen while it slides out, and is hidden once the slide has played, at

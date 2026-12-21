@@ -516,6 +516,39 @@ export const NoBackdropOmitsOverlay: Story = {
 const inDialog = (el: Element | null) => !!el?.closest('[role="dialog"]');
 
 /**
+ * Without a backdrop the drawer is not modal: the page beside it stays in the Tab order. The focus
+ * still moves in as it opens, but Tab and Shift+Tab leave it at either end instead of wrapping.
+ */
+export const NoBackdropKeepsThePageInTheTabOrder: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Wrap>
+      <Button variant="secondary">Page button</Button>
+      <Drawer open onClose={() => {}} withBackdrop={false}>
+        <Drawer.Header title="Issue" onClose={() => {}} />
+        <Drawer.Footer>
+          <Button size="sm">Take it</Button>
+        </Drawer.Footer>
+      </Drawer>
+    </Wrap>
+  ),
+  play: async ({ canvasElement }) => {
+    const dialog = within(await within(document.body).findByRole('dialog', { name: 'Issue' }));
+    const close = dialog.getByRole('button', { name: 'Close drawer' });
+    await waitFor(() => expect(close).toHaveFocus());
+
+    // Shift+Tab from its first control goes back to the page.
+    await userEvent.tab({ shift: true });
+    await expect(within(canvasElement).getByRole('button', { name: 'Page button' })).toHaveFocus();
+
+    // Tab from its last control leaves it too.
+    dialog.getByRole('button', { name: 'Take it' }).focus();
+    await userEvent.tab();
+    await expect(inDialog(document.activeElement)).toBe(false);
+  },
+};
+
+/**
  * A closed drawer stays out of the tab order, and closing it hands focus back
  * to the button that opened it.
  */
