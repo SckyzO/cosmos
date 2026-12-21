@@ -64,7 +64,7 @@ import type {
   SiteFooterLabels,
   TopbarLabels,
 } from '../layout/labels';
-import type { FileTileLabels, StackedListLabels } from '../lists/labels';
+import type { ChecklistLabels, FileTileLabels, StackedListLabels } from '../lists/labels';
 import type { JobLogLabels, LogViewerLabels } from '../logs/labels';
 import type { MapMarkerListLabels, MapViewLabels } from '../map/labels';
 import type {
@@ -180,6 +180,7 @@ export type CosmosLabels = {
   chatToolCall: ChatToolCallLabels;
   chatTypingIndicator: ChatTypingIndicatorLabels;
   chatbot: ChatbotLabels;
+  checklist: ChecklistLabels;
   clipboard: ClipboardLabels;
   codeBlock: CodeBlockLabels;
   colorInput: ColorInputLabels;

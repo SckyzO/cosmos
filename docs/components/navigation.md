@@ -49,6 +49,20 @@ render: a stepper that starts at step 3 is drawn as it is. The number of a compl
 hidden from assistive technology, as the step never exposed it. `bars` and `panels` have no
 connector and change at once. Under the reduced motion setting everything does.
 
+## Step mark
+
+Storybook: [Step Mark](https://sckyzo.github.io/cosmos/?path=/docs/navigation-step-mark--docs).
+
+`StepMark` is the mark of one step, for a list of your own: a 24px circle with the step's number (or
+an icon) as its child. `status` is `pending` (default), `active` (the next step, filled with the
+accent), `running` (a spinner), `done` (a green tick) or `failed` (red). `Stepper` draws steps done
+in order; the mark is for steps done in any order. It is hidden from assistive technology, so say
+the state in the text beside it, as [`Checklist`](lists.md#checklist) does.
+
+```tsx
+<StepMark status="active">2</StepMark>
+```
+
 ## Sticky scroll nav
 
 Storybook: [Sticky Scroll Nav](https://sckyzo.github.io/cosmos/?path=/docs/navigation-sticky-scroll-nav--docs).

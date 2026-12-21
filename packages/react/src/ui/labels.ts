@@ -175,6 +175,8 @@ export type NotificationsPanelLabels = {
 export type ProgressBarLabels = {
   /** What is left on the track of a segmented bar, when `free.label` is not given. Default `Free`. */
   free: string;
+  /** The value of a bar of `steps`, read and written beside it. Default `2 of 6`. */
+  steps: (done: number, total: number) => string;
 };
 
 export type RatingLabels = {
@@ -372,7 +374,10 @@ export const NOTIFICATIONS_PANEL_LABELS: NotificationsPanelLabels = {
   emptySubtitle: 'All systems nominal.',
 };
 
-export const PROGRESS_BAR_LABELS: ProgressBarLabels = { free: 'Free' };
+export const PROGRESS_BAR_LABELS: ProgressBarLabels = {
+  free: 'Free',
+  steps: (done, total) => `${done} of ${total}`,
+};
 
 export const RATING_LABELS: RatingLabels = {
   group: 'Rating',

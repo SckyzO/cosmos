@@ -2,6 +2,7 @@ export * from './Breadcrumb';
 export * from './Navbar';
 export * from './Pagination';
 export * from './RecordPager';
+export * from './StepMark';
 export * from './Stepper';
 export * from './VerticalNavigation';
 export * from './StickyScrollNav';

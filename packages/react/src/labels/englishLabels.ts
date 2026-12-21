@@ -63,7 +63,7 @@ import {
   SITE_FOOTER_LABELS,
   TOPBAR_LABELS,
 } from '../layout/labels';
-import { FILE_TILE_LABELS, STACKED_LIST_LABELS } from '../lists/labels';
+import { CHECKLIST_LABELS, FILE_TILE_LABELS, STACKED_LIST_LABELS } from '../lists/labels';
 import { JOB_LOG_LABELS, LOG_VIEWER_LABELS } from '../logs/labels';
 import {
   BREADCRUMB_LABELS,
@@ -184,6 +184,7 @@ export const englishLabels: EnglishLabels = {
   chatToolCall: CHAT_TOOL_CALL_LABELS,
   chatTypingIndicator: CHAT_TYPING_INDICATOR_LABELS,
   chatbot: CHATBOT_LABELS,
+  checklist: CHECKLIST_LABELS,
   clipboard: CLIPBOARD_LABELS,
   codeBlock: CODE_BLOCK_LABELS,
   colorInput: COLOR_INPUT_LABELS,

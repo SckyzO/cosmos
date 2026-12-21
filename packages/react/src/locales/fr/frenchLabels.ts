@@ -238,6 +238,15 @@ export const frenchLabels: CosmosLabels = {
     conversationWith: (title) => `Conversation avec ${title}`,
     retry: 'Réessayer',
   },
+  checklist: {
+    list: 'Étapes',
+    done: 'Fait\u202f:',
+    step: (step, state) => `Étape ${step}, ${state}\u202f:`,
+    active: 'la prochaine',
+    pending: 'à faire',
+    running: 'en cours',
+    failed: 'en échec',
+  },
   clipboard: { copy: 'Copier', copied: 'Copié\u202f!' },
   codeBlock: {
     untitled: 'Code',
@@ -926,7 +935,7 @@ export const frenchLabels: CosmosLabels = {
     included: 'Inclus\u202f:',
     notIncluded: 'Non inclus\u202f:',
   },
-  progressBar: { free: 'Libre' },
+  progressBar: { free: 'Libre', steps: (done, total) => `${done} sur ${total}` },
   rating: {
     group: 'Note',
     rated: (value, max) => `Noté ${decimal(value)} sur ${decimal(max)}`,

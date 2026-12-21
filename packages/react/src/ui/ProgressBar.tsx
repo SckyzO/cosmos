@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useLabels } from '../labels/labelsContext';
 import type { Intent } from './intent';
 import { PROGRESS_BAR_LABELS, type ProgressBarLabels } from './labels';
-import { fitSegments } from './progress';
+import { fitSegments, fitSteps } from './progress';
 
 export type ProgressBarSize = 'xs' | 'sm' | 'md' | 'lg';
 export type ProgressBarIntent = Extract<
@@ -15,7 +15,7 @@ export type ProgressBarLabel = 'none' | 'inside' | 'outside';
 type ProgressBarBaseProps = {
   max?: number;
   size?: ProgressBarSize;
-  /** Replace the auto-computed % with custom content. */
+  /** Replace the auto-computed label (the %, or the count of `steps`) with custom content. */
   labelContent?: ReactNode;
   /**
    * Accessible name of the bar: what is progressing ("Storage used"). The bar
@@ -57,6 +57,7 @@ export type SingleProgressBarProps = ProgressBarBaseProps & {
   segments?: undefined;
   legend?: undefined;
   free?: undefined;
+  steps?: undefined;
 };
 
 /** A bar split in parts that share the track, in order, 2px apart. */
@@ -81,9 +82,34 @@ export type SegmentedProgressBarProps = ProgressBarBaseProps & {
   intent?: undefined;
   striped?: undefined;
   indeterminate?: undefined;
+  steps?: undefined;
 };
 
-export type ProgressBarProps = SingleProgressBarProps | SegmentedProgressBarProps;
+/** A run of equal steps, the ones done filled. */
+export type SteppedProgressBarProps = Omit<ProgressBarBaseProps, 'max'> & {
+  /**
+   * How many steps the run has: the bar draws as many equal parts, 2px apart. For a run short
+   * enough to count, a dozen at most; past that, use `value` and `max`.
+   */
+  steps: number;
+  /** How many steps are done: the first ones are filled. Held between 0 and `steps`. Default `0`. */
+  value?: number;
+  /** Color of the steps done. Default `brand`. */
+  intent?: ProgressBarIntent;
+  /** Where to write the count, "2 of 6". Default `none`. */
+  label?: Exclude<ProgressBarLabel, 'inside'>;
+  /** The texts it writes, over `LabelsProvider`'s `progressBar` and the English defaults. */
+  labels?: Partial<ProgressBarLabels>;
+  max?: undefined;
+  segments?: undefined;
+  striped?: undefined;
+  indeterminate?: undefined;
+  legend?: undefined;
+  free?: undefined;
+};
+
+export type ProgressBarProps =
+  SingleProgressBarProps | SegmentedProgressBarProps | SteppedProgressBarProps;
 
 const SIZE_TRACK: Record<ProgressBarSize, string> = {
   xs: 'h-1',
@@ -319,5 +345,65 @@ const SegmentedProgressBar = ({
   );
 };
 
-export const ProgressBar = (props: ProgressBarProps) =>
-  props.segments ? <SegmentedProgressBar {...props} /> : <SingleProgressBar {...props} />;
+const SteppedProgressBar = ({
+  steps,
+  value = 0,
+  size = 'md',
+  intent = 'brand',
+  label = 'none',
+  labelContent,
+  labels: ownLabels,
+  'aria-label': ariaLabel,
+  'aria-labelledby': labelledBy,
+  className,
+}: SteppedProgressBarProps) => {
+  const labels = useLabels('progressBar', PROGRESS_BAR_LABELS, ownLabels);
+  const { done, total } = fitSteps(value, steps);
+  const count = labels.steps(done, total);
+  return (
+    <div className={clsx('block', className)}>
+      <div className="flex items-center gap-3">
+        <div
+          role="progressbar"
+          aria-valuenow={done}
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuetext={count}
+          aria-label={ariaLabel}
+          aria-labelledby={labelledBy}
+          className={clsx('flex flex-1 gap-0.5', SIZE_TRACK[size])}
+        >
+          {Array.from({ length: total }, (_, i) => (
+            <div
+              key={i}
+              data-step={i < done ? 'done' : 'left'}
+              className={clsx(
+                'h-full min-w-0 flex-1 rounded-full transition-colors duration-(--cosmos-motion-base)',
+                // One shade past the track of the other bars: the steps left are there to be counted.
+                i < done ? INTENT_BG[intent] : 'bg-gray-200 dark:bg-gray-700'
+              )}
+            />
+          ))}
+        </div>
+        {label === 'outside' && (
+          <span
+            aria-live="polite"
+            className="shrink-0 text-xs font-medium text-gray-700 tabular-nums dark:text-gray-300"
+          >
+            <bdi>{labelContent ?? count}</bdi>
+          </span>
+        )}
+      </div>
+    </div>
+  );
+};
+
+/**
+ * How far something has come: one `value` out of `max`, several `segments` that share the track, or
+ * a run of equal `steps`.
+ */
+export const ProgressBar = (props: ProgressBarProps) => {
+  if (props.segments) return <SegmentedProgressBar {...props} />;
+  if (props.steps !== undefined) return <SteppedProgressBar {...props} />;
+  return <SingleProgressBar {...props} />;
+};
