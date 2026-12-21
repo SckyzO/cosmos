@@ -31,6 +31,8 @@ Props that are easy to miss, one line each. The Storybook page of each component
 - `Link intent="danger"`: a `colored` link in `success`, `warning` or `danger` in place of the accent; the other variants have no color of their own and ignore it.
 - `ProgressBar intent="neutral"`: a gray fill for a gauge that means nothing (space used, a quota). Segments and `ProgressRing` take it too.
 - `Badge size="lg"` and `shape="rounded"`: a larger badge, and `rounded-md` corners in place of the pill.
+- `Badge intent="violet"`: a category color, with no meaning of its own, for a kind of entry (a demo record, an update in a plan) next to badges whose color means something. Every `appearance` takes it. A `data-*` attribute (`data-testid`, an app's own mark) goes on the badge itself.
+- `Avatar appearance="solid"`: the initials in white on a fill of the `intent` (dark ink on the warning orange), as `Badge`'s `solid`; over an image it changes nothing. `size="2xs"` is a 20px avatar for a line of text, under `xs`'s 24px.
 - `Carousel.Indicators position="inside"`: the dots at the bottom center of the slide, 12px from the edge, on a dark pill. Keep the default when `Carousel.Controls` is `outside` too: its row sits under the slide.
 - `Ribbon shape="pill"`: a fully rounded label set inside the card, 12px from the corner of its `position`.
 - `UserMenu.Header badge={<Badge intent="brand" size="sm">Admin</Badge>}`: a node after the name, on the same line: the user's role or plan. The name truncates to make room, the badge never shrinks; the e-mail stays under both.
