@@ -4,13 +4,8 @@ import { useEffect, useId, useMemo, useRef, type ReactNode, type Ref } from 'rea
 import { isProductionBuild, useControllableState } from '../hooks/useControllableState';
 import { useLabels } from '../labels/labelsContext';
 import { PICKER_SELECTED_BORDER, SelectedMark } from '../settings/SelectedMark';
-import type {
-  NodeGridFill,
-  NodeGridIntent,
-  NodeGridLook,
-  NodeGridMark,
-} from '../status/nodeGridModel';
-import { NodeGridMarkGlyph } from '../status/NodeGridMarkGlyph';
+import type { NodeGridFill, NodeGridIntent, NodeGridMark } from '../status/nodeGridModel';
+import { StateMark } from '../status/StateMark';
 import { FloatingPanel } from '../ui/FloatingPanel';
 import { mergeRefs } from '../ui/mergeRefs';
 import { useFieldA11y, type FieldA11yProps } from './fieldA11y';
@@ -107,13 +102,6 @@ const wordOf = (words: Readonly<Record<string, string>>, key: string) =>
 const partIssue = (part: string, raw: string | undefined, offered: readonly string[]) =>
   raw === undefined ? `no ${part}` : offered.includes(raw) ? undefined : `${part} "${raw}"`;
 
-const styleLook = ({ intent, fill, shape }: MarkStyle): NodeGridLook => ({
-  kind: 'state',
-  intent,
-  fill,
-  shape,
-});
-
 const HEADING = 'm-0 text-xs font-semibold text-gray-700 dark:text-gray-300';
 const LINE_HEADING = 'm-0 text-2xs text-gray-500 dark:text-gray-400';
 
@@ -130,18 +118,12 @@ const OPTION_IDLE =
   'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600';
 const CHECK_PLACE = 'absolute -top-1 -inset-e-1';
 
-// A mark as NodeGrid draws it, in its 16px cell.
-const Glyph = ({ look }: { look: NodeGridLook }) => (
-  <span className="grid size-4 shrink-0 place-items-center">
-    <NodeGridMarkGlyph look={look} />
-  </span>
-);
-
 type OptionProps = {
   checked: boolean;
   tabIndex: number;
   onPick: () => void;
-  look: NodeGridLook;
+  /** The style its mark is drawn in, at the size of NodeGrid's marks. */
+  look: MarkStyle;
   /** The visible name under the mark; without it, `name` names the option and shows on hover. */
   caption?: string;
   name?: string;
@@ -162,7 +144,7 @@ const Option = ({ checked, tabIndex, onPick, look, caption, name }: OptionProps)
       checked ? OPTION_CHECKED : OPTION_IDLE
     )}
   >
-    <Glyph look={look} />
+    <StateMark state={look} size="xl" />
     {caption !== undefined && (
       <span
         className={clsx(
@@ -315,7 +297,7 @@ export const MarkStylePicker = ({
           className
         )}
       >
-        <Glyph look={styleLook({ ...value, intent: drawnIntent })} />
+        <StateMark state={{ ...value, intent: drawnIntent }} size="xl" />
         <span id={wordsId} className="min-w-0 flex-1 truncate text-gray-900 dark:text-white">
           {labels.value(
             wordOf(labels.intents, value.intent),
@@ -377,7 +359,7 @@ export const MarkStylePicker = ({
                         checked={checked}
                         tabIndex={radioTabIndex(checked, line.offset + index, anyColor)}
                         onPick={() => pick({ intent })}
-                        look={{ kind: 'state', intent, fill: 'solid', shape: 'square' }}
+                        look={{ intent, fill: 'solid', shape: 'square' }}
                         name={wordOf(labels.intents, intent)}
                       />
                     );
@@ -402,7 +384,7 @@ export const MarkStylePicker = ({
                   checked={checked}
                   tabIndex={radioTabIndex(checked, index, anyFill)}
                   onPick={() => pick({ fill })}
-                  look={styleLook({ ...value, intent: drawnIntent, fill })}
+                  look={{ ...value, intent: drawnIntent, fill }}
                   caption={wordOf(labels.fills, fill)}
                 />
               );
@@ -424,7 +406,7 @@ export const MarkStylePicker = ({
                   checked={checked}
                   tabIndex={radioTabIndex(checked, index, anyShape)}
                   onPick={() => pick({ shape })}
-                  look={styleLook({ ...value, intent: drawnIntent, shape })}
+                  look={{ ...value, intent: drawnIntent, shape }}
                   caption={wordOf(labels.shapes, shape)}
                 />
               );
