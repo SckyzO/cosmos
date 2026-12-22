@@ -88,10 +88,10 @@ export const OnDark: Story = {
  */
 export const Decorative: Story = {
   render: () => (
-    <p role="status" className="flex items-center gap-2 text-sm text-(--color-text-secondary)">
+    <div role="status" className="flex items-center gap-2 text-sm text-(--color-text-secondary)">
       <Spinner size="xs" decorative />
       Restarting web-03…
-    </p>
+    </div>
   ),
 };
 
