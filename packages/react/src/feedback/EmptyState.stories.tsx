@@ -9,7 +9,9 @@ import {
   WifiOff,
   type LucideIcon,
 } from 'lucide-react';
+import { SectionCard } from '../templates/SectionCard';
 import { Button } from '../ui/Button';
+import { expectTextContrast, inEachTheme } from '../storybook-helpers';
 import { EmptyState, type EmptyStateIntent } from './EmptyState';
 
 const meta = {
@@ -81,6 +83,19 @@ export const NoConnection: Story = {
     title: 'No internet connection',
     description: 'This list fills in again when the connection is back.',
   },
+};
+
+/** `inline` is the text alone, for a small card or one part of a page: no tile, no centering. */
+export const Inline: Story = {
+  render: () => (
+    <SectionCard title="Jobs">
+      <EmptyState
+        inline
+        title="No job is running."
+        description="web-03 is in maintenance, so it gets none."
+      />
+    </SectionCard>
+  ),
 };
 
 type Case = { intent: EmptyStateIntent; icon: LucideIcon; title: string; description: string };
@@ -276,5 +291,32 @@ export const ChildrenRender: Story = {
   args: { title: 'No items yet', children: <p>Steps go here.</p> },
   play: async ({ canvas }) => {
     await expect(canvas.getByText('Steps go here.')).toBeInTheDocument();
+  },
+};
+
+/** One paragraph at the start of the line: the title, then the description, and nothing announced. */
+export const InlineChecks: Story = {
+  ...Inline,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const line = canvas.getByText('No job is running.').closest('p')!;
+    await expect(line.textContent).toBe(
+      'No job is running. web-03 is in maintenance, so it gets none.'
+    );
+    await expect(line.parentElement!.querySelector('svg')).toBeNull();
+    await expect(getComputedStyle(line).textAlign).toBe('start');
+    await expect(line.closest('[role="status"], [role="alert"]')).toBeNull();
+    inEachTheme(() => expectTextContrast(line));
+  },
+};
+
+/** With no `title` the line is the label, as in the full form. */
+export const InlineDefaultTitle: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <EmptyState inline className="mt-2" />,
+  play: async ({ canvas }) => {
+    const line = canvas.getByText('No data').closest('p')!;
+    await expect(line.textContent).toBe('No data');
+    await expect(line).toHaveClass('mt-2');
   },
 };
