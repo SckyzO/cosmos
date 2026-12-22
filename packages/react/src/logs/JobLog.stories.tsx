@@ -567,6 +567,33 @@ export const LongLogIsWindowed: Story = {
   },
 };
 
+/**
+ * The test of a running step with `wrap`, hidden: a scroll event comes a frame after the scroll,
+ * and the text may have grown in between (a font that loads). The position is still the one the log
+ * set, so the reader did not scroll: it keeps following, and a real scroll still pauses it.
+ */
+export const WrappedKeepsFollowingWhenTheTextGrows: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...RunningStepStill.args, defaultWrap: true, height: 300, onFollowChange: fn() },
+  play: async ({ canvas, canvasElement, args }) => {
+    const log = scrollerOf(canvasElement);
+    await waitFor(() => expect(atEnd(log)).toBe(true));
+
+    const position = log.scrollTop;
+    log.querySelector<HTMLElement>('ol, [data-line], p')!.style.paddingBottom = '200px';
+    expect(atEnd(log)).toBe(false);
+    log.dispatchEvent(new Event('scroll'));
+    await waitFor(() => expect(log.scrollTop).toBeGreaterThan(position));
+    await waitFor(() => expect(atEnd(log)).toBe(true));
+    expect(args.onFollowChange).not.toHaveBeenCalled();
+    expect(canvas.queryByRole('button', { name: /Jump to latest/ })).toBeNull();
+
+    log.scrollTop -= 100;
+    await canvas.findByRole('button', { name: /Jump to latest/ });
+    expect(args.onFollowChange).toHaveBeenLastCalledWith(false);
+  },
+};
+
 /** Scrolling up in a running step pauses following; "Jump to latest" goes back to the end and resumes. */
 export const ScrollingUpPausesFollowing: Story = {
   ...RunningStepStill,
