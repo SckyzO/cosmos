@@ -180,7 +180,7 @@ export const WaterfallChart = ({
   width,
 }: WaterfallChartProps) => {
   const labels = useChartLabels('waterfallChart', WATERFALL_CHART_LABELS, ownLabels);
-  const axis = useAxis();
+  const [axis, fontLoads] = useAxis();
   const { ref, width: measured } = useElementWidth();
   const bars = useMemo(() => waterfallBars(data), [data]);
   const rows: Row[] = useMemo(
@@ -211,7 +211,7 @@ export const WaterfallChart = ({
     ...(tilted
       ? {
           angle: -40,
-          tick: { ...AXIS.tick, textAnchor: 'end' },
+          tick: { ...AXIS.tick, textAnchor: 'end' as const },
           height: (xTitle ? 52 : 30) + Math.round(longest * TILT_HEIGHT),
         }
       : {}),
@@ -248,8 +248,20 @@ export const WaterfallChart = ({
         barCategoryGap={`${GAP * 100}%`}
       >
         <CartesianGrid {...GRID_PROPS} />
-        <XAxis dataKey="key" {...axis} {...xAxisTitle(xTitle)} {...labelAxis} />
-        <YAxis width="auto" tickFormatter={formatValue} {...axis} {...yAxisTitle(yTitle)} />
+        <XAxis
+          key={`x${fontLoads}`}
+          dataKey="key"
+          {...axis}
+          {...xAxisTitle(xTitle)}
+          {...labelAxis}
+        />
+        <YAxis
+          key={`y${fontLoads}`}
+          width="auto"
+          tickFormatter={formatValue}
+          {...axis}
+          {...yAxisTitle(yTitle)}
+        />
         <Tooltip
           content={tooltip}
           cursor={{ fill: BORDER, fillOpacity: 0.35, radius: 8 }}

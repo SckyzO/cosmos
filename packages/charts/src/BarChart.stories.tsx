@@ -1279,9 +1279,8 @@ const plotLeft = (root: HTMLElement) => {
 
 /**
  * `YAxis width="auto"` measures its labels when the chart mounts. A web font
- * that arrives later changes their width, so the frame mounts the chart again
- * once: a chart drawn before the font loaded ends up with the axis of one drawn
- * after.
+ * that arrives later changes their width, so the axes measure them again: a
+ * chart drawn before the font loaded ends up with the axis of one drawn after.
  */
 export const AxisWidthFollowsALateFont: Story = {
   tags: ['!dev', '!autodocs'],

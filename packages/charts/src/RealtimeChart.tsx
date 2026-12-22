@@ -107,7 +107,7 @@ export const RealtimeChart = ({
   width,
 }: RealtimeChartProps) => {
   const labels = useChartLabels('realtimeChart', REALTIME_CHART_LABELS, ownLabels);
-  const axis = useAxis();
+  const [axis, fontLoads] = useAxis();
   const [defaultGenerator] = useState(createDefaultGenerator);
   const generate = generator ?? defaultGenerator;
   // Each sample with the time it was taken, for the time axis. A window that
@@ -176,6 +176,7 @@ export const RealtimeChart = ({
       <CartesianGrid {...GRID_PROPS} />
       {/* The samples are not on a scale of their own unless the axis is the clock. */}
       <XAxis
+        key={`x${fontLoads}`}
         dataKey="time"
         type="number"
         domain={['dataMin', 'dataMax']}
@@ -185,6 +186,7 @@ export const RealtimeChart = ({
         {...(showTimeAxis ? xAxisTitle(xTitle) : {})}
       />
       <YAxis
+        key={`y${fontLoads}`}
         domain={[min, max]}
         allowDataOverflow
         // The bottom tick is `min`: keep it.

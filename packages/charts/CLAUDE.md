@@ -27,9 +27,12 @@ are in the Charts section of `CONTRIBUTING.md`.
     `accessibilityLayer`, `maxWidth: 100%`) and `ChartEmpty` (`labels.empty`), `ChartTooltip` /
     `TooltipCard` (React, `role="status"`, `formatValue`), `ChartLegend` via `legendProps` (buttons that
     hide a series, `legendPosition`, series order kept with `itemSorter={null}`), `AXIS` / `GRID_PROPS` /
-    `xAxisTitle` / `yAxisTitle`, `ANIMATION` (500 ms, `'auto'` off for reduced motion). A wrapper with a
-    `width="auto"` axis takes its axis props from `useAxis()` (they change once when a web font has
-    loaded, so the axis measures its labels again), and a chart with its categories on the vertical axis
+    `xAxisTitle` / `yAxisTitle`, `ANIMATION` (500 ms, `'auto'` off for reduced motion). A wrapper takes its axis
+    props from `useAxis()`, `const [axis, fontLoads] = useAxis()`, and gives every axis a `key` with the
+    count (`x${fontLoads}`, `y${fontLoads}`: two axes with the same key are drawn twice). Both change when a
+    web font loads (`core/fontLoads.ts`, counted for the page), so the axes measure their labels again:
+    Recharts keeps the widths it measured, and leaves labels out by them. `TickLabelsFollowALateFont`
+    (LineAreaChart) fails if a Recharts bump breaks it. A chart with its categories on the vertical axis
     takes `ref={useCategoryKeys(layout)}` (Recharts 3.10.1 reads the arrow keys backwards there; remove it
     once a release fixes it).
   - **Series are keyed `s0`, `s1`…** (`seriesKey`, `toRows`): a name with a dot is a path to Recharts.

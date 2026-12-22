@@ -98,7 +98,7 @@ export const LineAreaChart = ({
   const labels = useChartLabels('lineAreaChart', LINE_AREA_CHART_LABELS, ownLabels);
   const uid = safeId(useId());
   const hidden = useHiddenSeries();
-  const axis = useAxis();
+  const [axis, fontLoads] = useAxis();
   const name = ariaLabel ?? labels.name(series.map((s) => s.name).join(', '));
   if (loading)
     return <ChartSkeleton ariaLabel={labels.loading(name)} height={height} width={width} />;
@@ -124,6 +124,7 @@ export const LineAreaChart = ({
       )}
       <CartesianGrid {...GRID_PROPS} />
       <XAxis
+        key={`x${fontLoads}`}
         dataKey="category"
         ticks={xTicks}
         tickFormatter={formatXTick}
@@ -131,6 +132,7 @@ export const LineAreaChart = ({
         {...xAxisTitle(xTitle)}
       />
       <YAxis
+        key={`y${fontLoads}`}
         domain={[min ?? 0, max ?? 'auto']}
         width="auto"
         tickFormatter={formatValue}

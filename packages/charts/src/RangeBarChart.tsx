@@ -168,7 +168,7 @@ export const RangeBarChart = ({
 }: RangeBarChartProps) => {
   const labels = useChartLabels('rangeBarChart', RANGE_BAR_CHART_LABELS, ownLabels);
   const hidden = useHiddenSeries();
-  const axis = useAxis();
+  const [axis, fontLoads] = useAxis();
   // Recharts names the layout after the axis the categories sit on.
   const categoryKeys = useCategoryKeys('vertical');
   const name = ariaLabel ?? labels.name(series.map((s) => s.name).join(', '));
@@ -237,6 +237,7 @@ export const RangeBarChart = ({
       {/* Time runs left to right: vertical grid lines, plus a line between rows. */}
       <CartesianGrid stroke={GRID} strokeDasharray="4 4" />
       <XAxis
+        key={`x${fontLoads}`}
         type="number"
         domain={[ticks[0], ticks[ticks.length - 1]]}
         ticks={ticks}
@@ -244,7 +245,14 @@ export const RangeBarChart = ({
         {...axis}
         {...xAxisTitle(xTitle)}
       />
-      <YAxis type="category" dataKey="category" width="auto" {...axis} {...yAxisTitle(yTitle)} />
+      <YAxis
+        key={`y${fontLoads}`}
+        type="category"
+        dataKey="category"
+        width="auto"
+        {...axis}
+        {...yAxisTitle(yTitle)}
+      />
       {(showLegend ?? series.length > 1) && (
         <Legend
           {...legendProps(legendPosition, hidden)}

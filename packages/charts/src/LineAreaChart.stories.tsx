@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ReferenceLine } from 'recharts';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { BumpChart } from './BumpChart';
 import { SERIES_FALLBACKS } from './core/colors';
 import { LineAreaChart } from './LineAreaChart';
 import {
@@ -20,6 +22,7 @@ import {
   LegendSides,
   legendTexts,
   linePixel,
+  loadLateFont,
   NarrowBox,
   openTooltip,
   pixelOnAxis,
@@ -923,5 +926,105 @@ export const DomainChecks: Story = {
       expect(over.length).toBeGreaterThan(1);
       expect(Math.max(...over)).toBeGreaterThanOrEqual(12);
     });
+  },
+};
+
+const LATE_FAMILY = 'CosmosLateTickFont';
+
+/** 60 times 20 s apart from `hour`: h; the digits of both fonts are of one width, whatever they are. */
+const times = (hour: string) =>
+  Array.from(
+    { length: 60 },
+    (_, i) =>
+      `${hour}:${String(Math.floor(i / 3)).padStart(2, '0')}:${String((i % 3) * 20).padStart(2, '0')}`
+  );
+const EARLY = times('08');
+const FRESH = times('19');
+const CHARTS = ['line', 'bump'] as const;
+
+/** The two charts whose x axis leaves labels out; BumpChart draws no y axis beside it. */
+const timeCharts = (id: string, categories: string[]) => (
+  <div style={{ width: 390 }}>
+    <div data-testid={`line-${id}`}>
+      <LineAreaChart
+        categories={categories}
+        series={[{ name: 'Power', data: categories.map((_, i) => 40 + (i % 7)) }]}
+        height={160}
+      />
+    </div>
+    <div data-testid={`bump-${id}`}>
+      <BumpChart
+        series={[{ name: 'c1', data: categories.map((x) => ({ x, rank: 1 })) }]}
+        height={160}
+      />
+    </div>
+  </div>
+);
+
+/** Charts drawn before the font, then more on demand; the first are one element, so only the font redraws them. */
+const LateFontTimeCharts = () => {
+  const [step, setStep] = useState(0);
+  const [early] = useState(() => timeCharts('early', EARLY));
+  return (
+    <div>
+      <button type="button" onClick={() => setStep((n) => n + 1)}>
+        Mount the next charts
+      </button>
+      {step > 0 && early}
+      {step > 1 && timeCharts('same-labels', EARLY)}
+      {step > 1 && timeCharts('fresh-labels', FRESH)}
+    </div>
+  );
+};
+
+/**
+ * Recharts keeps the width of every label it measured, and leaves labels out by
+ * those widths. Once a web font has loaded, a chart drawn before it, and one
+ * drawn after it with the same labels, keep the labels a chart that never saw
+ * the fallback font keeps.
+ */
+export const TickLabelsFollowALateFont: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: Basic.args,
+  render: () => <LateFontTimeCharts />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const next = () => userEvent.click(canvas.getByRole('button'));
+    const shown = (id: string, categories: string[]) => {
+      const root = canvasElement.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+      return tickTexts(root as HTMLElement, 'xAxis').map((text) => categories.indexOf(text ?? ''));
+    };
+    const settled = async (id: string, categories: string[]) => {
+      await waitFor(() => {
+        for (const chart of CHARTS)
+          expect(shown(`${chart}-${id}`, categories).length, chart).toBeGreaterThan(1);
+      });
+      return {
+        line: shown(`line-${id}`, categories),
+        bump: shown(`bump-${id}`, categories),
+      };
+    };
+    // Recharts measures in the font of the page, not of the chart.
+    const { body } = document;
+    const previous = body.style.fontFamily;
+    body.style.fontFamily = `${LATE_FAMILY}, sans-serif`;
+    let unload = () => {};
+    try {
+      await next();
+      const inFallback = await settled('early', EARLY);
+      // A monospace font, much wider than the fallback: fewer labels fit.
+      const remove = await loadLateFont(LATE_FAMILY, 'JetBrains Mono');
+      unload = () => void remove();
+      await next();
+      const inWebFont = await settled('fresh-labels', FRESH);
+      for (const chart of CHARTS) {
+        await expect(inWebFont[chart], chart).not.toEqual(inFallback[chart]);
+        for (const id of ['early', 'same-labels'])
+          await waitFor(() => expect(shown(`${chart}-${id}`, EARLY), id).toEqual(inWebFont[chart]));
+      }
+    } finally {
+      unload();
+      body.style.fontFamily = previous;
+    }
   },
 };
