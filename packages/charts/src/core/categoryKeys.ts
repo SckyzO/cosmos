@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 
-// Recharts 3.10.1: `keyboardEventsMiddleware` reads ArrowLeft and ArrowRight
+// Recharts 3.11.3: `keyboardEventsMiddleware` reads ArrowLeft and ArrowRight
 // only, and treats every chart direction but `left-to-right` as reversed.
 // `selectChartDirection` answers `top-to-bottom` for a vertical layout, so
 // there ArrowRight goes back, ArrowLeft goes forward and ArrowUp and ArrowDown

@@ -74,8 +74,8 @@ export type BubbleChartProps = XYChartProps & {
 /** Drops the float noise of computed values: 33.333333 reads 33.33. */
 const formatNumber = (value: number) => String(Number(value.toFixed(2)));
 
-// The area of a point, in px², for the Scatter chart: a 6px radius disc.
-const POINT_AREA = 113;
+// The area of a point, in px², for the Scatter chart: a disc 9px wide.
+const POINT_AREA = 64;
 // The areas of the smallest and the largest bubble.
 const BUBBLE_AREAS: [number, number] = [60, 1100];
 
@@ -184,7 +184,13 @@ const XYChart = ({
             key={seriesKey(index)}
             name={s.name}
             dataKey={seriesKey(index)}
-            data={s.data.map((point) => ({ ...point, series: index }))}
+            // On the value axis Recharts reads the series' key before the axis' own: the key, which the
+            // legend hides by, holds the y.
+            data={s.data.map((point) => ({
+              ...point,
+              series: index,
+              [seriesKey(index)]: point.y,
+            }))}
             fill={color}
             // Translucent bubbles, outlined in their own color, keep the overlapping ones readable.
             {...(bubbles ? { fillOpacity: 0.6, stroke: color, strokeWidth: 1 } : {})}

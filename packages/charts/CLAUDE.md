@@ -33,7 +33,7 @@ are in the Charts section of `CONTRIBUTING.md`.
     web font loads (`core/fontLoads.ts`, counted for the page), so the axes measure their labels again:
     Recharts keeps the widths it measured, and leaves labels out by them. `TickLabelsFollowALateFont`
     (LineAreaChart) fails if a Recharts bump breaks it. A chart with its categories on the vertical axis
-    takes `ref={useCategoryKeys(layout)}` (Recharts 3.10.1 reads the arrow keys backwards there; remove it
+    takes `ref={useCategoryKeys(layout)}` (Recharts 3.11.3 reads the arrow keys backwards there; remove it
     once a release fixes it).
   - **Series are keyed `s0`, `s1`…** (`seriesKey`, `toRows`): a name with a dot is a path to Recharts.
   - **`children`** (`ChartProps`): Recharts elements rendered inside the chart (reference line, brush,

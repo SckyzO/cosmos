@@ -91,7 +91,7 @@ export type ChartProps = ChartSize & {
    * `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and
    * axes, so a reference line takes a `y` in the units of the series.
    *
-   * Add `recharts` at the version this package depends on (`3.10.1`): two
+   * Add `recharts` at the version this package depends on (`3.11.3`): two
    * copies of it do not share a chart's context. Colors take CSS variables
    * (`stroke="var(--color-status-warn)"`), which follow the theme.
    */

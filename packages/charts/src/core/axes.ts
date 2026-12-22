@@ -22,7 +22,7 @@ export const AXIS = {
  * change together, and the axes measure their labels again in the font that is
  * drawn.
  *
- * Recharts 3.10.1 keeps the size of each label for the life of the page, by its
+ * Recharts 3.11.3 keeps the size of each label for the life of the page, by its
  * text, font size and letter spacing, and picks the labels that fit by those
  * sizes. It doesn't export the function that clears them, and a deep import of
  * it breaks in Node or in a bundler (`es6` for one, `lib` for the other). A
