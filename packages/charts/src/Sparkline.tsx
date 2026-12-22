@@ -49,7 +49,7 @@ export type SparklineProps = ChartProps &
      * Lines across the plot at a value, such as the level a metric warns at:
      * `{ value, label?, intent?, dashed? }`, as on the other charts. Two differences: they are
      * thin (1 wide, dashed `3 3`) to suit a small chart, and they never move the scale. A line
-     * outside the scale (the data's, or the pinned `min` and `max`) is not drawn. There are no
+     * outside the scale (of the values drawn, or the pinned `min` and `max`) is not drawn. There are no
      * bands.
      */
     referenceLines?: ChartReferenceProps['referenceLines'];
@@ -88,6 +88,8 @@ export const Sparkline = ({
   const points = averaged(data, buckets);
   if (variant === 'bar') {
     const fillFor = (value: number) => (value < 0 ? ERROR : undefined);
+    // One missing value would make both ends of the scale NaN.
+    const finite = points.filter(Number.isFinite);
     const hasNegative = points.some((value) => value < 0);
     return (
       <BarChart
@@ -97,7 +99,7 @@ export const Sparkline = ({
         barCategoryGap="20%"
       >
         <XAxis hide dataKey="i" />
-        <YAxis hide domain={[min ?? Math.min(0, ...points), max ?? Math.max(0, ...points)]} />
+        <YAxis hide domain={[min ?? Math.min(0, ...finite), max ?? Math.max(0, ...finite)]} />
         <Tooltip
           content={<ChartTooltip format={formatValue} hideTitle colorOf={fillFor} />}
           cursor={{ fill: BORDER, fillOpacity: 0.35 }}
