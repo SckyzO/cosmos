@@ -357,6 +357,48 @@ export const OwnWordsAndName: Story = {
   },
 };
 
+/** A long name stops at 40% of a wide list, so the detail keeps its room, and the marks line up. */
+export const LongNamesChecks: Story = {
+  ...LongNames,
+  tags: ['!dev', '!autodocs'],
+  render: (args) => (
+    <div className="w-[36rem]">
+      <OutcomeList {...args} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole('list', { name: 'Results' });
+    const [long, short] = rowsOf(list);
+    const nameCell = (row: Element) => row.firstElementChild!;
+    await expect(rect(nameCell(long)).width).toBeLessThanOrEqual(rect(list).width * 0.4 + 1);
+    await expect(rect(nameCell(long)).height).toBeGreaterThan(rect(nameCell(short)).height);
+    await expect(startOffset(markOf(long), list)).toBeCloseTo(startOffset(markOf(short), list), 0);
+  },
+};
+
+/** The words hidden in each row stay in it: a long list adds nothing to what is around its scroller. */
+export const LongListInAScroller: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div data-testid="panel" className="relative h-60 overflow-auto">
+      <div className="h-60 overflow-y-auto" tabIndex={0} role="region" aria-label="Rows">
+        <OutcomeList
+          items={Array.from({ length: 60 }, (_, i) => ({
+            id: String(i),
+            name: `web-${i}`,
+            status: 'done' as const,
+          }))}
+        />
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const panel = canvas.getByTestId('panel');
+    await expect(rowsOf(canvas.getByRole('list'))).toHaveLength(60);
+    await expect(panel.scrollHeight).toBe(panel.clientHeight);
+  },
+};
+
 export const FitsAPhone: Story = {
   tags: ['!dev', '!autodocs'],
   globals: mobileViewport,

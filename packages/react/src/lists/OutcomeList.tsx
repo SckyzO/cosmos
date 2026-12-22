@@ -34,7 +34,9 @@ export type OutcomeListProps = Omit<ComponentPropsWithRef<'div'>, 'children'> & 
 // is the list's own, not the screen's: it often sits in a dialog.
 const LIST =
   'grid grid-cols-[fit-content(70%)_1rem_minmax(0,1fr)_auto] gap-x-2 divide-y divide-(--color-border) @min-[24rem]:grid-cols-[fit-content(40%)_1rem_minmax(0,1fr)_auto]';
-const ROW = 'col-span-full grid grid-cols-subgrid items-center gap-y-0.5 py-row-6 text-sm';
+// `relative` holds the hidden words of the row: without it a long list stretches what is around the
+// box it scrolls in.
+const ROW = 'relative col-span-full grid grid-cols-subgrid items-center gap-y-0.5 py-row-6 text-sm';
 // A pasted URL breaks rather than widening the page.
 const TEXT = 'min-w-0 [overflow-wrap:anywhere]';
 const DETAIL =
