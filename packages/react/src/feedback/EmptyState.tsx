@@ -15,23 +15,17 @@ export type EmptyStateIntent = Extract<
   'neutral' | 'brand' | 'info' | 'success' | 'warning'
 >;
 
-type EmptyStateBaseProps = {
+export type EmptyStateProps = {
   /** Title, domain-specific. Default `labels.title`, "No data". */
   title?: string;
   /** Optional description: below the title, or after it on the same line when `inline`. */
   description?: string;
-  /** The texts it writes, over `LabelsProvider`'s `emptyState` and the English defaults. */
-  labels?: Partial<EmptyStateLabels>;
-  className?: string;
-};
-
-type EmptyStateBlockProps = EmptyStateBaseProps & {
   /**
    * The text alone, in the secondary color, at the start of the line: for a small card, where the
-   * icon tile weighs more than what it says. It takes no `icon`, `intent`, `compact`, `children`
-   * nor `action`. Default `false`.
+   * icon tile weighs more than what it says. Only the `title` and the `description` are drawn:
+   * `children`, `action`, `intent`, `icon` and `compact` are ignored. Default `false`.
    */
-  inline?: false;
+  inline?: boolean;
   /**
    * Under the description, before the `action`: a short list of steps, a hint. It is start-aligned
    * and up to 28rem wide, whatever the centering of the rest.
@@ -49,18 +43,10 @@ type EmptyStateBlockProps = EmptyStateBaseProps & {
   icon?: ElementType;
   /** Tighter spacing, for a card or a table body. */
   compact?: boolean;
+  /** The texts it writes, over `LabelsProvider`'s `emptyState` and the English defaults. */
+  labels?: Partial<EmptyStateLabels>;
+  className?: string;
 };
-
-type EmptyStateInlineProps = EmptyStateBaseProps & {
-  inline: true;
-  children?: undefined;
-  action?: undefined;
-  intent?: undefined;
-  icon?: undefined;
-  compact?: undefined;
-};
-
-export type EmptyStateProps = EmptyStateBlockProps | EmptyStateInlineProps;
 
 /**
  * EmptyState — friendly empty-list placeholder.
