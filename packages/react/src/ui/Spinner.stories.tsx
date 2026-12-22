@@ -82,6 +82,19 @@ export const OnDark: Story = {
   ),
 };
 
+/**
+ * `decorative` next to a text that already says what is running: the text is read, the spinner is
+ * only seen.
+ */
+export const Decorative: Story = {
+  render: () => (
+    <p role="status" className="flex items-center gap-2 text-sm text-(--color-text-secondary)">
+      <Spinner size="xs" decorative />
+      Restarting web-03…
+    </p>
+  ),
+};
+
 // ── Interaction tests ────────────────────────────────────────────────────────
 
 // A color as the browser resolves it, read off a probe so the comparison does not depend on how
@@ -245,5 +258,21 @@ export const TranslatedByLabels: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('status', { name: 'Chargement' })).toBeVisible();
     await expect(canvas.getByRole('status', { name: 'Patientez' })).toBeVisible();
+  },
+};
+
+/** A decorative spinner has no role and no name: the line keeps the one live region it had. */
+export const DecorativeChecks: Story = {
+  ...Decorative,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const line = canvas.getByRole('status');
+    await expect(line).toHaveTextContent('Restarting web-03…');
+    const spinner = line.querySelector<HTMLElement>('.animate-spin')!;
+    await expect(spinner).toHaveAttribute('aria-hidden', 'true');
+    await expect(spinner).not.toHaveAttribute('role');
+    await expect(spinner).not.toHaveAttribute('aria-label');
+    // Still the spinner that was asked for.
+    await expect([spinner.offsetWidth, spinner.offsetHeight]).toEqual([12, 12]);
   },
 };

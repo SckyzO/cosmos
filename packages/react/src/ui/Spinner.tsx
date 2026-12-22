@@ -48,6 +48,12 @@ export type SpinnerProps = {
    * photographic surface (the overlay of `AvatarUploader`). It takes the place of `intent`.
    */
   onDark?: boolean;
+  /**
+   * Only seen: no role and no name, hidden from assistive technology. For a spinner next to a text
+   * that already says what is running, where "Loading" would be read on top of it, or inside a live
+   * region. Without it (the default) the spinner is a `role="status"` named `labels.loading`.
+   */
+  decorative?: boolean;
   /** The texts it writes (its name), over `LabelsProvider`'s `spinner` and the English defaults. */
   labels?: Partial<SpinnerLabels>;
   /** Layout only (margin, position): the colors come from `intent` and `onDark`. */
@@ -58,14 +64,16 @@ export const Spinner = ({
   size = 'md',
   intent = 'brand',
   onDark = false,
+  decorative = false,
   labels: ownLabels,
   className,
 }: SpinnerProps) => {
   const labels = useLabels('spinner', SPINNER_LABELS, ownLabels);
   return (
     <div
-      role="status"
-      aria-label={labels.loading}
+      role={decorative ? undefined : 'status'}
+      aria-label={decorative ? undefined : labels.loading}
+      aria-hidden={decorative || undefined}
       className={clsx(
         'animate-spin rounded-full',
         onDark ? ON_DARK_CLASS : INTENT_CLASS[intent],

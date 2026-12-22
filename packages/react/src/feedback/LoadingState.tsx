@@ -38,11 +38,7 @@ export const LoadingState = ({
       role="status"
       intent="brand"
       // The state's own role names it, so the spinner's would announce "Loading" twice.
-      media={
-        <span aria-hidden="true">
-          <Spinner size={compact ? 'sm' : 'md'} />
-        </span>
-      }
+      media={<Spinner size={compact ? 'sm' : 'md'} decorative />}
       title={title ?? message ?? labels.title}
       description={description}
       compact={compact}
