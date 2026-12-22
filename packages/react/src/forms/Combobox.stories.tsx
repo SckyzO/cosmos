@@ -4,8 +4,11 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { LabelsProvider } from '../labels/LabelsProvider';
 import {
   bothDirections,
+  expectActiveOptionInView,
   expectBelow,
   expectFocusBorder,
+  expectHoverKeepsScroll,
+  expectListFollowsArrows,
   expectMirrored,
   expectOutsideClip,
   expectPlaceholderContrast,
@@ -791,5 +794,47 @@ export const LabelsFromProviderAndProp: Story = {
     const custom = within(canvas.getByRole('group', { name: 'Texte libre' }));
     await userEvent.type(custom.getByRole('combobox', { name: 'Texte' }), 'zzz');
     await expect(await page.findByText('Appuyez sur Entrée pour utiliser ce texte.')).toBeVisible();
+  },
+};
+
+const HOSTS = Array.from({ length: 40 }, (_, i) => ({
+  value: `node-${i + 1}`,
+  label: `node-${i + 1}`,
+}));
+
+// ── The list follows the active option (#784) ────────────────────────────────
+
+/** The arrows keep the active option in view, down to the last one and back up. */
+export const ArrowsKeepTheActiveOptionInView: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { label: 'Host', options: HOSTS },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('combobox', { name: 'Host' }));
+    await expectListFollowsArrows(canvas.getByRole('combobox', { name: 'Host' }));
+  },
+};
+
+/** The mouse makes the option under it active and never scrolls the list. */
+export const HoverDoesNotScrollTheList: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { label: 'Host', options: HOSTS },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('combobox', { name: 'Host' }));
+    await expectHoverKeepsScroll(canvas.getByRole('combobox', { name: 'Host' }));
+  },
+};
+
+/** Typing goes back to the first match, in view whatever the list was scrolled to. */
+export const TypingShowsTheFirstMatch: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { label: 'Host', options: HOSTS },
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('combobox', { name: 'Host' });
+    await userEvent.click(input);
+    const list = await page.findByRole('listbox');
+    // As the wheel does: the active option is still the first one.
+    list.scrollTop = 600;
+    await userEvent.type(input, 'node');
+    await expectActiveOptionInView(input);
   },
 };

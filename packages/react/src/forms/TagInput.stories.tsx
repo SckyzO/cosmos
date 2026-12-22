@@ -5,6 +5,8 @@ import { LabelsProvider } from '../labels/LabelsProvider';
 import {
   expectFocusBorder,
   expectGraphicContrast,
+  expectHoverKeepsScroll,
+  expectListFollowsArrows,
   expectNoHorizontalOverflow,
   expectPlaceholderContrast,
   expectRefFocuses,
@@ -748,5 +750,29 @@ export const LabelsFromProviderAndProp: Story = {
 
     // Its own `limit` wins over the provider's.
     await expect(canvas.getByText('Plein')).toBeVisible();
+  },
+};
+
+const HOSTS = Array.from({ length: 40 }, (_, i) => `node-${i + 1}`);
+
+// ── The list follows the active option (#784) ────────────────────────────────
+
+/** The arrows keep the active suggestion in view, down to the last one and back up. */
+export const ArrowsKeepTheActiveOptionInView: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { label: 'Host', suggestions: HOSTS },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('combobox', { name: 'Host' }));
+    await expectListFollowsArrows(canvas.getByRole('combobox', { name: 'Host' }));
+  },
+};
+
+/** The mouse makes the suggestion under it active and never scrolls the list. */
+export const HoverDoesNotScrollTheList: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { label: 'Host', suggestions: HOSTS },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('combobox', { name: 'Host' }));
+    await expectHoverKeepsScroll(canvas.getByRole('combobox', { name: 'Host' }));
   },
 };
