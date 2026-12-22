@@ -108,7 +108,7 @@ const XYChart = ({
   width,
 }: XYProps) => {
   const hidden = useHiddenSeries();
-  const axis = useAxis();
+  const [axis, fontLoads] = useAxis();
   const name = ariaLabel ?? labels.name(series.map((s) => s.name).join(', '));
   if (loading)
     return <ChartSkeleton ariaLabel={labels.loading(name)} height={height} width={width} />;
@@ -146,6 +146,7 @@ const XYChart = ({
     >
       <CartesianGrid stroke={GRID} strokeDasharray="4 4" />
       <XAxis
+        key={`x${fontLoads}`}
         type="number"
         dataKey="x"
         name={xTitle ?? labels.x}
@@ -155,6 +156,7 @@ const XYChart = ({
         {...xAxisTitle(xTitle)}
       />
       <YAxis
+        key={`y${fontLoads}`}
         type="number"
         dataKey="y"
         name={yTitle ?? labels.y}

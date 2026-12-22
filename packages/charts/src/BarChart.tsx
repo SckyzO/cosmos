@@ -102,7 +102,7 @@ export const BarChart = ({
 }: BarChartProps) => {
   const labels = useChartLabels('barChart', BAR_CHART_LABELS, ownLabels);
   const hidden = useHiddenSeries();
-  const axis = useAxis();
+  const [axis, fontLoads] = useAxis();
   // Recharts names the layout after the axis the categories sit on.
   const categoryKeys = useCategoryKeys(orientation === 'horizontal' ? 'vertical' : 'horizontal');
   const name = ariaLabel ?? labels.name(series.map((s) => s.name).join(', '));
@@ -151,6 +151,7 @@ export const BarChart = ({
       {horizontal ? (
         <>
           <XAxis
+            key={`x${fontLoads}`}
             type="number"
             tickFormatter={format}
             {...(mirrored ? { domain: symmetricDomain } : {})}
@@ -158,6 +159,7 @@ export const BarChart = ({
             {...xAxisTitle(xTitle)}
           />
           <YAxis
+            key={`y${fontLoads}`}
             type="category"
             dataKey="category"
             width="auto"
@@ -169,12 +171,14 @@ export const BarChart = ({
       ) : (
         <>
           <XAxis
+            key={`x${fontLoads}`}
             dataKey="category"
             {...axis}
             {...xAxisTitle(xTitle)}
             {...categoryAxis(categories, xTitle)}
           />
           <YAxis
+            key={`y${fontLoads}`}
             width="auto"
             tickFormatter={format}
             {...(mirrored ? { domain: symmetricDomain } : {})}

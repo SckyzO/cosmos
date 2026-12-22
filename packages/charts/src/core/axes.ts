@@ -1,5 +1,6 @@
+import { useMemo } from 'react';
 import { GRID, MUTED } from './colors';
-import { useFontsLoaded } from './frame';
+import { useFontLoads } from './fontLoads';
 
 // Axis text is 12px at the normal text size and follows the text size setting:
 // `--text-xs` is rescaled on <html> by `data-text-size`. The fallback is the
@@ -14,19 +15,37 @@ export const AXIS = {
   tick: { fill: MUTED, style: { fontSize: TEXT_SIZE } },
 } as const;
 
-// `AXIS` again, with a `tick` object of its own. Recharts measures a
-// `width="auto"` axis when its settings change, and reads the same `tick`
-// object as no change: handing it a new one after a web font has loaded makes
-// the axis measure its labels again, in the font that is drawn.
-const AXIS_AFTER_FONTS = { ...AXIS, tick: { ...AXIS.tick } } as const;
-
 /**
- * `AXIS` for the axes of a chart. Once a web font has finished loading after
- * the chart mounted it is another object, once: the labels were measured in
- * the fallback font, and an axis with `width="auto"` makes room for them in
- * the font that is drawn (recharts 3.10.1 measures on a settings change).
+ * `AXIS` for the axes of a chart, and how many times web fonts have loaded,
+ * which goes in the `key` of each axis (`x${fontLoads}`, `y${fontLoads}`: the
+ * axes of a chart are siblings, one key for both would draw them twice). The two
+ * change together, and the axes measure their labels again in the font that is
+ * drawn.
+ *
+ * Recharts 3.10.1 keeps the size of each label for the life of the page, by its
+ * text and font size, and picks the labels that fit by those sizes. It doesn't
+ * export the function that clears them, and a deep import of it breaks in Node
+ * or in a bundler (`es6` for one, `lib` for the other). A text a ten-thousandth
+ * of a pixel larger has no size kept, so it is measured. An axis reads its font
+ * size when its labels mount, hence the `key`.
  */
-export const useAxis = () => (useFontsLoaded() ? AXIS_AFTER_FONTS : AXIS);
+export const useAxis = () => {
+  const fontLoads = useFontLoads();
+  const axis = useMemo(
+    () =>
+      fontLoads === 0
+        ? AXIS
+        : {
+            ...AXIS,
+            tick: {
+              ...AXIS.tick,
+              style: { fontSize: `calc(${TEXT_SIZE} + ${fontLoads / 10000}px)` },
+            },
+          },
+    [fontLoads]
+  );
+  return [axis, fontLoads] as const;
+};
 
 /** The grid: horizontal dashed lines only. */
 export const GRID_PROPS = {

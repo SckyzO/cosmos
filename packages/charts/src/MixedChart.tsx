@@ -111,7 +111,7 @@ export const MixedChart = ({
   const labels = useChartLabels('mixedChart', MIXED_CHART_LABELS, ownLabels);
   const uid = safeId(useId());
   const hidden = useHiddenSeries();
-  const axis = useAxis();
+  const [axis, fontLoads] = useAxis();
   const name = ariaLabel ?? labels.name(series.map((s) => s.name).join(', '));
   if (loading)
     return <ChartSkeleton ariaLabel={labels.loading(name)} height={height} width={width} />;
@@ -173,6 +173,7 @@ export const MixedChart = ({
       )}
       <CartesianGrid {...GRID_PROPS} />
       <XAxis
+        key={`x${fontLoads}`}
         dataKey="category"
         {...axis}
         {...xAxisTitle(xTitle)}
@@ -180,7 +181,7 @@ export const MixedChart = ({
       />
       {sides.map((side) => (
         <YAxis
-          key={side}
+          key={`${side}${fontLoads}`}
           yAxisId={side}
           orientation={side}
           width="auto"

@@ -23,7 +23,7 @@ export const categoryAxis = (categories: readonly (string | number)[], title?: s
       ? {
           interval: 0,
           angle: -40,
-          tick: { ...AXIS.tick, textAnchor: 'end' },
+          tick: { ...AXIS.tick, textAnchor: 'end' as const },
           height: base + Math.round(Math.min(longest, MAX_CHARS) * 4.2),
         }
       : {}),

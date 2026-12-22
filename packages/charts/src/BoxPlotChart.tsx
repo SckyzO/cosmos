@@ -147,7 +147,7 @@ export const BoxPlotChart = ({
 }: BoxPlotChartProps) => {
   const labels = useChartLabels('boxPlotChart', BOX_PLOT_CHART_LABELS, ownLabels);
   const hidden = useHiddenSeries();
-  const axis = useAxis();
+  const [axis, fontLoads] = useAxis();
   // Recharts names the layout after the axis the categories sit on.
   const categoryKeys = useCategoryKeys(orientation === 'horizontal' ? 'vertical' : 'horizontal');
   const name = ariaLabel ?? labels.name(series.map((s) => s.name).join(', '));
@@ -210,6 +210,7 @@ export const BoxPlotChart = ({
       {horizontal ? (
         <>
           <XAxis
+            key={`x${fontLoads}`}
             type="number"
             domain={['auto', 'auto']}
             tickFormatter={formatValue}
@@ -217,6 +218,7 @@ export const BoxPlotChart = ({
             {...xAxisTitle(xTitle)}
           />
           <YAxis
+            key={`y${fontLoads}`}
             type="category"
             dataKey="category"
             width="auto"
@@ -228,12 +230,14 @@ export const BoxPlotChart = ({
       ) : (
         <>
           <XAxis
+            key={`x${fontLoads}`}
             dataKey="category"
             {...axis}
             {...xAxisTitle(xTitle)}
             {...categoryAxis(categories, xTitle)}
           />
           <YAxis
+            key={`y${fontLoads}`}
             type="number"
             domain={['auto', 'auto']}
             width="auto"
