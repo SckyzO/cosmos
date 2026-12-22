@@ -565,10 +565,15 @@ export const JobLog = ({
   // ── Following the running step ────────────────────────────────────────────
   const running = steps.some((step) => step.status === 'running');
   const following = follow && running;
+  // Where following last put the scroll position. Its scroll event comes a frame later, and wrapped
+  // text may have grown in between (a font that loads), which leaves the position short of the new
+  // end: an event that finds it there is not the reader leaving the end, and must not pause.
+  const stuckAt = useRef<number | null>(null);
   const stick = useCallback(() => {
     const el = scrollerRef.current;
     if (!el) return;
     el.scrollTop = el.scrollHeight;
+    stuckAt.current = el.scrollTop;
     measureWindows();
   }, [measureWindows]);
   useLayoutEffect(() => {
@@ -596,7 +601,7 @@ export const JobLog = ({
     const el = scrollerRef.current;
     if (!el || !running) return;
     const atEnd = el.scrollHeight - el.scrollTop - el.clientHeight <= Math.max(24, rowHeight);
-    if (follow && !atEnd) setFollow(false);
+    if (follow && !atEnd && el.scrollTop !== stuckAt.current) setFollow(false);
     else if (!follow && atEnd && el.scrollTop !== settled.current) setFollow(true);
   };
 
