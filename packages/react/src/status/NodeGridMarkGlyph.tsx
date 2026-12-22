@@ -3,24 +3,37 @@ import { nodeGridStateClass } from './nodeGridLook';
 import type { NodeGridLook, NodeGridMark } from './nodeGridModel';
 import { STATUS_DOT } from './types';
 
-// Internal to the package: the mark NodeGrid draws for a node, a legend entry or a group count,
-// and that MarkStylePicker draws for a style. Not exported from the barrel.
+// Internal to the package: the mark NodeGrid draws for a node, a legend entry or a group count, and
+// that StateMark draws at a size of its own. Not exported from the barrel.
 
-// Every node sits in a 16px box, whatever its shape, so the grid keeps its rhythm: the shapes
-// are drawn inside it. A diamond is a 10px square turned, 14px across its corners.
-const MARK_SHAPE: Record<NodeGridMark, string> = {
-  square: 'size-4 rounded-xs',
-  circle: 'size-3.5 rounded-full',
-  diamond: 'size-2.5 rotate-45 rounded-xs',
+/** The box a mark is drawn in: 10, 12, 14 or 16px, `xl` being the map's. */
+export type MarkSize = 'sm' | 'md' | 'lg' | 'xl';
+
+// Every mark sits in a square box, whatever its shape, so a grid or a list keeps its rhythm: the
+// shapes are drawn inside it. A diamond is a square turned, its corners as far out as they fit (a
+// 10px one is 14px across). Whole pixels and not a share of the box: a fraction blurs the edges.
+const MARK_SIZE: Record<MarkSize, Record<NodeGridMark, string>> = {
+  sm: { square: 'size-2.5', circle: 'size-2', diamond: 'size-1.75' },
+  md: { square: 'size-3', circle: 'size-2.5', diamond: 'size-2' },
+  lg: { square: 'size-3.5', circle: 'size-3', diamond: 'size-2.25' },
+  xl: { square: 'size-4', circle: 'size-3.5', diamond: 'size-2.5' },
 };
 
-// A dashed mark is drawn smaller than the others, inside the same 16px box. The sizes are the
-// smallest at which Firefox still draws the dashes in the shape: a 10px circle comes out as four
-// bars, which reads square, and an 8px diamond as a dotted ring, which reads round.
-const DASHED_SHAPE: Record<NodeGridMark, string> = {
-  square: 'size-3 rounded-xs',
-  circle: 'size-2.75 rounded-full',
-  diamond: 'size-2.25 rotate-45 rounded-xs',
+// A dashed mark is drawn smaller than the others, inside the same box. The sizes are the smallest
+// at which Firefox still draws the dashes in the shape: a 10px circle comes out as four bars, which
+// reads square, and an 8px diamond as a dotted ring, which reads round. The small boxes have less
+// room than that: their circle stays at 11px while it fits, their diamond fills them.
+const DASHED_SIZE: Record<MarkSize, Record<NodeGridMark, string>> = {
+  sm: { square: 'size-2', circle: 'size-2.25', diamond: 'size-1.75' },
+  md: { square: 'size-2.5', circle: 'size-2.75', diamond: 'size-2' },
+  lg: { square: 'size-2.5', circle: 'size-2.75', diamond: 'size-2.25' },
+  xl: { square: 'size-3', circle: 'size-2.75', diamond: 'size-2.25' },
+};
+
+const SHAPE: Record<NodeGridMark, string> = {
+  square: 'rounded-xs',
+  circle: 'rounded-full',
+  diamond: 'rotate-45 rounded-xs',
 };
 
 // The angles a diamond, a square turned by 45°, sets to land as on the other shapes: the stripes
@@ -28,10 +41,8 @@ const DASHED_SHAPE: Record<NodeGridMark, string> = {
 // that its line is horizontal on screen.
 const TURNED_ANGLES = '[--node-grid-hatch-angle:90deg] [--node-grid-half-angle:135deg]';
 
-const shapeOf = (look: NodeGridLook) =>
-  look.kind === 'state' && look.fill === 'dashed'
-    ? DASHED_SHAPE[look.shape]
-    : MARK_SHAPE[look.shape];
+const sizeOf = (look: NodeGridLook, size: MarkSize) =>
+  (look.kind === 'state' && look.fill === 'dashed' ? DASHED_SIZE : MARK_SIZE)[size][look.shape];
 
 const paintOf = (look: NodeGridLook) => {
   if (look.kind === 'status') return STATUS_DOT[look.status];
@@ -43,9 +54,20 @@ const paintOf = (look: NodeGridLook) => {
 // A mark is decorative: the node's name, the tooltip or the text of the legend says the status.
 // Its color is the data, so forced colors leave it alone, as they leave a color swatch: they
 // would paint it in the card's color, and the system palette has no color for a status.
-export const NodeGridMarkGlyph = ({ look }: { look: NodeGridLook }) => (
+export const NodeGridMarkGlyph = ({
+  look,
+  size = 'xl',
+}: {
+  look: NodeGridLook;
+  size?: MarkSize;
+}) => (
   <span
     aria-hidden="true"
-    className={clsx('block shrink-0 forced-color-adjust-none', shapeOf(look), paintOf(look))}
+    className={clsx(
+      'block shrink-0 forced-color-adjust-none',
+      sizeOf(look, size),
+      SHAPE[look.shape],
+      paintOf(look)
+    )}
   />
 );

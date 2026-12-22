@@ -78,7 +78,8 @@ const STRIPES =
  * `forced-color-adjust-none`, as NodeGrid does on its marks, or forced colors paint it in the
  * color of what is behind it. An app that turns its own swatch into a diamond sets
  * `[--node-grid-hatch-angle:90deg]` and `[--node-grid-half-angle:135deg]` on it, as NodeGrid does,
- * so the stripes and the half line land as on the other shapes.
+ * so the stripes and the half line land as on the other shapes. `StateMark` does all of it: use it
+ * for a mark, and these classes for a bar or a chart.
  *
  * @example
  * ```tsx
