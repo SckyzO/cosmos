@@ -1227,7 +1227,7 @@ export const HorizontalNamedAndKeyboardReachable: Story = {
 
 /**
  * With the categories on the vertical axis, ArrowDown and ArrowRight go to the
- * next category and ArrowUp and ArrowLeft to the previous one. Recharts 3.10.1
+ * next category and ArrowUp and ArrowLeft to the previous one. Recharts 3.11.3
  * reads them the other way round and ignores Up and Down: the frame corrects it.
  */
 export const HorizontalArrowKeysWalkTheCategories: Story = {

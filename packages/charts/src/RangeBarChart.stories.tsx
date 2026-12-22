@@ -535,7 +535,7 @@ export const NamedAndKeyboardReachable: Story = {
 
 /**
  * The rows run down the chart: ArrowDown and ArrowRight go to the next row,
- * ArrowUp and ArrowLeft to the previous one. Recharts 3.10.1 reads them the
+ * ArrowUp and ArrowLeft to the previous one. Recharts 3.11.3 reads them the
  * other way round and ignores Up and Down: the frame corrects it.
  */
 export const ArrowKeysWalkTheRows: Story = {

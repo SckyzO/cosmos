@@ -491,7 +491,7 @@ export const BubbleSizeFollowsTheMeasure: BubbleStory = {
   },
 };
 
-/** The points of a scatter chart are all the same size. */
+/** The points of a scatter chart are all the same size, 9px wide. */
 export const ScatterPointsHaveOneSize: Story = {
   tags: ['!dev', '!autodocs'],
   args: LatencyVsLoad.args,
@@ -499,7 +499,7 @@ export const ScatterPointsHaveOneSize: Story = {
     await waitFor(() => {
       const all = sizes(canvasElement);
       expect(all.length).toBe(18);
-      expect(new Set(all.map((size) => Math.round(size))).size).toBe(1);
+      expect([...new Set(all.map((size) => Math.round(size)))]).toEqual([9]);
     });
   },
 };
