@@ -228,6 +228,43 @@ export const EscapeAndArrowDown: Story = {
   },
 };
 
+// The active country is inside the list's visible part, not scrolled out of it.
+const expectActiveInView = async (name: string) => {
+  const active = option(name);
+  await expect(searchField()).toHaveAttribute('aria-activedescendant', active.id);
+  await waitFor(() => {
+    const box = screen.getByRole('listbox').getBoundingClientRect();
+    const row = active.getBoundingClientRect();
+    expect(row.top).toBeGreaterThanOrEqual(box.top - 1);
+    expect(row.bottom).toBeLessThanOrEqual(box.bottom + 1);
+  });
+};
+
+/** The first click opens the list on the current country (#781), and so do the next ones. */
+export const FirstClickShowsTheCountry: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { defaultCountry: 'FR' },
+  play: async ({ canvas }) => {
+    await userEvent.click(trigger(canvas));
+    await expectActiveInView('France');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
+    await userEvent.click(trigger(canvas));
+    await expectActiveInView('France');
+  },
+};
+
+/** The first opening with the keyboard shows the current country too. */
+export const FirstArrowShowsTheCountry: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { defaultCountry: 'FR' },
+  play: async ({ canvas }) => {
+    trigger(canvas).focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expectActiveInView('France');
+  },
+};
+
 /** A "+" and a known calling code switch the country and leave the rest in the field. */
 export const TypingAPlusCodeSwitchesTheCountry: Story = {
   tags: ['!dev', '!autodocs'],

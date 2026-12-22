@@ -392,3 +392,45 @@ export const KeepsItsWidthAndFormatHint: Story = {
     await expect(field(canvas, 'Own')).toHaveAttribute('placeholder', 'Any time');
   },
 };
+
+// The active option is inside the list's visible part, not scrolled out of it.
+const expectActiveInView = async (input: HTMLElement, text: string) => {
+  const list = await within(document.body).findByRole('listbox');
+  const active = document.getElementById(input.getAttribute('aria-activedescendant')!)!;
+  await expect(active).toHaveTextContent(text);
+  await waitFor(() => {
+    const box = list.getBoundingClientRect();
+    const row = active.getBoundingClientRect();
+    expect(row.top).toBeGreaterThanOrEqual(box.top - 1);
+    expect(row.bottom).toBeLessThanOrEqual(box.bottom + 1);
+  });
+};
+
+/** The first click opens the list on the time of the field (#781), and so do the next ones. */
+export const FirstClickShowsTheTime: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { hourCycle: 'h23', defaultValue: '20:30' },
+  play: async ({ canvas }) => {
+    const input = field(canvas, 'Time');
+    await userEvent.click(input);
+    await expectActiveInView(input, '20:30');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(within(document.body).queryByRole('listbox')).toBeNull());
+    await userEvent.click(input);
+    await expectActiveInView(input, '20:30');
+  },
+};
+
+/** The first opening with an arrow shows the time too, and the next arrow keeps it in view. */
+export const FirstArrowShowsTheTime: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { hourCycle: 'h23', defaultValue: '20:30' },
+  play: async ({ canvas }) => {
+    const input = field(canvas, 'Time');
+    input.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expectActiveInView(input, '20:30');
+    await userEvent.keyboard('{ArrowDown}');
+    await expectActiveInView(input, '21:00');
+  },
+};
