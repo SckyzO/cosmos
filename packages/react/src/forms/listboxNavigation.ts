@@ -45,7 +45,7 @@ export const useActiveOptionInView = ({
     lastQuery.current = query;
     if (!open || !list || byPointer) return;
     if (activeIndex >= 0) list.children[activeIndex]?.scrollIntoView({ block: 'nearest' });
-    else if (typed) list.scrollTop = 0;
+    else if (typed) list.scrollTo({ top: 0 });
   }, [open, list, activeIndex, query]);
 
   const pointAt = (index: number) => {
