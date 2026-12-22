@@ -55,7 +55,7 @@ const percent = (v: number) => `${v}%`;
 const MEMORY = [62, 66, 71, 69, 75, 80, 84, 88, 91, 87, 83, 86];
 const WARN_85 = [{ value: 85, intent: 'warning', dashed: true }] as const;
 
-// Half an hour of a temperature sampled every 5 seconds: a slow rise under a sensor's noise.
+// Half an hour of a temperature sampled every 5 seconds: a slow swing under a sensor's noise.
 const TEMPERATURE = Array.from(
   { length: 360 },
   (_, i) => 58 + 9 * Math.sin(i / 70) + 3 * Math.sin(i * 12.9898) + 2 * Math.sin(i * 78.233)
@@ -553,6 +553,8 @@ export const BarPinnedScale: Story = {
 
 const barRects = (root: HTMLElement) =>
   Array.from(root.querySelectorAll<SVGPathElement>('.recharts-bar-rectangle path'));
+const tallestBar = (root: HTMLElement) =>
+  Math.max(...barRects(root).map((path) => path.getBBox().height));
 
 /** A bar scale starts at zero: the shortest of positive values is not stretched to nothing. */
 export const BarScaleStartsAtZero: Story = {
@@ -637,7 +639,10 @@ export const BarThresholdChecks: Story = {
   },
 };
 
-/** Averaged columns: a value below zero lost in its average draws no zero line. */
+/**
+ * Averaged columns: a value below zero lost in its average draws no zero line, and the scale is the
+ * averages' (0 to 6), not the samples' (-1 to 8).
+ */
 export const BarBuckets: Story = {
   tags: ['!dev', '!autodocs'],
   args: { variant: 'bar', data: [5, -1, 6, 2, 8, 4], buckets: 3 },
@@ -645,6 +650,20 @@ export const BarBuckets: Story = {
   play: async ({ canvasElement }) => {
     await waitFor(() => expect(barRects(canvasElement)).toHaveLength(3));
     await expect(canvasElement.querySelector('.recharts-reference-line')).toBeNull();
+    // The tallest fills the plot: the 60px of the chart less its margins, 6 above and 4 below.
+    await waitFor(() => expect(tallestBar(canvasElement)).toBeCloseTo(50, 0));
+  },
+};
+
+/** A group of samples that are all missing leaves its place empty; the scale still starts at zero. */
+export const BarBucketsWithAMissingGroup: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { variant: 'bar', data: [NaN, NaN, 50, 50, 60, 60], buckets: 3 },
+  render: (args) => <Sparkline {...args} />,
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(tallestBar(canvasElement)).toBeCloseTo(50, 0));
+    const heights = barRects(canvasElement).map((p) => p.getBBox().height);
+    await expect(heights.some((h) => Math.abs(h - (50 * 50) / 60) < 1)).toBe(true);
   },
 };
 
