@@ -118,7 +118,9 @@ export type NodeGridLook =
   | { kind: 'state'; intent: NodeGridIntent; fill: NodeGridFill; shape: NodeGridMark };
 
 /** The look of the nodes of a state, and of its legend entry: `solid` and `square` by default. */
-export const stateLook = (state: NodeGridState): NodeGridLook => ({
+export const stateLook = (
+  state: Pick<NodeGridState, 'intent' | 'fill' | 'shape'>
+): NodeGridLook => ({
   kind: 'state',
   intent: state.intent,
   fill: state.fill ?? 'solid',

@@ -286,7 +286,8 @@ const markers: NodeGridMarker[] = [
   size and the shape are yours, and a dashed swatch is drawn smaller by the app, as the grid does.
   Where the color is the data, add `forced-color-adjust-none`, as the grid does. A swatch you turn
   into a diamond takes `[--node-grid-hatch-angle:90deg]` and `[--node-grid-half-angle:135deg]`, so
-  the stripes and the half line land as on the other shapes.
+  the stripes and the half line land as on the other shapes. For a mark with its size and its
+  shape, use [`StateMark`](#state-mark).
 - To let the people who read the map choose how each state looks, a settings page puts a
   [`MarkStylePicker`](forms.md#mark-style-picker) next to each state: its value,
   `{ intent, fill, shape }`, spreads into the state as it is (`{ id, label, ...style }`).
@@ -321,6 +322,34 @@ of the state's marks.
   `labels.summary(parts)` joins them. With no node at all it is an empty track named
   `labels.empty` ("No nodes"). A segment has no tooltip: write the counts next to the bar when the
   reader needs the numbers.
+
+### State mark
+
+Storybook: [State Mark](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-state-mark--docs).
+
+`StateMark` draws one state of the grid as a small mark, with its color, its fill and its shape, for a
+list, a table or a legend of your own that names the states of a map.
+
+```tsx
+<li className="inline-flex items-center gap-1.5">
+  <StateMark state={drained} />
+  Drained <b>2</b>
+</li>
+```
+
+- `state` is a state you declare on the grid, as it is, or its look alone (`{ intent, fill, shape }`,
+  the value of a [`MarkStylePicker`](forms.md#mark-style-picker)). As on the grid, it is `solid` and
+  `square` when it names no fill or no shape.
+- `size` is the box the mark is drawn in: `sm` 10px, `md` 12px (default), `lg` 14px or `xl` 16px, the
+  size of the grid's own marks. The box is the same for every shape, so the texts beside the marks line
+  up. The first three are the icon sizes of a `Badge` of the same name: for a mark in a badge, pass a
+  component of yours as its `icon`, declared once outside the render,
+  `const DrainedIcon = () => <StateMark state={drained} />`.
+- A small box leaves few pixels to a diamond. Use `md` or more when two diamonds differ by their fill
+  alone, and `lg` or more when a dashed diamond stands next to a dashed circle: below it, Firefox
+  draws both round.
+- The mark is hidden from assistive technology, so write the state's label beside it. It keeps its
+  colors in forced colors, as the grid's marks do.
 
 ## Uptime monitoring
 

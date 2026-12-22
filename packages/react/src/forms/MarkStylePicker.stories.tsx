@@ -99,9 +99,9 @@ const styleOf = ({ intent, fill = 'solid', shape = 'square' }: NodeGridState): M
 
 const page = () => within(document.body);
 
-// The mark a trigger or an option draws: the first hidden span in it.
+// The mark a trigger or an option draws, in the box of its StateMark: the first one in it.
 const glyphOf = (element: HTMLElement) =>
-  element.querySelector<HTMLElement>('span[aria-hidden="true"]')!;
+  element.querySelector<HTMLElement>('span[aria-hidden="true"] > span')!;
 
 const radioNames = (group: HTMLElement) =>
   within(group)

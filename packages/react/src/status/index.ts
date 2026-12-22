@@ -14,6 +14,7 @@ export { StaleBadge, type StaleBadgeProps } from './StaleBadge';
 export { NodeGrid, type NodeGridProps } from './NodeGrid';
 export { nodeGridStateClass } from './nodeGridLook';
 export { NodeStateBar, type NodeStateBarProps } from './NodeStateBar';
+export { StateMark, type StateMarkProps, type StateMarkSize } from './StateMark';
 export type {
   HealthMatrixLabels,
   HealthStatusLabels,
