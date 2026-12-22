@@ -5,6 +5,21 @@ All notable changes to `@sckyzo/cosmos-charts` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.18.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-charts@0.17.0...@sckyzo/cosmos-charts@0.18.0) (2026-12-22)
+
+
+### Features
+
+* **charts:** average a long Sparkline and set its line width ([143ad37](https://github.com/SckyzO/cosmos/commit/143ad37c9727c994d41ca340ef6f33ce866c181f))
+* **charts:** update recharts to 3.11.3 ([134ae17](https://github.com/SckyzO/cosmos/commit/134ae1701dc3ac8365182bfe0d35579a013cde3e))
+
+
+### Bug Fixes
+
+* **charts:** cover Firefox and BumpChart in the late-font fix ([57d57c4](https://github.com/SckyzO/cosmos/commit/57d57c4f9a268180ae0451e7d820c2ea1168fd55))
+* **charts:** keep a bar Sparkline's zero base with a missing value ([6037146](https://github.com/SckyzO/cosmos/commit/6037146b673a7ee5ed74ec9829cbfea310eb953b))
+* **charts:** pick axis labels by the widths of the loaded font ([6449c75](https://github.com/SckyzO/cosmos/commit/6449c75dcb3ac24c141a9f6b9df06f6175c07507))
+
 ## [0.17.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-charts@0.16.0...@sckyzo/cosmos-charts@0.17.0) (2026-12-18)
 
 
