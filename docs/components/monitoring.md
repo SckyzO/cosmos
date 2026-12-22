@@ -490,8 +490,13 @@ and to count the lines that arrived while it was paused.
 - The row follows the width of the viewer, not the screen's: the viewer is a container. Under
   28rem the source column is hidden; without `wrap` the row stays on one line and the viewer
   scrolls sideways inside itself, with `wrap` the message goes on a line of its own under the
-  time and the level. Give the viewer a width (it fills a block parent; in a flex row, a `flex-1`
+  time and the level. `truncate` cuts each message at the end of its row with `…` instead: an
+  excerpt of a few lines in a card, with `height="auto"`. The whole message stays in the page and in
+  a `title`; `onLineClick` gives a keyboard a way to it. `wrap` wins over `truncate`. Give the viewer
+  a width (it fills a block parent; in a flex row, a `flex-1`
   or a width class), since a container takes none from its content.
+- `showZone` adds the zone's short name after each time ("06:12:00.041 UTC"), the zone of `timeZone`
+  or the browser's. `LogEntryDetail` takes it too, for its time and the lines of its context.
 - `activeLevels` and `activeSources` filter the lines (left out or, for sources, empty, shows
   all). `search` highlights a case-insensitive term in the messages and sources, `searchRegex`
   reads it as a pattern (one that does not compile finds nothing). `activeMatch` is the active

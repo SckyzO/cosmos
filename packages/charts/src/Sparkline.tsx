@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { Area, AreaChart, Bar, BarChart, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import { ANIMATION } from './core/animation';
+import { averaged } from './core/average';
 import { ChartTooltip } from './core/ChartTooltip';
 import { BORDER, ERROR, PANEL, SERIES } from './core/colors';
 import { hasNoData, safeId } from './core/data';
@@ -21,24 +22,34 @@ export type SparklineProps = ChartProps &
      * danger color under a dashed zero line.
      */
     variant?: 'line' | 'area' | 'bar';
+    /**
+     * Averages a long series into at most this many points, so it reads as a trend and not as
+     * noise: 360 samples in a small tile with `buckets={30}` draw 30 points of 12 samples each. The
+     * scale and the tooltip follow the averages, so the last point is not the newest sample, and
+     * `formatValue` should round. A series of `buckets` points or fewer is drawn as it is. Default:
+     * every point.
+     */
+    buckets?: number;
+    /** Width of the line in pixels, for `line` and `area` (`bar` draws none). Default 2. */
+    strokeWidth?: number;
     /** Names the value in the tooltip. Default `value`. Drawn as plain text. */
     label?: string;
     /** Format the tooltip value (default `String`). */
     formatValue?: (value: number) => string;
     /**
-     * Bottom of the scale. Default: the lowest value of `data`, so each sparkline fills its
+     * Bottom of the scale. Default: the lowest value drawn, so each sparkline fills its
      * height; for `bar`, the lower of 0 and the lowest value, since a bar scale that does not
      * start at zero exaggerates the differences. Set the same `min` and `max` on sparklines that
      * are read against each other.
      */
     min?: number;
-    /** Top of the scale. Default: the highest value of `data` (for `bar`, at least 0). */
+    /** Top of the scale. Default: the highest value drawn (for `bar`, at least 0). */
     max?: number;
     /**
      * Lines across the plot at a value, such as the level a metric warns at:
      * `{ value, label?, intent?, dashed? }`, as on the other charts. Two differences: they are
      * thin (1 wide, dashed `3 3`) to suit a small chart, and they never move the scale. A line
-     * outside the scale (the data's, or the pinned `min` and `max`) is not drawn. There are no
+     * outside the scale (of the values drawn, or the pinned `min` and `max`) is not drawn. There are no
      * bands.
      */
     referenceLines?: ChartReferenceProps['referenceLines'];
@@ -50,6 +61,8 @@ export const Sparkline = ({
   data,
   color = SERIES[0],
   variant = 'area',
+  buckets,
+  strokeWidth = 2,
   label: ownLabel,
   formatValue,
   min,
@@ -72,18 +85,21 @@ export const Sparkline = ({
   if (hasNoData([{ data }])) {
     return <ChartEmpty message={labels.empty} ariaLabel={name} height={height} width={width} />;
   }
+  const points = averaged(data, buckets);
   if (variant === 'bar') {
     const fillFor = (value: number) => (value < 0 ? ERROR : undefined);
-    const hasNegative = data.some((value) => value < 0);
+    // One missing value would make both ends of the scale NaN.
+    const finite = points.filter(Number.isFinite);
+    const hasNegative = points.some((value) => value < 0);
     return (
       <BarChart
         {...frameProps({ height, width, ariaLabel: name, keyboard: false })}
-        data={data.map((value, i) => ({ i, value }))}
+        data={points.map((value, i) => ({ i, value }))}
         margin={{ top: 6, right: 4, bottom: 4, left: 4 }}
         barCategoryGap="20%"
       >
         <XAxis hide dataKey="i" />
-        <YAxis hide domain={[min ?? Math.min(0, ...data), max ?? Math.max(0, ...data)]} />
+        <YAxis hide domain={[min ?? Math.min(0, ...finite), max ?? Math.max(0, ...finite)]} />
         <Tooltip
           content={<ChartTooltip format={formatValue} hideTitle colorOf={fillFor} />}
           cursor={{ fill: BORDER, fillOpacity: 0.35 }}
@@ -111,7 +127,7 @@ export const Sparkline = ({
     <AreaChart
       // A sparkline is an image: the tooltip follows the pointer, and Tab skips it.
       {...frameProps({ height, width, ariaLabel: name, keyboard: false })}
-      data={data.map((value, i) => ({ i, value }))}
+      data={points.map((value, i) => ({ i, value }))}
       margin={{ top: 6, right: 4, bottom: 4, left: 4 }}
     >
       <defs>
@@ -134,7 +150,7 @@ export const Sparkline = ({
         dataKey="value"
         type="monotone"
         stroke={color}
-        strokeWidth={2}
+        strokeWidth={strokeWidth}
         fill={variant === 'area' ? `url(#${uid})` : 'none'}
         dot={false}
         activeDot={{ r: 4, fill: PANEL, stroke: color, strokeWidth: 2 }}
