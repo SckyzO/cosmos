@@ -23,11 +23,14 @@ export const AXIS = {
  * drawn.
  *
  * Recharts 3.10.1 keeps the size of each label for the life of the page, by its
- * text and font size, and picks the labels that fit by those sizes. It doesn't
- * export the function that clears them, and a deep import of it breaks in Node
- * or in a bundler (`es6` for one, `lib` for the other). A text a ten-thousandth
- * of a pixel larger has no size kept, so it is measured. An axis reads its font
- * size when its labels mount, hence the `key`.
+ * text, font size and letter spacing, and picks the labels that fit by those
+ * sizes. It doesn't export the function that clears them, and a deep import of
+ * it breaks in Node or in a bundler (`es6` for one, `lib` for the other). A
+ * letter spacing of a ten-thousandth of a pixel per load has no size kept, so
+ * the label is measured, and it shows in no engine; it replaces a letter spacing
+ * the labels would inherit from the page. A font size that close would be
+ * rounded to the last one by Firefox, which would find the old width. An axis reads the two
+ * when its labels mount, hence the `key`.
  */
 export const useAxis = () => {
   const fontLoads = useFontLoads();
@@ -39,7 +42,7 @@ export const useAxis = () => {
             ...AXIS,
             tick: {
               ...AXIS.tick,
-              style: { fontSize: `calc(${TEXT_SIZE} + ${fontLoads / 10000}px)` },
+              style: { ...AXIS.tick.style, letterSpacing: `${fontLoads / 10000}px` },
             },
           },
     [fontLoads]

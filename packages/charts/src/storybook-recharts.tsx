@@ -375,9 +375,7 @@ export const expectCategoryArrowKeys =
     await closeTooltip(canvasElement);
   };
 
-// To the hundredth: a web font that loads makes the tick text a ten-thousandth of a pixel larger (`useAxis`).
-const px = (el: Element | null | undefined) =>
-  Math.round(parseFloat(el ? getComputedStyle(el).fontSize : '') * 100) / 100;
+const px = (el: Element | null | undefined) => parseFloat(el ? getComputedStyle(el).fontSize : '');
 
 /** The sizes, in px, of the chart text in `root`: tick labels, axis title, legend. */
 const textSizes = (root: HTMLElement) => ({

@@ -1,7 +1,7 @@
 import { useMemo, useState, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { Line, LineChart, Tooltip, XAxis, YAxis, type DotItemDotProps } from 'recharts';
 import { ANIMATION } from './core/animation';
-import { AXIS } from './core/axes';
+import { useAxis } from './core/axes';
 import {
   describeChange,
   periodsOf,
@@ -136,6 +136,7 @@ export const BumpChart = ({
 }: BumpChartProps) => {
   const labels = useChartLabels('bumpChart', BUMP_CHART_LABELS, ownLabels);
   const [focus, setFocus] = useState<Focus>(null);
+  const [axis, fontLoads] = useAxis();
   const { ref, width: measured } = useElementWidth();
   const name = ariaLabel ?? labels.name(series.map((s) => s.name).join(', '));
   const periods = useMemo(() => periodsOf(series), [series]);
@@ -304,7 +305,7 @@ export const BumpChart = ({
         data={rows}
         margin={margin}
       >
-        <XAxis dataKey="category" {...AXIS} {...categoryAxis(periods)} />
+        <XAxis key={`x${fontLoads}`} dataKey="category" {...axis} {...categoryAxis(periods)} />
         <YAxis hide type="number" reversed domain={domain} />
         <Tooltip
           content={
