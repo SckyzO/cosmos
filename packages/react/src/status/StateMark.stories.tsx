@@ -164,7 +164,27 @@ export const DrawnAsTheGridDrawsIt: Story = {
   },
 };
 
-/** The box is the size asked for, whatever the look, and the mark never leaves it. */
+// The side of each shape in its box. The dashed ones are what Firefox still draws in the shape.
+const SIDES: Record<StateMarkSize, Record<'plain' | 'dashed', Record<NodeGridMark, number>>> = {
+  sm: {
+    plain: { square: 10, circle: 8, diamond: 7 },
+    dashed: { square: 8, circle: 8, diamond: 7 },
+  },
+  md: {
+    plain: { square: 12, circle: 10, diamond: 8 },
+    dashed: { square: 10, circle: 11, diamond: 8 },
+  },
+  lg: {
+    plain: { square: 14, circle: 12, diamond: 9 },
+    dashed: { square: 10, circle: 11, diamond: 9 },
+  },
+  xl: {
+    plain: { square: 16, circle: 14, diamond: 10 },
+    dashed: { square: 12, circle: 11, diamond: 9 },
+  },
+};
+
+/** The box is the size asked for, whatever the look, and the mark fills it without leaving it. */
 export const SizesChecks: Story = {
   ...EveryLook,
   tags: ['!dev', '!autodocs'],
@@ -172,9 +192,12 @@ export const SizesChecks: Story = {
     for (const { size, px } of SIZES) {
       const boxes = canvas.getByTestId(size).children;
       await expect(boxes).toHaveLength(LOOKS.length);
-      for (const [i, { label }] of LOOKS.entries()) {
+      for (const [i, { label, fill, shape }] of LOOKS.entries()) {
         const box = boxes[i].getBoundingClientRect();
         await expect([box.width, box.height], `${size} ${label}`).toEqual([px, px]);
+        const side = SIDES[size][fill === 'dashed' ? 'dashed' : 'plain'][shape!];
+        const { width, height } = getComputedStyle(boxes[i].firstElementChild!);
+        await expect([width, height], `${size} ${label}`).toEqual([`${side}px`, `${side}px`]);
         // A diamond is measured across its corners.
         const mark = boxes[i].firstElementChild!.getBoundingClientRect();
         await expect(mark.width, `${size} ${label}`).toBeLessThanOrEqual(px);
