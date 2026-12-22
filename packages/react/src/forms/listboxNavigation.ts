@@ -16,10 +16,11 @@ export const useFilteredOptions = <T extends ListboxItem>(options: T[], query: s
 
 /**
  * Keeps the active option of a listbox in view: on opening, when it changes, and when the typed
- * `query` changes what is listed. Give `listRef` to the element whose children are the options, and
- * have the options call `pointAt` on `onMouseMove`: an option chosen that way is under the pointer
- * already, so the list does not move. Not on `onMouseEnter`, which also fires when the list scrolls
- * under a mouse at rest and would take the active option back from the arrows.
+ * `query` changes what is listed, from the top again when no option is active. Give `listRef` to
+ * the element whose children are the options, and have the options call `pointAt` on
+ * `onMouseMove`: an option chosen that way is under the pointer already, so the list does not move.
+ * Not on `onMouseEnter`, which also fires when the list scrolls under a mouse at rest and would take
+ * the active option back from the arrows.
  */
 export const useActiveOptionInView = ({
   open,
@@ -36,10 +37,15 @@ export const useActiveOptionInView = ({
   // anchor is measured, and the effect has to run again then.
   const [list, listRef] = useState<HTMLElement | null>(null);
   const pointed = useRef(false);
+  const lastQuery = useRef(query);
   useEffect(() => {
     const byPointer = pointed.current;
+    const typed = lastQuery.current !== query;
     pointed.current = false;
-    if (open && !byPointer) list?.children[activeIndex]?.scrollIntoView({ block: 'nearest' });
+    lastQuery.current = query;
+    if (!open || !list || byPointer) return;
+    if (activeIndex >= 0) list.children[activeIndex]?.scrollIntoView({ block: 'nearest' });
+    else if (typed) list.scrollTop = 0;
   }, [open, list, activeIndex, query]);
 
   const pointAt = (index: number) => {
