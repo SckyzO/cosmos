@@ -112,12 +112,7 @@ export const ChatToolCall = ({
             statusColor
           )}
         >
-          {/* The spinner is a `role="status"` of its own: hidden, or "Loading" is announced too. */}
-          {status === 'running' && (
-            <span aria-hidden className="inline-flex">
-              <Spinner size="xs" intent="neutral" />
-            </span>
-          )}
+          {status === 'running' && <Spinner size="xs" intent="neutral" decorative />}
           {status === 'done' && <Check aria-hidden className="h-3.5 w-3.5" />}
           {status === 'failed' && <AlertCircle aria-hidden className="h-3.5 w-3.5" />}
           <span>

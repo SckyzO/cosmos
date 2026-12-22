@@ -26,6 +26,11 @@ export type AlertBannerProps = {
    */
   bodyTone?: AlertBannerBodyTone;
   children: ReactNode;
+  /**
+   * Element around `children`. `p` (default) holds text and inline elements only. `div` holds
+   * anything: a paragraph of its own, a list, a live line with its button. It looks the same.
+   */
+  bodyAs?: 'p' | 'div';
   /** Slot at the end of the line: a Link or a Button. */
   action?: ReactNode;
   /** Shows a close button that calls this. The host removes the banner. */
@@ -33,9 +38,11 @@ export type AlertBannerProps = {
   /**
    * How assistive technology announces the banner. `alert` (default) interrupts what is being
    * read, for a problem the user has to deal with. `status` waits until the reader is idle, for a
-   * state the page reports (a backup done, a maintenance window).
+   * state the page reports (a backup done, a maintenance window). `none` announces nothing: for a
+   * notice read with what it sits in (a dialog), whose text may change, or a body that holds a live
+   * region of its own.
    */
-  role?: 'alert' | 'status';
+  role?: 'alert' | 'status' | 'none';
   /** The texts it writes (the close button), over `LabelsProvider`'s `alertBanner` and the English defaults. */
   labels?: Partial<AlertBannerLabels>;
   className?: string;
@@ -47,6 +54,7 @@ export const AlertBanner = ({
   title,
   bodyTone = 'intent',
   children,
+  bodyAs: Body = 'p',
   action,
   onDismiss,
   role = 'alert',
@@ -60,7 +68,8 @@ export const AlertBanner = ({
   const bodyText = hasTitle && bodyTone === 'neutral' ? INTENT_STYLE.neutral.text : v.text;
   return (
     <div
-      role={role}
+      // A `<div>` has no role to take away: `none` leaves the attribute out.
+      role={role === 'none' ? undefined : role}
       className={clsx(
         'flex gap-3 rounded-lg px-5 py-3.5',
         hasTitle ? 'items-start' : 'items-center',
@@ -77,9 +86,11 @@ export const AlertBanner = ({
             <bdi>{title}</bdi>
           </p>
         )}
-        <p className={clsx('text-sm', hasTitle ? 'mt-0.5 font-normal' : 'font-medium', bodyText)}>
+        <Body
+          className={clsx('text-sm', hasTitle ? 'mt-0.5 font-normal' : 'font-medium', bodyText)}
+        >
           {children}
-        </p>
+        </Body>
       </div>
       {action && <div className="shrink-0">{action}</div>}
       {onDismiss && (

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { AlertBanner } from './AlertBanner';
 import { Button } from './Button';
@@ -184,6 +185,38 @@ export const StatusRole: Story = {
     role: 'status',
     title: 'Backup done',
     children: 'The nightly backup finished at 02:14.',
+  },
+};
+
+/**
+ * `role="none"`, for a notice that is part of what it sits in (a dialog, a form): it is read where it
+ * stands, and a screen reader is not interrupted when its text changes.
+ */
+export const NoLiveRole: Story = {
+  args: {
+    intent: 'warning',
+    role: 'none',
+    children: '12 servers restart in 3 batches, 5 minutes apart.',
+  },
+};
+
+/**
+ * `bodyAs="div"` when the body holds more than text, which a `<p>` can't: here a live line of its own
+ * and a button. The banner then takes `role="none"`, so the line is announced once.
+ */
+export const BodyAsDiv: Story = {
+  args: {
+    intent: 'info',
+    role: 'none',
+    bodyAs: 'div',
+    children: (
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p role="status">Restarting web-03: step 2 of 4</p>
+        <Button variant="secondary" size="xs">
+          Stop
+        </Button>
+      </div>
+    ),
   },
 };
 
@@ -477,5 +510,73 @@ export const TranslatedByLabels: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: "Fermer l'alerte" })).toBeVisible();
     await expect(canvas.getByRole('button', { name: 'Masquer' })).toBeVisible();
+  },
+};
+
+/** With `none` the banner is a plain box: no role, and no live region around its text. */
+export const NoLiveRoleChecks: Story = {
+  ...NoLiveRole,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.queryByRole('alert')).toBeNull();
+    const text = canvas.getByText(/12 servers restart/);
+    await expect(text).toBeVisible();
+    await expect(text.closest('[role], [aria-live]')).toBeNull();
+    await expect(canvasElement.querySelector('[role="none"]')).toBeNull();
+  },
+};
+
+const Run = () => {
+  const [running, setRunning] = useState(false);
+  return (
+    <>
+      <AlertBanner intent={running ? 'info' : 'warning'} role="none" bodyAs="div">
+        <p role="status">{running ? 'Restarting web-03' : ''}</p>
+        {!running && 'Next: restart web-03'}
+      </AlertBanner>
+      <Button onClick={() => setRunning(true)}>Start</Button>
+    </>
+  );
+};
+
+/** The live line of the body stays the same element as the banner changes, so its text is read. */
+export const BodyKeepsItsLiveLine: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <Run />,
+  play: async ({ canvas }) => {
+    const live = canvas.getByRole('status');
+    // Not in a paragraph, where the browser would not keep a block.
+    await expect(live.parentElement!.tagName).toBe('DIV');
+    await userEvent.click(canvas.getByRole('button', { name: 'Start' }));
+    await expect(live).toBeInTheDocument();
+    await expect(live).toHaveTextContent('Restarting web-03');
+  },
+};
+
+/** The body looks the same in a `<div>` as in the default `<p>`, with and without a title. */
+export const BodyAsDivLooksTheSame: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="space-y-2">
+      {([undefined, 'A title'] as const).map((title) => (
+        <div key={title ?? 'none'} data-testid={title ? 'titled' : 'plain'}>
+          <AlertBanner title={title}>as p</AlertBanner>
+          <AlertBanner title={title} bodyAs="div">
+            as div
+          </AlertBanner>
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const id of ['plain', 'titled']) {
+      const box = within(canvas.getByTestId(id));
+      const p = box.getByText('as p');
+      const div = box.getByText('as div');
+      await expect([p.tagName, div.tagName]).toEqual(['P', 'DIV']);
+      await expect(div.className).toBe(p.className);
+      await expect(div.getBoundingClientRect().height).toBe(p.getBoundingClientRect().height);
+      await expect(getComputedStyle(div).margin).toBe(getComputedStyle(p).margin);
+    }
   },
 };

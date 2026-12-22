@@ -23,4 +23,15 @@ export {
   type GridListCols,
 } from './GridList';
 export { FileTile, type FileTileProps, type FileTileLayout, type FileKind } from './FileTile';
-export type { ChecklistLabels, FileTileLabels, StackedListLabels } from './labels';
+export {
+  OutcomeList,
+  type OutcomeListProps,
+  type OutcomeListItem,
+  type OutcomeStatus,
+} from './OutcomeList';
+export type {
+  ChecklistLabels,
+  FileTileLabels,
+  OutcomeListLabels,
+  StackedListLabels,
+} from './labels';

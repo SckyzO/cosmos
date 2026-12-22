@@ -866,6 +866,14 @@ export const frenchLabels: CosmosLabels = {
     code: 'Code de vérification',
     digit: (name, n) => `${name}, chiffre ${n}`,
   },
+  outcomeList: {
+    list: 'Résultats',
+    pending: 'En attente',
+    running: 'En cours',
+    done: 'Terminé',
+    failed: 'Échec',
+    beforeDetail: (state) => `${state}\u202f:`,
+  },
   pagination: {
     landmark: 'Pagination',
     showingAll: (total) => sentence('Affichage des ', total, ' résultats'),
