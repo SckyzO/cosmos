@@ -1,7 +1,6 @@
 import { clsx } from 'clsx';
 import { Clock } from 'lucide-react';
 import {
-  useEffect,
   useId,
   useMemo,
   useRef,
@@ -30,6 +29,7 @@ import {
 } from './fieldRecipe';
 import { FieldHelp } from './FieldHelp';
 import { fieldHelp } from './fieldHelpModel';
+import { useActiveOptionInView } from './listboxNavigation';
 import { RequiredMark } from './RequiredMark';
 import { createTimeText, localeHourCycle, optionNear, timeOptions } from './timeText';
 
@@ -164,9 +164,6 @@ export function TimePicker({
   // The label, the field and its message: a mousedown there is not outside the list.
   const wrapperRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
-  // State, not a ref object: the panel mounts the list a render after `open`, once its anchor is
-  // measured, and the effect below has to run again then.
-  const [list, setList] = useState<HTMLUListElement | null>(null);
 
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -181,12 +178,11 @@ export function TimePicker({
   };
 
   // The active option stays in view in the list, which scrolls.
-  useEffect(() => {
-    if (!open) return;
-    list
-      ?.querySelector<HTMLElement>(`[data-index="${active}"]`)
-      ?.scrollIntoView({ block: 'nearest' });
-  }, [open, list, active]);
+  const { listRef, pointAt } = useActiveOptionInView({
+    open,
+    activeIndex: active,
+    setActiveIndex: setActive,
+  });
 
   // Every change goes through the input's own change event: typed, picked or completed on leaving.
   // What the field enters itself is not the person typing.
@@ -352,7 +348,7 @@ export function TimePicker({
         moveFocus={false}
       >
         <ul
-          ref={setList}
+          ref={listRef}
           id={listboxId}
           role="listbox"
           aria-labelledby={label ? labelId : undefined}
@@ -363,11 +359,10 @@ export function TimePicker({
             <li
               id={`${listboxId}-${index}`}
               key={option}
-              data-index={index}
               role="option"
               aria-selected={option === time}
-              onMouseEnter={() => {
-                setActive(index);
+              onMouseMove={() => {
+                pointAt(index);
                 setChosen(true);
               }}
               onMouseDown={(e) => {

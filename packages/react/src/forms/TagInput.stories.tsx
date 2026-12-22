@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { createRef, useState } from 'react';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { LabelsProvider } from '../labels/LabelsProvider';
 import {
   expectFocusBorder,
   expectGraphicContrast,
+  expectHoverKeepsScroll,
+  expectListFollowsArrows,
   expectNoHorizontalOverflow,
   expectPlaceholderContrast,
   expectRefFocuses,
@@ -748,5 +750,45 @@ export const LabelsFromProviderAndProp: Story = {
 
     // Its own `limit` wins over the provider's.
     await expect(canvas.getByText('Plein')).toBeVisible();
+  },
+};
+
+const HOSTS = Array.from({ length: 40 }, (_, i) => `node-${i + 1}`);
+
+// ── The list follows the active option (#784) ────────────────────────────────
+
+/** The arrows keep the active suggestion in view, down to the last one and back up. */
+export const ArrowsKeepTheActiveOptionInView: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { label: 'Host', suggestions: HOSTS },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('combobox', { name: 'Host' }));
+    await expectListFollowsArrows(canvas.getByRole('combobox', { name: 'Host' }));
+  },
+};
+
+/** The mouse makes the suggestion under it active and never scrolls the list. */
+export const HoverDoesNotScrollTheList: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { label: 'Host', suggestions: HOSTS },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('combobox', { name: 'Host' }));
+    await expectHoverKeepsScroll(canvas.getByRole('combobox', { name: 'Host' }));
+  },
+};
+
+/** Typing with no option active starts the list from its top again, wherever the arrows had led. */
+export const TypingStartsTheListFromItsTop: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { label: 'Host', suggestions: HOSTS },
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('combobox', { name: 'Host' });
+    await userEvent.click(input);
+    const list = await page.findByRole('listbox');
+    await userEvent.keyboard('{ArrowDown>25/}');
+    await waitFor(() => expect(list.scrollTop).toBeGreaterThan(0));
+    await userEvent.type(input, 'node');
+    await expect(input).not.toHaveAttribute('aria-activedescendant');
+    await waitFor(() => expect(list.scrollTop).toBe(0));
   },
 };

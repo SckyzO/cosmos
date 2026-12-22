@@ -4,6 +4,8 @@ import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import { LabelsProvider } from '../labels/LabelsProvider';
 import {
   expectFocusBorder,
+  expectHoverKeepsScroll,
+  expectListFollowsArrows,
   expectNoHorizontalOverflow,
   expectRefFocuses,
   expectTextContrast,
@@ -582,5 +584,65 @@ export const LabelsFromProviderAndProp: Story = {
     await userEvent.type(own.getByRole('textbox', { name: 'Mobile' }), '12');
     await userEvent.tab();
     await expect(await own.findByText('Numéro invalide.')).toBeVisible();
+  },
+};
+
+// ── The list follows the active option (#784) ────────────────────────────────
+
+/** The arrows keep the active country in view, down to the last one and back up. */
+export const ArrowsKeepTheActiveOptionInView: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    countries: [
+      'BE',
+      'CH',
+      'DE',
+      'DK',
+      'ES',
+      'FI',
+      'FR',
+      'GB',
+      'IT',
+      'LU',
+      'NL',
+      'NO',
+      'PL',
+      'PT',
+      'SE',
+    ],
+    defaultCountry: 'BE',
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(trigger(canvas));
+    await expectListFollowsArrows(searchField());
+  },
+};
+
+/** The mouse makes the country under it active and never scrolls the list. */
+export const HoverDoesNotScrollTheList: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    countries: [
+      'BE',
+      'CH',
+      'DE',
+      'DK',
+      'ES',
+      'FI',
+      'FR',
+      'GB',
+      'IT',
+      'LU',
+      'NL',
+      'NO',
+      'PL',
+      'PT',
+      'SE',
+    ],
+    defaultCountry: 'BE',
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(trigger(canvas));
+    await expectHoverKeepsScroll(searchField());
   },
 };

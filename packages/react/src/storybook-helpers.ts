@@ -1,7 +1,7 @@
 import type { Decorator } from '@storybook/react-vite';
 import { clsx } from 'clsx';
 import { createElement, Fragment, type ElementType, type ReactNode } from 'react';
-import { expect, userEvent, waitFor } from 'storybook/test';
+import { expect, fireEvent, userEvent, waitFor } from 'storybook/test';
 import type { Direction } from './hooks/direction';
 
 /**
@@ -345,6 +345,57 @@ export const expectBelow = (
   const rtl = getComputedStyle(anchor).direction === 'rtl';
   if ((align === 'start') !== rtl) expect(p.left).toBeCloseTo(a.left, 0);
   else expect(p.right).toBeCloseTo(a.right, 0);
+};
+
+const activeOption = (input: HTMLElement) =>
+  document.getElementById(input.getAttribute('aria-activedescendant') ?? '');
+
+/**
+ * The active option of the open list `input` drives (`aria-activedescendant`) is inside the part of
+ * the list one sees, not scrolled out of it.
+ */
+export const expectActiveOptionInView = (input: HTMLElement) =>
+  waitFor(() => {
+    const option = activeOption(input);
+    expect(option).not.toBeNull();
+    const row = option!.getBoundingClientRect();
+    const box = option!.closest('[role="listbox"]')!.getBoundingClientRect();
+    expect(row.height).toBeGreaterThan(0);
+    expect(row.top).toBeGreaterThanOrEqual(box.top - 1);
+    expect(row.bottom).toBeLessThanOrEqual(box.bottom + 1);
+  });
+
+/** The open list follows the arrows of the focused `input`: down to its last option, and back up. */
+export const expectListFollowsArrows = async (input: HTMLElement) => {
+  await waitFor(() => expect(document.querySelector('[role="listbox"]')).toBeVisible());
+  const count = document.querySelectorAll('[role="option"]').length;
+  await userEvent.keyboard('{ArrowDown>12/}');
+  await expectActiveOptionInView(input);
+  await userEvent.keyboard(`{ArrowDown>${count}/}`);
+  await expect(activeOption(input)).toBe([...document.querySelectorAll('[role="option"]')].at(-1));
+  await expectActiveOptionInView(input);
+  await userEvent.keyboard(`{ArrowUp>${count}/}`);
+  await expect(activeOption(input)).toBe(document.querySelector('[role="option"]'));
+  await expectActiveOptionInView(input);
+};
+
+/** Pointing at an option the edge of the open list cuts makes it active and scrolls nothing. */
+export const expectHoverKeepsScroll = async (input: HTMLElement) => {
+  await waitFor(() => expect(document.querySelector('[role="listbox"]')).toBeVisible());
+  const list = document.querySelector<HTMLElement>('[role="listbox"]')!;
+  const option = list.querySelectorAll<HTMLElement>('[role="option"]')[3]!;
+  // The list's top edge cuts the option in two.
+  list.scrollTop +=
+    option.getBoundingClientRect().top - list.getBoundingClientRect().top + option.offsetHeight / 2;
+  const before = list.scrollTop;
+  await expect(before).toBeGreaterThan(0);
+  await userEvent.hover(option);
+  await waitFor(() => expect(activeOption(input)).toBe(option));
+  await expect(list.scrollTop).toBe(before);
+  // A list that scrolls under a mouse at rest: the browser says it is over another option, with no
+  // move. The arrows would never get past it if that made the option active.
+  fireEvent.mouseOver(option.nextElementSibling!);
+  await expect(activeOption(input)).toBe(option);
 };
 
 /**

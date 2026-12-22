@@ -224,9 +224,12 @@ export const TagInput = ({
     activeIndex,
     setActiveIndex,
     onKeyDown: onListKeyDown,
+    listRef,
+    pointAt,
   } = useListboxNavigation({
     items: matches,
     open,
+    query,
     setOpen,
     onPick: pickSuggestion,
     initialIndex: -1,
@@ -359,6 +362,7 @@ export const TagInput = ({
           moveFocus={false}
         >
           <ul
+            ref={listRef}
             id={listboxId}
             role="listbox"
             aria-label={labels.suggestions}
@@ -370,7 +374,7 @@ export const TagInput = ({
                 key={item.label}
                 role="option"
                 aria-selected={i === activeIndex}
-                onMouseEnter={() => setActiveIndex(i)}
+                onMouseMove={() => pointAt(i)}
                 onMouseDown={(e) => {
                   // mousedown fires before the input blurs: keep the focus where it is.
                   e.preventDefault();

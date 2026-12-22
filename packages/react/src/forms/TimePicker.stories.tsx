@@ -4,6 +4,8 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import {
   bothDirections,
   expectFocusBorder,
+  expectHoverKeepsScroll,
+  expectListFollowsArrows,
   expectMirrored,
   expectTextContrast,
 } from '../storybook-helpers';
@@ -432,5 +434,27 @@ export const FirstArrowShowsTheTime: Story = {
     await expectActiveInView(input, '20:30');
     await userEvent.keyboard('{ArrowDown}');
     await expectActiveInView(input, '21:00');
+  },
+};
+
+// ── The list follows the active option (#784) ────────────────────────────────
+
+/** The arrows keep the active time in view, down to the last one and back up. */
+export const ArrowsKeepTheActiveOptionInView: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { hourCycle: 'h23' },
+  play: async ({ canvas }) => {
+    await userEvent.click(field(canvas, 'Time'));
+    await expectListFollowsArrows(field(canvas, 'Time'));
+  },
+};
+
+/** The mouse makes the time under it active and never scrolls the list. */
+export const HoverDoesNotScrollTheList: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { hourCycle: 'h23' },
+  play: async ({ canvas }) => {
+    await userEvent.click(field(canvas, 'Time'));
+    await expectHoverKeepsScroll(field(canvas, 'Time'));
   },
 };
