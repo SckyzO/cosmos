@@ -22,9 +22,10 @@ const MARK_SIZE: Record<MarkSize, Record<NodeGridMark, string>> = {
 // A dashed mark is drawn smaller than the others, inside the same box. The sizes are the smallest
 // at which Firefox still draws the dashes in the shape: a 10px circle comes out as four bars, which
 // reads square, and an 8px diamond as a dotted ring, which reads round. The small boxes have less
-// room than that: their circle stays at 11px while it fits, their diamond fills them.
+// room than that: their circle stays at 11px while it fits, then takes 8px, where the four bars
+// bend back into a ring, and their diamond fills them.
 const DASHED_SIZE: Record<MarkSize, Record<NodeGridMark, string>> = {
-  sm: { square: 'size-2', circle: 'size-2.25', diamond: 'size-1.75' },
+  sm: { square: 'size-2', circle: 'size-2', diamond: 'size-1.75' },
   md: { square: 'size-2.5', circle: 'size-2.75', diamond: 'size-2' },
   lg: { square: 'size-2.5', circle: 'size-2.75', diamond: 'size-2.25' },
   xl: { square: 'size-3', circle: 'size-2.75', diamond: 'size-2.25' },
