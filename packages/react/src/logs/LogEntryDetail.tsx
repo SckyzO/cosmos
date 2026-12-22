@@ -118,7 +118,7 @@ export const LogEntryDetail = ({
                 tooltip={false}
               />
             ) : (
-              <TimePlaceholder width={showZone ? '30ch' : '26ch'} />
+              <TimePlaceholder width={showZone ? '32ch' : '26ch'} />
             )}
             {line.source && (
               <span className="break-all">

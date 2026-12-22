@@ -75,7 +75,8 @@ export type LogViewerProps = {
   /**
    * Cut a message at the end of its row with `…`, instead of scrolling sideways: for an excerpt of
    * a few lines in a card, with `height="auto"`. The whole message stays in the page, for a screen
-   * reader and in a `title`; give a keyboard a way to it with `onLineClick`. `wrap` wins over it.
+   * reader and in a `title`; give a keyboard a way to it with `onLineClick`. A `search` match
+   * past the cut is counted but not seen. `wrap` wins over it.
    * Default `false`.
    */
   truncate?: boolean;
@@ -348,7 +349,7 @@ const LogRow = ({
             className={clsx('shrink-0 tabular-nums', palette.muted)}
           />
         ) : (
-          <TimePlaceholder width={showZone ? '16ch' : '12ch'} className="shrink-0" />
+          <TimePlaceholder width={showZone ? '18ch' : '12ch'} className="shrink-0" />
         ))}
       {showLevel && <LogLevelBadge level={line.level} tone={tone} className="self-center" />}
       {showSource && (
