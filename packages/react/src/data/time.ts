@@ -173,12 +173,22 @@ export const relativeUnit = (diffMs: number): { value: number; unit: RelativeUni
   return { value: count === 0 ? 0 : diffMs < 0 ? -count : count, unit: step.unit };
 };
 
-/** "5 minutes ago", "in 2 days"; `numeric: 'auto'` gives "now" and "yesterday". */
-export const formatRelative = (diffMs: number, locale?: string): string => {
-  const key = locale ?? '';
+/** How long the units of a relative time are written, the `style` of `Intl.RelativeTimeFormat`. */
+export type RelativeTimeUnitDisplay = 'long' | 'short' | 'narrow';
+
+/**
+ * "5 minutes ago", "in 2 days"; `numeric: 'auto'` gives "now" and "yesterday". `unitDisplay` cuts
+ * the units: "5 min. ago", "5m ago".
+ */
+export const formatRelative = (
+  diffMs: number,
+  locale?: string,
+  unitDisplay: RelativeTimeUnitDisplay = 'long'
+): string => {
+  const key = `${locale ?? ''}|${unitDisplay}`;
   let formatter = relativeFormatters.get(key);
   if (!formatter) {
-    formatter = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+    formatter = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: unitDisplay });
     relativeFormatters.set(key, formatter);
   }
   const { value, unit } = relativeUnit(diffMs);

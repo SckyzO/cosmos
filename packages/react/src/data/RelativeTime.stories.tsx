@@ -76,6 +76,60 @@ export const Locales: Story = {
 };
 
 /**
+ * `unitDisplay` shortens the units for a narrow column: `short`, then `narrow`. Each language has
+ * its own abbreviations; "now" and "yesterday" stay whole.
+ */
+export const UnitDisplay: Story = {
+  render: (args) => (
+    <table className="text-sm text-gray-900 dark:text-white">
+      <thead className="text-gray-500 dark:text-gray-400">
+        <tr>
+          {['', 'long', 'short', 'narrow'].map((head) => (
+            <th key={head} scope="col" className="pe-6 pb-1 text-start font-normal">
+              {head || 'locale'}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {['en-US', 'en-GB', 'fr-FR', 'de-DE'].flatMap((locale) =>
+          [-15 * MINUTE, -2 * HOUR, 3 * DAY].map((age) => (
+            <tr key={`${locale}${age}`}>
+              <td className="pe-6 text-gray-500 dark:text-gray-400">{locale}</td>
+              {(['long', 'short', 'narrow'] as const).map((unitDisplay) => (
+                <td key={unitDisplay} className="pe-6">
+                  <RelativeTime
+                    {...args}
+                    locale={locale}
+                    value={NOW + age}
+                    unitDisplay={unitDisplay}
+                  />
+                </td>
+              ))}
+            </tr>
+          ))
+        )}
+      </tbody>
+    </table>
+  ),
+};
+
+export const UnitDisplayChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: (args) => (
+    <>
+      <RelativeTime {...args} unitDisplay="short" />
+      <RelativeTime {...args} unitDisplay="narrow" />
+      <RelativeTime {...args} />
+    </>
+  ),
+  play: ({ canvas }) => {
+    for (const text of ['5 min. ago', '5m ago', '5 minutes ago'])
+      expect(canvas.getByText(text).closest('time')).toBeVisible();
+  },
+};
+
+/**
  * `tooltip` gives the full date and zone, in the zone you pick. The `<time>` becomes a tab stop:
  * use it for a date a reader may ask about, not for every row of a log.
  */

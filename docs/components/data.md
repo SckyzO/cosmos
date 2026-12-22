@@ -338,7 +338,9 @@ the locale nor the zone, and keep the room of their text until then.
   it.
 - `RelativeTime` reads "5 minutes ago", "yesterday", "in 2 days". Every instance shares one timer and
   wakes only when its text changes: each second in the first minute, each minute in the first hour,
-  and rarely after, so a long list costs nothing.
+  and rarely after, so a long list costs nothing. `unitDisplay` shortens the units for a narrow
+  column: `short` ("15 min. ago"), `narrow` ("15m ago"), `long` by default. The language decides the
+  abbreviations ("15 min ago" in `en-GB`), and "now" and "yesterday" stay whole.
 - `Clock` has the variants `inline`, `card` and `display`, and takes `hour12`, `showSeconds`,
   `showDate` and a `label` for the zone. It ticks on the second boundary. A world clock is a grid of
   `Clock`s.
