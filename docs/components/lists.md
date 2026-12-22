@@ -4,8 +4,8 @@ Storybook group: Lists, with the upload components of Forms that go with the fil
 notifications panel of Overlays that goes with the notification row.
 
 The words these components write ("Select", "Star", "Unread:", "More actions", "Shared") are their
-`labels`: `<StackedList.Item labels={{ star: 'Favori' }} />` for one, or the `stackedList`, `checklist`
-and `fileTile` keys of `LabelsProvider` for every one; see [Translating](../guides/translating.md).
+`labels`: `<StackedList.Item labels={{ star: 'Favori' }} />` for one, or the `stackedList`, `checklist`,
+`outcomeList` and `fileTile` keys of `LabelsProvider` for every one; see [Translating](../guides/translating.md).
 
 ## Stacked list rows
 
@@ -127,6 +127,49 @@ among all the steps. The host keeps the state and gives each step its `status`, 
   content (`items-start`, an inline flex): give it one there, such as `className="w-full"`.
 - A step that becomes `done` leaves the list with its action. If that button had the focus, move the
   focus yourself, to the next step's button for instance.
+
+## Outcome list
+
+Storybook: [Outcome List](https://sckyzo.github.io/cosmos/?path=/docs/lists-outcome-list--docs).
+
+`OutcomeList` shows what an action did, one row per item it ran on: the `name`, a mark for its
+`status` (`pending`, `running`, `done` or `failed`), a `detail` and an `action`, such as Retry on a row
+that failed. The host keeps the state.
+
+```tsx
+<ProgressBar value={1} max={3} intent="success" size="sm" aria-label="Servers done" />
+<OutcomeList
+  aria-label="Servers"
+  items={[
+    { id: 'web-01', name: 'web-01', status: 'done', detail: 'Back in 42 s' },
+    {
+      id: 'web-02',
+      name: 'web-02',
+      status: 'failed',
+      detail: 'No answer after 5 minutes',
+      action: (
+        <Button variant="secondary" size="xs" aria-label="Retry web-02" onClick={() => retry('web-02')}>
+          Retry
+        </Button>
+      ),
+    },
+    { id: 'web-03', name: 'web-03', status: 'pending', detail: 'Batch 2 of 2, at 14:05' },
+  ]}
+/>
+```
+
+- A screen reader hears the state before the detail ("Failed: No answer after 5 minutes").
+  `statusLabel` replaces the word for a state of your own, such as "Skipped".
+- The list announces nothing as its rows change. Write the tally in a `role="status"` of your own,
+  once every row has ended.
+- The detail of a `failed` row is red.
+- The names share one column, so the marks line up. Below 24rem, the list's own width and not the
+  screen's, the detail goes under the name. The list has no width of its own to give a parent that
+  shrinks to its content: give it one there, such as `className="w-full"`.
+- Name each action after its item (`aria-label="Retry web-02"`). If a click takes its button away,
+  move the focus yourself.
+- For files on their way up, with a size and a progress, use `UploadQueue`; for steps to work through,
+  [`Checklist`](#checklist).
 
 ## Files and uploads
 
