@@ -163,9 +163,10 @@ export const MultiSelect = ({
     inputRef.current?.focus();
   };
 
-  const { activeIndex, setActiveIndex, onKeyDown } = useListboxNavigation({
+  const { activeIndex, setActiveIndex, onKeyDown, listRef, pointAt } = useListboxNavigation({
     items: filtered,
     open,
+    query,
     setOpen,
     onPick: toggle,
   });
@@ -295,6 +296,7 @@ export const MultiSelect = ({
         moveFocus={false}
       >
         <ul
+          ref={listRef}
           id={listboxId}
           role="listbox"
           aria-multiselectable="true"
@@ -312,7 +314,7 @@ export const MultiSelect = ({
                 role="option"
                 aria-selected={isChosen}
                 aria-disabled={opt.disabled || undefined}
-                onMouseEnter={() => setActiveIndex(i)}
+                onMouseMove={() => pointAt(i)}
                 onMouseDown={(e) => {
                   // mousedown fires before the input blurs: keep the focus where it is.
                   e.preventDefault();

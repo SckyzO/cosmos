@@ -1,7 +1,6 @@
 import { clsx } from 'clsx';
 import { ChevronDown, Search } from 'lucide-react';
 import {
-  useEffect,
   useId,
   useMemo,
   useRef,
@@ -247,9 +246,10 @@ export const PhoneInput = ({
     commit(code, format ? format(code, current.national) : text);
     setOpenState(false);
   };
-  const { activeIndex, setActiveIndex, onKeyDown } = useListboxNavigation({
+  const { activeIndex, setActiveIndex, onKeyDown, listRef, pointAt } = useListboxNavigation({
     items: filtered,
     open,
+    query,
     setOpen: (next) => setOpenState(next),
     onPick: (option) => pick(option.code),
   });
@@ -264,14 +264,6 @@ export const PhoneInput = ({
     );
     setOpenState(true);
   };
-
-  // Keep the active option in view, on opening and as the arrow keys move it. The list is state,
-  // not a ref object: the panel mounts it a render after `open`, once its anchor is measured, and
-  // the effect has to run again then.
-  const [list, setList] = useState<HTMLUListElement | null>(null);
-  useEffect(() => {
-    if (open) list?.children[activeIndex]?.scrollIntoView({ block: 'nearest' });
-  }, [open, list, activeIndex]);
 
   const countryName = nameOf(country);
   const dial = PHONE_COUNTRIES[country]!;
@@ -396,7 +388,7 @@ export const PhoneInput = ({
             />
           </div>
           <ul
-            ref={setList}
+            ref={listRef}
             id={listboxId}
             role="listbox"
             aria-label={labels.countries}
@@ -409,7 +401,7 @@ export const PhoneInput = ({
                 key={option.code}
                 role="option"
                 aria-selected={option.code === country}
-                onMouseEnter={() => setActiveIndex(i)}
+                onMouseMove={() => pointAt(i)}
                 onMouseDown={(e) => {
                   // Keeps focus in the search field through the pick.
                   e.preventDefault();

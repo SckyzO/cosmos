@@ -184,9 +184,12 @@ export const Combobox = ({
     activeIndex,
     setActiveIndex,
     onKeyDown: navigate,
+    listRef,
+    pointAt,
   } = useListboxNavigation({
     items: filtered,
     open,
+    query,
     setOpen,
     onPick: pick,
     initialIndex: noneActive,
@@ -269,6 +272,7 @@ export const Combobox = ({
         moveFocus={false}
       >
         <ul
+          ref={listRef}
           id={listboxId}
           role="listbox"
           // Nothing to list: the message below says so, and an empty listbox is no listbox.
@@ -285,7 +289,7 @@ export const Combobox = ({
                 role="option"
                 aria-selected={isSelected}
                 aria-disabled={opt.disabled || undefined}
-                onMouseEnter={() => setActiveIndex(i)}
+                onMouseMove={() => pointAt(i)}
                 onMouseDown={(e) => {
                   // mousedown fires before input blur — prevents losing focus
                   // race with the listbox unmount.

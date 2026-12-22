@@ -1,4 +1,4 @@
-import { useMemo, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 
 /** What a text-filtered listbox needs of its options. */
 export type ListboxItem = { label: string; disabled?: boolean };
@@ -14,10 +14,50 @@ export const filterByLabel = <T extends ListboxItem>(options: T[], query: string
 export const useFilteredOptions = <T extends ListboxItem>(options: T[], query: string): T[] =>
   useMemo(() => filterByLabel(options, query), [options, query]);
 
+/**
+ * Keeps the active option of a listbox in view: on opening, when it changes, and when the typed
+ * `query` changes what is listed. Give `listRef` to the element whose children are the options, and
+ * have the options call `pointAt` on `onMouseMove`: an option chosen that way is under the pointer
+ * already, so the list does not move. Not on `onMouseEnter`, which also fires when the list scrolls
+ * under a mouse at rest and would take the active option back from the arrows.
+ */
+export const useActiveOptionInView = ({
+  open,
+  activeIndex,
+  setActiveIndex,
+  query,
+}: {
+  open: boolean;
+  activeIndex: number;
+  setActiveIndex: (index: number) => void;
+  query?: string;
+}) => {
+  // State, not a ref object: a floating panel mounts the list a render after `open`, once its
+  // anchor is measured, and the effect has to run again then.
+  const [list, listRef] = useState<HTMLElement | null>(null);
+  const pointed = useRef(false);
+  useEffect(() => {
+    const byPointer = pointed.current;
+    pointed.current = false;
+    if (open && !byPointer) list?.children[activeIndex]?.scrollIntoView({ block: 'nearest' });
+  }, [open, list, activeIndex, query]);
+
+  const pointAt = (index: number) => {
+    // Nothing changes, so the effect would not run and the mark would outlive this move.
+    if (index === activeIndex) return;
+    pointed.current = true;
+    setActiveIndex(index);
+  };
+
+  return { listRef, pointAt };
+};
+
 type ListboxNavigationOptions<T extends ListboxItem> = {
   /** The options as listed (already filtered). */
   items: T[];
   open: boolean;
+  /** The text the options are filtered by. */
+  query: string;
   /** Asked to open or close the list; the caller drops a request that changes nothing. */
   setOpen: (open: boolean) => void;
   /** Enter on the active option. */
@@ -30,20 +70,24 @@ type ListboxNavigationOptions<T extends ListboxItem> = {
 };
 
 /**
- * The keyboard handling of a listbox driven from its text input (Combobox, MultiSelect), focus
- * staying in the input with `aria-activedescendant`: arrows move the active option over the
- * disabled ones and stay put at either end, ArrowDown also opens the list, Enter picks the
- * active option of an open list, Tab closes it. The caller adds the keys of its own to
- * `onKeyDown`'s result, and resets the active option with `setActiveIndex(0)` when the query changes.
+ * The keyboard handling of a listbox driven from its text input (Combobox, MultiSelect, TagInput,
+ * PhoneInput's search), focus staying in the input with `aria-activedescendant`: arrows move the
+ * active option over the disabled ones and stay put at either end, ArrowDown also opens the list,
+ * Enter picks the active option of an open list, Tab closes it. The caller adds the keys of its own
+ * to `onKeyDown`'s result, and resets the active option with `setActiveIndex(0)` when the query
+ * changes.
+ * `listRef` and `pointAt` keep the active option in view (`useActiveOptionInView`).
  */
 export const useListboxNavigation = <T extends ListboxItem>({
   items,
   open,
+  query,
   setOpen,
   onPick,
   initialIndex = 0,
 }: ListboxNavigationOptions<T>) => {
   const [activeIndex, setActiveIndex] = useState(initialIndex);
+  const { listRef, pointAt } = useActiveOptionInView({ open, activeIndex, setActiveIndex, query });
 
   const moveActive = (step: 1 | -1) =>
     setActiveIndex((i) => {
@@ -70,5 +114,5 @@ export const useListboxNavigation = <T extends ListboxItem>({
     }
   };
 
-  return { activeIndex, setActiveIndex, onKeyDown };
+  return { activeIndex, setActiveIndex, onKeyDown, listRef, pointAt };
 };
