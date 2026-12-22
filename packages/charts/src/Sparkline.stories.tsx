@@ -55,6 +55,13 @@ const percent = (v: number) => `${v}%`;
 const MEMORY = [62, 66, 71, 69, 75, 80, 84, 88, 91, 87, 83, 86];
 const WARN_85 = [{ value: 85, intent: 'warning', dashed: true }] as const;
 
+// Half an hour of a temperature sampled every 5 seconds: a slow swing under a sensor's noise.
+const TEMPERATURE = Array.from(
+  { length: 360 },
+  (_, i) => 58 + 9 * Math.sin(i / 70) + 3 * Math.sin(i * 12.9898) + 2 * Math.sin(i * 78.233)
+);
+const celsius = (v: number) => `${v.toFixed(1)} °C`;
+
 const Card = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <div className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
     <p className="mb-3 text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
@@ -404,6 +411,105 @@ export const ThresholdWithoutLinesDrawsNone: Story = {
   },
 };
 
+/**
+ * A metric sampled every 5 seconds gives 360 points in half an hour: too many for a small tile,
+ * where they read as noise. `buckets` averages them into at most that many points. The last point
+ * is an average too: write the newest sample beside the line from your own data.
+ */
+export const LongSeries: Story = {
+  args: {
+    variant: 'line',
+    data: TEMPERATURE,
+    height: 34,
+    label: 'Temperature',
+    formatValue: celsius,
+  },
+  render: (args) => (
+    <div className="grid gap-4 md:grid-cols-2">
+      <Card title="Every sample">
+        <Sparkline {...args} />
+      </Card>
+      <Card title="buckets={30}">
+        <Sparkline {...args} buckets={30} />
+      </Card>
+    </div>
+  ),
+};
+
+/** `strokeWidth` thins the line of a small chart, or thickens it on a large one. Default 2. */
+export const StrokeWidth: Story = {
+  args: { data: REQUESTS, height: 34 },
+  render: (args) => (
+    <div className="grid gap-4 md:grid-cols-3">
+      {[1, 1.5, 2].map((width) => (
+        <Card key={width} title={`strokeWidth={${width}}`}>
+          <div className="space-y-3">
+            <Sparkline {...args} variant="line" strokeWidth={width} />
+            <Sparkline {...args} variant="area" strokeWidth={width} />
+          </div>
+        </Card>
+      ))}
+    </div>
+  ),
+};
+
+const curve = (root: HTMLElement) => root.querySelector<SVGPathElement>('.recharts-area-curve');
+
+export const StrokeWidthChecks: Story = {
+  ...StrokeWidth,
+  tags: ['!dev', '!autodocs'],
+  render: (args) => (
+    <>
+      <div data-testid="default">
+        <Sparkline {...args} variant="line" />
+      </div>
+      <div data-testid="line">
+        <Sparkline {...args} variant="line" strokeWidth={1} />
+      </div>
+      <div data-testid="area">
+        <Sparkline {...args} variant="area" strokeWidth={1.5} />
+      </div>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const width = (id: string) => {
+      const line = curve(canvasElement.querySelector<HTMLElement>(`[data-testid="${id}"]`)!);
+      return line && getComputedStyle(line).strokeWidth;
+    };
+    await waitFor(() => expect(width('default')).toBe('2px'));
+    await expect(width('line')).toBe('1px');
+    await expect(width('area')).toBe('1.5px');
+  },
+};
+
+/** The line, the scale and the tooltip all follow the averages; without `buckets` every point is drawn. */
+export const BucketsAverageTheSeries: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <>
+      <div data-testid="all">
+        <Sparkline data={TEMPERATURE} variant="line" />
+      </div>
+      <div data-testid="averaged">
+        {/* Averages 20 and 60: fitted to the samples, 0 to 100, the line would span 40% of the plot. */}
+        <Sparkline data={[0, 40, 20, 100]} buckets={2} variant="line" formatValue={ms} />
+      </div>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const part = (id: string) => canvasElement.querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
+    // Between two points the smooth curve is one `C` command, or a straight `L` when there are only two.
+    const points = (id: string) =>
+      1 + (curve(part(id))?.getAttribute('d')?.match(/[CL]/g)?.length ?? NaN);
+    await waitFor(() => expect(points('all')).toBe(360));
+    await waitFor(() => expect(points('averaged')).toBe(2));
+    await expect(lineSpread(part('averaged'))).toBeGreaterThan(0.6);
+    await openTooltip(part('averaged'), 0.99);
+    await expect(tooltipCard(part('averaged'))?.querySelector('li')).toHaveTextContent('60 ms');
+    await closeTooltip(part('averaged'));
+  },
+};
+
 /** A sparkline is an image: screen readers read `ariaLabel`, and it stays out of the tab order. */
 export const NamedImage: Story = {
   tags: ['!dev', '!autodocs'],
@@ -447,6 +553,8 @@ export const BarPinnedScale: Story = {
 
 const barRects = (root: HTMLElement) =>
   Array.from(root.querySelectorAll<SVGPathElement>('.recharts-bar-rectangle path'));
+const tallestBar = (root: HTMLElement) =>
+  Math.max(...barRects(root).map((path) => path.getBBox().height));
 
 /** A bar scale starts at zero: the shortest of positive values is not stretched to nothing. */
 export const BarScaleStartsAtZero: Story = {
@@ -528,6 +636,34 @@ export const BarThresholdChecks: Story = {
     await expect(linePixel(line, 'yAxis')).toBeCloseTo(plotY(34, 85, 0, 100), 0);
     await expect(line.getAttribute('stroke-width')).toBe('1');
     await expect(line.getAttribute('stroke-dasharray')).toBe('3 3');
+  },
+};
+
+/**
+ * Averaged columns: a value below zero lost in its average draws no zero line, and the scale is the
+ * averages' (0 to 6), not the samples' (-1 to 8).
+ */
+export const BarBuckets: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { variant: 'bar', data: [5, -1, 6, 2, 8, 4], buckets: 3 },
+  render: (args) => <Sparkline {...args} />,
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(barRects(canvasElement)).toHaveLength(3));
+    await expect(canvasElement.querySelector('.recharts-reference-line')).toBeNull();
+    // The tallest fills the plot: the 60px of the chart less its margins, 6 above and 4 below.
+    await waitFor(() => expect(tallestBar(canvasElement)).toBeCloseTo(50, 0));
+  },
+};
+
+/** A group of samples that are all missing leaves its place empty; the scale still starts at zero. */
+export const BarBucketsWithAMissingGroup: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { variant: 'bar', data: [NaN, NaN, 50, 50, 60, 60], buckets: 3 },
+  render: (args) => <Sparkline {...args} />,
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(tallestBar(canvasElement)).toBeCloseTo(50, 0));
+    const heights = barRects(canvasElement).map((p) => p.getBBox().height);
+    await expect(heights.some((h) => Math.abs(h - (50 * 50) / 60) < 1)).toBe(true);
   },
 };
 
