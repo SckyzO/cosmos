@@ -72,6 +72,13 @@ export type LogViewerProps = {
    * few thousand lines, or leave `wrap` off for a larger one.
    */
   wrap?: boolean;
+  /**
+   * Cut a message at the end of its row with `…`, instead of scrolling sideways: for an excerpt of
+   * a few lines in a card, with `height="auto"`. The whole message stays in the page, for a screen
+   * reader and in a `title`; give a keyboard a way to it with `onLineClick`. `wrap` wins over it.
+   * Default `false`.
+   */
+  truncate?: boolean;
   /** Where the newest line sits: last, like a tail (`newest-last`, default), or first. */
   order?: LogOrder;
   /** The parts of a row to draw, besides the message. Default all of them. */
@@ -144,6 +151,8 @@ export type LogViewerProps = {
   locale?: string;
   /** IANA zone for the times (`Asia/Tokyo`). Default: the browser's zone. */
   timeZone?: string;
+  /** Adds the zone's short name ("UTC", "GMT+9") after each time, as on `DateTime`. Default `false`. */
+  showZone?: boolean;
   /** The height of the viewer: a CSS length, or a number of px. Default `24rem`. */
   height?: number | string;
   className?: string;
@@ -237,6 +246,7 @@ type RowProps = {
   tone: LogTone;
   density: LogDensity;
   wrap: boolean;
+  truncate: boolean;
   columns: readonly LogColumn[];
   expression: RegExp | null;
   matchState: 'none' | 'match' | 'active';
@@ -253,6 +263,7 @@ type RowProps = {
   isClient: boolean;
   locale?: string;
   timeZone?: string;
+  showZone: boolean;
   height?: number;
 };
 
@@ -264,6 +275,7 @@ const LogRow = ({
   tone,
   density,
   wrap,
+  truncate,
   columns,
   expression,
   matchState,
@@ -278,11 +290,14 @@ const LogRow = ({
   isClient,
   locale,
   timeZone,
+  showZone,
   height,
 }: RowProps) => {
   const labels = useLogViewerLabels();
   const level = parseLogLevel(line.level);
   const palette = TONE[tone];
+  // The row is as wide as the viewer, not as its message.
+  const fits = wrap || truncate;
   const comfortable = density === 'comfortable';
   const active = matchState === 'active';
   const timestamp = toTimestamp(line.time);
@@ -328,12 +343,12 @@ const LogRow = ({
         (isClient ? (
           <TimeLabel
             timestamp={timestamp}
-            text={formatDateTime(timestamp, TIME_OPTIONS, locale, timeZone)}
+            text={formatDateTime(timestamp, TIME_OPTIONS, locale, timeZone, { showZone })}
             tooltip={false}
             className={clsx('shrink-0 tabular-nums', palette.muted)}
           />
         ) : (
-          <TimePlaceholder width="12ch" className="shrink-0" />
+          <TimePlaceholder width={showZone ? '16ch' : '12ch'} className="shrink-0" />
         ))}
       {showLevel && <LogLevelBadge level={line.level} tone={tone} className="self-center" />}
       {showSource && (
@@ -353,11 +368,16 @@ const LogRow = ({
   );
   const message = (
     <span
+      title={truncate ? line.message : undefined}
       className={clsx(
         'min-w-0 [unicode-bidi:isolate]',
         // Narrow and wrapped, a compact row breaks after the time and the level: the message takes
         // a line of its own, as wide as the row less the toggle.
-        wrap ? 'flex-1 break-words whitespace-pre-wrap' : 'whitespace-pre',
+        wrap
+          ? 'flex-1 break-words whitespace-pre-wrap'
+          : truncate
+            ? 'flex-1 truncate'
+            : 'whitespace-pre',
         // As a button it starts after the toggle already, so the message has no offset to make.
         wrap &&
           !comfortable &&
@@ -381,7 +401,7 @@ const LogRow = ({
       style={height === undefined ? undefined : { height }}
       className={clsx(
         'flex gap-x-2 px-3 font-mono text-xs leading-5',
-        wrap ? 'w-full' : 'w-max min-w-full',
+        fits ? 'w-full' : 'w-max min-w-full',
         // A button takes the wrapping of the parts in its place: the row keeps the toggle beside it.
         wrap && !comfortable && !clickable && '@max-md:flex-wrap',
         comfortable ? 'py-row-6 items-start' : wrap ? 'items-start' : 'items-center',
@@ -412,7 +432,7 @@ const LogRow = ({
             // It fills the row to its end and, comfortable, over the row's padding, so no part of
             // the row is dead.
             'focus-visible:focus-indicator -ms-1 -me-3 flex min-w-0 cursor-pointer ps-1 pe-3 text-start focus-visible:ring-inset',
-            wrap ? 'flex-1' : 'grow',
+            fits ? 'flex-1' : 'grow',
             comfortable ? '-my-row-6 py-row-6 flex-col' : 'gap-x-2',
             comfortable ? 'items-start' : wrap ? 'items-start' : 'items-center',
             wrap && !comfortable && '@max-md:flex-wrap',
@@ -423,7 +443,7 @@ const LogRow = ({
           {comfortable ? (
             <>
               <span className="flex items-center gap-x-3">{parts}</span>
-              <span className="flex">{message}</span>
+              <span className={clsx('flex', truncate && 'w-full')}>{message}</span>
             </>
           ) : (
             <>
@@ -433,7 +453,7 @@ const LogRow = ({
           )}
         </div>
       ) : comfortable ? (
-        <div className={clsx('flex min-w-0 flex-col', wrap ? 'flex-1' : 'w-max')}>
+        <div className={clsx('flex min-w-0 flex-col', fits ? 'flex-1' : 'w-max')}>
           <div className="flex items-center gap-x-3">{parts}</div>
           <div className="flex">{message}</div>
         </div>
@@ -551,6 +571,7 @@ export const LogViewer = ({
   tone = 'terminal',
   density = 'compact',
   wrap = false,
+  truncate: truncateProp = false,
   order = 'newest-last',
   columns = DEFAULT_COLUMNS,
   lineNumbers = false,
@@ -573,6 +594,7 @@ export const LogViewer = ({
   labels: ownLabels,
   locale,
   timeZone,
+  showZone = false,
   height = '24rem',
   className,
   ref,
@@ -581,6 +603,7 @@ export const LogViewer = ({
   const uid = useId();
   const isClient = useIsClient();
   const palette = TONE[tone];
+  const truncate = truncateProp && !wrap;
   const scrollerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const probeRef = useRef<HTMLDivElement>(null);
@@ -846,6 +869,7 @@ export const LogViewer = ({
           tone={tone}
           density={density}
           wrap={wrap}
+          truncate={truncate}
           columns={columns}
           expression={expression === 'invalid' ? null : expression}
           matchState={i === activeIndex ? 'active' : matchSet.has(i) ? 'match' : 'none'}
@@ -860,6 +884,7 @@ export const LogViewer = ({
           isClient={isClient}
           locale={locale}
           timeZone={timeZone}
+          showZone={showZone}
           height={fixed ? rowHeight : undefined}
         />
         {expanded && (
@@ -959,6 +984,7 @@ export const LogViewer = ({
               tone={tone}
               density={density}
               wrap={false}
+              truncate={false}
               columns={columns}
               expression={null}
               matchState="none"
@@ -969,6 +995,7 @@ export const LogViewer = ({
               onClickLine={null}
               onKeyLine={null}
               isClient={false}
+              showZone={showZone}
               height={undefined}
             />
           </div>

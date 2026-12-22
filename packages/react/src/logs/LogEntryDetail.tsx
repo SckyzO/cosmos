@@ -46,6 +46,11 @@ export type LogEntryDetailProps = {
   locale?: string;
   /** IANA zone for the time. Default: the browser's zone. */
   timeZone?: string;
+  /**
+   * Adds the zone's short name ("UTC", "GMT+9") after the time, here and in the lines of the
+   * context, as on `DateTime`. Default `false`.
+   */
+  showZone?: boolean;
   /** The texts it writes, over `LabelsProvider`'s `logViewer` and the English defaults. */
   labels?: Partial<LogViewerLabels>;
   className?: string;
@@ -83,6 +88,7 @@ export const LogEntryDetail = ({
   onExcludeValue,
   locale,
   timeZone,
+  showZone = false,
   labels: ownLabels,
   className,
 }: LogEntryDetailProps) => {
@@ -108,11 +114,11 @@ export const LogEntryDetail = ({
             {isClient ? (
               <TimeLabel
                 timestamp={timestamp}
-                text={formatDateTime(timestamp, TIME_OPTIONS, locale, timeZone)}
+                text={formatDateTime(timestamp, TIME_OPTIONS, locale, timeZone, { showZone })}
                 tooltip={false}
               />
             ) : (
-              <TimePlaceholder width="26ch" />
+              <TimePlaceholder width={showZone ? '30ch' : '26ch'} />
             )}
             {line.source && (
               <span className="break-all">
@@ -216,6 +222,7 @@ export const LogEntryDetail = ({
                   height="auto"
                   locale={locale}
                   timeZone={timeZone}
+                  showZone={showZone}
                 />
               </div>
             )}
