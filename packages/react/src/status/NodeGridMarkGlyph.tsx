@@ -10,8 +10,8 @@ import { STATUS_DOT } from './types';
 export type MarkSize = 'sm' | 'md' | 'lg' | 'xl';
 
 // Every mark sits in a square box, whatever its shape, so a grid or a list keeps its rhythm: the
-// shapes are drawn inside it. A diamond is a square turned, its corners as far out as they fit (a
-// 10px one is 14px across). Whole pixels and not a share of the box: a fraction blurs the edges.
+// shapes are drawn inside it. A diamond is a square turned: a 10px one is 14px across its corners.
+// Whole pixels and not a share of the box: a fraction blurs the edges.
 const MARK_SIZE: Record<MarkSize, Record<NodeGridMark, string>> = {
   sm: { square: 'size-2.5', circle: 'size-2', diamond: 'size-1.75' },
   md: { square: 'size-3', circle: 'size-2.5', diamond: 'size-2' },
@@ -19,11 +19,12 @@ const MARK_SIZE: Record<MarkSize, Record<NodeGridMark, string>> = {
   xl: { square: 'size-4', circle: 'size-3.5', diamond: 'size-2.5' },
 };
 
-// A dashed mark is drawn smaller than the others, inside the same box. The sizes are the smallest
-// at which Firefox still draws the dashes in the shape: a 10px circle comes out as four bars, which
-// reads square, and an 8px diamond as a dotted ring, which reads round. The small boxes have less
-// room than that: their circle stays at 11px while it fits, then takes 8px, where the four bars
-// bend back into a ring, and their diamond fills them.
+// On the map (`xl`), a dashed mark is drawn smaller than the others, in the same box. The sizes are
+// the smallest at which Firefox still draws the dashes in the shape: a 10px circle comes out as
+// four bars, which reads square, and an 8px diamond as a dotted ring, which reads round. The
+// smaller boxes have less room than that, so there the dashes tell the fill and not the size: the
+// circle stays at 11px while it fits, then takes 8px, where the four bars bend back into a ring,
+// and the diamond is as large as the plain one.
 const DASHED_SIZE: Record<MarkSize, Record<NodeGridMark, string>> = {
   sm: { square: 'size-2', circle: 'size-2', diamond: 'size-1.75' },
   md: { square: 'size-2.5', circle: 'size-2.75', diamond: 'size-2' },

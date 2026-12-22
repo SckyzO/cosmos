@@ -345,8 +345,9 @@ list, a table or a legend of your own that names the states of a map.
   up. The first three are the icon sizes of a `Badge` of the same name: for a mark in a badge, pass a
   component of yours as its `icon`, declared once outside the render,
   `const DrainedIcon = () => <StateMark state={drained} />`.
-- In a small box a turned square and its dashes have few pixels: prefer `md` and up when two states
-  differ by their fill alone.
+- A small box leaves few pixels to a diamond. Use `md` or more when two diamonds differ by their fill
+  alone, and `lg` or more when a dashed diamond stands next to a dashed circle: below it, Firefox
+  draws both round.
 - The mark is hidden from assistive technology, so write the state's label beside it. It keeps its
   colors in forced colors, as the grid's marks do.
 
