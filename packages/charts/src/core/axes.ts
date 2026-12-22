@@ -26,11 +26,11 @@ export const AXIS = {
  * text, font size and letter spacing, and picks the labels that fit by those
  * sizes. It doesn't export the function that clears them, and a deep import of
  * it breaks in Node or in a bundler (`es6` for one, `lib` for the other). A
- * letter spacing of a ten-thousandth of a pixel per load has no size kept, so
- * the label is measured, and it shows in no engine; it replaces a letter spacing
- * the labels would inherit from the page. A font size that close would be
- * rounded to the last one by Firefox, which would find the old width. An axis reads the two
- * when its labels mount, hence the `key`.
+ * letter spacing of a millionth of a pixel per load has no size kept, so the
+ * label is measured. It replaces one the labels would inherit from the page.
+ * Any larger, it can move a label by a pixel; a font size that close would be
+ * rounded to the last one by Firefox, which would find the old width. An axis
+ * reads the two when its labels mount, hence the `key`.
  */
 export const useAxis = () => {
   const fontLoads = useFontLoads();
@@ -42,7 +42,7 @@ export const useAxis = () => {
             ...AXIS,
             tick: {
               ...AXIS.tick,
-              style: { ...AXIS.tick.style, letterSpacing: `${fontLoads / 10000}px` },
+              style: { ...AXIS.tick.style, letterSpacing: `${fontLoads / 1e6}px` },
             },
           },
     [fontLoads]
