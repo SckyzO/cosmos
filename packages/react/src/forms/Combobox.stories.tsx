@@ -838,3 +838,19 @@ export const TypingShowsTheFirstMatch: Story = {
     await expectActiveOptionInView(input);
   },
 };
+
+/** Typing with no option active starts the list from its top again, wherever the arrows had led. */
+export const TypingStartsTheListFromItsTop: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { label: 'Host', options: HOSTS, allowCustomValue: true },
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('combobox', { name: 'Host' });
+    await userEvent.click(input);
+    const list = await page.findByRole('listbox');
+    await userEvent.keyboard('{ArrowDown>25/}');
+    await waitFor(() => expect(list.scrollTop).toBeGreaterThan(0));
+    await userEvent.type(input, 'node');
+    await expect(input).not.toHaveAttribute('aria-activedescendant');
+    await waitFor(() => expect(list.scrollTop).toBe(0));
+  },
+};

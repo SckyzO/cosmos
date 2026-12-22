@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { createRef, useState } from 'react';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { LabelsProvider } from '../labels/LabelsProvider';
 import {
   expectFocusBorder,
@@ -774,5 +774,21 @@ export const HoverDoesNotScrollTheList: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('combobox', { name: 'Host' }));
     await expectHoverKeepsScroll(canvas.getByRole('combobox', { name: 'Host' }));
+  },
+};
+
+/** Typing with no option active starts the list from its top again, wherever the arrows had led. */
+export const TypingStartsTheListFromItsTop: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { label: 'Host', suggestions: HOSTS },
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('combobox', { name: 'Host' });
+    await userEvent.click(input);
+    const list = await page.findByRole('listbox');
+    await userEvent.keyboard('{ArrowDown>25/}');
+    await waitFor(() => expect(list.scrollTop).toBeGreaterThan(0));
+    await userEvent.type(input, 'node');
+    await expect(input).not.toHaveAttribute('aria-activedescendant');
+    await waitFor(() => expect(list.scrollTop).toBe(0));
   },
 };
