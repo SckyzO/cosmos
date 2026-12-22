@@ -1,9 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useId } from 'react';
 import { Toggle } from '../forms/Toggle';
-import { bothDirections, directionBox, expectTextContrast } from '../storybook-helpers';
+import {
+  bothDirections,
+  directionBox,
+  expectTextContrast,
+  inEachTheme,
+} from '../storybook-helpers';
 import { expect } from 'storybook/test';
-import { SectionLabel } from './SectionLabel';
+import { RelativeTime } from '../data/RelativeTime';
+import { SectionLabel, type SectionLabelIntent } from './SectionLabel';
 
 const meta = {
   title: 'Atoms/Section Label',
@@ -187,5 +193,83 @@ export const LetterCaseChecks: Story = {
     if (upper.direction === 'ltr') await expect(upper.letterSpacing).not.toBe('normal');
     await expect(written.textTransform).toBe('none');
     await expect(written.letterSpacing).toBe('normal');
+  },
+};
+
+const NOW = Date.parse('2026-01-15T12:00:00Z');
+const JOURNAL: { source: string; intent: SectionLabelIntent; text: string; minutes: number }[] = [
+  { source: 'Alerts', intent: 'danger', text: 'NodeDown resolved on c004', minutes: 4 },
+  { source: 'Note', intent: 'info', text: 'Fan 3 replaced, watching it', minutes: 15 },
+  { source: 'Scheduler', intent: 'teal', text: 'Drained: health check failed', minutes: 48 },
+  { source: 'Logbook', intent: 'violet', text: 'Power supply sent back', minutes: 120 },
+  { source: 'Metrics', intent: 'orange', text: 'Inlet temperature over 32 °C', minutes: 190 },
+];
+
+/**
+ * `intent` colors the text: here the source of each line of a journal, in a column of its own at the
+ * start of the row (`as="span"`). The word carries the source, the color only backs it.
+ */
+export const SourceOfAnEntry: Story = {
+  render: () => (
+    <ul className="m-0 max-w-lg list-none divide-y divide-[var(--color-border)] p-0 text-sm text-[var(--color-text-primary)]">
+      {JOURNAL.map(({ source, intent, text, minutes }) => (
+        <li key={source} className="py-row-8 flex items-baseline gap-3">
+          <SectionLabel as="span" size="md" intent={intent} className="w-24 shrink-0">
+            {source}
+          </SectionLabel>
+          <span className="min-w-0 flex-1">{text}</span>
+          <RelativeTime
+            value={NOW - minutes * 60_000}
+            now={NOW}
+            unitDisplay="short"
+            className="shrink-0 text-xs text-[var(--color-text-secondary)]"
+          />
+        </li>
+      ))}
+    </ul>
+  ),
+};
+
+const INTENTS: SectionLabelIntent[] = [
+  'neutral',
+  'brand',
+  'info',
+  'success',
+  'warning',
+  'danger',
+  'teal',
+  'violet',
+  'orange',
+  'pink',
+  'indigo',
+];
+
+/** The six intents, then the five category colors, which carry no meaning. */
+export const Intents: Story = {
+  render: () => (
+    <div className="flex flex-wrap gap-x-6 gap-y-3">
+      {INTENTS.map((intent) => (
+        <SectionLabel key={intent} as="span" size="md" intent={intent}>
+          {intent}
+        </SectionLabel>
+      ))}
+    </div>
+  ),
+};
+
+/** Each intent is a color of its own, readable in every theme. */
+export const IntentsChecks: Story = {
+  ...Intents,
+  tags: ['!dev', '!autodocs'],
+  play: ({ canvas }) => {
+    inEachTheme(() => {
+      const colors = INTENTS.map((intent) => {
+        const label = canvas.getByText(intent);
+        expectTextContrast(label);
+        return getComputedStyle(label).color;
+      });
+      // `brand` is the accent, which may be the blue of `info`.
+      expect(new Set(colors).size).toBeGreaterThanOrEqual(INTENTS.length - 1);
+    });
   },
 };

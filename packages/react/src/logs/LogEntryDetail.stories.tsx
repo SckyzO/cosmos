@@ -56,6 +56,28 @@ export const MessageOnly: Story = {
   },
 };
 
+/** `showZone` writes the zone after the time, and after those of the context. */
+export const WithTheZone: Story = {
+  args: {
+    line: WITH_STACK,
+    context: { before: fakeLines(3, 1), after: fakeLines(3, 5) },
+    timeZone: 'UTC',
+    showZone: true,
+  },
+};
+
+export const WithTheZoneChecks: Story = {
+  ...WithTheZone,
+  tags: ['!dev', '!autodocs'],
+  args: { ...WithTheZone.args, locale: 'en' },
+  play: async ({ canvas }) => {
+    expect(canvas.getByText(/^Jan 15, 2026.*06:12:00\.548 UTC$/)).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'Show context' }));
+    const lines = within(await canvas.findByRole('log'));
+    expect(lines.getByText('06:12:00.137 UTC')).toBeVisible();
+  },
+};
+
 /** In a drawer, the way a logs page opens it. */
 export const InDrawer: Story = {
   parameters: portalDocsParams.lg(),

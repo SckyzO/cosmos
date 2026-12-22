@@ -226,6 +226,78 @@ export const RecentErrors: Story = {
   },
 };
 
+// The last warnings of a host: two messages longer than their card, one of them on two lines.
+const EXCERPT: LogLine[] = [
+  {
+    id: 1,
+    time: Date.parse('2026-01-15T06:12:00.041Z'),
+    level: 'warn',
+    source: 'kernel',
+    message: 'CPU 12 throttled',
+  },
+  {
+    id: 2,
+    time: Date.parse('2026-01-15T06:14:09.310Z'),
+    level: 'error',
+    source: 'slurmd',
+    message:
+      'error: Node configuration differs from hardware: CPUs=128:256(hw) Boards=1:1(hw) SocketsPerBoard=2:2(hw)',
+  },
+  {
+    id: 3,
+    time: Date.parse('2026-01-15T06:15:32.877Z'),
+    level: 'error',
+    source: 'nfs',
+    message:
+      'server storage-01 not responding, still trying after 180 seconds\nmount /scratch is stale on this node and on 14 others',
+  },
+];
+
+/**
+ * `truncate` cuts a message at the end of its row with `…`: an excerpt of a few lines in a card,
+ * with `height="auto"` and nothing to scroll. `onLineClick` leads to the whole line.
+ */
+export const Truncated: Story = {
+  args: { onLineClick: fn() },
+  render: ({ onLineClick }) => (
+    <div className="max-w-lg">
+      <Card padding="none">
+        <Card.Header>
+          <h3 className="m-0 text-base font-semibold text-[var(--color-text-primary)]">
+            Latest warnings
+          </h3>
+        </Card.Header>
+        <LogViewer
+          lines={EXCERPT}
+          aria-label="Latest warnings"
+          tone="surface"
+          order="newest-first"
+          columns={['time', 'level']}
+          height="auto"
+          className="rounded-b-xl"
+          onLineClick={onLineClick}
+          truncate
+        />
+      </Card>
+    </div>
+  ),
+};
+
+/** `showZone` writes the zone after each time, so the page does not have to say it elsewhere. */
+export const WithTheZone: Story = {
+  render: () => (
+    <Card padding="none" className="overflow-hidden">
+      <LogViewer
+        lines={fakeLines(8)}
+        aria-label="Backend logs"
+        timeZone="UTC"
+        height="auto"
+        showZone
+      />
+    </Card>
+  ),
+};
+
 /** Two viewers split by source, side by side in a `SplitView`. */
 export const SplitBySource: Story = {
   parameters: { layout: 'fullscreen' },
@@ -1278,5 +1350,97 @@ export const TranslatedByLabels: Story = {
     await expect(
       within(canvas.getByRole('log', { name: 'Autre' })).getByText('Rien')
     ).toBeVisible();
+  },
+};
+
+/**
+ * Every row is as wide as the viewer and its message ends in an ellipsis, in both densities, as a
+ * button or not, in a card narrower than the message; the whole text stays reachable.
+ */
+export const TruncateCutsTheMessages: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div style={{ width: 375, maxWidth: '100%' }}>
+      {(['compact', 'comfortable'] as const).flatMap((density) =>
+        [false, true].map((clickable) => (
+          <LogViewer
+            key={`${density}-${clickable}`}
+            aria-label={`${density}${clickable ? ' clickable' : ''}`}
+            lines={EXCERPT}
+            density={density}
+            height="auto"
+            timeZone="UTC"
+            onLineClick={clickable ? () => {} : undefined}
+            showZone
+            truncate
+          />
+        ))
+      )}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const logs = canvas.getAllByRole('log');
+    await expect(logs).toHaveLength(4);
+    for (const log of logs) {
+      const name = log.getAttribute('aria-label')!;
+      expect(log.scrollWidth, `${name}: sideways`).toBe(log.clientWidth);
+      expect(log.scrollHeight, `${name}: down`).toBe(log.clientHeight);
+      const long = within(log).getByText(/^error: Node configuration/);
+      expect(getComputedStyle(long).textOverflow, name).toBe('ellipsis');
+      expect(long.scrollWidth, `${name}: cut`).toBeGreaterThan(long.clientWidth);
+      expect(long.clientWidth, `${name}: has room`).toBeGreaterThan(40);
+      expect(long).toHaveAttribute('title', EXCERPT[1]!.message);
+      // A message on two lines takes one.
+      const twoLines = within(log).getByText(/^server storage-01/);
+      expect(twoLines.clientHeight, `${name}: one line`).toBe(long.clientHeight);
+    }
+  },
+};
+
+/** `wrap` wins over `truncate`: the message is whole, on several lines, with no `title`. */
+export const WrapWinsOverTruncate: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div style={{ width: 375, maxWidth: '100%' }}>
+      <LogViewer lines={EXCERPT} height="auto" wrap truncate />
+    </div>
+  ),
+  play: ({ canvas }) => {
+    const long = canvas.getByText(/^error: Node configuration/);
+    expect(getComputedStyle(long).whiteSpace).toBe('pre-wrap');
+    expect(long.clientHeight).toBeGreaterThan(30);
+    expect(long).not.toHaveAttribute('title');
+  },
+};
+
+/** The zone follows each time with `showZone`, and is not there without it. */
+export const ZoneChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <>
+      <LogViewer
+        aria-label="utc"
+        lines={EXCERPT}
+        height="auto"
+        locale="en"
+        timeZone="UTC"
+        showZone
+      />
+      <LogViewer
+        aria-label="tokyo"
+        lines={EXCERPT}
+        height="auto"
+        locale="en"
+        timeZone="Asia/Tokyo"
+        showZone
+      />
+      <LogViewer aria-label="none" lines={EXCERPT} height="auto" locale="en" timeZone="UTC" />
+    </>
+  ),
+  play: ({ canvas }) => {
+    const first = (name: string) => within(canvas.getByRole('log', { name }));
+    expect(first('utc').getByText('06:12:00.041 UTC')).toBeVisible();
+    expect(first('tokyo').getByText('15:12:00.041 GMT+9')).toBeVisible();
+    expect(first('none').getByText('06:12:00.041')).toBeVisible();
   },
 };
