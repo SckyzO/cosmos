@@ -194,6 +194,15 @@ describe('formatRelative', () => {
     expect(formatRelative(-DAY, 'fr')).toBe('hier');
     expect(formatRelative(3 * DAY, 'fr')).toBe('dans 3 jours');
   });
+
+  it('shortens the units, each length with a formatter of its own', () => {
+    expect(formatRelative(-15 * MIN, 'en-US', 'short')).toBe('15 min. ago');
+    expect(formatRelative(-15 * MIN, 'en-US', 'narrow')).toBe('15m ago');
+    expect(formatRelative(-15 * MIN, 'en-US')).toBe('15 minutes ago');
+    expect(plain(formatRelative(-2 * HOUR, 'fr', 'short'))).toBe('il y a 2 h');
+    expect(formatRelative(0, 'en-US', 'short')).toBe('now');
+    expect(formatRelative(-DAY, 'en-US', 'narrow')).toBe('yesterday');
+  });
 });
 
 describe('nextRelativeDelay', () => {
@@ -240,6 +249,11 @@ describe('nextRelativeDelay', () => {
         const text = formatRelative(diff, 'en');
         expect(formatRelative(diff - (delay - 1), 'en')).toBe(text);
         expect(formatRelative(diff - delay, 'en')).not.toBe(text);
+        for (const unitDisplay of ['short', 'narrow'] as const) {
+          const cut = formatRelative(diff, 'en', unitDisplay);
+          expect(formatRelative(diff - (delay - 1), 'en', unitDisplay)).toBe(cut);
+          expect(formatRelative(diff - delay, 'en', unitDisplay)).not.toBe(cut);
+        }
       });
     }
   }
