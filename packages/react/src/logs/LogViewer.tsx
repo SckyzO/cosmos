@@ -703,9 +703,15 @@ export const LogViewer = ({
   }, [density, columns, lineNumbers, tone]);
 
   // ── Following the end ─────────────────────────────────────────────────────
+  // Where following last put the scroll position. Its scroll event comes a frame later, and wrapped
+  // text may have grown in between (a font that loads), which leaves the position short of the new
+  // end: an event that finds it there is not the reader leaving the end, and must not pause.
+  const stuckAt = useRef<number | null>(null);
   const stick = useCallback(() => {
     const el = scrollerRef.current;
-    if (el) el.scrollTop = newest ? el.scrollHeight : 0;
+    if (!el) return;
+    el.scrollTop = newest ? el.scrollHeight : 0;
+    stuckAt.current = el.scrollTop;
   }, [newest]);
   useLayoutEffect(() => {
     if (follow) stick();
@@ -733,7 +739,7 @@ export const LogViewer = ({
     if (!el) return;
     const distance = newest ? el.scrollHeight - el.scrollTop - el.clientHeight : el.scrollTop;
     const atEnd = distance <= Math.max(24, rowHeight);
-    if (follow && !atEnd) setFollow(false);
+    if (follow && !atEnd && el.scrollTop !== stuckAt.current) setFollow(false);
     else if (!follow && atEnd && el.scrollTop !== settled.current) setFollow(true);
   };
 

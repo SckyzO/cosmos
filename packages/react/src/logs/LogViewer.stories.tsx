@@ -441,6 +441,65 @@ export const FollowStopsWhenTheReaderScrollsUp: Story = {
   },
 };
 
+/**
+ * The test of `Wrapped`, hidden: a scroll event comes a frame after the scroll, and the text may
+ * have grown in between (a font that loads). The position is still the one the viewer set, so the
+ * reader did not scroll: it keeps following, and a real scroll still pauses it.
+ */
+export const WrappedKeepsFollowingWhenTheTextGrows: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { lines: longLines(), wrap: true, height: 360, onFollowChange: fn() },
+  play: async ({ canvas, args }) => {
+    const log = canvas.getByRole('log');
+    await waitFor(() => expect(atEnd(log)).toBe(true));
+
+    const position = log.scrollTop;
+    firstRow(log).style.paddingBottom = '200px';
+    expect(atEnd(log)).toBe(false);
+    log.dispatchEvent(new Event('scroll'));
+    await waitFor(() => expect(log.scrollTop).toBeGreaterThan(position));
+    await waitFor(() => expect(atEnd(log)).toBe(true));
+    expect(args.onFollowChange).not.toHaveBeenCalled();
+    expect(canvas.queryByRole('button', { name: /Jump to latest/ })).toBeNull();
+
+    log.scrollTop -= 100;
+    await canvas.findByRole('button', { name: /Jump to latest/ });
+    expect(args.onFollowChange).toHaveBeenLastCalledWith(false);
+  },
+};
+
+/**
+ * The test of a search in a viewer that follows, hidden: going to a match leaves the end, so it
+ * pauses, or the next line would take the reader away from the match.
+ */
+export const GoingToAMatchPausesFollow: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    lines: fakeLines(200).map((line, i) => (i === 20 ? { ...line, message: 'needle' } : line)),
+    height: 300,
+    onFollowChange: fn(),
+  },
+  render: (args) => {
+    const [search, setSearch] = useState('');
+    return (
+      <div>
+        <button type="button" onClick={() => setSearch('needle')}>
+          Find
+        </button>
+        <LogViewer {...args} search={search} />
+      </div>
+    );
+  },
+  play: async ({ canvas, args }) => {
+    const log = canvas.getByRole('log');
+    await waitFor(() => expect(atEnd(log)).toBe(true));
+    await userEvent.click(canvas.getByRole('button', { name: 'Find' }));
+    await canvas.findByRole('button', { name: /Jump to latest/ });
+    expect(args.onFollowChange).toHaveBeenLastCalledWith(false);
+    expect(atEnd(log)).toBe(false);
+  },
+};
+
 /** The test of `SearchWithMatches`, hidden. */
 export const SearchMovesBetweenMatches: Story = {
   ...SearchWithMatches,
