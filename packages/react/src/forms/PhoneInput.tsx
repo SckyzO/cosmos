@@ -265,11 +265,13 @@ export const PhoneInput = ({
     setOpenState(true);
   };
 
-  // Keep the active option in view as the arrow keys move it.
+  // Keep the active option in view, on opening and as the arrow keys move it. The list is state,
+  // not a ref object: the panel mounts it a render after `open`, once its anchor is measured, and
+  // the effect has to run again then.
+  const [list, setList] = useState<HTMLUListElement | null>(null);
   useEffect(() => {
-    if (open)
-      document.getElementById(`${id}-opt-${activeIndex}`)?.scrollIntoView({ block: 'nearest' });
-  }, [open, activeIndex, id]);
+    if (open) list?.children[activeIndex]?.scrollIntoView({ block: 'nearest' });
+  }, [open, list, activeIndex]);
 
   const countryName = nameOf(country);
   const dial = PHONE_COUNTRIES[country]!;
@@ -394,6 +396,7 @@ export const PhoneInput = ({
             />
           </div>
           <ul
+            ref={setList}
             id={listboxId}
             role="listbox"
             aria-label={labels.countries}
