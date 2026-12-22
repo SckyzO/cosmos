@@ -24,6 +24,21 @@ export type FileTileLabels = {
   star: (name: string) => string;
 };
 
+export type OutcomeListLabels = {
+  /** Name of the list, when the host gives no `aria-label`. Default `Results`. */
+  list: string;
+  /** The state of a `pending` row. Default `Waiting`. */
+  pending: string;
+  /** The state of a `running` row. Default `Running`. */
+  running: string;
+  /** The state of a `done` row. Default `Done`. */
+  done: string;
+  /** The state of a `failed` row. Default `Failed`. */
+  failed: string;
+  /** Read before the `detail` of a row, from its state. Default `Failed:`. */
+  beforeDetail: (state: string) => string;
+};
+
 export type StackedListLabels = {
   /** Name of the select-all checkbox of a selection bar (`StackedList.Header`). Default `Select all`. */
   selectAll: string;
@@ -53,6 +68,15 @@ export const CHECKLIST_LABELS: ChecklistLabels = {
 export const FILE_TILE_LABELS: FileTileLabels = {
   shared: 'Shared',
   star: (name) => `Star ${name}`,
+};
+
+export const OUTCOME_LIST_LABELS: OutcomeListLabels = {
+  list: 'Results',
+  pending: 'Waiting',
+  running: 'Running',
+  done: 'Done',
+  failed: 'Failed',
+  beforeDetail: (state) => `${state}:`,
 };
 
 export const STACKED_LIST_LABELS: StackedListLabels = {

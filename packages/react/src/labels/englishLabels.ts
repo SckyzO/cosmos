@@ -63,7 +63,12 @@ import {
   SITE_FOOTER_LABELS,
   TOPBAR_LABELS,
 } from '../layout/labels';
-import { CHECKLIST_LABELS, FILE_TILE_LABELS, STACKED_LIST_LABELS } from '../lists/labels';
+import {
+  CHECKLIST_LABELS,
+  FILE_TILE_LABELS,
+  OUTCOME_LIST_LABELS,
+  STACKED_LIST_LABELS,
+} from '../lists/labels';
 import { JOB_LOG_LABELS, LOG_VIEWER_LABELS } from '../logs/labels';
 import {
   BREADCRUMB_LABELS,
@@ -239,6 +244,7 @@ export const englishLabels: EnglishLabels = {
   notificationsPanel: NOTIFICATIONS_PANEL_LABELS,
   numberInput: NUMBER_INPUT_LABELS,
   otpInput: OTP_INPUT_LABELS,
+  outcomeList: OUTCOME_LIST_LABELS,
   pagination: PAGINATION_LABELS,
   passwordInput: PASSWORD_INPUT_LABELS,
   passwordPolicyChecker: PASSWORD_POLICY_LABELS,

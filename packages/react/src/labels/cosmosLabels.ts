@@ -64,7 +64,12 @@ import type {
   SiteFooterLabels,
   TopbarLabels,
 } from '../layout/labels';
-import type { ChecklistLabels, FileTileLabels, StackedListLabels } from '../lists/labels';
+import type {
+  ChecklistLabels,
+  FileTileLabels,
+  OutcomeListLabels,
+  StackedListLabels,
+} from '../lists/labels';
 import type { JobLogLabels, LogViewerLabels } from '../logs/labels';
 import type { MapMarkerListLabels, MapViewLabels } from '../map/labels';
 import type {
@@ -237,6 +242,7 @@ export type CosmosLabels = {
   notificationsPanel: NotificationsPanelLabels;
   numberInput: NumberInputLabels;
   otpInput: OtpInputLabels;
+  outcomeList: OutcomeListLabels;
   pagination: PaginationLabels;
   passwordInput: PasswordInputLabels;
   passwordPolicyChecker: PasswordPolicyLabels;
