@@ -24,7 +24,7 @@ import {
   type CommonChartLabels,
 } from './core/labels';
 import { useChartLabels } from './core/labelsContext';
-import { referenceMarks } from './core/reference';
+import { referenceMarks, referenceRows } from './core/reference';
 import type {
   ChartAxisTitleProps,
   ChartLegendProps,
@@ -135,6 +135,7 @@ export const BoxPlotChart = ({
   xTitle,
   yTitle,
   referenceLines,
+  referenceLinesInTooltip,
   referenceBands,
   showLegend,
   legendPosition = 'top',
@@ -189,7 +190,12 @@ export const BoxPlotChart = ({
         })),
       ];
     });
-    return <TooltipCard title={label} rows={lines} />;
+    const references = referenceRows(
+      { referenceLines, referenceLinesInTooltip },
+      labels.referenceLine,
+      formatValue
+    );
+    return <TooltipCard title={label} rows={[...lines, ...references]} />;
   };
 
   return (

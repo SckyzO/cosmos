@@ -13,7 +13,7 @@ import {
   type CommonChartLabels,
 } from './core/labels';
 import { useChartLabels } from './core/labelsContext';
-import { referenceMarks } from './core/reference';
+import { referenceMarks, referenceRows } from './core/reference';
 import type {
   ChartAxisTitleProps,
   ChartLegendProps,
@@ -80,6 +80,7 @@ export const LineAreaChart = ({
   xTitle,
   yTitle,
   referenceLines,
+  referenceLinesInTooltip,
   referenceBands,
   labels: ownLabels,
   loading,
@@ -105,6 +106,11 @@ export const LineAreaChart = ({
   if (hasNoData(series)) {
     return <ChartEmpty message={labels.empty} ariaLabel={name} height={height} width={width} />;
   }
+  const references = referenceRows(
+    { referenceLines, referenceLinesInTooltip },
+    labels.referenceLine,
+    formatValue
+  );
   const legendVisible = showLegend ?? series.length > 1;
   return (
     <AreaChart
@@ -141,7 +147,7 @@ export const LineAreaChart = ({
       />
       {legendVisible && <Legend {...legendProps(legendPosition, hidden)} />}
       <Tooltip
-        content={<ChartTooltip format={formatValue} />}
+        content={<ChartTooltip format={formatValue} references={references} />}
         cursor={{ stroke: BORDER, strokeDasharray: '4 4' }}
         animationDuration={150}
       />

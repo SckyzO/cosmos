@@ -25,7 +25,7 @@ import {
   type CommonChartLabels,
 } from './core/labels';
 import { useChartLabels } from './core/labelsContext';
-import { referenceMarks } from './core/reference';
+import { referenceMarks, referenceRows } from './core/reference';
 import type {
   ChartAxisTitleProps,
   ChartLegendProps,
@@ -156,6 +156,7 @@ export const RangeBarChart = ({
   xTitle,
   yTitle,
   referenceLines,
+  referenceLinesInTooltip,
   referenceBands,
   showLegend,
   legendPosition = 'top',
@@ -213,13 +214,20 @@ export const RangeBarChart = ({
     return (
       <TooltipCard
         title={label}
-        rows={row.ranges
-          .filter((r) => visible(r.series))
-          .map((r) => ({
-            name: series[r.series].name,
-            value: `${formatDate(r.start)} – ${formatDate(r.end)}`,
-            color: color(r.series),
-          }))}
+        rows={[
+          ...row.ranges
+            .filter((r) => visible(r.series))
+            .map((r) => ({
+              name: series[r.series].name,
+              value: `${formatDate(r.start)} – ${formatDate(r.end)}`,
+              color: color(r.series),
+            })),
+          ...referenceRows(
+            { referenceLines, referenceLinesInTooltip },
+            labels.referenceLine,
+            formatDate
+          ),
+        ]}
       />
     );
   };
