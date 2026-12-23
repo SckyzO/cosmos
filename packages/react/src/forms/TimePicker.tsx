@@ -309,7 +309,8 @@ export function TimePicker({
           aria-activedescendant={
             open && times[active] !== undefined ? `${listboxId}-${active}` : undefined
           }
-          aria-invalid={error ? true : undefined}
+          // Without `error`, the caller's own: one message can cover several fields.
+          aria-invalid={error ? true : rest['aria-invalid']}
           aria-describedby={
             [...help.describedBy, describedBy].filter(Boolean).join(' ') || undefined
           }
