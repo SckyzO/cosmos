@@ -236,6 +236,8 @@ export function TimePicker({
         e.preventDefault();
         pick(times[active]);
       } else {
+        // What is no time goes back to the value: a form must not leave with it unseen.
+        if (text.parse(draft, false) === null) e.preventDefault();
         settle();
         setOpen(false);
       }
