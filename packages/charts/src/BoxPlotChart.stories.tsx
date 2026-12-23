@@ -27,6 +27,7 @@ import {
   resolveColor,
   surface,
   tooltipCard,
+  tooltipRows,
 } from './storybook-recharts';
 import { ChartLabelsProvider } from './ChartLabelsProvider';
 import { frenchChartLabels } from './locales/fr';
@@ -255,6 +256,17 @@ export const ReferenceLinesChecks: Story = {
     await waitFor(() =>
       expect(referenceLabels(context.canvasElement)).toEqual(['Budget 200 ms', 'Fast'])
     );
+  },
+};
+
+/** `referenceLinesInTooltip` lists the lines under the five numbers. */
+export const ReferenceLinesInTooltip: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...ReferenceLines.args, referenceLinesInTooltip: true },
+  play: async ({ canvasElement }) => {
+    await openTooltip(canvasElement, 0.5);
+    await expect(tooltipRows(canvasElement).slice(-1)).toEqual(['Budget 200 ms200 ms']);
+    await closeTooltip(canvasElement);
   },
 };
 

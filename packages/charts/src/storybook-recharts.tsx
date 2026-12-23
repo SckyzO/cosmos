@@ -248,6 +248,10 @@ export const legendTexts = (root: HTMLElement) =>
 export const tooltipCard = (root: HTMLElement) =>
   root.querySelector<HTMLElement>('.recharts-tooltip-wrapper [role="status"]');
 
+/** The rows of the tooltip card, each as its name then its value. */
+export const tooltipRows = (root: HTMLElement) =>
+  [...(tooltipCard(root)?.querySelectorAll('li') ?? [])].map((li) => li.textContent);
+
 /** Moves the pointer over the plot, at `xRatio` of the chart's width. */
 export const hoverPlot = (root: HTMLElement, xRatio = 0.5) => {
   const svg = surface(root);

@@ -13,6 +13,7 @@ import {
   referenceLineEls,
   surface,
   tooltipCard,
+  tooltipRows,
 } from './storybook-recharts';
 import { ChartLabelsProvider } from './ChartLabelsProvider';
 import { frenchChartLabels } from './locales/fr';
@@ -340,6 +341,58 @@ export const ThresholdChecks: Story = {
     await expect(getComputedStyle(line).stroke).toBe(warn);
     await expect(line.getAttribute('stroke-width')).toBe('1');
     await expect(line.getAttribute('stroke-dasharray')).toBe('3 3');
+  },
+};
+
+/**
+ * `referenceLinesInTooltip` lists the thresholds under the value, each with its `name`: a small
+ * chart has no room to write them beside their lines.
+ */
+export const ThresholdsInTooltip: Story = {
+  ...Threshold,
+  args: {
+    ...Threshold.args,
+    referenceLines: [
+      { value: 90, name: 'Warning', intent: 'warning', dashed: true },
+      { value: 95, name: 'Critical', intent: 'danger', dashed: true },
+    ],
+    referenceLinesInTooltip: true,
+  },
+};
+
+export const ThresholdsInTooltipChecks: Story = {
+  ...ThresholdsInTooltip,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement }) => {
+    await openTooltip(canvasElement, 0.99);
+    await expect(tooltipRows(canvasElement)).toEqual(['Memory86%', 'Warning90%', 'Critical95%']);
+    await expect(canvasElement.querySelector('.recharts-reference-label')).toBeNull();
+    await closeTooltip(canvasElement);
+  },
+};
+
+/** A line outside the scale is not drawn, and the tooltip still gives its value. The bars do the same. */
+export const ThresholdOutsideTheScaleIsInTheTooltip: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...ThresholdsInTooltip.args, max: 92 },
+  render: (args) => (
+    <>
+      <div data-testid="line">
+        <Sparkline {...args} />
+      </div>
+      <div data-testid="bar">
+        <Sparkline {...args} variant="bar" />
+      </div>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const id of ['line', 'bar']) {
+      const chart = canvasElement.querySelector(`[data-testid="${id}"]`) as HTMLElement;
+      await openTooltip(chart, 0.99);
+      await expect(tooltipRows(chart)).toEqual(['Memory86%', 'Warning90%', 'Critical95%']);
+      await expect(referenceLineEls(chart)).toHaveLength(1);
+      await closeTooltip(chart);
+    }
   },
 };
 
