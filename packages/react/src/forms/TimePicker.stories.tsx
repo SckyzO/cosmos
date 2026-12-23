@@ -291,6 +291,26 @@ export const ErrorDescribesTheField: Story = {
   },
 };
 
+/** One message for two fields: the caller marks each invalid, and `error` still marks its own. */
+export const CallerMarksTheFieldInvalid: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <>
+      <TimePicker label="Start" aria-invalid aria-describedby="window-error" />
+      <TimePicker label="End" aria-invalid={false} error="Pick an end time." />
+      <TimePicker label="Reminder" />
+      <p id="window-error">The end is before the start.</p>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const start = field(canvas, 'Start');
+    await expect(start).toHaveAttribute('aria-invalid', 'true');
+    await expect(start).toHaveAccessibleDescription('The end is before the start.');
+    await expect(field(canvas, 'End')).toHaveAttribute('aria-invalid', 'true');
+    await expect(field(canvas, 'Reminder')).not.toHaveAttribute('aria-invalid');
+  },
+};
+
 /** With `labelSpace`, the time's field sits level with its date's. */
 export const TimeLinesUpWithItsDate: Story = {
   ...TimeNextToItsDate,
