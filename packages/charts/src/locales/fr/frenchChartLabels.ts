@@ -18,6 +18,7 @@ export const frenchChartLabels: ChartLabels = {
     gauge: 'Jauge',
     gaugeName: (name, value) => `${name}\u202f: ${value}`,
     cellName: (row, title, value) => `${row ? `${row}, ` : ''}${title}\u202f: ${value}`,
+    referenceLine: 'Ligne de référence',
   },
   barChart: { name: (series) => `Histogramme\u202f: ${series}` },
   boxPlotChart: {

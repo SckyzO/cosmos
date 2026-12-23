@@ -1,6 +1,7 @@
 import { ReferenceArea, ReferenceLine } from 'recharts';
 import type { ChartReferenceProps } from '../types';
 import { TEXT_SIZE } from './axes';
+import type { TooltipRow } from './ChartTooltip';
 import { BORDER, INTENT_COLORS, MUTED } from './colors';
 
 type ReferenceOptions = ChartReferenceProps & {
@@ -83,6 +84,28 @@ export const referenceMarks = ({
     )),
   ];
 };
+
+/**
+ * The tooltip rows of a chart's `referenceLines`, in their order, to list under the series; none
+ * unless `referenceLinesInTooltip` is set. `format` is the one of the axis the lines sit on, and
+ * `fallback` names a line that has neither a `name` nor a `label`.
+ */
+export const referenceRows = (
+  {
+    referenceLines = [],
+    referenceLinesInTooltip = false,
+  }: Pick<ChartReferenceProps, 'referenceLines' | 'referenceLinesInTooltip'>,
+  fallback: string,
+  format: (value: number) => string = String
+): TooltipRow[] =>
+  referenceLinesInTooltip
+    ? referenceLines.map((line) => ({
+        name: line.name || line.label || fallback,
+        value: format(line.value),
+        color: INTENT_COLORS[line.intent ?? 'neutral'],
+        stroke: line.dashed ? 'dashed' : 'solid',
+      }))
+    : [];
 
 /**
  * The line the two sides of a mirrored chart share: zero on `axis` (`x`, or `y`

@@ -3,8 +3,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ReferenceLine } from 'recharts';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { BumpChart } from './BumpChart';
+import { ChartLabelsProvider } from './ChartLabelsProvider';
 import { SERIES_FALLBACKS } from './core/colors';
 import { LineAreaChart } from './LineAreaChart';
+import { frenchChartLabels } from './locales/fr';
 import {
   axisTitles,
   bandSpan,
@@ -34,6 +36,8 @@ import {
   surface,
   tickTexts,
   tooltipCard,
+  tooltipRows,
+  hoverPlot,
 } from './storybook-recharts';
 
 const HOURS = ['00h', '03h', '06h', '09h', '12h', '15h', '18h', '21h', '24h'];
@@ -402,6 +406,123 @@ export const SeriesStylesChecks: Story = {
     await expect(step.getAttribute('d')).not.toContain('C');
     await expect(solid.getAttribute('d')).toContain('C');
     await expect(dashed.getAttribute('d')).toContain('C');
+  },
+};
+
+/**
+ * `referenceLinesInTooltip` lists the reference lines under the values of the point: hover the
+ * chart to read the memory in use, then each threshold with its color and its value, written by
+ * `formatValue` like the axis. `name` names a line in the tooltip when its `label` says more, or
+ * when it has none.
+ */
+export const ReferenceLinesInTooltip: Story = {
+  args: {
+    series: [{ name: 'Memory used', data: [71, 74, 78, 83, 88, 92, 93, 90, 86] }],
+    categories: HOURS,
+    min: 60,
+    max: 100,
+    formatValue: (v) => `${v} %`,
+    referenceLines: [
+      { value: 90, name: 'Warning', label: 'Warning 90 %', intent: 'warning', dashed: true },
+      { value: 95, name: 'Critical', label: 'Critical 95 %', intent: 'danger', dashed: true },
+    ],
+    referenceLinesInTooltip: true,
+  },
+};
+
+export const ReferenceLinesInTooltipChecks: Story = {
+  ...ReferenceLinesInTooltip,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement }) => {
+    await openTooltip(canvasElement, 0.99);
+    await expect(tooltipRows(canvasElement)).toEqual([
+      'Memory used86 %',
+      'Warning90 %',
+      'Critical95 %',
+    ]);
+    // The chip of a threshold is a stroke in the color of its line, the series' one a disc.
+    const chips = [...(tooltipCard(canvasElement)?.querySelectorAll('li > [aria-hidden]') ?? [])];
+    const colors = referenceLineEls(canvasElement).map((line) => getComputedStyle(line).stroke);
+    await expect(chips.map((chip) => getComputedStyle(chip).height)).toEqual([
+      '10px',
+      '2px',
+      '2px',
+    ]);
+    await expect(getComputedStyle(chips[1]).backgroundImage).toContain(colors[0]);
+    await expect(getComputedStyle(chips[2]).backgroundImage).toContain(colors[1]);
+    await expect(colors[0]).not.toBe(colors[1]);
+    await closeTooltip(canvasElement);
+  },
+};
+
+/** Off by default: the tooltip of a chart with reference lines lists its series alone. */
+export const ReferenceLinesStayOutOfTheTooltipByDefault: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...ReferenceLinesInTooltip.args, referenceLinesInTooltip: undefined },
+  play: async ({ canvasElement }) => {
+    await openTooltip(canvasElement, 0.99);
+    await expect(tooltipRows(canvasElement)).toEqual(['Memory used86 %']);
+    await closeTooltip(canvasElement);
+  },
+};
+
+/** A line takes its `label` when it has no `name`, and a generic name, a label, when it has neither. */
+export const ReferenceLinesInTooltipWithoutAName: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    ...ReferenceLinesInTooltip.args,
+    referenceLines: [{ value: 80, label: 'Budget' }, { value: 90 }],
+  },
+  render: (args) => (
+    <>
+      <div data-testid="english">
+        <LineAreaChart {...args} />
+      </div>
+      <ChartLabelsProvider labels={frenchChartLabels}>
+        <div data-testid="french">
+          <LineAreaChart {...args} />
+        </div>
+      </ChartLabelsProvider>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const [id, fallback] of [
+      ['english', 'Reference line'],
+      ['french', 'Ligne de référence'],
+    ]) {
+      const chart = within(canvasElement).getByTestId(id);
+      await openTooltip(chart, 0.99);
+      await expect(tooltipRows(chart)).toEqual([
+        'Memory used86 %',
+        'Budget80 %',
+        `${fallback}90 %`,
+      ]);
+      await closeTooltip(chart);
+    }
+  },
+};
+
+/**
+ * A point where no series has a value has no tooltip, thresholds or not; one where a series lacks
+ * its value lists the others, then the thresholds.
+ */
+export const ReferenceLinesInTooltipWithMissingValues: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    ...ReferenceLinesInTooltip.args,
+    series: [
+      { name: 'cn001', data: [71, 74, 78, 83, 88, 92, 93, 90] },
+      { name: 'cn002', data: [70, 72, 75, 79] },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    await openTooltip(canvasElement, 0.55);
+    await expect(tooltipRows(canvasElement)).toEqual(['cn00188 %', 'Warning90 %', 'Critical95 %']);
+    await waitFor(() => {
+      hoverPlot(canvasElement, 0.99);
+      expect(tooltipCard(canvasElement)).toBeNull();
+    });
+    await closeTooltip(canvasElement);
   },
 };
 

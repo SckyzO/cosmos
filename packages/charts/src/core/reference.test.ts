@@ -1,7 +1,7 @@
 import { ReferenceArea, ReferenceLine } from 'recharts';
 import { describe, expect, it } from 'vitest';
 import { INTENT_COLORS } from './colors';
-import { referenceMarks } from './reference';
+import { referenceMarks, referenceRows } from './reference';
 
 const props = (mark: { props: unknown }) => mark.props as Record<string, unknown>;
 
@@ -89,5 +89,34 @@ describe('referenceMarks', () => {
     });
     expect(props(line)).toMatchObject({ ifOverflow: 'discard' });
     expect(props(band)).toMatchObject({ ifOverflow: 'extendDomain', fillOpacity: 0.14 });
+  });
+});
+
+describe('referenceRows', () => {
+  const referenceLines = [
+    { value: 90, name: 'Warning', label: 'Warning 90 %', intent: 'warning', dashed: true },
+    { value: 95, label: 'Critical', intent: 'danger' },
+    { value: 50 },
+  ] as const;
+
+  it('gives no row unless the chart asks for them', () => {
+    expect(referenceRows({ referenceLines: [...referenceLines] }, 'Reference line')).toEqual([]);
+  });
+
+  it('gives no row to a chart with no line', () => {
+    expect(referenceRows({ referenceLinesInTooltip: true }, 'Reference line')).toEqual([]);
+  });
+
+  it('names each line by its name, its label, then the fallback, with its color and value', () => {
+    const rows = referenceRows(
+      { referenceLines: [...referenceLines], referenceLinesInTooltip: true },
+      'Reference line',
+      (v) => `${v} %`
+    );
+    expect(rows).toEqual([
+      { name: 'Warning', value: '90 %', color: INTENT_COLORS.warning, stroke: 'dashed' },
+      { name: 'Critical', value: '95 %', color: INTENT_COLORS.danger, stroke: 'solid' },
+      { name: 'Reference line', value: '50 %', color: INTENT_COLORS.neutral, stroke: 'solid' },
+    ]);
   });
 });

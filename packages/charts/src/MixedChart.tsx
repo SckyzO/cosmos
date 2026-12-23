@@ -21,7 +21,7 @@ import { hasNoData, safeId, seriesKey, toRows } from './core/data';
 import { ChartEmpty, ChartSkeleton, frameProps } from './core/frame';
 import { MIXED_CHART_LABELS, type MixedChartLabels, type CommonChartLabels } from './core/labels';
 import { useChartLabels } from './core/labelsContext';
-import { referenceMarks } from './core/reference';
+import { referenceMarks, referenceRows } from './core/reference';
 import { isOuterInStack, roundedBarShape } from './core/roundedBar';
 import type {
   ChartAxisTitleProps,
@@ -97,6 +97,7 @@ export const MixedChart = ({
   yTitle,
   yRightTitle,
   referenceLines,
+  referenceLinesInTooltip,
   referenceBands,
   showLegend,
   legendPosition = 'top',
@@ -128,15 +129,22 @@ export const MixedChart = ({
     return (
       <TooltipCard
         title={label}
-        rows={payload.map((item) => {
-          const s = series[Number(String(item.dataKey).slice(1))];
-          const format = formatters[axisOf(s)] ?? String;
-          return {
-            name: String(item.name),
-            value: format(Number(item.value)),
-            color: String(item.color),
-          };
-        })}
+        rows={[
+          ...payload.map((item) => {
+            const s = series[Number(String(item.dataKey).slice(1))];
+            const format = formatters[axisOf(s)] ?? String;
+            return {
+              name: String(item.name),
+              value: format(Number(item.value)),
+              color: String(item.color),
+            };
+          }),
+          ...referenceRows(
+            { referenceLines, referenceLinesInTooltip },
+            labels.referenceLine,
+            formatters[sides[0]]
+          ),
+        ]}
       />
     );
   };

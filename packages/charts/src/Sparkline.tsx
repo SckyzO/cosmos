@@ -8,7 +8,7 @@ import { hasNoData, safeId } from './core/data';
 import { ChartEmpty, ChartSkeleton, frameProps } from './core/frame';
 import { SPARKLINE_LABELS, type SparklineLabels, type CommonChartLabels } from './core/labels';
 import { useChartLabels } from './core/labelsContext';
-import { referenceMarks } from './core/reference';
+import { referenceMarks, referenceRows } from './core/reference';
 import { roundedBarShape } from './core/roundedBar';
 import type { ChartLoadingProps, ChartProps, ChartReferenceProps } from './types';
 
@@ -47,12 +47,17 @@ export type SparklineProps = ChartProps &
     max?: number;
     /**
      * Lines across the plot at a value, such as the level a metric warns at:
-     * `{ value, label?, intent?, dashed? }`, as on the other charts. Two differences: they are
+     * `{ value, label?, name?, intent?, dashed? }`, as on the other charts. Two differences: they are
      * thin (1 wide, dashed `3 3`) to suit a small chart, and they never move the scale. A line
      * outside the scale (of the values drawn, or the pinned `min` and `max`) is not drawn. There are no
      * bands.
      */
     referenceLines?: ChartReferenceProps['referenceLines'];
+    /**
+     * List the reference lines in the tooltip, under the value: the name of each, its color and its
+     * value through `formatValue`. A line outside the scale is not drawn but is listed. Default off.
+     */
+    referenceLinesInTooltip?: ChartReferenceProps['referenceLinesInTooltip'];
     /** The texts it writes, over `ChartLabelsProvider`'s `sparkline` and `chart` and the English defaults. */
     labels?: Partial<CommonChartLabels & SparklineLabels>;
   };
@@ -68,6 +73,7 @@ export const Sparkline = ({
   min,
   max,
   referenceLines,
+  referenceLinesInTooltip,
   labels: ownLabels,
   loading,
   ariaLabel,
@@ -85,6 +91,11 @@ export const Sparkline = ({
   if (hasNoData([{ data }])) {
     return <ChartEmpty message={labels.empty} ariaLabel={name} height={height} width={width} />;
   }
+  const references = referenceRows(
+    { referenceLines, referenceLinesInTooltip },
+    labels.referenceLine,
+    formatValue
+  );
   const points = averaged(data, buckets);
   if (variant === 'bar') {
     const fillFor = (value: number) => (value < 0 ? ERROR : undefined);
@@ -101,7 +112,14 @@ export const Sparkline = ({
         <XAxis hide dataKey="i" />
         <YAxis hide domain={[min ?? Math.min(0, ...finite), max ?? Math.max(0, ...finite)]} />
         <Tooltip
-          content={<ChartTooltip format={formatValue} hideTitle colorOf={fillFor} />}
+          content={
+            <ChartTooltip
+              format={formatValue}
+              hideTitle
+              colorOf={fillFor}
+              references={references}
+            />
+          }
           cursor={{ fill: BORDER, fillOpacity: 0.35 }}
           offset={12}
           allowEscapeViewBox={{ x: true, y: true }}
@@ -139,7 +157,7 @@ export const Sparkline = ({
       {/* The scale fits the data unless pinned. */}
       <YAxis hide domain={[min ?? 'dataMin', max ?? 'dataMax']} />
       <Tooltip
-        content={<ChartTooltip format={formatValue} hideTitle />}
+        content={<ChartTooltip format={formatValue} hideTitle references={references} />}
         cursor={false}
         offset={12}
         allowEscapeViewBox={{ x: true, y: true }}

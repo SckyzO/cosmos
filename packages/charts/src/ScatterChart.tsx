@@ -24,7 +24,7 @@ import {
   type ScatterChartLabels,
 } from './core/labels';
 import { useChartLabels } from './core/labelsContext';
-import { referenceMarks } from './core/reference';
+import { referenceMarks, referenceRows } from './core/reference';
 import type { ChartLegendProps, ChartLoadingProps, ChartProps, ChartReferenceProps } from './types';
 
 export type ScatterPoint = {
@@ -97,6 +97,7 @@ const XYChart = ({
   xTitle,
   yTitle,
   referenceLines,
+  referenceLinesInTooltip,
   referenceBands,
   showLegend,
   legendPosition = 'top',
@@ -134,6 +135,11 @@ const XYChart = ({
           ...(bubbles && point.z !== undefined
             ? [{ name: bubbles.sizeTitle, value: bubbles.formatSize(point.z), color: none }]
             : []),
+          ...referenceRows(
+            { referenceLines, referenceLinesInTooltip },
+            labels.referenceLine,
+            formatY
+          ),
         ]}
       />
     );

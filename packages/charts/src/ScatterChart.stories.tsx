@@ -27,6 +27,7 @@ import {
   surface,
   tickTexts,
   tooltipCard,
+  tooltipRows,
 } from './storybook-recharts';
 import { ChartLabelsProvider } from './ChartLabelsProvider';
 import { frenchChartLabels } from './locales/fr';
@@ -290,10 +291,6 @@ const leaveFirstPoint = async (root: HTMLElement) => {
   await closeTooltip(root);
 };
 
-// The lines of the tooltip: the series name, then one per measure.
-const tooltipRows = (root: HTMLElement) =>
-  [...(tooltipCard(root)?.querySelectorAll('li') ?? [])].map((li) => li.textContent);
-
 /**
  * The legend and the tooltip are React text: series names, point labels and
  * axis titles with markup show as written.
@@ -361,6 +358,26 @@ export const TooltipFormatsTheMeasures: Story = {
       'DC1 Paris',
       'CPU load40 %',
       'p95 latency85 ms',
+    ]);
+    await leaveFirstPoint(canvasElement);
+  },
+};
+
+/** `referenceLinesInTooltip` lists the lines under the measures, in the format of the vertical axis. */
+export const ReferenceLinesInTooltip: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    ...TooltipFormatsTheMeasures.args,
+    referenceLines: [{ value: 90, label: 'SLO', intent: 'danger' }],
+    referenceLinesInTooltip: true,
+  },
+  play: async ({ canvasElement }) => {
+    await hoverFirstPoint(canvasElement);
+    await expect(tooltipRows(canvasElement)).toEqual([
+      'DC1 Paris',
+      'CPU load40 %',
+      'p95 latency85 ms',
+      'SLO90 ms',
     ]);
     await leaveFirstPoint(canvasElement);
   },

@@ -31,6 +31,8 @@ import {
   surface,
   tickTexts,
   tooltipCard,
+  tooltipRows,
+  openTooltip,
 } from './storybook-recharts';
 
 // Fixed dates (UTC, October 2026) keep the stories and their tests deterministic.
@@ -264,6 +266,17 @@ export const ReferenceLinesChecks: Story = {
       expect(referenceBandEls(canvasElement)).toHaveLength(1);
     });
     await waitFor(() => expect(referenceLabels(canvasElement)).toEqual(['Change freeze', 'Now']));
+  },
+};
+
+/** `referenceLinesInTooltip` lists the lines under the ranges, their time written by `formatDate`. */
+export const ReferenceLinesInTooltip: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...ReferenceLines.args, referenceLinesInTooltip: true },
+  play: async ({ canvasElement }) => {
+    await openTooltip(canvasElement, 0.5);
+    await expect(tooltipRows(canvasElement).slice(-1)).toEqual(['Now14 Oct, 12:00']);
+    await closeTooltip(canvasElement);
   },
 };
 

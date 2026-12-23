@@ -29,6 +29,7 @@ import {
   themeColor,
   tickTexts,
   tooltipCard,
+  tooltipRows,
 } from './storybook-recharts';
 
 const EVERY_2H = Array.from({ length: 12 }, (_, i) => `${String(i * 2).padStart(2, '0')}:00`);
@@ -360,6 +361,23 @@ export const ReferenceLinesChecks: Story = {
     await waitFor(() =>
       expect(referenceLabels(context.canvasElement)).toEqual(['Budget 20', 'Expected'])
     );
+  },
+};
+
+/** The tooltip writes a line in the format of the axis it reads, here the right one. */
+export const ReferenceLinesInTooltip: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    ...RightAxisOnly.args,
+    formatValue: (v) => `${v} left`,
+    formatRightValue: (v) => `${v} right`,
+    referenceLines: [{ value: 260, label: 'Target' }],
+    referenceLinesInTooltip: true,
+  },
+  play: async ({ canvasElement }) => {
+    await openTooltip(canvasElement, 0.5);
+    await expect(tooltipRows(canvasElement).slice(-1)).toEqual(['Target260 right']);
+    await closeTooltip(canvasElement);
   },
 };
 

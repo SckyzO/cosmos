@@ -33,6 +33,7 @@ import {
   themeColor,
   tickTexts,
   tooltipCard,
+  tooltipRows,
 } from './storybook-recharts';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'];
@@ -216,6 +217,21 @@ const PYRAMID = {
  */
 export const Mirrored: Story = {
   args: { ...PYRAMID, series: [...PYRAMID.series], categories: [...PYRAMID.categories] },
+};
+
+/** On a mirrored chart the tooltip gives a line on the first side without its sign, as the axis does. */
+export const MirroredReferenceLinesInTooltip: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    ...Mirrored.args,
+    referenceLines: [{ value: -10, label: 'Limit' }],
+    referenceLinesInTooltip: true,
+  },
+  play: async ({ canvasElement }) => {
+    await openTooltip(canvasElement, 0.5);
+    await expect(tooltipRows(canvasElement).slice(-1)).toEqual(['Limit10 k']);
+    await closeTooltip(canvasElement);
+  },
 };
 
 // Asserts no tick label of the chart in `root` is cut by its edge: the axis made room for them.
@@ -814,6 +830,21 @@ export const HorizontalReferenceLinesChecks: Story = {
     await waitFor(() =>
       expect(referenceLabels(context.canvasElement)).toEqual(['Capacity 40', 'Target'])
     );
+  },
+};
+
+/** `referenceLinesInTooltip` lists the lines under the series, in the format of the value axis. */
+export const HorizontalReferenceLinesInTooltip: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    ...HorizontalReferenceLines.args,
+    formatValue: (v) => `${v} racks`,
+    referenceLinesInTooltip: true,
+  },
+  play: async ({ canvasElement }) => {
+    await openTooltip(canvasElement, 0.5);
+    await expect(tooltipRows(canvasElement).slice(-1)).toEqual(['Capacity 4040 racks']);
+    await closeTooltip(canvasElement);
   },
 };
 

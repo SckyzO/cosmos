@@ -19,7 +19,7 @@ import { ChartEmpty, ChartSkeleton, frameProps } from './core/frame';
 import { BAR_CHART_LABELS, type BarChartLabels, type CommonChartLabels } from './core/labels';
 import { useChartLabels } from './core/labelsContext';
 import { absolute, mirrorSeries, symmetricDomain } from './core/mirror';
-import { centralAxis, referenceMarks } from './core/reference';
+import { centralAxis, referenceMarks, referenceRows } from './core/reference';
 import { isOuterInStack, roundedBarShape } from './core/roundedBar';
 import type {
   ChartAxisTitleProps,
@@ -85,6 +85,7 @@ export const BarChart = ({
   xTitle,
   yTitle,
   referenceLines,
+  referenceLinesInTooltip,
   referenceBands,
   showLegend,
   legendPosition = 'top',
@@ -130,6 +131,11 @@ export const BarChart = ({
       : undefined;
   // The labels and the tooltip of a mirrored chart read the magnitude, with no sign.
   const format = mirrored ? absolute(formatValue) : formatValue;
+  const references = referenceRows(
+    { referenceLines, referenceLinesInTooltip },
+    labels.referenceLine,
+    format
+  );
   const piled = stacked || mirrored;
   const shown = series.map((_, i) => seriesKey(i)).filter((key) => !hidden.hidden.has(key));
   return (
@@ -189,7 +195,7 @@ export const BarChart = ({
       )}
       {(showLegend ?? series.length > 1) && <Legend {...legendProps(legendPosition, hidden)} />}
       <Tooltip
-        content={<ChartTooltip format={format} colorOf={fillFor} />}
+        content={<ChartTooltip format={format} colorOf={fillFor} references={references} />}
         cursor={{ fill: BORDER, fillOpacity: 0.35, radius: 8 }}
         animationDuration={150}
       />

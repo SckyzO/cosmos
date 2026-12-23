@@ -35,6 +35,11 @@ export type ChartReferenceLine = {
   value: number;
   /** Written next to the line, as plain text: markup in it shows as written. */
   label?: string;
+  /**
+   * Names the line in the tooltip (`referenceLinesInTooltip`), for a line with no `label` drawn or
+   * whose `label` already says the value. Default: `label`, then the text `Reference line`.
+   */
+  name?: string;
   /** `neutral` (default) is the muted text color; the others are the theme's status colors. */
   intent?: ChartIntent;
   /** Draw the line dashed. Default solid. */
@@ -62,6 +67,12 @@ export type ChartReferenceProps = {
    * right one when no series is on the left). Drawn above the series.
    */
   referenceLines?: ChartReferenceLine[];
+  /**
+   * List the reference lines in the tooltip, under the values of the point: the name of each, its
+   * color and its value, written like the other values of the tooltip that are on its axis.
+   * Default off.
+   */
+  referenceLinesInTooltip?: boolean;
   /** Bands across the plot between two values of the value axis, behind the series. Same axis rules as `referenceLines`. */
   referenceBands?: ChartReferenceBand[];
 };

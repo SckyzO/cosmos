@@ -21,6 +21,8 @@ export type CommonChartLabels = {
    * string for none), its column or day, and its formatted value. Default `${row}, ${title}: ${value}`.
    */
   cellName: (row: string, title: string, value: string) => string;
+  /** The row of a reference line with no `name` nor `label`, in the tooltip (`referenceLinesInTooltip`). Default `Reference line`. */
+  referenceLine: string;
 };
 
 /** `BarChart`. `series` in the names is the series names, joined with `, `. */
@@ -324,6 +326,7 @@ export const COMMON_CHART_LABELS: CommonChartLabels = {
   gauge: 'Gauge',
   gaugeName: (name, value) => `${name}: ${value}`,
   cellName: (row, title, value) => `${row ? `${row}, ` : ''}${title}: ${value}`,
+  referenceLine: 'Reference line',
 };
 
 export const BAR_CHART_LABELS: BarChartLabels = {

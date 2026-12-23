@@ -14,7 +14,24 @@ const card: CSSProperties = {
 };
 
 /** A tooltip row: a chip, a name, a value. */
-export type TooltipRow = { name: string; value: ReactNode; color: string };
+export type TooltipRow = {
+  name: string;
+  value: ReactNode;
+  color: string;
+  /** The chip of a reference line, a stroke as the plot draws it. Default: the disc of a series. */
+  stroke?: 'solid' | 'dashed';
+};
+
+const chipOf = ({ color, stroke }: TooltipRow): CSSProperties =>
+  stroke === undefined
+    ? { height: '0.625rem', borderRadius: '50%', background: color }
+    : {
+        height: '2px',
+        background:
+          stroke === 'dashed'
+            ? `linear-gradient(90deg, ${color} 40%, transparent 40% 60%, ${color} 60%)`
+            : color,
+      };
 
 /**
  * The tooltip card of every chart. A polite live region, as Recharts
@@ -41,16 +58,7 @@ export const TooltipCard = ({ title, rows }: { title?: ReactNode; rows: TooltipR
       >
         {rows.map((row, i) => (
           <li key={i} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <span
-              aria-hidden
-              style={{
-                flexShrink: 0,
-                width: '0.625rem',
-                height: '0.625rem',
-                borderRadius: '50%',
-                background: row.color,
-              }}
-            />
+            <span aria-hidden style={{ flexShrink: 0, width: '0.625rem', ...chipOf(row) }} />
             <span style={{ color: MUTED }}>{row.name}</span>
             <span
               style={{
@@ -76,6 +84,8 @@ type ChartTooltipProps = Partial<TooltipContentProps> & {
   hideTitle?: boolean;
   /** The color of a row's chip from its value and the index of the point, when a bar has a color of its own. `undefined` keeps the series color. */
   colorOf?: (value: number, index: number) => string | undefined;
+  /** Rows under the series: the reference lines (`referenceRows`). */
+  references?: TooltipRow[];
 };
 
 /** `<Tooltip content={<ChartTooltip />} />`: the card for the series at the point under the cursor. */
@@ -86,6 +96,7 @@ export const ChartTooltip = ({
   format = String,
   hideTitle,
   colorOf,
+  references = [],
   activeIndex,
 }: ChartTooltipProps) => {
   if (!active || !payload?.length) return null;
@@ -96,5 +107,5 @@ export const ChartTooltip = ({
       colorOf?.(Number(item.value), Number(activeIndex)) ??
       String(item.color ?? item.payload?.fill ?? item.fill),
   }));
-  return <TooltipCard title={hideTitle ? undefined : label} rows={rows} />;
+  return <TooltipCard title={hideTitle ? undefined : label} rows={[...rows, ...references]} />;
 };
