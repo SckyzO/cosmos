@@ -340,6 +340,43 @@ export const EnterTakesWhatWasTyped: Story = {
   },
 };
 
+const submitted = fn();
+
+/** Enter submits the form with the time typed, but not when the text is no time. */
+export const EnterOnNoTimeKeepsTheForm: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { name: 'start', hourCycle: 'h23', defaultValue: '09:00' },
+  render: (args) => (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        submitted(new FormData(e.currentTarget).get('start'));
+      }}
+    >
+      <TimePicker {...args} />
+      <button type="submit">Save</button>
+    </form>
+  ),
+  play: async ({ canvas }) => {
+    submitted.mockClear();
+    const input = field(canvas, 'Time');
+    await userEvent.clear(input);
+    await userEvent.type(input, '24:00{Enter}');
+    await expect(submitted).not.toHaveBeenCalled();
+    await expect(input).toHaveFocus();
+
+    await userEvent.clear(input);
+    await userEvent.type(input, '8{Enter}');
+    await expect(submitted).toHaveBeenCalledTimes(1);
+    await expect(submitted).toHaveBeenLastCalledWith('08:00');
+
+    await userEvent.clear(input);
+    await userEvent.type(input, '{Enter}');
+    await expect(submitted).toHaveBeenCalledTimes(2);
+    await expect(submitted).toHaveBeenLastCalledWith('');
+  },
+};
+
 /** The form value follows the field: none from a disabled one, and to the form it names. */
 export const FormValueFollowsTheField: Story = {
   tags: ['!dev', '!autodocs'],
