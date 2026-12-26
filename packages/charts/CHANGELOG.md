@@ -5,6 +5,13 @@ All notable changes to `@sckyzo/cosmos-charts` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.19.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-charts@0.18.1...@sckyzo/cosmos-charts@0.19.0) (2026-12-23)
+
+
+### Features
+
+* **charts:** list the reference lines in the tooltip ([7df9793](https://github.com/SckyzO/cosmos/commit/7df979346d50b1ab8ae440eb8d1bc73623603522)), refs [#793](https://github.com/SckyzO/cosmos/issues/793)
+
 ## [0.18.1](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-charts@0.18.0...@sckyzo/cosmos-charts@0.18.1) (2026-12-23)
 
 
