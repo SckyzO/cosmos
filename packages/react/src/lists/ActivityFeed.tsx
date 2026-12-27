@@ -1,7 +1,9 @@
 import { clsx } from 'clsx';
 import {
   Children,
+  createContext,
   isValidElement,
+  useContext,
   type ComponentType,
   type ReactNode,
   type ComponentPropsWithRef,
@@ -51,6 +53,36 @@ const INTENT_BG: Record<ActivityFeedIntent, string> = {
   danger: 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300',
 };
 
+export type ActivityFeedSize = 'sm' | 'md';
+
+// The line starts at the disc's centre, and the last row's space is taken back by the list.
+const SIZES = {
+  sm: {
+    list: '-mb-2.5',
+    row: 'pb-2.5',
+    line: 'inset-s-3.5 top-3.5',
+    halo: 'ring-2',
+    disc: 'size-7',
+    icon: 'size-3.5',
+    // The time shares the baseline of the title, and a long title can shrink or truncate.
+    body: 'items-baseline pt-0.5',
+    content: 'min-w-0',
+  },
+  md: {
+    list: '-mb-8',
+    row: 'pb-8',
+    line: 'inset-s-5 top-5',
+    halo: 'ring-8',
+    disc: 'size-10',
+    icon: 'size-5',
+    body: 'pt-1.5',
+    content: undefined,
+  },
+} satisfies Record<ActivityFeedSize, Record<string, string | undefined>>;
+
+// The size of the list reaches its items without a prop on each of them, wrapped ones included.
+const SizeContext = createContext<ActivityFeedSize>('md');
+
 // ── Item ─────────────────────────────────────────────────────────────────────
 
 export type ActivityFeedItemProps = ComponentPropsWithRef<'li'> & {
@@ -76,33 +108,40 @@ function ActivityFeedItem({
   ref,
   ...rest
 }: ActivityFeedItemProps) {
+  const size = SIZES[useContext(SizeContext)];
   return (
     <li ref={ref} className={className} {...rest}>
-      <div className="relative pb-8">
+      <div className={clsx('relative', size.row)}>
         {!__isLast && (
           <span
             aria-hidden
-            className="inset-s-5 absolute top-5 -ms-px h-full w-0.5 bg-gray-200 dark:bg-white/10"
+            className={clsx('absolute -ms-px h-full w-0.5 bg-gray-200 dark:bg-white/10', size.line)}
           />
         )}
         <div className="relative flex space-x-3">
           <div>
             {/* An opaque disc in the panel colour sits under the tint (translucent in dark) so the
                 connector does not show through, and its ring blends with the surface. */}
-            <span className="block rounded-full bg-[var(--color-bg-panel)] ring-8 ring-[var(--color-bg-panel)]">
+            <span
+              className={clsx(
+                'block rounded-full bg-[var(--color-bg-panel)] ring-[var(--color-bg-panel)]',
+                size.halo
+              )}
+            >
               <span
                 data-slot="disc"
                 className={clsx(
-                  'flex size-10 items-center justify-center rounded-full',
+                  'flex items-center justify-center rounded-full',
+                  size.disc,
                   INTENT_BG[intent]
                 )}
               >
-                <Icon className="size-5" aria-hidden />
+                <Icon className={size.icon} aria-hidden />
               </span>
             </span>
           </div>
-          <div className="flex min-w-0 flex-1 justify-between space-x-4 pt-1.5">
-            <div>
+          <div className={clsx('flex min-w-0 flex-1 justify-between space-x-4', size.body)}>
+            <div className={size.content}>
               <div className="text-sm text-gray-500 dark:text-gray-400">{children}</div>
             </div>
             {timestamp && (
@@ -119,26 +158,34 @@ function ActivityFeedItem({
 
 export type ActivityFeedProps = Omit<ComponentPropsWithRef<'ul'>, 'children'> & {
   children: ReactNode;
+  /**
+   * `sm` is for a feed in a dashboard card: discs of 28px in place of 40px, and rows of 48px in
+   * place of 74px, at the default text size, for a title (`text-sm`) with a line of text
+   * (`text-xs`) under it. Default `md`.
+   */
+  size?: ActivityFeedSize;
 };
 
-function ActivityFeedRoot({ className, children, ref, ...rest }: ActivityFeedProps) {
+function ActivityFeedRoot({ size = 'md', className, children, ref, ...rest }: ActivityFeedProps) {
   const items = Children.toArray(children).filter(isValidElement);
   return (
-    <ul ref={ref} role="list" className={clsx('-mb-8', className)} {...rest}>
-      {items.map((child, i) => {
-        if (!isValidElement(child)) return child;
-        const isLast = i === items.length - 1;
-        // Inject __isLast without leaking TS error.
-        const props = { __isLast: isLast };
-        return (
-          <child.type
-            key={(child as { key?: string }).key ?? i}
-            {...(child.props as object)}
-            {...props}
-          />
-        );
-      })}
-    </ul>
+    <SizeContext.Provider value={size}>
+      <ul ref={ref} role="list" className={clsx(SIZES[size].list, className)} {...rest}>
+        {items.map((child, i) => {
+          if (!isValidElement(child)) return child;
+          const isLast = i === items.length - 1;
+          // Inject __isLast without leaking TS error.
+          const props = { __isLast: isLast };
+          return (
+            <child.type
+              key={(child as { key?: string }).key ?? i}
+              {...(child.props as object)}
+              {...props}
+            />
+          );
+        })}
+      </ul>
+    </SizeContext.Provider>
   );
 }
 
