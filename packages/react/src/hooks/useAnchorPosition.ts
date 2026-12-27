@@ -118,9 +118,9 @@ const withShift = (style: CSSProperties, shift: number): CSSProperties =>
  * the anchor, so an arrow can keep pointing at the anchor.
  *
  * A panel that fits neither above nor below its anchor moves back inside along the height too,
- * over the anchor, unless `keepClear`; its arrow has nothing left to point at, and
- * `--anchor-arrow` (`none`) hides it. One as tall as the screen less 16px on each side is held to
- * that height and scrolls.
+ * over the anchor, unless `keepClear`. One as tall as the screen less 16px on each side is held
+ * to that height and scrolls. Neither keeps its arrow, which would point at nothing or scroll
+ * away: `--anchor-arrow` (`none`) hides it.
  *
  * `direction` is the anchor's: in `rtl` the `start` and `end` sides and alignments swap.
  */
@@ -142,6 +142,8 @@ export function anchoredStyle(
     if (bounds.panel.height >= screen) {
       style.maxHeight = screen;
       style.overflowY = 'auto';
+      // The arrow sticks out of the panel: it would scroll with the content, half cut.
+      Object.assign(style, { '--anchor-arrow': 'none' });
     }
   }
 

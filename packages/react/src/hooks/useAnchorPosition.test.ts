@@ -295,6 +295,14 @@ describe('anchoredStyle collision handling', () => {
       expect(at(358)).toMatchObject({ top: 16, maxHeight: 358, overflowY: 'auto' });
     });
 
+    it('caps one beside the anchor too, and hides its arrow', () => {
+      expect(at(500, { side: 'right' })).toMatchObject({
+        maxHeight: 358,
+        overflowY: 'auto',
+        '--anchor-arrow': 'none',
+      });
+    });
+
     it('keeps one that must stay clear of the anchor on its side, and gives it the room', () => {
       const clear = { ...placement, keepClear: true };
       expect(at(240, clear)).toMatchObject({ top: 219, '--anchor-room': '171px' });
