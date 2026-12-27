@@ -47,9 +47,11 @@ export const OptionCard = ({
 }: OptionCardProps) => {
   const framed = action !== undefined && action !== null && action !== false;
   // The card: its border, its picked state and its lift. With an action it is the frame, which
-  // draws the ring of the radio it holds.
+  // draws the ring of the radio it holds. Its colours, shadow and lift move, never its border's
+  // width: the frame and the radio trade the border when an action comes or goes, and a border that
+  // grows from 0 would move what is below the card.
   const card = clsx(
-    'relative rounded-xl border-2 transition-all',
+    'relative rounded-xl border-2 transition-[background-color,border-color,box-shadow,translate]',
     active
       ? clsx(PICKER_SELECTED_BORDER, 'bg-brand-50 dark:bg-brand-500/10')
       : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600',
