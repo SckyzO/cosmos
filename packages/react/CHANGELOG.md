@@ -5,6 +5,24 @@ All notable changes to `@sckyzo/cosmos-react` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.21.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.20.0...@sckyzo/cosmos-react@0.21.0) (2026-12-27)
+
+
+### Features
+
+* **react:** keep the badge's words and the focus in a narrow select ([aecd18d](https://github.com/SckyzO/cosmos/commit/aecd18d06ecc9c7ee85ae98e7f672d7033653c9f))
+* **react:** let the host hold DataTable's "Show all" ([1597e38](https://github.com/SckyzO/cosmos/commit/1597e381dfcd5e25bd55ca0c4ba79195c7fc1fe5))
+* **react:** name the Modal body while it is a Tab stop ([19ea481](https://github.com/SckyzO/cosmos/commit/19ea48173936af21232d9b74413480c7b8db216f))
+
+
+### Bug Fixes
+
+* **react:** give SegmentedControl's ref to the app's first effect ([a333536](https://github.com/SckyzO/cosmos/commit/a333536e9c0edb3bf313b366bb4cd7ff34fb035b))
+* **react:** give the focus back right when a palette closes a Modal ([99a10ca](https://github.com/SckyzO/cosmos/commit/99a10ca191dab1c885322a6c5d318b15511b17a2))
+* **react:** hide the arrow of a panel that scrolls ([aed9c8c](https://github.com/SckyzO/cosmos/commit/aed9c8c1bbefda9628ebe64dde95b9f50ba0015e))
+* **react:** keep a Modal's initialFocus when a palette opens it ([bd5075d](https://github.com/SckyzO/cosmos/commit/bd5075d47d69731b329305a3785074adabd4d637))
+* **react:** keep a panel on the screen when no side has room for it ([c66e6bd](https://github.com/SckyzO/cosmos/commit/c66e6bd1bee477f91d9990b5410a35736dc67f3c))
+
 ## [0.20.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.19.0...@sckyzo/cosmos-react@0.20.0) (2026-12-27)
 
 
