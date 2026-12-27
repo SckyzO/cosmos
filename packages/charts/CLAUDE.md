@@ -11,7 +11,8 @@ are in the Charts section of `CONTRIBUTING.md`.
   `topojson-client`, which only `WorldMap` imports: a consumer who doesn't use it ships neither.
   `d3-geo` ships ESM only: the CJS build bundles it into `WorldMap.cjs` (`bundledInCjs` in
   `tsdown.config.ts`, which also fails the build on any other bundled package), and
-  `THIRD_PARTY_NOTICES.md` carries the licences of what it bundles. `tests/e2e/specs/charts-dist.spec.ts` checks both.
+  `THIRD_PARTY_NOTICES.md` carries the licences of what it bundles, under a title with the version.
+  `tests/e2e/specs/charts-dist.spec.ts` checks both.
   Built on the internal `src/core/`:
   - **Colours are CSS variables** with a hex fallback (`var(--color-brand-500, #465fff)`), only through
     `core/colors.ts`, handed to `fill` / `stroke` / `stopColor` / `cursor`. No `getComputedStyle`, no

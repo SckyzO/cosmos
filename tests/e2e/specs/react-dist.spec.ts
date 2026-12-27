@@ -1,10 +1,10 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 import { build } from 'esbuild';
+import { expectNoEscapedClass, expectNoEsModuleDefault, expectStrictCommonJs } from './built-files';
 import { expectOwnTypesPerFormat, expectSubpathOwnTypes } from './package-exports';
 
 // The published @sckyzo/cosmos-react files are plain JS: a CSS import in them
@@ -41,24 +41,12 @@ test('the CJS build loads in Node without requiring a stylesheet', () => {
   expect(JSON.parse(out)).toEqual({ css: [], hasCalendar: 'function' });
 });
 
-// The packages are `"type": "module"`, so the build reads a default import in the CommonJS files the
-// way Node does from an ES module: it is `module.exports`, even when the dependency marks itself
-// `__esModule` and puts its default in `exports.default`. Such a default would be an object where the
-// code expects a function or an extension: import the dependency's named export instead.
 test('no CommonJS file takes the default of a dependency that was an ES module', () => {
-  const require = createRequire(pkgDir);
-  const wrong: string[] = [];
-  for (const name of distFiles().filter((file) => file.endsWith('.cjs'))) {
-    const code = read(`${pkgDir}dist/${name}`);
-    for (const [, variable, dependency] of code.matchAll(
-      /^(?:let|const|var) ([\w$]+) = require\("([^".][^"]*)"\);$/gm
-    )) {
-      if (!code.includes(`${variable}.default`)) continue;
-      const loaded = require(dependency);
-      if (loaded.__esModule && 'default' in loaded) wrong.push(`${name}: ${dependency}`);
-    }
-  }
-  expect(wrong).toEqual([]);
+  expectNoEsModuleDefault(pkgDir, 'ui/Carousel.cjs: embla-carousel-react');
+});
+
+test('every CommonJS file runs in strict mode', () => {
+  expectStrictCommonJs(pkgDir);
 });
 
 test('no file imports CSS, and the Calendar stylesheet is an explicit export', () => {
@@ -103,16 +91,8 @@ test('the button recipe stays internal, and Button keeps its public names', () =
   }
 });
 
-// An app's Tailwind reads these files as text (`@source` in the README). The build writes strings in
-// double quotes, so a class holding one (`before:content-[""]`) comes out escaped, and Tailwind makes a
-// rule no element matches. Write `before:content-['']`.
 test('no class name is escaped in the built files, where Tailwind reads them', () => {
-  const escaped = distFiles().flatMap((name) =>
-    [...read(`${pkgDir}dist/${name}`).matchAll(/[\w:-]+-\[[^\]\s]*\\["'][^\]\s]*\]/g)].map(
-      ([text]) => `${name}: ${text}`
-    )
-  );
-  expect(escaped).toEqual([]);
+  expectNoEscapedClass(pkgDir);
 });
 
 test('import and require each resolve their own type declarations', () => {

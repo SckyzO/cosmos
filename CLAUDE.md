@@ -165,7 +165,7 @@ charts ───────────── storybook      (charts imports ne
   `config/tsdown/options.ts`, with the `"use client"` banner (`use-client.ts`): a file that only
   re-exports others (the entry) goes without, since Next.js refuses `export *` in a client boundary.
   In the CJS files a dependency's default import is its `module.exports`, even from a package marked
-  `__esModule`: import its named export instead (`{ StarterKit }`), or the spec below fails.
+  `__esModule`: import its named export instead (`{ StarterKit }`), or the specs below fail.
   `exports` gives `import` and `require` their own types (`index.d.ts` / `index.d.cts`).
   `tests/e2e/specs/{react,charts}-dist.spec.ts` guard both, and charts' per-wrapper files.
   **Sub-path entries** (`@sckyzo/cosmos-react/code` with `shiki`, `/editor` with Tiptap, `/map` with
@@ -244,7 +244,7 @@ and the two names are one file on macOS and Windows; it is `permissionGridModel.
   over a plain `dark:` class; add `dark:<state>:` only when a state needs its own dark color.
 - A class that needs quotes takes single ones (`before:content-['']`): the build writes strings in
   double quotes, and a `\"` in a class name of `dist` gives an app's Tailwind a rule nothing matches
-  (`react-dist.spec.ts` refuses it).
+  (`built-files.ts`, in both dist specs, refuses it).
 - Small labels use `text-2xs` (11px) / `text-3xs` (10px), never `text-[11px]` / `text-[10px]`:
   pixel sizes ignore the text size setting.
 

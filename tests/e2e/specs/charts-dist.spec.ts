@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
+import { expectNoEscapedClass, expectNoEsModuleDefault, expectStrictCommonJs } from './built-files';
 import { expectOwnTypesPerFormat, expectSubpathOwnTypes } from './package-exports';
 
 // @sckyzo/cosmos-charts ships each wrapper as a file of its own and declares no
@@ -60,6 +61,28 @@ test('Recharts stays external: imported by name, never bundled', () => {
       expect(read(`${dist}${name}`), name).not.toMatch(/apexcharts/i);
     }
   }
+});
+
+test('the CommonJS files run in strict mode and read their dependencies right', () => {
+  expectStrictCommonJs(pkgDir);
+  expectNoEsModuleDefault(pkgDir, 'WorldMap.cjs: topojson-client');
+});
+
+test('no class name is escaped in the built files, where Tailwind reads them', () => {
+  expectNoEscapedClass(pkgDir);
+});
+
+test('the third-party notices name the packages the CommonJS build carries', () => {
+  // The build writes the path of each module it bundles above its code.
+  const bundled = readdirSync(dist)
+    .filter((name) => name.endsWith('.cjs'))
+    .flatMap((name) => [
+      ...read(`${dist}${name}`).matchAll(/^\/\/ .*\/\.pnpm\/([^/@]+)@([^/_]+)[^/]*\//gm),
+    ])
+    .map(([, name, version]) => `${name} ${version}`);
+  const notices = [...read(`${pkgDir}THIRD_PARTY_NOTICES.md`).matchAll(/^## (.+)$/gm)];
+  expect(bundled).not.toEqual([]);
+  expect(notices.map(([, title]) => title).sort()).toEqual([...new Set(bundled)].sort());
 });
 
 test('the map libraries load with WorldMap alone', () => {

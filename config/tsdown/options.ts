@@ -12,7 +12,8 @@ export const library = {
   dts: false,
   // A dependency in the bundle is an error, unless a config lists it.
   deps: { onlyBundle: [] },
-  outputOptions: { banner: useClient, comments: { jsdoc: false } },
+  // `strict`: the CJS files run in strict mode, as the source does.
+  outputOptions: { banner: useClient, comments: { jsdoc: false }, strict: true },
   // Hundreds of files, and callbacks of our own plugins: neither list says anything.
   report: false,
   checks: { bundlerTimings: false },
