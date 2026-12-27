@@ -334,6 +334,39 @@ export const TallFormStaysOnScreenChecks: Story = {
   },
 };
 
+/**
+ * An absolutely positioned element of the body, such as a text for screen readers alone, scrolls
+ * with the body: it adds nothing to the height of the panel, which would scroll too.
+ */
+export const HiddenTextsInATallBodyKeepThePanelStillChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Modal open onClose={() => {}}>
+      <Modal.Header title="Power off 60 nodes" />
+      <Modal.Body>
+        <ul className="space-y-1 text-sm">
+          {NODES.map((node) => (
+            <li key={node}>
+              {node}: no job running<span className="sr-only">, ready to power off</span>
+            </li>
+          ))}
+        </ul>
+      </Modal.Body>
+      <Modal.Footer>
+        <Button size="sm">Confirm</Button>
+      </Modal.Footer>
+    </Modal>
+  ),
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Power off 60 nodes' });
+    const list = within(dialog).getByRole('list');
+    const body = list.parentElement!;
+    const panel = body.parentElement!;
+    await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+    await expect(panel.scrollHeight).toBe(panel.clientHeight);
+  },
+};
+
 /** A `<form>` that lays itself out (a grid here) keeps its own layout: the column is a default only. */
 export const FormWithItsOwnLayoutKeepsItChecks: Story = {
   tags: ['!dev', '!autodocs'],

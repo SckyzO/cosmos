@@ -145,7 +145,9 @@ const Body = ({ children, className }: { children: ReactNode; className?: string
       ref={watchOverflow}
       tabIndex={scrolls ? 0 : undefined}
       className={clsx(
-        'focus-visible:focus-indicator min-h-0 overflow-y-auto px-5 py-4 focus-visible:ring-inset',
+        // `relative`: an absolutely positioned element inside (a text for screen readers alone)
+        // scrolls with the body, instead of adding to the height of the panel.
+        'focus-visible:focus-indicator relative min-h-0 overflow-y-auto px-5 py-4 focus-visible:ring-inset',
         className
       )}
     >

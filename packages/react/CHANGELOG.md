@@ -5,6 +5,18 @@ All notable changes to `@sckyzo/cosmos-react` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.20.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.19.0...@sckyzo/cosmos-react@0.20.0) (2026-12-27)
+
+
+### Features
+
+* **react:** let Enter send in CommentComposer with submitOnEnter ([c59b86e](https://github.com/SckyzO/cosmos/commit/c59b86e67444d59d02e9a3dea7aa05136b9182c4))
+
+
+### Bug Fixes
+
+* **react:** leave the focus in use when a comment is refused ([61e551b](https://github.com/SckyzO/cosmos/commit/61e551b2de49f7d2a779a483230e1dbf46744d7e))
+
 ## [0.19.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.18.1...@sckyzo/cosmos-react@0.19.0) (2026-12-23)
 
 
