@@ -1,5 +1,5 @@
 import { clsx } from 'clsx';
-import { useId, useLayoutEffect, useState } from 'react';
+import { useId, useLayoutEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useExitTransition } from '../hooks/useExitTransition';
 import { FormRowContext } from './formRowContext';
@@ -8,6 +8,7 @@ import { HoldWhileClosed } from './HoldWhileClosed';
 import type { ModalProps, ModalSize } from './Modal';
 import {
   dialogDescriptionId,
+  DialogNameProvider,
   DialogTitleProvider,
   OverlayLayerProvider,
   PortalContainerProvider,
@@ -75,6 +76,10 @@ export const Dialog = ({
     setContainer(mounted ? trapRef.current : null);
   }, [mounted, trapRef]);
 
+  // The dialog and its `Modal.Body` take the same name.
+  const titledBy = !ariaLabel && hasTitle ? titleId : undefined;
+  const name = useMemo(() => ({ label: ariaLabel, titleId: titledBy }), [ariaLabel, titledBy]);
+
   if (!mounted) return null;
 
   const isFull = size === 'full';
@@ -95,7 +100,7 @@ export const Dialog = ({
       role={role}
       aria-modal="true"
       aria-label={ariaLabel}
-      aria-labelledby={!ariaLabel && hasTitle ? titleId : undefined}
+      aria-labelledby={titledBy}
       aria-describedby={ariaDescribedBy ?? (hasDescription ? descriptionId : undefined)}
     >
       <Backdrop variant={backdrop} zIndex={0} open={open} onClick={onClose} />
@@ -122,7 +127,9 @@ export const Dialog = ({
           <OverlayLayerProvider value={layer}>
             <PortalContainerProvider value={container}>
               <DialogTitleProvider value={titleId}>
-                <HoldWhileClosed open={open}>{children}</HoldWhileClosed>
+                <DialogNameProvider value={name}>
+                  <HoldWhileClosed open={open}>{children}</HoldWhileClosed>
+                </DialogNameProvider>
               </DialogTitleProvider>
             </PortalContainerProvider>
           </OverlayLayerProvider>
