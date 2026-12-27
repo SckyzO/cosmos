@@ -7,7 +7,7 @@ import { SecretValue } from './SecretValue';
 import { LabelsProvider } from '../labels/LabelsProvider';
 
 const API_KEY = 'ck_live_9f3a1c7e52b84d06a1f2e3c4';
-const WEBHOOK = 'whsec_5f2c9e0b7d4a41c8b3e6f19a2d07c4e1';
+const WEBHOOK = 'example_webhook_secret_not_a_real_key';
 
 const meta = {
   title: 'Atoms/Secret Value',
