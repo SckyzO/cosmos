@@ -912,7 +912,6 @@ export const NarrowLabelStaysOutOfTheRow: Story = {
 const narrowRef = createRef<HTMLButtonElement | HTMLSelectElement>();
 
 const narrowWithRef: Story = {
-  tags: ['!dev', '!autodocs'],
   render: () => (
     <SegmentedControl<string>
       ref={narrowRef}
@@ -927,6 +926,7 @@ const narrowWithRef: Story = {
 /** `ref` is the control that shows: the select on a phone. */
 export const RefFollowsTheNarrowSelect: Story = {
   ...narrowWithRef,
+  tags: ['!dev', '!autodocs'],
   globals: mobileViewport,
   play: async ({ canvas }) => {
     const select = canvas.getByRole('combobox', { name: 'Period' });
@@ -939,6 +939,7 @@ export const RefFollowsTheNarrowSelect: Story = {
 /** And the row's tab stop from `sm` up. */
 export const RefStaysOnTheRowFromSm: Story = {
   ...narrowWithRef,
+  tags: ['!dev', '!autodocs'],
   globals: { viewport: { value: 'laptop', isRotated: false } },
   play: async ({ canvas }) => {
     const radio = canvas.getByRole('radio', { name: 'Last 7 days' });
@@ -961,6 +962,7 @@ const crossSm = (wide: boolean) => {
 /** The ref moves with the width while the control stays mounted, as a phone is turned. */
 export const RefMovesWhenTheWidthCrossesSm: Story = {
   ...narrowWithRef,
+  tags: ['!dev', '!autodocs'],
   globals: mobileViewport,
   beforeEach: () => {
     fromSm = false;
