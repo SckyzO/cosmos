@@ -84,8 +84,8 @@ const REMOVE_ICON = {
 // the pseudo-element gives it a 24px target the way the remove button has one, without moving
 // anything. It runs to the edges of the tag across, and is 24px high, centred on the text.
 const MAIN_HIT_AREA: Partial<Record<TagSize, string>> = {
-  xs: 'relative before:absolute before:-inset-x-1 before:top-1/2 before:h-6 before:-translate-y-1/2 before:content-[""]',
-  sm: 'relative before:absolute before:-inset-x-1.5 before:top-1/2 before:h-6 before:-translate-y-1/2 before:content-[""]',
+  xs: "relative before:absolute before:-inset-x-1 before:top-1/2 before:h-6 before:-translate-y-1/2 before:content-['']",
+  sm: "relative before:absolute before:-inset-x-1.5 before:top-1/2 before:h-6 before:-translate-y-1/2 before:content-['']",
 };
 
 const textOf = (node: ReactNode): string =>
@@ -199,7 +199,7 @@ export const Tag = ({
           onClick={() => onRemove()}
           aria-label={labels.remove(name)}
           className={clsx(
-            'focus-visible:focus-indicator relative inline-flex shrink-0 items-center justify-center rounded-sm before:absolute before:content-[""]',
+            "focus-visible:focus-indicator relative inline-flex shrink-0 items-center justify-center rounded-sm before:absolute before:content-['']",
             'enabled:cursor-pointer enabled:hover:bg-black/10 enabled:dark:hover:bg-white/15',
             REMOVE_SIZE[size]
           )}

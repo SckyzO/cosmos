@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
+import { expectNoEscapedClass, expectNoEsModuleDefault, expectStrictCommonJs } from './built-files';
 import { expectOwnTypesPerFormat, expectSubpathOwnTypes } from './package-exports';
 
 // @sckyzo/cosmos-charts ships each wrapper as a file of its own and declares no
@@ -15,7 +16,7 @@ const dist = `${pkgDir}dist/`;
 
 test.skip(
   !existsSync(`${dist}index.js`) && !process.env.CI,
-  'needs the tsup build (`make build`); CI always builds first'
+  'needs the build (`make build`); CI always builds first'
 );
 
 const read = (path: string) => readFileSync(path, 'utf8');
@@ -26,7 +27,7 @@ const importsOf = (code: string, name: string) =>
     .map(([, module]) => module)
     .filter((module) => module === name || module.startsWith(`${name}/`));
 
-/** The modules src/index.ts re-exports, as the tsup config lists them. */
+/** The modules src/index.ts re-exports, as the build config lists them. */
 const modules = [...read(`${pkgDir}src/index.ts`).matchAll(/from '\.\/(\w+)'/g)]
   .map(([, name]) => name)
   .filter((name) => name !== 'types');
@@ -62,6 +63,28 @@ test('Recharts stays external: imported by name, never bundled', () => {
   }
 });
 
+test('the CommonJS files run in strict mode and read their dependencies right', () => {
+  expectStrictCommonJs(pkgDir);
+  expectNoEsModuleDefault(pkgDir, 'WorldMap.cjs: topojson-client');
+});
+
+test('no class name is escaped in the built files, where Tailwind reads them', () => {
+  expectNoEscapedClass(pkgDir);
+});
+
+test('the third-party notices name the packages the CommonJS build carries', () => {
+  // The build writes the path of each module it bundles above its code.
+  const bundled = readdirSync(dist)
+    .filter((name) => name.endsWith('.cjs'))
+    .flatMap((name) => [
+      ...read(`${dist}${name}`).matchAll(/^\/\/ .*\/\.pnpm\/([^/@]+)@([^/_]+)[^/]*\//gm),
+    ])
+    .map(([, name, version]) => `${name} ${version}`);
+  const notices = [...read(`${pkgDir}THIRD_PARTY_NOTICES.md`).matchAll(/^## (.+)$/gm)];
+  expect(bundled).not.toEqual([]);
+  expect(notices.map(([, title]) => title).sort()).toEqual([...new Set(bundled)].sort());
+});
+
 test('the map libraries load with WorldMap alone', () => {
   // d3-geo and topojson-client are dependencies only WorldMap needs: any other
   // file importing them, or a chunk shared with the other wrappers, would load
@@ -89,10 +112,10 @@ test('the map libraries load with WorldMap alone', () => {
 
 test('every wrapper and chunk starts with the "use client" directive, the entry does not', () => {
   // React Server Components bundlers read it to treat the charts as client
-  // modules. tsup's Rollup pass drops it from the build, so the tsup config
-  // prepends it once the files are written. The entry only re-exports the
-  // wrappers' files, and Next.js refuses `export *` in a client boundary: it
-  // goes without, and each file it names carries the directive.
+  // modules. The build writes it as a banner (config/tsdown/use-client.ts).
+  // The entry only re-exports the wrappers' files, and Next.js refuses
+  // `export *` in a client boundary: it goes without, and each file it names
+  // carries the directive.
   const directive = '"use client";\n';
   const files = readdirSync(dist).filter((name) => /\.c?js$/.test(name));
   expect(files).toEqual(
@@ -103,12 +126,10 @@ test('every wrapper and chunk starts with the "use client" directive, the entry 
     const starts = read(`${dist}${name}`).startsWith(directive);
     expect(starts, name).toBe(!/^index\.c?js$/.test(name));
   }
-  expect(read(`${dist}index.js`)).toMatch(/^export \* from '\.\/\w+\.js';$/m);
   expect(
     read(`${dist}index.js`)
-      .replace(/^\/\/# sourceMappingURL=.*$/gm, '')
       .split('\n')
-      .filter((line) => line.trim() && !/^export \* from '\.\/\w+\.js';$/.test(line))
+      .filter((line) => line.trim() && !/^export \* from "\.\/\w+\.js";$/.test(line))
   ).toEqual([]);
 });
 
@@ -119,7 +140,9 @@ test('the labels context is one file, which the provider and every wrapper impor
   for (const format of ['js', 'cjs']) {
     const files = readdirSync(dist).filter((name) => name.endsWith(`.${format}`));
     const defining = files.filter((name) =>
-      /\bChartLabelsContext = (?:react\.)?createContext\(/.test(read(`${dist}${name}`))
+      /\bChartLabelsContext = (?:\/\* @__PURE__ \*\/ )?(?:\(0, react\.createContext\)|createContext)\(/.test(
+        read(`${dist}${name}`)
+      )
     );
     expect(defining, format).toHaveLength(1);
     expect(defining[0], format).toMatch(/^chunk-/);
