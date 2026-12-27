@@ -296,6 +296,33 @@ export const ApplyingAViewReportsShowAll: Story = {
   },
 };
 
+/** With `manual` the host holds the rows: a view that shows every row asks for nothing. */
+export const ManualViewsNeverReportShowAll: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { onShowAllChange: fn(), onActiveViewChange: fn() },
+  render: (args) => (
+    <DataTable
+      rows={rows}
+      columns={columns}
+      rowKey={(r) => r.id}
+      manual
+      rowCount={100}
+      showAll
+      defaultViews={VIEWS}
+      onShowAllChange={args.onShowAllChange}
+      onActiveViewChange={args.onActiveViewChange}
+    />
+  ),
+  play: async ({ canvas, args }) => {
+    await expect(canvas.queryByRole('button', { name: 'Show paginated' })).toBeNull();
+    await expect(canvas.getByRole('button', { name: 'Next page' })).toBeVisible();
+    await pick(canvas, 'Everyone');
+    await expect(args.onActiveViewChange).toHaveBeenCalledWith('everyone');
+    await pick(canvas, 'Core engineers', 'Everyone');
+    await expect(args.onShowAllChange).not.toHaveBeenCalled();
+  },
+};
+
 /** A view saved from a table with `pagination={false}` keeps the page size, not "Show all". */
 export const SaveAsKeepsThePageSizeWithoutPagination: Story = {
   tags: ['!dev', '!autodocs'],
