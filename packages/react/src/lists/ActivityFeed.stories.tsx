@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
-import { Check, Send, ThumbsUp, User } from 'lucide-react';
+import { Check, Power, Send, ThumbsUp, TriangleAlert, User, Wrench } from 'lucide-react';
 import { bothDirections, directionBox, endOffset, expectMirrored } from '../storybook-helpers';
-import { ActivityFeed } from './ActivityFeed';
+import { ActivityFeed, type ActivityFeedSize } from './ActivityFeed';
 
 const meta = {
   title: 'Lists/Activity Feed',
@@ -79,6 +79,47 @@ export const MixedIntents: Story = {
           All probes returned green
         </ActivityFeed.Item>
       </ActivityFeed>
+    </div>
+  ),
+};
+
+const TwoLines = ({ title, text }: { title: string; text: string }) => (
+  <>
+    <p className="truncate font-medium text-gray-900 dark:text-white">{title}</p>
+    <p className="truncate text-xs">{text}</p>
+  </>
+);
+
+const NodeEvents = ({ size }: { size?: ActivityFeedSize }) => (
+  <ActivityFeed size={size} aria-label={`Node events, ${size ?? 'default'}`}>
+    <ActivityFeed.Item icon={TriangleAlert} intent="danger" timestamp="2m ago">
+      <TwoLines title="Node down" text="node-014 stopped answering" />
+    </ActivityFeed.Item>
+    <ActivityFeed.Item icon={Power} intent="info" timestamp="9m ago">
+      <TwoLines title="Reboot" text="node-014, by M. Gardner" />
+    </ActivityFeed.Item>
+    <ActivityFeed.Item icon={Wrench} intent="warning" timestamp="26m ago">
+      <TwoLines title="Maintenance" text="Rack B4, until 18:00" />
+    </ActivityFeed.Item>
+    <ActivityFeed.Item icon={Check} intent="success" timestamp="1h ago">
+      <TwoLines title="Alert resolved" text="Fan speed on node-009" />
+    </ActivityFeed.Item>
+  </ActivityFeed>
+);
+
+/**
+ * `size="sm"` is for a feed in a dashboard card: a row with a title and a line of text is 48px high,
+ * where the default `md` takes 74px.
+ */
+export const Sizes: Story = {
+  render: () => (
+    <div className="grid max-w-3xl items-start gap-6 sm:grid-cols-2">
+      {(['md', 'sm'] as const).map((size) => (
+        <div key={size} className="rounded-xl bg-[var(--color-bg-panel)] p-5">
+          <p className="mb-4 text-xs font-medium text-[var(--color-text-muted)]">{size}</p>
+          <NodeEvents size={size} />
+        </div>
+      ))}
     </div>
   ),
 };
@@ -179,6 +220,90 @@ export const RingFollowsTheSurface: Story = {
     await expect(getComputedStyle(outer).boxShadow).toContain(panel);
     // The tint sits on an opaque base: nothing behind the disc (the connector) shows through.
     await expect(getComputedStyle(outer).backgroundColor).toBe(panel);
+  },
+};
+
+// ── Sizes (#816) ─────────────────────────────────────────────────────────────
+
+const box = (element: Element) => element.getBoundingClientRect();
+// The box of the text itself: the default size stretches the time's element over the row.
+const textBox = (element: Element) => {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  return range.getBoundingClientRect();
+};
+const middle = (element: Element) => box(element).left + box(element).width / 2;
+
+/** The measures of a row in each size, in a card 280px wide. No `size` is `md`. */
+export const RowMeasuresInEachSize: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="w-[280px] space-y-8 bg-[var(--color-bg-panel)]">
+      <NodeEvents />
+      <NodeEvents size="md" />
+      <NodeEvents size="sm" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const [name, row, disc, icon] of [
+      ['default', 74, 40, 20],
+      ['md', 74, 40, 20],
+      ['sm', 48, 28, 14],
+    ] as const) {
+      const list = canvas.getByRole('list', { name: `Node events, ${name}` });
+      const items = [...list.querySelectorAll('li')];
+      for (const item of items) {
+        await expect(box(item).height).toBeCloseTo(row, 1);
+        const discElement = item.querySelector('[data-slot="disc"]')!;
+        await expect(box(discElement).width).toBe(disc);
+        await expect(box(discElement).height).toBe(disc);
+        await expect(box(item.querySelector('svg')!).width).toBe(icon);
+        // The time is on the title's line.
+        const title = box(item.querySelector('p')!);
+        const time = textBox(item.querySelector('.tabular-nums')!);
+        await expect(time.top).toBeGreaterThanOrEqual(title.top - 1);
+        await expect(time.bottom).toBeLessThanOrEqual(title.bottom + 1);
+        // And inside the card.
+        await expect(time.right).toBeLessThanOrEqual(box(list).right + 0.5);
+      }
+      // The line goes from the centre of a disc to the centre of the next one.
+      const line = items[0].querySelector('span.w-0\\.5')!;
+      const [first, second] = items.map((item) => item.querySelector('[data-slot="disc"]')!);
+      await expect(middle(line)).toBeCloseTo(middle(first), 1);
+      await expect(box(line).top).toBeCloseTo(box(first).top + disc / 2, 1);
+      await expect(box(line).bottom).toBeCloseTo(box(second).top + disc / 2, 1);
+      // The list takes back the space under its last row.
+      const lastRow = getComputedStyle(items.at(-1)!.firstElementChild!);
+      await expect(getComputedStyle(list).marginBottom).toBe(`-${lastRow.paddingBottom}`);
+    }
+  },
+};
+
+const LongRow = () => (
+  <ActivityFeed.Item icon={Send} timestamp="26m ago">
+    <TwoLines title="A title far longer than the card it is in" text="node-014" />
+  </ActivityFeed.Item>
+);
+
+/** An item wrapped in a component takes the size too, and its long title truncates beside the time. */
+export const SmallReachesAWrappedItem: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div data-testid="card" className="w-[220px]">
+      <ActivityFeed size="sm">
+        <LongRow />
+      </ActivityFeed>
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(box(canvas.getByRole('listitem')).height).toBeCloseTo(48, 1);
+    const title = canvas.getByText(/^A title/);
+    const time = box(canvas.getByText('26m ago'));
+    await expect(title.scrollWidth).toBeGreaterThan(title.clientWidth);
+    const card = box(canvasElement.querySelector('[data-testid="card"]')!);
+    await expect(time.right).toBeLessThanOrEqual(card.right + 0.5);
+    await expect(time.left).toBeGreaterThanOrEqual(card.left - 0.5);
+    await expect(time.bottom).toBeLessThanOrEqual(box(title).bottom + 1);
   },
 };
 
