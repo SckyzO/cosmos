@@ -11,6 +11,7 @@ import {
   inEachTheme,
   startOffset,
 } from '../storybook-helpers';
+import { Input } from './Input';
 import { Textarea } from './Textarea';
 
 const meta = {
@@ -69,6 +70,24 @@ export const Disabled: Story = {
   args: { label: 'Read-only', disabled: true, defaultValue: 'You cannot edit me.' },
 };
 
+/**
+ * `readOnly` shows a text that can't be edited, on the muted surface of a read-only `Input`. Unlike
+ * `disabled`, the field stays focusable and is submitted.
+ */
+export const ReadOnly: Story = {
+  render: () => (
+    <div className="grid max-w-2xl items-start gap-4 sm:grid-cols-2">
+      <Input label="Reason" defaultValue="Memory replaced" readOnly />
+      <Textarea
+        label="Details"
+        rows={3}
+        defaultValue="Two DIMMs swapped, the node passed its memory test."
+        readOnly
+      />
+    </div>
+  ),
+};
+
 export const Controlled: Story = {
   render: () => {
     const [v, setV] = useState('');
@@ -108,6 +127,32 @@ export const CounterUpdatesAsYouType: Story = {
     const ta = canvas.getByLabelText('Note');
     await userEvent.type(ta, 'hello');
     await expect(canvas.getByText('5 / 50')).toBeInTheDocument();
+  },
+};
+
+/** Read-only, the two fields share one surface, which is not the one of a field to type in (#815). */
+export const ReadOnlyLooksLikeInput: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <>
+      <Input label="Reason" defaultValue="Memory replaced" readOnly />
+      <Textarea label="Details" defaultValue="Two DIMMs swapped." readOnly />
+      <Textarea label="Notes" />
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const details = canvas.getByRole('textbox', { name: 'Details' });
+    const surface = (name: string) =>
+      getComputedStyle(canvas.getByRole('textbox', { name })).backgroundColor;
+    inEachTheme(() => {
+      expect(surface('Details')).toBe(surface('Reason'));
+      expect(surface('Details')).not.toBe(surface('Notes'));
+    });
+    // Not disabled: it takes the focus and keeps its text, which can't be typed over.
+    await userEvent.click(details);
+    await expect(details).toHaveFocus();
+    await userEvent.type(details, 'x');
+    await expect(details).toHaveValue('Two DIMMs swapped.');
   },
 };
 
