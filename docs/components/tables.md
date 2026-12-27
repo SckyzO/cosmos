@@ -342,6 +342,11 @@ direction }` or `null`), and `page`, `defaultPage` and `onPageChange(page)` are
 it back, and a change that resets the page calls `onPageChange(1)` (not when it
 is on page 1 already).
 
+"Show all" is held the same way, by `showAll`, `defaultShowAll` and
+`onShowAllChange(showAll)`: keep it next to the page and the sort when the table
+is unmounted and must come back as it was left. A saved view that changes it
+reports it too. With `manual` it is not offered, and the three have no effect.
+
 The page goes back to 1 when `searchValue`, `filters`, `sort` or `pageSize` change,
 whether the table's own controls change them or the host does (a saved filter
 applied from your own menu). `filters` and `sort` compare by content, so a host that
