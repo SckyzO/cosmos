@@ -318,7 +318,8 @@ export const ManualViewsNeverReportShowAll: Story = {
     await expect(canvas.getByRole('button', { name: 'Next page' })).toBeVisible();
     await pick(canvas, 'Everyone');
     await expect(args.onActiveViewChange).toHaveBeenCalledWith('everyone');
-    await pick(canvas, 'Core engineers', 'Everyone');
+    // "Modified": the table keeps to its page, whatever the view asked for.
+    await pick(canvas, 'Core engineers', 'Everyone (modified)');
     await expect(args.onShowAllChange).not.toHaveBeenCalled();
   },
 };
