@@ -288,6 +288,10 @@ only http(s) URLs become links.
 
 - `singleLine` makes the comment one line: the field starts on one row and grows as the text
   wraps, Enter sends (Shift+Enter does nothing), and a line break typed or pasted becomes a space.
+- `submitOnEnter` gives it the keys of a chat field: Enter sends, Shift+Enter adds a line, and the
+  text sent keeps its lines, pasted ones included. Ctrl or Cmd+Enter still sends. A phone's keyboard
+  has no Shift+Enter, so on a touch screen (`pointer: coarse`, whatever the width) Enter adds a line
+  and the button sends. `aria-keyshortcuts` follows. `singleLine` wins over it.
 - `modes` gives the composer a segmented control above the field, for what is being written
   (`{ value: 'reply', label: 'Reply to customer' }`, `{ value: 'note', label: 'Internal note',
 internal: true }`). `onSubmit(text, mode)` receives the selected mode's `value`; without `modes`

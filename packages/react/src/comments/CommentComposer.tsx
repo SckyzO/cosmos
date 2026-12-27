@@ -2,6 +2,7 @@ import { clsx } from 'clsx';
 import { Lock } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type Ref } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { FIELD_PLAINTEXT } from '../forms/fieldRecipe';
 import { SegmentedControl } from '../forms/SegmentedControl';
 import { Textarea } from '../forms/Textarea';
@@ -10,6 +11,10 @@ import { Button } from '../ui/Button';
 import { mergeRefs } from '../ui/mergeRefs';
 import { flattenLines, submitTaken } from './commentComposerModel';
 import { COMMENT_COMPOSER_LABELS, type CommentComposerLabels } from './labels';
+
+// A device used with a finger first, whose on-screen keyboard has no Shift+Enter. Not a width: a
+// narrow window on a computer still has the key.
+const TOUCH_FIRST = '(pointer: coarse)';
 
 /** One thing the composer can write: a reply to the customer, an internal note. */
 export type CommentComposerMode = {
@@ -86,6 +91,13 @@ export type CommentComposerProps = {
    * text wraps. Default `false`: Enter adds a line, Ctrl/Cmd+Enter sends.
    */
   singleLine?: boolean;
+  /**
+   * The keys of a chat field: Enter sends, Shift+Enter adds a line, and the text sent keeps its
+   * lines. Ctrl/Cmd+Enter still sends. On a touch screen, whose keyboard has no Shift+Enter, Enter
+   * adds a line and the button sends. `singleLine` wins over it. Default `false`: Enter adds a
+   * line, Ctrl/Cmd+Enter sends.
+   */
+  submitOnEnter?: boolean;
   /** Accessible name of the field. Default `labels.field`, `Comment`. */
   label?: string;
   /** The texts it writes, over `LabelsProvider`'s `commentComposer` and the English defaults. */
@@ -103,10 +115,10 @@ export type CommentComposerProps = {
 
 /**
  * The field to write, reply to or edit a comment. Enter adds a line (a comment is not a chat
- * message), unless `singleLine`; the submit button, or Ctrl/Cmd+Enter, sends. Built on `Textarea`
- * with `autoResize`. Submit stays disabled while the text is empty, over `maxLength` or being sent.
- * `onSubmit` may refuse the comment, which keeps the text. `modes` adds a segmented control to
- * choose what is being written.
+ * message), unless `singleLine` or `submitOnEnter`; the submit button, or Ctrl/Cmd+Enter, sends.
+ * Built on `Textarea` with `autoResize`. Submit stays disabled while the text is empty, over
+ * `maxLength` or being sent. `onSubmit` may refuse the comment, which keeps the text. `modes` adds
+ * a segmented control to choose what is being written.
  */
 export function CommentComposer({
   onSubmit,
@@ -122,6 +134,7 @@ export function CommentComposer({
   error,
   maxLength,
   singleLine = false,
+  submitOnEnter = false,
   label,
   labels: ownLabels,
   rows = singleLine ? 1 : 2,
@@ -153,6 +166,8 @@ export function CommentComposer({
   // Bumped when the host refuses a comment, to give the field the focus once `error` is rendered.
   const [refused, setRefused] = useState(0);
   const mounted = useRef(true);
+  const touchFirst = useMediaQuery(submitOnEnter ? TOUCH_FIRST : null, false);
+  const enterSends = singleLine || (submitOnEnter && !touchFirst);
   const busy = submitting || pending;
   const overLimit = maxLength !== undefined && text.length > maxLength;
   const canSubmit = !busy && !overLimit && text.trim() !== '';
@@ -237,7 +252,7 @@ export function CommentComposer({
           value={text}
           onChange={(e) => setText(singleLine ? flattenLines(e.target.value) : e.target.value)}
           aria-label={label ?? labels.field}
-          aria-keyshortcuts={singleLine ? 'Enter' : 'Control+Enter Meta+Enter'}
+          aria-keyshortcuts={enterSends ? 'Enter' : 'Control+Enter Meta+Enter'}
           aria-busy={busy || undefined}
           aria-describedby={maxLength !== undefined ? counterId : undefined}
           placeholder={activeMode?.placeholder ?? labels.placeholder}
@@ -257,7 +272,10 @@ export function CommentComposer({
               // One line: Enter sends, and Shift+Enter adds no line either.
               e.preventDefault();
               if (!e.shiftKey) submit();
-            } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+            } else if (
+              e.key === 'Enter' &&
+              (e.ctrlKey || e.metaKey || (enterSends && !e.shiftKey))
+            ) {
               e.preventDefault();
               submit();
             } else if (e.key === 'Escape' && onCancel) {

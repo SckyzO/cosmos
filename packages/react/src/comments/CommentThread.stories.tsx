@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState, type ReactNode } from 'react';
-import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fireEvent, fn, userEvent, waitFor, within } from 'storybook/test';
 import {
   bothDirections,
   directionBox,
@@ -511,6 +511,18 @@ export const ComposerSingleLine: Story = {
   render: () => (
     <Frame>
       <CommentComposer singleLine maxLength={1000} onSubmit={fn()} />
+    </Frame>
+  ),
+};
+
+/**
+ * `submitOnEnter`: the keys of a chat field. Enter sends, Shift+Enter adds a line, and the text
+ * sent keeps its lines. On a touch screen Enter adds a line and the button sends.
+ */
+export const ComposerSubmitOnEnter: Story = {
+  render: () => (
+    <Frame>
+      <CommentComposer submitOnEnter maxLength={1000} onSubmit={fn()} />
     </Frame>
   ),
 };
@@ -1778,6 +1790,166 @@ export const SingleLineSendsAStartingTextOnOneLine: Story = {
     singleLineCalls.mockClear();
     await userEvent.click(canvas.getByRole('button', { name: 'Comment' }));
     await expect(singleLineCalls).toHaveBeenLastCalledWith('kept from before');
+  },
+};
+
+const chatKeyCalls = fn();
+const SubmitOnEnterChecks: Story = {
+  ...tagged,
+  render: () => (
+    <Frame>
+      <CommentComposer submitOnEnter onSubmit={chatKeyCalls} />
+    </Frame>
+  ),
+  beforeEach: () => {
+    chatKeyCalls.mockClear();
+  },
+};
+
+// Whether the device's main pointer is a finger: `window.matchMedia` answers `pointer: coarse` from
+// it. The other queries go through.
+const fakePointer = (coarse: boolean) => {
+  const real = window.matchMedia.bind(window);
+  window.matchMedia = (query: string) =>
+    query === '(pointer: coarse)'
+      ? ({
+          media: query,
+          matches: coarse,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        } as unknown as MediaQueryList)
+      : real(query);
+  return () => {
+    window.matchMedia = real;
+  };
+};
+
+export const SubmitOnEnterSendsAndShiftEnterAddsALine: Story = {
+  ...SubmitOnEnterChecks,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole('textbox', { name: 'Comment' });
+    await expect(field).toHaveAttribute('aria-keyshortcuts', 'Enter');
+    // Nothing to send: Enter does nothing, and adds no line.
+    await userEvent.click(field);
+    await userEvent.keyboard('{Enter}');
+    await expect(field).toHaveValue('');
+    await userEvent.type(field, 'Draining c145{Shift>}{Enter}{/Shift}back at noon');
+    await expect(field).toHaveValue('Draining c145\nback at noon');
+    await expect(chatKeyCalls).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Enter}');
+    await expect(chatKeyCalls).toHaveBeenCalledTimes(1);
+    await expect(chatKeyCalls).toHaveBeenLastCalledWith('Draining c145\nback at noon');
+    await expect(field).toHaveValue('');
+    // Ctrl+Enter still sends.
+    await userEvent.type(field, 'Back{Control>}{Enter}{/Control}');
+    await expect(chatKeyCalls).toHaveBeenCalledTimes(2);
+    await expect(chatKeyCalls).toHaveBeenLastCalledWith('Back');
+  },
+};
+
+export const SubmitOnEnterKeepsThePastedLines: Story = {
+  ...SubmitOnEnterChecks,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole('textbox', { name: 'Comment' });
+    await userEvent.click(field);
+    await userEvent.paste('first\nsecond\n\nthird');
+    // A pasted line break is text, not the key: nothing is sent.
+    await expect(field).toHaveValue('first\nsecond\n\nthird');
+    await expect(chatKeyCalls).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Enter}');
+    await expect(chatKeyCalls).toHaveBeenLastCalledWith('first\nsecond\n\nthird');
+  },
+};
+
+export const SubmitOnEnterLeavesTheEnterOfAnInputMethod: Story = {
+  ...SubmitOnEnterChecks,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole('textbox', { name: 'Comment' });
+    await userEvent.type(field, 'c145');
+    // The Enter that confirms a candidate; Safari sends it once composing ended, with keyCode 229.
+    await fireEvent.keyDown(field, { key: 'Enter', isComposing: true });
+    await fireEvent.keyDown(field, { key: 'Enter', keyCode: 229 });
+    await expect(chatKeyCalls).not.toHaveBeenCalled();
+    await expect(field).toHaveValue('c145');
+    await userEvent.keyboard('{Enter}');
+    await expect(chatKeyCalls).toHaveBeenCalledTimes(1);
+  },
+};
+
+export const SubmitOnEnterOnAPhoneAddsALineAndTheButtonSends: Story = {
+  ...atMobile(SubmitOnEnterChecks),
+  tags: ['!dev', '!autodocs'],
+  beforeEach: () => {
+    chatKeyCalls.mockClear();
+    return fakePointer(true);
+  },
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole('textbox', { name: 'Comment' });
+    await expect(field).toHaveAttribute('aria-keyshortcuts', 'Control+Enter Meta+Enter');
+    await userEvent.type(field, 'first{Enter}second');
+    await expect(field).toHaveValue('first\nsecond');
+    await expect(chatKeyCalls).not.toHaveBeenCalled();
+    expectNoHorizontalOverflow();
+    await userEvent.click(canvas.getByRole('button', { name: 'Comment' }));
+    await expect(chatKeyCalls).toHaveBeenLastCalledWith('first\nsecond');
+  },
+};
+
+export const SubmitOnEnterInANarrowWindowStillSends: Story = {
+  ...atMobile(SubmitOnEnterChecks),
+  tags: ['!dev', '!autodocs'],
+  beforeEach: () => {
+    chatKeyCalls.mockClear();
+    return fakePointer(false);
+  },
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole('textbox', { name: 'Comment' });
+    await userEvent.type(field, 'c145 is back{Enter}');
+    await expect(chatKeyCalls).toHaveBeenLastCalledWith('c145 is back');
+  },
+};
+
+export const SingleLineWinsOverSubmitOnEnter: Story = {
+  ...SubmitOnEnterChecks,
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Frame>
+      <CommentComposer singleLine submitOnEnter onSubmit={chatKeyCalls} />
+    </Frame>
+  ),
+  // On a touch screen too, where Enter would add a line without `singleLine`.
+  beforeEach: () => {
+    chatKeyCalls.mockClear();
+    return fakePointer(true);
+  },
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole('textbox', { name: 'Comment' });
+    await expect(field).toHaveAttribute('aria-keyshortcuts', 'Enter');
+    await userEvent.type(field, 'one{Shift>}{Enter}{/Shift} line{Enter}');
+    await expect(chatKeyCalls).toHaveBeenCalledTimes(1);
+    await expect(chatKeyCalls).toHaveBeenLastCalledWith('one line');
+  },
+};
+
+export const ByDefaultEnterAddsALine: Story = {
+  ...SubmitOnEnterChecks,
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Frame>
+      <CommentComposer onSubmit={chatKeyCalls} />
+    </Frame>
+  ),
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole('textbox', { name: 'Comment' });
+    await expect(field).toHaveAttribute('aria-keyshortcuts', 'Control+Enter Meta+Enter');
+    await userEvent.type(field, 'first{Enter}second');
+    await expect(field).toHaveValue('first\nsecond');
+    await expect(chatKeyCalls).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Control>}{Enter}{/Control}');
+    await expect(chatKeyCalls).toHaveBeenLastCalledWith('first\nsecond');
   },
 };
 
