@@ -89,7 +89,8 @@ export type SegmentedControlProps<T extends string> = FieldA11yProps & {
    * Ref to the segment `<button>` that is the group's tab stop: the selected
    * one, or the first when none is. It follows the selection. With `narrow="select"`, the
    * `<select>` below `sm`, where the row is hidden: it follows the width too. Type its ref object
-   * `HTMLButtonElement | HTMLSelectElement` then.
+   * `HTMLButtonElement | HTMLSelectElement` then, and the parameter of a callback, which gets the
+   * `<select>` too.
    */
   // Not a `Ref` of the two: the parameter of an inline callback would widen, and one written for
   // the row's button would no longer compile.
