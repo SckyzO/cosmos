@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { createRef, useState } from 'react';
 import { Box, LayoutGrid, List, Map, Server } from 'lucide-react';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fireEvent, fn, userEvent, within } from 'storybook/test';
 import {
   expectFocusRing,
   expectPickerSelected,
@@ -605,5 +605,51 @@ export const CardKeepsItsRadioWhenTheActionComesAndGoes: Story = {
     await expect(canvas.getByRole('radio', { name: 'Load', checked: true })).toBe(load);
     await expect(load).toHaveFocus();
     await expect(canvas.getAllByRole('button', { name: 'Customize' })).toHaveLength(1);
+  },
+};
+
+const ActionOnDemand = () => {
+  const [action, setAction] = useState(false);
+  return (
+    <>
+      <OptionCard
+        id="health"
+        label="Health"
+        active
+        action={action && <span className="text-3xs">Edited: 3 states</span>}
+      />
+      <button type="button" onClick={() => setAction((shown) => !shown)}>
+        Toggle the action
+      </button>
+    </>
+  );
+};
+
+/**
+ * The card has its full height as soon as its action comes or goes: its border does not grow, which
+ * moved what is below the card (#815). Read in the same task as the click, before any frame, then
+ * once every transition has ended.
+ */
+export const ActionComesAndGoesAtFullHeight: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: { settleMotion: false },
+  render: () => <ActionOnDemand />,
+  play: async ({ canvas }) => {
+    const radio = canvas.getByRole('radio', { name: 'Health' });
+    const toggle = canvas.getByRole('button', { name: 'Toggle the action' });
+    // With its action the card is the frame, without it the radio.
+    for (const [card, shown] of [
+      [radio.parentElement!, 1],
+      [radio, 0],
+    ] as const) {
+      fireEvent.click(toggle);
+      expect(canvas.queryAllByText('Edited: 3 states')).toHaveLength(shown);
+      const height = card.getBoundingClientRect().height;
+      const below = toggle.getBoundingClientRect().top;
+      await Promise.all(card.getAnimations().map((animation) => animation.finished));
+      await expect(card.getBoundingClientRect().height).toBe(height);
+      await expect(toggle.getBoundingClientRect().top).toBe(below);
+      await expect(getComputedStyle(card).borderTopWidth).toBe('2px');
+    }
   },
 };

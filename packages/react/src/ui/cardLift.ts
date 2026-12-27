@@ -14,7 +14,8 @@ const TIMING = 'duration-(--cosmos-motion-base) ease-(--cosmos-ease-out)';
  * border, which `top-full` (the padding edge) does not count. It needs a `relative` card that does
  * not clip its overflow. The card names its own `transition-*`, which has to include `translate`
  * and `box-shadow`: `transition-all` where it already had it, so what its users add through
- * `className` keeps animating.
+ * `className` keeps animating. `OptionCard` names its properties instead, for its border's width
+ * must not animate.
  */
 export const CARD_LIFT = [
   TIMING,

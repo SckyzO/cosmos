@@ -34,6 +34,11 @@ export type TextareaProps = ComponentPropsWithRef<'textarea'> & {
   size?: FieldSize;
   /** Marks the field required: an asterisk after the label, `required` and `aria-required` on the textarea. */
   required?: boolean;
+  /**
+   * Shows a text that can't be edited: a muted surface instead of the white one, as on `Input`.
+   * Unlike `disabled`, the field stays focusable and is submitted.
+   */
+  readOnly?: boolean;
   /** Slot rendered next to the label text (e.g. a TooltipHelp). */
   labelTrailing?: ReactNode;
   /** Resize behaviour. Default `vertical`; with `autoResize` the handle goes and this is ignored. */
@@ -63,6 +68,7 @@ export function Textarea({
   success,
   size = 'md',
   required,
+  readOnly,
   labelTrailing,
   resize = 'vertical',
   autoResize = false,
@@ -126,6 +132,7 @@ export function Textarea({
         id={fieldId}
         rows={rows}
         maxLength={maxLength}
+        readOnly={readOnly}
         value={value}
         defaultValue={defaultValue}
         onChange={(e) => setCurrentValue(e.target.value, e)}
@@ -144,6 +151,7 @@ export function Textarea({
             size,
             invalid: !!(error || overLimit),
             success: !!successText,
+            readOnly,
             fixedHeight: false,
           }),
           FIELD_PAD_X[size],
