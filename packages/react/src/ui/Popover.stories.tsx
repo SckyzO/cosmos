@@ -7,6 +7,8 @@ import {
   bothDirections,
   directionBox,
   endOffset,
+  expectInViewport,
+  mobileLandscapeViewport,
   portalDocsParams,
   startOffset,
 } from '../storybook-helpers';
@@ -791,5 +793,36 @@ export const GrowsFromTheCornerNearestTheTrigger: Story = {
     for (const dir of ['ltr', 'rtl'] as const) {
       expect(panels(dir).map(originOf), dir).toEqual(expected[dir]);
     }
+  },
+};
+
+/** A panel taller than the screen is held to it and scrolls, to its last line. */
+export const TallerThanTheScreenScrolls: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileLandscapeViewport,
+  render: () => (
+    <div className="fixed inset-x-0 top-1/2 flex -translate-y-1/2 justify-center">
+      <Popover>
+        <Popover.Trigger className="rounded-lg border px-3 py-2 text-sm">Open</Popover.Trigger>
+        <Popover.Content aria-label="Tall" arrow>
+          {Array.from({ length: 30 }, (_, i) => (
+            <button key={i} type="button" className="block py-1">
+              Line {i + 1}
+            </button>
+          ))}
+        </Popover.Content>
+      </Popover>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Open' }));
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Tall' });
+    await waitFor(() => expectInViewport(dialog));
+    await expect(dialog.scrollHeight).toBeGreaterThan(dialog.clientHeight);
+    await expect(dialog.scrollWidth).toBe(dialog.clientWidth);
+    // The arrow would point at nothing: the panel is over its trigger.
+    await expect(getComputedStyle(dialog.querySelector('[aria-hidden]')!).display).toBe('none');
+    dialog.scrollTop = dialog.scrollHeight;
+    await expectInViewport(within(dialog).getByRole('button', { name: 'Line 30' }));
   },
 };

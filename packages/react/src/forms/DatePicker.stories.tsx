@@ -7,10 +7,12 @@ import {
   bothDirections,
   directionBox,
   expectFocusBorder,
+  expectInViewport,
   expectNoHorizontalOverflow,
   expectRefFocuses,
   expectTextContrast,
   inEachTheme,
+  mobileLandscapeViewport,
   mobileViewport,
   portalDocsParams,
   startOffset,
@@ -1063,5 +1065,28 @@ export const LocaleWritesTheDateAndNamesTheMonths: Story = {
     await expect(within(dialog).getByRole('combobox', { name: /mois/i })).toHaveDisplayValue(/mai/);
     await expect(within(dialog).getByText('lu')).toBeVisible();
     await userEvent.keyboard('{Escape}');
+  },
+};
+
+/**
+ * On a phone held sideways the calendar fits neither above nor below a field in the middle of the
+ * screen: it moves over the field, all in view, and its next month button can be reached.
+ */
+export const CalendarStaysOnALowScreen: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileLandscapeViewport,
+  render: () => (
+    <div className="fixed inset-x-0 top-1/2 mx-auto w-64 -translate-y-1/2">
+      <DatePicker label="End date" defaultValue={new Date(2026, 4, 7)} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'End date' }));
+    const dialog = await screen.findByRole('dialog');
+    const next = within(dialog).getByRole('button', { name: 'Go to the Next Month' });
+    await waitFor(() => expectInViewport(dialog));
+    await expectInViewport(next);
+    await userEvent.click(next);
+    await expect(within(dialog).getByRole('grid', { name: 'June 2026' })).toBeVisible();
   },
 };

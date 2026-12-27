@@ -75,6 +75,24 @@ export const portalDocsParams = fn;
 export const mobileViewport = { viewport: { value: 'mobile', isRotated: false } } as const;
 
 /**
+ * The same phone held sideways, for what must hold on a low screen. A preset of its own: the story
+ * tests do not read `isRotated`.
+ */
+export const mobileLandscapeViewport = {
+  viewport: { value: 'mobile-landscape', isRotated: false },
+} as const;
+
+/** Play-function assertion: `element` is all on the screen, on its four sides. */
+export const expectInViewport = async (element: Element) => {
+  const { top, left, right, bottom } = element.getBoundingClientRect();
+  const { clientWidth, clientHeight } = document.documentElement;
+  await expect(top, 'top').toBeGreaterThanOrEqual(0);
+  await expect(left, 'left').toBeGreaterThanOrEqual(0);
+  await expect(right, 'right').toBeLessThanOrEqual(clientWidth);
+  await expect(bottom, 'bottom').toBeLessThanOrEqual(clientHeight);
+};
+
+/**
  * Play-function assertion: the page does not scroll sideways. Checks the document, which is what
  * a component wider than the viewport widens, and `box` when given (an `overflow: auto` strip
  * is allowed to scroll, so pass the element that must not).
