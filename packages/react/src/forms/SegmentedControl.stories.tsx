@@ -948,6 +948,53 @@ export const RefStaysOnTheRowFromSm: Story = {
   },
 };
 
+// A stand-in for the `sm` query, to cross it with the story mounted. It moves the ref alone: the CSS
+// that hides one control or the other still goes by the real width.
+let fromSm = false;
+const smListeners = new Set<() => void>();
+const realMatchMedia = window.matchMedia.bind(window);
+const crossSm = (wide: boolean) => {
+  fromSm = wide;
+  smListeners.forEach((listener) => listener());
+};
+
+/** The ref moves with the width while the control stays mounted, as a phone is turned. */
+export const RefMovesWhenTheWidthCrossesSm: Story = {
+  ...narrowWithRef,
+  globals: mobileViewport,
+  beforeEach: () => {
+    fromSm = false;
+    smListeners.clear();
+    window.matchMedia = (query: string) =>
+      query === '(min-width: 40rem)'
+        ? ({
+            media: query,
+            get matches() {
+              return fromSm;
+            },
+            addEventListener: (_: string, listener: () => void) => smListeners.add(listener),
+            removeEventListener: (_: string, listener: () => void) => smListeners.delete(listener),
+          } as unknown as MediaQueryList)
+        : realMatchMedia(query);
+    return () => {
+      window.matchMedia = realMatchMedia;
+    };
+  },
+  play: async ({ canvas }) => {
+    const select = canvas.getByRole('combobox', { name: 'Period' });
+    await expect(narrowRef.current).toBe(select);
+    // It stays there when the select picks another option.
+    await userEvent.selectOptions(select, 'Last hour');
+    await expect(narrowRef.current).toBe(select);
+    crossSm(true);
+    await waitFor(() =>
+      expect(narrowRef.current).toBe(canvas.getByRole('radio', { name: 'Last hour', hidden: true }))
+    );
+    crossSm(false);
+    await waitFor(() => expect(narrowRef.current).toBe(select));
+  },
+};
+
 // ── A disabled option (#752) ─────────────────────────────────────────────────
 
 const PLANS = [
