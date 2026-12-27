@@ -537,5 +537,13 @@ const DialogTitleContext = createContext<string | undefined>(undefined);
 export const DialogTitleProvider = DialogTitleContext.Provider;
 export const useDialogTitleId = () => useContext(DialogTitleContext);
 
+/** What names a dialog: its own label, or the id of the title its header rendered. */
+export type DialogName = { label?: string; titleId?: string };
+
+/** Carries the name of a dialog down to its body, a region of that name while it scrolls. */
+const DialogNameContext = createContext<DialogName>({});
+export const DialogNameProvider = DialogNameContext.Provider;
+export const useDialogName = () => useContext(DialogNameContext);
+
 /** The id of the description a dialog's header writes under its title, from the title's id. */
 export const dialogDescriptionId = (titleId: string) => `${titleId}-description`;
