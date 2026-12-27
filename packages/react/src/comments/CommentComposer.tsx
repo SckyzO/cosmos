@@ -36,9 +36,10 @@ export type CommentComposerProps = {
    *
    * What it returns says whether the comment was taken. Nothing (or anything but `false`): taken,
    * the field empties for the next one. `false`: refused, the text stays to be fixed and the focus
-   * goes back to the field; say why with `error`. A promise: the composer is sending until it
-   * settles (as with `submitting`), then empties if it resolves, and keeps the text if it rejects
-   * or resolves to `false`. The rejection is the answer: the composer does not report it.
+   * goes back to the field, unless the user has moved on to something outside the composer; say why
+   * with `error`. A promise: the composer is sending until it settles (as with `submitting`), then
+   * empties if it resolves, and keeps the text if it rejects or resolves to `false`. The rejection
+   * is the answer: the composer does not report it.
    */
   onSubmit: (text: string, mode?: string) => void | boolean | PromiseLike<unknown>;
   /**
@@ -144,6 +145,7 @@ export function CommentComposer({
   });
   const activeMode = modes?.find((m) => m.value === mode);
   const internal = activeMode?.internal === true;
+  const root = useRef<HTMLDivElement | null>(null);
   const field = useRef<HTMLTextAreaElement | null>(null);
   const counterId = useId();
   // A promise `onSubmit` returned and that has not settled yet.
@@ -163,7 +165,14 @@ export function CommentComposer({
   }, []);
 
   useEffect(() => {
-    if (refused > 0) field.current?.focus();
+    if (refused === 0) return;
+    // The answer may come late, when the user is already typing somewhere else: the focus comes
+    // back only from the composer itself, or from what holds it (`body` once the disabled submit
+    // button lost it, a dialog's panel), which is no control in use.
+    const active = document.activeElement;
+    const inUseElsewhere =
+      active !== null && !root.current?.contains(active) && !active.contains(root.current);
+    if (!inUseElsewhere) field.current?.focus();
   }, [refused]);
 
   useEffect(() => {
@@ -177,7 +186,7 @@ export function CommentComposer({
 
   const settle = (taken: boolean) => {
     // Taken: ready for the next comment (a controlled host gets `onChange('')`). Refused: the text
-    // stays, and the field takes the focus back to fix it.
+    // stays, and the field takes the focus back to fix it, unless it is in use elsewhere.
     if (taken) setText('');
     else setRefused((n) => n + 1);
   };
@@ -200,7 +209,7 @@ export function CommentComposer({
   };
 
   return (
-    <div className={clsx('flex flex-col', className)}>
+    <div ref={root} className={clsx('flex flex-col', className)}>
       {modes && (
         <SegmentedControl
           size="sm"
