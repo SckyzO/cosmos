@@ -10,7 +10,7 @@ import {
   Settings,
   User,
 } from 'lucide-react';
-import { StrictMode, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { StrictMode, useEffect, useRef, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import {
   endOffset,
@@ -1019,16 +1019,17 @@ export const DialogFromPaletteChecks: Story = {
 // A palette whose item closes it and opens a modal in the same update. The close button comes first
 // in the modal: it takes the focus unless something in the modal asks for it.
 const ModalFromPalette = ({
-  field,
+  target,
+  autoFocus,
 }: {
-  field: (initialFocus: RefObject<HTMLInputElement | null>) => {
-    input: ReactNode;
-    initialFocus?: RefObject<HTMLInputElement | null>;
-  };
+  /** The Reason field is the modal's `initialFocus`: enabled, or `disabled`, which takes no focus. */
+  target?: 'enabled' | 'disabled';
+  /** The field with `autoFocus`: Reason, or a Ticket field drawn before it. */
+  autoFocus?: 'reason' | 'ticket';
 }) => {
   const [palette, setPalette] = useState(false);
   const [modal, setModal] = useState(false);
-  const { input, initialFocus } = field(useRef<HTMLInputElement>(null));
+  const reason = useRef<HTMLInputElement>(null);
   const close = () => setModal(false);
   return (
     <>
@@ -1047,9 +1048,17 @@ const ModalFromPalette = ({
           </CommandPalette.Item>
         </CommandPalette.List>
       </CommandPalette>
-      <Modal open={modal} onClose={close} initialFocus={initialFocus}>
+      <Modal open={modal} onClose={close} initialFocus={target && reason}>
         <Modal.Header title="Drain the node" onClose={close} />
-        <Modal.Body>{input}</Modal.Body>
+        <Modal.Body>
+          {autoFocus === 'ticket' && <Input autoFocus label="Ticket" />}
+          <Input
+            ref={reason}
+            autoFocus={autoFocus === 'reason'}
+            disabled={target === 'disabled'}
+            label="Reason"
+          />
+        </Modal.Body>
       </Modal>
     </>
   );
@@ -1067,11 +1076,7 @@ const expectReasonFocused = async (canvasElement: HTMLElement) => {
 /** Without a play function: `palette-modal-focus.spec.ts` drives it in a production build. */
 export const InitialFocusFromPalette: Story = {
   tags: ['!dev', '!autodocs'],
-  render: () => (
-    <ModalFromPalette
-      field={(ref) => ({ input: <Input ref={ref} label="Reason" />, initialFocus: ref })}
-    />
-  ),
+  render: () => <ModalFromPalette target="enabled" />,
 };
 
 /** The modal an item opens puts the focus on its `initialFocus`, not on its close button. */
@@ -1084,37 +1089,21 @@ export const InitialFocusFromPaletteChecks: Story = {
 /** A field with `autoFocus` keeps the focus in the modal an item opens, too. */
 export const AutoFocusFromPaletteChecks: Story = {
   tags: ['!dev', '!autodocs'],
-  render: () => <ModalFromPalette field={() => ({ input: <Input autoFocus label="Reason" /> })} />,
+  render: () => <ModalFromPalette autoFocus="reason" />,
   play: ({ canvasElement }) => expectReasonFocused(canvasElement),
 };
 
 /** `initialFocus` wins over an `autoFocus`, as in a modal opened from the page. */
 export const InitialFocusOverAutoFocusFromPaletteChecks: Story = {
   tags: ['!dev', '!autodocs'],
-  render: () => (
-    <ModalFromPalette
-      field={(ref) => ({
-        input: (
-          <>
-            <Input autoFocus label="Ticket" />
-            <Input ref={ref} label="Reason" />
-          </>
-        ),
-        initialFocus: ref,
-      })}
-    />
-  ),
+  render: () => <ModalFromPalette target="enabled" autoFocus="ticket" />,
   play: ({ canvasElement }) => expectReasonFocused(canvasElement),
 };
 
 /** An `initialFocus` that takes no focus leaves it to the first control of the modal. */
 export const DisabledInitialFocusFromPaletteChecks: Story = {
   tags: ['!dev', '!autodocs'],
-  render: () => (
-    <ModalFromPalette
-      field={(ref) => ({ input: <Input ref={ref} disabled label="Reason" />, initialFocus: ref })}
-    />
-  ),
+  render: () => <ModalFromPalette target="disabled" />,
   play: async ({ canvasElement }) => {
     const body = within(document.body);
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open palette' }));
