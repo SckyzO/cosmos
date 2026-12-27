@@ -862,6 +862,141 @@ export const NarrowSelectWithNothingPicked: Story = {
   },
 };
 
+const LAYERS = [
+  { value: 'terrain', label: 'Terrain', badge: 'Warning', narrowLabel: 'Terrain (warning)' },
+  { value: 'racks', label: 'Racks' },
+  { value: 'cooling', label: 'Cooling', badge: 2 },
+];
+
+/**
+ * A native select shows text alone, so a badge is lost in it: `narrowLabel` is what an option says
+ * there instead of its `label`. Pick a phone in the toolbar's Viewport menu to see it.
+ */
+export const NarrowSelectWithItsOwnText: Story = {
+  render: () => (
+    <SegmentedControl<string>
+      aria-label="Layer"
+      narrow="select"
+      options={LAYERS}
+      defaultValue="racks"
+    />
+  ),
+};
+
+/** On a phone the option reads its `narrowLabel`, and its `label` when it has none. */
+export const NarrowLabelOnAPhone: Story = {
+  ...NarrowSelectWithItsOwnText,
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  play: async ({ canvas }) => {
+    const select = canvas.getByRole('combobox', { name: 'Layer' });
+    const names = within(select)
+      .getAllByRole('option')
+      .map((option) => option.textContent);
+    await expect(names).toEqual(['Terrain (warning)', 'Racks', 'Cooling']);
+    await userEvent.selectOptions(select, 'Terrain (warning)');
+    await expect(select).toHaveValue('terrain');
+  },
+};
+
+/** From `sm` up the radio keeps its `label` and its badge. */
+export const NarrowLabelStaysOutOfTheRow: Story = {
+  ...NarrowSelectWithItsOwnText,
+  tags: ['!dev', '!autodocs'],
+  globals: { viewport: { value: 'laptop', isRotated: false } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('radio', { name: 'Terrain Warning' })).toBeVisible();
+  },
+};
+
+const narrowRef = createRef<HTMLButtonElement | HTMLSelectElement>();
+
+const narrowWithRef: Story = {
+  render: () => (
+    <SegmentedControl<string>
+      ref={narrowRef}
+      aria-label="Period"
+      narrow="select"
+      options={PERIODS}
+      defaultValue="week"
+    />
+  ),
+};
+
+/** `ref` is the control that shows: the select on a phone. */
+export const RefFollowsTheNarrowSelect: Story = {
+  ...narrowWithRef,
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  play: async ({ canvas }) => {
+    const select = canvas.getByRole('combobox', { name: 'Period' });
+    await expect(narrowRef.current).toBe(select);
+    narrowRef.current?.focus();
+    await expect(select).toHaveFocus();
+  },
+};
+
+/** And the row's tab stop from `sm` up. */
+export const RefStaysOnTheRowFromSm: Story = {
+  ...narrowWithRef,
+  tags: ['!dev', '!autodocs'],
+  globals: { viewport: { value: 'laptop', isRotated: false } },
+  play: async ({ canvas }) => {
+    const radio = canvas.getByRole('radio', { name: 'Last 7 days' });
+    await expect(narrowRef.current).toBe(radio);
+    narrowRef.current?.focus();
+    await expect(radio).toHaveFocus();
+  },
+};
+
+// A stand-in for the `sm` query, to cross it with the story mounted. It moves the ref alone: the CSS
+// that hides one control or the other still goes by the real width.
+let fromSm = false;
+const smListeners = new Set<() => void>();
+const realMatchMedia = window.matchMedia.bind(window);
+const crossSm = (wide: boolean) => {
+  fromSm = wide;
+  smListeners.forEach((listener) => listener());
+};
+
+/** The ref moves with the width while the control stays mounted, as a phone is turned. */
+export const RefMovesWhenTheWidthCrossesSm: Story = {
+  ...narrowWithRef,
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  beforeEach: () => {
+    fromSm = false;
+    smListeners.clear();
+    window.matchMedia = (query: string) =>
+      query === '(min-width: 40rem)'
+        ? ({
+            media: query,
+            get matches() {
+              return fromSm;
+            },
+            addEventListener: (_: string, listener: () => void) => smListeners.add(listener),
+            removeEventListener: (_: string, listener: () => void) => smListeners.delete(listener),
+          } as unknown as MediaQueryList)
+        : realMatchMedia(query);
+    return () => {
+      window.matchMedia = realMatchMedia;
+    };
+  },
+  play: async ({ canvas }) => {
+    const select = canvas.getByRole('combobox', { name: 'Period' });
+    await expect(narrowRef.current).toBe(select);
+    // It stays there when the select picks another option.
+    await userEvent.selectOptions(select, 'Last hour');
+    await expect(narrowRef.current).toBe(select);
+    crossSm(true);
+    await waitFor(() =>
+      expect(narrowRef.current).toBe(canvas.getByRole('radio', { name: 'Last hour', hidden: true }))
+    );
+    crossSm(false);
+    await waitFor(() => expect(narrowRef.current).toBe(select));
+  },
+};
+
 // ── A disabled option (#752) ─────────────────────────────────────────────────
 
 const PLANS = [

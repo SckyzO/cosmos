@@ -1,10 +1,19 @@
 import { clsx } from 'clsx';
-import { useId, useRef, type ElementType, type ReactNode, type Ref } from 'react';
+import {
+  useId,
+  useRef,
+  type ElementType,
+  type ReactNode,
+  type Ref,
+  type RefCallback,
+  type RefObject,
+} from 'react';
 import { useFieldA11y, type FieldA11yProps } from './fieldA11y';
 import { onRadioGroupKeyDown, radioTabIndex } from './radioGroupA11y';
 import { Select } from './Select';
 import { useControllableState } from '../hooks/useControllableState';
 import { useIndicator } from '../hooks/useIndicator';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { SlidingIndicator } from '../ui/SlidingIndicator';
 import { Tooltip } from '../ui/Tooltip';
 
@@ -17,6 +26,11 @@ export type SegmentOption<T extends string> = {
    * name ("Active 4"). Not shown on an option that shows its icon alone (`iconOnly` and an `icon`).
    */
   badge?: ReactNode;
+  /**
+   * What the option says in the `Select` of `narrow="select"`, which shows text alone: put there
+   * what the badge or the icon tells, "Terrain (warning)". Default: the `label`.
+   */
+  narrowLabel?: string;
   /**
    * Offered but not available: drawn greyed out, `aria-disabled`, and never checked, by a click or
    * an arrow key. It stays focusable, so an arrow key lands on it and the keyboard reaches its
@@ -63,19 +77,33 @@ export type SegmentedControlProps<T extends string> = FieldA11yProps & {
   /**
    * What the control is below `sm` (640px). `row` (default) keeps the row of options. `select`
    * puts a `Select` in its place, with the same options, value and `onChange`, for a row too wide
-   * for a phone. The `Select` lists each option's `label`, without its icon or badge, the group's
-   * `icon` is not drawn, and it shows an empty field while no option is selected. The switch is a
-   * CSS one (`max-sm:`), so a server render and the first frame agree. `className` goes to both;
-   * `id` and `ref` stay on the row, hidden below `sm`.
+   * for a phone. The `Select` lists each option's `narrowLabel`, or its `label`, without its icon or
+   * badge, the group's `icon` is not drawn, and it shows an empty field while no option is
+   * selected. The switch is a CSS one (`max-sm:`), so a server render and the first frame agree.
+   * `className` goes to both; `ref` follows the one that shows; `id` stays on the row, hidden below
+   * `sm`.
    */
   narrow?: 'row' | 'select';
   className?: string;
   /**
    * Ref to the segment `<button>` that is the group's tab stop: the selected
-   * one, or the first when none is. It follows the selection.
+   * one, or the first when none is. It follows the selection. With `narrow="select"`, the
+   * `<select>` below `sm`, where the row is hidden: it follows the width too. Type its ref object
+   * `HTMLButtonElement | HTMLSelectElement` then, and the parameter of a callback, which gets the
+   * `<select>` too.
    */
-  ref?: Ref<HTMLButtonElement>;
+  // Not a `Ref` of the two: the parameter of an inline callback would widen, and one written for
+  // the row's button would no longer compile.
+  ref?:
+    RefObject<HTMLButtonElement | HTMLSelectElement | null> | RefCallback<HTMLButtonElement> | null;
 };
+
+// Tailwind's `sm`, as the `max-sm:hidden` and `sm:hidden` below read it.
+const FROM_SM = '(min-width: 40rem)';
+
+// What the first frame of a hydration goes by. The width decides no markup here, so it can be the
+// real one: the app's own effects then find `ref` on the control that shows.
+const startsFromSm = () => typeof window === 'undefined' || window.matchMedia(FROM_SM).matches;
 
 export const SegmentedControl = <T extends string>({
   options,
@@ -100,6 +128,10 @@ export const SegmentedControl = <T extends string>({
     onChange,
     name: 'SegmentedControl.value',
   });
+  // Which of the two controls the CSS shows, for `ref` alone: the markup is the same either way.
+  const canNarrow = narrow === 'select';
+  const fromSm = useMediaQuery(canNarrow ? FROM_SM : null, canNarrow && startsFromSm());
+  const selectShown = canNarrow && !fromSm;
   const anyChecked = options.some((opt) => opt.value === value);
   const pills = appearance === 'pills';
   const sm = size === 'sm';
@@ -166,7 +198,7 @@ export const SegmentedControl = <T extends string>({
         const segment = (
           <button
             key={opt.value}
-            ref={tabIndex === 0 ? ref : undefined}
+            ref={tabIndex === 0 && !selectShown ? (ref as Ref<HTMLButtonElement>) : undefined}
             type="button"
             role="radio"
             aria-checked={isActive}
@@ -263,12 +295,13 @@ export const SegmentedControl = <T extends string>({
       {group}
       <div className={clsx('sm:hidden', className)}>
         <Select
+          ref={selectShown ? (ref as Ref<HTMLSelectElement>) : undefined}
           // While nothing is picked the field shows an empty option, as the row shows no fill.
           options={[
             ...(anyChecked ? [] : [{ value: '', label: '', disabled: true }]),
             ...options.map((opt) => ({
               value: opt.value,
-              label: opt.label,
+              label: opt.narrowLabel ?? opt.label,
               disabled: opt.disabled,
             })),
           ]}

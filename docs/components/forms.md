@@ -901,8 +901,11 @@ from half their size as they fade in, in 120ms, and shrink back as they fade out
 A row of options can be too wide for a phone (a list of periods, of views). With
 `narrow="select"`, below `sm` a `SegmentedControl` puts a `Select` in its place, with the same
 options, value and `onChange`. The `Select` lists each option's `label`, without its icon or badge,
-and shows an empty field while no option is selected. The switch is CSS only, so a server render and
-the first frame agree. The default, `narrow="row"`, keeps the row at every width.
+and shows an empty field while no option is selected. When a badge says something a phone needs too,
+give the option a `narrowLabel`, the text it has in the `Select` ("Terrain (warning)"). The switch is
+CSS only, so a server render and the first frame agree. `ref` is the control that shows, the
+`<select>` below `sm` and the row's tab stop from there up, so `ref.current.focus()` works at every
+width. The default, `narrow="row"`, keeps the row at every width.
 
 An option can be offered and refused: `disabled` on a `SegmentOption` greys it out (`aria-disabled`),
 and `disabledReason` says why, in a tooltip on hover and keyboard focus and as the radio's
