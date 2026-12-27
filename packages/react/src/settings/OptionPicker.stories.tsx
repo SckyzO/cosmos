@@ -637,8 +637,13 @@ export const ActionComesAndGoesAtFullHeight: Story = {
   play: async ({ canvas }) => {
     const radio = canvas.getByRole('radio', { name: 'Health' });
     const toggle = canvas.getByRole('button', { name: 'Toggle the action' });
-    for (const card of [radio.parentElement!, radio]) {
+    // With its action the card is the frame, without it the radio.
+    for (const [card, shown] of [
+      [radio.parentElement!, 1],
+      [radio, 0],
+    ] as const) {
       fireEvent.click(toggle);
+      expect(canvas.queryAllByText('Edited: 3 states')).toHaveLength(shown);
       const height = card.getBoundingClientRect().height;
       const below = toggle.getBoundingClientRect().top;
       await Promise.all(card.getAnimations().map((animation) => animation.finished));

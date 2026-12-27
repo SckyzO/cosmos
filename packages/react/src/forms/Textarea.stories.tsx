@@ -67,7 +67,7 @@ export const NoResize: Story = {
 };
 
 export const Disabled: Story = {
-  args: { label: 'Read-only', disabled: true, defaultValue: 'You cannot edit me.' },
+  args: { label: 'Disabled', disabled: true, defaultValue: 'You cannot edit me.' },
 };
 
 /**
