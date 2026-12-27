@@ -358,8 +358,8 @@ export type DataTableProps<T> = DataAttributes & {
   pageSizeOptions?: number[];
   /**
    * Whether "Show all" is on, when controlled: every row on one page. No effect with `manual`,
-   * where the host holds the rows and "Show all" is not offered, nor with `pagination={false}`,
-   * which draws every row already.
+   * where the host holds the rows and "Show all" is not offered. `pagination={false}` draws every
+   * row whatever it says.
    */
   showAll?: boolean;
   /** Whether "Show all" is on at first, when uncontrolled. Default `false`. */
