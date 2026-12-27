@@ -236,12 +236,25 @@ export const keepFocusRecord = (root: Element, record: FocusRecord) => {
   focusRecords.set(root, record);
 };
 
+// The element a closing overlay's own focus trap (Radix's, under CommandPalette) took the focus back
+// from, in the commit that closes the overlay and opens or closes a dialog.
+let heldBack: Element | null = null;
+
+/**
+ * Notes that `element` was given the focus and had it taken back by an overlay that is closing,
+ * which gives it the focus once its trap is off: a dialog that opens or closes in the same commit
+ * counts it as focused, and looks for nothing else to focus. `null` once the trap is off.
+ */
+export const noteHeldBackFocus = (element: Element | null) => {
+  heldBack = element;
+};
+
 // A candidate that is connected but inert or hidden (a field in a closed drawer) refuses `focus()`
-// without a word: it counts once it has the focus.
+// without a word: it counts once it has the focus, or once a closing overlay took it back.
 const takesFocus = (candidate: Element) => {
   if (!(candidate instanceof HTMLElement)) return false;
   candidate.focus({ preventScroll: true });
-  return document.activeElement === candidate;
+  return document.activeElement === candidate || heldBack === candidate;
 };
 
 /**
@@ -254,19 +267,6 @@ export function returnFocusTo(record: FocusRecord, preferred?: RefObject<HTMLEle
     if (takesFocus(candidate)) return;
   }
 }
-
-// The element a closing overlay's own focus trap (Radix's, under CommandPalette) took the focus back
-// from, in the commit that closes the overlay and opens a dialog.
-let heldBack: Element | null = null;
-
-/**
- * Notes that `element` was given the focus and had it taken back by an overlay that is closing,
- * which gives it the focus once it is gone: a dialog that opens in the same commit counts it as
- * focused, and looks for nothing else to focus. `null` once the overlay is gone.
- */
-export const noteHeldBackFocus = (element: Element | null) => {
-  heldBack = element;
-};
 
 export type FocusTrapOptions = {
   /**
@@ -348,7 +348,7 @@ export function useFocusTrap<T extends HTMLElement>(
     const kept = node.contains(focused) && focused !== node;
     // A target that takes no focus (disabled, hidden) leaves the focus to the default: aria-modal
     // promises the focus is in the dialog.
-    if (!(wanted && (takesFocus(wanted) || heldBack === wanted)) && !kept) {
+    if (!(wanted && takesFocus(wanted)) && !kept) {
       (focusables()[0] ?? node).focus({ preventScroll: true });
     }
 
