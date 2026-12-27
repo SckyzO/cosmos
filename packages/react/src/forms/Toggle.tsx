@@ -30,7 +30,7 @@ const SIZE_CLASSES: Record<
     track: 'h-5 w-9',
     thumb: 'h-4 w-4',
     thumbOn: 'translate-x-4 rtl:-translate-x-4',
-    hit: 'before:absolute before:-inset-y-0.5 before:inset-x-0 before:content-[""]',
+    hit: "before:absolute before:-inset-y-0.5 before:inset-x-0 before:content-['']",
   },
   // For a settings page: a 28px track clears the 24px pointer target by itself.
   lg: {
