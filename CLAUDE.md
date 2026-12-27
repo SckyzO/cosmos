@@ -25,7 +25,7 @@ make check-changed   # to reproduce a CI failure: make ci cut down to what the b
 make ci              # full local pipeline, sequential (check-changed runs its steps when it can't scope a change)
 make test            # pnpm -r test
 make test-e2e        # Playwright against the storybook compose service
-make build           # tsup dists for react + charts
+make build           # tsdown dists for react + charts
 make lint / lint-fix / format / format-check / typecheck
 ./devctl shell       # interactive shell in cosmos-dev
 ```
@@ -153,33 +153,35 @@ charts ───────────── storybook      (charts imports ne
   `data-accent="teal"` etc. (none = blue). Both redefine Tailwind's palette vars (`--color-white`,
   `--color-gray-*`, `--color-brand-*`) in `css-vars.css`, **outside any `@layer`** so they beat the
   `@theme` block. Components never need per-theme classes. Spec: `docs/specs/themes-accents.md`.
-- **`packages/react`** — React 19 components, built by tsup to ESM + CJS + DTS, **one file per
-  module**: `src/ui/Button.tsx` is `dist/ui/Button.js` and `.cjs`, its relative imports left as
-  imports of the built files (`config/tsup/preserve-modules.ts`; the entries are the modules
-  `src/index.ts` and the sub-path entries reach at run time, so stories, tests and the Storybook
-  helpers are never built). With `sideEffects` (only `*.css`), an app's bundler keeps the files
-  its imports reach: `import { Button }` ships `ui/Button.js` and `clsx`, nothing else
-  (`react-dist.spec.ts` bundles it with esbuild). A module that does something on load for others
-  would be dropped: a module's state lives in the module that uses it. The types stay one
-  declaration file per `exports` entry. Both tsup configs prepend `"use client"` in `onSuccess`
-  (`config/tsup/use-client.ts`): with `treeshake`, Rollup drops an esbuild banner. A file that
-  only re-exports others (the entry, each group's `index`) goes without, since Next.js refuses
-  `export *` in a client boundary. `exports` gives `import` and `require` their own types
-  (`index.d.ts` / `index.d.cts`). `tests/e2e/specs/{react,charts}-dist.spec.ts` guard both, and
-  charts' per-wrapper files.
-  **Sub-path entries** (`@sckyzo/cosmos-react/code` with `shiki`, `/editor` with Tiptap, `/map`
-  with `maplibre-gl`, `/qr` with `qr`) are a folder of `src/` bundled into one file next to the
-  root tree (`tsup.config.ts`: `code/index` → `dist/code/index.js`, `exports["./code"]`,
-  `typesVersions`), with their library as an optional peer, kept external. The root entry imports
-  none of them, and a folder imports no other sub-path folder (the build fails). What the folder
-  imports from the rest of `src` is the built file of that module (`../ui/CodeBlock.js`), never a
-  copy, so contexts and the overlay stack exist once. `react-dist.spec.ts` guards the pattern.
-  `qr` ships ESM only and stays external in the CJS build too: `/qr`'s `.cjs` `require`s it, which
-  Node does from 20.19 and 22.12 (what `qr` itself asks for), and the spec loads that build. Its
-  peer range is `~0.7.2`, since a `qr` minor can break below 1.0 (`dependabot.yml` skips its minors).
-  `/locales/fr` (`frenchLabels`, `src/locales/fr/`) is one too, with no peer: the French dictionary,
-  an entry of its own so an app loads it with `import()` when it shows French and ships it to no
-  one else. `charts` has the same entry (`frenchChartLabels`, its `LOCALES` in `tsup.config.ts`).
+- **`packages/react`** — React 19 components, built by tsdown to ESM + CJS + DTS, **one file per
+  module** (`unbundle`): `src/ui/Button.tsx` is `dist/ui/Button.js` and `.cjs`, its relative imports
+  left as imports of the built files. Only what `src/index.ts` and the sub-path entries reach at run
+  time is built, so stories, tests and the Storybook helpers never are, nor the groups' `index`:
+  `dist/index.js` names each component's file. With `sideEffects` (only `*.css`), an app's bundler
+  keeps the files its imports reach: `import { Button }` ships `ui/Button.js` and `clsx`, nothing
+  else (`react-dist.spec.ts` bundles it with esbuild). A module that does something on load for
+  others would be dropped: a module's state lives in the module that uses it. The types stay one
+  declaration file per `exports` entry. The options both packages share are in
+  `config/tsdown/options.ts`, with the `"use client"` banner (`use-client.ts`): a file that only
+  re-exports others (the entry) goes without, since Next.js refuses `export *` in a client boundary.
+  In the CJS files a dependency's default import is its `module.exports`, even from a package marked
+  `__esModule`: import its named export instead (`{ StarterKit }`), or the spec below fails.
+  `exports` gives `import` and `require` their own types (`index.d.ts` / `index.d.cts`).
+  `tests/e2e/specs/{react,charts}-dist.spec.ts` guard both, and charts' per-wrapper files.
+  **Sub-path entries** (`@sckyzo/cosmos-react/code` with `shiki`, `/editor` with Tiptap, `/map` with
+  `maplibre-gl`, `/qr` with `qr`) are a folder of `src/` bundled into one file next to the root tree
+  (`tsdown.config.ts`, `config/tsdown/subpaths.ts`: `code/index` → `dist/code/index.js`,
+  `exports["./code"]`, `typesVersions`), with their library as an optional peer, kept external. The
+  root entry imports none of them, and a folder imports no other sub-path folder (the build fails).
+  What the folder imports from the rest of `src` is the built file of that module
+  (`../ui/CodeBlock.js`), never a copy, so contexts and the overlay stack exist once.
+  `react-dist.spec.ts` guards the pattern. `qr` ships ESM only and stays external in the CJS build
+  too: `/qr`'s `.cjs` `require`s it, which Node does from 20.19 and 22.12 (what `qr` itself asks
+  for), and the spec loads that build. Its peer range is `~0.7.2`, since a `qr` minor can break
+  below 1.0 (`dependabot.yml` skips its minors). `/locales/fr` (`frenchLabels`, `src/locales/fr/`)
+  is one too, with no peer: the French dictionary, an entry of its own so an app loads it with
+  `import()` when it shows French and ships it to no one else. `charts` has the same entry
+  (`frenchChartLabels`, its `LOCALES` in `tsdown.config.ts`).
 - **`packages/charts`** — chart wrappers drawn with Recharts 3. **Deliberately standalone** so
   `cosmos-react` consumers who don't need charts don't ship a chart library: it imports neither
   `theme` nor `react`. How it is built, the `src/core/` frame its wrappers are built on and their
@@ -223,9 +225,10 @@ Miss any step and it compiles fine, shows up in Storybook, and is unreachable fr
 3. ensure the group is re-exported from `packages/react/src/index.ts`
 
 Keep a logic module's name apart from its component's: `permissionGrid.ts` next to
-`PermissionGrid.tsx` typechecks and passes every test, then breaks the tsup build ("Detected cycle
-while resolving import"); it is `permissionGridModel.ts`. A scoped `make check-changed` runs no
-build (`make check-quick` does when the branch adds a file), so run `make build` too on a branch that adds files.
+`PermissionGrid.tsx` typechecks, builds and passes every test, but each module is a file of `dist`
+and the two names are one file on macOS and Windows; it is `permissionGridModel.ts`. A scoped
+`make check-changed` runs no build (`make check-quick` does when the branch adds a file), so run
+`make build` too on a branch that adds files.
 
 ### Styling conventions
 
@@ -239,6 +242,9 @@ build (`make check-quick` does when the branch adds a file), so run `make build`
   fine.
 - The custom `dark:` variant is `&:where(...)` (zero specificity), so `focus:`/`hover:` still win
   over a plain `dark:` class; add `dark:<state>:` only when a state needs its own dark color.
+- A class that needs quotes takes single ones (`before:content-['']`): the build writes strings in
+  double quotes, and a `\"` in a class name of `dist` gives an app's Tailwind a rule nothing matches
+  (`react-dist.spec.ts` refuses it).
 - Small labels use `text-2xs` (11px) / `text-3xs` (10px), never `text-[11px]` / `text-[10px]`:
   pixel sizes ignore the text size setting.
 

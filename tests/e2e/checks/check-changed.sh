@@ -137,8 +137,8 @@ parallel_passes() {
   fi
 }
 
-# A file the branch adds, against the base: a new module can break the tsup build while every
-# test passes ("Detected cycle while resolving import").
+# A file the branch adds, against the base: a new module can break the build while every test
+# passes (an import of a sub-path folder from outside it, `config/tsdown/subpaths.ts`).
 mapfile -t added < <(
   git diff --name-only --diff-filter=A "$base" -- packages
   git ls-files --others --exclude-standard -- packages

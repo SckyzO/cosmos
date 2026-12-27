@@ -22,9 +22,9 @@ updates:
       prefix: 'chore(deps)'
       prefix-development: 'chore(deps-dev)'
       include: 'scope'
-    # TypeScript 7 can't land yet (#286): typescript-eslint and tsup's
-    # declaration build still need the 6.x compiler API, so a major bump would
-    # only open a PR that fails CI. Remove once #286 is unblocked.
+    # TypeScript 7 can't land yet (#286): typescript-eslint still needs the 6.x
+    # compiler API, so a major bump would only open a PR that fails CI. Remove
+    # once #286 is unblocked.
     ignore:
       - dependency-name: 'typescript'
         update-types:
@@ -33,6 +33,11 @@ updates:
       # cosmos-react stays inside 0.7. Without this, Dependabot merges 0.8 as a dev dependency on
       # its own and leaves the peer range behind: a new minor is a deliberate bump of both.
       - dependency-name: 'qr'
+        update-types:
+          - 'version-update:semver-minor'
+      # `tsdown` builds what npm publishes and is below 1.0 too: a new minor is a deliberate bump,
+      # with the packed files compared before and after.
+      - dependency-name: 'tsdown'
         update-types:
           - 'version-update:semver-minor'
     groups:
@@ -74,7 +79,7 @@ updates:
         patterns:
           - 'typescript'
           - 'typescript-eslint'
-          - 'tsup'
+          - 'tsdown'
           - '@types/*'
         update-types:
           - 'minor'

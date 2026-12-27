@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
@@ -21,7 +22,7 @@ const distFiles = () =>
 
 test.skip(
   !existsSync(cjs) && !process.env.CI,
-  'needs the tsup build (`make build`); CI always builds first'
+  'needs the build (`make build`); CI always builds first'
 );
 
 test('the CJS build loads in Node without requiring a stylesheet', () => {
@@ -38,6 +39,26 @@ test('the CJS build loads in Node without requiring a stylesheet', () => {
   `;
   const out = execFileSync(process.execPath, ['-e', script], { encoding: 'utf8' });
   expect(JSON.parse(out)).toEqual({ css: [], hasCalendar: 'function' });
+});
+
+// The packages are `"type": "module"`, so the build reads a default import in the CommonJS files the
+// way Node does from an ES module: it is `module.exports`, even when the dependency marks itself
+// `__esModule` and puts its default in `exports.default`. Such a default would be an object where the
+// code expects a function or an extension: import the dependency's named export instead.
+test('no CommonJS file takes the default of a dependency that was an ES module', () => {
+  const require = createRequire(pkgDir);
+  const wrong: string[] = [];
+  for (const name of distFiles().filter((file) => file.endsWith('.cjs'))) {
+    const code = read(`${pkgDir}dist/${name}`);
+    for (const [, variable, dependency] of code.matchAll(
+      /^(?:let|const|var) ([\w$]+) = require\("([^".][^"]*)"\);$/gm
+    )) {
+      if (!code.includes(`${variable}.default`)) continue;
+      const loaded = require(dependency);
+      if (loaded.__esModule && 'default' in loaded) wrong.push(`${name}: ${dependency}`);
+    }
+  }
+  expect(wrong).toEqual([]);
 });
 
 test('no file imports CSS, and the Calendar stylesheet is an explicit export', () => {
@@ -82,12 +103,24 @@ test('the button recipe stays internal, and Button keeps its public names', () =
   }
 });
 
+// An app's Tailwind reads these files as text (`@source` in the README). The build writes strings in
+// double quotes, so a class holding one (`before:content-[""]`) comes out escaped, and Tailwind makes a
+// rule no element matches. Write `before:content-['']`.
+test('no class name is escaped in the built files, where Tailwind reads them', () => {
+  const escaped = distFiles().flatMap((name) =>
+    [...read(`${pkgDir}dist/${name}`).matchAll(/[\w:-]+-\[[^\]\s]*\\["'][^\]\s]*\]/g)].map(
+      ([text]) => `${name}: ${text}`
+    )
+  );
+  expect(escaped).toEqual([]);
+});
+
 test('import and require each resolve their own type declarations', () => {
   expectOwnTypesPerFormat(pkgDir);
 });
 
 // Code left once comments and blank lines are gone: a file that only re-exports others is a list
-// of `export … from` statements, and a module that only declares types is empty.
+// of `import { … } from`, `export { … }` and `export … from` statements.
 const statements = (code: string) =>
   code
     .replace(/\/\*[\s\S]*?\*\//g, '')
@@ -97,19 +130,18 @@ const statements = (code: string) =>
     .filter(
       (statement) => statement && statement !== '"use client"' && statement !== "'use strict'"
     );
-const REEXPORT = /^export\s*(?:\*|\{[^}]*\})\s*from\s*['"][^'"]+['"]$/;
+const REEXPORT =
+  /^(?:import\s*\{[^}]*\}\s*from\s*['"][^'"]+['"]|export\s*(?:\*\s*from\s*['"][^'"]+['"]|\{[^}]*\}(?:\s*from\s*['"][^'"]+['"])?))$/;
 
 test('every module is a file of its own, which starts with the "use client" directive', () => {
   // React Server Components bundlers read it to treat the components as client
-  // modules. tsup's Rollup pass drops it from the build, so the tsup config
-  // prepends it once the files are written.
+  // modules. The build writes it as a banner (config/tsdown/use-client.ts).
   const directive = '"use client";\n';
   const files = distFiles();
   expect(files).toEqual(
     expect.arrayContaining([
       'index.js',
       'index.cjs',
-      'ui/index.js',
       'ui/Button.js',
       'ui/Button.cjs',
       'ui/overlayStack.js',
@@ -130,9 +162,8 @@ test('every module is a file of its own, which starts with the "use client" dire
     );
     if (expected) expect(code, name).not.toMatch(/^export \*/m);
   }
-  // The entry and each group's index only re-export.
+  // The entry only re-exports.
   expect(read(esm).startsWith(directive)).toBe(false);
-  expect(read(`${pkgDir}dist/ui/index.js`).startsWith(directive)).toBe(false);
   expect(read(`${pkgDir}dist/ui/Button.js`).startsWith(directive)).toBe(true);
 });
 
@@ -252,10 +283,10 @@ test('the code entry leaves Shiki and the rest of the package external, and load
     // Shiki is only ever imported dynamically, so the app's bundler splits it and each language.
     expect(code, file).not.toMatch(/(?:from |require\()['"]shiki/);
     for (const language of ['yaml', 'shellscript', 'typescript', 'markdown', 'nginx', 'php']) {
-      expect(code, file).toContain(`import('shiki/langs/${language}.mjs')`);
+      expect(code, file).toContain(`import("shiki/langs/${language}.mjs")`);
     }
-    expect(code, file).toContain("import('shiki/core')");
-    expect(code, file).toContain("import('shiki/engine/javascript')");
+    expect(code, file).toContain('import("shiki/core")');
+    expect(code, file).toContain('import("shiki/engine/javascript")');
   }
 });
 
@@ -426,7 +457,7 @@ test('the map entry leaves MapLibre external and imports it on demand', () => {
     const code = read(file);
     // Only a dynamic import: the app's bundler splits MapLibre off, and Node loads the entry
     // without it.
-    expect(code, file).toContain("import('maplibre-gl')");
+    expect(code, file).toContain('import("maplibre-gl")');
     expect(code, file).not.toMatch(/(?:from |require\()['"]maplibre-gl/);
     // Nothing of the rest of the package is copied into it.
     expect(code, file).not.toContain('Clipboard');

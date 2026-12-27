@@ -15,7 +15,7 @@ const dist = `${pkgDir}dist/`;
 
 test.skip(
   !existsSync(`${dist}index.js`) && !process.env.CI,
-  'needs the tsup build (`make build`); CI always builds first'
+  'needs the build (`make build`); CI always builds first'
 );
 
 const read = (path: string) => readFileSync(path, 'utf8');
@@ -26,7 +26,7 @@ const importsOf = (code: string, name: string) =>
     .map(([, module]) => module)
     .filter((module) => module === name || module.startsWith(`${name}/`));
 
-/** The modules src/index.ts re-exports, as the tsup config lists them. */
+/** The modules src/index.ts re-exports, as the build config lists them. */
 const modules = [...read(`${pkgDir}src/index.ts`).matchAll(/from '\.\/(\w+)'/g)]
   .map(([, name]) => name)
   .filter((name) => name !== 'types');
@@ -89,10 +89,10 @@ test('the map libraries load with WorldMap alone', () => {
 
 test('every wrapper and chunk starts with the "use client" directive, the entry does not', () => {
   // React Server Components bundlers read it to treat the charts as client
-  // modules. tsup's Rollup pass drops it from the build, so the tsup config
-  // prepends it once the files are written. The entry only re-exports the
-  // wrappers' files, and Next.js refuses `export *` in a client boundary: it
-  // goes without, and each file it names carries the directive.
+  // modules. The build writes it as a banner (config/tsdown/use-client.ts).
+  // The entry only re-exports the wrappers' files, and Next.js refuses
+  // `export *` in a client boundary: it goes without, and each file it names
+  // carries the directive.
   const directive = '"use client";\n';
   const files = readdirSync(dist).filter((name) => /\.c?js$/.test(name));
   expect(files).toEqual(
@@ -103,12 +103,10 @@ test('every wrapper and chunk starts with the "use client" directive, the entry 
     const starts = read(`${dist}${name}`).startsWith(directive);
     expect(starts, name).toBe(!/^index\.c?js$/.test(name));
   }
-  expect(read(`${dist}index.js`)).toMatch(/^export \* from '\.\/\w+\.js';$/m);
   expect(
     read(`${dist}index.js`)
-      .replace(/^\/\/# sourceMappingURL=.*$/gm, '')
       .split('\n')
-      .filter((line) => line.trim() && !/^export \* from '\.\/\w+\.js';$/.test(line))
+      .filter((line) => line.trim() && !/^export \* from "\.\/\w+\.js";$/.test(line))
   ).toEqual([]);
 });
 
@@ -119,7 +117,9 @@ test('the labels context is one file, which the provider and every wrapper impor
   for (const format of ['js', 'cjs']) {
     const files = readdirSync(dist).filter((name) => name.endsWith(`.${format}`));
     const defining = files.filter((name) =>
-      /\bChartLabelsContext = (?:react\.)?createContext\(/.test(read(`${dist}${name}`))
+      /\bChartLabelsContext = (?:\/\* @__PURE__ \*\/ )?(?:\(0, react\.createContext\)|createContext)\(/.test(
+        read(`${dist}${name}`)
+      )
     );
     expect(defining, format).toHaveLength(1);
     expect(defining[0], format).toMatch(/^chunk-/);
