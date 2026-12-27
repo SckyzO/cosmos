@@ -10,7 +10,7 @@ import {
   Settings,
   User,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { StrictMode, useEffect, useRef, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import {
   endOffset,
@@ -26,6 +26,7 @@ import { reduceMotion, scrimLook, themeColor } from '../storybook-motion';
 import { Button } from './Button';
 import { CommandPalette } from './CommandPalette';
 import { Modal } from './Modal';
+import { Input } from '../forms/Input';
 import { LabelsProvider } from '../labels/LabelsProvider';
 
 const meta = {
@@ -1013,6 +1014,165 @@ export const DialogFromPaletteChecks: Story = {
     await waitFor(() => expect(body.queryByRole('dialog', { name: 'Settings' })).toBeNull());
     await waitFor(() => expect(button).toHaveFocus());
   },
+};
+
+// A palette whose item closes it and opens a modal in the same update. The close button comes first
+// in the modal: it takes the focus unless something in the modal asks for it.
+const ModalFromPalette = ({
+  target,
+  autoFocus,
+}: {
+  /** The Reason field is the modal's `initialFocus`: enabled, or `disabled`, which takes no focus. */
+  target?: 'enabled' | 'disabled';
+  /** The field with `autoFocus`: Reason, or a Ticket field drawn before it. */
+  autoFocus?: 'reason' | 'ticket';
+}) => {
+  const [palette, setPalette] = useState(false);
+  const [modal, setModal] = useState(false);
+  const reason = useRef<HTMLInputElement>(null);
+  const close = () => setModal(false);
+  return (
+    <>
+      <Button onClick={() => setPalette(true)}>Open palette</Button>
+      <CommandPalette open={palette} onOpenChange={setPalette}>
+        <CommandPalette.Input placeholder="Search" />
+        <CommandPalette.List>
+          <CommandPalette.Item
+            value="drain"
+            onSelect={() => {
+              setPalette(false);
+              setModal(true);
+            }}
+          >
+            Drain
+          </CommandPalette.Item>
+        </CommandPalette.List>
+      </CommandPalette>
+      <Modal open={modal} onClose={close} initialFocus={target && reason}>
+        <Modal.Header title="Drain the node" onClose={close} />
+        <Modal.Body>
+          {autoFocus === 'ticket' && <Input autoFocus label="Ticket" />}
+          <Input
+            ref={reason}
+            autoFocus={autoFocus === 'reason'}
+            disabled={target === 'disabled'}
+            label="Reason"
+          />
+        </Modal.Body>
+      </Modal>
+    </>
+  );
+};
+
+const expectReasonFocused = async (canvasElement: HTMLElement) => {
+  const body = within(document.body);
+  await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open palette' }));
+  await userEvent.click(await body.findByRole('option', { name: 'Drain' }));
+  const modal = await body.findByRole('dialog', { name: 'Drain the node' });
+  await waitFor(() => expect(document.querySelector('[cmdk-dialog]')).toBeNull());
+  await expect(within(modal).getByRole('textbox', { name: 'Reason' })).toHaveFocus();
+};
+
+/** Without a play function: `palette-modal-focus.spec.ts` drives it in a production build. */
+export const InitialFocusFromPalette: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <ModalFromPalette target="enabled" />,
+};
+
+/** The modal an item opens puts the focus on its `initialFocus`, not on its close button. */
+export const InitialFocusFromPaletteChecks: Story = {
+  ...InitialFocusFromPalette,
+  tags: ['!dev', '!autodocs'],
+  play: ({ canvasElement }) => expectReasonFocused(canvasElement),
+};
+
+/** A field with `autoFocus` keeps the focus in the modal an item opens, too. */
+export const AutoFocusFromPaletteChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <ModalFromPalette autoFocus="reason" />,
+  play: ({ canvasElement }) => expectReasonFocused(canvasElement),
+};
+
+/** `initialFocus` wins over an `autoFocus`, as in a modal opened from the page. */
+export const InitialFocusOverAutoFocusFromPaletteChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <ModalFromPalette target="enabled" autoFocus="ticket" />,
+  play: ({ canvasElement }) => expectReasonFocused(canvasElement),
+};
+
+/** An `initialFocus` that takes no focus leaves it to the first control of the modal. */
+export const DisabledInitialFocusFromPaletteChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <ModalFromPalette target="disabled" />,
+  play: async ({ canvasElement }) => {
+    const body = within(document.body);
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open palette' }));
+    await userEvent.click(await body.findByRole('option', { name: 'Drain' }));
+    const modal = await body.findByRole('dialog', { name: 'Drain the node' });
+    await waitFor(() => expect(document.querySelector('[cmdk-dialog]')).toBeNull());
+    await expect(within(modal).getByRole('button', { name: 'Close modal' })).toHaveFocus();
+  },
+};
+
+/**
+ * An item closes the palette and the modal under it: the focus goes back to what opened that modal,
+ * in the modal still open, not to the page behind it.
+ */
+export const ModalClosedFromPaletteChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: function Render() {
+    const [node, setNode] = useState(false);
+    const [drain, setDrain] = useState(false);
+    const [palette, setPalette] = useState(false);
+    return (
+      <>
+        <Button onClick={() => setNode(true)}>Open node</Button>
+        <CommandPalette open={palette} onOpenChange={setPalette}>
+          <CommandPalette.Input placeholder="Search" />
+          <CommandPalette.List>
+            <CommandPalette.Item
+              value="cancel"
+              onSelect={() => {
+                setPalette(false);
+                setDrain(false);
+              }}
+            >
+              Cancel the drain
+            </CommandPalette.Item>
+          </CommandPalette.List>
+        </CommandPalette>
+        <Modal open={node} onClose={() => setNode(false)} ariaLabel="Node">
+          <Modal.Body>
+            <Button onClick={() => setDrain(true)}>Drain</Button>
+          </Modal.Body>
+        </Modal>
+        <Modal open={drain} onClose={() => setDrain(false)} ariaLabel="Drain the node">
+          <Modal.Body>
+            <Button onClick={() => setPalette(true)}>Open palette</Button>
+          </Modal.Body>
+        </Modal>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(document.body);
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open node' }));
+    const drain = await body.findByRole('button', { name: 'Drain' });
+    await userEvent.click(drain);
+    await userEvent.click(await body.findByRole('button', { name: 'Open palette' }));
+    await userEvent.click(await body.findByRole('option', { name: 'Cancel the drain' }));
+    await waitFor(() => expect(document.querySelector('[cmdk-dialog]')).toBeNull());
+    await waitFor(() => expect(drain).toHaveFocus());
+  },
+};
+
+/** The same in `StrictMode`, which a development server often runs. */
+export const InitialFocusFromPaletteInStrictModeChecks: Story = {
+  ...InitialFocusFromPaletteChecks,
+  tags: ['!dev', '!autodocs'],
+  render: (args, context) => (
+    <StrictMode>{InitialFocusFromPalette.render!(args, context)}</StrictMode>
+  ),
 };
 
 const modalClosed = fn();
