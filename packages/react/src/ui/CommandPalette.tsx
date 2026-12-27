@@ -22,7 +22,7 @@ import { BACKDROP_VARIANT_CLASS, type BackdropVariant } from './backdropStyle';
 import { OVERLAY_ROOT_SELECTOR, type FocusRecord } from './focusReturn';
 import { isTypingTarget, matchesHotkey } from './hotkey';
 import { COMMAND_PALETTE_LABELS, type CommandPaletteLabels } from './labels';
-import { keepFocusRecord, noteFocusOpener, returnFocusTo } from './overlayA11y';
+import { keepFocusRecord, noteFocusOpener, noteHeldBackFocus, returnFocusTo } from './overlayA11y';
 import { SectionLabel } from './SectionLabel';
 
 // ── Root (wraps cmdk's Command.Dialog) ───────────────────────────────────────
@@ -102,11 +102,15 @@ const CommandPaletteRoot = ({
     const noteTaken = (e: FocusEvent) => {
       const to = e.relatedTarget;
       if (!closing.current || !(to instanceof Element)) return;
-      if (!content.current?.contains(to)) taken = to;
+      if (content.current?.contains(to)) return;
+      taken = to;
+      // The dialog that asked for it stops there, instead of trying its next choice.
+      noteHeldBackFocus(to);
     };
     document.addEventListener('focusout', noteTaken, true);
     return () => {
       document.removeEventListener('focusout', noteTaken, true);
+      noteHeldBackFocus(null);
       const active = document.activeElement;
       const left = !active || active === document.body || !!content.current?.contains(active);
       if (!left) return;

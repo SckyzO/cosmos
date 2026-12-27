@@ -255,6 +255,19 @@ export function returnFocusTo(record: FocusRecord, preferred?: RefObject<HTMLEle
   }
 }
 
+// The element a closing overlay's own focus trap (Radix's, under CommandPalette) took the focus back
+// from, in the commit that closes the overlay and opens a dialog.
+let heldBack: Element | null = null;
+
+/**
+ * Notes that `element` was given the focus and had it taken back by an overlay that is closing,
+ * which gives it the focus once it is gone: a dialog that opens in the same commit counts it as
+ * focused, and looks for nothing else to focus. `null` once the overlay is gone.
+ */
+export const noteHeldBackFocus = (element: Element | null) => {
+  heldBack = element;
+};
+
 export type FocusTrapOptions = {
   /**
    * The element to focus on open, over the one `autoFocus` already focused, the first focusable
@@ -329,10 +342,13 @@ export function useFocusTrap<T extends HTMLElement>(
     // The `initialFocus` of the render that opened it: read here, not from `latest`, which a later
     // render may have moved on.
     const wanted = options.initialFocus?.current;
-    const kept = node.contains(document.activeElement) && document.activeElement !== node;
+    // The focus as this dialog sees it: an overlay that closes in this very commit may still hold it,
+    // and gives it to the last element noted (`noteHeldBackFocus`) once it is gone.
+    const focused = heldBack ?? document.activeElement;
+    const kept = node.contains(focused) && focused !== node;
     // A target that takes no focus (disabled, hidden) leaves the focus to the default: aria-modal
     // promises the focus is in the dialog.
-    if (!(wanted && takesFocus(wanted)) && !kept) {
+    if (!(wanted && (takesFocus(wanted) || heldBack === wanted)) && !kept) {
       (focusables()[0] ?? node).focus({ preventScroll: true });
     }
 
