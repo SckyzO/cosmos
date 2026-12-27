@@ -179,3 +179,9 @@ export const FIELD_PLACEHOLDER = 'placeholder:text-gray-500 dark:placeholder:tex
  */
 export const FIELD_LISTBOX_PANEL =
   'overflow-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg focus:outline-none dark:border-gray-700 dark:bg-gray-800';
+
+/**
+ * How tall the listbox of a field the user types in gets: 240px, or the room on its side of the
+ * field when that is less (`--anchor-room`, from a `keepClear` placement).
+ */
+export const FIELD_LISTBOX_HEIGHT = 'max-h-[min(--spacing(60),var(--anchor-room,100vh))]';

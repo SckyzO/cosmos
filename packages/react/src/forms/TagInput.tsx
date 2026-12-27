@@ -14,7 +14,7 @@ import { FloatingPanel } from '../ui/FloatingPanel';
 import { mergeRefs } from '../ui/mergeRefs';
 import { Tag } from '../ui/Tag';
 import { useControllableState } from '../hooks/useControllableState';
-import { FIELD_LISTBOX_PANEL, type FieldSize } from './fieldRecipe';
+import { FIELD_LISTBOX_HEIGHT, FIELD_LISTBOX_PANEL, type FieldSize } from './fieldRecipe';
 import { TAG_INPUT_LABELS, type TagInputLabels } from './labels';
 import { filterByLabel, useListboxNavigation } from './listboxNavigation';
 import { RequiredMark } from './RequiredMark';
@@ -358,7 +358,13 @@ export const TagInput = ({
           onClose={() => setOpen(false)}
           triggerRef={wrapperRef}
           anchorRef={fieldRef}
-          placement={{ side: 'bottom', align: 'start', offset: 4, matchWidth: true }}
+          placement={{
+            side: 'bottom',
+            align: 'start',
+            offset: 4,
+            matchWidth: true,
+            keepClear: true,
+          }}
           moveFocus={false}
         >
           <ul
@@ -366,7 +372,7 @@ export const TagInput = ({
             id={listboxId}
             role="listbox"
             aria-label={labels.suggestions}
-            className={clsx('max-h-60 w-full text-sm', FIELD_LISTBOX_PANEL)}
+            className={clsx('w-full text-sm', FIELD_LISTBOX_HEIGHT, FIELD_LISTBOX_PANEL)}
           >
             {matches.map((item, i) => (
               <li

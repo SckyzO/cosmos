@@ -85,7 +85,8 @@ export type FloatingPanelProps = Omit<ComponentPropsWithoutRef<'div'>, 'style' |
  * the focus handling of `usePortalFocus`, the outside click of `useOutsideClick` and a place
  * in the overlay stack (`useOverlayLayer`). Renders nothing while closed, once its exit has
  * played, or before the anchor is measured. It opens where `placement` says, flipped to the other
- * side or moved along the anchor when the viewport would cut it there.
+ * side or moved back inside when the viewport would cut it there, and it scrolls when it is
+ * taller than the screen.
  *
  * It fades in and scales up from 95% out of the corner of the panel nearest the trigger (the
  * side it opened on and its alignment, mirrored in right to left), in 120 ms easing out, and

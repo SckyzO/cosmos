@@ -19,6 +19,7 @@ import {
   FIELD_HEIGHT,
   FIELD_ICON_START,
   FIELD_ICON_SIZE,
+  FIELD_LISTBOX_HEIGHT,
   FIELD_LISTBOX_PANEL,
   FIELD_PAD_START_ICON,
   FIELD_PAD_END,
@@ -347,7 +348,7 @@ export function TimePicker({
         onClose={() => setOpen(false)}
         triggerRef={wrapperRef}
         anchorRef={fieldRef}
-        placement={{ side: 'bottom', align: 'start', offset: 4, matchWidth: true }}
+        placement={{ side: 'bottom', align: 'start', offset: 4, matchWidth: true, keepClear: true }}
         moveFocus={false}
       >
         <ul
@@ -356,7 +357,7 @@ export function TimePicker({
           role="listbox"
           aria-labelledby={label ? labelId : undefined}
           aria-label={label ? undefined : ariaLabel}
-          className={clsx('max-h-60 w-full text-sm', FIELD_LISTBOX_PANEL)}
+          className={clsx('w-full text-sm', FIELD_LISTBOX_HEIGHT, FIELD_LISTBOX_PANEL)}
         >
           {times.map((option, index) => (
             <li

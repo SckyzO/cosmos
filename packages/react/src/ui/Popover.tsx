@@ -101,6 +101,8 @@ const arrowStyle = (
   // 8px square rotated 45° → diamond, clipped half by the content panel.
   const base: CSSProperties = {
     position: 'absolute',
+    // `none` once the panel had to move over its trigger (see `anchoredStyle`).
+    display: 'var(--anchor-arrow, block)',
     width: 8,
     height: 8,
     transform: 'rotate(45deg)',

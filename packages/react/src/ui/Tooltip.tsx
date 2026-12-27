@@ -311,7 +311,8 @@ export const Tooltip = ({
               <span
                 aria-hidden
                 className={clsx(
-                  'absolute h-2 w-2 rotate-45',
+                  // `none` once the box had to move over its trigger (see `anchoredStyle`).
+                  'absolute [display:var(--anchor-arrow,block)] h-2 w-2 rotate-45',
                   arrowPosition(side),
                   intent ? INTENT_ARROW[intent] : VARIANT_ARROW[variant]
                 )}

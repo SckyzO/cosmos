@@ -410,7 +410,10 @@ labels)`: the defaults, then the app's `LabelsProvider`, then the prop. A text t
   re-measured on resize, on any scroll and when the trigger or the panel changes size. A panel
   the viewport would cut on its side flips to the opposite one when that side has more room,
   and one cut on the other axis moves back inside, 16px from the edge; a panel in view stays
-  where its placement puts it. A part that points at the trigger (an arrow) follows the side
+  where its placement puts it. One that fits neither above nor below moves over its trigger, and
+  one taller than the screen scrolls; the list of a field the user types in takes `keepClear`
+  instead, and holds itself to the room on its side (`--anchor-room`), so the field stays in
+  sight. A part that points at the trigger (an arrow) follows the side
   the panel opened on (a function child of `FloatingPanel`) and subtracts `--anchor-shift`, how
   far the panel moved. Build a new one on the internal `FloatingPanel` (`ui/FloatingPanel.tsx`),
   never `absolute` inside the component. Its stories set `parameters: portalDocsParams.lg()` (or
