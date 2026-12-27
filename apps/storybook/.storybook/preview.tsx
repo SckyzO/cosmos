@@ -228,6 +228,7 @@ const tailwindViewports = {
 
 const deviceViewports = {
   mobile: { name: 'iPhone 15 (393×852)', styles: { width: '393px', height: '852px' } },
+  'mobile-landscape': { name: 'iPhone 15 (852×393)', styles: { width: '852px', height: '393px' } },
   tablet: { name: 'iPad (768×1024)', styles: { width: '768px', height: '1024px' } },
   laptop: { name: 'Laptop (1366×768)', styles: { width: '1366px', height: '768px' } },
   desktop: { name: 'Desktop (1920×1080)', styles: { width: '1920px', height: '1080px' } },

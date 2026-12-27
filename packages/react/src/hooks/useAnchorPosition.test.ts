@@ -256,4 +256,65 @@ describe('anchoredStyle collision handling', () => {
     expect(style).toEqual(anchoredStyle(atTheEdge, { align: 'end' }));
     expect(style).not.toHaveProperty('--anchor-shift');
   });
+
+  describe('when the panel fits neither above nor below the anchor', () => {
+    // A phone held sideways, a field in its middle: 171px above it and 171px below.
+    const phone = { width: 844, height: 390 };
+    const field: AnchorRect = {
+      top: 175,
+      left: 300,
+      right: 500,
+      bottom: 215,
+      width: 200,
+      height: 40,
+    };
+    const placement = { side: 'bottom', align: 'start', offset: 4 } as const;
+    const at = (height: number, options: Parameters<typeof anchoredStyle>[1] = placement) =>
+      anchoredStyle(field, options, { panel: { width: 280, height }, viewport: phone });
+
+    it('moves it back inside along the height, 16px from the edge', () => {
+      // Under the field, from 219 to 539: moved up to end at 374.
+      expect(at(320)).toMatchObject({ top: 54, left: 300 });
+      expect(at(320)).not.toHaveProperty('maxHeight');
+      // Above it, from -149 to 171: moved down to start at 16.
+      expect(at(320, { ...placement, side: 'top' })).toMatchObject({
+        top: 336,
+        transform: 'translate(0, -100%)',
+      });
+    });
+
+    it('hides the arrow, and leaves `--anchor-shift` to a move along the anchor', () => {
+      expect(at(320)).toMatchObject({ '--anchor-arrow': 'none' });
+      expect(at(320)).not.toHaveProperty('--anchor-shift');
+      expect(at(100)).not.toHaveProperty('--anchor-arrow');
+    });
+
+    it('caps one taller than the screen, which then scrolls', () => {
+      expect(at(500)).toMatchObject({ top: 16, maxHeight: 358, overflowY: 'auto' });
+      // Capped, it measures 358px on the next pass and keeps its maxHeight.
+      expect(at(358)).toMatchObject({ top: 16, maxHeight: 358, overflowY: 'auto' });
+    });
+
+    it('caps one beside the anchor too, and hides its arrow', () => {
+      expect(at(500, { side: 'right' })).toMatchObject({
+        maxHeight: 358,
+        overflowY: 'auto',
+        '--anchor-arrow': 'none',
+      });
+    });
+
+    it('keeps one that must stay clear of the anchor on its side, and gives it the room', () => {
+      const clear = { ...placement, keepClear: true };
+      expect(at(240, clear)).toMatchObject({ top: 219, '--anchor-room': '171px' });
+      expect(at(240, clear)).not.toHaveProperty('maxHeight');
+      // Held to that room, it measures 171px on the next pass and stays there.
+      expect(at(171, clear)).toEqual(at(240, clear));
+    });
+  });
+
+  it('lets a panel leave the screen with its anchor', () => {
+    // Scrolled past the top of the screen: there is room under the anchor, only off the screen.
+    const gone: AnchorRect = { ...rect, top: -200, bottom: -160 };
+    expect(anchoredStyle(gone, { side: 'bottom' }, panel(100, 300))).toMatchObject({ top: -160 });
+  });
 });

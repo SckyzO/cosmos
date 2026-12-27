@@ -15,7 +15,12 @@ import { mergeRefs } from '../ui/mergeRefs';
 import { Tag } from '../ui/Tag';
 import { useControllableState } from '../hooks/useControllableState';
 import type { ComboboxOption } from './Combobox';
-import { FIELD_LISTBOX_PANEL, FIELD_PAD_END_ICON, type FieldSize } from './fieldRecipe';
+import {
+  FIELD_LISTBOX_HEIGHT,
+  FIELD_LISTBOX_PANEL,
+  FIELD_PAD_END_ICON,
+  type FieldSize,
+} from './fieldRecipe';
 import { MULTI_SELECT_LABELS, type MultiSelectLabels } from './labels';
 import { useFilteredOptions, useListboxNavigation } from './listboxNavigation';
 import { RequiredMark } from './RequiredMark';
@@ -292,7 +297,7 @@ export const MultiSelect = ({
         onClose={() => setOpen(false)}
         triggerRef={wrapperRef}
         anchorRef={fieldRef}
-        placement={{ side: 'bottom', align: 'start', offset: 4, matchWidth: true }}
+        placement={{ side: 'bottom', align: 'start', offset: 4, matchWidth: true, keepClear: true }}
         moveFocus={false}
       >
         <ul
@@ -302,7 +307,7 @@ export const MultiSelect = ({
           aria-multiselectable="true"
           // Nothing to list: the message below says so, and an empty listbox is no listbox.
           hidden={noMatch}
-          className={clsx('max-h-60 w-full text-sm', FIELD_LISTBOX_PANEL)}
+          className={clsx('w-full text-sm', FIELD_LISTBOX_HEIGHT, FIELD_LISTBOX_PANEL)}
         >
           {filtered.map((opt, i) => {
             const isActive = i === activeIndex;

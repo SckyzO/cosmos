@@ -8,12 +8,14 @@ import {
   expectBelow,
   expectFocusBorder,
   expectHoverKeepsScroll,
+  expectInViewport,
   expectListFollowsArrows,
   expectMirrored,
   expectOutsideClip,
   expectPlaceholderContrast,
   expectRefFocuses,
   inEachTheme,
+  mobileLandscapeViewport,
   scrollAnchor,
 } from '../storybook-helpers';
 import { Combobox, type ComboboxOption } from './Combobox';
@@ -852,5 +854,30 @@ export const TypingStartsTheListFromItsTop: Story = {
     await userEvent.type(input, 'node');
     await expect(input).not.toHaveAttribute('aria-activedescendant');
     await waitFor(() => expect(list.scrollTop).toBe(0));
+  },
+};
+
+/**
+ * On a phone held sideways the list is shorter than usual: it keeps to the room on its side of the
+ * field, which stays in sight while the user types, and scrolls to its last option.
+ */
+export const ListKeepsClearOfTheFieldOnALowScreen: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileLandscapeViewport,
+  render: () => (
+    <div className="fixed inset-x-0 top-1/2 mx-auto w-64 -translate-y-1/2">
+      <Combobox label="Host" options={HOSTS} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('combobox', { name: 'Host' });
+    await userEvent.click(input);
+    const list = await page.findByRole('listbox');
+    await waitFor(() => expectInViewport(list));
+    const field = input.getBoundingClientRect();
+    const box = list.getBoundingClientRect();
+    await expect(box.top >= field.bottom || box.bottom <= field.top).toBe(true);
+    await userEvent.keyboard('{ArrowUp}');
+    await expectActiveOptionInView(input);
   },
 };

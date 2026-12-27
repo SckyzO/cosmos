@@ -26,6 +26,12 @@ export type AnchorPlacement = {
   offset?: number;
   /** Give the panel the anchor's width, as a listbox under its field. */
   matchWidth?: boolean;
+  /**
+   * Never move the panel over the anchor, for a field the user types in while its list is open.
+   * `--anchor-room` then says how tall the panel can be on its side, and the panel's content
+   * holds itself to it (`FIELD_LISTBOX_HEIGHT`).
+   */
+  keepClear?: boolean;
 };
 
 /** The part of a `DOMRect` a placement reads. */
@@ -111,6 +117,11 @@ const withShift = (style: CSSProperties, shift: number): CSSProperties =>
  * placement puts it. A moved panel's style sets `--anchor-shift`, how far it moved along
  * the anchor, so an arrow can keep pointing at the anchor.
  *
+ * A panel that fits neither above nor below its anchor moves back inside along the height too,
+ * over the anchor, unless `keepClear`. One as tall as the screen less 16px on each side is held
+ * to that height and scrolls. Neither keeps its arrow, which would point at nothing or scroll
+ * away: `--anchor-arrow` (`none`) hides it.
+ *
  * `direction` is the anchor's: in `rtl` the `start` and `end` sides and alignments swap.
  */
 export function anchoredStyle(
@@ -125,6 +136,16 @@ export function anchoredStyle(
   const side = resolveSide(rect, placement, bounds, direction);
   const style = { '--anchor-width': `${rect.width}px` } as CSSProperties;
   if (matchWidth) style.width = rect.width;
+  if (bounds) {
+    // `>=`: a panel already held to the screen keeps its maxHeight on the next measure.
+    const screen = bounds.viewport.height - 2 * VIEWPORT_MARGIN;
+    if (bounds.panel.height >= screen) {
+      style.maxHeight = screen;
+      style.overflowY = 'auto';
+      // The arrow sticks out of the panel: it would scroll with the content, half cut.
+      Object.assign(style, { '--anchor-arrow': 'none' });
+    }
+  }
 
   if (!isVertical(side)) {
     const centerY = rect.top + rect.height / 2;
@@ -158,13 +179,22 @@ export function anchoredStyle(
     const screen = bounds.viewport.width - 2 * VIEWPORT_MARGIN;
     if (bounds.panel.width >= screen) style.maxWidth = screen;
   }
-  if (side === 'top') {
-    style.top = rect.top - offset;
-    style.transform = `translate(${shiftX}, -100%)`;
-  } else {
-    style.top = rect.bottom + offset;
-    if (shiftX !== '0') style.transform = `translateX(${shiftX})`;
+  let top = side === 'top' ? rect.top - offset : rect.bottom + offset;
+  if (bounds) {
+    const { panel, viewport } = bounds;
+    const room = roomOn(side, rect, offset, viewport);
+    if (placement.keepClear) {
+      // Whole pixels, as the panel is measured: a fraction would let it grow back and flip.
+      Object.assign(style, { '--anchor-room': `${Math.floor(room)}px` });
+    } else if (panel.height > room) {
+      // `resolveSide` picked the side with more room, so it fits on neither.
+      top += clampShift(side === 'top' ? top - panel.height : top, panel.height, viewport.height);
+      Object.assign(style, { '--anchor-arrow': 'none' });
+    }
   }
+  style.top = top;
+  if (side === 'top') style.transform = `translate(${shiftX}, -100%)`;
+  else if (shiftX !== '0') style.transform = `translateX(${shiftX})`;
   return withShift(style, shift);
 }
 

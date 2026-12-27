@@ -5,6 +5,7 @@ import { FloatingPanel } from '../ui/FloatingPanel';
 import { useControllableState } from '../hooks/useControllableState';
 import { useLabels } from '../labels/labelsContext';
 import {
+  FIELD_LISTBOX_HEIGHT,
   FIELD_LISTBOX_PANEL,
   FIELD_PAD_START,
   FIELD_PLACEHOLDER,
@@ -268,7 +269,7 @@ export const Combobox = ({
         onClose={() => setOpen(false)}
         triggerRef={wrapperRef}
         anchorRef={fieldRef}
-        placement={{ side: 'bottom', align: 'start', offset: 4, matchWidth: true }}
+        placement={{ side: 'bottom', align: 'start', offset: 4, matchWidth: true, keepClear: true }}
         moveFocus={false}
       >
         <ul
@@ -277,7 +278,7 @@ export const Combobox = ({
           role="listbox"
           // Nothing to list: the message below says so, and an empty listbox is no listbox.
           hidden={noMatch}
-          className={clsx('max-h-60 w-full text-sm', FIELD_LISTBOX_PANEL)}
+          className={clsx('w-full text-sm', FIELD_LISTBOX_HEIGHT, FIELD_LISTBOX_PANEL)}
         >
           {filtered.map((opt, i) => {
             const isActive = i === activeIndex;

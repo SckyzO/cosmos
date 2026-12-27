@@ -1046,9 +1046,9 @@ const keyOf = (property: ts.ObjectLiteralElementLike) =>
  * runs hidden. `known` holds the properties a spread, a name or a helper call in the file gives;
  * `opaque` is set when something the file does not declare could add more.
  */
-// `mobileViewport` and `tabletViewport` of storybook-helpers, or a `viewport` global set to either.
+// The small viewports of storybook-helpers, or a `viewport` global set to one of them.
 const SMALL_VIEWPORT =
-  /^(?:mobileViewport|tabletViewport)$|\bviewport\s*:\s*\{[^}]*\bvalue\s*:\s*['"](?:mobile|tablet)['"]/;
+  /^(?:mobileViewport|mobileLandscapeViewport|tabletViewport)$|\bviewport\s*:\s*\{[^}]*\bvalue\s*:\s*['"](?:mobile|mobile-landscape|tablet)['"]/;
 
 const readStories = (file: string, source: string) => {
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -1373,6 +1373,7 @@ test('the sidebar check sees a pinned phone or tablet width and lets a hidden on
     );
   for (const body of [
     'export const Phone = { globals: mobileViewport };',
+    'export const Sideways = { globals: mobileLandscapeViewport };',
     'export const Tablet = { globals: tabletViewport };',
     "export const Phone = { globals: { viewport: { value: 'mobile', isRotated: false } } };",
     'const Base = { globals: mobileViewport };\nexport const Phone = { ...Base, args: {} };',
