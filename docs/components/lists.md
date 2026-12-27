@@ -265,9 +265,10 @@ only http(s) URLs become links.
   cut.
 - The host can refuse a comment, and the text then stays to be fixed. `onSubmit` returning
   nothing clears the field, as before; returning `false` keeps the text and gives the field the
-  focus back. A promise holds the composer in its sending state until it settles: it clears the
-  field if it resolves, keeps the text if it rejects or resolves to `false`. `error` shows why
-  under the field and marks it invalid; the host clears it, from `onChange` for instance.
+  focus back, unless the user has moved on to a control outside the composer. A promise holds the
+  composer in its sending state until it settles: it clears the field if it resolves, keeps the
+  text if it rejects or resolves to `false`. `error` shows why under the field and marks it
+  invalid; the host clears it, from `onChange` for instance.
 
   ```tsx
   <CommentComposer
