@@ -13,6 +13,7 @@ import {
   startOffset,
 } from '../storybook-helpers';
 import { RelativeTime } from '../data/RelativeTime';
+import { Input } from '../forms/Input';
 import { LabelsProvider } from '../labels/LabelsProvider';
 import { Comment } from './Comment';
 import { CommentComposer } from './CommentComposer';
@@ -1606,6 +1607,73 @@ export const APromiseHoldsTheComposerUntilItSettles: Story = {
     // Taken: the field empties, ready for the next one.
     await waitFor(() => expect(field).toHaveValue(''));
     await expect(field).not.toHaveAttribute('readonly');
+  },
+};
+
+const HeldComposer = () => (
+  <CommentComposer
+    onCancel={() => {}}
+    onSubmit={() =>
+      new Promise<void>((resolve, reject) => {
+        settle = { resolve, reject: () => reject(new Error('Refused')) };
+      })
+    }
+  />
+);
+
+export const ALateRefusalLeavesTheFocusInAnotherField: Story = {
+  ...tagged,
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Frame>
+      <HeldComposer />
+      <Input aria-label="Ticket title" />
+    </Frame>
+  ),
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole('textbox', { name: 'Comment' });
+    const title = canvas.getByRole('textbox', { name: 'Ticket title' });
+    await userEvent.type(field, 'Rebooting c145');
+    await userEvent.click(canvas.getByRole('button', { name: 'Comment' }));
+    // The answer is slow: the person moves on to another field, and it is refused meanwhile.
+    await userEvent.type(title, 'Disk');
+    settle?.reject();
+    await waitFor(() => expect(field).not.toHaveAttribute('readonly'));
+    await userEvent.keyboard(' full');
+    await expect(title).toHaveValue('Disk full');
+    await expect(title).toHaveFocus();
+    await expect(field).toHaveValue('Rebooting c145');
+  },
+};
+
+export const ALateRefusalTakesBackAFocusThatWentNowhereElse: Story = {
+  ...tagged,
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    // Focusable, as a dialog's panel is: a click on its blank area puts the focus on it.
+    <div tabIndex={-1} data-testid="panel">
+      <Frame>
+        <HeldComposer />
+      </Frame>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole('textbox', { name: 'Comment' });
+    const refuseWith = async (moveFocus: () => void) => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Comment' }));
+      await expect(field).toHaveAttribute('readonly');
+      moveFocus();
+      await expect(field).not.toHaveFocus();
+      settle?.reject();
+      await waitFor(() => expect(field).toHaveFocus());
+    };
+    await userEvent.type(field, 'Rebooting c145');
+    // Lost, on `body`.
+    await refuseWith(() => (document.activeElement as HTMLElement | null)?.blur());
+    // Still in the composer, on another control.
+    await refuseWith(() => canvas.getByRole('button', { name: 'Cancel' }).focus());
+    // On what holds the composer, which is no field in use.
+    await refuseWith(() => canvas.getByTestId('panel').focus());
   },
 };
 
