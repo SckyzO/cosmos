@@ -1,14 +1,14 @@
 # Third-party notices
 
 The CommonJS build of `@sckyzo/cosmos-charts` (`dist/*.cjs`) bundles the code of the packages below:
-`d3-geo` ships ES modules only, so `WorldMap.cjs` carries it, with the `d3-array` and `internmap` it
-pulls, rather than requiring it. The ES module build (`dist/*.js`) imports `d3-geo` as a dependency
+`d3-geo` ships ES modules only, so `WorldMap.cjs` carries it, with the `d3-array` it pulls,
+rather than requiring it. The ES module build (`dist/*.js`) imports `d3-geo` as a dependency
 and bundles none of them. Their licences follow, as each package ships them.
 
-## d3-geo 3.1.1
+## d3-geo 3.1.2
 
 ```text
-Copyright 2010-2024 Mike Bostock
+Copyright 2010-2026 Mike Bostock
 
 Permission to use, copy, modify, and/or distribute this software for any purpose
 with or without fee is hereby granted, provided that the above copyright notice
@@ -44,28 +44,10 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## d3-array 3.2.4
+## d3-array 3.2.5
 
 ```text
-Copyright 2010-2023 Mike Bostock
-
-Permission to use, copy, modify, and/or distribute this software for any purpose
-with or without fee is hereby granted, provided that the above copyright notice
-and this permission notice appear in all copies.
-
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
-REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
-FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
-INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
-OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
-TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
-THIS SOFTWARE.
-```
-
-## internmap 2.0.3
-
-```text
-Copyright 2021 Mike Bostock
+Copyright 2010-2026 Mike Bostock
 
 Permission to use, copy, modify, and/or distribute this software for any purpose
 with or without fee is hereby granted, provided that the above copyright notice
