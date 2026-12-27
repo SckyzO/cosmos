@@ -367,6 +367,92 @@ export const HiddenTextsInATallBodyKeepThePanelStillChecks: Story = {
   },
 };
 
+const bodyOf = (dialog: HTMLElement) => within(dialog).getByRole('list').parentElement!;
+
+/**
+ * While it scrolls, the body is a region named by the title of the dialog, so a screen reader that
+ * lands on this Tab stop says where it is. Once everything fits, it is a plain `div` again.
+ */
+export const ScrollingBodyIsNamedByTheTitleChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: function Render() {
+    const [count, setCount] = useState(NODES.length);
+    return (
+      <Modal open onClose={() => {}}>
+        <Modal.Header title="Power off the nodes" />
+        <Modal.Body>
+          <ul className="space-y-1 text-sm">
+            {NODES.slice(0, count).map((node) => (
+              <li key={node}>{node}: no job running</li>
+            ))}
+          </ul>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button size="sm" onClick={() => setCount(2)}>
+            Keep two
+          </Button>
+        </Modal.Footer>
+      </Modal>
+    );
+  },
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', {
+      name: 'Power off the nodes',
+    });
+    const body = bodyOf(dialog);
+    await waitFor(() =>
+      expect(within(dialog).getByRole('region', { name: 'Power off the nodes' })).toBe(body)
+    );
+    await expect(body).toHaveAttribute('tabindex', '0');
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Keep two' }));
+    await waitFor(() => expect(body).not.toHaveAttribute('tabindex'));
+    for (const attribute of ['role', 'aria-label', 'aria-labelledby']) {
+      await expect(body).not.toHaveAttribute(attribute);
+    }
+  },
+};
+
+const TallBody = ({ dialogLabel, bodyLabel }: { dialogLabel?: string; bodyLabel?: string }) => (
+  <Modal open onClose={() => {}} ariaLabel={dialogLabel}>
+    <Modal.Body ariaLabel={bodyLabel}>
+      <ul className="space-y-1 text-sm">
+        {NODES.map((node) => (
+          <li key={node}>{node}: no job running</li>
+        ))}
+      </ul>
+    </Modal.Body>
+  </Modal>
+);
+
+/** Without a title, the body takes the `ariaLabel` of the dialog. */
+export const ScrollingBodyTakesTheDialogLabelChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <TallBody dialogLabel="Nodes to power off" />,
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Nodes to power off' });
+    await waitFor(() =>
+      expect(within(dialog).getByRole('region', { name: 'Nodes to power off' })).toBe(
+        bodyOf(dialog)
+      )
+    );
+  },
+};
+
+/** The `ariaLabel` of the body wins over the name of the dialog. */
+export const ScrollingBodyTakesItsOwnLabelChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <TallBody dialogLabel="Power off" bodyLabel="Nodes to power off" />,
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Power off' });
+    await waitFor(() =>
+      expect(within(dialog).getByRole('region', { name: 'Nodes to power off' })).toBe(
+        bodyOf(dialog)
+      )
+    );
+  },
+};
+
 /** A `<form>` that lays itself out (a grid here) keeps its own layout: the column is a default only. */
 export const FormWithItsOwnLayoutKeepsItChecks: Story = {
   tags: ['!dev', '!autodocs'],

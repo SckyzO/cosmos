@@ -15,7 +15,7 @@ import type { BackdropVariant } from './Backdrop';
 import { Dialog } from './Dialog';
 import type { Intent } from './intent';
 import { MODAL_LABELS, type ModalLabels } from './labels';
-import { dialogDescriptionId, useDialogTitleId } from './overlayA11y';
+import { dialogDescriptionId, useDialogName, useDialogTitleId } from './overlayA11y';
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
 
@@ -115,11 +115,28 @@ const Header = ({ title, description, onClose, className, children }: ModalHeade
   );
 };
 
-const Body = ({ children, className }: { children: ReactNode; className?: string }) => {
+export type ModalBodyProps = {
+  /**
+   * The name a screen reader gives the body while it scrolls and is a Tab stop. Without it, the
+   * body takes the name of the dialog: the `ariaLabel` of `Modal`, or the title of `Modal.Header`.
+   * Give it in a dialog that has neither, or to tell two bodies of one dialog apart.
+   */
+  ariaLabel?: string;
+  className?: string;
+  children: ReactNode;
+};
+
+const Body = ({ ariaLabel, className, children }: ModalBodyProps) => {
   // In a dialog taller than the screen the body shrinks and scrolls. While it scrolls it is a Tab
   // stop, so the keyboard scrolls it too, even when it holds no control. Measured as it resizes,
   // and as its content does, which changes no size of its own once the body is capped.
   const [scrolls, setScrolls] = useState(false);
+  // A Tab stop needs a name, and a `div` takes none: it is a region while it scrolls, and a plain
+  // `div` when it does not, or when nothing names it.
+  const dialog = useDialogName();
+  const label = ariaLabel ?? dialog.label;
+  const labelledBy = label ? undefined : dialog.titleId;
+  const region = scrolls && (label || labelledBy);
   const watchOverflow = useCallback((el: HTMLDivElement | null) => {
     if (!el) return;
     const measure = () => setScrolls(el.scrollHeight > el.clientHeight);
@@ -144,6 +161,9 @@ const Body = ({ children, className }: { children: ReactNode; className?: string
     <div
       ref={watchOverflow}
       tabIndex={scrolls ? 0 : undefined}
+      role={region ? 'region' : undefined}
+      aria-label={region ? label : undefined}
+      aria-labelledby={region ? labelledBy : undefined}
       className={clsx(
         // `relative`: an absolutely positioned element inside (a text for screen readers alone)
         // scrolls with the body, instead of adding to the height of the panel.
