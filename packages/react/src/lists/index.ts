@@ -13,6 +13,7 @@ export {
   type ActivityFeedProps,
   type ActivityFeedItemProps,
   type ActivityFeedIntent,
+  type ActivityFeedSize,
 } from './ActivityFeed';
 export {
   GridList,
