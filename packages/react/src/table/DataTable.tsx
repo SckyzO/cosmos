@@ -356,6 +356,19 @@ export type DataTableProps<T> = DataAttributes & {
    * controlled value that never moves: the select then reports the pick and keeps the size.
    */
   pageSizeOptions?: number[];
+  /**
+   * Whether "Show all" is on, when controlled: every row on one page. No effect with `manual`,
+   * where the host holds the rows and "Show all" is not offered. `pagination={false}` draws every
+   * row whatever it says.
+   */
+  showAll?: boolean;
+  /** Whether "Show all" is on at first, when uncontrolled. Default `false`. */
+  defaultShowAll?: boolean;
+  /**
+   * Called with the state to move to, from the "Show all" / "Show paginated" button and from a
+   * saved view that changes it. Never with `manual`.
+   */
+  onShowAllChange?: (showAll: boolean) => void;
 
   // ── Column visibility ──────────────────────────────────────────────────────
   /**
@@ -511,6 +524,9 @@ export const DataTable = <T,>({
   defaultPage = 1,
   onPageChange,
   defaultPageSize = 25,
+  showAll: showAllProp,
+  defaultShowAll = false,
+  onShowAllChange,
   onPageSizeChange,
   pageSizeOptions,
   columnsMenu = false,
@@ -609,7 +625,12 @@ export const DataTable = <T,>({
     askedFirstPage.current = true;
     setPage(1);
   };
-  const [showAll, setShowAll] = useState(false);
+  const [showAll, setShowAll] = useControllableState({
+    value: showAllProp,
+    defaultValue: defaultShowAll,
+    onChange: onShowAllChange,
+    name: 'DataTable.showAll',
+  });
 
   const expandable = Boolean(renderExpandedRow) && !virtualize;
   const [expanded, updateExpanded] = useControllableState<Set<string | number>>({
@@ -959,11 +980,9 @@ export const DataTable = <T,>({
     setSortState(view.sort);
     setColumnVisibility(view.columnVisibility);
     // A server holds the rows: "Show all" is not a thing the table can do there.
-    if (view.pageSize === 'all') setShowAll(!manual);
-    else {
-      setShowAll(false);
-      setPageSizeState(view.pageSize);
-    }
+    const all = view.pageSize === 'all';
+    if (!manual && all !== showAll) setShowAll(all);
+    if (view.pageSize !== 'all') setPageSizeState(view.pageSize);
     setDensity(view.density);
     goToFirstPage();
     setActiveViewId(view.id);

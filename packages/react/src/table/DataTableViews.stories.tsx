@@ -272,6 +272,58 @@ export const ApplyingAViewCallsTheChangeCallbacks: Story = {
   },
 };
 
+/** A view reports "Show all" when it changes it, and not when the table is there already. */
+export const ApplyingAViewReportsShowAll: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { onShowAllChange: fn() },
+  render: (args) => (
+    <DataTable
+      rows={rows}
+      columns={columns}
+      rowKey={(r) => r.id}
+      defaultViews={VIEWS}
+      onShowAllChange={args.onShowAllChange}
+    />
+  ),
+  play: async ({ canvas, args }) => {
+    await pick(canvas, 'Core engineers');
+    await expect(args.onShowAllChange).not.toHaveBeenCalled();
+    await pick(canvas, 'Everyone', 'Core engineers');
+    await expect(args.onShowAllChange).toHaveBeenCalledTimes(1);
+    await expect(args.onShowAllChange).toHaveBeenCalledWith(true);
+    await pick(canvas, 'Core engineers', 'Everyone');
+    await expect(args.onShowAllChange).toHaveBeenLastCalledWith(false);
+  },
+};
+
+/** With `manual` the host holds the rows: a view that shows every row asks for nothing. */
+export const ManualViewsNeverReportShowAll: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { onShowAllChange: fn(), onActiveViewChange: fn() },
+  render: (args) => (
+    <DataTable
+      rows={rows}
+      columns={columns}
+      rowKey={(r) => r.id}
+      manual
+      rowCount={100}
+      showAll
+      defaultViews={VIEWS}
+      onShowAllChange={args.onShowAllChange}
+      onActiveViewChange={args.onActiveViewChange}
+    />
+  ),
+  play: async ({ canvas, args }) => {
+    await expect(canvas.queryByRole('button', { name: 'Show paginated' })).toBeNull();
+    await expect(canvas.getByRole('button', { name: 'Next page' })).toBeVisible();
+    await pick(canvas, 'Everyone');
+    await expect(args.onActiveViewChange).toHaveBeenCalledWith('everyone');
+    // "Modified": the table keeps to its page, whatever the view asked for.
+    await pick(canvas, 'Core engineers', 'Everyone (modified)');
+    await expect(args.onShowAllChange).not.toHaveBeenCalled();
+  },
+};
+
 /** A view saved from a table with `pagination={false}` keeps the page size, not "Show all". */
 export const SaveAsKeepsThePageSizeWithoutPagination: Story = {
   tags: ['!dev', '!autodocs'],

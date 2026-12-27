@@ -242,6 +242,94 @@ export const PagerIsANavigation: Story = {
   },
 };
 
+const RememberedShowAll = ({ onShowAllChange }: { onShowAllChange?: (all: boolean) => void }) => {
+  const [mounted, setMounted] = useState(true);
+  const [showAll, setShowAll] = useState(false);
+  return (
+    <div className="space-y-4">
+      <Button onClick={() => setMounted(!mounted)}>
+        {mounted ? 'Leave the page' : 'Come back'}
+      </Button>
+      {mounted && (
+        <DataTable
+          rows={rows}
+          columns={columns}
+          rowKey={(r) => r.host}
+          pageSize={10}
+          showAll={showAll}
+          onShowAllChange={(all) => {
+            setShowAll(all);
+            onShowAllChange?.(all);
+          }}
+        />
+      )}
+    </div>
+  );
+};
+
+/**
+ * `showAll` and `onShowAllChange` put "Show all" in the host's hands, as `page` and `sort` are: a
+ * table that is unmounted, by a change of tab, comes back as it was left.
+ */
+export const ShowAllKeptByTheHost: Story = {
+  render: () => <RememberedShowAll />,
+};
+
+export const ShowAllKeptByTheHostChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { onShowAllChange: fn() },
+  render: (args) => <RememberedShowAll onShowAllChange={args.onShowAllChange} />,
+  play: async ({ canvas, args }) => {
+    // The header is a row too.
+    const drawn = () => canvas.getAllByRole('row').length - 1;
+    await expect(drawn()).toBe(10);
+    await userEvent.click(canvas.getByRole('button', { name: 'Show all' }));
+    await expect(args.onShowAllChange).toHaveBeenLastCalledWith(true);
+    await expect(drawn()).toBe(60);
+    await userEvent.click(canvas.getByRole('button', { name: 'Leave the page' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Come back' }));
+    await expect(drawn()).toBe(60);
+    await userEvent.click(canvas.getByRole('button', { name: 'Show paginated' }));
+    await expect(args.onShowAllChange).toHaveBeenLastCalledWith(false);
+    await expect(args.onShowAllChange).toHaveBeenCalledTimes(2);
+    await expect(drawn()).toBe(10);
+  },
+};
+
+/** A `showAll` the host never moves stays put, and the button still reports. */
+export const ControlledShowAllWaitsForTheHost: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { onShowAllChange: fn() },
+  render: (args) => (
+    <DataTable
+      rows={rows}
+      columns={columns}
+      rowKey={(r) => r.host}
+      pageSize={10}
+      showAll={false}
+      onShowAllChange={args.onShowAllChange}
+    />
+  ),
+  play: async ({ canvas, args }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Show all' }));
+    await expect(args.onShowAllChange).toHaveBeenCalledWith(true);
+    await expect(canvas.getAllByRole('row')).toHaveLength(11);
+  },
+};
+
+/** `defaultShowAll` only starts the table there: the button then moves it. */
+export const DefaultShowAllStartsWithEveryRow: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <DataTable rows={rows} columns={columns} rowKey={(r) => r.host} pageSize={10} defaultShowAll />
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole('row')).toHaveLength(61);
+    await userEvent.click(canvas.getByRole('button', { name: 'Show paginated' }));
+    await expect(canvas.getAllByRole('row')).toHaveLength(11);
+  },
+};
+
 const GrowingTable = ({ pagination }: { pagination: 'auto' | true }) => {
   const [count, setCount] = useState(6);
   return (
