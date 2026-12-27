@@ -1,5 +1,13 @@
 import { clsx } from 'clsx';
-import { useId, useRef, type ElementType, type ReactNode, type Ref } from 'react';
+import {
+  useId,
+  useRef,
+  type ElementType,
+  type ReactNode,
+  type Ref,
+  type RefCallback,
+  type RefObject,
+} from 'react';
 import { useFieldA11y, type FieldA11yProps } from './fieldA11y';
 import { onRadioGroupKeyDown, radioTabIndex } from './radioGroupA11y';
 import { Select } from './Select';
@@ -80,13 +88,21 @@ export type SegmentedControlProps<T extends string> = FieldA11yProps & {
   /**
    * Ref to the segment `<button>` that is the group's tab stop: the selected
    * one, or the first when none is. It follows the selection. With `narrow="select"`, the
-   * `<select>` below `sm`, where the row is hidden: it follows the width too.
+   * `<select>` below `sm`, where the row is hidden: it follows the width too. Type its ref object
+   * `HTMLButtonElement | HTMLSelectElement` then.
    */
-  ref?: Ref<HTMLButtonElement | HTMLSelectElement>;
+  // Not a `Ref` of the two: the parameter of an inline callback would widen, and one written for
+  // the row's button would no longer compile.
+  ref?:
+    RefObject<HTMLButtonElement | HTMLSelectElement | null> | RefCallback<HTMLButtonElement> | null;
 };
 
 // Tailwind's `sm`, as the `max-sm:hidden` and `sm:hidden` below read it.
 const FROM_SM = '(min-width: 40rem)';
+
+// What the first frame of a hydration goes by. The width decides no markup here, so it can be the
+// real one: the app's own effects then find `ref` on the control that shows.
+const startsFromSm = () => typeof window === 'undefined' || window.matchMedia(FROM_SM).matches;
 
 export const SegmentedControl = <T extends string>({
   options,
@@ -112,8 +128,9 @@ export const SegmentedControl = <T extends string>({
     name: 'SegmentedControl.value',
   });
   // Which of the two controls the CSS shows, for `ref` alone: the markup is the same either way.
-  const selectShown =
-    !useMediaQuery(narrow === 'select' ? FROM_SM : null, true) && narrow === 'select';
+  const canNarrow = narrow === 'select';
+  const fromSm = useMediaQuery(canNarrow ? FROM_SM : null, canNarrow && startsFromSm());
+  const selectShown = canNarrow && !fromSm;
   const anyChecked = options.some((opt) => opt.value === value);
   const pills = appearance === 'pills';
   const sm = size === 'sm';
@@ -180,7 +197,7 @@ export const SegmentedControl = <T extends string>({
         const segment = (
           <button
             key={opt.value}
-            ref={tabIndex === 0 && !selectShown ? ref : undefined}
+            ref={tabIndex === 0 && !selectShown ? (ref as Ref<HTMLButtonElement>) : undefined}
             type="button"
             role="radio"
             aria-checked={isActive}
@@ -277,7 +294,7 @@ export const SegmentedControl = <T extends string>({
       {group}
       <div className={clsx('sm:hidden', className)}>
         <Select
-          ref={selectShown ? ref : undefined}
+          ref={selectShown ? (ref as Ref<HTMLSelectElement>) : undefined}
           // While nothing is picked the field shows an empty option, as the row shows no fill.
           options={[
             ...(anyChecked ? [] : [{ value: '', label: '', disabled: true }]),
