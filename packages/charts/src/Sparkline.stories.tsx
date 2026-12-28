@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ReferenceLine } from 'recharts';
-import { expect, waitFor } from 'storybook/test';
+import { expect, userEvent, waitFor } from 'storybook/test';
 import { Sparkline } from './Sparkline';
 import {
   closeTooltip,
@@ -8,6 +8,7 @@ import {
   expectEmptyMessage,
   expectNoInjectedImage,
   HOSTILE,
+  hoverPlot,
   linePixel,
   openTooltip,
   referenceLineEls,
@@ -795,5 +796,235 @@ export const LabelsFromProviderAndProp: Story = {
     await openTooltip(chart('provider'));
     await expect(tooltipCard(chart('provider'))?.querySelector('li')).toHaveTextContent('valeur');
     await closeTooltip(chart('provider'));
+  },
+};
+
+const TILES = ['CPU', 'Memory', 'Swap', 'Disk'];
+
+// Tiles that cut what leaves them, as a card with rounded corners does.
+const Tiles = (args: Partial<React.ComponentProps<typeof Sparkline>>) => (
+  <div className="grid max-w-[358px] grid-cols-2 gap-2.5">
+    {TILES.map((name) => (
+      <div
+        key={name}
+        data-testid={name}
+        className="overflow-hidden rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900"
+      >
+        <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">{name}</p>
+        <Sparkline {...ThresholdsInTooltip.args} data={MEMORY} {...args} label={name} />
+      </div>
+    ))}
+  </div>
+);
+
+/**
+ * The tooltip shows whole over a small tile and its neighbours: nothing around the chart cuts it, and
+ * it changes sides at the edge of the page.
+ */
+export const InNarrowTiles: Story = {
+  render: () => <Tiles />,
+};
+
+const insidePage = (box: DOMRect) => {
+  const { clientWidth, clientHeight } = document.documentElement;
+  return (
+    box.width > 0 &&
+    box.left >= 0 &&
+    box.top >= 0 &&
+    box.right <= clientWidth &&
+    box.bottom <= clientHeight
+  );
+};
+
+// The popover the card is in: the browser draws it over the page, whatever is around the chart.
+const popoverOf = (root: HTMLElement) => tooltipCard(root)?.closest<HTMLElement>('[popover]');
+
+// How far the card is from the pointer: its 12 px gap on each axis and at most half a step.
+const gapTo = (root: HTMLElement, at: number) => {
+  const chart = (surface(root) as Element).getBoundingClientRect();
+  const card = (tooltipCard(root) as HTMLElement).getBoundingClientRect();
+  const x = chart.left + chart.width * at;
+  const y = chart.top + chart.height / 2;
+  return Math.hypot(
+    Math.max(card.left - x, x - card.right, 0),
+    Math.max(card.top - y, y - card.bottom, 0)
+  );
+};
+
+/** Every tile, from its first point to its last, on a phone. */
+export const TooltipStaysWholeOnAPhone: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: { viewport: { value: 'mobile', isRotated: false } },
+  render: () => (
+    <>
+      <Tiles />
+      <div data-testid="bars" className="mt-2.5">
+        <Tiles variant="bar" />
+      </div>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const tiles = [
+      ...canvasElement.querySelectorAll<HTMLElement>(
+        TILES.map((name) => `[data-testid="${name}"]`).join()
+      ),
+    ];
+    await expect(tiles).toHaveLength(2 * TILES.length);
+    for (const tile of tiles) {
+      for (const at of [0.03, 0.5, 0.97]) {
+        await openTooltip(tile, at);
+        const card = tooltipCard(tile) as HTMLElement;
+        await waitFor(() => expect(insidePage(card.getBoundingClientRect())).toBe(true));
+        await expect(popoverOf(tile)?.matches(':popover-open')).toBe(true);
+        await expect(gapTo(tile, at)).toBeLessThan(28);
+        // On one line: the width of the tile does not fold it.
+        for (const row of card.querySelectorAll('li')) {
+          await expect(row.getBoundingClientRect().height).toBeLessThan(24);
+        }
+        await closeTooltip(tile);
+      }
+    }
+  },
+};
+
+/** With room around it, the tooltip opens on the right of the point and under it. */
+export const TooltipOpensAfterThePoint: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div dir="ltr">
+      <Sparkline data={REQUESTS} width={120} height={32} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await openTooltip(canvasElement, 0.5);
+    const chart = (surface(canvasElement) as Element).getBoundingClientRect();
+    const card = (tooltipCard(canvasElement) as HTMLElement).getBoundingClientRect();
+    // The pointer is at mid height, on a point at most half a step (5 px) from the middle.
+    await expect(card.top).toBeCloseTo(chart.top + chart.height / 2 + 12, 0);
+    await expect(Math.abs(card.left - (chart.left + chart.width / 2 + 12))).toBeLessThan(7);
+    await closeTooltip(canvasElement);
+  },
+};
+
+/** In a list that scrolls, the tooltip goes with its chart, and hides once the chart is out of view. */
+export const TooltipFollowsAScroll: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div
+      data-testid="list"
+      tabIndex={0}
+      role="group"
+      aria-label="Services"
+      className="h-40 overflow-auto"
+    >
+      <div className="h-96 pt-16">
+        <Sparkline data={REQUESTS} width={120} height={32} />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const list = canvasElement.querySelector('[data-testid="list"]') as HTMLElement;
+    await openTooltip(canvasElement, 0.5);
+    const card = tooltipCard(canvasElement) as HTMLElement;
+    const before = card.getBoundingClientRect().top;
+    list.scrollTop = 40;
+    await waitFor(() => expect(card.getBoundingClientRect().top).toBeCloseTo(before - 40, 0));
+    await expect(getComputedStyle(card).visibility).toBe('visible');
+    list.scrollTop = 120;
+    await waitFor(() => expect(getComputedStyle(card).visibility).toBe('hidden'));
+    list.scrollTop = 0;
+    await waitFor(() => expect(getComputedStyle(card).visibility).toBe('visible'));
+    await closeTooltip(canvasElement);
+  },
+};
+
+/**
+ * In a panel over the page, moved by a transform, that cuts its content and sets its own theme and
+ * direction: the tooltip shows over it, next to the point, in that theme. It reads left to right, as
+ * the frame of every chart does (`frameProps`).
+ */
+export const TooltipInAPanelWithItsOwnTheme: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    // Declared in a small box that cuts its content, and drawn out of it.
+    <div className="mt-60 h-4 w-4 overflow-hidden">
+      <div
+        dir="rtl"
+        data-testid="panel"
+        className="sand fixed start-4 top-4 z-[9999] w-40 translate-y-2 overflow-hidden rounded-xl bg-(--color-bg-panel) p-3 whitespace-nowrap"
+      >
+        <Sparkline data={REQUESTS} height={34} label="CPU" />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const panel = canvasElement.querySelector('[data-testid="panel"]') as HTMLElement;
+    await openTooltip(panel, 0.5);
+    const card = tooltipCard(panel) as HTMLElement;
+    await expect(popoverOf(panel)?.matches(':popover-open')).toBe(true);
+    await expect(getComputedStyle(card).visibility).toBe('visible');
+    await expect(getComputedStyle(card).direction).toBe('ltr');
+    await expect(getComputedStyle(card).backgroundColor).toBe(
+      getComputedStyle(panel).backgroundColor
+    );
+    const box = card.getBoundingClientRect();
+    const chart = (surface(panel) as Element).getBoundingClientRect();
+    await expect(insidePage(box)).toBe(true);
+    await expect(box.top).toBeCloseTo(chart.top + chart.height / 2 + 12, 0);
+    await closeTooltip(panel);
+  },
+};
+
+/** Escape hides the tooltip, until the pointer is on another point. */
+export const EscapeHidesTheTooltip: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: (args) => <Sparkline {...args} />,
+  play: async ({ canvasElement }) => {
+    const shown = () =>
+      getComputedStyle(tooltipCard(canvasElement) as HTMLElement).visibility === 'visible';
+    await openTooltip(canvasElement, 0.3);
+    await expect(shown()).toBe(true);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(shown()).toBe(false));
+    await openTooltip(canvasElement, 0.7);
+    await waitFor(() => expect(shown()).toBe(true));
+    await closeTooltip(canvasElement);
+  },
+};
+
+/** A row sorted again moves its chart in the page, which closes the popovers in it. */
+export const TooltipSurvivesAMoveOfItsChart: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: (args) => (
+    <div>
+      <p>First</p>
+      <div data-testid="row">
+        <Sparkline {...args} />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const row = canvasElement.querySelector('[data-testid="row"]') as HTMLElement;
+    await openTooltip(row, 0.3);
+    row.parentElement?.prepend(row);
+    await expect(popoverOf(row)?.matches(':popover-open')).toBe(false);
+    hoverPlot(row, 0.7);
+    await waitFor(() => expect(popoverOf(row)?.matches(':popover-open')).toBe(true));
+    await closeTooltip(row);
+  },
+};
+
+/** In a box scaled by a transform, the tooltip is still next to the pointer. */
+export const TooltipInAScaledBox: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div dir="ltr" className="w-75 origin-top-left scale-50">
+      <Sparkline data={REQUESTS} height={60} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await openTooltip(canvasElement, 0.9);
+    await expect(gapTo(canvasElement, 0.9)).toBeLessThan(28);
+    await closeTooltip(canvasElement);
   },
 };
