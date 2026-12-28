@@ -466,17 +466,60 @@ export const CopyWritesTheValueAsJson: Story = {
   },
 };
 
-export const CopyAnnouncesAFailure: Story = {
+/** Plain http: the browser gives no `navigator.clipboard`. `copies` is what the fallback answers. */
+const stubPlainHttp = (copies: boolean) => {
+  const clipboard = navigator.clipboard;
+  const execCommand = document.execCommand;
+  const selected: string[] = [];
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
+  document.execCommand = () => {
+    const field = document.activeElement;
+    if (field instanceof HTMLTextAreaElement) {
+      selected.push(field.value.slice(field.selectionStart, field.selectionEnd));
+    }
+    return copies;
+  };
+  return {
+    selected,
+    restore: () => {
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: clipboard });
+      document.execCommand = execCommand;
+    },
+  };
+};
+
+export const CopyFallsBackOverPlainHttp: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { value: { ...base, theme: 'dark', accent: 'teal' } },
+  play: async ({ args }) => {
+    const browser = stubPlainHttp(true);
+    try {
+      const button = within(panel()).getByRole('button', { name: 'Copy config' });
+      await userEvent.click(button);
+      await waitFor(() => expect(within(panel()).getByRole('status')).toHaveTextContent('Copied'));
+      await expect(browser.selected).toEqual([JSON.stringify(args.value, null, 2)]);
+      await expect(button).toHaveFocus();
+    } finally {
+      browser.restore();
+    }
+  },
+};
+
+/** Neither way copies: the button shows it, says it, and comes back to rest. */
+export const CopyShowsAndAnnouncesAFailure: Story = {
   tags: ['!dev', '!autodocs'],
   play: async () => {
-    const restore = stubClipboard(() => Promise.reject(new Error('denied')));
+    const browser = stubPlainHttp(false);
     try {
-      await userEvent.click(within(panel()).getByRole('button', { name: 'Copy config' }));
-      await waitFor(() =>
-        expect(within(panel()).getByRole('status')).toHaveTextContent('Could not copy')
-      );
+      const button = within(panel()).getByRole('button', { name: 'Copy config' });
+      await userEvent.click(button);
+      await waitFor(() => expect(button).toHaveTextContent('Could not copy'));
+      await expect(button.querySelector('svg')).toHaveClass('lucide-x');
+      await expect(within(panel()).getByRole('status')).toHaveTextContent('Could not copy');
+      await waitFor(() => expect(button).toHaveTextContent('Copy config'));
+      await expect(button.querySelector('svg')).toHaveClass('lucide-copy');
     } finally {
-      restore();
+      browser.restore();
     }
   },
 };
