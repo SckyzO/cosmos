@@ -1072,7 +1072,8 @@ export const DataTable = <T,>({
         onChange={(e) => setSearch(e.target.value)}
         placeholder={labels.searchPlaceholder}
         aria-label={labels.search}
-        className="focus:field-focus h-full w-full rounded-lg border border-gray-200 bg-white ps-9 pe-9 text-sm transition-colors placeholder:text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
+        // Chromium and Safari add a cross of their own to a search field: the button below is ours.
+        className="focus:field-focus h-full w-full rounded-lg border border-gray-200 bg-white ps-9 pe-9 text-sm transition-colors placeholder:text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400 [&::-webkit-search-cancel-button]:hidden"
       />
       {searchValue && (
         <button
