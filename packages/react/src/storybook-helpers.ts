@@ -1,7 +1,7 @@
 import type { Decorator } from '@storybook/react-vite';
 import { clsx } from 'clsx';
 import { createElement, Fragment, type ElementType, type ReactNode } from 'react';
-import { expect, fireEvent, userEvent, waitFor } from 'storybook/test';
+import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 import type { Direction } from './hooks/direction';
 
 /**
@@ -331,6 +331,14 @@ export const tooltipReading = (text: string) =>
   Array.from(document.querySelectorAll<HTMLElement>('[role="tooltip"]')).find(
     (tip) => tip.textContent === text
   ) ?? null;
+
+/**
+ * The element of `box` that reads `text`, `null` when there is none. Not a tooltip: the one that says
+ * the name of an item reduced to its icon is in the same landmark while it shows, and shows as soon
+ * as the pointer is over the item, where an earlier story may have left it.
+ */
+export const labelIn = (box: HTMLElement, text: string) =>
+  within(box).queryByText(text, { ignore: '[role="tooltip"], [role="tooltip"] *' });
 
 /**
  * Play-function assertion for a floating panel opened inside `box`, an `overflow: hidden`
