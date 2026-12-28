@@ -7,6 +7,7 @@ import {
   useId,
   useInsertionEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -22,7 +23,10 @@ import { onOverlayOpen, useOverlayLayer, usePortalContainer } from './overlayA11
 import { modalAbove } from './overlayStack';
 import { useAnchorPosition, type AnchorSide } from '../hooks/useAnchorPosition';
 import { useControllableState } from '../hooks/useControllableState';
+import { useExitTransition } from '../hooks/useExitTransition';
 import { useIsClient } from '../hooks/useIsClient';
+import { useTopLayerHost } from '../hooks/useTopLayerHost';
+import { mergeRefs } from './mergeRefs';
 
 /** `start` and `end` are the sides of the line: `end` is the right of the trigger, its left under `dir="rtl"`. */
 export type TooltipPosition = 'top' | 'bottom' | 'start' | 'end';
@@ -70,6 +74,20 @@ const tuckedToward = (side: AnchorSide): string => {
       return 'translate-x-1';
     case 'right':
       return '-translate-x-1';
+  }
+};
+
+// The same place, as the one a tooltip comes on screen from: it was `display: none` until then.
+const startingToward = (side: AnchorSide): string => {
+  switch (side) {
+    case 'top':
+      return 'starting:translate-y-1';
+    case 'bottom':
+      return 'starting:-translate-y-1';
+    case 'left':
+      return 'starting:translate-x-1';
+    case 'right':
+      return 'starting:-translate-x-1';
   }
 };
 
@@ -160,7 +178,6 @@ export const Tooltip = ({
 }: TooltipProps) => {
   const id = useId();
   const anchorRef = useRef<HTMLSpanElement>(null);
-  const isClient = useIsClient();
   const [open, setOpenState] = useControllableState({
     value: openProp,
     defaultValue: defaultOpen,
@@ -229,6 +246,18 @@ export const Tooltip = ({
   }, [engaged]);
   // Inside a modal dialog, rendered in it (see FloatingPanel).
   const container = usePortalContainer();
+  // On screen until it has faded out, then `display: none` at the end of `<body>`:
+  // `aria-describedby` still reads it, and nothing else finds it on the page.
+  const isClient = useIsClient();
+  const boxRef = useRef<HTMLSpanElement>(null);
+  const present = useExitTransition(open, boxRef);
+  const shownIn = useTopLayerHost({
+    anchorRef,
+    shown: present,
+    container,
+    zClassName: TOOLTIP_Z,
+  });
+  const host = shownIn ?? (isClient && container === undefined ? document.body : null);
   const {
     style: anchored,
     side,
@@ -240,6 +269,7 @@ export const Tooltip = ({
     { side: position, align: 'center', offset: OFFSET },
     container
   );
+  const ref = useMemo(() => mergeRefs(panelRef, boxRef), [panelRef]);
   const trigger =
     describeTrigger && isValidElement<{ 'aria-describedby'?: string }>(children)
       ? cloneElement(children, {
@@ -262,23 +292,25 @@ export const Tooltip = ({
       {/* Portaled, so no `overflow: hidden` ancestor clips it, and kept mounted
           while hidden: `aria-describedby` points at it. Client-side only, as
           portals are, and once the dialog it is in, if any, is mounted. */}
-      {isClient &&
-        container !== null &&
+      {host &&
         createPortal(
           <span
-            ref={panelRef}
+            ref={ref}
             id={id}
             // The portal takes the box out of the trigger's subtree, and its `dir` with it.
             dir={direction}
             role="tooltip"
             style={anchored ?? UNPLACED}
             className={clsx(
-              'pointer-events-none fixed block w-max rounded-lg px-3 py-2 text-xs leading-relaxed font-normal whitespace-normal transition-[opacity,translate]',
+              'pointer-events-none fixed w-max rounded-lg px-3 py-2 text-xs leading-relaxed font-normal whitespace-normal transition-[opacity,translate]',
               TOOLTIP_Z,
-              // In over the fast duration easing out, out over the shorter exit easing in. It stays
-              // mounted while hidden (`aria-describedby` points at it), so there is nothing to wait for.
+              present ? 'block' : 'hidden',
+              // In over the fast duration easing out, out over the shorter exit easing in.
               open
-                ? 'translate-none opacity-100 duration-(--cosmos-motion-fast) ease-(--cosmos-ease-out)'
+                ? clsx(
+                    'translate-none opacity-100 duration-(--cosmos-motion-fast) ease-(--cosmos-ease-out) starting:opacity-0',
+                    startingToward(side)
+                  )
                 : clsx(
                     'opacity-0 duration-(--cosmos-motion-exit) ease-(--cosmos-ease-in)',
                     tuckedToward(side)
@@ -319,7 +351,7 @@ export const Tooltip = ({
               />
             )}
           </span>,
-          container ?? document.body
+          host
         )}
     </span>
   );

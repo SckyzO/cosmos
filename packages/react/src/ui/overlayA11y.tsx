@@ -141,7 +141,7 @@ export const PortalContainerProvider = PortalContainerContext.Provider;
 
 /**
  * Where a floating panel renders: the element of the modal dialog it was opened in,
- * `undefined` outside any (`<body>` then), `null` while that dialog isn't mounted yet
+ * `undefined` outside any (`useTopLayerHost` then), `null` while that dialog isn't mounted yet
  * (render nothing until it is).
  */
 export const usePortalContainer = () => useContext(PortalContainerContext);
@@ -403,7 +403,7 @@ export type PortalFocusProps<T extends HTMLElement> = {
 };
 
 /**
- * Focus management for non-modal panels portaled to the end of `<body>`
+ * Focus management for non-modal panels portaled out of their trigger's place
  * (popovers, menus, pickers). Without it, keyboard users would Tab through the
  * whole page before reaching the panel. While open:
  * - moves focus into the panel when it opens (not when it is open on mount,
@@ -470,12 +470,15 @@ export function usePortalFocus<T extends HTMLElement>({
     openOnMount.current = false;
     if (panel.contains(document.activeElement)) focus.current.inside = true;
 
-    // Next tabbable element after the trigger in the page, outside the panel.
+    // Next tabbable element after the trigger, outside the panel. For a trigger in another panel, in
+    // that panel only: what follows it in the document is the page the panel is drawn over.
     const afterTrigger = (): HTMLElement | null => {
       const trigger = triggerRef.current;
       if (!trigger) return null;
+      const layerOf = (el: Element) => el.closest('[data-cosmos-top-layer]');
+      const layer = layerOf(trigger);
       const all = Array.from(document.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-        (el) => !panel.contains(el) && isVisible(el)
+        (el) => !panel.contains(el) && layerOf(el) === layer && isVisible(el)
       );
       return all[all.indexOf(trigger) + 1] ?? null;
     };
