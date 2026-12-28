@@ -1007,14 +1007,16 @@ export const HiddenTooltipWaitsTowardItsTrigger: Story = {
       const box = directionBox(canvasElement, dir);
       for (const [position, ltr, rtl] of SIDES) {
         const trigger = within(box).getByRole('button', { name: position });
-        const tip = document.getElementById(trigger.getAttribute('aria-describedby')!)!;
+        const tip = () => document.getElementById(trigger.getAttribute('aria-describedby')!)!;
         await userEvent.hover(trigger);
-        await waitFor(() => expect(tip).toBeVisible());
-        await expect(slideOf(tip), `${dir} ${position}: shown`).toEqual([0, 0]);
-        await expect(getComputedStyle(tip).opacity).toBe('1');
+        await waitFor(() => expect(tip()).toBeVisible());
+        await expect(slideOf(tip()), `${dir} ${position}: shown`).toEqual([0, 0]);
+        await expect(getComputedStyle(tip()).opacity).toBe('1');
         await userEvent.unhover(trigger);
-        await waitFor(() => expect(tip).not.toBeVisible());
-        await expect(slideOf(tip), `${dir} ${position}: hidden`).toEqual(dir === 'ltr' ? ltr : rtl);
+        await waitFor(() => expect(tip()).not.toBeVisible());
+        await expect(slideOf(tip()), `${dir} ${position}: hidden`).toEqual(
+          dir === 'ltr' ? ltr : rtl
+        );
       }
     }
   },
@@ -1142,6 +1144,37 @@ export const ClosedTooltipInALandmark: Story = {
     await waitFor(() => expect(theTip()).not.toBeVisible());
     await expect(canvas.getByRole('main').contains(theTip())).toBe(false);
     await isDescribed();
+  },
+};
+
+const onContentMount = fn();
+const CountedContent = () => {
+  useEffect(() => {
+    onContentMount();
+  }, []);
+  return 'Deletes the selected rows';
+};
+
+/** What a tooltip holds mounts once as it opens, and once as it closes: no effect runs for nothing. */
+export const ContentMountsOncePerOpening: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <main className="p-12">
+      <Tooltip content={<CountedContent />}>
+        <Button variant="secondary" size="sm">
+          Delete
+        </Button>
+      </Tooltip>
+    </main>
+  ),
+  play: async () => {
+    onContentMount.mockClear();
+    await userEvent.tab();
+    await waitFor(() => expect(page.getByRole('tooltip')).toBeVisible());
+    await expect(onContentMount).toHaveBeenCalledTimes(1);
+    await userEvent.tab();
+    await waitFor(() => expect(page.queryByRole('tooltip')).toBeNull());
+    await expect(onContentMount).toHaveBeenCalledTimes(2);
   },
 };
 

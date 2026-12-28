@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 import { HelpCircle } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import {
   bothDirections,
@@ -471,12 +471,15 @@ export const NestedMenuInALandmark: Story = {
   },
 };
 
-/** The text of a panel is the page's, not that of the bar it opens from, and it takes the pointer. */
+/**
+ * The text of a panel is the page's, not that of the bar it opens from, and it takes the pointer.
+ * It follows the settings of the page while it is open.
+ */
 export const TakesNothingFromItsLandmark: Story = {
   tags: ['!dev', '!autodocs'],
   globals: { theme: 'light' },
   render: () => (
-    <nav className="pointer-events-none cursor-wait bg-gray-800 p-3 text-end text-xs font-bold tracking-widest whitespace-nowrap text-white uppercase">
+    <nav className="pointer-events-none cursor-wait bg-gray-800 p-3 text-end font-mono text-xs font-bold tracking-widest whitespace-nowrap text-white uppercase *:min-h-24 *:ring-1">
       <Popover>
         <Popover.Trigger className="pointer-events-auto">Help</Popover.Trigger>
         <Popover.Content aria-label="Help">
@@ -495,6 +498,7 @@ export const TakesNothingFromItsLandmark: Story = {
     await expect(look.pointerEvents).toBe('auto');
     for (const property of [
       'cursor',
+      'fontFamily',
       'fontWeight',
       'letterSpacing',
       'textAlign',
@@ -503,6 +507,21 @@ export const TakesNothingFromItsLandmark: Story = {
     ] as const) {
       await expect(look[property], property).toBe(page[property]);
     }
+    const host = text.closest<HTMLElement>('[data-cosmos-top-layer]')!;
+    await expect(getComputedStyle(host).fontSize).toBe(page.fontSize);
+    // A ratio, as the page gives it: a height in pixels would space the lines of a small text.
+    await expect(host.style.lineHeight).toBe('1.5');
+    await expect(host.getBoundingClientRect().height).toBe(0);
+    await expect(getComputedStyle(host).boxShadow).toBe('none');
+
+    const { fontFamily } = look;
+    const root = document.documentElement;
+    const { font } = root.dataset;
+    root.dataset.font = 'inter';
+    await waitFor(() => expect(look.fontFamily).not.toBe(fontFamily));
+    await expect(look.fontFamily).toBe(page.fontFamily);
+    if (font) root.dataset.font = font;
+    else delete root.dataset.font;
   },
 };
 
@@ -534,6 +553,55 @@ export const StaysOutOfTheForm: Story = {
     await expect(field.form).toBeNull();
     await userEvent.keyboard('{Enter}');
     await expect(args.onOpenChange).not.toHaveBeenCalled();
+  },
+};
+
+/** Cards sorted while their panels are open: the browser drops a box that moves, and it comes back. */
+export const StaysOpenWhenItsLandmarkMoves: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: function Render() {
+    const [cards, setCards] = useState(['Disk', 'Fan', 'Power']);
+    useEffect(() => {
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'F2') setCards((now) => [...now].reverse());
+      };
+      document.addEventListener('keydown', onKeyDown);
+      return () => document.removeEventListener('keydown', onKeyDown);
+    }, []);
+    return (
+      <div className="flex gap-40 p-4">
+        {cards.map((card) => (
+          <section key={card} aria-label={card}>
+            <Popover defaultOpen>
+              <Popover.Trigger>{card}</Popover.Trigger>
+              <Popover.Content aria-label={card}>
+                <input aria-label={`Limit of ${card}`} />
+              </Popover.Content>
+            </Popover>
+          </section>
+        ))}
+      </div>
+    );
+  },
+  play: async ({ canvas }) => {
+    const order = () => canvas.getAllByRole('region').map((card) => card.ariaLabel);
+    for (const [first, focused] of [
+      ['Power', 'Disk'],
+      ['Disk', 'Power'],
+    ]) {
+      const fieldOf = (card?: string) =>
+        within(document.body).getByRole('textbox', { name: `Limit of ${card}` });
+      const field = fieldOf(focused);
+      field.focus();
+      // The one with the focus, and one without: the third closes as the focus leaves it.
+      const hosts = [field, fieldOf('Fan')].map((el) => el.closest('[data-cosmos-top-layer]')!);
+      await userEvent.keyboard('{F2}');
+      await waitFor(() => expect(order()[0]).toBe(first));
+      for (const host of hosts) {
+        await waitFor(() => expect(host.matches(':popover-open')).toBe(true));
+      }
+      await expect(field).toHaveFocus();
+    }
   },
 };
 
