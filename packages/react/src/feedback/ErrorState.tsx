@@ -3,11 +3,16 @@ import type { ReactNode } from 'react';
 import { useLabels } from '../labels/labelsContext';
 import { Button } from '../ui/Button';
 import { ERROR_STATE_LABELS, type ErrorStateLabels } from './labels';
-import { StateLayout } from './StateLayout';
+import { StateLayout, type StateHeading } from './StateLayout';
 
 export type ErrorStateProps = {
   /** What went wrong. Default `labels.title`, 'Something went wrong.' */
   title?: string;
+  /**
+   * Makes the title a heading of that level, drawn the same: `h1` on a page that shows only this
+   * state. Without it the title is a paragraph.
+   */
+  as?: StateHeading;
   /** Detail under the title: the cause, or what to do next. */
   description?: string;
   /** Alias of `title`, kept for existing callers. `title` wins when both are set. */
@@ -35,6 +40,7 @@ export type ErrorStateProps = {
  */
 export const ErrorState = ({
   title,
+  as,
   description,
   message,
   onRetry,
@@ -49,6 +55,7 @@ export const ErrorState = ({
       role="alert"
       intent="danger"
       title={title ?? message ?? labels.title}
+      as={as}
       description={description}
       action={
         (onRetry || action) && (

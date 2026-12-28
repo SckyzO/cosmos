@@ -4,7 +4,7 @@ import { Inbox } from 'lucide-react';
 import { useLabels } from '../labels/labelsContext';
 import type { Intent } from '../ui/intent';
 import { EMPTY_STATE_LABELS, type EmptyStateLabels } from './labels';
-import { StateLayout } from './StateLayout';
+import { StateLayout, type StateHeading } from './StateLayout';
 
 /**
  * No `danger`: a failure is an `ErrorState`, which is announced and offers "Try again".
@@ -18,12 +18,17 @@ export type EmptyStateIntent = Extract<
 export type EmptyStateProps = {
   /** Title, domain-specific. Default `labels.title`, "No data". */
   title?: string;
+  /**
+   * Makes the title a heading of that level, drawn the same: `h1` on a page that shows only this
+   * state. Without it the title is a paragraph.
+   */
+  as?: StateHeading;
   /** Optional description: below the title, or after it on the same line when `inline`. */
   description?: string;
   /**
    * The text alone, in the secondary color, at the start of the line: for a small card, where the
    * icon tile weighs more than what it says. Only the `title` and the `description` are drawn:
-   * `children`, `action`, `intent`, `icon` and `compact` are ignored. Default `false`.
+   * `as`, `children`, `action`, `intent`, `icon` and `compact` are ignored. Default `false`.
    */
   inline?: boolean;
   /**
@@ -58,6 +63,7 @@ export type EmptyStateProps = {
  */
 export const EmptyState = ({
   title,
+  as,
   description,
   inline = false,
   children,
@@ -87,6 +93,7 @@ export const EmptyState = ({
       intent={intent}
       icon={icon}
       title={title ?? labels.title}
+      as={as}
       description={description}
       action={action}
       compact={compact}
