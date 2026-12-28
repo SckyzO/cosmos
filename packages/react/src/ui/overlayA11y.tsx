@@ -438,12 +438,16 @@ export function usePortalFocus<T extends HTMLElement>({
   useEffect(() => {
     latest.current = { onClose, initialFocus };
   });
-  // The last focus event seen in the panel's React tree, and whether focus is
-  // in that tree: set by `onFocusCapture`, which runs before the document's
-  // focusin listener.
-  const focus = useRef<{ event: Event | null; inside: boolean }>({ event: null, inside: false });
+  // The last focus event seen in the panel's React tree, the element it was on,
+  // and whether focus is in that tree: set by `onFocusCapture`, which runs
+  // before the document's focusin listener.
+  const focus = useRef<{ event: Event | null; target: Element | null; inside: boolean }>({
+    event: null,
+    target: null,
+    inside: false,
+  });
   const onFocusCapture = useCallback((e: ReactFocusEvent<T>) => {
-    focus.current = { event: e.nativeEvent, inside: true };
+    focus.current = { event: e.nativeEvent, target: e.target, inside: true };
   }, []);
 
   useEffect(() => {
@@ -468,7 +472,10 @@ export function usePortalFocus<T extends HTMLElement>({
       target.focus();
     }
     openOnMount.current = false;
-    if (panel.contains(document.activeElement)) focus.current.inside = true;
+    const focusedNow = document.activeElement;
+    if (panel.contains(focusedNow)) {
+      focus.current = { ...focus.current, target: focusedNow, inside: true };
+    }
 
     // Next tabbable element after the trigger, outside the panel. For a trigger in another panel, in
     // that panel only: what follows it in the document is the page the panel is drawn over.
@@ -505,12 +512,9 @@ export function usePortalFocus<T extends HTMLElement>({
     const onFocusIn = (e: FocusEvent) => {
       const state = focus.current;
       if (e === state.event) return;
-      // Back in the panel, with no event of React's: it gives the focus back itself when the
-      // landmark the panel is drawn in moves.
-      if (e.target instanceof Node && panel.contains(e.target)) {
-        state.inside = true;
-        return;
-      }
+      // Back where it was, with no event of React's: it gives the focus back itself when the
+      // landmark the panel is drawn in moves. In a panel opened from this one, too.
+      if (state.inside && e.target === state.target) return;
       const wasInside = state.inside;
       state.inside = false;
       // Focus came from outside the panel: not ours to close. It went to the
