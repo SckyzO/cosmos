@@ -808,7 +808,7 @@ export const RangePresetsUnderTheCalendarOnMobile: Story = {
   },
 };
 
-/** On a phone a preset longer than the calendar is wide takes two lines, and widens nothing. */
+/** On a phone a preset longer than the calendar is wide, one word or many, takes two lines. */
 export const RangePresetsWrapALongLabelOnMobile: Story = {
   ...rangePresetsOnMobile,
   tags: ['!dev', '!autodocs'],
@@ -817,6 +817,7 @@ export const RangePresetsWrapALongLabelOnMobile: Story = {
     presets: [
       ...PRESETS,
       { label: 'Since the last maintenance window of the cluster', range: PRESETS[0]!.range },
+      { label: 'Geschwindigkeitsbegrenzungsüberschreitung', range: PRESETS[0]!.range },
     ],
     defaultOpen: true,
   },
