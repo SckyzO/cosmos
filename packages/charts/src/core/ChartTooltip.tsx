@@ -77,7 +77,7 @@ export const TooltipCard = ({ title, rows }: { title?: ReactNode; rows: TooltipR
   </div>
 );
 
-type ChartTooltipProps = Partial<TooltipContentProps> & {
+export type ChartTooltipProps = Partial<TooltipContentProps> & {
   /** Formats each value (default `String`). */
   format?: (value: number) => string;
   /** Leave out the title (the category), for a chart that has no axis to read it from. */

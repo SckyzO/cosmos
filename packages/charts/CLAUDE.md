@@ -26,8 +26,9 @@ are in the Charts section of `CONTRIBUTING.md`.
     an entry sharing one context chunk with the wrappers); `repo-policy.spec.ts` refuses English in place.
   - **The frame lives in `core/`**: `frameProps` (responsive size from `height` / `width`, `ariaLabel`,
     `accessibilityLayer`, `maxWidth: 100%`) and `ChartEmpty` (`labels.empty`), `ChartTooltip` /
-    `TooltipCard` (React, `role="status"`, `formatValue`), `ChartLegend` via `legendProps` (buttons that
-    hide a series, `legendPosition`, series order kept with `itemSorter={null}`), `AXIS` / `GRID_PROPS` /
+    `TooltipCard` (React, `role="status"`, `formatValue`), `FloatingTooltip` (`Sparkline` only: the same
+    card in the top layer, placed by `tooltipPlace.ts`; the other charts hold theirs in the plot),
+    `ChartLegend` via `legendProps` (buttons that hide a series, `legendPosition`, series order kept with `itemSorter={null}`), `AXIS` / `GRID_PROPS` /
     `xAxisTitle` / `yAxisTitle`, `ANIMATION` (500 ms, `'auto'` off for reduced motion). A wrapper takes its axis
     props from `useAxis()`, `const [axis, fontLoads] = useAxis()`, and gives every axis a `key` with the
     count (`x${fontLoads}`, `y${fontLoads}`: two axes with the same key are drawn twice). Both change when a
