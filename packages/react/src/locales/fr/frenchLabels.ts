@@ -247,7 +247,7 @@ export const frenchLabels: CosmosLabels = {
     running: 'en cours',
     failed: 'en échec',
   },
-  clipboard: { copy: 'Copier', copied: 'Copié\u202f!' },
+  clipboard: { copy: 'Copier', copied: 'Copié\u202f!', failed: 'Échec de la copie' },
   codeBlock: {
     untitled: 'Code',
     region: (name) => `${name}, code`,

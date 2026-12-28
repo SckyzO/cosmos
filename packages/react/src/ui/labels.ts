@@ -38,6 +38,11 @@ export type ClipboardLabels = {
   copy: string;
   /** Name and text of the button once the value is copied. Default `Copied!` */
   copied: string;
+  /**
+   * Name and text of the button when the browser refused the copy, also announced to a screen
+   * reader. Default `Copy failed`.
+   */
+  failed: string;
 };
 
 export type CodeBlockLabels = {
@@ -294,7 +299,11 @@ export const CAROUSEL_LABELS: CarouselLabels = {
   thumbnails: 'Slide thumbnails',
 };
 
-export const CLIPBOARD_LABELS: ClipboardLabels = { copy: 'Copy', copied: 'Copied!' };
+export const CLIPBOARD_LABELS: ClipboardLabels = {
+  copy: 'Copy',
+  copied: 'Copied!',
+  failed: 'Copy failed',
+};
 
 export const CODE_BLOCK_LABELS: CodeBlockLabels = {
   untitled: 'Code',
