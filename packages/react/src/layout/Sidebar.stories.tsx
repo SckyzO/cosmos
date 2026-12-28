@@ -1146,8 +1146,7 @@ export const CutLabelShowsItsFullNameInATooltip: Story = {
       </Sidebar>
     </Wrap>
   ),
-  play: async ({ canvas, canvasElement }) => {
-    const body = within(canvasElement.ownerDocument.body);
+  play: async ({ canvas }) => {
     const nav = canvas.getByRole('navigation', { name: 'Main navigation' });
     const tip = tooltipReading;
     await expect(await settledWidth(nav)).toBe(320);
@@ -1208,8 +1207,7 @@ export const CutSubMenuLabelsShowTheirFullName: Story = {
       </Sidebar>
     </Wrap>
   ),
-  play: async ({ canvas, canvasElement }) => {
-    const body = within(canvasElement.ownerDocument.body);
+  play: async ({ canvas }) => {
     const tip = tooltipReading;
     await expect(
       await settledWidth(canvas.getByRole('navigation', { name: 'Main navigation' }))
@@ -1262,8 +1260,7 @@ export const MaxWidthIsHonoured: Story = {
       </Wrap>
     );
   },
-  play: async ({ canvas, canvasElement }) => {
-    const body = within(canvasElement.ownerDocument.body);
+  play: async ({ canvas }) => {
     const nav = canvas.getByRole('navigation', { name: 'Main navigation' });
     const tip = () => tooltipReading(ROOM_C);
     const pick = (value: number) =>
@@ -1835,8 +1832,7 @@ export const CollapsedItemShowsTooltip: Story = {
       </Sidebar>
     </Wrap>
   ),
-  play: async ({ canvas, canvasElement }) => {
-    const body = within(canvasElement.ownerDocument.body);
+  play: async ({ canvas }) => {
     const tip = (name: string) => tooltipReading(name)!;
     const link = canvas.getByRole('link', { name: 'Dashboard' });
     const button = canvas.getByRole('button', { name: 'Tokens' });
@@ -3055,8 +3051,7 @@ export const CompactTooltipOnlyWhenCut: Story = {
       </Sidebar>
     </Wrap>
   ),
-  play: async ({ canvas, canvasElement }) => {
-    const body = within(canvasElement.ownerDocument.body);
+  play: async ({ canvas }) => {
     const long = 'Infrastructure monitoring and capacity planning';
     const tip = tooltipReading;
     const cut = canvas.getByRole('link', { name: long });
