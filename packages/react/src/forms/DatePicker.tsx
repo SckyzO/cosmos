@@ -491,7 +491,7 @@ export const DatePicker = (props: DatePickerProps) => {
                     aria-current={preset.current || undefined}
                     onClick={() => pickPreset(preset.made)}
                     className={clsx(
-                      'focus-visible:focus-indicator min-h-ctrl-32 inline-flex items-center rounded-md px-3 text-start text-sm font-medium transition-colors focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-40 sm:whitespace-nowrap',
+                      'focus-visible:focus-indicator min-h-ctrl-32 inline-flex items-center rounded-md px-3 text-start text-sm font-medium transition-colors focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-40 max-sm:wrap-anywhere sm:whitespace-nowrap',
                       preset.current
                         ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300'
                         : 'text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5'
