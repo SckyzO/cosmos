@@ -320,3 +320,24 @@ export const InlineDefaultTitle: Story = {
     await expect(line).toHaveClass('mt-2');
   },
 };
+
+/** `as` makes the title a heading; `inline` draws one line of text and ignores it. */
+export const TitleAsHeading: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div>
+      <EmptyState title="Paragraph title" />
+      <EmptyState as="h1" title="First level" />
+      <EmptyState as="h2" title="Second level" />
+      <EmptyState as="h3" title="Third level" />
+      <EmptyState as="h2" inline title="One line" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('heading', { level: 1, name: 'First level' })).toBeVisible();
+    await expect(canvas.getByRole('heading', { level: 2, name: 'Second level' })).toBeVisible();
+    await expect(canvas.getByRole('heading', { level: 3, name: 'Third level' })).toBeVisible();
+    await expect(canvas.getAllByRole('heading')).toHaveLength(3);
+    await expect(canvas.getByText('Paragraph title').closest('p')).not.toBeNull();
+  },
+};
