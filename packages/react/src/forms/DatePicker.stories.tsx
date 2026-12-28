@@ -280,7 +280,7 @@ export const InlineCalendar: Story = {
   render: () => {
     const [date, setDate] = useState<Date | undefined>(new Date());
     return (
-      <div className="max-w-xs rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+      <div className="inline-block rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
         <Calendar mode="single" selected={date} onSelect={setDate} captionLayout="dropdown" />
       </div>
     );
