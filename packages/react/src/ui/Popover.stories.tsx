@@ -605,6 +605,62 @@ export const StaysOpenWhenItsLandmarkMoves: Story = {
   },
 };
 
+/** The same with a menu opened from the panel, which has the focus: both stay. */
+export const NestedMenuStaysOpenWhenItsLandmarkMoves: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: function Render() {
+    const [cards, setCards] = useState(['Disk', 'Fan']);
+    useEffect(() => {
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'F2') setCards(['Fan', 'Disk']);
+      };
+      document.addEventListener('keydown', onKeyDown);
+      return () => document.removeEventListener('keydown', onKeyDown);
+    }, []);
+    return (
+      <div className="flex gap-40 p-4">
+        {cards.map((card) => (
+          <section key={card} aria-label={card}>
+            <Popover>
+              <Popover.Trigger>{card}</Popover.Trigger>
+              <Popover.Content aria-label={card}>
+                <Dropdown label="Unit" options={[{ value: 'gb', label: 'GB' }]} />
+              </Popover.Content>
+            </Popover>
+          </section>
+        ))}
+      </div>
+    );
+  },
+  play: async ({ canvas }) => {
+    const page = within(document.body);
+    await userEvent.click(canvas.getByRole('button', { name: 'Disk' }));
+    await userEvent.click(await page.findByRole('button', { name: 'Unit' }));
+    const item = await page.findByRole('menuitemradio', { name: 'GB' });
+    await waitFor(() => expect(item).toHaveFocus());
+    const panel = page.getByRole('dialog', { name: 'Disk' });
+    // React moves the first card, the one with the panels, past the other.
+    const moved: Node[] = [];
+    const watch = new MutationObserver((records) => {
+      for (const record of records) moved.push(...record.removedNodes);
+    });
+    const card = canvas.getByRole('region', { name: 'Disk' });
+    watch.observe(card.parentElement!, { childList: true });
+    await userEvent.keyboard('{F2}');
+    await waitFor(() => expect(moved).toContain(card));
+    watch.disconnect();
+    for (const el of [panel, item]) {
+      await waitFor(() =>
+        expect(el.closest('[data-cosmos-top-layer]')!.matches(':popover-open')).toBe(true)
+      );
+    }
+    await expect(item).toHaveFocus();
+    // It still closes when the focus leaves for the page.
+    canvas.getByRole('button', { name: 'Fan' }).focus();
+    await waitFor(() => expect(page.queryByRole('dialog')).toBeNull());
+  },
+};
+
 /** What a panel holds is on the page as it mounts, the second time too: it can measure itself. */
 export const ContentMountsOnThePage: Story = {
   tags: ['!dev', '!autodocs'],
