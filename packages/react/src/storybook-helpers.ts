@@ -324,6 +324,15 @@ export const withCanvasPadding: Decorator = (Story) =>
 // ── Floating panels ─────────────────────────────────────────────────────────
 
 /**
+ * The tooltip that reads `text`, shown or hidden, `null` when there is none. By its text: a hidden
+ * element has no accessible name. Look it up again after it opens or closes, which mounts it anew.
+ */
+export const tooltipReading = (text: string) =>
+  Array.from(document.querySelectorAll<HTMLElement>('[role="tooltip"]')).find(
+    (tip) => tip.textContent === text
+  ) ?? null;
+
+/**
  * Play-function assertion for a floating panel opened inside `box`, an `overflow: hidden`
  * container: the panel's center lies outside the box, and the panel is really drawn there
  * (the topmost element at that point belongs to it). A panel the box clips is not

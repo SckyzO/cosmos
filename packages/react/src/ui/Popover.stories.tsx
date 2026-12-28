@@ -15,6 +15,7 @@ import {
 import { isFading, transitionMs } from '../storybook-motion';
 import { Button } from './Button';
 import { Dropdown } from './Dropdown';
+import { Textarea } from '../forms/Textarea';
 import { Popover, type PopoverPosition } from './Popover';
 
 const meta = {
@@ -413,6 +414,183 @@ export const NestedMenuKeepsThePanelOpen: Story = {
     await waitFor(() => expect(page.queryByRole('menu')).toBeNull());
     await expect(page.getByRole('dialog', { name: 'Filters' })).toBeVisible();
     await expect(within(panel).getByRole('button', { name: 'Public API' })).toHaveFocus();
+  },
+};
+
+/** In a landmark too, a menu opened from the panel is in front of it, and closes before it. */
+export const NestedMenuInALandmark: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <main className="flex h-12 translate-x-0 justify-center overflow-hidden">
+      <Popover>
+        <Popover.Trigger className="rounded-lg border px-3 py-2 text-sm">Filters</Popover.Trigger>
+        <Popover.Content aria-label="Filters">
+          <Dropdown
+            label="Project"
+            options={[
+              { value: 'web', label: 'Website' },
+              { value: 'api', label: 'Public API' },
+            ]}
+          />
+          <p className="pt-20">Below the menu</p>
+        </Popover.Content>
+      </Popover>
+      <button type="button">After</button>
+    </main>
+  ),
+  play: async ({ canvas }) => {
+    const page = within(document.body);
+    const main = canvas.getByRole('main');
+    await userEvent.click(canvas.getByRole('button', { name: 'Filters' }));
+    const panel = await page.findByRole('dialog', { name: 'Filters' });
+    const project = within(panel).getByRole('button', { name: 'Project' });
+    await userEvent.click(project);
+    const menu = await page.findByRole('menu', { name: 'Project' });
+    await expect(main.contains(panel) && main.contains(menu)).toBe(true);
+    const item = within(menu).getByRole('menuitemradio', { name: 'Public API' });
+    const { x, y, width, height } = item.getBoundingClientRect();
+    const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+    await expect(item.contains(hit)).toBe(true);
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(page.queryByRole('menu')).toBeNull());
+    await expect(panel).toBeVisible();
+
+    // Nothing follows the menu's trigger in the panel: Tab stays there, and not in the page.
+    await userEvent.click(project);
+    await waitFor(() => expect(page.queryByRole('menu')).not.toBeNull());
+    await waitFor(() => expect(page.getByRole('menuitemradio', { name: 'Website' })).toHaveFocus());
+    await userEvent.tab();
+    await userEvent.tab();
+    await waitFor(() => expect(page.queryByRole('menu')).toBeNull());
+    await expect(project).toHaveFocus();
+    await expect(panel).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(page.queryByRole('dialog')).toBeNull());
+    await expect(canvas.getByRole('button', { name: 'Filters' })).toHaveFocus();
+  },
+};
+
+/** The text of a panel is the page's, not that of the bar it opens from, and it takes the pointer. */
+export const TakesNothingFromItsLandmark: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: { theme: 'light' },
+  render: () => (
+    <nav className="pointer-events-none cursor-wait bg-gray-800 p-3 text-end text-xs font-bold tracking-widest whitespace-nowrap text-white uppercase">
+      <Popover>
+        <Popover.Trigger className="pointer-events-auto">Help</Popover.Trigger>
+        <Popover.Content aria-label="Help">
+          <p data-testid="text">Read the guide</p>
+        </Popover.Content>
+      </Popover>
+    </nav>
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Help' }));
+    const text = await within(document.body).findByTestId('text');
+    await expect(canvas.getByRole('navigation').contains(text)).toBe(true);
+    const look = getComputedStyle(text);
+    const page = getComputedStyle(document.body);
+    await expect(look.color).toBe('rgb(16, 24, 40)');
+    await expect(look.pointerEvents).toBe('auto');
+    for (const property of [
+      'cursor',
+      'fontWeight',
+      'letterSpacing',
+      'textAlign',
+      'textTransform',
+      'whiteSpace',
+    ] as const) {
+      await expect(look[property], property).toBe(page[property]);
+    }
+  },
+};
+
+/** A panel in a landmark that a form holds is out of the form: Enter in its field sends nothing. */
+export const StaysOutOfTheForm: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { onOpenChange: fn() },
+  render: (args) => (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        args.onOpenChange?.(false);
+      }}
+    >
+      <section aria-label="Limits">
+        <Popover>
+          <Popover.Trigger>Edit</Popover.Trigger>
+          <Popover.Content aria-label="Edit">
+            <input aria-label="Search" />
+          </Popover.Content>
+        </Popover>
+      </section>
+    </form>
+  ),
+  play: async ({ args, canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Edit' }));
+    const field = await within(document.body).findByRole<HTMLInputElement>('textbox');
+    await waitFor(() => expect(field).toHaveFocus());
+    await expect(field.form).toBeNull();
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onOpenChange).not.toHaveBeenCalled();
+  },
+};
+
+/** What a panel holds is on the page as it mounts, the second time too: it can measure itself. */
+export const ContentMountsOnThePage: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <main>
+      <Popover>
+        <Popover.Trigger>Note</Popover.Trigger>
+        <Popover.Content aria-label="Note">
+          <Textarea aria-label="Note" autoResize defaultValue={'One\nTwo\nThree\nFour\nFive'} />
+        </Popover.Content>
+      </Popover>
+    </main>
+  ),
+  play: async ({ canvas }) => {
+    const heights: number[] = [];
+    for (let i = 0; i < 2; i += 1) {
+      await userEvent.click(canvas.getByRole('button', { name: 'Note' }));
+      const field = await within(document.body).findByRole('textbox');
+      heights.push(field.getBoundingClientRect().height);
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(within(document.body).queryByRole('textbox')).toBeNull());
+    }
+    await expect(heights[0]).toBeGreaterThan(80);
+    await expect(heights[1]).toBe(heights[0]);
+  },
+};
+
+/** The box of a panel stays out of a `<Suspense>` boundary, which may still have to hydrate. */
+export const StaysOutOfASuspenseBoundary: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <main>
+      <Popover>
+        <Popover.Trigger>Open</Popover.Trigger>
+        <Popover.Content aria-label="Panel">Panel</Popover.Content>
+      </Popover>
+      <p>Before</p>
+    </main>
+  ),
+  play: async ({ canvas }) => {
+    const main = canvas.getByRole('main');
+    // As a server writes one that waits, with another in it, after a sibling that is whole.
+    const boundary = document.createElement('template');
+    boundary.innerHTML =
+      '<!--$--><p>Whole</p><!--/$--><!--$?--><p>First</p><!--$--><p>In</p><!--/$--><p>Last</p><!--/$-->';
+    const added = [...boundary.content.childNodes];
+    main.append(...added);
+    await userEvent.click(canvas.getByRole('button', { name: 'Open' }));
+    const panel = await within(document.body).findByRole('dialog', { name: 'Panel' });
+    const host = [...main.children].find((child) => child.contains(panel))!;
+    await expect(host.nextSibling).toBe(added[3]);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(within(document.body).queryByRole('dialog')).toBeNull());
+    for (const node of added) node.remove();
   },
 };
 

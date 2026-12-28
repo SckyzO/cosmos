@@ -11,6 +11,7 @@ import {
   keyToEnd,
   mobileViewport,
   portalDocsParams,
+  tooltipReading,
 } from '../storybook-helpers';
 import { scrimLook, themeColor } from '../storybook-motion';
 import { Button } from '../ui/Button';
@@ -543,10 +544,7 @@ export const WithHelpChecks: Story = {
     await expect(within(panel()).getByRole('combobox', { name: 'Font' })).toBeVisible();
 
     await userEvent.hover(buttons[5]);
-    const tooltip = within(document.body)
-      .getAllByRole('tooltip')
-      .find((tip) => tip.textContent === HELP[5][1])!;
-    await waitFor(() => expect(tooltip).toBeVisible());
+    await waitFor(() => expect(tooltipReading(HELP[5][1])).toBeVisible());
   },
 };
 

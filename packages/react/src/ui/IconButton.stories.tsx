@@ -95,7 +95,7 @@ export const WithTooltip: Story = {
   ),
 };
 
-// Tooltips render at the end of the page.
+// Tooltips are queried from the whole page, wherever they render.
 const page = within(document.body);
 
 export const WithTooltipChecks: Story = {
@@ -113,7 +113,7 @@ export const WithTooltipChecks: Story = {
     // A text of its own: shown on keyboard focus too, and read as the button's description.
     const settings = canvas.getByRole('button', { name: 'Settings' });
     settings.focus();
-    const ownTip = page.getByRole('tooltip', { name: 'Theme, language and density' });
+    const ownTip = await page.findByRole('tooltip', { name: 'Theme, language and density' });
     await waitFor(() => expect(ownTip).toBeVisible());
     await expect(settings).toHaveAccessibleDescription('Theme, language and density');
     // No tooltip without the prop.

@@ -26,6 +26,7 @@ import {
   mobileViewport,
   startOffset,
   transitionsEnd,
+  tooltipReading,
 } from '../storybook-helpers';
 import { Badge } from '../ui/Badge';
 import { Popover } from '../ui/Popover';
@@ -1148,7 +1149,7 @@ export const CutLabelShowsItsFullNameInATooltip: Story = {
   play: async ({ canvas, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     const nav = canvas.getByRole('navigation', { name: 'Main navigation' });
-    const tip = (name: string) => body.queryByRole('tooltip', { name, hidden: true });
+    const tip = tooltipReading;
     await expect(await settledWidth(nav)).toBe(320);
 
     // The label is cut with an ellipsis; the row that shows another label whole is not.
@@ -1209,7 +1210,7 @@ export const CutSubMenuLabelsShowTheirFullName: Story = {
   ),
   play: async ({ canvas, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
-    const tip = (name: string) => body.queryByRole('tooltip', { name, hidden: true });
+    const tip = tooltipReading;
     await expect(
       await settledWidth(canvas.getByRole('navigation', { name: 'Main navigation' }))
     ).toBe(320);
@@ -1264,7 +1265,7 @@ export const MaxWidthIsHonoured: Story = {
   play: async ({ canvas, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     const nav = canvas.getByRole('navigation', { name: 'Main navigation' });
-    const tip = () => body.queryByRole('tooltip', { name: ROOM_C, hidden: true });
+    const tip = () => tooltipReading(ROOM_C);
     const pick = (value: number) =>
       userEvent.click(canvas.getByRole('button', { name: `maxWidth ${value}` }));
 
@@ -1836,7 +1837,7 @@ export const CollapsedItemShowsTooltip: Story = {
   ),
   play: async ({ canvas, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
-    const tip = (name: string) => body.getByRole('tooltip', { name, hidden: true });
+    const tip = (name: string) => tooltipReading(name)!;
     const link = canvas.getByRole('link', { name: 'Dashboard' });
     const button = canvas.getByRole('button', { name: 'Tokens' });
     // Not shown until the item is reached.
@@ -3057,7 +3058,7 @@ export const CompactTooltipOnlyWhenCut: Story = {
   play: async ({ canvas, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     const long = 'Infrastructure monitoring and capacity planning';
-    const tip = (name: string) => body.queryByRole('tooltip', { name, hidden: true });
+    const tip = tooltipReading;
     const cut = canvas.getByRole('link', { name: long });
     const whole = canvas.getByRole('link', { name: 'Servers' });
     const label = within(cut).getByText(long);
