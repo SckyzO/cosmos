@@ -476,10 +476,12 @@ export const DatePicker = (props: DatePickerProps) => {
           presets.length > 0 ? (
             <div className="flex flex-col sm:flex-row">
               {rangeCalendar}
+              {/* On a phone the calendar alone sets the width of the panel (`w-0 min-w-full`), and the
+                  presets wrap under it: counted in, they stretched it and left it an empty side. */}
               <div
                 role="group"
                 aria-label={labels.presets}
-                className="flex flex-wrap gap-1 border-t border-gray-200 p-3 sm:w-44 sm:flex-col sm:flex-nowrap sm:border-s sm:border-t-0 dark:border-gray-700"
+                className="flex w-0 min-w-full flex-wrap gap-1 border-t border-gray-200 p-3 sm:w-44 sm:min-w-0 sm:flex-col sm:flex-nowrap sm:border-s sm:border-t-0 dark:border-gray-700"
               >
                 {presets.map((preset) => (
                   <button
@@ -489,7 +491,7 @@ export const DatePicker = (props: DatePickerProps) => {
                     aria-current={preset.current || undefined}
                     onClick={() => pickPreset(preset.made)}
                     className={clsx(
-                      'focus-visible:focus-indicator h-ctrl-32 inline-flex items-center rounded-md px-3 text-start text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-40',
+                      'focus-visible:focus-indicator min-h-ctrl-32 inline-flex items-center rounded-md px-3 text-start text-sm font-medium transition-colors focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-40 max-sm:wrap-anywhere sm:whitespace-nowrap',
                       preset.current
                         ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300'
                         : 'text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5'

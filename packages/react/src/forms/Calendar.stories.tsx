@@ -358,6 +358,81 @@ export const DropdownCaptionKeepsTheLabelHidden: Story = {
   },
 };
 
+/** The month and year selects draw a chevron at their end, on the left in right to left. */
+export const CaptionDropdownsShowAChevron: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => {
+    // The two calendars are both on the page: each navigation landmark needs a name of its own.
+    let count = 0;
+    return bothDirections(() => {
+      const nav = `Navigation ${++count}`;
+      return (
+        <Calendar
+          captionLayout="dropdown"
+          defaultMonth={new Date(2026, 4)}
+          startMonth={new Date(2024, 0)}
+          endMonth={new Date(2028, 11)}
+          labels={{ labelNav: () => nav }}
+        />
+      );
+    });
+  },
+  play: async ({ canvasElement }) => {
+    for (const [dir, position] of [
+      ['ltr', 'calc(100% - 6px) 50%'],
+      ['rtl', '6px 50%'],
+    ] as const) {
+      const selects = within(directionBox(canvasElement, dir)).getAllByRole('combobox');
+      await expect(selects).toHaveLength(2);
+      for (const select of selects) {
+        const { backgroundImage, backgroundPosition, backgroundRepeat } = getComputedStyle(select);
+        await expect(backgroundImage).toMatch(/^url\("data:image\/svg\+xml/);
+        await expect(backgroundPosition).toBe(position);
+        await expect(backgroundRepeat).toBe('no-repeat');
+        // An SVG the browser cannot read is a background image too, and draws nothing.
+        const image = new Image();
+        image.src = backgroundImage.slice('url("'.length, -'")'.length);
+        await image.decode();
+        await expect(image.naturalWidth).toBe(12);
+      }
+    }
+  },
+};
+
+/** The caption with its two lists is wider than the days, which sit in the middle under it. */
+export const DaysSitInTheMiddleUnderTheDropdowns: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => {
+    // The two calendars are both on the page: each navigation landmark needs a name of its own.
+    let count = 0;
+    return bothDirections(() => {
+      const nav = `Navigation ${++count}`;
+      return (
+        <Calendar
+          captionLayout="dropdown"
+          className="w-fit"
+          defaultMonth={new Date(2026, 4)}
+          startMonth={new Date(2024, 0)}
+          endMonth={new Date(2028, 11)}
+          labels={{ labelNav: () => nav }}
+        />
+      );
+    });
+  },
+  play: async ({ canvasElement }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const days = within(directionBox(canvasElement, dir)).getByRole('grid');
+      const grid = days.getBoundingClientRect();
+      const month = days.parentElement!.getBoundingClientRect();
+      const left = grid.left - month.left;
+      const right = month.right - grid.right;
+      // Without room on the sides, two equal margins would prove nothing.
+      await expect(left).toBeGreaterThan(5);
+      await expect(Math.abs(left - right)).toBeLessThanOrEqual(1);
+    }
+  },
+};
+
 /** A disabled day is not clickable and is never picked. */
 export const DisabledDaysCannotBePicked: Story = {
   tags: ['!dev', '!autodocs'],
