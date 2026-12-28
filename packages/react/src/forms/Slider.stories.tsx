@@ -614,7 +614,7 @@ export const WithTooltipChecks: Story = {
     await expect(canvas.getByRole('slider', { name: 'Alert volume' })).toBeVisible();
 
     await userEvent.hover(help);
-    const tooltip = within(document.body).getByRole('tooltip');
+    const tooltip = await within(document.body).findByRole('tooltip');
     await waitFor(() => expect(tooltip).toBeVisible());
     await expect(tooltip).toHaveTextContent(text);
     await userEvent.unhover(help);

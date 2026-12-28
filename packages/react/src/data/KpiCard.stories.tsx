@@ -582,10 +582,9 @@ export const LabelTrailingChecks: Story = {
     );
     // The label stays the card's text, with no button inside it.
     await expect(canvas.getByText('Cluster load').querySelector('button')).toBeNull();
-    const tooltip = within(document.body).getByRole('tooltip');
-    await expect(Number(getComputedStyle(tooltip).opacity)).toBe(0);
+    await expect(tooltipOpacity()).toBe(0);
     help.focus();
-    await waitFor(() => expect(Number(getComputedStyle(tooltip).opacity)).toBe(1));
+    await waitFor(() => expect(tooltipOpacity()).toBe(1));
   },
 };
 
@@ -702,14 +701,14 @@ export const SubReadsLeftToRightInRightToLeft: Story = {
 };
 
 const tooltipOpacity = () =>
-  Number(getComputedStyle(within(document.body).getByRole('tooltip')).opacity);
+  Number(getComputedStyle(within(document.body).getByRole('tooltip', { hidden: true })).opacity);
 
 /** On a plain card the value takes focus; the tooltip shows on focus and on hover, Escape hides it. */
 export const ExactValueShowsOnFocusAndHover: Story = {
   tags: ['!dev', '!autodocs'],
   args: { ...ExactValue.args },
   play: async ({ canvas }) => {
-    const tooltip = within(document.body).getByRole('tooltip');
+    const tooltip = within(document.body).getByRole('tooltip', { hidden: true });
     await expect(tooltip).toHaveTextContent('€12,418,906.40');
     await expect(tooltipOpacity()).toBe(0);
 

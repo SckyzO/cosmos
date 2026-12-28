@@ -23,9 +23,11 @@ import {
   expectFocusRing,
   expectNoHorizontalOverflow,
   expectRefFocuses,
+  labelIn,
   mobileViewport,
   startOffset,
   transitionsEnd,
+  tooltipReading,
 } from '../storybook-helpers';
 import { Badge } from '../ui/Badge';
 import { Popover } from '../ui/Popover';
@@ -410,9 +412,9 @@ export const SectionsCollapsed: Story = {
 export const SectionsCollapsedChecks: Story = {
   ...SectionsCollapsed,
   tags: ['!dev', '!autodocs'],
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     const nav = canvas.getByRole('navigation', { name: 'Main navigation' });
-    await expect(canvas.queryByText('Monitoring')).toBeNull();
+    await expect(labelIn(canvasElement, 'Monitoring')).toBeNull();
     // A mark between two titled blocks, none above the first one: nothing there to set apart.
     const marks = [...nav.querySelectorAll('[data-sidebar-mark]')];
     await expect(marks.filter((m) => m.checkVisibility({ visibilityProperty: true }))).toHaveLength(
@@ -550,11 +552,11 @@ export const SectionBadgeHiddenWhenCollapsed: Story = {
       </Sidebar>
     </Wrap>
   ),
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     const nav = canvas.getByRole('navigation', { name: 'Main navigation' });
     await expect(nav.querySelector('[data-sidebar-section-badge]')).toBeNull();
-    await expect(canvas.queryByText('227')).toBeNull();
-    await expect(canvas.queryByText('New')).toBeNull();
+    await expect(labelIn(canvasElement, '227')).toBeNull();
+    await expect(labelIn(canvasElement, 'New')).toBeNull();
   },
 };
 
@@ -569,11 +571,11 @@ export const SectionBadgeHiddenInCompact: Story = {
       </Sidebar>
     </Wrap>
   ),
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     const nav = canvas.getByRole('navigation', { name: 'Main navigation' });
     await expect(nav.querySelector('[data-sidebar-section-badge]')).toBeNull();
-    await expect(canvas.queryByText('227')).toBeNull();
-    await expect(canvas.queryByText('New')).toBeNull();
+    await expect(labelIn(canvasElement, '227')).toBeNull();
+    await expect(labelIn(canvasElement, 'New')).toBeNull();
   },
 };
 
@@ -592,9 +594,9 @@ export const SectionBadgeNeedsALabel: Story = {
       </Sidebar>
     </Wrap>
   ),
-  play: async ({ canvas }) => {
-    await expect(canvas.queryByText('9')).toBeNull();
-    await expect(canvas.queryByText('8')).toBeNull();
+  play: async ({ canvasElement }) => {
+    await expect(labelIn(canvasElement, '9')).toBeNull();
+    await expect(labelIn(canvasElement, '8')).toBeNull();
   },
 };
 
@@ -1145,10 +1147,9 @@ export const CutLabelShowsItsFullNameInATooltip: Story = {
       </Sidebar>
     </Wrap>
   ),
-  play: async ({ canvas, canvasElement }) => {
-    const body = within(canvasElement.ownerDocument.body);
+  play: async ({ canvas }) => {
     const nav = canvas.getByRole('navigation', { name: 'Main navigation' });
-    const tip = (name: string) => body.queryByRole('tooltip', { name, hidden: true });
+    const tip = tooltipReading;
     await expect(await settledWidth(nav)).toBe(320);
 
     // The label is cut with an ellipsis; the row that shows another label whole is not.
@@ -1207,9 +1208,8 @@ export const CutSubMenuLabelsShowTheirFullName: Story = {
       </Sidebar>
     </Wrap>
   ),
-  play: async ({ canvas, canvasElement }) => {
-    const body = within(canvasElement.ownerDocument.body);
-    const tip = (name: string) => body.queryByRole('tooltip', { name, hidden: true });
+  play: async ({ canvas }) => {
+    const tip = tooltipReading;
     await expect(
       await settledWidth(canvas.getByRole('navigation', { name: 'Main navigation' }))
     ).toBe(320);
@@ -1261,10 +1261,9 @@ export const MaxWidthIsHonoured: Story = {
       </Wrap>
     );
   },
-  play: async ({ canvas, canvasElement }) => {
-    const body = within(canvasElement.ownerDocument.body);
+  play: async ({ canvas }) => {
     const nav = canvas.getByRole('navigation', { name: 'Main navigation' });
-    const tip = () => body.queryByRole('tooltip', { name: ROOM_C, hidden: true });
+    const tip = () => tooltipReading(ROOM_C);
     const pick = (value: number) =>
       userEvent.click(canvas.getByRole('button', { name: `maxWidth ${value}` }));
 
@@ -1694,7 +1693,7 @@ export const CollapseFadesTheTextChecks: Story = {
       </SlowWrap>
     );
   },
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     const nav = canvas.getByRole('navigation', { name: 'Main navigation' });
     await expect(canvas.getByText('Dashboard')).toBeVisible();
     // The width keeps its 300 ms, from the first frames on.
@@ -1714,8 +1713,8 @@ export const CollapseFadesTheTextChecks: Story = {
     await expect(name.transitionDuration).toBe('0.3s, 1s');
 
     // The fade over, the rows draw the rail: no text left to focus or to announce, a name instead.
-    await waitFor(() => expect(canvas.queryByText('Dashboard')).toBeNull(), { timeout: 3000 });
-    await expect(canvas.queryByText('Account')).toBeNull();
+    await waitFor(() => expect(labelIn(canvasElement, 'Dashboard')).toBeNull(), { timeout: 3000 });
+    await expect(labelIn(canvasElement, 'Account')).toBeNull();
     await expect(canvas.getByRole('button', { name: 'Dashboard' })).toHaveAttribute(
       'aria-label',
       'Dashboard'
@@ -1765,7 +1764,7 @@ export const ReducedMotionFoldsAndCollapsesAtOnce: Story = {
     await expect(getComputedStyle(clip).overflow).toBe('visible');
 
     await userEvent.click(canvas.getByRole('button', { name: 'Collapse sidebar' }));
-    await expect(canvas.queryByText('Dashboard')).toBeNull();
+    await expect(labelIn(canvasElement, 'Dashboard')).toBeNull();
     await expect(canvas.getByRole('button', { name: 'Dashboard' })).toHaveAttribute('aria-label');
     await expect(widthOf(nav)).toBe(72);
     await userEvent.click(canvas.getByRole('button', { name: 'Expand sidebar' }));
@@ -1808,14 +1807,14 @@ export const ActiveItemIsTheCurrentPage: Story = {
 export const CollapsedItemsAreIconOnly: Story = {
   tags: ['!dev', '!autodocs'],
   render: Collapsed.render,
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     const dashboard = canvas.getByRole('button', { name: 'Dashboard' });
     await expect(dashboard).toHaveAttribute('aria-label', 'Dashboard');
     await expect(dashboard).not.toHaveAttribute('title');
     await expect(dashboard.textContent).toBe('');
     // The Notifications badge and the Account section label leave with the text.
     await expect(canvas.getByRole('button', { name: 'Notifications' }).textContent).toBe('');
-    await expect(canvas.queryByText('Account')).toBeNull();
+    await expect(labelIn(canvasElement, 'Account')).toBeNull();
     await expect(canvas.getByText('Cosmos')).not.toBeVisible();
   },
 };
@@ -1834,9 +1833,8 @@ export const CollapsedItemShowsTooltip: Story = {
       </Sidebar>
     </Wrap>
   ),
-  play: async ({ canvas, canvasElement }) => {
-    const body = within(canvasElement.ownerDocument.body);
-    const tip = (name: string) => body.getByRole('tooltip', { name, hidden: true });
+  play: async ({ canvas }) => {
+    const tip = (name: string) => tooltipReading(name)!;
     const link = canvas.getByRole('link', { name: 'Dashboard' });
     const button = canvas.getByRole('button', { name: 'Tokens' });
     // Not shown until the item is reached.
@@ -1941,11 +1939,11 @@ export const ControlledCollapsedOnlyReports: Story = {
       </Sidebar>
     </Wrap>
   ),
-  play: async ({ args, canvas }) => {
+  play: async ({ args, canvas, canvasElement }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Expand sidebar' }));
     await expect(args.onCollapsedChange).toHaveBeenLastCalledWith(false);
     await expect(canvas.getByRole('button', { name: 'Expand sidebar' })).toBeVisible();
-    await expect(canvas.queryByText('Servers')).toBeNull();
+    await expect(labelIn(canvasElement, 'Servers')).toBeNull();
   },
 };
 
@@ -2509,7 +2507,7 @@ const settlePointer = async (nav: HTMLElement) => {
 const expectRail = (nav: HTMLElement) =>
   waitFor(() => {
     expect(navWidth(nav)).toBe(RAIL);
-    expect(within(nav).queryByText('Dashboard')).toBeNull();
+    expect(labelIn(nav, 'Dashboard')).toBeNull();
   });
 const expectExpanded = (nav: HTMLElement) =>
   waitFor(() => {
@@ -2591,7 +2589,7 @@ export const HoverOpensAfterTheDelayAndLeavingCloses: Story = {
     await settlePointer(nav);
     await userEvent.hover(nav);
     await expect(navWidth(nav)).toBe(RAIL);
-    await expect(within(nav).queryByText('Dashboard')).toBeNull();
+    await expect(labelIn(nav, 'Dashboard')).toBeNull();
     await expectExpanded(nav);
 
     await userEvent.unhover(nav);
@@ -2845,7 +2843,7 @@ export const RailStaysARailByDefault: Story = {
     await expect(nav).toContainElement(document.activeElement as HTMLElement);
     await pause(400);
     await expect(navWidth(nav)).toBe(RAIL);
-    await expect(within(nav).queryByText('Dashboard')).toBeNull();
+    await expect(labelIn(nav, 'Dashboard')).toBeNull();
   },
 };
 
@@ -2866,7 +2864,7 @@ export const BelowLgNothingExpands: Story = {
     await userEvent.tab();
     await pause(500);
     await expect(navWidth(nav)).toBe(RAIL);
-    await expect(within(nav).queryByText('Dashboard')).toBeNull();
+    await expect(labelIn(nav, 'Dashboard')).toBeNull();
   },
 };
 
@@ -3054,10 +3052,9 @@ export const CompactTooltipOnlyWhenCut: Story = {
       </Sidebar>
     </Wrap>
   ),
-  play: async ({ canvas, canvasElement }) => {
-    const body = within(canvasElement.ownerDocument.body);
+  play: async ({ canvas }) => {
     const long = 'Infrastructure monitoring and capacity planning';
-    const tip = (name: string) => body.queryByRole('tooltip', { name, hidden: true });
+    const tip = tooltipReading;
     const cut = canvas.getByRole('link', { name: long });
     const whole = canvas.getByRole('link', { name: 'Servers' });
     const label = within(cut).getByText(long);

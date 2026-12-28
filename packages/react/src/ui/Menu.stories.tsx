@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Copy,
   Cpu,
@@ -22,12 +22,14 @@ import {
   directionBox,
   endOffset,
   expectFocusRing,
+  expectOutsideClip,
   expectReadsLeftToRight,
   portalDocsParams,
   startOffset,
 } from '../storybook-helpers';
 import { Badge } from './Badge';
 import { Button } from './Button';
+import { CommandPalette } from './CommandPalette';
 import { Menu } from './Menu';
 
 const meta = {
@@ -1099,5 +1101,176 @@ export const ButtonTriggersChecks: Story = {
     await waitFor(() => expect(menu()).toBeNull());
 
     await expectFocusRing(filters);
+  },
+};
+
+// ── Landmarks ────────────────────────────────────────────────────────────────
+
+const RowMenu = () => (
+  <Menu>
+    <Menu.Trigger>Actions</Menu.Trigger>
+    <Menu.Content>
+      <Menu.Item onSelect={() => {}}>Rename</Menu.Item>
+      <Menu.Item onSelect={() => {}}>Delete</Menu.Item>
+    </Menu.Content>
+  </Menu>
+);
+
+/**
+ * An open menu is in the landmark of its trigger, whole even when the landmark cuts what leaves it,
+ * with the focus and the tab order it has anywhere else.
+ */
+export const OpenMenuInALandmark: Story = {
+  tags: ['!dev', '!autodocs'],
+  // The addon leaves the rule out, as a story is no page. This one draws a whole one.
+  parameters: { a11y: { config: { rules: [{ id: 'region', enabled: true }] } } },
+  render: () => (
+    <div className="p-16">
+      <main className="flex h-12 translate-x-0 items-center gap-3 overflow-hidden rounded-lg border px-3">
+        <RowMenu />
+        <Button size="sm">Next</Button>
+        <Button size="sm">Last</Button>
+      </main>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const main = canvas.getByRole('main');
+    const trigger = canvas.getByRole('button', { name: 'Actions' });
+    const open = async () => {
+      await userEvent.click(trigger);
+      await waitFor(() => expect(document.activeElement).toHaveTextContent('Rename'));
+    };
+    await open();
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: 'Next' })).toHaveFocus();
+    await waitFor(() => expect(menu()).toBeNull());
+
+    await open();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(menu()).toBeNull());
+    await expect(trigger).toHaveFocus();
+
+    await open();
+    await userEvent.click(document.body);
+    await waitFor(() => expect(menu()).toBeNull());
+
+    await open();
+    await expect(main.contains(menu())).toBe(true);
+    expectOutsideClip(menu()!, main);
+  },
+};
+
+/** The menu joins the children of the landmark: opening it moves and restyles none of them. */
+export const OpeningMovesNothingInTheLandmark: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="grid grid-cols-3 gap-4 p-4">
+      {[1, 2, 4].map((count) => (
+        <section
+          key={count}
+          aria-label={`${count} children`}
+          className={
+            count === 1
+              ? 'space-y-6 divide-y-2 *:last:pb-5'
+              : 'space-y-6 divide-y-2 *:first:pt-5 *:last:pb-5'
+          }
+        >
+          {Array.from({ length: count }, (_, i) => (
+            <div key={i}>{i === 0 ? <RowMenu /> : `Block ${i + 1}`}</div>
+          ))}
+        </section>
+      ))}
+      {['flex justify-between gap-4', 'grid grid-cols-2 gap-4'].map((layout) => (
+        <section key={layout} aria-label={layout} className={layout}>
+          <RowMenu />
+          <div>Block 2</div>
+          <div>Block 3</div>
+        </section>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const landmark of canvas.getAllByRole('region')) {
+      const name = landmark.getAttribute('aria-label')!;
+      const blocks = [landmark, ...landmark.children];
+      const looks = () =>
+        blocks.map((block) => {
+          const { x, y, width, height } = block.getBoundingClientRect();
+          const { padding, margin, borderWidth } = getComputedStyle(block);
+          return { x, y, width, height, padding, margin, borderWidth };
+        });
+      const before = looks();
+      await userEvent.click(within(landmark).getByRole('button', { name: 'Actions' }));
+      await waitFor(() => expect(menu()).toBeVisible());
+      await expect(landmark.contains(menu()), name).toBe(true);
+      await expect(looks(), name).toEqual(before);
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(menu()).toBeNull());
+      await expect(landmark.children, name).toHaveLength(blocks.length - 1);
+    }
+  },
+};
+
+/** The page goes while the menu is open, and comes back: nothing of the menu is left behind. */
+export const LandmarkLeavesWhileTheMenuIsOpen: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: function Render() {
+    const [shown, setShown] = useState(true);
+    useEffect(() => {
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'F2') setShown((now) => !now);
+      };
+      document.addEventListener('keydown', onKeyDown);
+      return () => document.removeEventListener('keydown', onKeyDown);
+    }, []);
+    return (
+      <>
+        {shown && (
+          <main>
+            <RowMenu />
+          </main>
+        )}
+      </>
+    );
+  },
+  play: async ({ canvas }) => {
+    const open = async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
+      await waitFor(() => expect(document.activeElement).toHaveTextContent('Rename'));
+    };
+    await open();
+    await userEvent.keyboard('{F2}');
+    await waitFor(() => expect(canvas.queryByRole('main')).toBeNull());
+    await expect(menu()).toBeNull();
+    await expect(document.querySelector('[data-cosmos-top-layer]')).toBeNull();
+    await userEvent.keyboard('{F2}');
+    await open();
+    await expect(canvas.getByRole('main').contains(menu())).toBe(true);
+  },
+};
+
+/** The palette opened from the keyboard takes the focus, which closes the menu. */
+export const CommandPaletteClosesTheMenu: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    return (
+      <main className="flex justify-center pt-24">
+        <RowMenu />
+        <CommandPalette open={open} onOpenChange={setOpen}>
+          <CommandPalette.Input placeholder="Search" />
+          <CommandPalette.List>
+            <CommandPalette.Item>Dashboard</CommandPalette.Item>
+          </CommandPalette.List>
+        </CommandPalette>
+      </main>
+    );
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
+    await waitFor(() => expect(document.activeElement).toHaveTextContent('Rename'));
+    await userEvent.keyboard('{Control>}k{/Control}');
+    await waitFor(() => expect(within(document.body).getByPlaceholderText('Search')).toHaveFocus());
+    await waitFor(() => expect(menu()).toBeNull());
   },
 };

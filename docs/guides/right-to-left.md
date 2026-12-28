@@ -72,8 +72,8 @@ right under `dir="ltr"`, right and left under `dir="rtl"`. That is `Drawer`'s `s
 (`start` | `end` | `bottom`, default `end`), the `align` of `Menu`, `Dropdown`, `UserMenu` and
 `NotificationsPanel` (`start` | `end`), and the `position` of `Tooltip` and `Popover.Content`
 (`top` | `bottom` | `start` | `end`). A panel that opens next to a trigger takes the direction of
-that trigger, even though it renders at the end of `<body>`, and flips to the other side as before
-when the screen would cut it. A `Drawer`, a `Modal`, a `ConfirmationModal` and a `CommandPalette` are
+that trigger, even though it renders outside its element, and flips to the other side as before when
+the screen would cut it. A `Drawer`, a `Modal`, a `ConfirmationModal` and a `CommandPalette` are
 not next to anything: they read the `dir` of `<html>`, so set it there rather than on a wrapper.
 `Toaster` stacks its toasts at the bottom corner at the end of the line (bottom left under
 `dir="rtl"`, from its `dir` prop or `<html>`); sonner's own `position` is a corner of the screen,

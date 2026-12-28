@@ -402,10 +402,13 @@ labels)`: the defaults, then the app's `LabelsProvider`, then the prop. A text t
   `shellContext.ts`.
 - **A floating panel renders in a portal.** A panel that opens next to its trigger (Popover,
   UserMenu, NotificationsPanel, DatePicker, Dropdown, Combobox, Tooltip, the column filter of
-  ColumnHeader, RefreshButton's menu) renders at the end of `<body>`, so no `overflow: hidden`
-  ancestor clips it, or inside the modal dialog it opens from (Modal, ConfirmationModal,
-  Drawer: `usePortalContainer` in `ui/overlayA11y.tsx`), so `aria-modal` doesn't hide it from
-  assistive technology. It sits in fixed position next to its trigger, kept there by the
+  ColumnHeader, RefreshButton's menu) renders in the landmark of its trigger (`<main>`, `<aside>`…),
+  so the page has no content outside one, or at the end of `<body>` when there is none. It is there
+  in a `popover="manual"` of its own (`hooks/useTopLayerHost.ts`), in the browser's top layer: no
+  `overflow: hidden` ancestor clips it and nothing of the page covers it, whatever its z-index.
+  Opened from a modal dialog (Modal, ConfirmationModal, Drawer: `usePortalContainer` in
+  `ui/overlayA11y.tsx`), it renders inside it, so `aria-modal` doesn't hide it from assistive
+  technology. It sits in fixed position next to its trigger, kept there by the
   internal `useAnchorPosition` (`packages/react/src/hooks/`): a side, an alignment, an offset,
   re-measured on resize, on any scroll and when the trigger or the panel changes size. A panel
   the viewport would cut on its side flips to the opposite one when that side has more room,
@@ -432,7 +435,8 @@ labels)`: the defaults, then the app's `LabelsProvider`, then the prop. A text t
   with `OverlayLayerProvider`, so the overlays opened from it stack above it. No Escape listener
   of the component's own. A control that handles Escape itself prevents its default, and the
   stack leaves that Escape alone, as it does for the Radix dialog under CommandPalette.
-- **One z-index scale for floating panels:** the panel at `z-[9999]`, above the page layers and
+- **One z-index scale for floating panels**, for a panel in a modal and for a browser without
+  popovers: the panel at `z-[9999]`, above the page layers and
   the modal layer (`z-50`: Modal, Drawer); a panel opened in a modal renders inside it, above
   its content. A tooltip one step higher, at `z-[10000]`, so it shows over the panel it opens
   from. Both come from `FLOATING_PANEL_Z` and `TOOLTIP_Z` in `ui/FloatingPanel.tsx`; don't

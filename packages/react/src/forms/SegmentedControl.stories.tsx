@@ -509,7 +509,7 @@ export const IconOnlyChecks: Story = {
     }
 
     await userEvent.hover(list);
-    const tip = page.getByRole('tooltip', { name: 'List' });
+    const tip = await page.findByRole('tooltip', { name: 'List' });
     await waitFor(() => expect(tip).toBeVisible());
     // The label is the name and nothing else: the tooltip is not read a second time as a description.
     await expect(list).toHaveAccessibleName('List');
@@ -522,7 +522,7 @@ export const IconOnlyChecks: Story = {
     await expect(grid).toHaveFocus();
     await waitFor(() => expect(page.getByRole('tooltip', { name: 'Grid' })).toBeVisible());
     await userEvent.tab();
-    await waitFor(() => expect(page.getByRole('tooltip', { name: 'Grid' })).not.toBeVisible());
+    await waitFor(() => expect(page.queryByRole('tooltip', { name: 'Grid' })).toBeNull());
   },
 };
 
@@ -611,7 +611,7 @@ export const IconOnlyKeepsTextWithoutAnIcon: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('radio', { name: 'Grid' }).textContent).toBe('');
     await expect(canvas.getByRole('radio', { name: 'Table 3' })).toHaveTextContent('Table3');
-    await expect(within(document.body).getAllByRole('tooltip')).toHaveLength(1);
+    await expect(within(document.body).getAllByRole('tooltip', { hidden: true })).toHaveLength(1);
   },
 };
 
@@ -1137,7 +1137,9 @@ export const DisabledIconOnlyChecks: Story = {
     await expect(map).toHaveAttribute('aria-disabled', 'true');
     await expect(map).toHaveAccessibleDescription('No site has coordinates yet.');
     await userEvent.hover(map);
-    const tip = within(document.body).getByRole('tooltip', { name: /No site has coordinates yet/ });
+    const tip = await within(document.body).findByRole('tooltip', {
+      name: /No site has coordinates yet/,
+    });
     await waitFor(() => expect(tip).toBeVisible());
     await expect(tip).toHaveTextContent('MapNo site has coordinates yet.');
     await userEvent.click(map);

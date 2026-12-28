@@ -18,6 +18,7 @@ import { Sidebar } from './Sidebar';
 import {
   endOffset,
   expectNoHorizontalOverflow,
+  labelIn,
   mobileViewport,
   portalDocsParams,
   startOffset,
@@ -376,7 +377,7 @@ export const HamburgerCollapsesAndExpandsTheSidebar: Story = {
     await transitionsEnd(nav);
     await expect(nav.getBoundingClientRect().width).toBe(72);
     // Labels leave, the items keep their name (and a tooltip on hover and focus).
-    await expect(within(nav).queryByText('Dashboard')).toBeNull();
+    await expect(labelIn(nav, 'Dashboard')).toBeNull();
     await expect(within(nav).getByRole('button', { name: 'Dashboard' })).toHaveAttribute(
       'aria-label',
       'Dashboard'

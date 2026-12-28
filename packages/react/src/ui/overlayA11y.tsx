@@ -141,7 +141,7 @@ export const PortalContainerProvider = PortalContainerContext.Provider;
 
 /**
  * Where a floating panel renders: the element of the modal dialog it was opened in,
- * `undefined` outside any (`<body>` then), `null` while that dialog isn't mounted yet
+ * `undefined` outside any (`useTopLayerHost` then), `null` while that dialog isn't mounted yet
  * (render nothing until it is).
  */
 export const usePortalContainer = () => useContext(PortalContainerContext);
@@ -403,7 +403,7 @@ export type PortalFocusProps<T extends HTMLElement> = {
 };
 
 /**
- * Focus management for non-modal panels portaled to the end of `<body>`
+ * Focus management for non-modal panels portaled out of their trigger's place
  * (popovers, menus, pickers). Without it, keyboard users would Tab through the
  * whole page before reaching the panel. While open:
  * - moves focus into the panel when it opens (not when it is open on mount,
@@ -438,12 +438,16 @@ export function usePortalFocus<T extends HTMLElement>({
   useEffect(() => {
     latest.current = { onClose, initialFocus };
   });
-  // The last focus event seen in the panel's React tree, and whether focus is
-  // in that tree: set by `onFocusCapture`, which runs before the document's
-  // focusin listener.
-  const focus = useRef<{ event: Event | null; inside: boolean }>({ event: null, inside: false });
+  // The last focus event seen in the panel's React tree, the element it was on,
+  // and whether focus is in that tree: set by `onFocusCapture`, which runs
+  // before the document's focusin listener.
+  const focus = useRef<{ event: Event | null; target: Element | null; inside: boolean }>({
+    event: null,
+    target: null,
+    inside: false,
+  });
   const onFocusCapture = useCallback((e: ReactFocusEvent<T>) => {
-    focus.current = { event: e.nativeEvent, inside: true };
+    focus.current = { event: e.nativeEvent, target: e.target, inside: true };
   }, []);
 
   useEffect(() => {
@@ -468,14 +472,20 @@ export function usePortalFocus<T extends HTMLElement>({
       target.focus();
     }
     openOnMount.current = false;
-    if (panel.contains(document.activeElement)) focus.current.inside = true;
+    const focusedNow = document.activeElement;
+    if (panel.contains(focusedNow)) {
+      focus.current = { ...focus.current, target: focusedNow, inside: true };
+    }
 
-    // Next tabbable element after the trigger in the page, outside the panel.
+    // Next tabbable element after the trigger, outside the panel. For a trigger in another panel, in
+    // that panel only: what follows it in the document is the page the panel is drawn over.
     const afterTrigger = (): HTMLElement | null => {
       const trigger = triggerRef.current;
       if (!trigger) return null;
+      const layerOf = (el: Element) => el.closest('[data-cosmos-top-layer]');
+      const layer = layerOf(trigger);
       const all = Array.from(document.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-        (el) => !panel.contains(el) && isVisible(el)
+        (el) => !panel.contains(el) && layerOf(el) === layer && isVisible(el)
       );
       return all[all.indexOf(trigger) + 1] ?? null;
     };
@@ -502,6 +512,9 @@ export function usePortalFocus<T extends HTMLElement>({
     const onFocusIn = (e: FocusEvent) => {
       const state = focus.current;
       if (e === state.event) return;
+      // Back where it was, with no event of React's: it gives the focus back itself when the
+      // landmark the panel is drawn in moves. In a panel opened from this one, too.
+      if (state.inside && e.target === state.target) return;
       const wasInside = state.inside;
       state.inside = false;
       // Focus came from outside the panel: not ours to close. It went to the

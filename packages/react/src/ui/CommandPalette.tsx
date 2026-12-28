@@ -20,6 +20,7 @@ import { createPortal } from 'react-dom';
 import { useLabels } from '../labels/labelsContext';
 import { BACKDROP_VARIANT_CLASS, type BackdropVariant } from './backdropStyle';
 import { OVERLAY_ROOT_SELECTOR, type FocusRecord } from './focusReturn';
+import { holdTopLayer } from '../hooks/useTopLayerHost';
 import { isTypingTarget, matchesHotkey } from './hotkey';
 import { COMMAND_PALETTE_LABELS, type CommandPaletteLabels } from './labels';
 import { keepFocusRecord, noteFocusOpener, noteHeldBackFocus, returnFocusTo } from './overlayA11y';
@@ -79,6 +80,8 @@ const CommandPaletteRoot = ({
     opened.current = noteFocusOpener();
     if (content.current) keepFocusRecord(content.current, opened.current);
   }, [open]);
+  // A panel still open under the palette (one open on mount, which never had the focus) stays there.
+  useLayoutEffect(() => (open ? holdTopLayer() : undefined), [open]);
   const keepRecord = useCallback((node: HTMLElement | null) => {
     content.current = node?.closest(OVERLAY_ROOT_SELECTOR) ?? null;
     if (content.current && opened.current) keepFocusRecord(content.current, opened.current);

@@ -10,6 +10,7 @@ import {
   portalDocsParams,
   scrollAnchor,
   startOffset,
+  tooltipReading,
 } from '../storybook-helpers';
 import { isFading, tokenMs, transitionMs } from '../storybook-motion';
 import { Tooltip, TooltipHelp, type TooltipProps } from './Tooltip';
@@ -31,6 +32,8 @@ type Story = StoryObj<typeof meta>;
 
 // Tooltips are queried from the whole page, wherever they render.
 const page = within(document.body);
+// Shown or hidden. Looked up each time: opening and closing mount it anew.
+const theTip = () => page.getByRole('tooltip', { hidden: true });
 
 const Wrap = ({ children }: { children: React.ReactNode }) => (
   <div className="bg-[var(--color-bg-base)] p-12 text-[var(--color-text-base)]">{children}</div>
@@ -184,16 +187,15 @@ export const KeyboardFocusShowsTooltip: Story = {
   ),
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', { name: 'Delete' });
-    const tip = page.getByRole('tooltip');
-    await expect(tip).not.toBeVisible();
+    await expect(theTip()).not.toBeVisible();
 
     await userEvent.tab();
     await expect(trigger).toHaveFocus();
-    await waitFor(() => expect(tip).toBeVisible());
+    await waitFor(() => expect(theTip()).toBeVisible());
     await expect(trigger).toHaveAccessibleDescription('Deletes the selected rows');
 
     await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(tip).not.toBeVisible());
+    await waitFor(() => expect(theTip()).not.toBeVisible());
     await expect(trigger).toHaveFocus();
   },
 };
@@ -235,11 +237,10 @@ export const EscapeClosesHoveredTooltip: Story = {
     </Wrap>
   ),
   play: async ({ canvas }) => {
-    const tip = page.getByRole('tooltip');
     await userEvent.hover(canvas.getByRole('button', { name: 'Delete' }));
-    await waitFor(() => expect(tip).toBeVisible());
+    await waitFor(() => expect(theTip()).toBeVisible());
     await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(tip).not.toBeVisible());
+    await waitFor(() => expect(theTip()).not.toBeVisible());
   },
 };
 
@@ -309,10 +310,9 @@ export const FocusAndBlurInOneTaskLeaveItHidden: Story = {
     );
   },
   play: async ({ canvas }) => {
-    const tip = page.getByRole('tooltip');
     await userEvent.click(canvas.getByRole('button', { name: 'Pass through' }));
     await expect(canvas.getByRole('button', { name: 'Dialog' })).toHaveFocus();
-    await expect(tip).not.toBeVisible();
+    await expect(theTip()).not.toBeVisible();
   },
 };
 
@@ -346,12 +346,11 @@ export const ModalOpeningOverAShownTooltipHidesIt: Story = {
     );
   },
   play: async ({ canvas }) => {
-    const tip = page.getByRole('tooltip');
     await userEvent.hover(canvas.getByRole('button', { name: 'Delete' }));
-    await waitFor(() => expect(tip).toBeVisible());
+    await waitFor(() => expect(theTip()).toBeVisible());
     await userEvent.keyboard('n');
     await page.findByRole('dialog', { name: 'New rule' });
-    await waitFor(() => expect(tip).not.toBeVisible());
+    await waitFor(() => expect(theTip()).not.toBeVisible());
   },
 };
 
@@ -385,13 +384,12 @@ export const ModalOpeningCancelsAPendingShow: Story = {
     );
   },
   play: async ({ canvas }) => {
-    const tip = page.getByRole('tooltip');
     await userEvent.hover(canvas.getByRole('button', { name: 'Delete' }));
     await userEvent.keyboard('n');
     await page.findByRole('dialog', { name: 'New rule' });
     // Past the delay, the show it was waiting for has not come.
     await new Promise((resolve) => setTimeout(resolve, 700));
-    await expect(tip).not.toBeVisible();
+    await expect(theTip()).not.toBeVisible();
   },
 };
 
@@ -634,8 +632,9 @@ export const DelayedWithoutArrow: Story = {
   ),
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', { name: 'Refresh' });
-    const tip = page.getByRole('tooltip', { name: /Refresh the data/ });
-    await expect(tip.querySelector('[aria-hidden]')).toBeNull();
+    const tip = () => document.getElementById(trigger.getAttribute('aria-describedby')!)!;
+    await expect(tip()).toHaveTextContent('Refresh the data');
+    await expect(tip().querySelector('[aria-hidden]')).toBeNull();
 
     // Shows only after the delay. The delay's timer is held back until the
     // check is done, so how long the hover takes (a loaded machine) can't let
@@ -652,11 +651,11 @@ export const DelayedWithoutArrow: Story = {
       window.setTimeout = realSetTimeout;
     }
     await expect(held).toHaveLength(1);
-    await expect(tip).not.toBeVisible();
+    await expect(tip()).not.toBeVisible();
     held[0]();
-    await waitFor(() => expect(tip).toBeVisible());
+    await waitFor(() => expect(tip()).toBeVisible());
     await userEvent.unhover(trigger);
-    await waitFor(() => expect(tip).not.toBeVisible());
+    await waitFor(() => expect(tip()).not.toBeVisible());
 
     // Escape during the delay cancels the pending show. A show that never
     // comes can't be waited for, so race it against the second tooltip: it
@@ -668,7 +667,7 @@ export const DelayedWithoutArrow: Story = {
     await userEvent.keyboard('{Escape}');
     canvas.getByRole('button', { name: 'Export' }).focus();
     await waitFor(() => expect(page.getByRole('tooltip', { name: /Export/ })).toBeVisible());
-    await expect(tip).not.toBeVisible();
+    await expect(tip()).not.toBeVisible();
   },
 };
 
@@ -697,18 +696,16 @@ export const OpenStateDefaultOrControlled: Story = {
     </Wrap>
   ),
   play: async ({ args, canvas }) => {
-    const own = page.getByRole('tooltip', { name: 'Own tip' });
-    await waitFor(() => expect(own).toBeVisible());
+    await waitFor(() => expect(tooltipReading('Own tip')).toBeVisible());
     // Escape dismisses a tooltip the pointer did not open (WCAG 1.4.13).
     await userEvent.keyboard('{Escape}');
     await expect(args.onOpenChange).toHaveBeenCalledTimes(1);
     await expect(args.onOpenChange).toHaveBeenCalledWith(false);
-    await waitFor(() => expect(own).not.toBeVisible());
+    await waitFor(() => expect(tooltipReading('Own tip')).not.toBeVisible());
 
-    const held = page.getByRole('tooltip', { name: 'Held tip' });
     await userEvent.hover(canvas.getByRole('button', { name: 'Held' }));
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(true);
-    await expect(held).not.toBeVisible();
+    await expect(tooltipReading('Held tip')).not.toBeVisible();
   },
 };
 
@@ -1010,14 +1007,16 @@ export const HiddenTooltipWaitsTowardItsTrigger: Story = {
       const box = directionBox(canvasElement, dir);
       for (const [position, ltr, rtl] of SIDES) {
         const trigger = within(box).getByRole('button', { name: position });
-        const tip = document.getElementById(trigger.getAttribute('aria-describedby')!)!;
+        const tip = () => document.getElementById(trigger.getAttribute('aria-describedby')!)!;
         await userEvent.hover(trigger);
-        await waitFor(() => expect(tip).toBeVisible());
-        await expect(slideOf(tip), `${dir} ${position}: shown`).toEqual([0, 0]);
-        await expect(getComputedStyle(tip).opacity).toBe('1');
+        await waitFor(() => expect(tip()).toBeVisible());
+        await expect(slideOf(tip()), `${dir} ${position}: shown`).toEqual([0, 0]);
+        await expect(getComputedStyle(tip()).opacity).toBe('1');
         await userEvent.unhover(trigger);
-        await waitFor(() => expect(tip).not.toBeVisible());
-        await expect(slideOf(tip), `${dir} ${position}: hidden`).toEqual(dir === 'ltr' ? ltr : rtl);
+        await waitFor(() => expect(tip()).not.toBeVisible());
+        await expect(slideOf(tip()), `${dir} ${position}: hidden`).toEqual(
+          dir === 'ltr' ? ltr : rtl
+        );
       }
     }
   },
@@ -1071,15 +1070,14 @@ export const TooltipMovesOnTheTokens: Story = {
   ),
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', { name: 'Delete' });
-    const tip = page.getByRole('tooltip', { hidden: true });
     await userEvent.hover(trigger);
-    await expect(transitionMs(tip)).toBe(tokenMs('--cosmos-motion-fast'));
-    await expect(isFading(tip)).toBe(true);
-    await waitFor(() => expect(getComputedStyle(tip).opacity).toBe('1'));
+    await expect(transitionMs(theTip())).toBe(tokenMs('--cosmos-motion-fast'));
+    await expect(isFading(theTip())).toBe(true);
+    await waitFor(() => expect(getComputedStyle(theTip()).opacity).toBe('1'));
     await userEvent.unhover(trigger);
-    await expect(transitionMs(tip)).toBe(tokenMs('--cosmos-motion-exit'));
-    await expect(isFading(tip)).toBe(true);
-    await waitFor(() => expect(getComputedStyle(tip).opacity).toBe('0'));
+    await expect(transitionMs(theTip())).toBe(tokenMs('--cosmos-motion-exit'));
+    await expect(isFading(theTip())).toBe(true);
+    await waitFor(() => expect(getComputedStyle(theTip()).opacity).toBe('0'));
   },
 };
 
@@ -1099,13 +1097,110 @@ export const TooltipSkipsMotionWhenReduced: Story = {
   ),
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', { name: 'Delete' });
-    const tip = page.getByRole('tooltip', { hidden: true });
     await userEvent.hover(trigger);
-    await expect(transitionMs(tip)).toBe(0);
-    await expect(isFading(tip)).toBe(false);
-    await expect(getComputedStyle(tip).opacity).toBe('1');
+    await expect(transitionMs(theTip())).toBe(0);
+    await expect(isFading(theTip())).toBe(false);
+    await expect(getComputedStyle(theTip()).opacity).toBe('1');
     await userEvent.unhover(trigger);
-    await expect(getComputedStyle(tip).opacity).toBe('0');
+    await expect(getComputedStyle(theTip()).opacity).toBe('0');
+  },
+};
+
+// ── Landmarks ────────────────────────────────────────────────────────────────
+
+// The addon leaves the rule out, as a story is no page. These ones draw a whole one.
+const withRegionRule = { config: { rules: [{ id: 'region', enabled: true }] } };
+
+/** A closed tooltip is out of axe's sight, and still describes its trigger. */
+export const ClosedTooltipInALandmark: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: { a11y: withRegionRule },
+  render: () => (
+    <main className="p-12">
+      <Tooltip content="Deletes the selected rows">
+        <Button variant="secondary" size="sm">
+          Delete
+        </Button>
+      </Tooltip>
+    </main>
+  ),
+  play: async ({ canvas }) => {
+    // `aria-describedby` names the tooltip mounted now: opening and closing mount it anew.
+    const isDescribed = async () => {
+      const button = canvas.getByRole('button');
+      await expect(button).toHaveAccessibleDescription('Deletes the selected rows');
+      await expect(document.getElementById(button.getAttribute('aria-describedby') ?? '')).toBe(
+        theTip()
+      );
+    };
+    await expect(page.queryByRole('tooltip')).toBeNull();
+    await expect(theTip()).not.toBeVisible();
+    await isDescribed();
+    // Shown, then hidden again: back out of sight, and out of the landmark.
+    await userEvent.tab();
+    await waitFor(() => expect(theTip()).toBeVisible());
+    await isDescribed();
+    await userEvent.tab();
+    await waitFor(() => expect(theTip()).not.toBeVisible());
+    await expect(canvas.getByRole('main').contains(theTip())).toBe(false);
+    await isDescribed();
+  },
+};
+
+const onContentMount = fn();
+const CountedContent = () => {
+  useEffect(() => {
+    onContentMount();
+  }, []);
+  return 'Deletes the selected rows';
+};
+
+/** What a tooltip open on mount holds mounts once: no effect of it runs for nothing. */
+export const OpenOnMountMountsItsContentOnce: Story = {
+  tags: ['!dev', '!autodocs'],
+  beforeEach: () => {
+    onContentMount.mockClear();
+  },
+  render: () => (
+    <main className="p-12">
+      <Tooltip content={<CountedContent />} defaultOpen>
+        <Button variant="secondary" size="sm">
+          Delete
+        </Button>
+      </Tooltip>
+    </main>
+  ),
+  play: async () => {
+    await waitFor(() => expect(page.getByRole('tooltip')).toBeVisible());
+    await expect(onContentMount).toHaveBeenCalledTimes(1);
+  },
+};
+
+/** An open one is in the landmark of its trigger, whole even when the landmark cuts what leaves it. */
+export const OpenTooltipInALandmark: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: { a11y: withRegionRule },
+  render: () => (
+    <div className="p-16">
+      <main className="flex h-12 translate-x-0 items-center overflow-hidden rounded-lg border px-3">
+        <Tooltip content="Deletes the selected rows">
+          <Button variant="secondary" size="sm">
+            Delete
+          </Button>
+        </Tooltip>
+      </main>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const main = canvas.getByRole('main');
+    await userEvent.tab();
+    await waitFor(() => expect(page.getByRole('tooltip')).toBeVisible());
+    const tip = page.getByRole('tooltip');
+    await expect(main.contains(tip)).toBe(true);
+    expectOutsideClip(tip, main);
+    await expect(canvas.getByRole('button')).toHaveAccessibleDescription(
+      'Deletes the selected rows'
+    );
   },
 };
 

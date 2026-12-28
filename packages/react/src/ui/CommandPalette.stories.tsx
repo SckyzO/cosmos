@@ -25,6 +25,7 @@ import {
 import { reduceMotion, scrimLook, themeColor } from '../storybook-motion';
 import { Button } from './Button';
 import { CommandPalette } from './CommandPalette';
+import { Menu } from './Menu';
 import { Modal } from './Modal';
 import { Input } from '../forms/Input';
 import { LabelsProvider } from '../labels/LabelsProvider';
@@ -1231,5 +1232,54 @@ export const EscapeAfterPaletteActionChecks: Story = {
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(modalClosed).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(body.queryByRole('dialog', { name: 'Settings' })).toBeNull());
+  },
+};
+
+/**
+ * A panel open on mount never had the focus, so the palette does not close it: the palette is in
+ * front of it, though a panel is in the browser's top layer the rest of the time.
+ */
+export const CoversAPanelLeftOpen: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    return (
+      // The menu opens where the palette does, 20% down the screen.
+      <main className="flex h-screen items-start justify-center pt-[19vh]">
+        <Menu defaultOpen>
+          <Menu.Trigger>Actions</Menu.Trigger>
+          <Menu.Content>
+            <Menu.Item onSelect={() => {}}>Rename</Menu.Item>
+          </Menu.Content>
+        </Menu>
+        <CommandPalette open={open} onOpenChange={setOpen}>
+          <CommandPalette.Input placeholder="Search" />
+          <CommandPalette.List>
+            <CommandPalette.Item>Dashboard</CommandPalette.Item>
+          </CommandPalette.List>
+        </CommandPalette>
+      </main>
+    );
+  },
+  play: async () => {
+    const body = within(document.body);
+    const item = await body.findByRole('menuitem', { name: 'Rename' });
+    // Radix takes the pointer events off `<body>`, and the hit test would skip the menu for that.
+    const inFront = () => {
+      const kept = document.body.style.pointerEvents;
+      document.body.style.pointerEvents = 'auto';
+      const { x, y, width, height } = item.getBoundingClientRect();
+      const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+      document.body.style.pointerEvents = kept;
+      return hit;
+    };
+    await expect(item.contains(inFront())).toBe(true);
+    await userEvent.keyboard('{Control>}k{/Control}');
+    await waitFor(() => expect(body.getByPlaceholderText('Search')).toHaveFocus());
+    await expect(item).toBeInTheDocument();
+    await expect(body.getByRole('dialog').contains(inFront())).toBe(true);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(body.queryByPlaceholderText('Search')).toBeNull());
+    await expect(item.contains(inFront())).toBe(true);
   },
 };

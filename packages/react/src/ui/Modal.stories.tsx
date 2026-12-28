@@ -934,7 +934,7 @@ export const PanelsRenderInsideTheModal: Story = {
 
     const visibility = dialog.getByRole('button', { name: 'Visibility' });
     await userEvent.hover(visibility);
-    const tip = body.getByRole('tooltip');
+    const tip = await body.findByRole('tooltip');
     await waitFor(() => expect(tip).toBeVisible());
     await expect(dialogElement).toContainElement(tip);
     // 10px above the wrapper around its trigger, centered on it.

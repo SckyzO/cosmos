@@ -890,7 +890,7 @@ export const PanelsRenderInsideTheDrawer: Story = {
 
     const order = drawer.getByRole('button', { name: 'Order' });
     await userEvent.hover(order);
-    const tip = body.getByRole('tooltip');
+    const tip = await body.findByRole('tooltip');
     await waitFor(() => expect(tip).toBeVisible());
     await expect(drawerElement).toContainElement(tip);
     const a = order.parentElement!.getBoundingClientRect();
