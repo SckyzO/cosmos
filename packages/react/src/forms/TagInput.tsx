@@ -36,12 +36,20 @@ export type TagInputProps = {
   defaultValue?: string[];
   /** Called with the whole list of tags after one is added or removed. */
   onChange?: (values: string[]) => void;
+  /**
+   * Called with the text being typed each time it changes, `''` when it becomes a tag or is
+   * cleared. For an app that must know a text was typed and not entered, such as a form about to be
+   * sent without it.
+   */
+  onInputChange?: (text: string) => void;
   placeholder?: string;
   /** Texts offered in a list under the field while typing; the ones already added are left out. */
   suggestions?: string[];
   /**
-   * Called with the trimmed text of a tag about to be added. Return `false` to reject it: the text
-   * stays in the input and the field shows `invalidMessage`, until the text changes.
+   * Called with the trimmed text of a tag about to be added. Return `false` to reject it: the field
+   * shows `invalidMessage`. A typed text stays in the input, and the message with it until the text
+   * changes. A pasted list stops there and is not kept in the input, nor is a suggestion: the
+   * message goes when the tags or the typed text change.
    */
   validate?: (text: string) => boolean;
   /** Shown when `validate` rejects a text. Default `labels.invalid`, `"<text>" is not a valid tag.` */
@@ -95,6 +103,22 @@ const suggestionItems = (suggestions: string[] | undefined, query: string) =>
 
 const sameTag = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
+// The same list by content: an app may pass a new array of the same tags at each render.
+const sameTags = (a: string[], b: string[]) =>
+  a.length === b.length && a.every((tag, i) => tag === b[i]);
+
+/**
+ * A text `validate` turned down that is not in the input, from a paste or a suggestion: its error is
+ * about `tags`.
+ */
+type RefusedOutside = {
+  text: string;
+  /** The tags the error was shown with: once they change, it goes. */
+  tags: string[];
+  /** The paste also added tags, and they have not come back in `value` yet. */
+  awaitsOwnTags: boolean;
+};
+
 /**
  * TagInput — free-text tags. Each tag is a removable `Tag` in the field, wrapping onto more lines
  * as they come, with a borderless input after them. Enter and comma (`separators`) turn the typed
@@ -107,6 +131,7 @@ export const TagInput = ({
   value: valueProp,
   defaultValue = NONE,
   onChange,
+  onInputChange,
   placeholder,
   suggestions,
   validate,
@@ -146,8 +171,16 @@ export const TagInput = ({
     if (next !== open && !(next && disabled)) setOpenState(next);
   };
   const [query, setQuery] = useState('');
-  // The text `validate` turned down, until the user changes it.
-  const [rejected, setRejected] = useState<string | null>(null);
+  // The typed text `validate` turned down, for as long as it is in the input.
+  const [refusedTyped, setRefusedTyped] = useState<string | null>(null);
+  const [refusedOutside, setRefusedOutside] = useState<RefusedOutside | null>(null);
+  if (refusedOutside && !sameTags(refusedOutside.tags, values)) {
+    // The first change that makes the list longer is taken for the tags the paste added: the app may
+    // write them its own way. Any other change makes the error moot.
+    const ownTags = refusedOutside.awaitsOwnTags && values.length > refusedOutside.tags.length;
+    setRefusedOutside(ownTags ? { ...refusedOutside, tags: values, awaitsOwnTags: false } : null);
+  }
+  const rejected = refusedOutside?.text ?? refusedTyped;
   const { message, announce } = useAnnouncer();
   const fieldRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -169,12 +202,32 @@ export const TagInput = ({
   const available = suggestions?.filter((s) => !values.some((v) => sameTag(v, s)));
   const matches = suggestionItems(available, query);
 
+  /** Every change of the typed text goes through here. */
+  const changeQuery = (text: string) => {
+    if (text === query) return;
+    setQuery(text);
+    setRefusedTyped(null);
+    setRefusedOutside(null);
+    onInputChange?.(text);
+  };
+
+  /** Every change of the tags made here. The app may never pass it back: the error goes now. */
+  const changeTags = (next: string[]) => {
+    setValues(next);
+    setRefusedOutside(null);
+  };
+
+  const refuseTyped = (text: string) => {
+    setRefusedTyped(text);
+    setRefusedOutside(null);
+  };
+
   /**
    * Adds the texts as tags, in order: an empty one, one already there and one past `maxTags` are
-   * skipped, and the first one `validate` turns down stops the run. Returns what was left alone,
-   * `rejected` or not, so the caller knows whether to clear the input.
+   * skipped, and the first one `validate` turns down stops the run. Returns that one as `rejected`,
+   * for the caller to show its error, and whether tags were `added`.
    */
-  const add = (texts: string[]): { rejected?: string } => {
+  const add = (texts: string[]): { rejected?: string; added: boolean } => {
     const next = [...values];
     const notes: string[] = [];
     let turnedDown: string | undefined;
@@ -194,29 +247,31 @@ export const TagInput = ({
       }
     }
     const added = next.slice(values.length);
-    if (added.length > 0) setValues(next);
-    if (turnedDown !== undefined) {
-      setRejected(turnedDown);
-      notes.push(invalidMessage ?? labels.invalid(turnedDown));
-    }
+    if (added.length > 0) changeTags(next);
+    if (turnedDown !== undefined) notes.push(invalidMessage ?? labels.invalid(turnedDown));
     const said = [...(added.length > 0 ? [labels.added(added, next.length)] : []), ...notes];
     if (said.length > 0) announce(said.join('. '));
-    return { rejected: turnedDown };
+    return { rejected: turnedDown, added: added.length > 0 };
   };
 
   const remove = (v: string) => {
-    setValues(values.filter((x) => x !== v));
+    changeTags(values.filter((x) => x !== v));
     announce(labels.removed(v, values.length - 1));
     inputRef.current?.focus();
   };
 
   const commitTyped = () => {
-    if (add([query]).rejected === undefined) setQuery('');
+    const { rejected: turnedDown } = add([query]);
+    if (turnedDown === undefined) changeQuery('');
+    else refuseTyped(turnedDown);
   };
 
   const pickSuggestion = (item: { label: string }) => {
-    add([item.label]);
-    setQuery('');
+    const { rejected: turnedDown } = add([item.label]);
+    changeQuery('');
+    if (turnedDown !== undefined) {
+      setRefusedOutside({ text: turnedDown, tags: values, awaitsOwnTags: false });
+    }
     setActiveIndex(-1);
   };
 
@@ -266,22 +321,25 @@ export const TagInput = ({
     const parts = splitText(text);
     if (parts.length < 2) return;
     e.preventDefault();
-    add(parts);
+    const { rejected: turnedDown, added } = add(parts);
+    if (turnedDown !== undefined) {
+      setRefusedOutside({ text: turnedDown, tags: values, awaitsOwnTags: added });
+    }
   };
 
   // Keyboards that report no key (`Unidentified`) still type the separator: split what came in.
-  const onInputChange = (e: ChangeEvent<HTMLInputElement>) => {
+  const onType = (e: ChangeEvent<HTMLInputElement>) => {
     const text = e.target.value;
-    setRejected(null);
     setActiveIndex(-1);
     setOpen(true);
     const parts = splitText(text);
     if (parts.length > 1) {
       // A turned-down text stays in the input for the user to fix.
       const { rejected: turnedDown } = add(parts.slice(0, -1));
-      setQuery(turnedDown ?? parts[parts.length - 1]!);
+      changeQuery(turnedDown ?? parts[parts.length - 1]!);
+      if (turnedDown !== undefined) refuseTyped(turnedDown);
     } else {
-      setQuery(text);
+      changeQuery(text);
     }
   };
 
@@ -345,7 +403,7 @@ export const TagInput = ({
           disabled={disabled}
           value={query}
           placeholder={values.length === 0 ? placeholder : undefined}
-          onChange={onInputChange}
+          onChange={onType}
           onFocus={() => suggestions && setOpen(true)}
           onKeyDown={onKeyDown}
           onPaste={onPaste}
