@@ -34,7 +34,7 @@ export const StateLayout = ({
   icon,
   media,
   title,
-  as: Title = 'p',
+  as,
   description,
   children,
   action,
@@ -44,6 +44,7 @@ export const StateLayout = ({
 }: StateLayoutProps) => {
   const style = INTENT_STYLE[intent];
   const Icon = icon ?? style.icon;
+  const Title = as ?? 'p';
   return (
     <div
       role={role}
