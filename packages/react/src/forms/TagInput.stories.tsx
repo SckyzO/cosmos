@@ -792,3 +792,235 @@ export const TypingStartsTheListFromItsTop: Story = {
     await waitFor(() => expect(list.scrollTop).toBe(0));
   },
 };
+
+// ── The error of a refused text, and the text being typed (#831) ─────────────
+
+const notBad = (text: string) => !text.startsWith('bad');
+
+const pasteInto = async (input: HTMLElement, text: string) => {
+  await userEvent.click(input);
+  await userEvent.paste(text);
+};
+
+const expectRefused = async (input: HTMLElement, text: string) => {
+  await expect(input).toHaveAttribute('aria-invalid', 'true');
+  await expect(input).toHaveAccessibleDescription(new RegExp(`^"${text}" is not a valid tag\\.`));
+};
+
+const expectNotRefused = (input: HTMLElement) => expect(input).not.toHaveAttribute('aria-invalid');
+
+/**
+ * An app that holds the tags and passes a new array at each render. With `later` it applies a
+ * change on "Apply" only; `accept` is what it makes of the tags it gets.
+ */
+const TagsHost = ({
+  later = false,
+  accept = (next) => next,
+}: {
+  later?: boolean;
+  accept?: (next: string[]) => string[];
+}) => {
+  const [tags, setTags] = useState(['one', 'two']);
+  const [pending, setPending] = useState(tags);
+  const [renders, setRenders] = useState(1);
+  return (
+    <div className="max-w-md space-y-3">
+      <TagInput
+        label="Tags"
+        value={[...tags]}
+        onChange={(next) => (later ? setPending : setTags)(accept(next))}
+        validate={notBad}
+      />
+      <button type="button" onClick={() => setTags(pending)}>
+        Apply
+      </button>
+      <button type="button" onClick={() => setTags(['one'])}>
+        Reset
+      </button>
+      <button type="button" onClick={() => setRenders(renders + 1)}>
+        Render {renders}
+      </button>
+    </div>
+  );
+};
+
+/** A refused paste is not in the field: removing a tag makes its error moot. */
+export const RefusedPasteErrorGoesWithARemoval: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { label: 'Tags', defaultValue: ['one', 'two'], validate: notBad },
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('textbox', { name: 'Tags' });
+    await pasteInto(input, 'bad, three');
+    await expectRefused(input, 'bad');
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove one' }));
+    await expectNotRefused(input);
+  },
+};
+
+export const RefusedPasteErrorGoesWithAnAddition: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { label: 'Tags', validate: notBad },
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('textbox', { name: 'Tags' });
+    await pasteInto(input, 'bad, three');
+    await expectRefused(input, 'bad');
+    await userEvent.paste('four, five');
+    await expectNotRefused(input);
+  },
+};
+
+/** The app changes `value`: the error goes. The same tags in a new array are no change. */
+export const RefusedPasteErrorGoesWhenTheAppChangesTheTags: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <TagsHost />,
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('textbox', { name: 'Tags' });
+    await pasteInto(input, 'bad, three');
+    await userEvent.click(canvas.getByRole('button', { name: 'Render 1' }));
+    await expect(canvas.getByRole('button', { name: 'Render 2' })).toBeVisible();
+    await expectRefused(input, 'bad');
+    await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
+    await expectNotRefused(input);
+  },
+};
+
+/** The tag a paste adds before its refused text is not a change that makes the error moot. */
+export const PartlyRefusedPasteKeepsItsError: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { label: 'Tags', defaultValue: ['one'], validate: notBad },
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('textbox', { name: 'Tags' });
+    await pasteInto(input, 'good, bad');
+    const removeGood = canvas.getByRole('button', { name: 'Remove good' });
+    await expectRefused(input, 'bad');
+    // Back to the tags from before the paste: a change all the same.
+    await userEvent.click(removeGood);
+    await expectNotRefused(input);
+  },
+};
+
+export const PartlyRefusedPasteKeepsItsErrorControlled: Story = {
+  ...PartlyRefusedPasteKeepsItsError,
+  tags: ['!dev', '!autodocs'],
+  args: {},
+  render: () => <TagsHost />,
+};
+
+/** An app that writes the tags its own way, and passes them back later. */
+export const PartlyRefusedPasteKeepsItsErrorWithASlowApp: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <TagsHost later accept={(next) => next.map((tag) => tag.toLowerCase())} />,
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('textbox', { name: 'Tags' });
+    await pasteInto(input, 'GOOD, bad');
+    await expectRefused(input, 'bad');
+    await userEvent.click(canvas.getByRole('button', { name: 'Apply' }));
+    await expect(canvas.getByRole('button', { name: 'Remove good' })).toBeVisible();
+    await expectRefused(input, 'bad');
+    // The next change is the app's own.
+    await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
+    await expectNotRefused(input);
+  },
+};
+
+/** An app that turns down the added tag too: the next change of the tags still ends the error. */
+export const PartlyRefusedPasteErrorGoesWhenTheAppAddsNothing: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <TagsHost accept={(next) => next.filter((tag) => tag !== 'good')} />,
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('textbox', { name: 'Tags' });
+    await pasteInto(input, 'good, bad');
+    await expectRefused(input, 'bad');
+    await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
+    await expectNotRefused(input);
+
+    await pasteInto(input, 'good, bad');
+    await expectRefused(input, 'bad');
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove one' }));
+    await expectNotRefused(input);
+  },
+};
+
+/** A refused typed text is still in the field: its error outlives a change of the tags. */
+export const RefusedTypedTextKeepsItsErrorWhileInTheField: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { label: 'Tags', defaultValue: ['one', 'two', 'three'], validate: notBad },
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('textbox', { name: 'Tags' });
+    await userEvent.type(input, 'bad{Enter}');
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove one' }));
+    await expect(input).toHaveValue('bad');
+    await expectRefused(input, 'bad');
+    // A refused paste shows its own error, then gives the place back.
+    await pasteInto(input, 'bad2, four');
+    await expectRefused(input, 'bad2');
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove two' }));
+    await expectRefused(input, 'bad');
+    await userEvent.type(input, 'x');
+    await expectNotRefused(input);
+  },
+};
+
+export const PickingASuggestionEndsTheErrorOfTheTypedText: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    label: 'Tags',
+    suggestions: SUGGESTIONS,
+    validate: (text: string) => SUGGESTIONS.includes(text),
+  },
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('combobox', { name: 'Tags' });
+    await userEvent.type(input, 'des{Enter}');
+    await expectRefused(input, 'des');
+    await userEvent.click(await page.findByRole('option', { name: 'design' }));
+    await expect(input).toHaveValue('');
+    await expectNotRefused(input);
+  },
+};
+
+/** A suggestion `validate` turns down leaves the field empty: the error says why no tag came. */
+export const RefusedSuggestionShowsItsError: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    label: 'Tags',
+    defaultValue: ['one'],
+    suggestions: ['good', 'bad'],
+    validate: notBad,
+  },
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('combobox', { name: 'Tags' });
+    await userEvent.type(input, 'ba');
+    await userEvent.click(await page.findByRole('option', { name: 'bad' }));
+    await expect(input).toHaveValue('');
+    await expectRefused(input, 'bad');
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove one' }));
+    await expectNotRefused(input);
+  },
+};
+
+export const OnInputChangeGivesTheTextBeingTyped: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { label: 'Tags', validate: notBad, onInputChange: fn() },
+  play: async ({ args, canvas }) => {
+    const input = canvas.getByRole('textbox', { name: 'Tags' });
+    const texts = () => (args.onInputChange as ReturnType<typeof fn>).mock.calls.map(([t]) => t);
+    await userEvent.type(input, 'ab');
+    await expect(texts()).toEqual(['a', 'ab']);
+    // Entered, the text is a tag and the field is empty.
+    await userEvent.keyboard('{Enter}');
+    await expect(texts()).toEqual(['a', 'ab', '']);
+    // Nothing typed: nothing to say, nor for a pasted list, which never is in the field.
+    await userEvent.keyboard('{Enter},{Backspace}');
+    await userEvent.paste('one, two');
+    await expect(texts()).toHaveLength(3);
+    // A pasted text without a separator is typed in.
+    await userEvent.paste('bad');
+    await expect(texts().slice(3)).toEqual(['bad']);
+    // Refused, it stays in the field.
+    await userEvent.keyboard('{Enter},');
+    await expect(input).toHaveValue('bad');
+    await expect(texts()).toHaveLength(4);
+    await userEvent.clear(input);
+    await expect(texts().slice(4)).toEqual(['']);
+  },
+};
