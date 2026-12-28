@@ -1,12 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useId, useState } from 'react';
-import { expect, fn, userEvent, waitFor } from 'storybook/test';
+import { expect, fn, screen, spyOn, userEvent, waitFor, within } from 'storybook/test';
 import { Input } from '../forms/Input';
 import { Textarea } from '../forms/Textarea';
 import { isFading, tokenMs, transitionMs } from '../storybook-motion';
 import { SectionCard } from '../templates';
 import { Clipboard } from './Clipboard';
 import { LabelsProvider } from '../labels/LabelsProvider';
+import { Modal } from './Modal';
+import { Popover } from './Popover';
 
 const meta = {
   title: 'Atoms/Clipboard',
@@ -66,6 +68,23 @@ export const CustomLabels: Story = {
 
 export const LongDuration: Story = {
   args: { variant: 'button', duration: 3000 },
+};
+
+/**
+ * When the browser refuses the copy, the button says so for `duration`, and `onError` tells the app.
+ * Shown here with a browser that refuses once: the next click copies for real.
+ */
+export const Failed: Story = {
+  args: { variant: 'button', duration: 60_000 },
+  play: async ({ canvas }) => {
+    const browser = stubBrowser({ clipboard: 'missing', execCommand: false });
+    try {
+      await userEvent.click(canvas.getByRole('button', { name: 'Copy' }));
+      await canvas.findByRole('alert');
+    } finally {
+      browser.restore();
+    }
+  },
 };
 
 export const WithTextarea: Story = {
@@ -270,22 +289,55 @@ export const ApiKeysCard: Story = {
 };
 
 // ── Interaction tests ────────────────────────────────────────────────────────
-// `navigator.clipboard.writeText` rejects in the vitest browser sandbox
-// (no user-gesture / no permission) so our try/catch swallows the error and
-// the button never enters the "copied" state. Stub it for the duration of
-// each test so we can assert the success path.
-const stubClipboard = () => {
-  const original = navigator.clipboard;
+// `navigator.clipboard.writeText` rejects in the vitest browser sandbox (no user gesture, no
+// permission): each test stubs what the browser answers, and restores it.
+type BrowserStub = {
+  /** `missing` is plain http: the browser gives no `navigator.clipboard`. */
+  clipboard: 'works' | 'rejects' | 'missing';
+  /** What `document.execCommand('copy')` answers. */
+  execCommand?: boolean;
+};
+
+// What the page has selected: the text of a focused field, else the document's selection.
+const selectedText = () => {
+  const active = document.activeElement;
+  return active instanceof HTMLTextAreaElement
+    ? active.value.slice(active.selectionStart, active.selectionEnd)
+    : String(getSelection());
+};
+
+/** Replaces the browser's two ways to copy, and keeps what each one was given. */
+function stubBrowser({ clipboard, execCommand = false }: BrowserStub) {
+  const written: string[] = [];
+  const selected: string[] = [];
+  const originalClipboard = navigator.clipboard;
+  const originalExecCommand = document.execCommand;
+  const writeText = (text: string) => {
+    if (clipboard === 'rejects') return Promise.reject(new Error('Refused'));
+    written.push(text);
+    return Promise.resolve();
+  };
   Object.defineProperty(navigator, 'clipboard', {
     configurable: true,
-    value: { writeText: () => Promise.resolve() },
+    value: clipboard === 'missing' ? undefined : { writeText },
   });
-  return () =>
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: original,
-    });
-};
+  document.execCommand = (command) => {
+    if (command === 'copy') selected.push(selectedText());
+    return execCommand;
+  };
+  return {
+    written,
+    selected,
+    restore: () => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: originalClipboard,
+      });
+      document.execCommand = originalExecCommand;
+    },
+  };
+}
+const stubClipboard = () => stubBrowser({ clipboard: 'works' }).restore;
 
 export const ClickFiresOnCopy: Story = {
   tags: ['!dev'],
@@ -405,12 +457,9 @@ export const IconsSwapAndComeBack: Story = {
         await userEvent.click(button);
         const copied = canvas.getByRole('button', { name: name.replace('Copy', 'Copied') });
         await expect(opacities(copied)).toEqual(CHECK_SHOWN);
-        // Nothing moves: the box, and the two icons in it, are where they were. A labelled button
-        // changes its text, so only its height is kept.
+        // Nothing moves: the box, and the two icons in it, are where they were.
         await expect(copied.getBoundingClientRect().height).toBe(before.button.height);
-        if (name !== 'Copy button') {
-          await expect(copied.getBoundingClientRect().width).toBe(before.button.width);
-        }
+        await expect(copied.getBoundingClientRect().width).toBe(before.button.width);
         await expect(copy.getBoundingClientRect().toJSON()).toEqual(before.copy.toJSON());
         await expect(check.getBoundingClientRect().toJSON()).toEqual(before.check.toJSON());
         await waitFor(
@@ -512,5 +561,326 @@ export const TranslatedByLabels: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getAllByRole('button', { name: 'Copier' })).toHaveLength(2);
     await expect(canvas.getByRole('button', { name: 'Dupliquer' })).toBeVisible();
+  },
+};
+
+// ── The three ways a copy can go ─────────────────────────────────────────────
+
+const TWO_LINES = 'first line\n  second line';
+
+/** With `navigator.clipboard`, nothing else is used. */
+export const CopiesWithTheClipboard: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { value: TWO_LINES, onCopy: fn(), onError: fn() },
+  play: async ({ args, canvas }) => {
+    const browser = stubBrowser({ clipboard: 'works', execCommand: true });
+    try {
+      await userEvent.click(canvas.getByRole('button', { name: 'Copy' }));
+      await canvas.findByRole('button', { name: 'Copied!' });
+      await expect(browser.written).toEqual([TWO_LINES]);
+      await expect(browser.selected).toEqual([]);
+      await expect(args.onCopy).toHaveBeenCalledOnce();
+      await expect(args.onCopy).toHaveBeenCalledWith(TWO_LINES);
+      await expect(args.onError).not.toHaveBeenCalled();
+      await expect(canvas.queryByRole('alert')).toBeNull();
+    } finally {
+      browser.restore();
+    }
+  },
+};
+
+/**
+ * Over plain http the text goes through a field that is gone at once: the focus and the text the
+ * user had selected are as they were.
+ */
+export const FallsBackWithoutTheClipboard: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { value: TWO_LINES, onCopy: fn(), onError: fn() },
+  render: (args) => (
+    <div>
+      <p>Selected by the user</p>
+      <Clipboard {...args} />
+    </div>
+  ),
+  play: async ({ args, canvas, canvasElement }) => {
+    const browser = stubBrowser({ clipboard: 'missing', execCommand: true });
+    try {
+      const button = canvas.getByRole('button', { name: 'Copy' });
+      button.focus();
+      getSelection()?.selectAllChildren(canvas.getByText('Selected by the user'));
+      // `click()` and not a pointer, which would drop the selection itself.
+      button.click();
+      await canvas.findByRole('button', { name: 'Copied!' });
+      await expect(browser.selected).toEqual([TWO_LINES]);
+      await expect(args.onCopy).toHaveBeenCalledOnce();
+      await expect(args.onCopy).toHaveBeenCalledWith(TWO_LINES);
+      await expect(args.onError).not.toHaveBeenCalled();
+      await expect(button).toHaveFocus();
+      await expect(String(getSelection())).toBe('Selected by the user');
+      await expect(canvasElement.querySelector('textarea')).toBeNull();
+    } finally {
+      browser.restore();
+      getSelection()?.removeAllRanges();
+    }
+  },
+};
+
+/** A browser that has the clipboard and refuses it (no permission) falls back too. */
+export const FallsBackWhenTheClipboardRejects: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { value: TWO_LINES, onCopy: fn(), onError: fn() },
+  play: async ({ args, canvas }) => {
+    const browser = stubBrowser({ clipboard: 'rejects', execCommand: true });
+    try {
+      const button = canvas.getByRole('button', { name: 'Copy' });
+      await userEvent.click(button);
+      await canvas.findByRole('button', { name: 'Copied!' });
+      await expect(browser.selected).toEqual([TWO_LINES]);
+      await expect(args.onCopy).toHaveBeenCalledOnce();
+      await expect(args.onCopy).toHaveBeenCalledWith(TWO_LINES);
+      await expect(args.onError).not.toHaveBeenCalled();
+      await expect(button).toHaveFocus();
+    } finally {
+      browser.restore();
+    }
+  },
+};
+
+/** The fallback works in a modal, which stays open and gets the focus back on the button. */
+export const FallsBackInAModal: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { onCopy: fn() },
+  render: (args) => {
+    const [open, setOpen] = useState(true);
+    return (
+      <Modal open={open} onClose={() => setOpen(false)}>
+        <Modal.Header title="Token" />
+        <Modal.Body>
+          <Clipboard {...args} />
+        </Modal.Body>
+      </Modal>
+    );
+  },
+  play: async ({ args }) => {
+    const browser = stubBrowser({ clipboard: 'missing', execCommand: true });
+    try {
+      const dialog = await screen.findByRole('dialog');
+      const button = within(dialog).getByRole('button', { name: 'Copy' });
+      await userEvent.click(button);
+      await within(dialog).findByRole('button', { name: 'Copied!' });
+      await expect(browser.selected).toEqual(['Hello world!']);
+      await expect(args.onCopy).toHaveBeenCalledOnce();
+      await expect(dialog).toBeVisible();
+      await expect(button).toHaveFocus();
+    } finally {
+      browser.restore();
+    }
+  },
+};
+
+/** A popover closes when the focus leaves it: the fallback keeps it inside. */
+export const FallsBackInAPopover: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { onCopy: fn() },
+  render: (args) => (
+    <Popover>
+      <Popover.Trigger>Open</Popover.Trigger>
+      <Popover.Content aria-label="Token">
+        <Clipboard {...args} />
+      </Popover.Content>
+    </Popover>
+  ),
+  play: async ({ args, canvas }) => {
+    const browser = stubBrowser({ clipboard: 'missing', execCommand: true });
+    try {
+      await userEvent.click(canvas.getByRole('button', { name: 'Open' }));
+      const button = await screen.findByRole('button', { name: 'Copy' });
+      await userEvent.click(button);
+      await screen.findByRole('button', { name: 'Copied!' });
+      await expect(browser.selected).toEqual(['Hello world!']);
+      await expect(args.onCopy).toHaveBeenCalledOnce();
+      await expect(button).toHaveFocus();
+    } finally {
+      browser.restore();
+    }
+  },
+};
+
+/** When both ways fail the button says so, aloud too, tells the app, and comes back to rest. */
+export const SaysWhenTheCopyFails: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { duration: 400, onCopy: fn(), onError: fn() },
+  render: (args) => (
+    <div className="flex gap-4">
+      <Clipboard {...args} />
+      <Clipboard {...args} variant="button" />
+    </div>
+  ),
+  play: async ({ args, canvas }) => {
+    const browser = stubBrowser({ clipboard: 'rejects', execCommand: false });
+    try {
+      for (const button of canvas.getAllByRole('button', { name: 'Copy' })) {
+        const { height } = button.getBoundingClientRect();
+        await expect(canvas.queryByRole('alert')).toBeNull();
+        await userEvent.click(button);
+        await expect(await canvas.findByRole('alert')).toHaveTextContent('Copy failed');
+        await expect(button).toHaveAccessibleName('Copy failed');
+        await expect(button.querySelector('.lucide-x')).toBeVisible();
+        await expect(opacities(button)).toEqual(['0', '0']);
+        await expect(button.getBoundingClientRect().height).toBe(height);
+        await expect(button).toHaveFocus();
+        await waitFor(() => expect(button).toHaveAccessibleName('Copy'));
+        await expect(canvas.queryByRole('alert')).toBeNull();
+        await expect(button.querySelector('.lucide-x')).toBeNull();
+        await expect(opacities(button)).toEqual(COPY_SHOWN);
+      }
+      await expect(args.onError).toHaveBeenCalledTimes(2);
+      await expect(args.onError).toHaveBeenCalledWith(expect.any(Error));
+      await expect(args.onCopy).not.toHaveBeenCalled();
+    } finally {
+      browser.restore();
+    }
+  },
+};
+
+/** The last click wins: a failure is said again, a copy replaces it, and a failure replaces that. */
+export const TheLastCopyReplacesTheStateBefore: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { duration: 60_000 },
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole('button', { name: 'Copy' });
+    const click = async (execCommand: boolean) => {
+      const browser = stubBrowser({ clipboard: 'missing', execCommand });
+      try {
+        await userEvent.click(button);
+      } finally {
+        browser.restore();
+      }
+    };
+    await click(false);
+    const first = await canvas.findByRole('alert');
+    // A new element, so a screen reader reads it again.
+    await click(false);
+    await waitFor(() => expect(first).not.toBeInTheDocument());
+    await expect(canvas.getByRole('alert')).toHaveTextContent('Copy failed');
+    await click(true);
+    await waitFor(() => expect(button).toHaveAccessibleName('Copied!'));
+    await expect(canvas.queryByRole('alert')).toBeNull();
+    await click(false);
+    await waitFor(() => expect(button).toHaveAccessibleName('Copy failed'));
+    await expect(canvas.getByRole('alert')).toBeVisible();
+  },
+};
+
+/** A labelled button is as wide at rest as once copied, whichever text is longer. */
+export const LabelledButtonKeepsItsWidth: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="flex items-start gap-4">
+      <Clipboard value="a" variant="button" />
+      <Clipboard
+        value="b"
+        variant="button"
+        size="md"
+        labels={{ copy: 'Copy the whole link', copied: 'Done' }}
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const restore = stubClipboard();
+    try {
+      for (const [copy, copied] of [
+        ['Copy', 'Copied!'],
+        ['Copy the whole link', 'Done'],
+      ]) {
+        const button = canvas.getByRole('button', { name: copy });
+        const before = button.getBoundingClientRect().toJSON();
+        await userEvent.click(button);
+        await waitFor(() => expect(button).toHaveAccessibleName(copied));
+        await expect(button.getBoundingClientRect().toJSON()).toEqual(before);
+      }
+    } finally {
+      restore();
+    }
+  },
+};
+
+// Where the text of a labelled button is drawn, not the box that holds it.
+const textBox = (button: HTMLElement, text: string) => {
+  const range = document.createRange();
+  range.selectNodeContents(within(button).getByText(text));
+  return range;
+};
+
+/** The text stays next to its icon whatever room is kept for the other one, and on one line. */
+export const LabelStaysNextToItsIcon: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    variant: 'button',
+    size: 'md',
+    labels: { copy: 'Link', copied: 'The link is copied', failed: 'The link is not copied' },
+  },
+  render: (args) => (
+    <div className="w-24">
+      <Clipboard {...args} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole('button', { name: 'Link' });
+    const rtl = getComputedStyle(button).direction === 'rtl';
+    const icon = iconsOf(button).copy.getBoundingClientRect();
+    const expectNextToTheIcon = async (text: string) => {
+      const range = textBox(button, text);
+      const box = range.getBoundingClientRect();
+      await expect(range.getClientRects()).toHaveLength(1);
+      await expect(rtl ? icon.left - box.right : box.left - icon.right).toBeCloseTo(8, 0);
+    };
+    await expectNextToTheIcon('Link');
+    for (const [clipboard, text] of [
+      ['works', 'The link is copied'],
+      ['rejects', 'The link is not copied'],
+    ] as const) {
+      const browser = stubBrowser({ clipboard, execCommand: false });
+      try {
+        await userEvent.click(button);
+        await waitFor(() => expect(button).toHaveAccessibleName(text));
+        await expectNextToTheIcon(text);
+      } finally {
+        browser.restore();
+      }
+    }
+  },
+};
+
+/** A button that is gone before the copy settles tells the app, and leaves no timer behind. */
+export const UnmountedDuringTheCopy: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { duration: 45_678, onCopy: fn() },
+  render: (args) => {
+    const [shown, setShown] = useState(true);
+    return (
+      <div>
+        {shown && <Clipboard {...args} />}
+        <button type="button" onClick={() => setShown(false)}>
+          Remove
+        </button>
+      </div>
+    );
+  },
+  play: async ({ args, canvas }) => {
+    const browser = stubBrowser({ clipboard: 'works' });
+    const timers = spyOn(window, 'setTimeout');
+    try {
+      let settle = () => {};
+      navigator.clipboard.writeText = () => new Promise((resolve) => (settle = resolve));
+      await userEvent.click(canvas.getByRole('button', { name: 'Copy' }));
+      await userEvent.click(canvas.getByRole('button', { name: 'Remove' }));
+      settle();
+      await waitFor(() => expect(args.onCopy).toHaveBeenCalledOnce());
+      await expect(timers.mock.calls.filter(([, delay]) => delay === args.duration)).toEqual([]);
+    } finally {
+      timers.mockRestore();
+      browser.restore();
+    }
   },
 };

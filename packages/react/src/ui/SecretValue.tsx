@@ -7,7 +7,10 @@ import { Clipboard } from './Clipboard';
 import { SECRET_VALUE_LABELS, type SecretValueLabels } from './labels';
 
 export type SecretValueProps = {
-  /** The secret. While masked it is held in props only: it is never written to the DOM. */
+  /**
+   * The secret. While masked it is held in props only, never written to the DOM, except in a field
+   * that a copy without the clipboard (plain http) adds and removes at once.
+   */
   value: string;
   /** What the secret is ("API key"): names the group and the Show, Hide and Copy buttons. */
   label: string;

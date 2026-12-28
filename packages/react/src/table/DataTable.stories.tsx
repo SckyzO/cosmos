@@ -10,6 +10,7 @@ import {
   expectFocusBorder,
   expectFocusRing,
   expectOutsideClip,
+  inEachTheme,
   keyToEnd,
   portalDocsParams,
   scrollAlong,
@@ -426,6 +427,72 @@ export const MobileChecks: Story = {
     expectNoHorizontalOverflow();
     await expect(canvas.getByRole('navigation', { name: 'Pagination' })).toBeVisible();
     await expect(canvas.getByText(/^Page/)).toHaveTextContent('Page 1 / 6');
+  },
+};
+
+/** What is typed in the search filters the rows, and one cross at the end of the field clears it. */
+export const Searched: Story = {
+  render: () => (
+    <DataTable
+      rows={rows}
+      columns={columns}
+      rowKey={(r) => r.host}
+      defaultSearchValue=""
+      pageSize={10}
+    />
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.type(canvas.getByRole('searchbox', { name: 'Search rows' }), 'node-0001');
+  },
+};
+
+/**
+ * The width a copy of `field` takes when it fits its content, as an input of `type`. The browser's
+ * own cross takes room in a search field only, and `getComputedStyle` can't read it: for
+ * `::-webkit-search-cancel-button` it returns the styles of the input.
+ */
+const fittedWidth = (field: HTMLInputElement, type: 'search' | 'text') => {
+  const copy = field.cloneNode() as HTMLInputElement;
+  copy.type = type;
+  copy.value = field.value;
+  copy.style.setProperty('field-sizing', 'content');
+  copy.style.width = 'auto';
+  field.parentElement!.append(copy);
+  const { width } = copy.getBoundingClientRect();
+  copy.remove();
+  return width;
+};
+
+/** The browser draws no cross of its own next to the clear button, in any theme (#828). */
+export const SearchedChecks: Story = {
+  ...Searched,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole<HTMLInputElement>('searchbox', { name: 'Search rows' });
+    await expect(within(field.parentElement!).queryByRole('button')).toBeNull();
+    await userEvent.type(field, 'node-0001');
+
+    // The copy follows its content, or the widths below would be equal whatever is drawn.
+    const longer = field.cloneNode() as HTMLInputElement;
+    longer.value = `${field.value} and more`;
+    field.parentElement!.append(longer);
+    const longerWidth = fittedWidth(longer, 'search');
+    longer.remove();
+    await expect(longerWidth).toBeGreaterThan(fittedWidth(field, 'search'));
+
+    inEachTheme(() =>
+      expect(fittedWidth(field, 'search'), 'room taken by a native cross').toBeCloseTo(
+        fittedWidth(field, 'text'),
+        1
+      )
+    );
+
+    const clear = within(field.parentElement!).getAllByRole('button');
+    await expect(clear).toHaveLength(1);
+    await expect(clear[0]).toHaveAccessibleName('Clear search');
+    await userEvent.click(clear[0]!);
+    await expect(field).toHaveValue('');
+    await expect(within(field.parentElement!).queryByRole('button')).toBeNull();
   },
 };
 
