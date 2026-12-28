@@ -793,6 +793,10 @@ export const RangePresetsUnderTheCalendarOnMobile: Story = {
     const panel = calendarDialog()!.getBoundingClientRect();
     await expect(panel.left).toBeGreaterThanOrEqual(0);
     await expect(panel.right).toBeLessThanOrEqual(window.innerWidth);
+    // The panel fits the calendar: as much room on both sides of the days.
+    await expect(Math.abs(grid.left - panel.left - (panel.right - grid.right))).toBeLessThanOrEqual(
+      1
+    );
     // They wrap in rows of two or more instead of one tall column.
     const tops = new Set(
       within(group)
@@ -801,6 +805,35 @@ export const RangePresetsUnderTheCalendarOnMobile: Story = {
     );
     await expect(tops.size).toBeLessThan(6);
     expectNoHorizontalOverflow();
+  },
+};
+
+/** On a phone a preset longer than the calendar is wide takes two lines, and widens nothing. */
+export const RangePresetsWrapALongLabelOnMobile: Story = {
+  ...rangePresetsOnMobile,
+  tags: ['!dev', '!autodocs'],
+  args: {
+    ...presetArgs,
+    presets: [
+      ...PRESETS,
+      { label: 'Since the last maintenance window of the cluster', range: PRESETS[0]!.range },
+    ],
+    defaultOpen: true,
+  },
+  play: async () => {
+    const dialog = await dialogWithPresets();
+    const panel = calendarDialog()!.getBoundingClientRect();
+    const grid = dialog.getByRole('grid').getBoundingClientRect();
+    await expect(Math.abs(grid.left - panel.left - (panel.right - grid.right))).toBeLessThanOrEqual(
+      1
+    );
+    // The panel clips what runs out of it.
+    for (const button of dialog.getAllByRole('button')) {
+      const box = button.getBoundingClientRect();
+      await expect(box.left, button.textContent!).toBeGreaterThanOrEqual(panel.left);
+      await expect(box.right, button.textContent!).toBeLessThanOrEqual(panel.right);
+      await expect(button.scrollHeight).toBeLessThanOrEqual(button.clientHeight);
+    }
   },
 };
 

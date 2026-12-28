@@ -399,6 +399,40 @@ export const CaptionDropdownsShowAChevron: Story = {
   },
 };
 
+/** The caption with its two lists is wider than the days, which sit in the middle under it. */
+export const DaysSitInTheMiddleUnderTheDropdowns: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => {
+    // The two calendars are both on the page: each navigation landmark needs a name of its own.
+    let count = 0;
+    return bothDirections(() => {
+      const nav = `Navigation ${++count}`;
+      return (
+        <Calendar
+          captionLayout="dropdown"
+          className="w-fit"
+          defaultMonth={new Date(2026, 4)}
+          startMonth={new Date(2024, 0)}
+          endMonth={new Date(2028, 11)}
+          labels={{ labelNav: () => nav }}
+        />
+      );
+    });
+  },
+  play: async ({ canvasElement }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const days = within(directionBox(canvasElement, dir)).getByRole('grid');
+      const grid = days.getBoundingClientRect();
+      const month = days.parentElement!.getBoundingClientRect();
+      const left = grid.left - month.left;
+      const right = month.right - grid.right;
+      // Without room on the sides, two equal margins would prove nothing.
+      await expect(left).toBeGreaterThan(5);
+      await expect(Math.abs(left - right)).toBeLessThanOrEqual(1);
+    }
+  },
+};
+
 /** A disabled day is not clickable and is never picked. */
 export const DisabledDaysCannotBePicked: Story = {
   tags: ['!dev', '!autodocs'],
