@@ -5,6 +5,23 @@ All notable changes to `@sckyzo/cosmos-react` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.22.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.21.0...@sckyzo/cosmos-react@0.22.0) (2026-12-28)
+
+
+### Features
+
+* **react:** add a compact size to ActivityFeed ([7e2b4c6](https://github.com/SckyzO/cosmos/commit/7e2b4c60c83831cc3746fe6c5cbae84055817d92))
+
+
+### Bug Fixes
+
+* **react:** break a preset's long word on a phone ([cea66d7](https://github.com/SckyzO/cosmos/commit/cea66d7b058fb9246fba9c32626b375ba7599b98))
+* **react:** centre the days under Calendar's month and year lists ([52fc36d](https://github.com/SckyzO/cosmos/commit/52fc36daa3d7f44710701644262d5f4bd60a8257))
+* **react:** fit DatePicker's panel with presets on a phone ([925e34a](https://github.com/SckyzO/cosmos/commit/925e34a0b0e729f23d636507a068f9b0a894ec02))
+* **react:** give a read-only Textarea the muted surface of Input ([16c8067](https://github.com/SckyzO/cosmos/commit/16c8067c60e79c7c45063cbbdb4aa35ecdccc087))
+* **react:** keep OptionCard's border still when its action comes ([55dc67a](https://github.com/SckyzO/cosmos/commit/55dc67a73c4f23f7557d623fbcde47492671ab24))
+* **react:** show the chevron of Calendar's month and year lists ([3e3551d](https://github.com/SckyzO/cosmos/commit/3e3551ddda11631e0ab0487c0bb20a70315b3d5c))
+
 ## [0.21.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.20.0...@sckyzo/cosmos-react@0.21.0) (2026-12-27)
 
 
