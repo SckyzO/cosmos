@@ -1123,17 +1123,25 @@ export const ClosedTooltipInALandmark: Story = {
     </main>
   ),
   play: async ({ canvas }) => {
+    // `aria-describedby` names the tooltip mounted now: opening and closing mount it anew.
+    const isDescribed = async () => {
+      const button = canvas.getByRole('button');
+      await expect(button).toHaveAccessibleDescription('Deletes the selected rows');
+      await expect(document.getElementById(button.getAttribute('aria-describedby') ?? '')).toBe(
+        theTip()
+      );
+    };
     await expect(page.queryByRole('tooltip')).toBeNull();
     await expect(theTip()).not.toBeVisible();
-    await expect(canvas.getByRole('button')).toHaveAccessibleDescription(
-      'Deletes the selected rows'
-    );
+    await isDescribed();
     // Shown, then hidden again: back out of sight, and out of the landmark.
     await userEvent.tab();
     await waitFor(() => expect(theTip()).toBeVisible());
+    await isDescribed();
     await userEvent.tab();
     await waitFor(() => expect(theTip()).not.toBeVisible());
     await expect(canvas.getByRole('main').contains(theTip())).toBe(false);
+    await isDescribed();
   },
 };
 
