@@ -1,10 +1,11 @@
 import { clsx } from 'clsx';
-import { Check, Copy, RotateCcw } from 'lucide-react';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Check, Copy, RotateCcw, X, type LucideProps } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { useLabels } from '../labels/labelsContext';
 import type { BackdropVariant } from '../ui/Backdrop';
 import { Drawer, type DrawerSize } from '../ui/Drawer';
 import { Button } from '../ui/Button';
+import { copyText } from '../ui/copyText';
 import { TooltipHelp } from '../ui/Tooltip';
 import { SegmentedControl } from '../forms/SegmentedControl';
 import { Select } from '../forms/Select';
@@ -423,8 +424,14 @@ const containerOptions = (labels: CustomizerLabels) =>
 
 const sameValue = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
 
-/** How long the "Copied" announcement stays, in ms. */
+/** How long the outcome of a copy stays, shown and said, in ms. */
 const ANNOUNCE_MS = 1500;
+
+/** The cross of a failed copy, red as in `Clipboard`. */
+const FailedIcon = ({ className, ...rest }: LucideProps) => (
+  <X className={clsx(className, 'text-red-600 dark:text-red-400')} {...rest} />
+);
+const COPY_ICONS = { '': Copy, copied: Check, failed: FailedIcon };
 
 /**
  * Customizer — a panel on the end side where a user shapes the app: theme, accent, font, text
@@ -484,7 +491,7 @@ export const Customizer = ({
     { value: 'ltr', label: labels.directionLtr },
     { value: 'rtl', label: labels.directionRtl },
   ];
-  // What is said once the copy is tried: the clipboard's word, kept apart from its text.
+  // The outcome of the last copy, for a moment.
   const [announcement, setAnnouncement] = useState<'copied' | 'failed' | ''>('');
   const announceTimer = useRef<number | null>(null);
   useEffect(
@@ -517,10 +524,10 @@ export const Customizer = ({
     if (announceTimer.current !== null) window.clearTimeout(announceTimer.current);
     announceTimer.current = window.setTimeout(() => setAnnouncement(''), ANNOUNCE_MS);
   };
-  const copyConfig = async () => {
-    // Only the write can fail (no permission, an insecure context): wrap that, say so.
+  const copyConfig = async (e: MouseEvent<HTMLButtonElement>) => {
+    // Only the write can fail: wrap that, say so.
     try {
-      await navigator.clipboard.writeText(JSON.stringify(value, null, 2));
+      await copyText(JSON.stringify(value, null, 2), e.currentTarget);
     } catch {
       announce('failed');
       return;
@@ -754,10 +761,10 @@ export const Customizer = ({
           type="button"
           variant="secondary"
           size="sm"
-          icon={announcement === 'copied' ? Check : Copy}
+          icon={COPY_ICONS[announcement]}
           onClick={copyConfig}
         >
-          {labels.copyConfig}
+          {announcement === 'failed' ? labels.copyFailed : labels.copyConfig}
         </Button>
         <span role="status" className="sr-only">
           {announcement === 'copied'

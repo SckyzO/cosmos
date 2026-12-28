@@ -115,7 +115,7 @@ export type CustomizerLabels = Record<CustomizerSection, string> & {
   copyConfig: string;
   /** Said once the value is copied. Default `Copied`. */
   copied: string;
-  /** Said when the clipboard refuses it. Default `Could not copy`. */
+  /** Said, and shown on the button, when the copy fails. Default `Could not copy`. */
   copyFailed: string;
   /** Default `Vertical`. */
   layoutVertical: string;
