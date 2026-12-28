@@ -30,17 +30,18 @@ const landmarkOf = (anchor: Element): Element | null => {
 /**
  * Where a host goes in `landmark`: before its last child, so the first and the last ones stay so
  * while a panel is open, and `first:`, `last:`, `space-y-*` and `divide-y` give the page the same
- * layout. Before the whole `<Suspense>` boundary (a pair of React's comments) that child is in, if
- * any: React would take the host for a part of it while it hydrates.
+ * layout. Before the whole `<Suspense>` or `<Activity>` boundary (a pair of React's comments) that
+ * child is in, if any: React would take the host for a part of it while it hydrates.
  */
 const placeIn = (landmark: Element): Node | null => {
   let place: Node | null = landmark.lastElementChild;
   let closed = 0;
   for (let node = place?.previousSibling; node; node = node.previousSibling) {
     if (!(node instanceof Comment)) continue;
-    if (node.data === '/$') closed += 1;
-    else if (node.data.startsWith('$') && closed > 0) closed -= 1;
-    else if (node.data.startsWith('$')) place = node;
+    if (/^\/[$&]/.test(node.data)) closed += 1;
+    else if (!/^[$&]/.test(node.data)) continue;
+    else if (closed > 0) closed -= 1;
+    else place = node;
   }
   return place;
 };
@@ -50,15 +51,22 @@ const createHost = (zClassName: string) => {
   host.className = zClassName;
   host.setAttribute('popover', 'manual');
   host.dataset.cosmosTopLayer = '';
-  // Without the frame a browser gives a popover, and with no size: only the panel in it shows.
+  // Without the frame a browser gives a popover or a landmark its children, and with no size: only
+  // the panel in it shows. Drawn even out of the top layer, where a browser hides a popover.
   Object.assign(host.style, {
+    display: 'block',
     position: 'fixed',
     inset: '0 auto auto 0',
     width: '0',
     height: '0',
+    minWidth: '0',
+    minHeight: '0',
     margin: '0',
     padding: '0',
     border: '0',
+    outline: 'none',
+    boxShadow: 'none',
+    opacity: '1',
     overflow: 'visible',
     color: 'inherit',
     background: 'none',
@@ -67,14 +75,16 @@ const createHost = (zClassName: string) => {
 };
 
 // What a panel would take from its landmark, a dark navigation bar or a small footer, set back to
-// what the page gives it. The family is left out: the Font setting may change under an open panel.
+// what the page gives it.
 const COPIED = [
+  'fontFamily',
   'fontSize',
   'fontStyle',
   'fontWeight',
   'letterSpacing',
-  'lineHeight',
   'textAlign',
+  'textIndent',
+  'textShadow',
   'textTransform',
   'whiteSpace',
   'wordSpacing',
@@ -85,8 +95,13 @@ const COPIED = [
 ] as const;
 
 const takePageText = (host: HTMLElement) => {
+  // At the end of `<body>`, it has it already.
+  if (host.parentElement === document.body) return;
   const page = getComputedStyle(document.body);
   for (const property of COPIED) host.style[property] = page[property];
+  // Read in pixels: as a ratio again, so a smaller text in the panel gets shorter lines.
+  const lineHeight = parseFloat(page.lineHeight) / parseFloat(page.fontSize);
+  host.style.lineHeight = lineHeight ? String(lineHeight) : page.lineHeight;
   Object.assign(host.style, {
     // A variable, so a panel that switches the theme follows it.
     color: 'var(--color-text-base)',
@@ -99,16 +114,37 @@ const takePageText = (host: HTMLElement) => {
 const shownHosts = new Set<HTMLElement>();
 let holds = 0;
 
+const isInLayer = (host: HTMLElement) => host.matches(':popover-open');
+
 const placeInLayer = (host: HTMLElement) => {
   if (!('showPopover' in host) || !host.isConnected) return;
-  if (holds > 0) {
-    // Out of the top layer and still drawn, though a browser hides a popover not shown. Never
-    // undrawn in between, which would take the focus off the panel.
-    host.style.display = 'block';
-    host.hidePopover();
-  } else {
-    host.showPopover();
-    host.style.display = '';
+  if (isInLayer(host) === (holds === 0)) return;
+  if (holds > 0) host.hidePopover();
+  else host.showPopover();
+};
+
+// Follows the page while a panel is open. An app that moves the landmark (a sorted list of cards)
+// takes the panel out of the top layer, and no event says so. The Font and Text size settings are
+// attributes of `<html>`.
+let following: MutationObserver | null = null;
+
+const followPage = () => {
+  if (shownHosts.size === 0) {
+    following?.disconnect();
+    following = null;
+  } else if (!following && 'showPopover' in document.body) {
+    following = new MutationObserver((records) => {
+      if (records.some((record) => record.type === 'attributes')) shownHosts.forEach(takePageText);
+      const hosts = [...shownHosts].filter((host) => host.isConnected);
+      if (holds > 0 || hosts.every(isInLayer)) return;
+      // All of them, in the order they opened: the last one shown is in front.
+      for (const host of hosts) {
+        if (isInLayer(host)) host.hidePopover();
+        host.showPopover();
+      }
+    });
+    following.observe(document, { childList: true, subtree: true });
+    following.observe(document.documentElement, { attributes: true });
   }
 };
 
@@ -128,18 +164,17 @@ export const holdTopLayer = (): (() => void) => {
 
 const show = (host: HTMLElement, anchor: Element) => {
   const landmark = 'showPopover' in host ? landmarkOf(anchor) : null;
-  if (landmark) {
-    takePageText(host);
-    landmark.insertBefore(host, placeIn(landmark));
-  } else {
-    document.body.append(host);
-  }
+  if (landmark) landmark.insertBefore(host, placeIn(landmark));
+  else document.body.append(host);
+  takePageText(host);
   shownHosts.add(host);
   placeInLayer(host);
+  followPage();
 };
 
 const remove = (host: HTMLElement) => {
   shownHosts.delete(host);
+  followPage();
   // Out of the document, a popover leaves the top layer too.
   host.remove();
 };

@@ -257,7 +257,9 @@ export const Tooltip = ({
     container,
     zClassName: TOOLTIP_Z,
   });
-  const host = shownIn ?? (isClient && container === undefined ? document.body : null);
+  // Nowhere until the box it opens in is there, before the browser paints: its content mounts once.
+  const isAway = isClient && container === undefined && !present;
+  const host = shownIn ?? (isAway ? document.body : null);
   const {
     style: anchored,
     side,

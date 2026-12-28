@@ -505,6 +505,12 @@ export function usePortalFocus<T extends HTMLElement>({
     const onFocusIn = (e: FocusEvent) => {
       const state = focus.current;
       if (e === state.event) return;
+      // Back in the panel, with no event of React's: it gives the focus back itself when the
+      // landmark the panel is drawn in moves.
+      if (e.target instanceof Node && panel.contains(e.target)) {
+        state.inside = true;
+        return;
+      }
       const wasInside = state.inside;
       state.inside = false;
       // Focus came from outside the panel: not ours to close. It went to the
