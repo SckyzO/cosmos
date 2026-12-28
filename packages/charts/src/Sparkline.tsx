@@ -2,9 +2,9 @@ import { useId } from 'react';
 import { Area, AreaChart, Bar, BarChart, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import { ANIMATION } from './core/animation';
 import { averaged } from './core/average';
-import { ChartTooltip } from './core/ChartTooltip';
 import { BORDER, ERROR, PANEL, SERIES } from './core/colors';
 import { hasNoData, safeId } from './core/data';
+import { FloatingTooltip } from './core/FloatingTooltip';
 import { ChartEmpty, ChartSkeleton, frameProps } from './core/frame';
 import { SPARKLINE_LABELS, type SparklineLabels, type CommonChartLabels } from './core/labels';
 import { useChartLabels } from './core/labelsContext';
@@ -113,7 +113,7 @@ export const Sparkline = ({
         <YAxis hide domain={[min ?? Math.min(0, ...finite), max ?? Math.max(0, ...finite)]} />
         <Tooltip
           content={
-            <ChartTooltip
+            <FloatingTooltip
               format={formatValue}
               hideTitle
               colorOf={fillFor}
@@ -121,9 +121,6 @@ export const Sparkline = ({
             />
           }
           cursor={{ fill: BORDER, fillOpacity: 0.35 }}
-          offset={12}
-          allowEscapeViewBox={{ x: true, y: true }}
-          animationDuration={100}
         />
         <Bar
           name={label}
@@ -157,11 +154,8 @@ export const Sparkline = ({
       {/* The scale fits the data unless pinned. */}
       <YAxis hide domain={[min ?? 'dataMin', max ?? 'dataMax']} />
       <Tooltip
-        content={<ChartTooltip format={formatValue} hideTitle references={references} />}
+        content={<FloatingTooltip format={formatValue} hideTitle references={references} />}
         cursor={false}
-        offset={12}
-        allowEscapeViewBox={{ x: true, y: true }}
-        animationDuration={100}
       />
       <Area
         name={label}
