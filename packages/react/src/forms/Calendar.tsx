@@ -190,6 +190,8 @@ export const Calendar = ({
             // unquoted `url()` takes no raw quote.
             'bg-[url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2712%27%20height=%2712%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27%239ca3af%27%20stroke-width=%272.5%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27m6%209%206%206%206-6%27/%3E%3C/svg%3E)] bg-[length:12px] bg-[position:right_6px_center] bg-no-repeat rtl:bg-[position:left_6px_center]'
           ),
+          // The caption with its two lists is wider than the days: they sit in the middle under it.
+          month_grid: clsx(def.month_grid, 'mx-auto'),
           months_dropdown: '',
           years_dropdown: '',
           weekdays: clsx(def.weekdays, ''),
