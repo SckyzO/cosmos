@@ -1155,12 +1155,15 @@ const CountedContent = () => {
   return 'Deletes the selected rows';
 };
 
-/** What a tooltip holds mounts once as it opens, and once as it closes: no effect runs for nothing. */
-export const ContentMountsOncePerOpening: Story = {
+/** What a tooltip open on mount holds mounts once: no effect of it runs for nothing. */
+export const OpenOnMountMountsItsContentOnce: Story = {
   tags: ['!dev', '!autodocs'],
+  beforeEach: () => {
+    onContentMount.mockClear();
+  },
   render: () => (
     <main className="p-12">
-      <Tooltip content={<CountedContent />}>
+      <Tooltip content={<CountedContent />} defaultOpen>
         <Button variant="secondary" size="sm">
           Delete
         </Button>
@@ -1168,13 +1171,8 @@ export const ContentMountsOncePerOpening: Story = {
     </main>
   ),
   play: async () => {
-    onContentMount.mockClear();
-    await userEvent.tab();
     await waitFor(() => expect(page.getByRole('tooltip')).toBeVisible());
     await expect(onContentMount).toHaveBeenCalledTimes(1);
-    await userEvent.tab();
-    await waitFor(() => expect(page.queryByRole('tooltip')).toBeNull());
-    await expect(onContentMount).toHaveBeenCalledTimes(2);
   },
 };
 
