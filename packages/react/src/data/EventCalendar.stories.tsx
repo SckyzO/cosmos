@@ -132,15 +132,15 @@ export const TodayTooltipExplainsDisabled: Story = {
   play: async ({ canvas }) => {
     const today = canvas.getByRole('button', { name: 'Today' });
     await expect(today).toBeDisabled();
-    const tip = within(document.body).getByRole('tooltip', { hidden: true });
-    await expect(tip).toHaveTextContent('Already showing the current month');
+    const tip = () => within(document.body).getByRole('tooltip', { hidden: true });
+    await expect(tip()).toHaveTextContent('Already showing the current month');
     await expect(today).toHaveAccessibleDescription('Already showing the current month');
     await userEvent.hover(today.parentElement!);
-    await expect(tip).toHaveClass('opacity-100');
+    await expect(tip()).toHaveClass('opacity-100');
     // Away from the current month the button is live, with its own tooltip.
     await userEvent.click(canvas.getByRole('button', { name: 'Next month' }));
     await expect(canvas.getByRole('button', { name: 'Today' })).toBeEnabled();
-    await expect(tip).toHaveTextContent('Back to the current month');
+    await expect(tip()).toHaveTextContent('Back to the current month');
   },
 };
 

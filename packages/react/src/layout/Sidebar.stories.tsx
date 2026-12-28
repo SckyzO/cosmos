@@ -2436,6 +2436,10 @@ const HoverNav = () => (
   </>
 );
 
+// Its label in the bar, which a rail has not: the tooltip that says it there is in the bar too.
+const dashboardLabel = (nav: HTMLElement) =>
+  within(nav).queryByText('Dashboard', { ignore: '[role="tooltip"]' });
+
 // Cards from the page's left edge, so the sidebar is seen over them or pushing them.
 const HoverPage = () => (
   <div className="p-6">
@@ -2506,7 +2510,7 @@ const settlePointer = async (nav: HTMLElement) => {
 const expectRail = (nav: HTMLElement) =>
   waitFor(() => {
     expect(navWidth(nav)).toBe(RAIL);
-    expect(within(nav).queryByText('Dashboard')).toBeNull();
+    expect(dashboardLabel(nav)).toBeNull();
   });
 const expectExpanded = (nav: HTMLElement) =>
   waitFor(() => {
@@ -2588,7 +2592,7 @@ export const HoverOpensAfterTheDelayAndLeavingCloses: Story = {
     await settlePointer(nav);
     await userEvent.hover(nav);
     await expect(navWidth(nav)).toBe(RAIL);
-    await expect(within(nav).queryByText('Dashboard')).toBeNull();
+    await expect(dashboardLabel(nav)).toBeNull();
     await expectExpanded(nav);
 
     await userEvent.unhover(nav);
@@ -2842,7 +2846,7 @@ export const RailStaysARailByDefault: Story = {
     await expect(nav).toContainElement(document.activeElement as HTMLElement);
     await pause(400);
     await expect(navWidth(nav)).toBe(RAIL);
-    await expect(within(nav).queryByText('Dashboard')).toBeNull();
+    await expect(dashboardLabel(nav)).toBeNull();
   },
 };
 
@@ -2863,7 +2867,7 @@ export const BelowLgNothingExpands: Story = {
     await userEvent.tab();
     await pause(500);
     await expect(navWidth(nav)).toBe(RAIL);
-    await expect(within(nav).queryByText('Dashboard')).toBeNull();
+    await expect(dashboardLabel(nav)).toBeNull();
   },
 };
 
