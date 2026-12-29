@@ -12,6 +12,7 @@ import {
 import { directionOf } from '../hooks/direction';
 import { isProductionBuild } from '../hooks/useControllableState';
 import { useLabels } from '../labels/labelsContext';
+import { dataAttributesOf } from '../ui/dataAttributes';
 import { FloatingPanel } from '../ui/FloatingPanel';
 import { SectionLabel } from '../ui/SectionLabel';
 import {
@@ -494,7 +495,9 @@ export const NodeGrid = ({
                 >
                   {group.nodes.map((node) => {
                     const key = nodeKey(group.id, node.id);
+                    // First, so the grid's own `data-node` and `data-key` win.
                     const props = {
+                      ...dataAttributesOf(node),
                       [NODE_ATTR]: '',
                       'data-key': key,
                       'aria-label': nameOf(node),

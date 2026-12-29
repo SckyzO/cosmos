@@ -15,6 +15,7 @@ import { isProductionBuild } from '../hooks/useControllableState';
 import { useLabels } from '../labels/labelsContext';
 import { AppLink } from '../ui/AppLink';
 import { CARD_LIFT } from '../ui/cardLift';
+import { dataAttributesOf, type DataAttributes } from '../ui/dataAttributes';
 import { INTENT_STYLE, type Intent } from '../ui/intent';
 import { SOLID, SOLID_TILE } from '../ui/solidIntent';
 import { Tooltip } from '../ui/Tooltip';
@@ -35,7 +36,11 @@ export type KpiCardLabelTrailingPosition = 'inline' | 'end';
 /** Where the `chart` goes: under the delta, or at the end of the line beside the value. */
 export type KpiCardChartPosition = 'bottom' | 'end';
 
-export type KpiCardProps = {
+/**
+ * Its `data-*` attributes (`data-testid`, a mark an app finds the card by) go on the card's root:
+ * the link or the button of a card with `href` or `onClick`.
+ */
+export type KpiCardProps = DataAttributes & {
   /**
    * The card's name, a string: it is what a screen reader reads, and the card sets it in capitals
    * and hyphenates it. For a help or a badge after it, use `labelTrailing`.
@@ -186,7 +191,9 @@ export const KpiCard = ({
   labels: ownLabels,
   ref,
   className,
+  ...rest
 }: KpiCardProps) => {
+  const data = dataAttributesOf(rest);
   const labels = useLabels('kpiCard', KPI_CARD_LABELS, ownLabels);
   const chipIntent = iconIntent ?? (intent === 'neutral' ? 'brand' : intent);
   const chip = INTENT_STYLE[chipIntent];
@@ -386,6 +393,7 @@ export const KpiCard = ({
   if (href)
     return (
       <AppLink
+        {...data}
         ref={ref as Ref<HTMLAnchorElement>}
         href={href}
         onClick={onClick}
@@ -399,6 +407,7 @@ export const KpiCard = ({
   if (onClick)
     return (
       <button
+        {...data}
         ref={ref as Ref<HTMLButtonElement>}
         type="button"
         onClick={onClick}
@@ -410,7 +419,12 @@ export const KpiCard = ({
       </button>
     );
   return (
-    <div ref={ref as Ref<HTMLDivElement>} aria-busy={loading || undefined} className={classes}>
+    <div
+      {...data}
+      ref={ref as Ref<HTMLDivElement>}
+      aria-busy={loading || undefined}
+      className={classes}
+    >
       {content}
     </div>
   );

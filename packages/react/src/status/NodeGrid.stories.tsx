@@ -2294,3 +2294,37 @@ export const WithoutCardDropsOnlyTheFrame: Story = {
     );
   },
 };
+
+const MARKED_GROUPS = [
+  {
+    id: 'rack',
+    label: 'Rack',
+    nodes: [
+      {
+        id: 'n1',
+        status: 'OK' as const,
+        'data-testid': 'n1',
+        // The grid finds its nodes by these two: what a node carries must not replace them.
+        'data-key': 'mine',
+      },
+    ],
+  },
+];
+
+export const DataAttributesGoOnTheNode: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <NodeGrid groups={MARKED_GROUPS} onNodeSelect={() => {}} />,
+  play: async ({ canvas }) => {
+    const node = canvas.getByRole('button', { name: /n1/ });
+    await expect(node).toHaveAttribute('data-testid', 'n1');
+    await expect(node).toHaveAttribute('data-key', expect.stringContaining('rack'));
+  },
+};
+
+export const DataAttributesGoOnAPictureNode: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <NodeGrid groups={MARKED_GROUPS} />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('img', { name: /n1/ })).toHaveAttribute('data-testid', 'n1');
+  },
+};

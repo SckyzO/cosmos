@@ -1,10 +1,14 @@
 import type { ReactNode } from 'react';
+import type { DataAttributes } from '../ui/dataAttributes';
 import type { Intent } from '../ui/intent';
 import { SEVERITY_ORDER, type HealthCounts } from './health';
 import type { HealthStatus } from './types';
 
-/** One node: a host, a rack unit, a pod. Drawn as one mark. */
-export type NodeGridNode = {
+/**
+ * One node: a host, a rack unit, a pod. Drawn as one mark. Its `data-*` attributes go on that mark,
+ * the button with `onNodeSelect`.
+ */
+export type NodeGridNode = DataAttributes & {
   id: string;
   /** Decides the header counts, what `show` draws and the status legend, with or without a `state`. */
   status: HealthStatus;
