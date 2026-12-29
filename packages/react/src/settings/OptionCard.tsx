@@ -1,5 +1,5 @@
 import { clsx } from 'clsx';
-import type { ReactNode, Ref } from 'react';
+import { useId, type ReactNode, type Ref } from 'react';
 import { CARD_LIFT, CARD_LIFT_HOLDING } from '../ui/cardLift';
 import { PICKER_SELECTED_BORDER, SelectedMark } from './SelectedMark';
 
@@ -8,9 +8,13 @@ export type OptionCardProps = {
   id: string;
   /** Visible label. */
   label: string;
-  /** Optional small description below the label. */
+  /** Optional small description below the label, read as the description of the radio. */
   desc?: string;
-  /** Visual content rendered above the text — typically an icon, mockup, or preview. */
+  /**
+   * Visual content rendered above the text — typically an icon, mockup, or preview. It sits in a
+   * space 40px high and at least 40px wide, which grows with it up to the width of the card. Give
+   * an image or an SVG a width of its own, not a percentage.
+   */
   preview?: ReactNode;
   /**
    * Content under the card, outside its radio: a line of state and a button that acts on the
@@ -45,6 +49,7 @@ export const OptionCard = ({
   className,
   ref,
 }: OptionCardProps) => {
+  const descId = useId();
   const framed = action !== undefined && action !== null && action !== false;
   // The card: its border, its picked state and its lift. With an action it is the frame, which
   // draws the ring of the radio it holds. Its colours, shadow and lift move, never its border's
@@ -66,6 +71,7 @@ export const OptionCard = ({
       aria-checked={active}
       tabIndex={tabIndex}
       aria-label={label}
+      aria-describedby={desc ? descId : undefined}
       className={clsx(
         'flex flex-col items-center gap-2 px-2',
         framed
@@ -73,7 +79,7 @@ export const OptionCard = ({
           : clsx('focus-visible:focus-indicator py-3', CARD_LIFT, card)
       )}
     >
-      <OptionCardBody label={label} desc={desc} preview={preview} active={active} />
+      <OptionCardBody label={label} desc={desc} descId={descId} preview={preview} active={active} />
       {!framed && active && <SelectedMark className="inset-e-1.5 absolute top-1.5" />}
     </button>
   );
@@ -104,11 +110,23 @@ export const OptionCard = ({
 const OptionCardBody = ({
   label,
   desc,
+  descId,
   preview,
   active,
-}: Pick<OptionCardProps, 'label' | 'desc' | 'preview' | 'active'>) => (
+}: Pick<OptionCardProps, 'label' | 'desc' | 'preview' | 'active'> & { descId: string }) => (
   <>
-    {preview && <div className="flex h-10 w-10 items-center justify-center">{preview}</div>}
+    {preview && (
+      <div
+        className={clsx(
+          'flex h-10 max-w-full min-w-10 items-center justify-center',
+          // No wider than the card, and an image or an SVG no higher than the space.
+          // No specificity (`:where`): a preview that sets its own maximum keeps it.
+          '[:where(&>*)]:max-w-full [:where(&>img,&>svg)]:max-h-full'
+        )}
+      >
+        {preview}
+      </div>
+    )}
     <div className="text-center">
       <p
         className={clsx(
@@ -118,7 +136,11 @@ const OptionCardBody = ({
       >
         {label}
       </p>
-      {desc && <p className="text-3xs text-gray-600 dark:text-gray-400">{desc}</p>}
+      {desc && (
+        <p id={descId} className="text-3xs text-gray-600 dark:text-gray-400">
+          {desc}
+        </p>
+      )}
     </div>
   </>
 );
