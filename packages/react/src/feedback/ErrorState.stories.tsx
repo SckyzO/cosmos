@@ -89,3 +89,31 @@ export const RetryLabelAndActionRender: Story = {
     await expect(args.onRetry).toHaveBeenCalledWith();
   },
 };
+
+/** `as` makes the title a heading, drawn as the plain title is: for a page that shows only this. */
+export const TitleAsHeading: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div>
+      <ErrorState title="Paragraph title" />
+      <ErrorState as="h1" title="First level" />
+      <ErrorState as="h2" title="Second level" />
+      <ErrorState as="h3" title="Third level" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('heading', { level: 1, name: 'First level' })).toBeVisible();
+    await expect(canvas.getByRole('heading', { level: 2, name: 'Second level' })).toBeVisible();
+    await expect(canvas.getByRole('heading', { level: 3, name: 'Third level' })).toBeVisible();
+    await expect(canvas.getAllByRole('heading')).toHaveLength(3);
+
+    const plain = canvas.getByText('Paragraph title').closest('p')!;
+    const heading = canvas.getByRole('heading', { level: 1 });
+    const drawn = (element: Element) => {
+      const { fontSize, fontWeight, lineHeight, color, marginTop, marginBottom } =
+        getComputedStyle(element);
+      return { fontSize, fontWeight, lineHeight, color, marginTop, marginBottom };
+    };
+    await expect(drawn(heading)).toEqual(drawn(plain));
+  },
+};

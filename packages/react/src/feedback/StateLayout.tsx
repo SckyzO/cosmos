@@ -2,6 +2,9 @@ import { clsx } from 'clsx';
 import type { ElementType, ReactNode } from 'react';
 import { INTENT_STYLE, type Intent } from '../ui/intent';
 
+/** Heading element of a state's title, for a page or a section that shows only the state. */
+export type StateHeading = 'h1' | 'h2' | 'h3';
+
 export type StateLayoutProps = {
   /** Meaning of the icon tile. */
   intent: Intent;
@@ -10,6 +13,8 @@ export type StateLayoutProps = {
   /** Replaces the icon (the loading spinner). */
   media?: ReactNode;
   title: ReactNode;
+  /** Element of the title. Default a paragraph, which is no heading. */
+  as?: StateHeading;
   description?: ReactNode;
   /** Under the description, before the action. Start-aligned, up to 28rem wide. */
   children?: ReactNode;
@@ -29,6 +34,7 @@ export const StateLayout = ({
   icon,
   media,
   title,
+  as,
   description,
   children,
   action,
@@ -38,6 +44,7 @@ export const StateLayout = ({
 }: StateLayoutProps) => {
   const style = INTENT_STYLE[intent];
   const Icon = icon ?? style.icon;
+  const Title = as ?? 'p';
   return (
     <div
       role={role}
@@ -59,9 +66,9 @@ export const StateLayout = ({
         )}
       </div>
       <div>
-        <p className="text-sm font-medium text-[var(--color-text-secondary)]">
+        <Title className="text-sm font-medium text-[var(--color-text-secondary)]">
           <bdi>{title}</bdi>
-        </p>
+        </Title>
         {description && (
           <p className="mt-1 text-xs text-[var(--color-text-muted)]">
             <bdi>{description}</bdi>
