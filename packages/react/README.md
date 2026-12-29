@@ -40,6 +40,9 @@ In your main CSS file:
 
 /* Only if you use Calendar, DatePicker or a component built on them. */
 @import '@sckyzo/cosmos-react/calendar.css';
+
+/* Only if you use Toaster under a strict Content-Security-Policy (`style-src 'self'`). */
+@import '@sckyzo/cosmos-react/toaster.css';
 ```
 
 ## Use

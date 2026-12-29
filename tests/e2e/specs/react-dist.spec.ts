@@ -60,6 +60,23 @@ test('no file imports CSS, and the Calendar stylesheet is an explicit export', (
   expect(existsSync(`${pkgDir}calendar.css`)).toBe(true);
 });
 
+// sonner adds its styles from JavaScript, which a `style-src 'self'` policy refuses: the export is
+// the same sheet for the app to serve itself.
+test('the Toaster stylesheet is an explicit export, with the rules of sonner', async () => {
+  const pkg = JSON.parse(readFileSync(`${pkgDir}package.json`, 'utf8'));
+  expect(pkg.files).toContain('toaster.css');
+  const { outputFiles } = await build({
+    stdin: {
+      contents: "@import '@sckyzo/cosmos-react/toaster.css';",
+      loader: 'css',
+      resolveDir: pkgDir,
+    },
+    bundle: true,
+    write: false,
+  });
+  expect(outputFiles[0].text).toContain('[data-sonner-toaster]');
+});
+
 // `ui/Button.tsx` holds the recipe Menu.Trigger draws with, so one import ships one file. The
 // recipe is shared inside the package and is not public API: `ui/index.ts` names what Button gives.
 test('the button recipe stays internal, and Button keeps its public names', () => {
