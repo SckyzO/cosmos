@@ -1418,12 +1418,18 @@ export const SelectableBarsByPointer: Story = {
   tags: ['!dev', '!autodocs'],
   args: { ...SELECTABLE, onBarSelect: fn() },
   play: async ({ canvasElement, args }) => {
-    await userEvent.click(await barButton(canvasElement, 'Failed, Tue: 3'));
+    const bar = await barButton(canvasElement, 'Failed, Tue: 3');
+    await userEvent.click(bar);
+    await expect(args.onBarSelect).toHaveBeenCalledTimes(1);
     await expect(args.onBarSelect).toHaveBeenLastCalledWith({ seriesIndex: 1, categoryIndex: 1 });
+    await waitFor(() => expect(document.activeElement).toHaveAccessibleName('Failed, Tue: 3'));
     await expect(surface(canvasElement)).toHaveAttribute('role', 'group');
-    // A value of 0 has no bar, and a click leaves no keyboard ring.
+    // A value of 0 has no bar, and a click leaves no keyboard ring: an arrow does draw it.
     await expect(within(canvasElement).queryByRole('button', { name: /Done, Tue/ })).toBeNull();
     await expect(canvasElement.querySelector('[data-bar][stroke-width]')).toBeNull();
+    await walk(canvasElement, [['{ArrowRight}', 'Failed, Wed: 1']]);
+    await expect(document.activeElement).toHaveAttribute('stroke-width', '2.5');
+    await userEvent.tab();
   },
 };
 
@@ -1489,9 +1495,14 @@ export const SelectableMirroredBars: Story = {
   play: async ({ canvasElement, args }) => {
     // Named by its magnitude, as the axis and the tooltip give it.
     await userEvent.click(await barButton(canvasElement, `Men, 75+: ${MEN[0]} k`));
+    await expect(args.onBarSelect).toHaveBeenCalledTimes(1);
     await expect(args.onBarSelect).toHaveBeenLastCalledWith({ seriesIndex: 0, categoryIndex: 0 });
-    (document.activeElement as HTMLElement).focus();
+    await waitFor(() =>
+      expect(document.activeElement).toHaveAccessibleName(`Men, 75+: ${MEN[0]} k`)
+    );
+    await expect(canvasElement.querySelector('[data-bar][stroke-width]')).toBeNull();
     await walk(canvasElement, [['{ArrowRight}', `Women, 75+: ${WOMEN[0]} k`]]);
+    await expect(document.activeElement).toHaveAttribute('stroke-width', '2.5');
     await userEvent.tab();
   },
 };
@@ -1590,5 +1601,41 @@ export const SelectableBarsDontTakeTheFocusBack: Story = {
     await expect(document.activeElement).toBe(document.body);
     await expect(canvasElement.querySelector('[data-bar][stroke-width]')).toBeNull();
     await waitFor(() => expect(tooltipCard(canvasElement)).toBeNull());
+  },
+};
+
+const InlineFormatter = ({ onBarSelect }: Pick<React.ComponentProps<typeof BarChart>, 'onBarSelect'>) => {
+  const [clicks, setClicks] = useState(0);
+  return (
+    <>
+      <p>{clicks} chosen</p>
+      <BarChart
+        {...PYRAMID}
+        series={[...PYRAMID.series]}
+        categories={[...PYRAMID.categories]}
+        // Written in place, as a host often does: the bars are drawn again at every render.
+        formatValue={(value) => `${value} k`}
+        onBarSelect={(bar) => {
+          setClicks((count) => count + 1);
+          onBarSelect?.(bar);
+        }}
+      />
+    </>
+  );
+};
+
+/** A formatter written in place draws the bars again after a click: the focus stays, with no ring. */
+export const SelectableMirroredBarsWithAnInlineFormatter: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...Mirrored.args, onBarSelect: fn() },
+  render: (args) => <InlineFormatter onBarSelect={args.onBarSelect} />,
+  play: async ({ canvasElement, args }) => {
+    const name = `Men, 75+: ${MEN[0]} k`;
+    await userEvent.click(await barButton(canvasElement, name));
+    await expect(args.onBarSelect).toHaveBeenCalledTimes(1);
+    await within(canvasElement).findByText('1 chosen');
+    await waitFor(() => expect(document.activeElement).toHaveAccessibleName(name));
+    await expect(canvasElement.querySelector('[data-bar][stroke-width]')).toBeNull();
+    await userEvent.tab();
   },
 };
