@@ -12,8 +12,8 @@ export type OptionCardProps = {
   desc?: string;
   /**
    * Visual content rendered above the text — typically an icon, mockup, or preview. It sits in a
-   * space 40px high and at least 40px wide, which grows with it up to the width of the card: give an image a width of its own, not a
-   * percentage.
+   * space 40px high and at least 40px wide, which grows with it up to the width of the card. Give
+   * an image a width of its own, not a percentage.
    */
   preview?: ReactNode;
   /**
@@ -116,7 +116,14 @@ const OptionCardBody = ({
 }: Pick<OptionCardProps, 'label' | 'desc' | 'preview' | 'active'> & { descId: string }) => (
   <>
     {preview && (
-      <div className="flex h-10 max-w-full min-w-10 items-center justify-center *:max-w-full">
+      <div
+        className={clsx(
+          'flex h-10 max-w-full min-w-10 items-center justify-center',
+          // No wider than the card, and an image with no size of its own no higher than the space.
+          // No specificity (`:where`): a preview that sets its own maximum keeps it.
+          '[:where(&>*)]:max-w-full [:where(&>img)]:max-h-full'
+        )}
+      >
         {preview}
       </div>
     )}
