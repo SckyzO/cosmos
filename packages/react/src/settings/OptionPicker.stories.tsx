@@ -861,9 +861,16 @@ export const PreviewKeepsItsWidthUpToTheCard: Story = {
   },
 };
 
+/** The same in right to left. */
+export const PreviewKeepsItsWidthInRightToLeft: Story = {
+  ...PreviewKeepsItsWidthUpToTheCard,
+  tags: ['!dev', '!autodocs'],
+  globals: { direction: 'rtl' },
+};
+
 /**
- * An image with no size of its own keeps its ratio within the 40px of height, and one that sets its
- * own maximum keeps it.
+ * An image or a drawing with no size of its own keeps its ratio within the 40px of height, and one
+ * that sets its own maximum keeps it.
  */
 export const ImagePreviewStaysInItsSpace: Story = {
   tags: ['!dev', '!autodocs'],
@@ -871,7 +878,7 @@ export const ImagePreviewStaysInItsSpace: Story = {
     <Wrap>
       <OptionPicker
         aria-label="Covers"
-        cols={2}
+        cols={3}
         options={[
           { id: 'cover', label: 'Cover', preview: <img src={COVER} alt="" /> },
           {
@@ -879,23 +886,32 @@ export const ImagePreviewStaysInItsSpace: Story = {
             label: 'Small',
             preview: <img src={COVER} alt="" className="max-w-9" />,
           },
+          {
+            id: 'icon',
+            label: 'Icon',
+            preview: (
+              <svg viewBox="0 0 24 24" className="w-full" aria-hidden>
+                <circle cx="12" cy="12" r="12" className="fill-brand-500" />
+              </svg>
+            ),
+          },
         ]}
       />
     </Wrap>
   ),
   play: async ({ canvas }) => {
-    const [cover, small] = canvas.getAllByRole('radio').map((radio) => radio.querySelector('img')!);
+    const [cover, small] = canvas
+      .getAllByRole('radio')
+      .slice(0, 2)
+      .map((radio) => radio.querySelector('img')!);
     await Promise.all([cover.decode(), small.decode()]);
     await expect(cover.getBoundingClientRect().height).toBe(40);
     await expect(cover.getBoundingClientRect().width).toBe(80);
     await expect(small.getBoundingClientRect().width).toBe(36);
     await expect(small.getBoundingClientRect().height).toBe(18);
+    // The drawing fills the height, as it did in a square of 40px.
+    const disc = canvas.getByRole('radio', { name: 'Icon' }).querySelector('circle')!;
+    await expect(disc.getBoundingClientRect().width).toBeCloseTo(40);
+    await expect(disc.getBoundingClientRect().height).toBeCloseTo(40);
   },
-};
-
-/** The same in right to left. */
-export const PreviewKeepsItsWidthInRightToLeft: Story = {
-  ...PreviewKeepsItsWidthUpToTheCard,
-  tags: ['!dev', '!autodocs'],
-  globals: { direction: 'rtl' },
 };
