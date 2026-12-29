@@ -10,7 +10,11 @@ export type OptionCardProps = {
   label: string;
   /** Optional small description below the label, read as the description of the radio. */
   desc?: string;
-  /** Visual content rendered above the text — typically an icon, mockup, or preview. */
+  /**
+   * Visual content rendered above the text — typically an icon, mockup, or preview. It sits in a
+   * space 40px high and at least 40px wide, which grows with it up to the width of the card: give an image a width of its own, not a
+   * percentage.
+   */
   preview?: ReactNode;
   /**
    * Content under the card, outside its radio: a line of state and a button that acts on the
@@ -111,7 +115,11 @@ const OptionCardBody = ({
   active,
 }: Pick<OptionCardProps, 'label' | 'desc' | 'preview' | 'active'> & { descId: string }) => (
   <>
-    {preview && <div className="flex h-10 w-10 items-center justify-center">{preview}</div>}
+    {preview && (
+      <div className="flex h-10 max-w-full min-w-10 items-center justify-center *:max-w-full">
+        {preview}
+      </div>
+    )}
     <div className="text-center">
       <p
         className={clsx(
