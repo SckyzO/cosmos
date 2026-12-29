@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import {
   Bar,
   BarChart as RechartsBarChart,
@@ -137,6 +138,12 @@ export const BarChart = ({
     toRows(categories, mirrored ? mirrorSeries(series) : series),
     onBarSelect !== undefined
   );
+  // The labels and the tooltip of a mirrored chart read the magnitude, with no sign. Kept from one
+  // render to the next: a new formatter moves the axis, and the bars are drawn again.
+  const format = useMemo(
+    () => (mirrored ? absolute(formatValue) : formatValue),
+    [mirrored, formatValue]
+  );
   const name = ariaLabel ?? labels.name(series.map((s) => s.name).join(', '));
   if (loading)
     return <ChartSkeleton ariaLabel={labels.loading(name)} height={height} width={width} />;
@@ -160,8 +167,6 @@ export const BarChart = ({
               ? seriesColor(index, colors)
               : undefined)
       : undefined;
-  // The labels and the tooltip of a mirrored chart read the magnitude, with no sign.
-  const format = mirrored ? absolute(formatValue) : formatValue;
   const references = referenceRows(
     { referenceLines, referenceLinesInTooltip },
     labels.referenceLine,

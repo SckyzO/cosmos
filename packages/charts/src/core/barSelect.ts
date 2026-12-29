@@ -103,12 +103,15 @@ export const useBarSelect = ({
 }: BarSelectOptions) => {
   const [roving, setRoving] = useState<BarSelection>();
   const [ringed, setRinged] = useState<BarSelection>();
-  // The bar that has the focus: new data draws it again as a new element.
-  const held = useRef<BarSelection>(undefined);
+  // The bar that has the focus, and whether a click gave it: new data draws it again as a new
+  // element.
+  const held = useRef<{ bar: BarSelection; byPointer: boolean }>(undefined);
+  // Set around the focus a click gives, so that `onFocus` draws no ring for it.
+  const fromPointer = useRef(false);
   // A bar that is gone (a value back to 0, a hidden series) is forgotten: drawn again later, it
   // must not take the focus or show its ring on its own.
   useEffect(() => {
-    if (held.current && !has(bars, held.current)) held.current = undefined;
+    if (held.current && !has(bars, held.current.bar)) held.current = undefined;
   });
   if (ringed && !has(bars, ringed)) setRinged(undefined);
   if (!onBarSelect) return { propsFor: undefined, tooltip: {} };
@@ -138,11 +141,18 @@ export const useBarSelect = ({
     }
   };
 
+  const focus = (node: SVGPathElement, byPointer: boolean) => {
+    fromPointer.current = byPointer;
+    node.focus({ preventScroll: true });
+    fromPointer.current = false;
+  };
+
   const propsFor = (bar: BarSelection): SVGProps<SVGPathElement> & { 'data-bar': string } => ({
     // React fires no blur when it removes an element, so a removed bar is still `held`.
     ref: (node) => {
-      if (node && same(held.current, bar) && node.ownerDocument.activeElement === document.body) {
-        node.focus({ preventScroll: true });
+      const kept = held.current;
+      if (node && same(kept?.bar, bar) && node.ownerDocument.activeElement === document.body) {
+        focus(node, kept!.byPointer);
       }
     },
     'data-bar': id(bar),
@@ -152,16 +162,23 @@ export const useBarSelect = ({
     // The ring is in the text color: an accent one would vanish on the bar.
     ...(same(ringed, bar) ? { stroke: TEXT, strokeWidth: 2.5 } : {}),
     style: { cursor: 'pointer', outline: 'none' },
-    onClick: () => onBarSelect(bar),
+    // No focus on the press: it renders the chart, which can draw the bars again, and a bar
+    // replaced before the release gets no click.
+    onMouseDown: (event) => event.preventDefault(),
+    onClick: (event) => {
+      // Before the call: a host that opens a drawer gives the focus back to the element that has it.
+      focus(event.currentTarget, true);
+      onBarSelect(bar);
+    },
     onKeyDown: (event) => keyDown(event, bar),
     onFocus: (event: FocusEvent<SVGPathElement>) => {
-      held.current = bar;
+      held.current = { bar, byPointer: fromPointer.current };
       // The same bar keeps the same state: the focus given back to a bar drawn again must not
       // render again, or a chart whose scale moves at every render (`mirrored`) never settles.
       const update = (previous: BarSelection | undefined) => (same(previous, bar) ? previous : bar);
       setRoving(update);
       // A click focuses a bar too, and the pointer already shows the tooltip.
-      if (event.currentTarget.matches(':focus-visible')) setRinged(update);
+      if (!fromPointer.current && event.currentTarget.matches(':focus-visible')) setRinged(update);
     },
     onBlur: () => {
       held.current = undefined;
