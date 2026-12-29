@@ -4,6 +4,7 @@ import { Sk } from '../feedback/Skeleton';
 import { useAfterSkeleton } from '../feedback/useAfterSkeleton';
 import { useLabels } from '../labels/labelsContext';
 import { AppLink } from '../ui/AppLink';
+import { dataAttributesOf, type DataAttributes } from '../ui/dataAttributes';
 import type { Intent } from '../ui/intent';
 import { barPercent, largestValue } from './bar-list';
 import { BAR_LIST_LABELS, type BarListLabels } from './labels';
@@ -11,7 +12,11 @@ import { useNumberFormat } from './useNumberFormat';
 
 export type BarListIntent = Extract<Intent, 'brand' | 'success' | 'warning' | 'danger' | 'info'>;
 
-export type BarListItem = {
+/**
+ * A row. Its `data-*` attributes go on the row's link or button (on its box when the row is
+ * neither).
+ */
+export type BarListItem = DataAttributes & {
   /** Stable key of the row. */
   id: string;
   /** What is ranked: a page, a product, a country. A string label also reads in full on hover. */
@@ -155,6 +160,7 @@ export const BarList = ({
       {rows.map((item, index) => {
         const href = item.href;
         const interactive = Boolean(href || onItemClick);
+        const data = dataAttributesOf(item);
         const content = (
           <>
             {showRank && <span className={RANK}>{index + 1}</span>}
@@ -203,15 +209,27 @@ export const BarList = ({
         return (
           <li key={item.id}>
             {href ? (
-              <AppLink href={href} onClick={() => onItemClick?.(item)} className={rowClass}>
+              <AppLink
+                {...data}
+                href={href}
+                onClick={() => onItemClick?.(item)}
+                className={rowClass}
+              >
                 {content}
               </AppLink>
             ) : onItemClick ? (
-              <button type="button" onClick={() => onItemClick(item)} className={rowClass}>
+              <button
+                {...data}
+                type="button"
+                onClick={() => onItemClick(item)}
+                className={rowClass}
+              >
                 {content}
               </button>
             ) : (
-              <div className={rowClass}>{content}</div>
+              <div {...data} className={rowClass}>
+                {content}
+              </div>
             )}
           </li>
         );
