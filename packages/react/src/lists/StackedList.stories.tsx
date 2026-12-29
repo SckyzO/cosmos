@@ -777,6 +777,28 @@ export const HrefMakesRowLinkAndChevronShows: Story = {
   },
 };
 
+export const TargetOpensANewTabSafely: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <StackedList>
+      <StackedList.Item href="https://example.com/a" target="_blank" title="New tab" />
+      <StackedList.Item href="/b" target="reports" title="Named frame" />
+      <StackedList.Item href="/c" title="Same tab" />
+    </StackedList>
+  ),
+  play: async ({ canvas }) => {
+    const newTab = canvas.getByRole('link', { name: 'New tab' });
+    await expect(newTab).toHaveAttribute('target', '_blank');
+    await expect(newTab).toHaveAttribute('rel', 'noopener noreferrer');
+    const named = canvas.getByRole('link', { name: 'Named frame' });
+    await expect(named).toHaveAttribute('target', 'reports');
+    await expect(named).not.toHaveAttribute('rel');
+    const same = canvas.getByRole('link', { name: 'Same tab' });
+    await expect(same).not.toHaveAttribute('target');
+    await expect(same).not.toHaveAttribute('rel');
+  },
+};
+
 /** On a linked row the full-row overlay must leave the trailing actions clickable. */
 export const TrailingStaysClickableOnLinkedRow: Story = {
   tags: ['!dev'],
