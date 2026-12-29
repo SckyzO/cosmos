@@ -15,6 +15,7 @@ import {
   Share2,
   ShieldCheck,
   Trash2,
+  Ellipsis,
 } from 'lucide-react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import {
@@ -30,6 +31,8 @@ import {
 import { Badge } from './Badge';
 import { Button } from './Button';
 import { CommandPalette } from './CommandPalette';
+// From the barrel: what an app imports.
+import { IconButton, iconButtonClass } from './index';
 import { Menu } from './Menu';
 
 const meta = {
@@ -1272,5 +1275,51 @@ export const CommandPaletteClosesTheMenu: Story = {
     await userEvent.keyboard('{Control>}k{/Control}');
     await waitFor(() => expect(within(document.body).getByPlaceholderText('Search')).toHaveFocus());
     await waitFor(() => expect(menu()).toBeNull());
+  },
+};
+
+const ICON_SIZES = ['sm', 'md', 'lg'] as const;
+
+/** An `unstyled` trigger with `iconButtonClass` is drawn as the `IconButton` beside it. */
+export const IconTriggerMatchesIconButton: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="flex flex-col gap-2">
+      {ICON_SIZES.map((size) => (
+        <div key={size} className="flex items-center gap-1">
+          <IconButton size={size} aria-label={`Button ${size}`}>
+            <Ellipsis />
+          </IconButton>
+          <Menu>
+            <Menu.Trigger aria-label={`Menu ${size}`} className={iconButtonClass({ size })}>
+              <Ellipsis />
+            </Menu.Trigger>
+          </Menu>
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const look = (button: HTMLElement) => {
+      const style = getComputedStyle(button);
+      const icon = button.querySelector('svg')!.getBoundingClientRect();
+      const { width, height } = button.getBoundingClientRect();
+      return {
+        width,
+        height,
+        icon: [icon.width, icon.height],
+        radius: style.borderRadius,
+        color: style.color,
+        background: style.backgroundColor,
+      };
+    };
+    for (const size of ICON_SIZES) {
+      const button = canvas.getByRole('button', { name: `Button ${size}` });
+      const trigger = canvas.getByRole('button', { name: `Menu ${size}` });
+      await expect(look(trigger)).toEqual(look(button));
+      // Hovering takes a real pointer, which a story test does not have: every class of the
+      // button, its hover ones among them, is on the trigger.
+      for (const name of button.classList) await expect(trigger).toHaveClass(name);
+    }
   },
 };

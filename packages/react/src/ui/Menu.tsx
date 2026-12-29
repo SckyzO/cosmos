@@ -117,7 +117,8 @@ export type MenuTriggerProps = ComponentPropsWithRef<'button'> & {
 
 /**
  * The button that opens the menu. `unstyled` by default: give it a label or an icon with an
- * `aria-label`, and your own classes. With a Button `variant` it is drawn as that Button.
+ * `aria-label`, and your own classes. For an icon-only trigger that looks like an `IconButton`,
+ * those classes are `iconButtonClass()`. With a Button `variant` it is drawn as that Button.
  */
 function MenuTrigger({
   onClick,
