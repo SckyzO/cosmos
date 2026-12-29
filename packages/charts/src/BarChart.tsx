@@ -177,7 +177,7 @@ export const BarChart = ({
   return (
     <RechartsBarChart
       // With bars to choose, the keyboard is theirs and not the chart's.
-      ref={onBarSelect ? undefined : categoryKeys}
+      ref={onBarSelect ? select.ref : categoryKeys}
       {...frameProps({ height, width, ariaLabel: name, keyboard: !onBarSelect })}
       // Not the `img` of a chart with no keyboard, which would hide the buttons in it.
       {...(onBarSelect ? { role: 'group' } : {})}

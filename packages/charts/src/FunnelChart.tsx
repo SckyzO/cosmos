@@ -14,6 +14,7 @@ import { ChartEmpty, ChartSkeleton } from './core/frame';
 import { FUNNEL_CHART_LABELS, type FunnelChartLabels, type CommonChartLabels } from './core/labels';
 import { useChartLabels } from './core/labelsContext';
 import { useElementWidth } from './core/useElementWidth';
+import { useFocusIn } from './core/useFocusIn';
 import {
   fadeShare,
   flowPoints,
@@ -106,6 +107,31 @@ export const FunnelChart = ({
   const [roving, setRoving] = useState(0);
   const [hover, setHover] = useState<Tip>();
   const [focus, setFocus] = useState<Tip>();
+  const tipFor = (index: number, item: HTMLElement): Tip => {
+    const host = (frame.current as HTMLElement).getBoundingClientRect();
+    const box = (item.querySelector('[data-funnel-bar]') ?? item).getBoundingClientRect();
+    const middle = box.left - host.left + box.width / 2;
+    // The card hangs from the side of the bar nearest the middle of the chart,
+    // so it never leaves the box.
+    const align =
+      middle < host.width / 3 ? 'start' : middle > (2 * host.width) / 3 ? 'end' : 'center';
+    return {
+      index,
+      x: { start: box.left - host.left, center: middle, end: box.right - host.left }[align],
+      top: box.top - host.top,
+      bottom: box.bottom - host.top,
+      align,
+      below: box.top - host.top < 110,
+    };
+  };
+
+  const listRef = useFocusIn<HTMLUListElement>((target) => {
+    const at = target.getAttribute('data-index');
+    if (at === null) return;
+    setRoving(Number(at));
+    // A click focuses a stage too, and would leave its tooltip up: only the keyboard shows it.
+    if (target.matches(':focus-visible')) setFocus(tipFor(Number(at), target as HTMLElement));
+  }, list);
   if (loading)
     return <ChartSkeleton ariaLabel={labels.loading(name)} height={height ?? 160} width={width} />;
   if (isEmptyFunnel(stages)) {
@@ -138,24 +164,6 @@ export const FunnelChart = ({
         : []),
     ].join(', ');
 
-  const tipFor = (index: number, item: HTMLElement): Tip => {
-    const host = (frame.current as HTMLElement).getBoundingClientRect();
-    const box = (item.querySelector('[data-funnel-bar]') ?? item).getBoundingClientRect();
-    const middle = box.left - host.left + box.width / 2;
-    // The card hangs from the side of the bar nearest the middle of the chart,
-    // so it never leaves the box.
-    const align =
-      middle < host.width / 3 ? 'start' : middle > (2 * host.width) / 3 ? 'end' : 'center';
-    return {
-      index,
-      x: { start: box.left - host.left, center: middle, end: box.right - host.left }[align],
-      top: box.top - host.top,
-      bottom: box.bottom - host.top,
-      align,
-      below: box.top - host.top < 110,
-    };
-  };
-
   const move = (event: KeyboardEvent<HTMLUListElement>) => {
     const origin = (event.target as HTMLElement).closest<HTMLElement>('[data-funnel-stage]');
     if (!origin) return;
@@ -178,13 +186,6 @@ export const FunnelChart = ({
       ?.focus();
   };
 
-  const focusIn = (index: number, event: FocusEvent<HTMLElement>) => {
-    setRoving(index);
-    // A click focuses a stage too, and would leave its tooltip up: only the keyboard shows it.
-    if (event.currentTarget.matches(':focus-visible')) {
-      setFocus(tipFor(index, event.currentTarget));
-    }
-  };
   const focusOut = (event: FocusEvent<HTMLUListElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget)) setFocus(undefined);
   };
@@ -283,7 +284,6 @@ export const FunnelChart = ({
       'data-index': i,
       tabIndex: i === tabbable ? 0 : -1,
       'aria-label': nameOf(row, i),
-      onFocus: (event: FocusEvent<HTMLElement>) => focusIn(i, event),
       onMouseEnter: (event: MouseEvent<HTMLElement>) => setHover(tipFor(i, event.currentTarget)),
       onMouseLeave: () => setHover(undefined),
     };
@@ -416,7 +416,7 @@ export const FunnelChart = ({
       }}
     >
       <ul
-        ref={list}
+        ref={listRef}
         role="list"
         aria-label={name}
         onKeyDown={move}

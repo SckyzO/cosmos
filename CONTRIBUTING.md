@@ -482,6 +482,9 @@ The wrappers of `packages/charts` draw with Recharts and are built on the intern
 - **Use the frame** (`frameProps`, `ChartEmpty`, `ChartTooltip`, `legendProps`, `useAxis`, `AXIS`,
   `ANIMATION`) instead of writing the same props again. A chart with its categories on the vertical
   axis takes `useCategoryKeys` for the arrow keys.
+- **A mark that draws its own ring** hears the focus through `useFocusIn` on an HTML element around
+  the marks, never React's `onFocus`: an overlay that closes gives the focus back while React
+  commits, and no `onFocus` fires then.
 - **Words are labels.** A text a chart writes itself (its empty message, its default name, a
   tooltip row, a scale end) is a key of `core/labels.ts`, English by default, read with
   `useChartLabels` and translated by `ChartLabelsProvider`: charts imports neither `cosmos-react` nor

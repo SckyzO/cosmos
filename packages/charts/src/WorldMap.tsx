@@ -24,6 +24,7 @@ import {
 import { WORLD_MAP_LABELS, type CommonChartLabels, type WorldMapLabels } from './core/labels';
 import { useChartLabels } from './core/labelsContext';
 import { useElementSize } from './core/useElementSize';
+import { useFocusIn } from './core/useFocusIn';
 import { VISUALLY_HIDDEN } from './core/visuallyHidden';
 import { NUMERIC_TO_ALPHA2 } from './world-map-codes';
 import {
@@ -465,12 +466,12 @@ export const WorldMap = ({
       }
     }
   };
-  const focusIn = (event: FocusEvent<HTMLDivElement>) => {
+  const frameRef = useFocusIn<HTMLDivElement>((target) => {
     // A click focuses the map too, and would leave a tooltip up: only the keyboard shows it.
-    if (event.target === event.currentTarget && event.currentTarget.matches(':focus-visible')) {
+    if (interactive && target === frame.current && target.matches(':focus-visible')) {
       goTo(stops.find((stop) => stopId(stop) === lastKey) ?? stops[0]);
     }
-  };
+  }, frame);
   const focusOut = (event: FocusEvent<HTMLDivElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget)) setFocus(undefined);
   };
@@ -522,12 +523,11 @@ export const WorldMap = ({
       }}
     >
       <div
-        ref={frame}
+        ref={frameRef}
         role={interactive ? 'application' : undefined}
         aria-label={interactive ? name : undefined}
         tabIndex={interactive ? 0 : undefined}
         onKeyDown={interactive ? keyDown : undefined}
-        onFocus={interactive ? focusIn : undefined}
         onBlur={interactive ? focusOut : undefined}
         style={{
           position: 'relative',

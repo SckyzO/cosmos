@@ -1,11 +1,4 @@
-import {
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-  type FocusEvent,
-  type KeyboardEvent,
-} from 'react';
+import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import type { LegendPayload } from 'recharts';
 import { ChartLegend, useHiddenSeries } from './core/ChartLegend';
 import { TooltipCard } from './core/ChartTooltip';
@@ -22,6 +15,7 @@ import { textOn } from './core/readable';
 import { shares } from './core/shares';
 import { useControllableState } from './core/useControllableState';
 import { useElementSize } from './core/useElementSize';
+import { useFocusIn } from './core/useFocusIn';
 import { VISUALLY_HIDDEN } from './core/visuallyHidden';
 import {
   arcPath,
@@ -212,6 +206,13 @@ export const SunburstChart = ({
     [legendItems, colors]
   );
   const name = ariaLabel ?? labels.name(legendItems.map((item) => item.name).join(', '));
+  const frameRef = useFocusIn<HTMLDivElement>((target) => {
+    const id = target.getAttribute('data-arc');
+    if (id === null) return;
+    setRoving(id);
+    // A click focuses a sector too, and the pointer already shows its tooltip: only the keyboard needs this.
+    if (target.matches(':focus-visible')) setRinged(id);
+  }, frame);
   if (loading) {
     return (
       <ChartSkeleton
@@ -278,12 +279,6 @@ export const SunburstChart = ({
       setPath([]);
     }
   };
-  const focusArc = (event: FocusEvent<SVGElement>, id: string) => {
-    setRoving(id);
-    // A click focuses a sector too, and the pointer already shows its tooltip: only the keyboard needs this.
-    if (event.currentTarget.matches(':focus-visible')) setRinged(id);
-  };
-
   // The circle: as large as the box of the plot allows. Not drawn until it is measured.
   const size =
     boxWidth === undefined
@@ -350,7 +345,6 @@ export const SunburstChart = ({
                 onMouseEnter={() => setHover(arc.id)}
                 onMouseLeave={() => setHover(undefined)}
                 onClick={selectable ? () => pick(arc) : undefined}
-                onFocus={(event) => focusArc(event, arc.id)}
                 onBlur={() => setRinged(undefined)}
               />
             ))}
@@ -500,7 +494,7 @@ export const SunburstChart = ({
 
   return (
     <div
-      ref={frame}
+      ref={frameRef}
       data-sunburst=""
       role="group"
       aria-label={name}

@@ -12,6 +12,7 @@ import { MUTED, PANEL, TEXT } from './colors';
 import type { CommonChartLabels } from './labels';
 import { textOn } from './readable';
 import { useEndFade } from './useEndFade';
+import { useFocusIn } from './useFocusIn';
 
 /** One cell of a `HeatGrid`. A slot with no cell stays empty. */
 export type HeatCell = {
@@ -232,13 +233,13 @@ export const HeatGrid = ({
     if (next) gridRef.current?.querySelector<HTMLElement>(`[data-position="${next}"]`)?.focus();
   };
 
-  const focusIn = (cell: HeatCell, event: FocusEvent<HTMLElement>) => {
+  const listenRef = useFocusIn<HTMLDivElement>((target) => {
+    const cell = byPosition.get(target.getAttribute('data-position') ?? '');
+    if (!cell) return;
     setRoving(key(cell.row, cell.column));
     // A click focuses a cell too, and would leave its tooltip up: only the keyboard shows it.
-    if (event.currentTarget.matches(':focus-visible')) {
-      setFocus(tipFor(cell, event.currentTarget));
-    }
-  };
+    if (target.matches(':focus-visible')) setFocus(tipFor(cell, target as HTMLElement));
+  }, gridRef);
   const focusOut = (event: FocusEvent<HTMLDivElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget)) setFocus(undefined);
   };
@@ -258,7 +259,7 @@ export const HeatGrid = ({
 
   const grid = (
     <div
-      ref={gridRef}
+      ref={listenRef}
       role="grid"
       aria-label={ariaLabel}
       onKeyDown={move}
@@ -321,7 +322,6 @@ export const HeatGrid = ({
                 data-column={cell.column}
                 tabIndex={position === tabbable ? 0 : -1}
                 aria-label={cellName(cell.label, cell.title, cell.value)}
-                onFocus={(event) => focusIn(cell, event)}
                 onMouseEnter={(event) => setHover(tipFor(cell, event.currentTarget))}
                 onMouseLeave={() => setHover(undefined)}
                 style={{
