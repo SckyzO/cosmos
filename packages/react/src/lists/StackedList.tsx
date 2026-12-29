@@ -261,6 +261,11 @@ export type StackedListItemProps = Omit<ComponentPropsWithRef<'li'>, 'title' | '
    */
   href?: string;
   /**
+   * With `href`: where the link opens. `_blank` adds `rel="noopener noreferrer"`, and the link
+   * stays a plain `<a>` under a `LinkProvider`.
+   */
+  target?: string;
+  /**
    * Makes the title a button, with the same full-row overlay as `href`, or runs on the link when
    * `href` is set too. It is the title's handler, not the `<li>`'s: it no longer fires from a
    * click on a control or on a part of the row that is not the title.
@@ -327,6 +332,7 @@ function StackedListItem({
   meta,
   trailing,
   href,
+  target,
   onClick,
   chevron,
   rank,
@@ -401,6 +407,8 @@ function StackedListItem({
       {isLinked ? (
         <AppLink
           href={href}
+          target={target}
+          rel={target === '_blank' ? 'noopener noreferrer' : undefined}
           onClick={onClick}
           aria-current={current}
           data-row-main
