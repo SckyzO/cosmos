@@ -1396,8 +1396,7 @@ export const SelectableBars: Story = {
 };
 
 // The bar named `name`, once it is drawn.
-const barButton = (root: HTMLElement, name: string) =>
-  within(root).findByRole('button', { name });
+const barButton = (root: HTMLElement, name: string) => within(root).findByRole('button', { name });
 
 // Tab until a bar has the focus: a legend comes first.
 const tabToTheBars = async () => {
@@ -1462,9 +1461,7 @@ export const SelectableColumnsByKeyboard: Story = {
     await userEvent.tab();
     await waitFor(() => expect(tooltipCard(canvasElement)).toBeNull());
     await userEvent.tab({ shift: true });
-    await waitFor(() =>
-      expect(document.activeElement).toHaveAccessibleName('Failed, Tue: 3')
-    );
+    await waitFor(() => expect(document.activeElement).toHaveAccessibleName('Failed, Tue: 3'));
     await userEvent.tab();
     await waitFor(() => expect(tooltipCard(canvasElement)).toBeNull());
   },
@@ -1604,7 +1601,9 @@ export const SelectableBarsDontTakeTheFocusBack: Story = {
   },
 };
 
-const InlineFormatter = ({ onBarSelect }: Pick<React.ComponentProps<typeof BarChart>, 'onBarSelect'>) => {
+const InlineFormatter = ({
+  onBarSelect,
+}: Pick<React.ComponentProps<typeof BarChart>, 'onBarSelect'>) => {
   const [clicks, setClicks] = useState(0);
   return (
     <>

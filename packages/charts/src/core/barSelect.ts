@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type SVGProps } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type KeyboardEvent,
+  type SVGProps,
+} from 'react';
 import { TEXT } from './colors';
 
 /** A bar: the rank of its series in `series` and of its category in `categories`. */
