@@ -1,12 +1,6 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type FocusEvent,
-  type KeyboardEvent,
-  type SVGProps,
-} from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type SVGProps } from 'react';
 import { TEXT } from './colors';
+import { useFocusIn } from './useFocusIn';
 
 /** A bar: the rank of its series in `series` and of its category in `categories`. */
 export type BarSelection = { seriesIndex: number; categoryIndex: number };
@@ -113,15 +107,39 @@ export const useBarSelect = ({
   // The bar that has the focus, and whether a click gave it: new data draws it again as a new
   // element.
   const held = useRef<{ bar: BarSelection; byPointer: boolean }>(undefined);
-  // Set around the focus a click gives, so that `onFocus` draws no ring for it.
+  // Set around the focus a click gives, so that no ring is drawn for it.
   const fromPointer = useRef(false);
+  // The bar a click chose, until a key is pressed. An overlay opened by that click gives the focus
+  // back to it, which the browser takes for one to show: the press that would have focused the bar
+  // by pointer is prevented.
+  const clicked = useRef<BarSelection>(undefined);
   // A bar that is gone (a value back to 0, a hidden series) is forgotten: drawn again later, it
   // must not take the focus or show its ring on its own.
   useEffect(() => {
     if (held.current && !has(bars, held.current.bar)) held.current = undefined;
   });
   if (ringed && !has(bars, ringed)) setRinged(undefined);
-  if (!onBarSelect) return { propsFor: undefined, tooltip: {} };
+  const listen = useFocusIn<HTMLElement>((node) => {
+    const at = node.getAttribute('data-bar');
+    if (at === null) return;
+    const [seriesIndex, categoryIndex] = at.split(':').map(Number);
+    const bar = { seriesIndex, categoryIndex };
+    const byPointer = fromPointer.current || same(clicked.current, bar);
+    held.current = { bar, byPointer };
+    // The same bar keeps the same state: the focus given back to a bar drawn again must not
+    // render again, or a chart whose scale moves at every render (`mirrored`) never settles.
+    const update = (previous: BarSelection | undefined) => (same(previous, bar) ? previous : bar);
+    setRoving(update);
+    // A click focuses a bar too, and the pointer already shows the tooltip.
+    if (!byPointer && node.matches(':focus-visible')) setRinged(update);
+  });
+  // The ref of the chart is its `<svg>`, and Chromium makes an SVG element that listens to the
+  // focus a Tab stop of its own: its box listens in its place.
+  const ref = useCallback(
+    (svg: SVGSVGElement | null) => listen(svg?.parentElement ?? null),
+    [listen]
+  );
+  if (!onBarSelect) return { ref: undefined, propsFor: undefined, tooltip: {} };
 
   // The last bar focused while it is still drawn: a series can be hidden, the data can change.
   const tabbable = roving && has(bars, roving) ? roving : firstBar(bars, categories);
@@ -175,18 +193,15 @@ export const useBarSelect = ({
     onClick: (event) => {
       // Before the call: a host that opens a drawer gives the focus back to the element that has it.
       focus(event.currentTarget, true);
+      clicked.current = bar;
+      event.currentTarget.ownerDocument.addEventListener(
+        'keydown',
+        () => (clicked.current = undefined),
+        { capture: true, once: true }
+      );
       onBarSelect(bar);
     },
     onKeyDown: (event) => keyDown(event, bar),
-    onFocus: (event: FocusEvent<SVGPathElement>) => {
-      held.current = { bar, byPointer: fromPointer.current };
-      // The same bar keeps the same state: the focus given back to a bar drawn again must not
-      // render again, or a chart whose scale moves at every render (`mirrored`) never settles.
-      const update = (previous: BarSelection | undefined) => (same(previous, bar) ? previous : bar);
-      setRoving(update);
-      // A click focuses a bar too, and the pointer already shows the tooltip.
-      if (!fromPointer.current && event.currentTarget.matches(':focus-visible')) setRinged(update);
-    },
     onBlur: () => {
       held.current = undefined;
       setRinged(undefined);
@@ -194,6 +209,7 @@ export const useBarSelect = ({
   });
 
   return {
+    ref,
     propsFor,
     // The card of the category the keyboard is on.
     tooltip: ringed ? { active: true, defaultIndex: ringed.categoryIndex } : {},

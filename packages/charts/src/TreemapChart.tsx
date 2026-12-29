@@ -10,6 +10,7 @@ import {
   type TreemapChartLabels,
   type CommonChartLabels,
 } from './core/labels';
+import { useFocusIn } from './core/useFocusIn';
 import { useChartLabels } from './core/labelsContext';
 import { textOn } from './core/readable';
 import type { ChartLoadingProps, ChartProps } from './types';
@@ -75,7 +76,6 @@ type TileViewProps = {
   format: (value: number) => string;
   /** What names the tile for a screen reader. */
   tileName: TreemapChartLabels['tile'];
-  onFocusTile: (event: FocusEvent<SVGGElement>, tile: number) => void;
   onBlurTile: (event: FocusEvent<SVGGElement>) => void;
 };
 
@@ -95,7 +95,6 @@ const TileView = ({
   showValues,
   format,
   tileName,
-  onFocusTile,
   onBlurTile,
 }: TileViewProps) => {
   const tile = asTile(node);
@@ -108,7 +107,6 @@ const TileView = ({
       role="img"
       aria-label={tileName(tile.name, format(tile.value), tile.group)}
       tabIndex={tabbable ? 0 : -1}
-      onFocus={(event) => onFocusTile(event, tile.tile)}
       onBlur={onBlurTile}
       style={{ outline: 'none' }}
     >
@@ -234,6 +232,17 @@ export const TreemapChart = ({
   const frame = useRef<HTMLDivElement>(null);
   const [roving, setRoving] = useState(0);
   const [ringed, setRinged] = useState<number>();
+  const frameRef = useFocusIn<HTMLDivElement>((target) => {
+    const index = target.getAttribute('data-tile');
+    if (index === null) return;
+    setRoving(Number(index));
+    // A click focuses a tile too, and the pointer already shows its tooltip: only the keyboard needs this.
+    if (target.matches(':focus-visible')) {
+      setRinged(Number(index));
+      // After the commit the focus may have come back in: React drops an event dispatched during one.
+      queueMicrotask(() => pointerOver(target));
+    }
+  }, frame);
   const name = ariaLabel ?? labels.name(series.flatMap((s) => s.data.map((d) => d.x)).join(', '));
   if (loading)
     return <ChartSkeleton ariaLabel={labels.loading(name)} height={height} width={width} />;
@@ -286,14 +295,6 @@ export const TreemapChart = ({
     const index = Math.min(Math.max(next, 0), count - 1);
     frame.current?.querySelector<SVGGElement>(`[data-tile="${index}"]`)?.focus();
   };
-  const onFocusTile = (event: FocusEvent<SVGGElement>, index: number) => {
-    setRoving(index);
-    // A click focuses a tile too, and the pointer already shows its tooltip: only the keyboard needs this.
-    if (event.currentTarget.matches(':focus-visible')) {
-      setRinged(index);
-      pointerOver(event.currentTarget);
-    }
-  };
   const onBlurTile = (event: FocusEvent<SVGGElement>) => {
     setRinged(undefined);
     pointerOut(event.currentTarget);
@@ -301,7 +302,7 @@ export const TreemapChart = ({
 
   return (
     <div
-      ref={frame}
+      ref={frameRef}
       role="group"
       aria-label={name}
       onKeyDown={onKeyDown}
@@ -325,7 +326,6 @@ export const TreemapChart = ({
               showValues={showValues}
               format={formatValue}
               tileName={labels.tile}
-              onFocusTile={onFocusTile}
               onBlurTile={onBlurTile}
             />
           );
