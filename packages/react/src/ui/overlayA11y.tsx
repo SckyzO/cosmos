@@ -252,7 +252,7 @@ export const noteHeldBackFocus = (element: Element | null) => {
 // A candidate that is connected but inert or hidden (a field in a closed drawer) refuses `focus()`
 // without a word: it counts once it has the focus, or once a closing overlay took it back.
 const takesFocus = (candidate: Element) => {
-  if (!(candidate instanceof HTMLElement)) return false;
+  if (!(candidate instanceof HTMLElement || candidate instanceof SVGElement)) return false;
   candidate.focus({ preventScroll: true });
   return document.activeElement === candidate || heldBack === candidate;
 };
