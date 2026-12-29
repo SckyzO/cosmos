@@ -71,7 +71,12 @@ export const GRAY_FRAME =
 export const GRAY_FRAME_MUTED =
   'border border-gray-200 text-gray-400 transition-colors dark:border-gray-700 dark:text-gray-600';
 
-/** The look of an `IconButton`, for a control that renders its own button (a `Menu.Trigger`). */
+/**
+ * The classes of an `IconButton`, for a control that renders its own button. An `unstyled`
+ * `Menu.Trigger` takes them to look like the `IconButton`s beside it:
+ * `<Menu.Trigger aria-label="Actions" className={iconButtonClass({ size: 'sm' })}>`, with the
+ * icon as its child, which they size.
+ */
 export const iconButtonClass = ({
   variant = 'ghost',
   size = 'md',
