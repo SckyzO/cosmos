@@ -2061,3 +2061,40 @@ export const EscapeAsItOpensChecks: Story = {
     await waitFor(() => expect(args.onClose).toHaveBeenCalledWith());
   },
 };
+
+/** A mark in an SVG, such as a slice of a chart, has the focus back once the drawer it opened closes. */
+export const FocusReturnsToAnSvgOpener: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <svg width="80" height="80">
+          <rect
+            role="button"
+            aria-label="Open from a mark"
+            tabIndex={0}
+            width="80"
+            height="80"
+            fill="currentColor"
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') setOpen(true);
+            }}
+          />
+        </svg>
+        <Drawer open={open} onClose={() => setOpen(false)}>
+          <Drawer.Header title="Mark" />
+        </Drawer>
+      </>
+    );
+  },
+  play: async ({ canvas }) => {
+    const mark = canvas.getByRole('button', { name: 'Open from a mark' });
+    mark.focus();
+    await userEvent.keyboard('{Enter}');
+    const panel = await within(document.body).findByRole('dialog');
+    await waitFor(() => expect(panel.contains(document.activeElement)).toBe(true));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(mark).toHaveFocus());
+  },
+};
