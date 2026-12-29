@@ -1,0 +1,177 @@
+import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type SVGProps } from 'react';
+import { TEXT } from './colors';
+
+/** A bar: the rank of its series in `series` and of its category in `categories`. */
+export type BarSelection = { seriesIndex: number; categoryIndex: number };
+
+/** The values of each series, in the order of `series`: an empty list for a hidden one. */
+type Bars = readonly (readonly number[])[];
+
+// A zero or missing value draws no bar, so there is nothing to choose.
+const has = (bars: Bars, { seriesIndex, categoryIndex }: BarSelection) => {
+  const value = bars[seriesIndex]?.[categoryIndex];
+  return Number.isFinite(value) && value !== 0;
+};
+
+export const firstBar = (bars: Bars, categories: number): BarSelection | undefined => {
+  for (let categoryIndex = 0; categoryIndex < categories; categoryIndex++) {
+    const seriesIndex = bars.findIndex((_, i) => has(bars, { seriesIndex: i, categoryIndex }));
+    if (seriesIndex >= 0) return { seriesIndex, categoryIndex };
+  }
+};
+
+/** The next bar from `from`, along its series or across the series of its category. */
+export const moveBar = (
+  bars: Bars,
+  categories: number,
+  from: BarSelection,
+  along: 'category' | 'series',
+  step: 1 | -1
+): BarSelection | undefined => {
+  const key = along === 'category' ? 'categoryIndex' : 'seriesIndex';
+  const count = along === 'category' ? categories : bars.length;
+  for (let i = from[key] + step; i >= 0 && i < count; i += step) {
+    const to = { ...from, [key]: i };
+    if (has(bars, to)) return to;
+  }
+};
+
+export const edgeBar = (
+  bars: Bars,
+  categories: number,
+  seriesIndex: number,
+  last: boolean
+): BarSelection | undefined => {
+  for (let i = 0; i < categories; i++) {
+    const bar = { seriesIndex, categoryIndex: last ? categories - 1 - i : i };
+    if (has(bars, bar)) return bar;
+  }
+};
+
+type Move = readonly ['category' | 'series', 1 | -1];
+
+// The arrows along the category axis change the category, the ones across it the series: the next
+// series is the one further from the axis of a stack.
+const COLUMN_KEYS: Record<string, Move> = {
+  ArrowLeft: ['category', -1],
+  ArrowRight: ['category', 1],
+  ArrowDown: ['series', -1],
+  ArrowUp: ['series', 1],
+};
+const ROW_KEYS: Record<string, Move> = {
+  ArrowUp: ['category', -1],
+  ArrowDown: ['category', 1],
+  ArrowLeft: ['series', -1],
+  ArrowRight: ['series', 1],
+};
+
+/**
+ * The rows handed to Recharts, the same array while their content is the same, when the bars are
+ * buttons: Recharts keys the bars by that array, and a new one draws them again as new elements,
+ * which drops the focus at every render.
+ */
+export const useKeptRows = <Row>(rows: Row[], keep: boolean): Row[] => {
+  const content = keep ? JSON.stringify(rows) : undefined;
+  const [kept, setKept] = useState({ content, rows });
+  if (kept.content !== content) setKept({ content, rows });
+  return content !== undefined && kept.content === content ? kept.rows : rows;
+};
+
+const same = (a: BarSelection | undefined, b: BarSelection) =>
+  a?.seriesIndex === b.seriesIndex && a.categoryIndex === b.categoryIndex;
+
+type BarSelectOptions = {
+  onBarSelect: ((bar: BarSelection) => void) | undefined;
+  bars: Bars;
+  categories: number;
+  /** Bars drawn rightward, their categories on the vertical axis. */
+  horizontal: boolean;
+  nameOf: (bar: BarSelection) => string;
+};
+
+/**
+ * Bars as buttons, when the host asks to hear about them: one Tab stop (a roving tab index),
+ * arrows, Home and End between the bars, Enter, Space or a click to choose one. Without
+ * `onBarSelect` it adds nothing.
+ */
+export const useBarSelect = ({
+  onBarSelect,
+  bars,
+  categories,
+  horizontal,
+  nameOf,
+}: BarSelectOptions) => {
+  const [roving, setRoving] = useState<BarSelection>();
+  const [ringed, setRinged] = useState<BarSelection>();
+  // The bar that has the focus: new data draws it again as a new element.
+  const held = useRef<BarSelection>(undefined);
+  // A bar that is gone (a value back to 0, a hidden series) is forgotten: drawn again later, it
+  // must not take the focus or show its ring on its own.
+  useEffect(() => {
+    if (held.current && !has(bars, held.current)) held.current = undefined;
+  });
+  if (ringed && !has(bars, ringed)) setRinged(undefined);
+  if (!onBarSelect) return { propsFor: undefined, tooltip: {} };
+
+  // The last bar focused while it is still drawn: a series can be hidden, the data can change.
+  const tabbable = roving && has(bars, roving) ? roving : firstBar(bars, categories);
+  const id = ({ seriesIndex, categoryIndex }: BarSelection) => `${seriesIndex}:${categoryIndex}`;
+
+  const keyDown = (event: KeyboardEvent<SVGPathElement>, bar: BarSelection) => {
+    // Alt+ArrowLeft is the browser's Back, Ctrl+Home the page's: not the chart's keys.
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onBarSelect(bar);
+      return;
+    }
+    const move = (horizontal ? ROW_KEYS : COLUMN_KEYS)[event.key];
+    if (!move && event.key !== 'Home' && event.key !== 'End') return;
+    event.preventDefault();
+    const to = move
+      ? moveBar(bars, categories, bar, ...move)
+      : edgeBar(bars, categories, bar.seriesIndex, event.key === 'End');
+    if (to) {
+      event.currentTarget.ownerSVGElement
+        ?.querySelector<SVGPathElement>(`[data-bar="${id(to)}"]`)
+        ?.focus();
+    }
+  };
+
+  const propsFor = (bar: BarSelection): SVGProps<SVGPathElement> & { 'data-bar': string } => ({
+    // React fires no blur when it removes an element, so a removed bar is still `held`.
+    ref: (node) => {
+      if (node && same(held.current, bar) && node.ownerDocument.activeElement === document.body) {
+        node.focus({ preventScroll: true });
+      }
+    },
+    'data-bar': id(bar),
+    role: 'button',
+    'aria-label': nameOf(bar),
+    tabIndex: tabbable && same(tabbable, bar) ? 0 : -1,
+    // The ring is in the text color: an accent one would vanish on the bar.
+    ...(same(ringed, bar) ? { stroke: TEXT, strokeWidth: 2.5 } : {}),
+    style: { cursor: 'pointer', outline: 'none' },
+    onClick: () => onBarSelect(bar),
+    onKeyDown: (event) => keyDown(event, bar),
+    onFocus: (event: FocusEvent<SVGPathElement>) => {
+      held.current = bar;
+      // The same bar keeps the same state: the focus given back to a bar drawn again must not
+      // render again, or a chart whose scale moves at every render (`mirrored`) never settles.
+      const update = (previous: BarSelection | undefined) => (same(previous, bar) ? previous : bar);
+      setRoving(update);
+      // A click focuses a bar too, and the pointer already shows the tooltip.
+      if (event.currentTarget.matches(':focus-visible')) setRinged(update);
+    },
+    onBlur: () => {
+      held.current = undefined;
+      setRinged(undefined);
+    },
+  });
+
+  return {
+    propsFor,
+    // The card of the category the keyboard is on.
+    tooltip: ringed ? { active: true, defaultIndex: ringed.categoryIndex } : {},
+  };
+};

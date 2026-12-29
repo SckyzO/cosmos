@@ -8,6 +8,7 @@ import {
   YAxis,
 } from 'recharts';
 import { ANIMATION } from './core/animation';
+import { useBarSelect, useKeptRows, type BarSelection } from './core/barSelect';
 import { GRID_PROPS, useAxis, xAxisTitle, yAxisTitle } from './core/axes';
 import { categoryAxis, trimLabel } from './core/categoryAxis';
 import { useCategoryKeys } from './core/categoryKeys';
@@ -30,6 +31,7 @@ import type {
 } from './types';
 
 export type BarChartOrientation = 'vertical' | 'horizontal';
+export type { BarSelection } from './core/barSelect';
 
 export type BarChartProps = ChartProps &
   ChartLoadingProps &
@@ -71,6 +73,14 @@ export type BarChartProps = ChartProps &
      * Default off.
      */
     mirrored?: boolean;
+    /**
+     * Makes each bar a button, and is called with the one chosen by a click, Enter or Space:
+     * `seriesIndex` is its rank in `series`, also with a series hidden from the legend, and
+     * `categoryIndex` its rank in `categories`. The bars are one Tab stop: the arrows along the
+     * category axis change the category, the ones across it the series, Home and End go to the
+     * ends of the series. A value of 0 draws no bar, so it cannot be chosen.
+     */
+    onBarSelect?: (bar: BarSelection) => void;
     /** The texts it writes, over `ChartLabelsProvider`'s `barChart` and `chart` and the English defaults. */
     labels?: Partial<CommonChartLabels & BarChartLabels>;
   };
@@ -94,6 +104,7 @@ export const BarChart = ({
   distributed = false,
   negativeColor,
   mirrored = false,
+  onBarSelect,
   labels: ownLabels,
   loading,
   ariaLabel,
@@ -106,6 +117,26 @@ export const BarChart = ({
   const [axis, fontLoads] = useAxis();
   // Recharts names the layout after the axis the categories sit on.
   const categoryKeys = useCategoryKeys(orientation === 'horizontal' ? 'vertical' : 'horizontal');
+  const select = useBarSelect({
+    onBarSelect,
+    // While loading there is no bar at all.
+    bars: series.map((s, i) => (loading || hidden.hidden.has(seriesKey(i)) ? [] : s.data)),
+    categories: categories.length,
+    horizontal: orientation === 'horizontal',
+    nameOf: ({ seriesIndex, categoryIndex }) => {
+      const { name: seriesName, data } = series[seriesIndex]!;
+      const value = data[categoryIndex]!;
+      return labels.barName(
+        seriesName,
+        String(categories[categoryIndex]),
+        (formatValue ?? String)(mirrored ? Math.abs(value) : value)
+      );
+    },
+  });
+  const rows = useKeptRows(
+    toRows(categories, mirrored ? mirrorSeries(series) : series),
+    onBarSelect !== undefined
+  );
   const name = ariaLabel ?? labels.name(series.map((s) => s.name).join(', '));
   if (loading)
     return <ChartSkeleton ariaLabel={labels.loading(name)} height={height} width={width} />;
@@ -140,9 +171,12 @@ export const BarChart = ({
   const shown = series.map((_, i) => seriesKey(i)).filter((key) => !hidden.hidden.has(key));
   return (
     <RechartsBarChart
-      ref={categoryKeys}
-      {...frameProps({ height, width, ariaLabel: name })}
-      data={toRows(categories, mirrored ? mirrorSeries(series) : series)}
+      // With bars to choose, the keyboard is theirs and not the chart's.
+      ref={onBarSelect ? undefined : categoryKeys}
+      {...frameProps({ height, width, ariaLabel: name, keyboard: !onBarSelect })}
+      // Not the `img` of a chart with no keyboard, which would hide the buttons in it.
+      {...(onBarSelect ? { role: 'group' } : {})}
+      data={rows}
       layout={layout}
       // Stacks of both signs: the negative values stack down from zero, apart from the positive ones.
       stackOffset="sign"
@@ -198,6 +232,7 @@ export const BarChart = ({
         content={<ChartTooltip format={format} colorOf={fillFor} references={references} />}
         cursor={{ fill: BORDER, fillOpacity: 0.35, radius: 8 }}
         animationDuration={150}
+        {...select.tooltip}
       />
       {series.map((s, i) => {
         const key = seriesKey(i);
@@ -215,6 +250,9 @@ export const BarChart = ({
               dataKey: key,
               isOuter: piled ? isOuterInStack(shown, key) : undefined,
               fillFor,
+              propsFor:
+                select.propsFor &&
+                ((categoryIndex) => select.propsFor({ seriesIndex: i, categoryIndex })),
             })}
             hide={hidden.hidden.has(key)}
             {...ANIMATION}

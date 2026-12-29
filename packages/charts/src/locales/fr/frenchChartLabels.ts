@@ -20,7 +20,10 @@ export const frenchChartLabels: ChartLabels = {
     cellName: (row, title, value) => `${row ? `${row}, ` : ''}${title}\u202f: ${value}`,
     referenceLine: 'Ligne de référence',
   },
-  barChart: { name: (series) => `Histogramme\u202f: ${series}` },
+  barChart: {
+    name: (series) => `Histogramme\u202f: ${series}`,
+    barName: (series, category, value) => `${series}, ${category}\u202f: ${value}`,
+  },
   boxPlotChart: {
     name: (series) => `Boîte à moustaches\u202f: ${series}`,
     max: 'Maximum',
