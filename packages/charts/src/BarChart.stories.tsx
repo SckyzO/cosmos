@@ -1407,6 +1407,9 @@ const tabToTheBars = async () => {
 // Presses each key and checks the bar it lands on.
 const walk = async (root: HTMLElement, steps: [key: string, name: string][]) => {
   for (const [key, name] of steps) {
+    // A font that loads late draws the bars again, and a key pressed meanwhile finds no bar.
+    await document.fonts.ready;
+    await barButton(root, name);
     await userEvent.keyboard(key);
     await waitFor(() => expect(document.activeElement).toHaveAccessibleName(name));
   }
