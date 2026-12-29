@@ -1360,3 +1360,20 @@ export const LabelTrailingAtTheEndChecks: Story = {
     }
   },
 };
+
+export const DataAttributesGoOnTheCard: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="grid w-72 gap-4">
+      <KpiCard label="Linked" value="1" href="/a" data-testid="link" data-count={3} />
+      <KpiCard label="Pressed" value="2" onClick={() => {}} data-testid="button" />
+      <KpiCard label="Plain" value="3" data-testid="plain" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link')).toHaveAttribute('data-testid', 'link');
+    await expect(canvas.getByRole('link')).toHaveAttribute('data-count', '3');
+    await expect(canvas.getByRole('button')).toHaveAttribute('data-testid', 'button');
+    await expect(canvas.getByTestId('plain')).toHaveTextContent('Plain');
+  },
+};

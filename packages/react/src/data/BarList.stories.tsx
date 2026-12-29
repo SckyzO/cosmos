@@ -623,3 +623,28 @@ export const TranslatedByLabels: Story = {
     await expect(canvas.getByText('Rien à classer')).toBeVisible();
   },
 };
+
+export const DataAttributesGoOnTheRow: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <BarList
+      onItemClick={() => {}}
+      items={[
+        { id: 'a', label: 'Linked', value: 2, href: '/a', 'data-testid': 'link' },
+        { id: 'b', label: 'Pressed', value: 1, 'data-testid': 'button' },
+      ]}
+    />
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link')).toHaveAttribute('data-testid', 'link');
+    await expect(canvas.getByRole('button')).toHaveAttribute('data-testid', 'button');
+  },
+};
+
+export const DataAttributesGoOnAPlainRow: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <BarList items={[{ id: 'a', label: 'Plain', value: 2, 'data-testid': 'row' }]} />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByTestId('row')).toHaveTextContent('Plain');
+  },
+};
