@@ -29,6 +29,8 @@ export type CommonChartLabels = {
 export type BarChartLabels = {
   /** The chart's name when `ariaLabel` is not set. Default `Bar chart: ${series}`. */
   name: (series: string) => string;
+  /** The name of a bar, with `onBarSelect`, from its series, its category and its formatted value. Default `${series}, ${category}: ${value}`. */
+  barName: (series: string, category: string, value: string) => string;
 };
 
 /** `BoxPlotChart`. */
@@ -331,6 +333,7 @@ export const COMMON_CHART_LABELS: CommonChartLabels = {
 
 export const BAR_CHART_LABELS: BarChartLabels = {
   name: (series) => `Bar chart: ${series}`,
+  barName: (series, category, value) => `${series}, ${category}: ${value}`,
 };
 
 export const BOX_PLOT_CHART_LABELS: BoxPlotChartLabels = {

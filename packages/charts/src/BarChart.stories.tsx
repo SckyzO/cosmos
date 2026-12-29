@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ReferenceLine } from 'recharts';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { BarChart } from './BarChart';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { BarChart, type BarSelection } from './BarChart';
 import {
   axisTitles,
   barFills,
@@ -1353,5 +1353,291 @@ export const BandAndLineLabelsDontOverlap: Story = {
     const [a, b] = labels;
     const apart = a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
     await expect(apart).toBe(true);
+  },
+};
+
+// ── Selectable bars ──────────────────────────────────────────────────────────
+
+const SELECTABLE = {
+  categories: ['Mon', 'Tue', 'Wed'],
+  series: [
+    { name: 'Done', data: [4, 0, 6] },
+    { name: 'Failed', data: [2, 3, 1] },
+  ],
+};
+
+const SelectedBar = (args: React.ComponentProps<typeof BarChart>) => {
+  const [bar, setBar] = useState<BarSelection>();
+  return (
+    <>
+      <p className="mb-3 text-sm text-gray-700 dark:text-gray-300">
+        {bar
+          ? `${args.series[bar.seriesIndex]?.name}, ${args.categories[bar.categoryIndex]}`
+          : 'Choose a bar.'}
+      </p>
+      <BarChart
+        {...args}
+        onBarSelect={(chosen) => {
+          setBar(chosen);
+          args.onBarSelect?.(chosen);
+        }}
+      />
+    </>
+  );
+};
+
+/**
+ * With `onBarSelect` each bar is a button: click it, or reach the chart with Tab, walk the bars
+ * with the arrows and press Enter or Space.
+ */
+export const SelectableBars: Story = {
+  args: SELECTABLE,
+  render: (args) => <SelectedBar {...args} />,
+};
+
+// The bar named `name`, once it is drawn.
+const barButton = (root: HTMLElement, name: string) => within(root).findByRole('button', { name });
+
+// Tab until a bar has the focus: a legend comes first.
+const tabToTheBars = async () => {
+  for (let i = 0; i < 6 && !document.activeElement?.hasAttribute('data-bar'); i++)
+    await userEvent.tab();
+};
+
+// Presses each key and checks the bar it lands on.
+const walk = async (root: HTMLElement, steps: [key: string, name: string][]) => {
+  for (const [key, name] of steps) {
+    // A font that loads late draws the bars again, and a key pressed meanwhile finds no bar.
+    await document.fonts.ready;
+    await barButton(root, name);
+    await userEvent.keyboard(key);
+    await waitFor(() => expect(document.activeElement).toHaveAccessibleName(name));
+  }
+  await expect(root.querySelectorAll('[data-bar][tabindex="0"]')).toHaveLength(1);
+};
+
+export const SelectableBarsByPointer: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...SELECTABLE, onBarSelect: fn() },
+  play: async ({ canvasElement, args }) => {
+    const bar = await barButton(canvasElement, 'Failed, Tue: 3');
+    await userEvent.click(bar);
+    await expect(args.onBarSelect).toHaveBeenCalledTimes(1);
+    await expect(args.onBarSelect).toHaveBeenLastCalledWith({ seriesIndex: 1, categoryIndex: 1 });
+    await waitFor(() => expect(document.activeElement).toHaveAccessibleName('Failed, Tue: 3'));
+    await expect(surface(canvasElement)).toHaveAttribute('role', 'group');
+    // A value of 0 has no bar, and a click leaves no keyboard ring: an arrow does draw it.
+    await expect(within(canvasElement).queryByRole('button', { name: /Done, Tue/ })).toBeNull();
+    await expect(canvasElement.querySelector('[data-bar][stroke-width]')).toBeNull();
+    await walk(canvasElement, [['{ArrowRight}', 'Failed, Wed: 1']]);
+    await expect(document.activeElement).toHaveAttribute('stroke-width', '2.5');
+    await userEvent.tab();
+  },
+};
+
+export const SelectableColumnsByKeyboard: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...SELECTABLE, onBarSelect: fn() },
+  play: async ({ canvasElement, args }) => {
+    await barButton(canvasElement, 'Done, Mon: 4');
+    await tabToTheBars();
+    await expect(document.activeElement).toHaveAccessibleName('Done, Mon: 4');
+    await expect(document.activeElement).toHaveAttribute('stroke-width', '2.5');
+    await waitFor(() => expect(tooltipCard(canvasElement)).toHaveTextContent('Mon'));
+    // Done has no bar on Tue: the arrows skip it, and stay at the ends.
+    await walk(canvasElement, [
+      ['{ArrowRight}', 'Done, Wed: 6'],
+      ['{ArrowRight}', 'Done, Wed: 6'],
+      ['{ArrowUp}', 'Failed, Wed: 1'],
+      ['{ArrowLeft}', 'Failed, Tue: 3'],
+      ['{ArrowDown}', 'Failed, Tue: 3'],
+      ['{Home}', 'Failed, Mon: 2'],
+      ['{End}', 'Failed, Wed: 1'],
+      ['{ArrowLeft}', 'Failed, Tue: 3'],
+    ]);
+    await waitFor(() => expect(tooltipCard(canvasElement)).toHaveTextContent('Tue'));
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onBarSelect).toHaveBeenLastCalledWith({ seriesIndex: 1, categoryIndex: 1 });
+    await userEvent.keyboard(' ');
+    await expect(args.onBarSelect).toHaveBeenCalledTimes(2);
+    // Out of the chart, the tooltip closes; back in, Tab returns to the same bar.
+    await userEvent.tab();
+    await waitFor(() => expect(tooltipCard(canvasElement)).toBeNull());
+    await userEvent.tab({ shift: true });
+    await waitFor(() => expect(document.activeElement).toHaveAccessibleName('Failed, Tue: 3'));
+    await userEvent.tab();
+    await waitFor(() => expect(tooltipCard(canvasElement)).toBeNull());
+  },
+};
+
+export const SelectableStackedRows: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...SELECTABLE, orientation: 'horizontal', stacked: true, onBarSelect: fn() },
+  play: async ({ canvasElement, args }) => {
+    await barButton(canvasElement, 'Done, Mon: 4');
+    await tabToTheBars();
+    await walk(canvasElement, [
+      ['{ArrowDown}', 'Done, Wed: 6'],
+      ['{ArrowRight}', 'Failed, Wed: 1'],
+      ['{ArrowUp}', 'Failed, Tue: 3'],
+      ['{ArrowUp}', 'Failed, Mon: 2'],
+      ['{ArrowLeft}', 'Done, Mon: 4'],
+    ]);
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onBarSelect).toHaveBeenLastCalledWith({ seriesIndex: 0, categoryIndex: 0 });
+    await userEvent.tab();
+  },
+};
+
+export const SelectableMirroredBars: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...Mirrored.args, onBarSelect: fn() },
+  play: async ({ canvasElement, args }) => {
+    // Named by its magnitude, as the axis and the tooltip give it.
+    await userEvent.click(await barButton(canvasElement, `Men, 75+: ${MEN[0]} k`));
+    await expect(args.onBarSelect).toHaveBeenCalledTimes(1);
+    await expect(args.onBarSelect).toHaveBeenLastCalledWith({ seriesIndex: 0, categoryIndex: 0 });
+    await waitFor(() =>
+      expect(document.activeElement).toHaveAccessibleName(`Men, 75+: ${MEN[0]} k`)
+    );
+    await expect(canvasElement.querySelector('[data-bar][stroke-width]')).toBeNull();
+    await walk(canvasElement, [['{ArrowRight}', `Women, 75+: ${WOMEN[0]} k`]]);
+    await expect(document.activeElement).toHaveAttribute('stroke-width', '2.5');
+    await userEvent.tab();
+  },
+};
+
+export const SelectableBarsWithAHiddenSeries: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...SELECTABLE, onBarSelect: fn() },
+  play: async ({ canvasElement, args }) => {
+    await barButton(canvasElement, 'Done, Mon: 4');
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Done' }));
+    await waitFor(() =>
+      expect(within(canvasElement).queryByRole('button', { name: /^Done, / })).toBeNull()
+    );
+    await userEvent.click(await barButton(canvasElement, 'Failed, Wed: 1'));
+    // The rank in `series`, not among the series shown.
+    await expect(args.onBarSelect).toHaveBeenLastCalledWith({ seriesIndex: 1, categoryIndex: 2 });
+    await expect(canvasElement.querySelectorAll('[data-bar][tabindex="0"]')).toHaveLength(1);
+  },
+};
+
+export const BarsAreNotButtonsByDefault: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: SELECTABLE,
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(barShapes(canvasElement).flat().length).toBeGreaterThan(0));
+    await expect(surface(canvasElement)).toHaveAttribute('role', 'application');
+    await expect(canvasElement.querySelector('[data-bar]')).toBeNull();
+  },
+};
+
+const NewData = () => {
+  const [count, setCount] = useState(1);
+  return (
+    <BarChart
+      categories={['Mon', 'Tue']}
+      // Written in place, as a host often does: a new array at every render.
+      series={[{ name: 'Done', data: [count, 5] }]}
+      onBarSelect={() => setCount((value) => value + 1)}
+    />
+  );
+};
+
+/** New data draws the bars again: the focus stays on its bar. */
+export const SelectableBarsKeepTheFocusOnNewData: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: SELECTABLE,
+  render: () => <NewData />,
+  play: async ({ canvasElement }) => {
+    await barButton(canvasElement, 'Done, Mon: 1');
+    await tabToTheBars();
+    for (const count of [2, 3]) {
+      await userEvent.keyboard('{Enter}');
+      await waitFor(() =>
+        expect(document.activeElement).toHaveAccessibleName(`Done, Mon: ${count}`)
+      );
+    }
+    await userEvent.tab();
+    await expect(document.activeElement?.hasAttribute('data-bar')).toBe(false);
+  },
+};
+
+const GONE_AND_BACK = 'cosmos-story-bar-value';
+
+const GoneAndBack = () => {
+  const [value, setValue] = useState(4);
+  // The value changes from outside, so that nothing else takes the focus.
+  useEffect(() => {
+    const onValue = (event: Event) => setValue((event as CustomEvent<number>).detail);
+    window.addEventListener(GONE_AND_BACK, onValue);
+    return () => window.removeEventListener(GONE_AND_BACK, onValue);
+  }, []);
+  return (
+    <BarChart
+      categories={['Mon', 'Tue']}
+      series={[{ name: 'Done', data: [value, 5] }]}
+      onBarSelect={() => {}}
+    />
+  );
+};
+
+/** A bar that goes away with the focus and comes back later does not take it again. */
+export const SelectableBarsDontTakeTheFocusBack: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: SELECTABLE,
+  render: () => <GoneAndBack />,
+  play: async ({ canvasElement }) => {
+    const set = (value: number) =>
+      window.dispatchEvent(new CustomEvent(GONE_AND_BACK, { detail: value }));
+    await barButton(canvasElement, 'Done, Mon: 4');
+    await tabToTheBars();
+    set(0);
+    await waitFor(() => expect(document.activeElement).toBe(document.body));
+    await waitFor(() => expect(canvasElement.querySelectorAll('[data-bar]')).toHaveLength(1));
+    set(7);
+    await barButton(canvasElement, 'Done, Mon: 7');
+    await expect(document.activeElement).toBe(document.body);
+    await expect(canvasElement.querySelector('[data-bar][stroke-width]')).toBeNull();
+    await waitFor(() => expect(tooltipCard(canvasElement)).toBeNull());
+  },
+};
+
+const InlineFormatter = ({
+  onBarSelect,
+}: Pick<React.ComponentProps<typeof BarChart>, 'onBarSelect'>) => {
+  const [clicks, setClicks] = useState(0);
+  return (
+    <>
+      <p>{clicks} chosen</p>
+      <BarChart
+        {...PYRAMID}
+        series={[...PYRAMID.series]}
+        categories={[...PYRAMID.categories]}
+        // Written in place, as a host often does: the bars are drawn again at every render.
+        formatValue={(value) => `${value} k`}
+        onBarSelect={(bar) => {
+          setClicks((count) => count + 1);
+          onBarSelect?.(bar);
+        }}
+      />
+    </>
+  );
+};
+
+/** A formatter written in place draws the bars again after a click: the focus stays, with no ring. */
+export const SelectableMirroredBarsWithAnInlineFormatter: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...Mirrored.args, onBarSelect: fn() },
+  render: (args) => <InlineFormatter onBarSelect={args.onBarSelect} />,
+  play: async ({ canvasElement, args }) => {
+    const name = `Men, 75+: ${MEN[0]} k`;
+    await userEvent.click(await barButton(canvasElement, name));
+    await expect(args.onBarSelect).toHaveBeenCalledTimes(1);
+    await within(canvasElement).findByText('1 chosen');
+    await waitFor(() => expect(document.activeElement).toHaveAccessibleName(name));
+    await expect(canvasElement.querySelector('[data-bar][stroke-width]')).toBeNull();
+    await userEvent.tab();
   },
 };

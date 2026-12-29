@@ -1,3 +1,4 @@
+import type { SVGProps } from 'react';
 import type { BarShapeProps } from 'recharts';
 
 /** The side of the plot a bar grows from: `horizontal` is a column chart, `vertical` a chart of horizontal bars (Recharts' own words for `layout`). */
@@ -32,6 +33,8 @@ type RoundedBarOptions = {
    * `undefined` for the series' own color.
    */
   fillFor?: (value: number, index: number) => string | undefined;
+  /** More attributes for the bar of a category, from its index: what makes it a button. */
+  propsFor?: (index: number) => SVGProps<SVGPathElement>;
 };
 
 /**
@@ -42,7 +45,7 @@ type RoundedBarOptions = {
  * `fillFor`, a bar can take a color of its own.
  */
 export const roundedBarShape =
-  ({ layout, radius, dataKey, isOuter, fillFor }: RoundedBarOptions) =>
+  ({ layout, radius, dataKey, isOuter, fillFor, propsFor }: RoundedBarOptions) =>
   (props: BarShapeProps) => {
     const { x, y, width, height } = props;
     const row = (props.payload ?? {}) as Record<string, unknown>;
@@ -63,7 +66,9 @@ export const roundedBarShape =
         : negative
           ? [r, 0, 0, r]
           : [0, r, r, 0];
-    return <path d={roundedRect(left, top, w, h, corners)} fill={fill} />;
+    return (
+      <path d={roundedRect(left, top, w, h, corners)} fill={fill} {...propsFor?.(props.index)} />
+    );
   };
 
 /**
