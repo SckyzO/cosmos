@@ -10,6 +10,7 @@ import {
   keyToStart,
   portalDocsParams,
 } from '../storybook-helpers';
+import { placeholderCover } from '../storybook-avatars';
 import {
   expectKeepsItsPlace,
   expectLiftsOnHover,
@@ -804,6 +805,8 @@ export const WidePreviewsInAMenu: Story = {
   ),
 };
 
+const COVER = placeholderCover('OptionCard', 800, 400);
+
 // The room a card gives its content: its own box, less its borders and its padding.
 const contentBox = (card: Element) => {
   const { left, right } = card.getBoundingClientRect();
@@ -855,6 +858,38 @@ export const PreviewKeepsItsWidthUpToTheCard: Story = {
       await expect(previewBox(radio).width).toBe(40);
       await expect(previewBox(radio).height).toBe(40);
     }
+  },
+};
+
+/**
+ * An image with no size of its own keeps its ratio within the 40px of height, and one that sets its
+ * own maximum keeps it.
+ */
+export const ImagePreviewStaysInItsSpace: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Wrap>
+      <OptionPicker
+        aria-label="Covers"
+        cols={2}
+        options={[
+          { id: 'cover', label: 'Cover', preview: <img src={COVER} alt="" /> },
+          {
+            id: 'small',
+            label: 'Small',
+            preview: <img src={COVER} alt="" className="max-w-9" />,
+          },
+        ]}
+      />
+    </Wrap>
+  ),
+  play: async ({ canvas }) => {
+    const [cover, small] = canvas.getAllByRole('radio').map((radio) => radio.querySelector('img')!);
+    await Promise.all([cover.decode(), small.decode()]);
+    await expect(cover.getBoundingClientRect().height).toBe(40);
+    await expect(cover.getBoundingClientRect().width).toBe(80);
+    await expect(small.getBoundingClientRect().width).toBe(36);
+    await expect(small.getBoundingClientRect().height).toBe(18);
   },
 };
 
