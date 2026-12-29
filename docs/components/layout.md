@@ -531,6 +531,15 @@ const policy = (password: string) => [
 <SignUpForm rules={policy} strength={estimate} onSubmit={…} />
 ```
 
+`SignInForm` asks for an e-mail address and a password, and offers "Keep me signed in".
+`showEmail={false}` and `showRemember={false}` drop the field and the box, for an instance behind
+one shared password: `onSubmit` then gets `email: ''` and `remember: false`. The "Forgot password?"
+link comes with `onForgotPassword`, as before; alone on its line, it sits at the end.
+
+```tsx
+<SignInForm showEmail={false} showRemember={false} onSubmit={({ password }) => unlock(password)} />
+```
+
 ### Waiting between two resends
 
 `ResetPasswordForm` takes `resendCooldown` for its `sent` view: the seconds the "Resend" button waits

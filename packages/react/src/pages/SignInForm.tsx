@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import { Mail } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Checkbox } from '../forms/Checkbox';
@@ -20,6 +21,10 @@ export type SignInFormProps = {
   onForgotPassword?: () => void;
   /** Sign-up CTA target (router link href). Hidden if not provided. */
   signUpHref?: string;
+  /** Show the e-mail field. Default `true`. Without it, `onSubmit` gets an empty `email`. */
+  showEmail?: boolean;
+  /** Show the "Keep me signed in" box. Default `true`. Without it, `remember` is `false`. */
+  showRemember?: boolean;
   /** The title. Default `labels.title`. */
   title?: string;
   /** The line under the title. Default `labels.description`. */
@@ -37,6 +42,8 @@ export const SignInForm = ({
   onSubmit,
   onForgotPassword,
   signUpHref,
+  showEmail = true,
+  showRemember = true,
   title,
   description,
   labels: ownLabels,
@@ -53,7 +60,11 @@ export const SignInForm = ({
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (loading) return;
-    void onSubmit({ email, password, remember });
+    void onSubmit({
+      email: showEmail ? email : '',
+      password,
+      remember: showRemember && remember,
+    });
   };
 
   return (
@@ -78,17 +89,19 @@ export const SignInForm = ({
       )}
 
       <div className="space-y-4">
-        <Input
-          label={labels.email}
-          type="email"
-          icon={Mail}
-          autoComplete="email"
-          required
-          placeholder={labels.emailPlaceholder}
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          disabled={loading}
-        />
+        {showEmail && (
+          <Input
+            label={labels.email}
+            type="email"
+            icon={Mail}
+            autoComplete="email"
+            required
+            placeholder={labels.emailPlaceholder}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            disabled={loading}
+          />
+        )}
         <PasswordInput
           label={labels.password}
           autoComplete="current-password"
@@ -97,19 +110,25 @@ export const SignInForm = ({
           onChange={(e) => setPassword(e.target.value)}
           disabled={loading}
         />
-        <div className="flex items-center justify-between">
-          <Checkbox
-            label={labels.remember}
-            checked={remember}
-            onChange={(c) => setRemember(c)}
-            disabled={loading}
-          />
-          {onForgotPassword && (
-            <Button variant="link" size="sm" onClick={() => onForgotPassword()}>
-              {labels.forgot}
-            </Button>
-          )}
-        </div>
+        {(showRemember || onForgotPassword) && (
+          <div
+            className={clsx('flex items-center', showRemember ? 'justify-between' : 'justify-end')}
+          >
+            {showRemember && (
+              <Checkbox
+                label={labels.remember}
+                checked={remember}
+                onChange={(c) => setRemember(c)}
+                disabled={loading}
+              />
+            )}
+            {onForgotPassword && (
+              <Button variant="link" size="sm" onClick={() => onForgotPassword()}>
+                {labels.forgot}
+              </Button>
+            )}
+          </div>
+        )}
         <Button type="submit" loading={loading} disabled={loading} className="w-full">
           {labels.submit}
         </Button>
