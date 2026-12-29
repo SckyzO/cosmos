@@ -8,7 +8,9 @@ import {
   expectRefFocuses,
   keyToEnd,
   keyToStart,
+  portalDocsParams,
 } from '../storybook-helpers';
+import { placeholderCover } from '../storybook-avatars';
 import {
   expectKeepsItsPlace,
   expectLiftsOnHover,
@@ -18,6 +20,7 @@ import {
   transitions,
 } from '../storybook-motion';
 import { Button } from '../ui/Button';
+import { Popover } from '../ui/Popover';
 import { OptionCard } from './OptionCard';
 import { OptionPicker, type OptionItem } from './OptionPicker';
 
@@ -651,5 +654,264 @@ export const ActionComesAndGoesAtFullHeight: Story = {
       await expect(toggle.getBoundingClientRect().top).toBe(below);
       await expect(getComputedStyle(card).borderTopWidth).toBe('2px');
     }
+  },
+};
+
+// ── The description and a wide preview (#844) ────────────────────────────────
+
+/** `desc` is the description of the radio, whose name stays the label; without one it has none. */
+export const DescriptionIsRead: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Wrap>
+      <OptionPicker
+        aria-label="Preset"
+        cols={4}
+        value="health"
+        options={[
+          ...PRESETS.map((preset) =>
+            preset.id === 'load' ? { ...preset, action: <span>Edited</span> } : preset
+          ),
+          { id: 'plain', label: 'Plain' },
+        ]}
+      />
+      {/* The same options once more: two pickers of a page never share a description. */}
+      <OptionPicker
+        aria-label="Other preset"
+        cols={3}
+        value="load"
+        options={PRESETS.map((preset) => ({ ...preset, desc: `Other: ${preset.desc}` }))}
+      />
+    </Wrap>
+  ),
+  play: async ({ canvas }) => {
+    const first = within(canvas.getByRole('radiogroup', { name: 'Preset' }));
+    const second = within(canvas.getByRole('radiogroup', { name: 'Other preset' }));
+    for (const { label, desc } of PRESETS) {
+      await expect(first.getByRole('radio', { name: label })).toHaveAccessibleDescription(desc);
+      await expect(second.getByRole('radio', { name: label })).toHaveAccessibleDescription(
+        `Other: ${desc}`
+      );
+    }
+    const plain = first.getByRole('radio', { name: 'Plain' });
+    await expect(plain).not.toHaveAttribute('aria-describedby');
+  },
+};
+
+// A tile in miniature, 60 by 40 px: the line of its number, then its chart.
+const Tile = ({ low = false, children }: { low?: boolean; children: React.ReactNode }) => (
+  <svg viewBox="0 0 60 40" width={60} height={40} aria-hidden data-testid="tile">
+    <rect
+      x="1"
+      y={low ? 8 : 1}
+      width="58"
+      height={low ? 24 : 38}
+      rx="5"
+      className="fill-white stroke-gray-300 dark:fill-gray-900 dark:stroke-gray-600"
+    />
+    <rect
+      x="7"
+      y={low ? 17.5 : 9}
+      width="16"
+      height="5"
+      rx="1.5"
+      className="fill-gray-700 dark:fill-gray-200"
+    />
+    {children}
+  </svg>
+);
+
+const TILE_LOOKS: OptionItem[] = [
+  {
+    id: 'bars',
+    label: 'Bars',
+    desc: 'Under the number',
+    preview: (
+      <Tile>
+        <rect x="7" y="25" width="28" height="4" rx="1" className="fill-green-500" />
+        <rect x="36" y="25" width="17" height="4" rx="1" className="fill-amber-500" />
+      </Tile>
+    ),
+  },
+  {
+    id: 'bars-low',
+    label: 'Bars, low',
+    desc: 'Beside the number',
+    preview: (
+      <Tile low>
+        <rect x="29" y="18" width="14" height="4" rx="1" className="fill-green-500" />
+        <rect x="44" y="18" width="9" height="4" rx="1" className="fill-amber-500" />
+      </Tile>
+    ),
+  },
+  {
+    id: 'rings',
+    label: 'Rings',
+    desc: 'Beside the number',
+    preview: (
+      <Tile>
+        <circle cx="42" cy="20" r="9" fill="none" strokeWidth="5" className="stroke-green-500" />
+      </Tile>
+    ),
+  },
+  {
+    id: 'rings-low',
+    label: 'Rings, low',
+    desc: 'Beside the number',
+    preview: (
+      <Tile low>
+        <circle cx="45" cy="20" r="6" fill="none" strokeWidth="3.5" className="stroke-green-500" />
+      </Tile>
+    ),
+  },
+  {
+    id: 'mixed',
+    label: 'Mixed',
+    desc: 'One per question',
+    preview: (
+      <Tile>
+        <path d="M7 33V26H12V33ZM14 33V20H19V33Z" className="fill-green-500" />
+        <path
+          d="M29 28L36 22L43 26L53 17"
+          fill="none"
+          strokeWidth="2"
+          className="stroke-brand-500"
+        />
+      </Tile>
+    ),
+  },
+];
+
+/**
+ * A preview wider than an icon keeps its own width, up to the width of its card: five drawings of
+ * a tile, 60 by 40 px, in the menu that picks one.
+ */
+export const WidePreviewsInAMenu: Story = {
+  parameters: portalDocsParams.sm(),
+  render: () => (
+    <div className="flex h-72 items-start justify-center p-6">
+      <Popover defaultOpen>
+        <Popover.Trigger className="rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800">
+          Display
+        </Popover.Trigger>
+        <Popover.Content width="w-[36rem] max-w-[calc(100vw-2rem)]" aria-label="Display">
+          <p id="tile-look" className="mb-2.5 text-sm font-medium text-gray-700 dark:text-gray-300">
+            Charts in the tiles
+          </p>
+          <OptionPicker aria-labelledby="tile-look" options={TILE_LOOKS} defaultValue="bars" />
+        </Popover.Content>
+      </Popover>
+    </div>
+  ),
+};
+
+const COVER = placeholderCover('OptionCard', 800, 400);
+
+// The room a card gives its content: its own box, less its borders and its padding.
+const contentBox = (card: Element) => {
+  const { left, right } = card.getBoundingClientRect();
+  const style = getComputedStyle(card);
+  const side = (name: 'Left' | 'Right') =>
+    parseFloat(style[`padding${name}`]) + parseFloat(style[`border${name}Width`]);
+  return { left: left + side('Left'), right: right - side('Right') };
+};
+
+const previewBox = (radio: Element) => radio.firstElementChild!.getBoundingClientRect();
+
+/**
+ * In cards wide enough a drawing is 60px wide; in narrower ones, with an action or not, it shrinks
+ * to its card. An icon keeps its square of 40px, whatever its own size.
+ */
+export const PreviewKeepsItsWidthUpToTheCard: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Wrap>
+      <div className="w-[600px]">
+        <OptionPicker aria-label="Wide cards" options={TILE_LOOKS} />
+      </div>
+      <div className="w-[340px]">
+        <OptionPicker
+          aria-label="Narrow cards"
+          options={TILE_LOOKS.map((look, i) => (i === 0 ? { ...look, action: 'Edited' } : look))}
+        />
+      </div>
+      <OptionPicker aria-label="Icons" options={[...VIEW_MODES, ICON_STYLES[0]]} />
+    </Wrap>
+  ),
+  play: async ({ canvas }) => {
+    const radios = (name: string) =>
+      within(canvas.getByRole('radiogroup', { name })).getAllByRole('radio');
+
+    for (const radio of radios('Wide cards')) {
+      await expect(previewBox(radio).width).toBe(60);
+      await expect(within(radio).getByTestId('tile').getBoundingClientRect().width).toBe(60);
+    }
+    for (const radio of radios('Narrow cards')) {
+      const room = contentBox(radio);
+      const tile = within(radio).getByTestId('tile').getBoundingClientRect();
+      await expect(room.right - room.left).toBeLessThan(60);
+      await expect(tile.left).toBeGreaterThanOrEqual(room.left - 0.5);
+      await expect(tile.right).toBeLessThanOrEqual(room.right + 0.5);
+      await expect(tile.width).toBeGreaterThan(40);
+    }
+    for (const radio of radios('Icons')) {
+      await expect(previewBox(radio).width).toBe(40);
+      await expect(previewBox(radio).height).toBe(40);
+    }
+  },
+};
+
+/** The same in right to left. */
+export const PreviewKeepsItsWidthInRightToLeft: Story = {
+  ...PreviewKeepsItsWidthUpToTheCard,
+  tags: ['!dev', '!autodocs'],
+  globals: { direction: 'rtl' },
+};
+
+/**
+ * An image or a drawing with no size of its own keeps its ratio within the 40px of height, and one
+ * that sets its own maximum keeps it.
+ */
+export const ImagePreviewStaysInItsSpace: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Wrap>
+      <OptionPicker
+        aria-label="Covers"
+        cols={3}
+        options={[
+          { id: 'cover', label: 'Cover', preview: <img src={COVER} alt="" /> },
+          {
+            id: 'small',
+            label: 'Small',
+            preview: <img src={COVER} alt="" className="max-w-9" />,
+          },
+          {
+            id: 'icon',
+            label: 'Icon',
+            preview: (
+              <svg viewBox="0 0 24 24" className="w-full" aria-hidden>
+                <circle cx="12" cy="12" r="12" className="fill-brand-500" />
+              </svg>
+            ),
+          },
+        ]}
+      />
+    </Wrap>
+  ),
+  play: async ({ canvas }) => {
+    const [cover, small] = canvas
+      .getAllByRole('radio')
+      .slice(0, 2)
+      .map((radio) => radio.querySelector('img')!);
+    await Promise.all([cover.decode(), small.decode()]);
+    await expect(cover.getBoundingClientRect().height).toBe(40);
+    await expect(cover.getBoundingClientRect().width).toBe(80);
+    await expect(small.getBoundingClientRect().width).toBe(36);
+    await expect(small.getBoundingClientRect().height).toBe(18);
+    // The drawing fills the height, as it did in a square of 40px.
+    const disc = canvas.getByRole('radio', { name: 'Icon' }).querySelector('circle')!;
+    await expect(disc.getBoundingClientRect().width).toBeCloseTo(40);
+    await expect(disc.getBoundingClientRect().height).toBeCloseTo(40);
   },
 };
