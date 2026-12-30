@@ -71,7 +71,9 @@ the item it closes on opens a dialog, leaves its tooltip hidden.
 
 A tooltip is linked to its trigger as its description. `describeTrigger={false}` leaves it
 unlinked, for a tooltip that only repeats the trigger's name (an icon button's): linked, the name
-would be read twice. `IconButton`'s `tooltip` does it for you.
+would be read twice. `IconButton`'s `tooltip` does it for you. Nothing points at an unlinked tooltip,
+so it is in the page only from its opening to the end of its fade: a test looks for a closed one
+with `queryByRole` and finds none.
 
 `TooltipHelp` is the small question-mark button that opens a `Tooltip`. Its `icon` prop is `help`
 (default, a question mark named `labels.label`) or `info` (an "i" named `labels.info`, "More
