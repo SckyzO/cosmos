@@ -411,18 +411,17 @@ labels)`: the defaults, then the app's `LabelsProvider`, then the prop. A text t
   `ui/overlayA11y.tsx`), it renders inside it, so `aria-modal` doesn't hide it from assistive
   technology. It sits in fixed position next to its trigger, kept there by the
   internal `useAnchorPosition` (`packages/react/src/hooks/`): a side, an alignment, an offset,
-  re-measured on resize, on any scroll and when the trigger or the panel changes size. A panel
-  the viewport would cut on its side flips to the opposite one when that side has more room,
-  and one cut on the other axis moves back inside, 16px from the edge; a panel in view stays
-  where its placement puts it. One that fits neither above nor below moves over its trigger, and
-  one taller than the screen scrolls; the list of a field the user types in takes `keepClear`
-  instead, and holds itself to the room on its side (`--anchor-room`), so the field stays in
-  sight. A part that points at the trigger (an arrow) follows the side
-  the panel opened on (a function child of `FloatingPanel`) and subtracts `--anchor-shift`, how
-  far the panel moved. Build a new one on the internal `FloatingPanel` (`ui/FloatingPanel.tsx`),
-  never `absolute` inside the component. Its stories set `parameters: portalDocsParams.lg()` (or
-  another size) when they show it open in the docs, and query it from `document.body`, not the
-  canvas.
+  re-measured on resize, on any scroll, when the trigger or the panel changes size and when the
+  trigger moves. A panel the viewport would cut on its side flips to the opposite one when that side
+  has more room, and one cut on the other axis moves back inside, 16px from the edge; a panel in
+  view stays where its placement puts it. One that fits neither above nor below moves over its
+  trigger, and one taller than the screen scrolls; the list of a field the user types in takes
+  `keepClear` instead, and holds itself to the room on its side (`--anchor-room`), so the field
+  stays in sight. A part that points at the trigger (an arrow) follows the side the panel opened on
+  (a function child of `FloatingPanel`) and subtracts `--anchor-shift`, how far the panel moved.
+  Build a new one on the internal `FloatingPanel` (`ui/FloatingPanel.tsx`), never `absolute` inside
+  the component. Its stories set `parameters: portalDocsParams.lg()` (or another size) when they
+  show it open in the docs, and query it from `document.body`, not the canvas.
 - **One outside-click mechanism.** A mousedown outside the panel and its trigger closes it:
   `useOutsideClick` (`ui/overlayA11y.tsx`), a document listener that lets the click through to
   what is under the pointer. No full-screen click-catcher, no listener of the component's own.

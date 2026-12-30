@@ -200,27 +200,79 @@ export function anchoredStyle(
 
 type Point = { x: number; y: number };
 
-type Measures = {
-  anchor: AnchorRect;
-  viewport: BoxSize;
+type Place = { anchor: AnchorRect; viewport: BoxSize };
+
+type Measures = Place & {
   panel: BoxSize | null;
   origin: Point;
   direction: Direction;
 };
 
+const placeOf = (anchor: HTMLElement): Place => ({
+  anchor: anchor.getBoundingClientRect(),
+  // The box fixed elements are laid out in: the viewport without its scrollbars.
+  viewport: {
+    width: document.documentElement.clientWidth,
+    height: document.documentElement.clientHeight,
+  },
+});
+
 const sameSize = (a: BoxSize | null, b: BoxSize | null) =>
   a === b || (!!a && !!b && a.width === b.width && a.height === b.height);
 
-const sameMeasures = (a: Measures | null, b: Measures) =>
-  !!a &&
+// The anchor has not moved, in a viewport that has not changed.
+const samePlace = (a: Place, b: Place) =>
   a.anchor.top === b.anchor.top &&
   a.anchor.left === b.anchor.left &&
   sameSize(a.anchor, b.anchor) &&
-  sameSize(a.viewport, b.viewport) &&
+  sameSize(a.viewport, b.viewport);
+
+const sameMeasures = (a: Measures | null, b: Measures) =>
+  !!a &&
+  samePlace(a, b) &&
   sameSize(a.panel, b.panel) &&
   a.origin.x === b.origin.x &&
   a.origin.y === b.origin.y &&
   a.direction === b.direction;
+
+// A callback at each hundredth of the anchor that comes into sight or leaves it.
+const EVERY_STEP = Array.from({ length: 101 }, (_, step) => step / 100);
+
+/**
+ * Calls `onMove`, once, when `anchor` has moved from `place` by a pixel or more (a hundredth of
+ * its size for one its scroller cuts), whatever moved it, then watches no more: the caller watches
+ * the new place. The browser does the comparing, so an anchor that stays costs nothing. Returns
+ * the cleanup.
+ *
+ * It watches how much of the anchor shows in a box drawn around `place`, which any move out of it
+ * changes, and how much shows on the screen, for an anchor its scroller cuts: one that comes
+ * further into view shows as much of itself in the box as before.
+ */
+const watchPlace = (anchor: HTMLElement, place: Place, onMove: () => void) => {
+  // Without one (an app's tests in jsdom), the panel still opens, but does not follow a move.
+  if (typeof IntersectionObserver === 'undefined') return undefined;
+  const { anchor: box, viewport } = place;
+  // Whole pixels, outwards: a box a fraction too small would never hold the anchor.
+  const around = [box.top, viewport.width - box.right, viewport.height - box.bottom, box.left]
+    .map((inset) => `${-Math.floor(inset)}px`)
+    .join(' ');
+  let stopped = false;
+  const stop = () => {
+    stopped = true;
+    observers.forEach((observer) => observer.disconnect());
+  };
+  const check = () => {
+    if (stopped || samePlace(place, placeOf(anchor))) return;
+    stop();
+    onMove();
+  };
+  const observers = [around, '0px'].map(
+    (rootMargin) =>
+      new IntersectionObserver(check, { root: document, rootMargin, threshold: EVERY_STEP })
+  );
+  observers.forEach((observer) => observer.observe(anchor));
+  return stop;
+};
 
 // The viewport point the fixed position of a panel in `container` is relative to: the
 // container's padding box (its border doesn't count), or the viewport's own origin.
@@ -256,7 +308,9 @@ export type AnchorPosition = {
  * the panel, and measures them again on a window resize, on any scroll (capture phase, so a
  * scrolling container counts as much as the page) and when either changes size (a web font
  * swap, a new label, a filtered list): a border-box `ResizeObserver`, since the default
- * content box misses padding changes.
+ * content box misses padding changes. An anchor that moves and keeps its size, pushed by an error
+ * message that arrives above it, is measured again too, whichever component moved it
+ * (`watchPlace`).
  *
  * The panel opens where `placement` says, then, once measured, flips or moves to stay in the
  * viewport (see `anchoredStyle`). Closed, it keeps the last position, so a panel fading out
@@ -315,14 +369,11 @@ export function useAnchorPosition(
       setMissed(true);
       return;
     }
+    let watched: Measures | undefined;
+    let unwatch: (() => void) | undefined;
     const measure = () => {
       const next: Measures = {
-        anchor: anchor.getBoundingClientRect(),
-        // The box fixed elements are laid out in: the viewport without its scrollbars.
-        viewport: {
-          width: document.documentElement.clientWidth,
-          height: document.documentElement.clientHeight,
-        },
+        ...placeOf(anchor),
         // Layout size, which the panel's own translate doesn't change.
         panel: panel && { width: panel.offsetWidth, height: panel.offsetHeight },
         origin: originOf(container ?? undefined),
@@ -330,6 +381,11 @@ export function useAnchorPosition(
       };
       // Most scrolls happen in containers the anchor isn't in: don't re-render for nothing.
       setMeasures((prev) => (sameMeasures(prev, next) ? prev : next));
+      if (!watched || !samePlace(watched, next)) {
+        unwatch?.();
+        watched = next;
+        unwatch = watchPlace(anchor, next, measure);
+      }
     };
     measure();
     window.addEventListener('resize', measure);
@@ -341,6 +397,7 @@ export function useAnchorPosition(
       window.removeEventListener('resize', measure);
       window.removeEventListener('scroll', measure, true);
       observer.disconnect();
+      unwatch?.();
     };
   }, [open, anchorRef, followed, missed, panel, container]);
 

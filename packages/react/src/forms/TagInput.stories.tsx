@@ -1024,3 +1024,42 @@ export const OnInputChangeGivesTheTextBeingTyped: Story = {
     await expect(texts().slice(4)).toEqual(['']);
   },
 };
+
+/** An error that arrives above an open menu moves the field: the menu goes down and up with it. */
+export const MenuFollowsAFieldPushedDown: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => {
+    const [error, setError] = useState('');
+    return (
+      <div className="max-w-md space-y-4">
+        <Input label="Name" error={error} />
+        <TagInput label="Tags" suggestions={SUGGESTIONS} />
+        <button
+          type="button"
+          onClick={() => setError((shown) => (shown ? '' : 'This name is taken.'))}
+        >
+          Answer
+        </button>
+      </div>
+    );
+  },
+  play: async ({ canvas }) => {
+    // Fonts first, so a late font swap can't move the field by itself.
+    await document.fonts.ready;
+    const input = canvas.getByRole('combobox', { name: 'Tags' });
+    await userEvent.click(input);
+    const list = await page.findByRole('listbox');
+    const gap = () => list.getBoundingClientRect().top - input.getBoundingClientRect().bottom;
+    const top = input.getBoundingClientRect().top;
+    const before = gap();
+    // Not a user's click, which would close the menu: the answer comes from elsewhere.
+    const answer = canvas.getByRole('button', { name: 'Answer' });
+    answer.click();
+    await waitFor(() => expect(input.getBoundingClientRect().top).toBeGreaterThan(top + 10));
+    await waitFor(() => expect(gap()).toBeCloseTo(before, 0));
+    answer.click();
+    await waitFor(() => expect(input.getBoundingClientRect().top).toBeCloseTo(top, 0));
+    await waitFor(() => expect(gap()).toBeCloseTo(before, 0));
+    await expect(list).toBeVisible();
+  },
+};

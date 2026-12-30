@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 import { HelpCircle } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Profiler, useEffect, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import {
   bothDirections,
@@ -14,6 +14,7 @@ import {
 } from '../storybook-helpers';
 import { isFading, transitionMs } from '../storybook-motion';
 import { Button } from './Button';
+import { Drawer } from './Drawer';
 import { Dropdown } from './Dropdown';
 import { Textarea } from '../forms/Textarea';
 import { Popover, type PopoverPosition } from './Popover';
@@ -1126,5 +1127,184 @@ export const TallerThanTheScreenScrolls: Story = {
     await expect(getComputedStyle(dialog.querySelector('[aria-hidden]')!).display).toBe('none');
     dialog.scrollTop = dialog.scrollHeight;
     await expectInViewport(within(dialog).getByRole('button', { name: 'Line 30' }));
+  },
+};
+
+// A block that comes and goes on its own: nothing around it renders with it.
+const LateBlock = ({ className }: { className: string }) => {
+  const [shown, setShown] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setShown(!shown)}>
+        Toggle
+      </button>
+      {shown && <div data-testid="late" className={className} />}
+    </>
+  );
+};
+
+// Clicked by script: a user's click outside the panel would close it.
+const toggleBlock = (canvas: ReturnType<typeof within>) =>
+  canvas.getByRole('button', { name: 'Toggle' }).click();
+
+const nextFrames = async (count: number) => {
+  for (let i = 0; i < count; i++) await new Promise((done) => requestAnimationFrame(done));
+};
+
+// How far the panel is from its trigger, down and along the line.
+const gapTo = (panel: HTMLElement, trigger: HTMLElement) => {
+  const p = panel.getBoundingClientRect();
+  const t = trigger.getBoundingClientRect();
+  return { x: p.left - t.left, y: p.top - t.bottom };
+};
+
+const expectGap = (panel: HTMLElement, trigger: HTMLElement, expected: { x: number; y: number }) =>
+  waitFor(() => {
+    const gap = gapTo(panel, trigger);
+    expect(gap.x).toBeCloseTo(expected.x, 0);
+    expect(gap.y).toBeCloseTo(expected.y, 0);
+  });
+
+const rendered = fn();
+
+/**
+ * A line that another component renders pushes the trigger down, then beside, and lets it back:
+ * the panel follows. While nothing moves, the panel does not render again.
+ */
+export const FollowsATriggerMovedFromElsewhere: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="space-y-6">
+      {['h-10', 'float-start h-60 w-10'].map((className) => (
+        <section key={className} aria-label={className}>
+          <LateBlock className={className} />
+        </section>
+      ))}
+      <div className="flex justify-center">
+        <Profiler id="popover" onRender={rendered}>
+          <Popover>
+            <Popover.Trigger className="rounded-lg border px-3 py-2 text-sm">Open</Popover.Trigger>
+            <Popover.Content aria-label="Panel">
+              <p>Panel</p>
+            </Popover.Content>
+          </Popover>
+        </Profiler>
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await document.fonts.ready;
+    const trigger = canvas.getByRole('button', { name: 'Open' });
+    await userEvent.click(trigger);
+    const panel = await within(document.body).findByRole('dialog', { name: 'Panel' });
+    await nextFrames(5);
+    const before = gapTo(panel, trigger);
+    rendered.mockClear();
+    await nextFrames(20);
+    await expect(rendered).not.toHaveBeenCalled();
+    const place = () => trigger.getBoundingClientRect();
+    const { left, top } = place();
+    for (const [name, moved] of [
+      ['h-10', () => place().top > top + 10],
+      ['float-start h-60 w-10', () => Math.abs(place().left - left) > 10],
+    ] as const) {
+      const section = within(canvas.getByRole('region', { name }));
+      toggleBlock(section);
+      await waitFor(() => expect(moved(), name).toBe(true));
+      await expectGap(panel, trigger, before);
+      toggleBlock(section);
+      await waitFor(() => expect(moved(), name).toBe(false));
+      await expectGap(panel, trigger, before);
+    }
+    // Back at rest, still nothing.
+    await nextFrames(5);
+    rendered.mockClear();
+    await nextFrames(20);
+    await expect(rendered).not.toHaveBeenCalled();
+  },
+};
+
+/** In a drawer, a trigger pushed out of the part in view, then let back: the panel is there too. */
+export const FollowsATriggerPushedOutOfADrawer: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Drawer open onClose={() => {}}>
+      <Drawer.Header title="Filters" />
+      <Drawer.Body>
+        <LateBlock className="h-[200vh]" />
+        <Popover>
+          <Popover.Trigger className="block rounded-lg border px-3 py-2 text-sm">
+            Open
+          </Popover.Trigger>
+          <Popover.Content aria-label="Panel">
+            <p>Panel</p>
+          </Popover.Content>
+        </Popover>
+      </Drawer.Body>
+    </Drawer>
+  ),
+  play: async () => {
+    await document.fonts.ready;
+    const drawer = within(await within(document.body).findByRole('dialog', { name: 'Filters' }));
+    const trigger = drawer.getByRole('button', { name: 'Open' });
+    await userEvent.click(trigger);
+    const panel = await drawer.findByRole('dialog', { name: 'Panel' });
+    await nextFrames(5);
+    const before = gapTo(panel, trigger);
+    const { top } = trigger.getBoundingClientRect();
+    toggleBlock(drawer);
+    await waitFor(() =>
+      expect(trigger.getBoundingClientRect().top).toBeGreaterThan(window.innerHeight)
+    );
+    // The panel left the place it had, then settles while its trigger is out of sight.
+    await waitFor(() => expect(panel.getBoundingClientRect().top).toBeGreaterThan(top + 100));
+    await nextFrames(5);
+    toggleBlock(drawer);
+    await waitFor(() => expect(trigger.getBoundingClientRect().top).toBeCloseTo(top, 0));
+    await expectGap(panel, trigger, before);
+  },
+};
+
+/**
+ * A trigger half hidden under the edge of its scroller comes further into view when a block above
+ * it goes: the panel goes up with it.
+ */
+export const FollowsATriggerItsScrollerCuts: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="h-40 overflow-auto" data-testid="scroller">
+      <LateBlock className="h-3" />
+      <div data-testid="spacer" />
+      <Popover>
+        <Popover.Trigger className="block h-10 rounded-lg border px-3 text-sm">
+          Open
+        </Popover.Trigger>
+        <Popover.Content aria-label="Panel">
+          <p>Panel</p>
+        </Popover.Content>
+      </Popover>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await document.fonts.ready;
+    const trigger = canvas.getByRole('button', { name: 'Open' });
+    const edge = canvas.getByTestId('scroller').getBoundingClientRect().bottom;
+    toggleBlock(canvas);
+    await canvas.findByTestId('late');
+    // 20 of its 40 pixels are under the edge, more than the 12 the block gives back.
+    const room = edge - trigger.getBoundingClientRect().top - 20;
+    canvas.getByTestId('spacer').style.height = `${room}px`;
+    await expect(edge - trigger.getBoundingClientRect().top).toBeCloseTo(20, 0);
+    // Clicked by script: a user's click would scroll it into view.
+    trigger.click();
+    const panel = await within(document.body).findByRole('dialog', { name: 'Panel' });
+    await nextFrames(5);
+    const before = gapTo(panel, trigger);
+    const { top } = trigger.getBoundingClientRect();
+    // Opening it did not scroll the trigger into view.
+    await expect(edge - top).toBeCloseTo(20, 0);
+    toggleBlock(canvas);
+    await waitFor(() => expect(trigger.getBoundingClientRect().top).toBeCloseTo(top - 12, 0));
+    await expectGap(panel, trigger, before);
   },
 };
