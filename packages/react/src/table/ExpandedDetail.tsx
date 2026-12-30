@@ -1,6 +1,7 @@
 import { useRef, type ReactNode } from 'react';
 import { Fold } from '../ui/Fold';
 import { useArrival } from '../hooks/useArrival';
+import type { RowRoles } from './usePageHeader';
 
 // The detail of an expanded row, in the table and in the cards of a phone. Internal: not
 // re-exported.
@@ -22,9 +23,11 @@ export const DetailRow = ({
   id,
   open,
   colSpan,
+  roles,
   render,
 }: DetailProps & {
   colSpan: number;
+  roles: RowRoles;
 }) => {
   const ref = useRef<HTMLTableRowElement>(null);
   const { present, arrives } = useArrival(open, ref);
@@ -33,6 +36,7 @@ export const DetailRow = ({
     <tr
       ref={ref}
       id={id}
+      role={roles.row}
       // The row above joins it with no divider, also while this one folds back.
       data-detail-row
       aria-hidden={open ? undefined : true}
@@ -40,7 +44,7 @@ export const DetailRow = ({
     >
       {/* A row cannot animate its height, a block in its cell can. The padding is the block's, so
           a closed detail takes none. */}
-      <td colSpan={colSpan} className="p-0 text-sm">
+      <td role={roles.cell} colSpan={colSpan} className="p-0 text-sm">
         <Fold open={open} appear={arrives}>
           <div className="ps-15 pe-4 pt-1 pb-5">{render()}</div>
         </Fold>

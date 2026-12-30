@@ -1,6 +1,15 @@
 import { clsx } from 'clsx';
 import { Download, Search, X } from 'lucide-react';
-import { Fragment, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  Fragment,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { useLabels } from '../labels/labelsContext';
 import { ColumnHeader } from './ColumnHeader';
 import { DataTableColumnsMenu } from './DataTableColumnsMenu';
@@ -61,6 +70,7 @@ import { isRowClick, RAISE_CONTROLS, ROW_LINK } from './rowInteraction';
 import { pinEdges, pinnedCell, pinOffsets, pinStyle } from './pinned';
 import { usePinnedWidths } from './usePinnedWidths';
 import { HEADER_CLEARANCE, useHeaderClearance } from './useHeaderClearance';
+import { PAGE_BODY, PAGE_HEAD, PAGE_ROLES, PAGE_TABLE, usePageHeader } from './usePageHeader';
 import { useScrollToTopOnChange } from './useScrollToTopOnChange';
 import { TableMessage } from './TableMessage';
 import { DataTableSelectionBar } from './DataTableSelectionBar';
@@ -331,6 +341,29 @@ export type DataTableProps<T> = DataAttributes & {
    */
   scrollToTopOnChange?: boolean;
 
+  // ── Sticky header ─────────────────────────────────────────────────────────
+  /**
+   * What the header stays in view of. `'box'` (the default): the table's own box, when it has a
+   * height (`className="max-h-96"`) and its rows scroll in it. `'page'`: the page, or the nearest
+   * ancestor that scrolls (the content of a `Shell`), for a table as high as its rows. While the
+   * table is on screen the header then stays at the top, under the selection bar when rows are
+   * selected, and both leave with the last row. With `mobileLayout="cards"` below `sm` there is no
+   * header, and the bar stays alone. A table wider than its box still scrolls sideways, and the
+   * header follows, at times one frame late.
+   *
+   * With `'page'` a height has no effect, so that no row is cut. For a box on a large screen and
+   * the page on a small one, change the value with the width. An ancestor with `overflow: hidden`
+   * between the table and what scrolls (a card with rounded corners) stops the header from
+   * sticking: give it `overflow: clip`. Ignored with `virtualize`, whose rows need the box.
+   */
+  stickyHeader?: 'box' | 'page';
+  /**
+   * With `stickyHeader="page"`, how far from the top the header and the selection bar stay: the
+   * height of an app bar that covers the top of the page, in px or as a CSS length (`'4rem'`).
+   * Default 0, which is right inside a `Shell`: its top bar is outside of what scrolls.
+   */
+  stickyOffset?: number | string;
+
   // ── Sort and page ──────────────────────────────────────────────────────────
   /**
    * The sort, when controlled: `{ key, direction }` of a column, or `null` for the order of
@@ -490,7 +523,8 @@ const ALIGN_CELL = {
  * global search bar. Give the container a height (`className="max-h-96"`) to
  * scroll the rows under the header: while they scroll, the scrolling area takes
  * the keyboard focus, so the arrow keys scroll it even when no cell holds a
- * control.
+ * control. Or let the page scroll, and keep the header in view with
+ * `stickyHeader="page"`.
  */
 export const DataTable = <T,>({
   rows,
@@ -506,6 +540,8 @@ export const DataTable = <T,>({
   rowCount,
   virtualize = false,
   scrollToTopOnChange = false,
+  stickyHeader = 'box',
+  stickyOffset = 0,
   loading = false,
   loadingRows = 5,
   error = null,
@@ -606,9 +642,18 @@ export const DataTable = <T,>({
   ) : null;
 
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const scrolls = useOverflows(scrollerRef);
+  const pageHeader = stickyHeader === 'page' && !virtualize;
+  const roles: Partial<typeof PAGE_ROLES> = pageHeader ? PAGE_ROLES : {};
+  const rootRef = useRef<HTMLDivElement>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const headRef = useRef<HTMLTableSectionElement>(null);
+  const bodyRef = useRef<HTMLTableSectionElement>(null);
+  // What tells how the table scrolls sideways. With the page's header that is the header: it is
+  // where the body is, and its row stays the same one when the rows change.
+  const sidewaysRef = pageHeader ? headRef : scrollerRef;
+  const scrolls = useOverflows(sidewaysRef);
   // An edge fades where the table goes on, as the Tabs' do; not the start one under a pinned column.
-  const scrollEdges = useScrollEdges(scrollerRef);
+  const scrollEdges = useScrollEdges(sidewaysRef);
   // Pinned columns. A cell's index counts the toggle and selection columns before the data
   // columns and the action column after them; those follow the data columns' pins.
   const dataPins = columns.map((col) => col.pin);
@@ -617,9 +662,9 @@ export const DataTable = <T,>({
   // The link of a row covers its own column, which is a box of its own once that is pinned.
   const linkColumnPinned = dataPins[0] !== undefined;
   // An edge fades where the table goes on, as the Tabs' do; not under a pinned column.
-  const fade = useScrollFade(scrollerRef, { start: !hasStartPin, end: !hasEndPin });
+  const fade = useScrollFade(sidewaysRef, { start: !hasStartPin, end: !hasEndPin });
   // A region needs a name to be a landmark, and the table's own content is no name for it.
-  const region = scrolls && Boolean(ariaLabel || ariaLabelledBy);
+  const region = scrolls && !pageHeader && Boolean(ariaLabel || ariaLabelledBy);
   const [sort, setSortState] = useControllableState<DataTableSort>({
     value: sortProp,
     defaultValue: defaultSort,
@@ -834,15 +879,25 @@ export const DataTable = <T,>({
     ...(actionColumn ? [hasEndPin ? ('end' as const) : undefined] : []),
   ];
   const headRowRef = useRef<HTMLTableRowElement>(null);
-  useHeaderClearance(scrollerRef, headRowRef);
+  useHeaderClearance(scrollerRef, headRowRef, pageHeader);
   const cellWidths = usePinnedWidths(headRowRef, hasStartPin || hasEndPin, cellPins.length);
   const offsets = pinOffsets(cellWidths, cellPins);
   const edges = pinEdges(cellPins);
+  // With the page's header each row is a table of its own: its cells carry the widths of the columns.
+  const cellColumnWidths = pageHeader
+    ? [
+        ...(expandable ? [EXPAND_COLUMN_WIDTH] : []),
+        ...(selectable ? [SELECT_COLUMN_WIDTH] : []),
+        ...columns.map((c, i) => (i === 0 && firstColumnTakesTheRest ? undefined : c.width)),
+        ...(actionColumn ? [rowEditing ? EDIT_ACTION_COLUMN_WIDTH : ACTION_COLUMN_WIDTH] : []),
+      ]
+    : [];
   // The `sticky` classes and the offset of the cell at `index` (none for one that scrolls).
   const pinOf = (index: number, state?: 'idle' | 'selected' | 'open') => {
     const pinned = cellPins[index] !== undefined;
+    const width = cellColumnWidths[index];
     return {
-      style: pinStyle(offsets, index),
+      style: width ? { ...pinStyle(offsets, index), width } : pinStyle(offsets, index),
       className: pinned
         ? pinnedCell({
             head: state === undefined,
@@ -1123,6 +1178,16 @@ export const DataTable = <T,>({
 
   // The tinted toolbar with the count and the bulk actions, while a row is ticked.
   const selectionBar = selectable && selection.size > 0;
+  const footer = hasRows && (loading || !error) && showFooter;
+  usePageHeader({
+    enabled: pageHeader,
+    rootRef,
+    barRef: toolbarRef,
+    headRef,
+    bodyRef,
+    barOpen: selectionBar,
+    hasFooter: footer,
+  });
 
   const renderRow = (row: T, index: number) => {
     const key = rowKey(row);
@@ -1144,6 +1209,7 @@ export const DataTable = <T,>({
         <tr
           // The handle a host finds the row of a key by (to focus it, to scroll to it).
           data-row-key={key}
+          role={roles.row}
           // The header is row 1; a windowed table says where each drawn row sits in the whole list.
           aria-rowindex={windowed ? index + 2 : undefined}
           aria-busy={rowInEdit?.saving || undefined}
@@ -1203,6 +1269,7 @@ export const DataTable = <T,>({
         >
           {expandable && (
             <td
+              role={roles.cell}
               style={pinOf(0, cellState).style}
               className={clsx(
                 'px-2 print:hidden',
@@ -1227,6 +1294,7 @@ export const DataTable = <T,>({
           )}
           {selectable && (
             <td
+              role={roles.cell}
               style={pinOf(expandable ? 1 : 0, cellState).style}
               className={clsx(
                 'px-4 print:hidden',
@@ -1310,6 +1378,7 @@ export const DataTable = <T,>({
             return (
               <td
                 key={col.key}
+                role={roles.cell}
                 aria-busy={savingHere || undefined}
                 style={pinOf(leadCount + i, cellState).style}
                 className={clsx(
@@ -1340,6 +1409,7 @@ export const DataTable = <T,>({
           })}
           {actionColumn && (
             <td
+              role={roles.cell}
               style={pinOf(leadCount + columns.length, cellState).style}
               className={clsx(
                 'px-4 print:hidden',
@@ -1373,13 +1443,19 @@ export const DataTable = <T,>({
           )}
         </tr>
         {rowInEdit?.error && (
-          <RowEditError id={rowErrorId} message={rowInEdit.error} colSpan={columnCount} />
+          <RowEditError
+            id={rowErrorId}
+            message={rowInEdit.error}
+            colSpan={columnCount}
+            roles={roles}
+          />
         )}
         {expandable && renderExpandedRow && (
           <DetailRow
             id={detailId}
             open={isOpen}
             colSpan={columnCount}
+            roles={roles}
             render={() => renderExpandedRow(row)}
           />
         )}
@@ -1390,9 +1466,23 @@ export const DataTable = <T,>({
   return (
     <div
       {...dataAttributes}
+      ref={rootRef}
       data-density={density}
+      style={
+        pageHeader
+          ? ({
+              '--cosmos-table-top':
+                typeof stickyOffset === 'number' ? `${stickyOffset}px` : stickyOffset,
+            } as CSSProperties)
+          : undefined
+      }
       className={clsx(
-        'flex flex-col overflow-hidden',
+        'flex flex-col',
+        // `clip` cuts the corners as `hidden` does, and lets the header stick to the page. The
+        // table is as high as its rows, whatever `className` or the parent says.
+        pageHeader
+          ? 'isolate h-auto! max-h-none! min-h-auto! shrink-0! overflow-clip pb-(--cosmos-table-foot) print:pb-0'
+          : 'overflow-hidden',
         card
           ? 'rounded-2xl border border-gray-200 bg-[var(--color-bg-panel)] dark:border-gray-800'
           : undefined,
@@ -1416,7 +1506,14 @@ export const DataTable = <T,>({
       {/* Top toolbar: the search and the controls. While rows are selected a tinted row with the
           selection's count and actions on the start side takes its place: it fades in with the
           first row ticked, and out over the toolbar when the last one is cleared. */}
-      <div className="relative">
+      <div
+        ref={toolbarRef}
+        className={
+          pageHeader && selectionBar
+            ? 'sticky top-(--cosmos-table-top) z-30 bg-[var(--color-bg-panel)] print:static'
+            : 'relative'
+        }
+      >
         <DataTableSelectionBar open={selectionBar}>
           {selectionBar ? (
             <div className="bg-brand-50 dark:bg-brand-500/10 @container border-b border-gray-100 dark:border-gray-800 print:hidden">
@@ -1577,13 +1674,14 @@ export const DataTable = <T,>({
           ref={scrollerRef}
           // Focusable only while it scrolls: a scroll container with no control inside is out of
           // reach of the keyboard, and one that fits would add a tab stop that does nothing.
-          tabIndex={scrolls ? 0 : undefined}
+          tabIndex={scrolls && !pageHeader ? 0 : undefined}
           role={region ? 'region' : undefined}
           aria-label={region ? ariaLabel : undefined}
           aria-labelledby={region ? ariaLabelledBy : undefined}
-          style={fade}
+          style={pageHeader ? undefined : fade}
           className={clsx(
-            'focus-visible:focus-indicator min-h-0 flex-1 overflow-y-auto focus-visible:ring-inset',
+            !pageHeader &&
+              'focus-visible:focus-indicator min-h-0 flex-1 overflow-y-auto focus-visible:ring-inset',
             HEADER_CLEARANCE,
             // The edge fade is set inline; `!` lets paper drop it.
             'print:overflow-visible print:mask-none!',
@@ -1597,12 +1695,19 @@ export const DataTable = <T,>({
             </span>
           )}
           <table
+            role={roles.table}
             aria-label={ariaLabel}
             aria-labelledby={ariaLabelledBy}
             aria-busy={loading || undefined}
             aria-rowcount={windowed ? pageRows.length + 1 : undefined}
-            style={tableMinimum ? { minWidth: tableMinimum } : undefined}
-            className="w-full table-fixed"
+            style={
+              pageHeader
+                ? ({ '--cosmos-table-min': tableMinimum ?? 'auto' } as CSSProperties)
+                : tableMinimum
+                  ? { minWidth: tableMinimum }
+                  : undefined
+            }
+            className={clsx('w-full table-fixed', pageHeader && PAGE_TABLE)}
           >
             <colgroup>
               {expandable && (
@@ -1628,14 +1733,26 @@ export const DataTable = <T,>({
                 />
               )}
             </colgroup>
-            <thead className="sticky top-0 z-10 print:static">
+            <thead
+              ref={headRef}
+              role={roles.rowgroup}
+              // It scrolls with the body, which is the stop of the keyboard: no second one here.
+              tabIndex={pageHeader && scrolls ? -1 : undefined}
+              style={pageHeader ? fade : undefined}
+              className={clsx(
+                'z-10',
+                pageHeader ? clsx(PAGE_HEAD, 'print:mask-none!') : 'sticky top-0 print:static'
+              )}
+            >
               <tr
                 ref={headRowRef}
+                role={roles.row}
                 aria-rowindex={windowed ? 1 : undefined}
                 className="border-b border-gray-100 dark:border-gray-800"
               >
                 {expandable && (
                   <th
+                    role={roles.columnheader}
                     style={pinOf(0).style}
                     className={clsx(
                       HEADER_CELL,
@@ -1649,6 +1766,7 @@ export const DataTable = <T,>({
                 )}
                 {selectable && (
                   <th
+                    role={roles.columnheader}
                     style={pinOf(expandable ? 1 : 0).style}
                     className={clsx(
                       HEADER_CELL,
@@ -1670,6 +1788,7 @@ export const DataTable = <T,>({
                 {columns.map((col, i) => (
                   <ColumnHeader
                     key={col.key}
+                    role={roles.columnheader}
                     style={pinOf(leadCount + i).style}
                     className={pinOf(leadCount + i).className}
                     label={col.label}
@@ -1686,6 +1805,7 @@ export const DataTable = <T,>({
                 ))}
                 {actionColumn && (
                   <th
+                    role={roles.columnheader}
                     style={pinOf(leadCount + columns.length).style}
                     className={clsx(
                       HEADER_CELL,
@@ -1700,21 +1820,37 @@ export const DataTable = <T,>({
               </tr>
             </thead>
             <tbody
+              ref={bodyRef}
+              role={roles.rowgroup}
+              // The table's name, for the stop the body is while it scrolls sideways.
+              tabIndex={pageHeader && scrolls ? 0 : undefined}
+              aria-label={pageHeader && scrolls ? ariaLabel : undefined}
+              aria-labelledby={pageHeader && scrolls ? ariaLabelledBy : undefined}
+              style={pageHeader ? fade : undefined}
               inert={dimRows || undefined}
               onAnimationEnd={arrive.onAnimationEnd}
               className={clsx(
                 'divide-y divide-gray-100 dark:divide-gray-800',
+                pageHeader && PAGE_BODY,
                 dimRows ? DIMMED : UNDIMMED,
                 arrive.className
               )}
             >
               {showSkeleton ? (
                 Array.from({ length: loadingRows }, (_, i) => (
-                  <tr key={i}>
-                    {selectable && <td className={clsx('px-4 print:hidden', BODY_CELL_PADDING)} />}
+                  <tr key={i} role={roles.row}>
+                    {selectable && (
+                      <td
+                        role={roles.cell}
+                        style={pageHeader ? { width: SELECT_COLUMN_WIDTH } : undefined}
+                        className={clsx('px-4 print:hidden', BODY_CELL_PADDING)}
+                      />
+                    )}
                     {columns.map((col, c) => (
                       <td
                         key={col.key}
+                        role={roles.cell}
+                        style={pageHeader ? { width: cellColumnWidths[leadCount + c] } : undefined}
                         className={clsx(
                           'px-4',
                           BODY_CELL_PADDING,
@@ -1735,7 +1871,15 @@ export const DataTable = <T,>({
                       </td>
                     ))}
                     {actionColumn && (
-                      <td className={clsx('px-4 print:hidden', BODY_CELL_PADDING)}>
+                      <td
+                        role={roles.cell}
+                        style={
+                          pageHeader
+                            ? { width: cellColumnWidths[leadCount + columns.length] }
+                            : undefined
+                        }
+                        className={clsx('px-4 print:hidden', BODY_CELL_PADDING)}
+                      >
                         <div className="flex h-5 items-center justify-end">
                           <Sk h="h-5" w="w-12" round="rounded-lg" />
                         </div>
@@ -1744,8 +1888,8 @@ export const DataTable = <T,>({
                   </tr>
                 ))
               ) : !showRows ? (
-                <tr>
-                  <td colSpan={columnCount} className="px-4">
+                <tr role={roles.row}>
+                  <td role={roles.cell} colSpan={columnCount} className="px-4">
                     <TableMessage>
                       {error ? (
                         <ErrorState message={error} onRetry={onRetry} />
@@ -1775,10 +1919,10 @@ export const DataTable = <T,>({
             </tbody>
           </table>
         </div>
-        {dimRows && <LoadingVeil />}
+        {dimRows && <LoadingVeil sticky={pageHeader} />}
       </div>
 
-      {hasRows && (loading || !error) && showFooter && (
+      {footer && (
         <Pagination
           page={safePage}
           totalPages={totalPages}
@@ -1799,7 +1943,11 @@ export const DataTable = <T,>({
               />
             ) : undefined
           }
-          className="shrink-0 border-t border-gray-100 px-[var(--cosmos-table-inset,1rem)] py-3 dark:border-gray-800 print:hidden"
+          className={clsx(
+            'shrink-0 border-t border-gray-100 px-[var(--cosmos-table-inset,1rem)] py-3 dark:border-gray-800 print:hidden',
+            // Into the padding of the root: see `usePageHeader`.
+            pageHeader && '-mb-(--cosmos-table-foot)'
+          )}
         />
       )}
 

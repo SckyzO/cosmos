@@ -1,4 +1,5 @@
 import { useLayoutEffect, type RefObject } from 'react';
+import { pageScroller } from './pageScroller';
 
 /**
  * The classes of the scrolling area that go with `useHeaderClearance`: each row, and what it holds,
@@ -19,20 +20,28 @@ export const HEADER_CLEARANCE =
  * - the row of a link or a control reached with the keyboard comes into view whole: the browser
  *   only looks at the control, and the row shows the focus of its link on all its height.
  *
- * Written on the element: the table does not render again. `headRowRef` is the header's row.
+ * Written on the element: the table does not render again. `headRowRef` is the header's row. With
+ * `page` (`stickyHeader="page"`) the page scrolls, and what stays above the header (the offset and
+ * the selection bar) needs its room too.
  *
  * Internal to the package, not exported.
  */
 export const useHeaderClearance = (
   scrollerRef: RefObject<HTMLElement | null>,
-  headRowRef: RefObject<HTMLElement | null>
+  headRowRef: RefObject<HTMLElement | null>,
+  page: boolean
 ) => {
   useLayoutEffect(() => {
     const scroller = scrollerRef.current;
     const head = headRowRef.current;
     if (!scroller || !head) return;
     const measure = () =>
-      scroller.style.setProperty('--cosmos-table-head', `${head.offsetHeight}px`);
+      scroller.style.setProperty(
+        '--cosmos-table-head',
+        page
+          ? `calc(var(--cosmos-table-top) + var(--cosmos-table-bar, 0px) + ${head.offsetHeight}px)`
+          : `${head.offsetHeight}px`
+      );
     const onFocusIn = ({ target }: FocusEvent) => {
       // Not on a click on a link or a button: the row would move from under the pointer. A text
       // field matches however it is reached, and its row is better whole to type in.
@@ -40,10 +49,14 @@ export const useHeaderClearance = (
       const row = target.closest('tbody > tr');
       if (!row || !scroller.contains(row)) return;
       const { top, height } = row.getBoundingClientRect();
-      const under = head.getBoundingClientRect().bottom - top;
+      const headBottom = head.getBoundingClientRect().bottom;
+      const under = headBottom - top;
+      const area = page
+        ? pageScroller(scroller)
+        : { scroller, top: scroller.getBoundingClientRect().top };
       // A row higher than the room under the header stays where the browser puts its control.
-      if (under > 0 && height <= scroller.clientHeight - head.offsetHeight) {
-        scroller.scrollTop -= under;
+      if (under > 0 && height <= area.scroller.clientHeight - (headBottom - area.top)) {
+        area.scroller.scrollTop -= under;
       }
     };
     measure();
@@ -54,5 +67,5 @@ export const useHeaderClearance = (
       observer.disconnect();
       scroller.removeEventListener('focusin', onFocusIn);
     };
-  }, [scrollerRef, headRowRef]);
+  }, [scrollerRef, headRowRef, page]);
 };

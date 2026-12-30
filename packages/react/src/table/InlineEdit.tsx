@@ -4,6 +4,7 @@ import { useId, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } fr
 import { Button } from '../ui/Button';
 import type { DataTableLabels } from './labels';
 import { columnText } from './mobileCards';
+import type { RowRoles } from './usePageHeader';
 import type { CellEditor, ColumnDef } from './types';
 
 // The parts of DataTable's inline editing that draw something: the trigger of an editable cell,
@@ -262,13 +263,15 @@ export const RowEditError = ({
   id,
   message,
   colSpan,
+  roles,
 }: {
   id: string;
   message: string;
   colSpan: number;
+  roles: RowRoles;
 }) => (
-  <tr>
-    <td colSpan={colSpan} className="px-4 pb-3">
+  <tr role={roles.row}>
+    <td role={roles.cell} colSpan={colSpan} className="px-4 pb-3">
       <p
         id={id}
         role="alert"

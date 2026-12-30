@@ -29,6 +29,8 @@ export type ColumnHeaderProps = {
   className?: string;
   /** Inline style of the header cell (a pinned column's offset). */
   style?: CSSProperties;
+  /** Writes the role out, for a table whose `display` is not a table's (it can lose its roles). */
+  role?: 'columnheader';
 };
 
 const ALIGN_CLASS = {
@@ -57,6 +59,7 @@ export const ColumnHeader = ({
   labels: ownLabels,
   className,
   style,
+  role,
 }: ColumnHeaderProps) => {
   const labels = useLabels('columnHeader', COLUMN_HEADER_LABELS, ownLabels);
   const [open, setOpen] = useState(false);
@@ -70,6 +73,7 @@ export const ColumnHeader = ({
 
   return (
     <th
+      role={role}
       style={style}
       aria-sort={sortable ? ARIA_SORT[sortDir ?? 'none'] : undefined}
       data-density={density}
