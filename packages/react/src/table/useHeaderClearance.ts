@@ -1,16 +1,24 @@
 import { useLayoutEffect, type RefObject } from 'react';
 
 /**
- * Keeps what takes the focus in a scrolling area clear of its sticky header. Two parts:
+ * The classes of the scrolling area that go with `useHeaderClearance`: each row, and what it holds,
+ * is scrolled into view with room for the header above it.
+ */
+export const HEADER_CLEARANCE =
+  '[&_tbody_tr]:scroll-mt-(--cosmos-table-head) [&_tbody_tr_*]:scroll-mt-(--cosmos-table-head)';
+
+/**
+ * Keeps what takes the focus in the rows of a scrolling area clear of its sticky header. Two parts:
  *
- * - a `scroll-padding-top` as high as the header, so what the browser scrolls into view (Tab, Page
- *   Down, `scrollIntoView`) stops under the header and not behind it. The height follows the
- *   density, the text size and a title on two lines, hence a measure;
+ * - `--cosmos-table-head`, the height of the header, which `HEADER_CLEARANCE` gives the rows as a
+ *   scroll margin: what the browser scrolls into view (Tab, `scrollIntoView`) stops under the header
+ *   and not behind it. The height follows the density, the text size and a title on two lines, hence
+ *   a measure. Not a `scroll-padding` on the area: the header's own controls would be in the padded
+ *   part, and Chromium scrolls the rows away to clear one that takes the focus;
  * - the row of a link or a control reached with the keyboard comes into view whole: the browser
  *   only looks at the control, and the row shows the focus of its link on all its height.
  *
- * Written on the element: nothing drawn depends on it, so the table does not render again.
- * `headRowRef` is the header's row.
+ * Written on the element: the table does not render again. `headRowRef` is the header's row.
  *
  * Internal to the package, not exported.
  */
@@ -22,11 +30,11 @@ export const useHeaderClearance = (
     const scroller = scrollerRef.current;
     const head = headRowRef.current;
     if (!scroller || !head) return;
-    const measure = () => {
-      scroller.style.scrollPaddingTop = `${head.offsetHeight}px`;
-    };
+    const measure = () =>
+      scroller.style.setProperty('--cosmos-table-head', `${head.offsetHeight}px`);
     const onFocusIn = ({ target }: FocusEvent) => {
-      // Not on a click: the row would move from under the pointer.
+      // Not on a click on a link or a button: the row would move from under the pointer. A text
+      // field matches however it is reached, and its row is better whole to type in.
       if (!(target instanceof Element) || !target.matches(':focus-visible')) return;
       const row = target.closest('tbody > tr');
       if (!row || !scroller.contains(row)) return;

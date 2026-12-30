@@ -60,7 +60,7 @@ import { rowInitials, triggerId } from './editing';
 import { isRowClick, RAISE_CONTROLS, ROW_LINK } from './rowInteraction';
 import { pinEdges, pinnedCell, pinOffsets, pinStyle } from './pinned';
 import { usePinnedWidths } from './usePinnedWidths';
-import { useHeaderClearance } from './useHeaderClearance';
+import { HEADER_CLEARANCE, useHeaderClearance } from './useHeaderClearance';
 import { useScrollToTopOnChange } from './useScrollToTopOnChange';
 import { TableMessage } from './TableMessage';
 import { DataTableSelectionBar } from './DataTableSelectionBar';
@@ -1584,6 +1584,7 @@ export const DataTable = <T,>({
           style={fade}
           className={clsx(
             'focus-visible:focus-indicator min-h-0 flex-1 overflow-y-auto focus-visible:ring-inset',
+            HEADER_CLEARANCE,
             // The edge fade is set inline; `!` lets paper drop it.
             'print:overflow-visible print:mask-none!',
             // The wrapper hides too; the scroller keeps its own, which the cards' stories read.
