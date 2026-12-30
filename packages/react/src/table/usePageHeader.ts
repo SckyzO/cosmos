@@ -33,8 +33,11 @@ export const PAGE_CARDS =
  * The width of a column as a cell states it. `em` and `ch` are those of the table, as on a `<col>`:
  * a header cell and a body cell do not have the same text size.
  */
-export const cellWidth = (width: string | undefined) =>
-  width?.replace(/(\d*\.?\d+)(em|ch)\b/g, 'calc($1 * var(--cosmos-table-$2))');
+export const cellWidth = (width: string | undefined) => {
+  // One digit is enough to tell `2em` from `2rem`, and a long number costs nothing.
+  const atTable = width?.replace(/(\d)(em|ch)\b/g, '$1 * var(--cosmos-table-$2)');
+  return atTable === width ? width : `calc(${atTable})`;
+};
 
 /** Written out: a table that is not laid out as one can lose its roles. */
 export const PAGE_ROLES = {
