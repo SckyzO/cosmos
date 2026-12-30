@@ -73,7 +73,13 @@ export type TableProps = ComponentProps<'table'> & {
    * backgrounds; a row's hover or stripe shows on the pinned cell too.
    */
   stickyFirstColumn?: boolean;
-  /** Classes for the wrapper that draws the border and scrolls horizontally. */
+  /**
+   * Whether the table draws its own frame: the border, the rounded corners and the panel
+   * background. `false` drops them, for a table that sits in a card of the host's, which is expected
+   * to bring a `--color-bg-panel` background and corners that clip. Default `true`.
+   */
+  card?: boolean;
+  /** Classes for the wrapper that draws the frame and scrolls horizontally. */
   containerClassName?: string;
 };
 
@@ -121,6 +127,7 @@ export const Table = ({
   striped = false,
   stickyHeader = false,
   stickyFirstColumn = false,
+  card = true,
   containerClassName,
   className,
   children,
@@ -145,7 +152,9 @@ export const Table = ({
         aria-labelledby={scrolls ? namedBy : undefined}
         style={fade}
         className={clsx(
-          'focus-visible:focus-indicator max-w-full rounded-2xl border border-gray-200 bg-[var(--color-bg-panel)] focus-visible:ring-inset dark:border-gray-800',
+          'focus-visible:focus-indicator max-w-full focus-visible:ring-inset',
+          card &&
+            'rounded-2xl border border-gray-200 bg-[var(--color-bg-panel)] dark:border-gray-800',
           stickyHeader ? 'overflow-auto' : 'overflow-x-auto',
           containerClassName
         )}
