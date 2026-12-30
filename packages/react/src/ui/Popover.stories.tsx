@@ -1301,6 +1301,8 @@ export const FollowsATriggerItsScrollerCuts: Story = {
     await nextFrames(5);
     const before = gapTo(panel, trigger);
     const { top } = trigger.getBoundingClientRect();
+    // Opening it did not scroll the trigger into view.
+    await expect(edge - top).toBeCloseTo(20, 0);
     toggleBlock(canvas);
     await waitFor(() => expect(trigger.getBoundingClientRect().top).toBeCloseTo(top - 12, 0));
     await expectGap(panel, trigger, before);

@@ -239,9 +239,10 @@ const sameMeasures = (a: Measures | null, b: Measures) =>
 const EVERY_STEP = Array.from({ length: 101 }, (_, step) => step / 100);
 
 /**
- * Calls `onMove`, once, when `anchor` has moved from `place` by a pixel or more, whatever moved
- * it, then watches no more: the caller watches the new place. The browser does the comparing, so
- * an anchor that stays costs nothing. Returns the cleanup.
+ * Calls `onMove`, once, when `anchor` has moved from `place` by a pixel or more (a hundredth of
+ * its size for one its scroller cuts), whatever moved it, then watches no more: the caller watches
+ * the new place. The browser does the comparing, so an anchor that stays costs nothing. Returns
+ * the cleanup.
  *
  * It watches how much of the anchor shows in a box drawn around `place`, which any move out of it
  * changes, and how much shows on the screen, for an anchor its scroller cuts: one that comes
