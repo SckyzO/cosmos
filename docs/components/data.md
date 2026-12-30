@@ -422,7 +422,8 @@ reader, and the card sets it in capitals and hyphenates it. On a card with `href
 is one link or button, `labelTrailing` must hold nothing that takes the focus: in development the card
 warns once when it does. `labelTrailingPosition="end"` sets it at the end of the label's row instead,
 before the icon chip: the age of the data against the card's edge. The label then takes the room
-left and wraps before it does.
+left and wraps before it does. `labelTrailingPosition="end-wrap"` sets it there too while both fit,
+and under the label in a card too narrow for both, so a short label is not broken in two.
 
 ```tsx
 <KpiCard

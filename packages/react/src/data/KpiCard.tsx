@@ -30,8 +30,11 @@ export type KpiCardIntent = Intent;
  */
 export type KpiCardVariant = 'outline' | 'tinted' | 'solid';
 
-/** Where `labelTrailing` goes: right after the label, or at the end of the label's row. */
-export type KpiCardLabelTrailingPosition = 'inline' | 'end';
+/**
+ * Where `labelTrailing` goes: right after the label, at the end of the label's row, or at that end
+ * while both fit and under the label when they do not.
+ */
+export type KpiCardLabelTrailingPosition = 'inline' | 'end' | 'end-wrap';
 
 /** Where the `chart` goes: under the delta, or at the end of the line beside the value. */
 export type KpiCardChartPosition = 'bottom' | 'end';
@@ -56,7 +59,9 @@ export type KpiCardProps = DataAttributes & {
   /**
    * Where `labelTrailing` goes. `inline` (default) is right after the label, on its line. `end` sets
    * it at the end of the label's row, before the `icon`: the age of the data against the card's
-   * edge. The label takes the room left and wraps before it does.
+   * edge. The label takes the room left and wraps before it does. `end-wrap` sets it there too, and
+   * under the label in a card too narrow for both: the label then breaks only when it does not fit
+   * on a line of its own.
    */
   labelTrailingPosition?: KpiCardLabelTrailingPosition;
   value: ReactNode;
@@ -330,6 +335,7 @@ export const KpiCard = ({
     </Slot>
   );
   const trailingEnd = labelTrailingPosition === 'end';
+  const trailingEndWrap = labelTrailingPosition === 'end-wrap';
   const trailing = (
     <span
       ref={trailingRef}
@@ -343,7 +349,8 @@ export const KpiCard = ({
       <span className="flex items-center justify-between gap-3">
         <span
           className={clsx(
-            'flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1',
+            'flex min-w-0 flex-wrap items-center gap-y-1',
+            trailingEndWrap ? 'flex-1 justify-between gap-x-3' : 'gap-x-1.5',
             trailingEnd && 'flex-1'
           )}
         >
