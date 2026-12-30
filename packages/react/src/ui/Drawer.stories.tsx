@@ -1917,6 +1917,59 @@ export const InitialFocusOnTheTitleChecks: Story = {
   },
 };
 
+/**
+ * `titleRef` reaches the heading of a drawer that stays open while its content moves to another
+ * item: the focus goes back to the title, which is no Tab stop, and Tab goes on from there. It
+ * works with `initialFocus="title"` and without.
+ */
+const NextIssueDrawer = ({ initialFocus }: Pick<DrawerProps, 'initialFocus'>) => {
+  const [host, setHost] = useState('c042');
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  return (
+    <Drawer open onClose={() => {}} initialFocus={initialFocus}>
+      <Drawer.Header title={`${host}: disk full`} titleRef={titleRef} />
+      <Drawer.Body>
+        <Button size="sm">Take it</Button>
+        <Button
+          size="sm"
+          onClick={() => {
+            setHost('c043');
+            titleRef.current?.focus();
+          }}
+        >
+          Next issue
+        </Button>
+      </Drawer.Body>
+    </Drawer>
+  );
+};
+
+const checkNextIssue = async () => {
+  const dialog = within(await within(document.body).findByRole('dialog', { name: /disk full/ }));
+  await userEvent.click(dialog.getByRole('button', { name: 'Next issue' }));
+  const title = dialog.getByRole('heading', { name: 'c043: disk full' });
+  await expect(title).toHaveFocus();
+  await expect(title).toHaveAttribute('tabindex', '-1');
+  await userEvent.tab();
+  await expect(dialog.getByRole('button', { name: 'Take it' })).toHaveFocus();
+};
+
+export const TitleRefFocusesTheTitleChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <NextIssueDrawer />,
+  play: checkNextIssue,
+};
+
+export const TitleRefWithInitialFocusChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <NextIssueDrawer initialFocus="title" />,
+  play: async () => {
+    const title = await within(document.body).findByRole('heading', { name: 'c042: disk full' });
+    await waitFor(() => expect(title).toHaveFocus());
+    await checkNextIssue();
+  },
+};
+
 /** The description of `Drawer.Header` is the drawer's accessible description, as in `Modal`. */
 export const HeaderDescriptionDescribesTheDrawerChecks: Story = {
   tags: ['!dev', '!autodocs'],
