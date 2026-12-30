@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState, type RefObject } from 'react';
+import { observeContent } from './observeContent';
 
 /**
  * Whether the element's content overflows its box, so that it scrolls. Measured before the first
@@ -23,12 +24,7 @@ export const useOverflows = (
       );
     // The ResizeObserver's first report comes after paint; measure now so the first frame is right.
     measure();
-    const observer = new ResizeObserver(measure);
-    for (const n of nodes) {
-      observer.observe(n);
-      for (const child of n.children) observer.observe(child);
-    }
-    return () => observer.disconnect();
+    return observeContent(node, also?.current, measure);
   }, [ref, also]);
   return overflows;
 };

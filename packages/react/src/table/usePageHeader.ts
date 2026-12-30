@@ -1,4 +1,5 @@
 import { useLayoutEffect, type RefObject } from 'react';
+import { observeContent } from '../hooks/observeContent';
 
 // `stickyHeader="page"` of a DataTable. Internal: not re-exported.
 //
@@ -110,29 +111,37 @@ export const useSidewaysSync = (
     // Its own, not the one of a table around this one.
     const extend = (el: HTMLElement, width: number) =>
       el.style.setProperty('--cosmos-table-extent', `${width}px`);
-    extend(head, 0);
-    extend(body, 0);
-    const follow = (from: HTMLElement, to: HTMLElement) => () => {
-      const echo = given.get(from) === from.scrollLeft;
-      given.delete(from);
-      if (echo || to.scrollLeft === from.scrollLeft) return;
+    const bring = (to: HTMLElement, from: HTMLElement) => {
+      if (to.scrollLeft === from.scrollLeft) return;
       to.scrollLeft = from.scrollLeft;
-      // Its content is narrower: it gets the room it lacks, and gives it back at the start.
+      // Its content is narrower: it gets the room it lacks.
       if (Math.abs(to.scrollLeft - from.scrollLeft) >= 1) {
         extend(to, from.scrollWidth);
         to.scrollLeft = from.scrollLeft;
-      } else if (from.scrollLeft === 0) {
-        extend(from, 0);
-        extend(to, 0);
       }
       given.set(to, to.scrollLeft);
     };
+    const follow = (from: HTMLElement, to: HTMLElement) => () => {
+      const echo = given.get(from) === from.scrollLeft;
+      given.delete(from);
+      if (!echo) bring(to, from);
+    };
+    // Other rows or columns: each is as wide as its content again, and the wider of the two leads.
+    const settle = () => {
+      extend(head, 0);
+      extend(body, 0);
+      if (head.scrollWidth > body.scrollWidth) bring(body, head);
+      else bring(head, body);
+    };
     const onHead = follow(head, body);
     const onBody = follow(body, head);
-    head.scrollLeft = body.scrollLeft;
+    settle();
+    // Before `useOverflows` and `useScrollEdges`, which measure what this leaves.
+    const stop = observeContent(head, body, settle);
     head.addEventListener('scroll', onHead, { passive: true });
     body.addEventListener('scroll', onBody, { passive: true });
     return () => {
+      stop();
       head.removeEventListener('scroll', onHead);
       body.removeEventListener('scroll', onBody);
     };

@@ -1,5 +1,6 @@
 import { useEffect, useState, type RefObject } from 'react';
 import { directionOf, type Direction } from './direction';
+import { observeContent } from './observeContent';
 import { scrollEdges } from './scrollEdges';
 
 /**
@@ -38,15 +39,11 @@ export const useScrollEdges = (
       );
     };
     measure();
-    const observer = new ResizeObserver(measure);
-    for (const n of nodes) {
-      n.addEventListener('scroll', measure, { passive: true });
-      observer.observe(n);
-      for (const child of n.children) observer.observe(child);
-    }
+    for (const n of nodes) n.addEventListener('scroll', measure, { passive: true });
+    const stop = observeContent(node, also?.current, measure);
     return () => {
       for (const n of nodes) n.removeEventListener('scroll', measure);
-      observer.disconnect();
+      stop();
     };
   }, [ref, also]);
   return edges;
