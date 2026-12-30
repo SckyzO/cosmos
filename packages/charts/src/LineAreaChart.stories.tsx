@@ -39,6 +39,7 @@ import {
   tooltipRows,
   hoverPlot,
 } from './storybook-recharts';
+import { seriesColor } from './theme';
 
 const HOURS = ['00h', '03h', '06h', '09h', '12h', '15h', '18h', '21h', '24h'];
 const WEEKS = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W10', 'W11', 'W12'];
@@ -948,6 +949,47 @@ export const PaletteSkipsTheAccentHue: Story = {
         expect(strokes).not.toContain(resolveColor('#14b8a6'));
         expect(strokes).toContain(resolveColor('#d946ef'));
       });
+    } finally {
+      if (previous === null) html.removeAttribute('data-accent');
+      else html.setAttribute('data-accent', previous);
+    }
+  },
+};
+
+/** A mark of the app painted with `seriesColor(1)` has the color of the second line, whatever the accent. */
+export const SeriesColorMatchesTheLines: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: MultiSeries.args,
+  render: (args) => (
+    <>
+      <LineAreaChart {...args} />
+      <span
+        data-testid="mark"
+        style={{ display: 'block', width: 12, height: 12, background: seriesColor(1) }}
+      />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const mark = within(canvasElement).getByTestId('mark');
+    const colors = () => ({
+      mark: resolveColor(getComputedStyle(mark).backgroundColor),
+      line: resolveColor(seriesStrokes(canvasElement)[1]),
+    });
+    const html = document.documentElement;
+    const previous = html.getAttribute('data-accent');
+    const seen: string[] = [];
+    try {
+      // The second hue is cyan, which the cyan accent leaves out.
+      for (const accent of [null, 'cyan']) {
+        if (accent === null) html.removeAttribute('data-accent');
+        else html.setAttribute('data-accent', accent);
+        await waitFor(() => {
+          expect(seriesStrokes(canvasElement)).toHaveLength(3);
+          expect(colors().mark).toBe(colors().line);
+        });
+        seen.push(colors().mark);
+      }
+      await expect(seen[0]).not.toBe(seen[1]);
     } finally {
       if (previous === null) html.removeAttribute('data-accent');
       else html.setAttribute('data-accent', previous);
