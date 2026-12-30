@@ -9,7 +9,11 @@ Storybook: [DataTable](https://sckyzo.github.io/cosmos/?path=/docs/tables-datata
 `DataTable` sorts, filters, searches and paginates its rows. Give it a height
 (`className="max-h-96"`) and the rows scroll under the header, in an area the
 keyboard can focus and scroll while it overflows; `aria-label` or
-`aria-labelledby` names the table, and that area as a region. For a short
+`aria-labelledby` names the table, and that area as a region. A row reached with
+the keyboard stops under the header, never behind it. `scrollToTopOnChange` takes
+the rows back to the first one when the page, the page size, "Show all", the sort,
+the search or a filter changes; new `rows` alone, as a refresh brings, move
+nothing. It is off by default. For a short
 read-only table, compose the table primitives instead: `Table`, `TableCaption`,
 `TableHead`, `TableBody`, `TableFoot`, `TableRow`, `TableHeaderCell` and
 `TableCell` render the native elements with the Cosmos styling and no logic.
@@ -54,7 +58,8 @@ row click. `RowActionsMenu` is the ⋮ button and menu of a row, for
 `renderRowAction`: give it `Menu.Item`s, a destructive one with
 `intent="danger"`. A table wider than its box (a narrow screen, many columns) scrolls
 sideways, and the edge that has more content fades; `Table`'s `stickyFirstColumn` pins its
-first column (`DataTable` pins columns with `pin`, below). `TableIdentityCell`, `TableIdCell`, `TableDescriptionCell` and
+first column (`DataTable` pins columns with `pin`, below). In a card of yours, `card={false}`
+drops the border, the corners and the background of either one, so there is no frame in a frame. `TableIdentityCell`, `TableIdCell`, `TableDescriptionCell` and
 `TableAmountCell` are the cells tables keep rebuilding. `TableAmountCell` is an `Amount` (see
 [Data](data.md)) with a plus in front of a gain, so it writes a figure like the rest of the page.
 
@@ -90,7 +95,10 @@ row action on the first line, then a label/value pair per other column
 gets a "Sort by" select for the sortable columns and, when a column is
 filterable, a "Filters" button with the number of values filtered: it opens a
 bottom sheet with the filter of each filterable column, "Clear all" and "Show n
-rows", and sets the same `filters` as the column headers, controlled or not. The
+rows", and sets the same `filters` as the column headers, controlled or not.
+With `selectable`, `cardsSelectAll` puts a "Select all rows" checkbox above the
+cards, for the one of the table's header: it selects the rows that the search and
+the filters keep, on every page. It is off by default. The
 default, `scroll`, keeps the table and scrolls it sideways when the box is
 narrower than its columns need. A column with a length for `width` (`'120px'`)
 keeps it; one with a percentage or no width is never drawn narrower than its
@@ -106,8 +114,10 @@ button and, under 1152px of bar, the others fold into an "Actions" menu; the
 toolbar buttons go icon-only and the search narrows under 1360px; under 640px
 the bar wraps to two lines, and the actions go under the count when they don't
 fit beside it; with `mobileLayout="cards"` on a phone each action is
-an icon button named by its `label`. `bulkActions(selectedRows)` still renders
-any node after them, as given at every width. While rows are selected the
+an icon button named by its `label`. `bulkActions(selectedRows, hiddenCount)`
+still renders any node after them, as given at every width: the selection keeps
+the rows that a search or a filter hides, and `hiddenCount` says how many of them
+are out of sight. While rows are selected the
 toolbar's Export follows them ("Export 3" downloads those rows, in the table's
 sort order, and `onExport` gets their keys as `selection`); with none selected it
 exports the filtered rows. The bar of the count and the actions fades in and slides 4px
