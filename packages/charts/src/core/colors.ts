@@ -33,7 +33,11 @@ const SERIES_TOKENS = [
  */
 export const SERIES = SERIES_TOKENS.map((name, i) => token(name, SERIES_FALLBACKS[i]));
 
-/** The color of series `index`: `colors[index]` when given (cycling), the palette otherwise. */
+/**
+ * The color the charts give series `index` (0 is the first): `colors[index]` when given (cycling),
+ * the palette otherwise. A palette color is a CSS variable with its hex fallback, so a legend or a
+ * mark painted with it follows the theme and the accent as the chart does.
+ */
 export const seriesColor = (index: number, colors?: readonly string[]): string =>
   colors?.length ? colors[index % colors.length] : SERIES[index % SERIES.length];
 

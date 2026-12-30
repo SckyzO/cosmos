@@ -166,7 +166,9 @@ test('the CJS and ESM entries expose the same exports', () => {
   const out = execFileSync(process.execPath, ['-e', script], { encoding: 'utf8' });
   const { cjs, esm } = JSON.parse(out);
   expect(cjs).toEqual(esm);
-  expect(esm).toEqual(expect.arrayContaining(['DonutChart', 'Sparkline', 'LineAreaChart']));
+  expect(esm).toEqual(
+    expect.arrayContaining(['DonutChart', 'Sparkline', 'LineAreaChart', 'seriesColor'])
+  );
   // What went with ApexCharts.
   for (const name of ['useChartTheme', 'useDarkMode', 'escapeHtml', 'tooltipHtml']) {
     expect(esm).not.toContain(name);
