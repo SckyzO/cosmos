@@ -3,9 +3,11 @@ import { ChevronRight } from 'lucide-react';
 import { Fragment, useId, useMemo, useState, type CSSProperties } from 'react';
 import { RelativeTime } from '../data/RelativeTime';
 import { useControllableState } from '../hooks/useControllableState';
+import { useCutText } from '../hooks/useCutText';
 import { useLabels } from '../labels/labelsContext';
 import { CodeBlock } from '../ui/CodeBlock';
 import { Fold } from '../ui/Fold';
+import { Tooltip } from '../ui/Tooltip';
 import {
   countStatuses,
   countsText,
@@ -172,6 +174,44 @@ const CheckName = ({
     </button>
   );
 
+// The target of a row. From 48rem it keeps one line, and one that is cut shows the whole of it in a
+// tooltip, on hover and on focus: only then is it a tab stop. The text is whole in the page either
+// way, so a screen reader reads it there and the tooltip is not linked to it.
+const RowTarget = ({ target }: { target: string }) => {
+  const [ref, cut] = useCutText(target);
+  const text = (
+    <span
+      ref={ref}
+      tabIndex={cut ? 0 : undefined}
+      className={clsx(
+        '@min-[48rem]:block @min-[48rem]:truncate',
+        cut && 'focus-visible:focus-indicator rounded-sm focus-visible:ring-inset'
+      )}
+    >
+      <bdi>{target}</bdi>
+    </span>
+  );
+  return (
+    <span className="min-w-0 font-mono text-xs break-all text-[var(--color-text-secondary)] @min-[30rem]:@max-[48rem]:me-2">
+      {cut ? (
+        <Tooltip
+          block
+          describeTrigger={false}
+          content={
+            <span className="font-mono break-all">
+              <bdi>{target}</bdi>
+            </span>
+          }
+        >
+          {text}
+        </Tooltip>
+      ) : (
+        text
+      )}
+    </span>
+  );
+};
+
 // The output of a check, unfolding under it. The space above it is inside the fold, so a closed
 // output takes none: a row adds it as padding, a card as the gap its flex column would leave
 // (`-mt-1.5` takes the gap back while it is folded).
@@ -240,13 +280,7 @@ const CheckRow = ({ check, open, onToggle, outputId, now, highlight }: CheckProp
       {/* The target and the message: stacked under 30rem, one wrapping line under the name at the
           middle width, and the columns of the row from 48rem (the wrapper steps aside). */}
       <div className="flex min-w-0 flex-col gap-1.5 @min-[30rem]:@max-[48rem]:col-span-3 @min-[30rem]:@max-[48rem]:col-start-2 @min-[30rem]:@max-[48rem]:row-start-2 @min-[30rem]:@max-[48rem]:block @min-[48rem]:contents">
-        {check.target ? (
-          <span className="font-mono text-xs break-all text-[var(--color-text-secondary)] @min-[30rem]:@max-[48rem]:me-2 @min-[48rem]:truncate">
-            <bdi>{check.target}</bdi>
-          </span>
-        ) : (
-          <Dash />
-        )}
+        {check.target ? <RowTarget target={check.target} /> : <Dash />}
         {check.message ? (
           <span className="min-w-0 break-words">
             <bdi>{check.message}</bdi>

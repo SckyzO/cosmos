@@ -64,7 +64,9 @@ nothing in it is `UNKNOWN`.
   `ssh_check_ram_ecc_errors`. Each row is its own grid, so the column grows to that width whenever
   the row has room, sharing the free space with the target, and the message gets what is left: set
   it only when the names need it. A name wider than its column wraps after `_`, `-` and `.`, and
-  breaks inside a word only as a last resort; its text and accessible name do not change. `highlightedChecks` marks checks by id, whatever the `sort`: those of a group
+  breaks inside a word only as a last resort; its text and accessible name do not change. From 48rem
+  the target keeps one line: one that is cut becomes a tab stop, and a tooltip shows the whole of it
+  on hover and on focus. `highlightedChecks` marks checks by id, whatever the `sort`: those of a group
   the reader points at beside the list. A row takes a bar at its start and a tint, a card a frame and
   the tint, and a screen reader hears "Highlighted" (`labels.highlighted`). The layout
   follows the list's own width: under 30rem (a phone) each check's fields stack; from 30rem to 48rem

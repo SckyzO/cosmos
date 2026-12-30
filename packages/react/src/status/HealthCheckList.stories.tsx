@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Card } from '../ui/Card';
 import { DescriptionList } from '../data/DescriptionList';
 import {
@@ -22,6 +22,7 @@ import {
   expectTextContrastOnTint,
   inEachTheme,
   mobileViewport,
+  tooltipReading,
 } from '../storybook-helpers';
 import { InEachDensity, expectDensitySteps } from '../storybook-density';
 import {
@@ -1081,5 +1082,101 @@ export const HighlightFollowsTheReadingDirection: Story = {
       expect(start, dir).toBe('0px');
       expect(parseFloat(end), dir).toBeGreaterThan(0);
     }
+  },
+};
+
+// ── Cut targets ─────────────────────────────────────────────────────────────
+
+const SHORT_TARGET = 'tcp 10.0.0.1:22';
+const LONG_TARGET = 'check_http --host api.example.test --uri /v1/status --expect 200';
+const OTHER_TARGET = 'check_http --host api.example.test --uri /v1/ready --expect 204';
+
+const TARGET_CHECKS = [
+  { id: 'short', name: 'SSH', status: 'OK' as const, target: SHORT_TARGET, message: 'Open' },
+  { id: 'status', name: 'Status', status: 'OK' as const, target: LONG_TARGET, message: '200' },
+  { id: 'ready', name: 'Ready', status: 'WARN' as const, target: OTHER_TARGET, message: '503' },
+];
+
+/**
+ * From 48rem wide the target keeps one line, and a longer one is cut. A tooltip then gives the whole
+ * of it, on hover and on keyboard focus: here two probes that read the same until the cut.
+ */
+export const LongTargets: Story = {
+  decorators: [inWideList],
+  args: { groups: undefined, checks: TARGET_CHECKS },
+  play: async ({ canvasElement }) => {
+    const cut = await waitFor(() => {
+      const target = canvasElement.querySelector<HTMLElement>('[tabindex="0"]');
+      if (!target) throw new Error('no cut target yet');
+      return target;
+    });
+    cut.focus();
+  },
+};
+
+const focusableTargets = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll('[tabindex="0"]')).map((target) => target.textContent);
+
+/** A cut target is a tab stop that shows the whole of it; one that fits adds none. */
+export const CutTargetIsReadFromTheKeyboard: Story = {
+  tags: ['!dev', '!autodocs'],
+  decorators: [inWideList],
+  args: { groups: undefined, checks: TARGET_CHECKS },
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(focusableTargets(canvasElement)).toEqual([LONG_TARGET, OTHER_TARGET])
+    );
+    await userEvent.tab();
+    const target = document.activeElement as HTMLElement;
+    await expect(target).toHaveTextContent(LONG_TARGET);
+    await expect(target.scrollWidth).toBeGreaterThan(target.clientWidth);
+    await expectFocusRing(target, { inset: true });
+    await waitFor(() => expect(tooltipReading(LONG_TARGET)).toBeVisible());
+    await userEvent.tab();
+    await waitFor(() => expect(tooltipReading(OTHER_TARGET)).toBeVisible());
+    // Past the last cut target, nothing else takes the focus in the list.
+    await userEvent.tab();
+    await expect(canvasElement.contains(document.activeElement)).toBe(false);
+  },
+};
+
+/**
+ * The tab stop follows the cut: it goes when the list narrows and the target wraps, comes back with
+ * the width, and goes again when the target gets short with the width unchanged.
+ */
+export const TheTabStopFollowsTheCut: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => {
+    const [width, setWidth] = useState('60rem');
+    const [target, setTarget] = useState(LONG_TARGET);
+    return (
+      <>
+        <button type="button" onClick={() => setWidth('40rem')}>
+          Narrow
+        </button>
+        <button type="button" onClick={() => setWidth('60rem')}>
+          Widen
+        </button>
+        <button type="button" onClick={() => setTarget(SHORT_TARGET)}>
+          Shorten
+        </button>
+        <div data-testid="box" style={{ width }}>
+          <HealthCheckList checks={[{ ...TARGET_CHECKS[1]!, target }]} />
+        </div>
+      </>
+    );
+  },
+  play: async ({ canvas }) => {
+    const box = canvas.getByTestId('box');
+    const press = (name: string) => userEvent.click(canvas.getByRole('button', { name }));
+    await waitFor(() => expect(focusableTargets(box)).toEqual([LONG_TARGET]));
+    await press('Narrow');
+    await waitFor(() => expect(focusableTargets(box)).toEqual([]));
+    await expect(within(box).getByText(LONG_TARGET)).toBeVisible();
+    await press('Widen');
+    await waitFor(() => expect(focusableTargets(box)).toEqual([LONG_TARGET]));
+    await press('Shorten');
+    await waitFor(() => expect(focusableTargets(box)).toEqual([]));
+    await expect(within(box).getByText(SHORT_TARGET)).toBeVisible();
   },
 };
