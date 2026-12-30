@@ -110,6 +110,27 @@ test('the button recipe is public, its icon sizes are not, and Button keeps its 
   }
 });
 
+// Which tabs are mounted is only known in the browser: the server takes a panel to have its tab, so
+// the page it sends already has the roles.
+test('a Tabs.Panel is a tabpanel named by its tab in the HTML of the server', () => {
+  const script = `
+    const { createElement: h } = require('react');
+    const { renderToString } = require('react-dom/server');
+    const { Tabs } = require(${JSON.stringify(cjs)});
+    console.log(renderToString(
+      h(Tabs, { defaultValue: 'hosts' },
+        h(Tabs.List, null, h(Tabs.Trigger, { value: 'hosts' }, 'Hosts')),
+        h(Tabs.Panel, { value: 'hosts' }, 'Rows'))
+    ));
+  `;
+  const html = execFileSync(process.execPath, ['-e', script], { encoding: 'utf8', cwd: pkgDir });
+  const tab = /<button[^>]* id="([^"]+)"/.exec(html)?.[1];
+  const panel = /<div[^>]*role="tabpanel"[^>]*>/.exec(html)?.[0];
+  expect(tab).toBeDefined();
+  expect(panel).toContain(`aria-labelledby="${tab}"`);
+  expect(panel).toContain('tabindex="0"');
+});
+
 test('no class name is escaped in the built files, where Tailwind reads them', () => {
   expectNoEscapedClass(pkgDir);
 });
