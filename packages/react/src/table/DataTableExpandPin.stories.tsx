@@ -716,3 +716,73 @@ export const LoadingRowsKeepTheToggleColumn: Story = {
     }
   },
 };
+
+/**
+ * While the first rows load, the placeholders of a pinned column stay under its header when the
+ * table is scrolled sideways, those of the toggle, the checkbox and the action included: in both
+ * directions, with the header of the box and of the page.
+ */
+export const PinnedLoadingRowsStayUnderTheirHeaders: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <>
+      {(['ltr', 'rtl'] as const).map((dir) => (
+        <div key={dir} dir={dir} data-direction={dir} className="mb-4 max-w-3xl">
+          {(['box', 'page'] as const).map((stickyHeader) => (
+            <DataTable
+              key={stickyHeader}
+              // A table that scrolls is a named region: each needs its own name.
+              aria-label={`${stickyHeader} ${dir}`}
+              rows={[]}
+              columns={pinnedColumns}
+              rowKey={(r) => r.host}
+              loading
+              loadingRows={2}
+              selectable
+              stickyHeader={stickyHeader}
+              renderExpandedRow={detail}
+              renderRowAction={() => null}
+            />
+          ))}
+        </div>
+      ))}
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const side = directionBox(canvasElement, dir);
+      for (const header of ['box', 'page'] as const) {
+        const at = `${header} ${dir}`;
+        const table = within(side).getByRole('table', { name: at });
+        const scroller = header === 'box' ? scrollerOf(table) : table.querySelector('tbody')!;
+        await expect(scroller.scrollWidth - scroller.clientWidth, at).toBeGreaterThan(200);
+        scrollAlong(scroller, 150);
+        const heads = [...table.querySelectorAll('thead th')];
+        const last = heads.length - 1;
+        const frame = box(scroller);
+        for (const row of table.querySelectorAll('tbody > tr')) {
+          const cells = [...row.children];
+          await expect(cells.length, at).toBe(heads.length);
+          // The header of the page follows the rows a frame later.
+          await waitFor(() =>
+            cells.forEach((cell, i) => {
+              expect(Math.abs(startOffset(cell, heads[i]!)), `${at}, start of ${i}`).toBeLessThan(
+                1
+              );
+              expect(Math.abs(endOffset(cell, heads[i]!)), `${at}, end of ${i}`).toBeLessThan(1);
+            })
+          );
+          // Toggle, checkbox and host at the start edge, status and action at the end one.
+          await expect(startEdge(box(cells[0]!), side), at).toBe(startEdge(frame, side));
+          await expect(endEdge(box(cells[last]!), side), at).toBe(endEdge(frame, side));
+          // The shadow of the pinned edges too, and the columns between them did scroll.
+          await waitFor(() => expect(casts(cells[2]!), `${at}, start shadow`).toBe(true));
+          await waitFor(() => expect(casts(cells[last - 1]!), `${at}, end shadow`).toBe(true));
+          await expect(startEdge(box(cells[3]!), side), at).toBeLessThan(
+            endEdge(box(cells[2]!), side)
+          );
+        }
+      }
+    }
+  },
+};
