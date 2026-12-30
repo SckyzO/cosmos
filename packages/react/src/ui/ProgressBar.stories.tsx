@@ -527,6 +527,87 @@ export const SegmentColorsChecks: Story = {
   },
 };
 
+const RARE = [
+  { label: 'Up', value: 9855, intent: 'success' },
+  { label: 'Down', value: 1, intent: 'danger' },
+] satisfies ProgressBarSegment[];
+
+/**
+ * One node down out of 9,856 is less than a pixel: the first bar hides what its legend counts.
+ * `minSegmentWidth` keeps a part that is not zero in sight, and takes the room from the others.
+ */
+export const SegmentsMinWidth: Story = {
+  render: () => (
+    <div className="max-w-md space-y-5">
+      <ProgressBar aria-label="In proportion" max={9856} legend segments={RARE} />
+      <ProgressBar
+        aria-label="At least 4px"
+        max={9856}
+        legend
+        minSegmentWidth={4}
+        segments={RARE}
+      />
+    </div>
+  ),
+};
+
+/**
+ * With a least width both parts show, from either edge, and fill the track without going over it.
+ * Off by default, a part of zero is still not drawn, and a least width with no room gives way.
+ */
+export const SegmentsMinWidthChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () =>
+    bothDirections(() => (
+      <div className="w-80">
+        <ProgressBar aria-label="Default" max={9856} segments={RARE} />
+        <ProgressBar aria-label="Least" max={9856} minSegmentWidth={4} segments={RARE} />
+        <ProgressBar
+          aria-label="Rest"
+          max={9856}
+          minSegmentWidth={4}
+          segments={[
+            { label: 'Up', value: 5000 },
+            { label: 'Down', value: 1 },
+            { label: 'None', value: 0 },
+          ]}
+        />
+        <ProgressBar
+          aria-label="Crowded"
+          max={12}
+          minSegmentWidth={60}
+          segments={Array.from({ length: 12 }, (_, i) => ({ label: `Part ${i}`, value: 1 }))}
+        />
+      </div>
+    )),
+  play: async ({ canvasElement }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const box = within(directionBox(canvasElement, dir));
+      const read = (name: string) => {
+        const bar = box.getByRole('progressbar', { name });
+        const parts = partsOf(bar);
+        return { bar, parts, widths: parts.map((el) => el.getBoundingClientRect().width) };
+      };
+      await expect(read('Default').widths[1], dir).toBeLessThan(1);
+
+      const least = read('Least');
+      await expect(least.widths[1], dir).toBeCloseTo(4, 1);
+      const track = least.bar.getBoundingClientRect().width;
+      await expect(least.widths[0]! + least.widths[1]! + 2, dir).toBeCloseTo(track, 0);
+      await expect(endOffset(least.parts[1]!, least.bar), dir).toBeCloseTo(0, 1);
+
+      const rest = read('Rest');
+      await expect(rest.parts, dir).toHaveLength(2);
+      await expect(rest.widths[1], dir).toBeCloseTo(4, 1);
+
+      const crowded = read('Crowded');
+      await expect(crowded.parts, dir).toHaveLength(12);
+      for (const width of crowded.widths) await expect(width).toBeCloseTo((track - 22) / 12, 1);
+      await expect(endOffset(crowded.parts[11]!, crowded.bar), dir).toBeCloseTo(0, 0);
+    }
+  },
+};
+
 // ── Steps ────────────────────────────────────────────────────────────────────
 
 /** A run of six equal steps, two of them done. */

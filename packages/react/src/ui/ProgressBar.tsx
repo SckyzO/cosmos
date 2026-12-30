@@ -64,6 +64,7 @@ export type SingleProgressBarProps = ProgressBarBaseProps & {
   legend?: undefined;
   free?: undefined;
   steps?: undefined;
+  minSegmentWidth?: undefined;
 };
 
 /** A bar split in parts that share the track, in order, 2px apart. */
@@ -73,6 +74,13 @@ export type SegmentedProgressBarProps = ProgressBarBaseProps & {
    * is cut off, and the host shows the overflow itself ("112%").
    */
   segments: ProgressBarSegment[];
+  /**
+   * The least width of a part that is not zero, in pixels: one node down out of 9,856 is less than a
+   * pixel and vanishes, `minSegmentWidth={4}` keeps it in sight. The room comes from the other parts,
+   * so the bar stays full and is no longer in exact proportion. When the track has no room for that
+   * many, the parts share it equally. Default `0`: in proportion.
+   */
+  minSegmentWidth?: number;
   /** Where to render the total %. Default `none`. */
   label?: Exclude<ProgressBarLabel, 'inside'>;
   /** A row of swatch, label and value under the bar, with what is left on the track. Default `false`. */
@@ -112,6 +120,7 @@ export type SteppedProgressBarProps = Omit<ProgressBarBaseProps, 'max'> & {
   indeterminate?: undefined;
   legend?: undefined;
   free?: undefined;
+  minSegmentWidth?: undefined;
 };
 
 export type ProgressBarProps =
@@ -259,6 +268,7 @@ const SegmentedProgressBar = ({
   segments,
   max = 100,
   size = 'md',
+  minSegmentWidth = 0,
   label = 'none',
   labelContent,
   legend = false,
@@ -273,6 +283,13 @@ const SegmentedProgressBar = ({
     segments.map((s) => s.value),
     max
   );
+  // Held to an equal share of the track less its 2px gaps, or the parts would run past its end.
+  const drawn = fit.segments.filter(({ value }) => value > 0).length;
+  const gaps = drawn - 1 + (fit.rest > 0 ? 1 : 0);
+  const minWidth =
+    minSegmentWidth > 0
+      ? `min(${minSegmentWidth}px, (100% - ${gaps} * 0.125rem) / ${drawn})`
+      : undefined;
   const freeLabel = free?.label ?? labels.free;
   const freeText = free?.valueLabel ?? String(fit.rest);
   const showFree = fit.rest > 0;
@@ -307,6 +324,7 @@ const SegmentedProgressBar = ({
                 style={{
                   flexGrow: value,
                   flexBasis: 0,
+                  minWidth,
                   ...segmentPaint(segments[index]).style,
                 }}
                 className={clsx(
