@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState, type ComponentProps } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from '../ui/Button';
+import { Card } from '../ui/Card';
 import { directionBox, mobileViewport, scrollAlong } from '../storybook-helpers';
+import { SectionCard } from '../templates/SectionCard';
 import { DataTable } from './DataTable';
 import { hostColumns, makeHosts, patchColumns, withPins, type Host } from './storybook-fixtures';
 
@@ -31,7 +33,11 @@ const SELECTED = new Set(HOSTS.slice(10, 13).map((r) => r.host));
 type HostsProps = Partial<ComponentProps<typeof DataTable<Host>>>;
 
 /** A page with an app bar over its top, a table, and room to scroll past it. */
-const Page = ({ width, ...props }: HostsProps & { width?: number }) => (
+const Page = ({
+  width,
+  inside = (table) => table,
+  ...props
+}: HostsProps & { width?: number; inside?: (table: ReactNode) => ReactNode }) => (
   <div
     data-page
     className="h-112 overflow-y-auto rounded-lg border border-[var(--color-border)]"
@@ -45,19 +51,21 @@ const Page = ({ width, ...props }: HostsProps & { width?: number }) => (
       Inventory
     </div>
     <div className="p-4">
-      <DataTable
-        aria-label="Hosts"
-        rows={HOSTS}
-        columns={columns}
-        rowKey={(r) => r.host}
-        selectable
-        defaultSearchValue=""
-        defaultPageSize={25}
-        stickyHeader="page"
-        stickyOffset={APP_BAR}
-        bulkActionItems={[{ key: 'drain', label: 'Drain', onClick: () => {} }]}
-        {...props}
-      />
+      {inside(
+        <DataTable
+          aria-label="Hosts"
+          rows={HOSTS}
+          columns={columns}
+          rowKey={(r) => r.host}
+          selectable
+          defaultSearchValue=""
+          defaultPageSize={25}
+          stickyHeader="page"
+          stickyOffset={APP_BAR}
+          bulkActionItems={[{ key: 'drain', label: 'Drain', onClick: () => {} }]}
+          {...props}
+        />
+      )}
       <div style={{ height: 600 }} />
     </div>
   </div>
@@ -665,5 +673,54 @@ export const CardsKeepTheBarChecks: Story = {
     page.scrollTop = 900;
     await waitFor(() => expect(Math.abs(rect(bar).top - lineOf(page))).toBeLessThan(1));
     await expect(canvasElement.querySelector('thead')!.getClientRects()).toHaveLength(0);
+  },
+};
+
+const CARDS: Record<string, (table: ReactNode) => ReactNode> = {
+  'flush card': (table) => (
+    <SectionCard title="Flush card" flush>
+      {table}
+    </SectionCard>
+  ),
+  'halo card': (table) => (
+    <SectionCard title="Halo card" flush halo accent="brand" footer="30 hosts">
+      {table}
+    </SectionCard>
+  ),
+  'folding card': (table) => (
+    <SectionCard title="Folding card" flush collapsible>
+      {table}
+    </SectionCard>
+  ),
+  card: (table) => <Card padding="none">{table}</Card>,
+};
+
+/** In a card, the header stays with the page too: the card cuts at its corners and scrolls nothing. */
+export const StaysInACardChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <>
+      {Object.entries(CARDS).map(([name, inside]) => (
+        <div key={name} data-card={name} className="mb-4">
+          <Page aria-label={`Hosts, ${name}`} inside={inside} defaultSelection={SELECTED} />
+        </div>
+      ))}
+    </>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const check = async (name: string) => {
+      const parts = partsOf(canvasElement.querySelector<HTMLElement>(`[data-card="${name}"]`)!);
+      await scrollTo(parts, parts.row(12));
+      const bar = rect(parts.bar());
+      await expect(Math.abs(bar.top - lineOf(parts.page)), `${name}, bar`).toBeLessThan(1);
+      await expect(Math.abs(rect(parts.head).top - bar.bottom), `${name}, header`).toBeLessThan(2);
+    };
+    for (const name of Object.keys(CARDS)) await check(name);
+    // Folded and unfolded again.
+    const toggle = canvas.getByRole('button', { name: /Folding card/ });
+    await userEvent.click(toggle);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(toggle);
+    await check('folding card');
   },
 };
