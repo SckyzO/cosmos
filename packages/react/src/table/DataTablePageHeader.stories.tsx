@@ -479,6 +479,35 @@ export const EachPageScrollsAsFarAsItsRowsChecks: Story = {
   },
 };
 
+/** The same rows, with a cell that gets too wide and is not any more, as a column shown and hidden. */
+export const ACellThatChangesIsMeasuredChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: function Render() {
+    const [long, setLong] = useState(false);
+    return (
+      <>
+        <Button size="sm" onClick={() => setLong(!long)}>
+          Change
+        </Button>
+        <Page columns={longOn(long ? [HOSTS[0]!.host] : [])} />
+      </>
+    );
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const { head, body } = partsOf(canvasElement);
+    const change = () => userEvent.click(canvas.getByRole('button', { name: 'Change' }));
+    await expect(body).not.toHaveAttribute('tabindex');
+    await change();
+    await waitFor(() => expect(body).toHaveAttribute('tabindex', '0'));
+    scrollAlong(body, body.scrollWidth);
+    await waitFor(() => expect(head.scrollLeft).toBe(body.scrollLeft));
+    await expect(Math.abs(head.scrollLeft)).toBeGreaterThan(100);
+    await change();
+    await waitFor(() => expect(head.scrollWidth).toBe(head.clientWidth));
+    await waitFor(() => expect(body).not.toHaveAttribute('tabindex'));
+  },
+};
+
 /** New rows that keep the wide one leave the reader where they were, at the end. */
 export const NewRowsKeepThePlaceChecks: Story = {
   tags: ['!dev', '!autodocs'],
