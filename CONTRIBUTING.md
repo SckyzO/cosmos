@@ -411,7 +411,8 @@ labels)`: the defaults, then the app's `LabelsProvider`, then the prop. A text t
   `ui/overlayA11y.tsx`), it renders inside it, so `aria-modal` doesn't hide it from assistive
   technology. It sits in fixed position next to its trigger, kept there by the
   internal `useAnchorPosition` (`packages/react/src/hooks/`): a side, an alignment, an offset,
-  re-measured on resize, on any scroll and when the trigger or the panel changes size. A panel
+  re-measured on resize, on any scroll, when the trigger or the panel changes size and when the
+  trigger moves. A panel
   the viewport would cut on its side flips to the opposite one when that side has more room,
   and one cut on the other axis moves back inside, 16px from the edge; a panel in view stays
   where its placement puts it. One that fits neither above nor below moves over its trigger, and
