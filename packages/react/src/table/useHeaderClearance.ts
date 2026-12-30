@@ -2,10 +2,11 @@ import { useLayoutEffect, type RefObject } from 'react';
 
 /**
  * The classes of the scrolling area that go with `useHeaderClearance`: each row, and what it holds,
- * is scrolled into view with room for the header above it.
+ * is scrolled into view with room for the header above it. Not the header of a table in an expanded
+ * row: it stays in place in its own area, whose rows would scroll away.
  */
 export const HEADER_CLEARANCE =
-  '[&_tbody_tr]:scroll-mt-(--cosmos-table-head) [&_tbody_tr_*]:scroll-mt-(--cosmos-table-head)';
+  '[&_tbody_tr]:scroll-mt-(--cosmos-table-head) [&_tbody_tr_*]:scroll-mt-(--cosmos-table-head) [&_tbody_tr_thead_*]:scroll-mt-0';
 
 /**
  * Keeps what takes the focus in the rows of a scrolling area clear of its sticky header. Two parts:
