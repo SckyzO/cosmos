@@ -16,6 +16,7 @@ import { isFading, tokenMs, transitionMs } from '../storybook-motion';
 import { Tooltip, TooltipHelp, type TooltipProps } from './Tooltip';
 import { SectionCard } from '../templates/SectionCard';
 import { Button } from './Button';
+import { IconButton } from './IconButton';
 import { Modal } from './Modal';
 import { LabelsProvider } from '../labels/LabelsProvider';
 
@@ -221,6 +222,63 @@ export const NameTooltipDescribesNothingChecks: Story = {
     await expect(page.getByRole('tooltip')).toHaveTextContent('Search');
     await expect(trigger).not.toHaveAttribute('aria-describedby');
     await expect(trigger).toHaveAccessibleDescription('');
+  },
+};
+
+/**
+ * A tooltip nothing points at is in the page only from its opening to the end of its fade, in a
+ * modal too. One that describes its trigger stays while closed, for `aria-describedby` to read.
+ */
+export const UnlinkedTooltipLeavesThePageChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: { settleMotion: false },
+  render: () => (
+    <Modal open onClose={() => {}} ariaLabel="Racks">
+      <div className="flex gap-3 p-12">
+        <Tooltip content="Rack 7" describeTrigger={false}>
+          <Button size="sm">R07</Button>
+        </Tooltip>
+        <Tooltip content="Removes the rack">
+          <Button size="sm">Remove</Button>
+        </Tooltip>
+      </div>
+    </Modal>
+  ),
+  play: async () => {
+    const unlinked = () => page.queryByText('Rack 7');
+    const trigger = await page.findByRole('button', { name: 'R07' });
+    const linked = page.getByRole('button', { name: 'Remove' });
+    await expect(linked).toHaveAccessibleDescription('Removes the rack');
+
+    (document.activeElement as HTMLElement | null)?.blur();
+    await waitFor(() => expect(unlinked()).toBeNull());
+    await userEvent.hover(trigger);
+    await waitFor(() => expect(unlinked()).toBeVisible());
+    await userEvent.unhover(trigger);
+    // Still there while it fades, gone after.
+    await expect(unlinked()).toBeInTheDocument();
+    await waitFor(() => expect(unlinked()).toBeNull());
+    await expect(linked).toHaveAccessibleDescription('Removes the rack');
+  },
+};
+
+/** The same on the page itself, for an `IconButton` whose tooltip shows its own name. */
+export const NameTooltipLeavesThePageChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Wrap>
+      <IconButton aria-label="Search" tooltip>
+        <Search />
+      </IconButton>
+    </Wrap>
+  ),
+  play: async ({ canvas }) => {
+    const tip = () => page.queryByRole('tooltip', { hidden: true });
+    await expect(tip()).toBeNull();
+    await userEvent.hover(canvas.getByRole('button', { name: 'Search' }));
+    await waitFor(() => expect(tip()).toBeVisible());
+    await userEvent.unhover(canvas.getByRole('button', { name: 'Search' }));
+    await waitFor(() => expect(tip()).toBeNull());
   },
 };
 
