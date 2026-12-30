@@ -452,6 +452,60 @@ export const AWideCellScrollsBothChecks: Story = {
   },
 };
 
+const longOn = (hosts: string[]) => [
+  { ...columns[0]!, render: (r: Host) => (hosts.includes(r.host) ? LONG.repeat(3) : r.host) },
+  columns[1]!,
+];
+
+/** Pages with and without a cell too wide: the scroll, the stop and the fade are those of each. */
+export const EachPageScrollsAsFarAsItsRowsChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <Page columns={longOn([HOSTS[0]!.host, HOSTS[25]!.host])} defaultPageSize={10} />,
+  play: async ({ canvas, canvasElement }) => {
+    const { head, body } = partsOf(canvasElement);
+    const next = () => userEvent.click(canvas.getByRole('button', { name: /^next/i }));
+    await expect(body).toHaveAttribute('tabindex', '0');
+    scrollAlong(body, body.scrollWidth);
+    await waitFor(() => expect(head.scrollLeft).toBe(body.scrollLeft));
+    await expect(Math.abs(head.scrollLeft)).toBeGreaterThan(100);
+    await next();
+    await waitFor(() => expect(head.scrollWidth).toBe(head.clientWidth));
+    await expect(body.scrollWidth).toBe(body.clientWidth);
+    await waitFor(() => expect(body).not.toHaveAttribute('tabindex'));
+    await expect(getComputedStyle(body).maskImage).toBe('none');
+    await next();
+    await waitFor(() => expect(body).toHaveAttribute('tabindex', '0'));
+    await expect(getComputedStyle(body).maskImage).not.toBe('none');
+  },
+};
+
+/** New rows that keep the wide one leave the reader where they were, at the end. */
+export const NewRowsKeepThePlaceChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: function Render() {
+    const [count, setCount] = useState(5);
+    return (
+      <>
+        <Button size="sm" onClick={() => setCount(8)}>
+          More rows
+        </Button>
+        <Page columns={longOn([HOSTS[0]!.host])} rows={HOSTS.slice(0, count)} />
+      </>
+    );
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const { head, body } = partsOf(canvasElement);
+    scrollAlong(body, body.scrollWidth);
+    await waitFor(() => expect(head.scrollLeft).toBe(body.scrollLeft));
+    const at = body.scrollLeft;
+    await userEvent.click(canvas.getByRole('button', { name: 'More rows' }));
+    await waitFor(() => expect(body.children).toHaveLength(8));
+    await new Promise((done) => setTimeout(done, 100));
+    await expect(body.scrollLeft).toBe(at);
+    await expect(head.scrollLeft).toBe(at);
+  },
+};
+
 /** Widths in any unit: a column is as wide in the header as in the rows, and as in the box. */
 export const ColumnWidthUnitsChecks: Story = {
   tags: ['!dev', '!autodocs'],
