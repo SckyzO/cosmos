@@ -70,7 +70,16 @@ import { isRowClick, RAISE_CONTROLS, ROW_LINK } from './rowInteraction';
 import { pinEdges, pinnedCell, pinOffsets, pinStyle } from './pinned';
 import { usePinnedWidths } from './usePinnedWidths';
 import { HEADER_CLEARANCE, useHeaderClearance } from './useHeaderClearance';
-import { PAGE_BODY, PAGE_HEAD, PAGE_ROLES, PAGE_TABLE, usePageHeader } from './usePageHeader';
+import {
+  PAGE_BODY,
+  PAGE_CARDS,
+  PAGE_HEAD,
+  PAGE_ROLES,
+  PAGE_TABLE,
+  cellWidth,
+  usePageHeader,
+  useSidewaysSync,
+} from './usePageHeader';
 import { useScrollToTopOnChange } from './useScrollToTopOnChange';
 import { TableMessage } from './TableMessage';
 import { DataTableSelectionBar } from './DataTableSelectionBar';
@@ -652,9 +661,12 @@ export const DataTable = <T,>({
   // What tells how the table scrolls sideways. With the page's header that is the header: it is
   // where the body is, and its row stays the same one when the rows change.
   const sidewaysRef = pageHeader ? headRef : scrollerRef;
-  const scrolls = useOverflows(sidewaysRef);
+  // ... unless something runs out of a cell of the body.
+  const alsoRef = pageHeader ? bodyRef : undefined;
+  useSidewaysSync(pageHeader, headRef, bodyRef);
+  const scrolls = useOverflows(sidewaysRef, alsoRef);
   // An edge fades where the table goes on, as the Tabs' do; not the start one under a pinned column.
-  const scrollEdges = useScrollEdges(sidewaysRef);
+  const scrollEdges = useScrollEdges(sidewaysRef, alsoRef);
   // Pinned columns. A cell's index counts the toggle and selection columns before the data
   // columns and the action column after them; those follow the data columns' pins.
   const dataPins = columns.map((col) => col.pin);
@@ -663,7 +675,7 @@ export const DataTable = <T,>({
   // The link of a row covers its own column, which is a box of its own once that is pinned.
   const linkColumnPinned = dataPins[0] !== undefined;
   // An edge fades where the table goes on, as the Tabs' do; not under a pinned column.
-  const fade = useScrollFade(sidewaysRef, { start: !hasStartPin, end: !hasEndPin });
+  const fade = useScrollFade(sidewaysRef, { start: !hasStartPin, end: !hasEndPin, also: alsoRef });
   // A region needs a name to be a landmark, and the table's own content is no name for it.
   const region = scrolls && !pageHeader && Boolean(ariaLabel || ariaLabelledBy);
   const [sort, setSortState] = useControllableState<DataTableSort>({
@@ -889,7 +901,9 @@ export const DataTable = <T,>({
     ? [
         ...(expandable ? [EXPAND_COLUMN_WIDTH] : []),
         ...(selectable ? [SELECT_COLUMN_WIDTH] : []),
-        ...columns.map((c, i) => (i === 0 && firstColumnTakesTheRest ? undefined : c.width)),
+        ...columns.map((c, i) =>
+          i === 0 && firstColumnTakesTheRest ? undefined : cellWidth(c.width)
+        ),
         ...(actionColumn ? [rowEditing ? EDIT_ACTION_COLUMN_WIDTH : ACTION_COLUMN_WIDTH] : []),
       ]
     : [];
@@ -1177,13 +1191,14 @@ export const DataTable = <T,>({
 
   // The tinted toolbar with the count and the bulk actions, while a row is ticked.
   const selectionBar = selectable && selection.size > 0;
+  // The body of the page's header is what scrolls sideways: only its rows are out of reach while
+  // they reload, or the reader who scrolls it would lose their place.
+  const inertRow = (pageHeader && dimRows) || undefined;
   const footer = hasRows && (loading || !error) && showFooter;
   usePageHeader({
     enabled: pageHeader,
     rootRef,
     barRef: toolbarRef,
-    headRef,
-    bodyRef,
     barOpen: selectionBar,
     hasFooter: footer,
   });
@@ -1209,6 +1224,7 @@ export const DataTable = <T,>({
           // The handle a host finds the row of a key by (to focus it, to scroll to it).
           data-row-key={key}
           role={roles.row}
+          inert={inertRow}
           // The header is row 1; a windowed table says where each drawn row sits in the whole list.
           aria-rowindex={windowed ? index + 2 : undefined}
           aria-busy={rowInEdit?.saving || undefined}
@@ -1447,6 +1463,7 @@ export const DataTable = <T,>({
             message={rowInEdit.error}
             colSpan={columnCount}
             roles={roles}
+            inert={inertRow}
           />
         )}
         {expandable && renderExpandedRow && (
@@ -1455,6 +1472,7 @@ export const DataTable = <T,>({
             open={isOpen}
             colSpan={columnCount}
             roles={roles}
+            inert={inertRow}
             render={() => renderExpandedRow(row)}
           />
         )}
@@ -1470,8 +1488,9 @@ export const DataTable = <T,>({
       style={
         pageHeader
           ? ({
-              '--cosmos-table-top':
-                typeof stickyOffset === 'number' ? `${stickyOffset}px` : stickyOffset,
+              '--cosmos-table-top': Number.isFinite(Number(stickyOffset))
+                ? `${stickyOffset}px`
+                : stickyOffset,
             } as CSSProperties)
           : undefined
       }
@@ -1662,6 +1681,7 @@ export const DataTable = <T,>({
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledBy}
           labels={labels}
+          className={pageHeader ? PAGE_CARDS : undefined}
         />
       )}
 
@@ -1737,11 +1757,8 @@ export const DataTable = <T,>({
               role={roles.rowgroup}
               // It scrolls with the body, which is the stop of the keyboard: no second one here.
               tabIndex={pageHeader && scrolls ? -1 : undefined}
-              style={pageHeader ? fade : undefined}
-              className={clsx(
-                'z-10',
-                pageHeader ? clsx(PAGE_HEAD, 'print:mask-none!') : 'sticky top-0 print:static'
-              )}
+              // No fade at its edges as the rows have: those that pass under it would show there.
+              className={clsx('z-10', pageHeader ? PAGE_HEAD : 'sticky top-0 print:static')}
             >
               <tr
                 ref={headRowRef}
@@ -1826,7 +1843,7 @@ export const DataTable = <T,>({
               aria-label={pageHeader && scrolls ? ariaLabel : undefined}
               aria-labelledby={pageHeader && scrolls ? ariaLabelledBy : undefined}
               style={pageHeader ? fade : undefined}
-              inert={dimRows || undefined}
+              inert={(dimRows && !pageHeader) || undefined}
               onAnimationEnd={arrive.onAnimationEnd}
               className={clsx(
                 'divide-y divide-gray-100 dark:divide-gray-800',

@@ -8,15 +8,19 @@ const EDGE = '1.5rem';
  * to scroll to: a hint that the content goes on. The start edge is the right-hand one where the
  * element reads right to left. `undefined` while it all fits, and until the
  * first measure. `start: false` or `end: false` leaves that edge alone (a column pinned there).
- * Measured by `useScrollEdges`.
+ * Measured by `useScrollEdges`, which takes `also`.
  *
  * Internal to the package, not exported.
  */
 export const useScrollFade = (
   ref: RefObject<HTMLElement | null>,
-  { start: fadeStart = true, end: fadeEnd = true }: { start?: boolean; end?: boolean } = {}
+  {
+    start: fadeStart = true,
+    end: fadeEnd = true,
+    also,
+  }: { start?: boolean; end?: boolean; also?: RefObject<HTMLElement | null> } = {}
 ): CSSProperties | undefined => {
-  const edges = useScrollEdges(ref);
+  const edges = useScrollEdges(ref, also);
   const start = fadeStart && edges.start;
   const end = fadeEnd && edges.end;
   if (!start && !end) return undefined;

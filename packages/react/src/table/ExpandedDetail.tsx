@@ -24,10 +24,12 @@ export const DetailRow = ({
   open,
   colSpan,
   roles,
+  inert,
   render,
 }: DetailProps & {
   colSpan: number;
   roles: RowRoles;
+  inert?: boolean;
 }) => {
   const ref = useRef<HTMLTableRowElement>(null);
   const { present, arrives } = useArrival(open, ref);
@@ -37,6 +39,7 @@ export const DetailRow = ({
       ref={ref}
       id={id}
       role={roles.row}
+      inert={inert}
       // The row above joins it with no divider, also while this one folds back.
       data-detail-row
       aria-hidden={open ? undefined : true}

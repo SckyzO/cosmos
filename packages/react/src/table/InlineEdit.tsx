@@ -264,13 +264,15 @@ export const RowEditError = ({
   message,
   colSpan,
   roles,
+  inert,
 }: {
   id: string;
   message: string;
   colSpan: number;
   roles: RowRoles;
+  inert?: boolean;
 }) => (
-  <tr role={roles.row}>
+  <tr role={roles.row} inert={inert}>
     <td role={roles.cell} colSpan={colSpan} className="px-4 pb-3">
       <p
         id={id}

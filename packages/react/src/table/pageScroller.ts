@@ -6,8 +6,10 @@
  */
 export const pageScroller = (element: Element): { scroller: Element; top: number } => {
   const page = document.scrollingElement ?? document.documentElement;
-  for (let el = element.parentElement; el && el !== document.body; el = el.parentElement) {
-    if (el === page) break;
+  // The window takes the overflow of <body> for its own, unless <html> has one.
+  const bodyScrolls = getComputedStyle(document.documentElement).overflowY !== 'visible';
+  for (let el = element.parentElement; el && el !== page; el = el.parentElement) {
+    if (el === document.body && !bodyScrolls) break;
     if (/auto|scroll/.test(getComputedStyle(el).overflowY)) {
       return { scroller: el, top: el.getBoundingClientRect().top + el.clientTop };
     }
