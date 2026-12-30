@@ -232,6 +232,43 @@ export const LinkedRowIsClearOfTheHeaderChecks: Story = {
   },
 };
 
+/**
+ * A control of the header that takes the focus, from the keyboard or when its menu closes, leaves the
+ * rows where they are.
+ */
+export const HeaderControlsLeaveTheRowsInPlaceChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <Hosts selectable rowHref={(r) => `#${r.host}`} />,
+  play: async ({ canvas }) => {
+    const table = canvas.getByRole('table', { name: 'Hosts' });
+    const scroller = scrollerOf(table);
+    const row = table.querySelectorAll<HTMLElement>('tbody tr')[8]!;
+    row.querySelector<HTMLElement>('input')!.focus();
+    scroller.scrollTop = 200;
+    const controls = table.querySelectorAll<HTMLElement>('thead :is(button, input)');
+    await expect(controls.length).toBeGreaterThan(2);
+    for (const control of [...controls].reverse()) {
+      control.focus();
+      await expect(control).toHaveFocus();
+      await expect(scroller.scrollTop, control.getAttribute('aria-label') ?? '').toBe(200);
+    }
+    const filter = canvas.getByRole('button', { name: 'Filter Datacenter' });
+    await userEvent.click(filter);
+    await within(document.body).findAllByRole('checkbox', { name: 'PAR-1' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(filter).toHaveFocus());
+    await expect(scroller.scrollTop, 'filter closed').toBe(200);
+    // A host that scrolls to a row finds it under the header, not behind it.
+    row.scrollIntoView({ block: 'start' });
+    await expect(
+      Math.abs(
+        row.getBoundingClientRect().top -
+          table.querySelector('thead')!.getBoundingClientRect().bottom
+      )
+    ).toBeLessThanOrEqual(1);
+  },
+};
+
 const MESSAGES = {
   error: { rows: [], error: 'The inventory did not answer', onRetry: () => {} },
   empty: { rows: [], emptyTitle: 'No hosts', emptyDescription: 'None is declared yet.' },
