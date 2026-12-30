@@ -224,8 +224,12 @@ export type DataTableProps<T> = DataAttributes & {
    * Nodes shown in the selection bar while rows are selected, after `bulkActionItems`. Receives
    * the selected rows. They stay as given at every width: use `bulkActionItems` for actions that
    * fold into a menu when the bar runs out of room.
+   *
+   * The selection keeps the rows that the search or a filter hides, and `selectedRows` holds them.
+   * `hiddenCount` is how many of them are hidden now, to say so before acting on rows out of sight.
+   * With `manual` the table hides no row, so it is 0.
    */
-  bulkActions?: (selectedRows: T[]) => ReactNode;
+  bulkActions?: (selectedRows: T[], hiddenCount: number) => ReactNode;
   /**
    * The bulk actions as data, for a bar that adapts: the first is a button and, when the bar is
    * narrower than 1152px, the others fold into an "Actions" menu; with `mobileLayout="cards"` on a
@@ -1436,7 +1440,7 @@ export const DataTable = <T,>({
                           labels={labels}
                         />
                       )}
-                      {bulkActions?.(selectedRows)}
+                      {bulkActions?.(selectedRows, selectedRows.length - visibleSelectedCount)}
                     </div>
                   )}
                 </div>
