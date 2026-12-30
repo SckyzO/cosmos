@@ -2,6 +2,8 @@ import type { AfterEach, ProjectAnnotations, Renderer } from 'storybook/internal
 import { inject } from 'vitest';
 import { page } from 'vitest/browser';
 
+import { keepsScrollingInRtl } from './rtl-overflow';
+
 declare module 'vitest' {
   export interface ProvidedContext {
     /** `STORY_DIR`, checked by `vitest.config.ts`: the direction pass's direction, '' otherwise. */
@@ -15,8 +17,6 @@ declare module 'vitest' {
  */
 export const PASS_DIRECTION = inject('storyDir');
 
-const scrollsSideways = (root: HTMLElement) => root.scrollWidth > root.clientWidth;
-
 /** The widths #453 names besides the one the story renders at: a phone and a desktop. */
 const WIDTHS = [375, 1280];
 
@@ -26,30 +26,26 @@ const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() 
  * Fails a story whose page scrolls sideways under `dir="rtl"` while it does not in left to
  * right: the same DOM is measured both ways, so a story that already overflows in left to
  * right (a wide table in its own page) is not this pass's finding. It is measured at the width
- * the story renders at and at `WIDTHS`, the viewport put back afterwards. A story that pins
- * its own direction is measured as it is.
+ * the story renders at and at `WIDTHS`, the viewport put back afterwards; only an overflow that
+ * stays counts (`keepsScrollingInRtl`). A story that pins its own direction is measured as it is.
  */
 const noRtlOverflow: AfterEach = async ({ id }) => {
   const root = document.documentElement;
   if (root.dir !== 'rtl') return;
   const { innerWidth, innerHeight } = window;
-  const check = (width: number) => {
-    if (!scrollsSideways(root)) return;
-    root.dir = 'ltr';
-    const alsoInLtr = scrollsSideways(root);
-    root.dir = 'rtl';
-    if (!alsoInLtr) {
+  const check = async (width: number) => {
+    if (await keepsScrollingInRtl(root)) {
       throw new Error(
         `${id} scrolls sideways in right to left at ${width}px and does not in left to right.`
       );
     }
   };
   try {
-    check(innerWidth);
+    await check(innerWidth);
     for (const width of WIDTHS.filter((width) => width !== innerWidth)) {
       await page.viewport(width, innerHeight);
       await nextFrame();
-      check(width);
+      await check(width);
     }
   } finally {
     if (window.innerWidth !== innerWidth) {
