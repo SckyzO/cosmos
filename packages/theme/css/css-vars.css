@@ -698,6 +698,21 @@ html[data-motion='reduced'] {
   --cosmos-motion-slow: 0ms;
 }
 
+/* The size of an `em` and a `ch` of a DataTable whose header follows the page. Registered, so that
+   its cells inherit a length and not the letters `1em`: a header cell and a body cell do not have
+   the same text size, and a column is one width. */
+@property --cosmos-table-em {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 16px;
+}
+
+@property --cosmos-table-ch {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 8px;
+}
+
 /* Smooth theme switching transition — opt-in via .cosmos-bg-transition class
    on the app shell (not body, to avoid transitioning every DOM element). */
 .cosmos-bg-transition {

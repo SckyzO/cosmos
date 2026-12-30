@@ -13,7 +13,11 @@ keyboard can focus and scroll while it overflows; `aria-label` or
 the keyboard stops under the header, never behind it. `scrollToTopOnChange` takes
 the rows back to the first one when the page, the page size, "Show all", the sort,
 the search or a filter changes; new `rows` alone, as a refresh brings, move
-nothing. It is off by default. For a short
+nothing. It is off by default. When the page scrolls and not the table,
+`stickyHeader="page"` keeps the header in view, and the selection bar above it,
+until the last row leaves; `stickyOffset` is the height of an app bar that covers
+the top of the page. A height has no effect then, and an ancestor with
+`overflow: hidden` stops the header from sticking (`overflow: clip` does not). For a short
 read-only table, compose the table primitives instead: `Table`, `TableCaption`,
 `TableHead`, `TableBody`, `TableFoot`, `TableRow`, `TableHeaderCell` and
 `TableCell` render the native elements with the Cosmos styling and no logic.

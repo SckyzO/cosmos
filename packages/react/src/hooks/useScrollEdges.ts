@@ -1,5 +1,6 @@
 import { useEffect, useState, type RefObject } from 'react';
 import { directionOf, type Direction } from './direction';
+import { observeContent } from './observeContent';
 import { scrollEdges } from './scrollEdges';
 
 /**
@@ -9,10 +10,14 @@ import { scrollEdges } from './scrollEdges';
  * `scrollEdges`), and `direction` says which it is. Both edges `false` while it all fits, and
  * until the first measure. Re-measured on scroll and whenever the element, or a child it has at
  * mount, changes size.
+ * `also` is a second element that shares its scroll: an edge counts when either has more there.
  *
  * Internal to the package, not exported.
  */
-export const useScrollEdges = (ref: RefObject<HTMLElement | null>) => {
+export const useScrollEdges = (
+  ref: RefObject<HTMLElement | null>,
+  also?: RefObject<HTMLElement | null>
+) => {
   const [edges, setEdges] = useState<{ start: boolean; end: boolean; direction: Direction }>({
     start: false,
     end: false,
@@ -21,8 +26,11 @@ export const useScrollEdges = (ref: RefObject<HTMLElement | null>) => {
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
+    const nodes = also?.current ? [node, also.current] : [node];
     const measure = () => {
-      const { start, end } = scrollEdges(node);
+      const all = nodes.map((n) => scrollEdges(n));
+      const start = all.some((e) => e.start);
+      const end = all.some((e) => e.end);
       const direction = directionOf(node);
       setEdges((prev) =>
         prev.start === start && prev.end === end && prev.direction === direction
@@ -31,14 +39,12 @@ export const useScrollEdges = (ref: RefObject<HTMLElement | null>) => {
       );
     };
     measure();
-    node.addEventListener('scroll', measure, { passive: true });
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    for (const child of node.children) observer.observe(child);
+    for (const n of nodes) n.addEventListener('scroll', measure, { passive: true });
+    const stop = observeContent(node, also?.current, measure);
     return () => {
-      node.removeEventListener('scroll', measure);
-      observer.disconnect();
+      for (const n of nodes) n.removeEventListener('scroll', measure);
+      stop();
     };
-  }, [ref]);
+  }, [ref, also]);
   return edges;
 };

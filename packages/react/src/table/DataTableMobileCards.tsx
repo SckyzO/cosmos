@@ -70,6 +70,8 @@ type DataTableMobileCardsProps<T> = {
   'aria-label'?: string;
   'aria-labelledby'?: string;
   labels: DataTableLabels;
+  /** Classes of the box around the cards. */
+  className?: string;
 };
 
 const ROW_DIVIDER = 'divide-y divide-gray-200 dark:divide-gray-800';
@@ -101,6 +103,7 @@ export const DataTableMobileCards = <T,>({
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
   labels,
+  className,
 }: DataTableMobileCardsProps<T>) => {
   const { title, pairs } = splitMobileColumns(columns);
   const arrive = useAfterSkeleton(loading);
@@ -277,7 +280,7 @@ export const DataTableMobileCards = <T,>({
           {selectAll}
         </div>
       )}
-      <div className={dimmed ? 'relative sm:hidden' : 'contents'}>
+      <div className={clsx(dimmed ? 'relative sm:hidden' : 'contents', className)}>
         {list}
         {dimmed && <LoadingVeil sticky />}
       </div>
