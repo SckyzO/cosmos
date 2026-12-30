@@ -1560,9 +1560,9 @@ export const FillsKeepTheGrid: Story = {
       const box = node.getBoundingClientRect();
       const rect = dot!.getBoundingClientRect();
       await expect([rect.left - box.left, rect.top - box.top, rect.width, rect.height]).toEqual([
-        3, 3, 10, 10,
+        4, 4, 8, 8,
       ]);
-      await expect(getComputedStyle(dot!).borderTopWidth).toBe('2px');
+      await expect(getComputedStyle(dot!).borderTopWidth).toBe('1px');
     }
   },
 };
