@@ -94,6 +94,10 @@ const scrollTo = async ({ page }: Parts, target: Element) => {
   await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
 };
 
+/** Both scrolled as far. Firefox stops at a fraction of a pixel at the end. */
+const expectSamePlace = (a: Element, b: Element) =>
+  expect(Math.abs(a.scrollLeft - b.scrollLeft), 'sideways').toBeLessThan(1);
+
 /** Each header cell has the start edge and the width of its column. */
 const expectAligned = async ({ head, row }: Parts, n: number, at: string) => {
   const cells = [...head.querySelectorAll('th')].map(rect);
@@ -128,7 +132,7 @@ export const StaysWithThePageChecks: Story = {
       await expect(Math.abs(rect(head).top - rect(bar()).bottom), `${dir} head`).toBeLessThan(1);
       await expectAligned(parts, 12, `${dir} at rest`);
       scrollAlong(body, 120);
-      await waitFor(() => expect(head.scrollLeft).toBe(body.scrollLeft));
+      await waitFor(() => expectSamePlace(head, body));
       await expect(Math.abs(body.scrollLeft)).toBe(120);
       await expectAligned(parts, 12, `${dir} scrolled`);
       // Nothing is drawn over the bar: its buttons can be reached.
@@ -166,7 +170,7 @@ export const RowsFollowTheHeaderChecks: Story = {
       await userEvent.tab();
       await expect(last).toHaveFocus();
       await expect(Math.abs(head.scrollLeft), dir).toBeGreaterThan(100);
-      await waitFor(() => expect(body.scrollLeft).toBe(head.scrollLeft));
+      await waitFor(() => expectSamePlace(head, body));
       await expectAligned(parts, 12, dir);
       await expect(page.scrollTop, 'the page did not move').toBe(scrollTop);
       // Several moves in a row end where the last one was, in both.
@@ -262,7 +266,7 @@ export const PinnedColumnsChecks: Story = {
       const before = pinned().map((c) => rect(c).left);
       const atRest = pinned().map((c) => getComputedStyle(c).boxShadow);
       scrollAlong(body, 120);
-      await waitFor(() => expect(head.scrollLeft).toBe(body.scrollLeft));
+      await waitFor(() => expectSamePlace(head, body));
       pinned().forEach((c, i) =>
         expect(Math.abs(rect(c).left - before[i]!), `${dir} ${i}`).toBeLessThan(0.5)
       );
@@ -441,12 +445,12 @@ export const AWideCellScrollsBothChecks: Story = {
       await expect(widest.scrollWidth, at).toBeGreaterThan(other.scrollWidth + 50);
       const end = widest.scrollWidth - widest.clientWidth;
       scrollAlong(widest, end);
-      await waitFor(() => expect(other.scrollLeft, at).toBe(widest.scrollLeft));
+      await waitFor(() => expectSamePlace(other, widest));
       await expect(Math.abs(Math.abs(widest.scrollLeft) - end), at).toBeLessThan(1);
       await expectAligned(parts, 3, at);
       await expect(body, at).toHaveAttribute('tabindex', '0');
       scrollAlong(other, 40);
-      await waitFor(() => expect(widest.scrollLeft, at).toBe(other.scrollLeft));
+      await waitFor(() => expectSamePlace(other, widest));
       await expectAligned(parts, 3, `${at}, back`);
     }
   },
@@ -466,7 +470,7 @@ export const EachPageScrollsAsFarAsItsRowsChecks: Story = {
     const next = () => userEvent.click(canvas.getByRole('button', { name: /^next/i }));
     await expect(body).toHaveAttribute('tabindex', '0');
     scrollAlong(body, body.scrollWidth);
-    await waitFor(() => expect(head.scrollLeft).toBe(body.scrollLeft));
+    await waitFor(() => expectSamePlace(head, body));
     await expect(Math.abs(head.scrollLeft)).toBeGreaterThan(100);
     await next();
     await waitFor(() => expect(head.scrollWidth).toBe(head.clientWidth));
@@ -500,7 +504,7 @@ export const ACellThatChangesIsMeasuredChecks: Story = {
     await change();
     await waitFor(() => expect(body).toHaveAttribute('tabindex', '0'));
     scrollAlong(body, body.scrollWidth);
-    await waitFor(() => expect(head.scrollLeft).toBe(body.scrollLeft));
+    await waitFor(() => expectSamePlace(head, body));
     await expect(Math.abs(head.scrollLeft)).toBeGreaterThan(100);
     await change();
     await waitFor(() => expect(head.scrollWidth).toBe(head.clientWidth));
@@ -525,13 +529,13 @@ export const NewRowsKeepThePlaceChecks: Story = {
   play: async ({ canvas, canvasElement }) => {
     const { head, body } = partsOf(canvasElement);
     scrollAlong(body, body.scrollWidth);
-    await waitFor(() => expect(head.scrollLeft).toBe(body.scrollLeft));
+    await waitFor(() => expectSamePlace(head, body));
     const at = body.scrollLeft;
     await userEvent.click(canvas.getByRole('button', { name: 'More rows' }));
     await waitFor(() => expect(body.children).toHaveLength(8));
     await new Promise((done) => setTimeout(done, 100));
     await expect(body.scrollLeft).toBe(at);
-    await expect(head.scrollLeft).toBe(at);
+    expectSamePlace(head, body);
   },
 };
 
@@ -641,7 +645,7 @@ export const TheOptionCanChangeChecks: Story = {
     await scrollTo(parts, parts.row(12));
     await expect(Math.abs(rect(parts.head).top - lineOf(parts.page))).toBeLessThan(1);
     scrollAlong(parts.body, 80);
-    await waitFor(() => expect(parts.head.scrollLeft).toBe(parts.body.scrollLeft));
+    await waitFor(() => expectSamePlace(parts.head, parts.body));
     // The rows and the pager take the room they did.
     await expect(Math.abs(rect(root).height - height)).toBeLessThan(2);
     await userEvent.click(canvas.getByRole('button', { name: 'Switch' }));
