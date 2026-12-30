@@ -1552,10 +1552,17 @@ export const FillsKeepTheGrid: Story = {
         continue;
       }
       const at = centre(dot!);
-      const of = centre(node);
+      const of = centre(markOf(node));
       await expect(Math.abs(at.x - of.x)).toBeLessThan(0.5);
       await expect(Math.abs(at.y - of.y)).toBeLessThan(0.5);
-      await expect(dot!.offsetWidth).toBe(9);
+      // Layout keeps a half pixel, so equal centres are not enough: the screen snaps a dot that
+      // starts between two pixels to one side of its mark.
+      const box = node.getBoundingClientRect();
+      const rect = dot!.getBoundingClientRect();
+      await expect([rect.left - box.left, rect.top - box.top, rect.width, rect.height]).toEqual([
+        3, 3, 10, 10,
+      ]);
+      await expect(getComputedStyle(dot!).borderTopWidth).toBe('2px');
     }
   },
 };
