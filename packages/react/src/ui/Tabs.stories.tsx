@@ -544,6 +544,67 @@ export const TabsWithoutPanelsHaveNoAriaControls: Story = {
   },
 };
 
+/**
+ * An app hides its list when one tab is left. The panel is then a plain box, with no role, no name
+ * and no Tab stop, and what it holds stays mounted as the tabs go and come back.
+ */
+export const PanelWithoutItsTabIsAPlainBox: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: function Render() {
+    const [listed, setListed] = useState(false);
+    return (
+      <Wrap>
+        <button type="button" onClick={() => setListed(!listed)}>
+          Toggle the tabs
+        </button>
+        <Tabs defaultValue="hosts">
+          {listed && (
+            <Tabs.List>
+              <Tabs.Trigger value="hosts">Hosts</Tabs.Trigger>
+              <Tabs.Trigger value="racks">Racks</Tabs.Trigger>
+            </Tabs.List>
+          )}
+          <Tabs.Panel value="hosts">
+            <input aria-label="Search" />
+          </Tabs.Panel>
+        </Tabs>
+      </Wrap>
+    );
+  },
+  play: async ({ canvas }) => {
+    const toggle = canvas.getByRole('button', { name: 'Toggle the tabs' });
+    const field = canvas.getByRole('textbox', { name: 'Search' });
+    const box = field.parentElement!;
+    const expectPlain = async () => {
+      await expect(canvas.queryByRole('tabpanel')).toBeNull();
+      for (const name of ['role', 'aria-labelledby', 'tabindex']) {
+        await expect(box).not.toHaveAttribute(name);
+      }
+    };
+    await expectPlain();
+    // Tab goes straight to what the box holds.
+    toggle.focus();
+    await userEvent.tab();
+    await expect(field).toHaveFocus();
+    await userEvent.type(field, 'c04');
+
+    await userEvent.click(toggle);
+    await expect(canvas.getByRole('tabpanel', { name: 'Hosts' })).toBe(box);
+    await expect(box).toHaveAttribute('tabindex', '0');
+    await expect(canvas.getByRole('tab', { name: 'Hosts' })).toHaveAttribute(
+      'aria-controls',
+      box.id
+    );
+    await expect(canvas.getByRole('textbox', { name: 'Search' })).toBe(field);
+    await expect(field).toHaveValue('c04');
+
+    await userEvent.click(toggle);
+    await expectPlain();
+    await expect(field).toBeInTheDocument();
+    await expect(field).toHaveValue('c04');
+  },
+};
+
 // ── Controlled or not (#151) ─────────────────────────────────────────────────
 // Only `undefined` means uncontrolled. The uncontrolled instance starts from its
 // default and moves on its own; the controlled one, held at a fixed value, reports

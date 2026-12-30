@@ -78,8 +78,9 @@ test('the Toaster stylesheet is an explicit export, with the rules of sonner', a
 });
 
 // `ui/Button.tsx` holds the recipe Menu.Trigger draws with, so one import ships one file. The
-// recipe is shared inside the package and is not public API: `ui/index.ts` names what Button gives.
-test('the button recipe stays internal, and Button keeps its public names', () => {
+// recipe is public, for a link that looks like a button; the icon sizes stay inside the package:
+// `ui/index.ts` names what Button gives.
+test('the button recipe is public, its icon sizes are not, and Button keeps its names', () => {
   const script = `
     const cosmos = require(${JSON.stringify(cjs)});
     console.log(JSON.stringify({
@@ -91,13 +92,14 @@ test('the button recipe stays internal, and Button keeps its public names', () =
   const out = execFileSync(process.execPath, ['-e', script], { encoding: 'utf8' });
   expect(JSON.parse(out)).toEqual({
     button: 'function',
-    buttonClass: 'undefined',
+    buttonClass: 'function',
     iconSize: 'undefined',
   });
   const declarations = read(`${pkgDir}dist/index.d.ts`);
-  expect(declarations).not.toMatch(/\b(?:buttonClass|BUTTON_ICON_SIZE)\b/);
+  expect(declarations).not.toMatch(/\bBUTTON_ICON_SIZE\b/);
   for (const name of [
     'Button',
+    'buttonClass',
     'ButtonProps',
     'ButtonVariant',
     'ButtonIntent',
@@ -106,6 +108,27 @@ test('the button recipe stays internal, and Button keeps its public names', () =
   ]) {
     expect(declarations, name).toMatch(new RegExp(`\\b${name}\\b`));
   }
+});
+
+// Which tabs are mounted is only known in the browser: the server takes a panel to have its tab, so
+// the page it sends already has the roles.
+test('a Tabs.Panel is a tabpanel named by its tab in the HTML of the server', () => {
+  const script = `
+    const { createElement: h } = require('react');
+    const { renderToString } = require('react-dom/server');
+    const { Tabs } = require(${JSON.stringify(cjs)});
+    console.log(renderToString(
+      h(Tabs, { defaultValue: 'hosts' },
+        h(Tabs.List, null, h(Tabs.Trigger, { value: 'hosts' }, 'Hosts')),
+        h(Tabs.Panel, { value: 'hosts' }, 'Rows'))
+    ));
+  `;
+  const html = execFileSync(process.execPath, ['-e', script], { encoding: 'utf8', cwd: pkgDir });
+  const tab = /<button[^>]* id="([^"]+)"/.exec(html)?.[1];
+  const panel = /<div[^>]*role="tabpanel"[^>]*>/.exec(html)?.[0];
+  expect(tab).toBeDefined();
+  expect(panel).toContain(`aria-labelledby="${tab}"`);
+  expect(panel).toContain('tabindex="0"');
 });
 
 test('no class name is escaped in the built files, where Tailwind reads them', () => {

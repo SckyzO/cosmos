@@ -6,10 +6,17 @@ import {
   useContext,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
-import type { ElementType, PointerEvent as ReactPointerEvent, ReactNode, RefObject } from 'react';
+import type {
+  ElementType,
+  PointerEvent as ReactPointerEvent,
+  ReactNode,
+  Ref,
+  RefObject,
+} from 'react';
 import { createPortal } from 'react-dom';
 import {
   dialogDescriptionId,
@@ -26,6 +33,7 @@ import { Backdrop, type BackdropVariant } from './Backdrop';
 import { useIsClient } from '../hooks/useIsClient';
 import { useLabels } from '../labels/labelsContext';
 import { DRAWER_LABELS, type DrawerLabels } from './labels';
+import { mergeRefs } from './mergeRefs';
 
 /** `start` and `end` are the edges of the line: the left and the right, swapped under `dir="rtl"`. */
 export type DrawerSide = 'start' | 'end' | 'bottom';
@@ -407,6 +415,12 @@ const Root = ({
 
 export type DrawerHeaderProps = {
   title: ReactNode;
+  /**
+   * Ref to the title's heading, for a drawer that stays open while its content moves to another
+   * item: `titleRef.current?.focus()`, once the new title is drawn, starts the reader on it. With
+   * it the title can take the focus, without being a Tab stop.
+   */
+  titleRef?: Ref<HTMLHeadingElement>;
   icon?: ElementType;
   description?: ReactNode;
   onClose?: () => void;
@@ -416,6 +430,7 @@ export type DrawerHeaderProps = {
 
 const Header = ({
   title,
+  titleRef,
   icon: Icon,
   description,
   onClose,
@@ -425,6 +440,11 @@ const Header = ({
   const labels = useLabels('drawer', DRAWER_LABELS, useContext(DrawerLabelsContext));
   const titleId = useDialogTitleId();
   const titleFocus = useContext(TitleFocusContext);
+  const focusable = Boolean(titleFocus ?? titleRef);
+  const headingRef = useMemo(
+    () => mergeRefs(titleFocus ?? undefined, titleRef),
+    [titleFocus, titleRef]
+  );
   return (
     <div
       className={clsx(
@@ -441,11 +461,11 @@ const Header = ({
         <div className="min-w-0">
           <h2
             id={titleId}
-            ref={titleFocus ?? undefined}
-            tabIndex={titleFocus ? -1 : undefined}
+            ref={headingRef}
+            tabIndex={focusable ? -1 : undefined}
             className={clsx(
               'text-base font-semibold break-words text-gray-900 dark:text-white',
-              titleFocus && 'focus-visible:focus-indicator rounded-sm'
+              focusable && 'focus-visible:focus-indicator rounded-sm'
             )}
           >
             <bdi>{title}</bdi>
