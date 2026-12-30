@@ -589,7 +589,9 @@ export const SectionCard = ({
     </button>
   );
   const surface = clsx(
-    'flex flex-1 flex-col overflow-hidden rounded-2xl border',
+    // `overflow-clip` cuts at the corners without being a scroll container, so a sticky header
+    // inside holds to the page. `min-h-0`: the card still shrinks under its content.
+    'flex min-h-0 flex-1 flex-col overflow-clip rounded-2xl border',
     bleedsDown ? SIZE[size].padBleed : SIZE[size].pad,
     collapsible &&
       bleeds && [

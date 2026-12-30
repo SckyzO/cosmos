@@ -69,7 +69,11 @@ const Root = ({
     <RuleContext value={intent ? INTENT_BORDER[intent] : 'border-[var(--color-border)]'}>
       <div
         className={clsx(
-          'overflow-hidden',
+          // Cuts at the corners without being a scroll container, so a sticky header inside holds to
+          // the page. What a scroll container also does is said here: it shrinks under its content
+          // in a flex or grid parent, and holds its floats and margins. At no specificity, so that
+          // any utility of the app's wins (`flex`, `min-w-(--x)`), whatever its order in the CSS.
+          'overflow-clip [:where(&)]:flow-root [:where(&)]:min-h-0 [:where(&)]:min-w-0',
           // The outline is one step stronger in dark, where the theme's border fades into the page;
           // the dividers of Header and Footer keep the plain border. With an intent, the border and
           // the tint are the intent's.

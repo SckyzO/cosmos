@@ -26,8 +26,9 @@ export const LoadingVeil = ({ sticky = false }: { sticky?: boolean }) => (
     )}
   >
     {/* Over a list taller than the screen, the middle of the list is out of sight: the spinner
-        follows the middle of the screen while the list is in it. */}
-    <div className={sticky ? 'sticky top-1/2 h-fit -translate-y-1/2' : 'self-center'}>
+        follows the middle of the screen while the list is in it. Half its height is in `top`, not
+        in a `translate`, which would take it over the first row's edge. */}
+    <div className={sticky ? 'sticky top-[calc(50%-var(--spacing)*3)] h-fit' : 'self-center'}>
       <Spinner />
     </div>
   </div>

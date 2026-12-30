@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { LabelsProvider } from '../labels/LabelsProvider';
+import { SectionCard } from '../templates/SectionCard';
+import { Card } from '../ui/Card';
 import { Menu } from '../ui/Menu';
 import { expectNoHorizontalOverflow, mobileViewport, portalDocsParams } from '../storybook-helpers';
 import { tokenMs, transitionDelayMs, transitionMs } from '../storybook-motion';
@@ -731,6 +733,70 @@ export const CardsWaitBeforeTheVeilChecks: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Reload' }));
     await expect(list.inert).toBe(false);
     await waitFor(() => expect(getComputedStyle(list).opacity).toBe('1'), { timeout: 3000 });
+  },
+};
+
+const IN_CARDS: Record<string, (table: ReactNode) => ReactNode> = {
+  alone: (table) => table,
+  card: (table) => <Card padding="none">{table}</Card>,
+  'section card': (table) => (
+    <SectionCard title="Section card" flush>
+      {table}
+    </SectionCard>
+  ),
+};
+
+/**
+ * With `stickyHeader="page"`, over a list taller than the page, in a card or not, the spinner is at
+ * the middle of the page while the list is there, and never past the first or the last row.
+ */
+export const VeilStaysInTheListChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  render: () => (
+    <>
+      {Object.entries(IN_CARDS).map(([name, inside]) => (
+        <div key={name} data-page={name} className="mb-4 h-96 overflow-y-auto">
+          <div style={{ height: 500 }} />
+          {inside(
+            <DataTable
+              aria-label={name}
+              rows={rows}
+              columns={columns}
+              rowKey={(r) => r.id}
+              mobileLayout="cards"
+              stickyHeader="page"
+              loading
+            />
+          )}
+          <div style={{ height: 500 }} />
+        </div>
+      ))}
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const name of Object.keys(IN_CARDS)) {
+      const page = canvasElement.querySelector<HTMLElement>(`[data-page="${name}"]`)!;
+      const list = page.querySelector<HTMLElement>('ul')!;
+      const spinner = list.parentElement!.querySelector(':scope > [aria-hidden="true"] > div')!;
+      const at = (el: Element) => el.getBoundingClientRect();
+      const middle = at(page).top + page.clientHeight / 2;
+      await expect(at(list).height, name).toBeGreaterThan(page.clientHeight + 100);
+      // Moves the page so that `edge` of the list is `from` px under the middle of the page.
+      const put = (edge: 'top' | 'bottom', from: number) => {
+        page.scrollTop += at(list)[edge] - middle - from;
+      };
+      put('top', -200);
+      await expect(
+        Math.abs((at(spinner).top + at(spinner).bottom) / 2 - middle),
+        name
+      ).toBeLessThan(1);
+      put('top', 100);
+      await expect(Math.abs(at(spinner).top - at(list).top), `${name}, start`).toBeLessThan(1);
+      put('bottom', -100);
+      await expect(at(spinner).bottom, `${name}, end`).toBeLessThanOrEqual(at(list).bottom + 1);
+      await expect(at(spinner).bottom, `${name}, end`).toBeGreaterThan(at(list).bottom - 30);
+    }
   },
 };
 

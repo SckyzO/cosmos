@@ -143,7 +143,7 @@ export const IsACardWithLargePadding: Story = {
     const style = getComputedStyle(panel);
     await expect(style.paddingLeft).toBe('24px');
     await expect(style.borderTopLeftRadius).toBe('16px');
-    await expect(style.overflow).toBe('hidden');
+    await expect(style.overflow).toBe('clip');
   },
 };
 
@@ -720,7 +720,7 @@ export const SurfaceChecks: Story = {
     await expect(neutral.backgroundColor).toBe(reference.backgroundColor);
     await expect(neutral.borderTopColor).toBe(reference.borderTopColor);
     await expect(neutral.borderTopLeftRadius).toBe(reference.borderTopLeftRadius);
-    await expect(neutral.overflow).toBe('hidden');
+    await expect(neutral.overflow).toBe('clip');
 
     const borders = new Set([neutral.borderTopColor]);
     for (const intent of INTENTS.filter((i) => i !== 'neutral')) {
@@ -949,7 +949,7 @@ export const HaloChecks: Story = {
       await expect(surface.contains(glow) || surface.contains(edge)).toBe(false);
       await expect(getComputedStyle(card).isolation).toBe('isolate');
       await expect(getComputedStyle(card).overflow).toBe('visible');
-      await expect(getComputedStyle(surface).overflow).toBe('hidden');
+      await expect(getComputedStyle(surface).overflow).toBe('clip');
       // The edge is the card's box, the glow reaches past it on every side.
       const box = surface.getBoundingClientRect();
       const edgeBox = edge.getBoundingClientRect();
@@ -2590,5 +2590,20 @@ export const IdChecks: Story = {
     const card = canvas.getByRole('region', { name: 'Cluster' });
     await expect(document.getElementById('cluster')).toBe(card);
     await expect(card.tagName).toBe('SECTION');
+  },
+};
+
+/** A card shorter than its content cuts it at its edge, and is not a scroll container. */
+export const CutsWithoutScrolling: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <SectionCard title="Short card" className="h-40">
+      <div className="h-80" />
+    </SectionCard>
+  ),
+  play: async ({ canvas }) => {
+    const surface = surfaceOf(region(canvas, 'Short card'));
+    await expect(surface.getBoundingClientRect().height).toBe(160);
+    await expect(getComputedStyle(surface).overflow).toBe('clip');
   },
 };

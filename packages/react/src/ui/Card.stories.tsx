@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Activity, ArrowRight, Bell, Mail, MessageSquare, Server, Zap } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import { expect, userEvent } from 'storybook/test';
 import {
   bothDirections,
@@ -281,7 +282,7 @@ export const EdgeToEdgeAddsBorderY: Story = {
   ),
   play: async ({ canvasElement }) => {
     // Card root is the first child of the storybook canvas.
-    const el = canvasElement.querySelector('div.overflow-hidden');
+    const el = canvasElement.querySelector('div.overflow-clip');
     await expect(el).not.toBeNull();
     await expect(el?.className ?? '').toMatch(/border-y/);
     await expect(el?.className ?? '').toMatch(/sm:rounded-2xl/);
@@ -741,5 +742,61 @@ export const InteractiveLiftSkipsMotionWhenReduced: Story = {
     await expect(transitionMs(raised)).toBe(0);
     await userEvent.tab();
     await expect(getComputedStyle(raised).translate).toBe(LIFTED);
+  },
+};
+
+/**
+ * The card cuts what sticks out at its corners without being a scroll container, and keeps the
+ * layout of one: it shrinks in a row, a column or a grid, and holds a float.
+ */
+export const CutsWithoutScrolling: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <>
+      <div data-box="row" className="flex w-60">
+        <Card>
+          <p className="w-96">Wider than the row</p>
+        </Card>
+      </div>
+      <div data-box="column" className="flex h-40 flex-col">
+        <Card>
+          <p className="h-80">Taller than the column</p>
+        </Card>
+      </div>
+      <div data-box="grid" className="grid w-60">
+        <Card>
+          <p className="w-96">Wider than the grid</p>
+        </Card>
+      </div>
+      <div data-box="float">
+        <Card padding="none">
+          <p className="float-start h-20">Floats</p>
+        </Card>
+      </div>
+      <div data-box="class">
+        <Card className="flex min-w-80 gap-2">
+          <span>Its own</span>
+          <span>layout</span>
+        </Card>
+      </div>
+      <div data-box="variable" style={{ '--card-min': '300px' } as CSSProperties}>
+        <Card className="min-h-(--card-min) min-w-(--card-min)">A size from a variable</Card>
+      </div>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const cardIn = (name: string) => canvasElement.querySelector(`[data-box="${name}"] > div`)!;
+    const sizeOf = (name: string) => cardIn(name).getBoundingClientRect();
+    await expect(sizeOf('row').width).toBe(240);
+    await expect(sizeOf('column').height).toBe(160);
+    await expect(sizeOf('grid').width).toBe(240);
+    // 80px, and the two borders.
+    await expect(sizeOf('float').height).toBe(82);
+    // A class of the app's still wins over the card's own.
+    await expect(getComputedStyle(cardIn('class')).display).toBe('flex');
+    await expect(getComputedStyle(cardIn('class')).minWidth).toBe('320px');
+    await expect(getComputedStyle(cardIn('variable')).minWidth).toBe('300px');
+    await expect(getComputedStyle(cardIn('variable')).minHeight).toBe('300px');
+    await expect(getComputedStyle(cardIn('row')).overflow).toBe('clip');
   },
 };
