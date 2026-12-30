@@ -60,6 +60,7 @@ import { rowInitials, triggerId } from './editing';
 import { isRowClick, RAISE_CONTROLS, ROW_LINK } from './rowInteraction';
 import { pinEdges, pinnedCell, pinOffsets, pinStyle } from './pinned';
 import { usePinnedWidths } from './usePinnedWidths';
+import { useScrollToTopOnChange } from './useScrollToTopOnChange';
 import { DataTableSelectionBar } from './DataTableSelectionBar';
 import { DATA_TABLE_LABELS, type DataTableLabels } from './labels';
 import { DetailRow } from './ExpandedDetail';
@@ -316,6 +317,14 @@ export type DataTableProps<T> = DataAttributes & {
    */
   virtualize?: boolean;
 
+  /**
+   * Takes the rows back to the first one when the page, the page size, "Show all", the sort, the
+   * search or a filter changes, whoever changes it, in a table that scrolls in its own height
+   * (`className="max-h-96"`). Its place sideways stays. New `rows` alone, as a refresh brings, move
+   * nothing. Default `false`: the table stays where it was scrolled to.
+   */
+  scrollToTopOnChange?: boolean;
+
   // ── Sort and page ──────────────────────────────────────────────────────────
   /**
    * The sort, when controlled: `{ key, direction }` of a column, or `null` for the order of
@@ -483,6 +492,7 @@ export const DataTable = <T,>({
   pagination = true,
   rowCount,
   virtualize = false,
+  scrollToTopOnChange = false,
   loading = false,
   loadingRows = 5,
   error = null,
@@ -833,6 +843,14 @@ export const DataTable = <T,>({
   const totalRows = manual ? (rowCount ?? rows.length) : sortedRows.length;
   // "Show all" has no meaning when the host holds the rows.
   const showAllRows = (showAll || pagination === false) && !manual;
+  useScrollToTopOnChange(scrollerRef, scrollToTopOnChange, {
+    page,
+    pageSize,
+    showAll: showAllRows,
+    sort,
+    searchValue,
+    filters,
+  });
   const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
   const safePage = Math.min(Math.max(page, 1), totalPages);
   const showFooter = showPaginationFooter(
