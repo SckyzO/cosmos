@@ -12,6 +12,7 @@ import {
   rotationOf,
 } from '../storybook-folds';
 import {
+  bothDirections,
   directionBox,
   endEdge,
   endOffset,
@@ -658,6 +659,60 @@ export const PinnedColumnsStickToTheirEdgesInBothDirections: Story = {
           dir === 'ltr' ? ' -8px 0px 8px -8px' : ' 8px 0px 8px -8px'
         )
       );
+    }
+  },
+};
+
+/**
+ * While the first rows load, each placeholder row has the cells of the header, the toggle's
+ * included, and each one is under its column: with the header of the box or of the page, and with
+ * a pinned first column.
+ */
+export const LoadingRowsKeepTheToggleColumn: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () =>
+    bothDirections(() =>
+      (['box', 'page'] as const).map((stickyHeader) =>
+        [summaryColumns, withPins(summaryColumns, { start: ['host'] })].map((columns, i) => (
+          <DataTable
+            key={`${stickyHeader}-${i}`}
+            aria-label={`${stickyHeader}, ${i ? 'pinned' : 'plain'}`}
+            rows={[]}
+            columns={columns}
+            rowKey={(r) => r.host}
+            loading
+            loadingRows={2}
+            selectable
+            stickyHeader={stickyHeader}
+            renderExpandedRow={detail}
+            renderRowAction={() => null}
+          />
+        ))
+      )
+    ),
+  play: async ({ canvasElement }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const tables = within(directionBox(canvasElement, dir)).getAllByRole('table');
+      await expect(tables).toHaveLength(4);
+      for (const table of tables) {
+        const at = `${dir}, ${table.getAttribute('aria-label')}`;
+        const heads = [...table.querySelectorAll('thead th')];
+        const placeholders = table.querySelectorAll('tbody > tr');
+        await expect(placeholders, at).toHaveLength(2);
+        for (const row of placeholders) {
+          const cells = [...row.children];
+          await expect(cells.length, at).toBe(heads.length);
+          cells.forEach((cell, i) => {
+            expect(Math.abs(startOffset(cell, heads[i]!)), `${at}, start of ${i}`).toBeLessThan(1);
+            expect(Math.abs(endOffset(cell, heads[i]!)), `${at}, end of ${i}`).toBeLessThan(1);
+          });
+          // The toggle and the checkbox have no placeholder: the first one is the host's.
+          await expect(cells[0]!.childElementCount, at).toBe(0);
+          await expect(cells[1]!.childElementCount, at).toBe(0);
+          const first = row.querySelector('.animate-pulse')!;
+          await expect(Math.round(startOffset(first, heads[2]!)), at).toBe(16);
+        }
+      }
     }
   },
 };
