@@ -42,6 +42,7 @@ Props that are easy to miss, one line each. The Storybook page of each component
 - `SecretValue label="API key" value={key} visibleSuffix={4}`: a stored secret, masked until revealed. While masked the real value is not in the DOM (20 bullets plus the suffix, at most half of the value); the Copy button copies the real value without revealing it. `autoHideAfter` (ms) masks it again.
 - `Link intent="danger"`: a `colored` link in `success`, `warning` or `danger` in place of the accent; the other variants have no color of their own and ignore it.
 - `ProgressBar intent="neutral"`: a gray fill for a gauge that means nothing (space used, a quota). Segments and `ProgressRing` take it too.
+- `ProgressBar intent="info"`: a blue fill for a state with nothing to act on (idle nodes). Segments and `ProgressRing` take it too.
 - `Badge size="lg"` and `shape="rounded"`: a larger badge, and `rounded-md` corners in place of the pill.
 - `Badge intent="violet"`: a category color, with no meaning of its own, for a kind of entry (a demo record, an update in a plan) next to badges whose color means something. Every `appearance` takes it. A `data-*` attribute (`data-testid`, an app's own mark) goes on the badge itself.
 - `Avatar appearance="solid"`: the initials in white on a fill of the `intent` (dark ink on the warning orange), as `Badge`'s `solid`; over an image it changes nothing. `size="2xs"` is a 20px avatar for a line of text, under `xs`'s 24px.

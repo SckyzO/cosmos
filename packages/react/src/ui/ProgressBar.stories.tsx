@@ -48,7 +48,7 @@ export const Sizes: Story = {
   ),
 };
 
-const INTENTS: ProgressBarIntent[] = ['neutral', 'brand', 'success', 'warning', 'danger'];
+const INTENTS: ProgressBarIntent[] = ['neutral', 'brand', 'info', 'success', 'warning', 'danger'];
 
 export const Intents: Story = {
   render: () => (
@@ -231,6 +231,13 @@ export const ClampsOverflow: Story = {
     // Value 250/100 → clamps to 100%
     await expect(bar).toHaveAttribute('aria-valuenow', '100');
   },
+};
+
+/** The label inside an `info` fill is readable in every theme: dark, where white would be 3.7:1. */
+export const InfoLabelIsReadable: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { value: 60, intent: 'info', label: 'inside', size: 'lg' },
+  play: ({ canvas }) => inEachTheme(() => expectTextContrast(canvas.getByText('60%'))),
 };
 
 /** The fill of `neutral` is gray and set apart from its track in every theme; the track is the same as ever. */
@@ -451,6 +458,160 @@ export const SegmentsOnNarrowScreenChecks: Story = {
   tags: ['!dev', '!autodocs'],
   play: async () => {
     expectNoHorizontalOverflow();
+  },
+};
+
+// Two series as a chart draws them: `seriesColor(0)` and `seriesColor(2)` of cosmos-charts give
+// these strings. Written out here, since react does not depend on charts.
+const CPU_COLOR = 'var(--color-brand-500, #465fff)';
+const GPU_COLOR = 'var(--color-chart-3, #8b5cf6)';
+
+/**
+ * `info` is a state with nothing to act on. `color` paints a part that is no status with the color
+ * of its series in a chart (`seriesColor(index)` of `@sckyzo/cosmos-charts`), or any CSS color.
+ */
+export const SegmentColors: Story = {
+  render: () => (
+    <div className="max-w-md space-y-5">
+      <ProgressBar
+        aria-label="Nodes by state"
+        legend
+        segments={[
+          { label: 'Allocated', value: 62, intent: 'success' },
+          { label: 'Idle', value: 30, intent: 'info' },
+          { label: 'Down', value: 8, intent: 'danger' },
+        ]}
+      />
+      <ProgressBar
+        aria-label="Load by kind"
+        legend
+        segments={[
+          { label: 'CPU', value: 45, color: CPU_COLOR },
+          { label: 'GPU', value: 25, color: GPU_COLOR },
+        ]}
+      />
+    </div>
+  ),
+};
+
+/**
+ * The legend mark of a part has its color, in every theme; `info` is 3:1 or more against the card,
+ * and `color` wins over `intent`.
+ */
+export const SegmentColorsChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="w-80 bg-[var(--color-bg-panel)]" data-testid="card">
+      <ProgressBar
+        aria-label="Colors"
+        legend
+        segments={[
+          { label: 'Idle', value: 30, intent: 'info' },
+          { label: 'CPU', value: 20, color: CPU_COLOR },
+          { label: 'GPU', value: 20, color: GPU_COLOR, intent: 'danger' },
+        ]}
+      />
+      <div data-probe="info" className="h-2 bg-blue-500" />
+      <div data-probe="cpu" className="h-2" style={{ backgroundColor: CPU_COLOR }} />
+      <div data-probe="gpu" className="h-2" style={{ backgroundColor: GPU_COLOR }} />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const card = canvas.getByTestId('card');
+    const colorOf = (el: Element) => getComputedStyle(el).backgroundColor;
+    const parts = partsOf(canvas.getByRole('progressbar', { name: 'Colors' }));
+    const marks = [...canvasElement.querySelectorAll('li > span[aria-hidden]')];
+    const probes = [...canvasElement.querySelectorAll('[data-probe]')];
+    await expect(parts).toHaveLength(3);
+    inEachTheme(() => {
+      parts.forEach((part, i) => {
+        expect(colorOf(part)).toBe(colorOf(probes[i]!));
+        expect(colorOf(marks[i]!)).toBe(colorOf(part));
+      });
+      expectGraphicContrast(parts[0]!, { against: card });
+      expectGraphicContrast(marks[0]!, { against: card });
+    });
+  },
+};
+
+const RARE = [
+  { label: 'Up', value: 9855, intent: 'success' },
+  { label: 'Down', value: 1, intent: 'danger' },
+] satisfies ProgressBarSegment[];
+
+/**
+ * One node down out of 9,856 is less than a pixel: the first bar hides what its legend counts.
+ * `minSegmentWidth` keeps a part that is not zero in sight, and takes the room from the others.
+ */
+export const SegmentsMinWidth: Story = {
+  render: () => (
+    <div className="max-w-md space-y-5">
+      <ProgressBar aria-label="In proportion" max={9856} legend segments={RARE} />
+      <ProgressBar
+        aria-label="At least 4px"
+        max={9856}
+        legend
+        minSegmentWidth={4}
+        segments={RARE}
+      />
+    </div>
+  ),
+};
+
+/**
+ * With a least width both parts show, from either edge, and fill the track without going over it.
+ * Off by default, a part of zero is still not drawn, and a least width with no room gives way.
+ */
+export const SegmentsMinWidthChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () =>
+    bothDirections(() => (
+      <div className="w-80">
+        <ProgressBar aria-label="Default" max={9856} segments={RARE} />
+        <ProgressBar aria-label="Least" max={9856} minSegmentWidth={4} segments={RARE} />
+        <ProgressBar
+          aria-label="Rest"
+          max={9856}
+          minSegmentWidth={4}
+          segments={[
+            { label: 'Up', value: 5000 },
+            { label: 'Down', value: 1 },
+            { label: 'None', value: 0 },
+          ]}
+        />
+        <ProgressBar
+          aria-label="Crowded"
+          max={12}
+          minSegmentWidth={60}
+          segments={Array.from({ length: 12 }, (_, i) => ({ label: `Part ${i}`, value: 1 }))}
+        />
+      </div>
+    )),
+  play: async ({ canvasElement }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const box = within(directionBox(canvasElement, dir));
+      const read = (name: string) => {
+        const bar = box.getByRole('progressbar', { name });
+        const parts = partsOf(bar);
+        return { bar, parts, widths: parts.map((el) => el.getBoundingClientRect().width) };
+      };
+      await expect(read('Default').widths[1], dir).toBeLessThan(1);
+
+      const least = read('Least');
+      await expect(least.widths[1], dir).toBeCloseTo(4, 1);
+      const track = least.bar.getBoundingClientRect().width;
+      await expect(least.widths[0]! + least.widths[1]! + 2, dir).toBeCloseTo(track, 0);
+      await expect(endOffset(least.parts[1]!, least.bar), dir).toBeCloseTo(0, 1);
+
+      const rest = read('Rest');
+      await expect(rest.parts, dir).toHaveLength(2);
+      await expect(rest.widths[1], dir).toBeCloseTo(4, 1);
+
+      const crowded = read('Crowded');
+      await expect(crowded.parts, dir).toHaveLength(12);
+      for (const width of crowded.widths) await expect(width).toBeCloseTo((track - 22) / 12, 1);
+      await expect(endOffset(crowded.parts[11]!, crowded.bar), dir).toBeCloseTo(0, 0);
+    }
   },
 };
 

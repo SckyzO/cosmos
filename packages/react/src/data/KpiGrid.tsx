@@ -5,10 +5,11 @@ import {
   KPI_GRID_CLASSES,
   KPI_GRID_COLUMNS,
   kpiGridLayout,
+  type KpiGridMaxColumns,
   type KpiGridMinCardWidth,
 } from './kpiGridModel';
 
-export type { KpiGridMinCardWidth } from './kpiGridModel';
+export type { KpiGridMaxColumns, KpiGridMinCardWidth } from './kpiGridModel';
 
 export type KpiGridProps = ComponentPropsWithRef<'div'> & {
   /** The cards: one cell each. See the component's note on what counts as a card. */
@@ -20,13 +21,18 @@ export type KpiGridProps = ComponentPropsWithRef<'div'> & {
    * figure) that should stay on one row in a narrow column; the card's own content has to fit.
    */
   minCardWidth?: KpiGridMinCardWidth;
+  /**
+   * The most cards a row holds, from 1 to 6 (default). The width still decides under it, and the
+   * rows stay full: five cards with `maxColumns={3}` make a row of three and a row of two.
+   */
+  maxColumns?: KpiGridMaxColumns;
 };
 
 /**
  * KpiGrid — a row of `KpiCard`s that never leaves a hole. A card needs 14rem by default
  * (`minCardWidth`), so by the grid's own width (a container query, not the screen's) it fits one
  * column, then two from 30rem, three from 45rem, four from 60rem, five from 75rem and six from
- * 90rem, the most a row holds. The cards
+ * 90rem, the most a row holds (`maxColumns` lowers it). The cards
  * spread over as few rows as fit, as evenly as possible with the fuller rows first (seven cards
  * make a row of four and a row of three), and each card of a row takes an equal share of it: the
  * cards of a shorter last row stretch.
@@ -43,6 +49,7 @@ export type KpiGridProps = ComponentPropsWithRef<'div'> & {
 export const KpiGrid = ({
   children,
   minCardWidth = '14rem',
+  maxColumns = 6,
   className,
   ref,
   ...rest
@@ -50,7 +57,7 @@ export const KpiGrid = ({
   const items = Children.toArray(children);
   const layouts = KPI_GRID_COLUMNS.map((columns) => ({
     columns,
-    ...kpiGridLayout(items.length, columns),
+    ...kpiGridLayout(items.length, Math.min(columns, maxColumns)),
   }));
   const gridStyle: Record<string, string> = {};
   for (const { columns, gridColumns } of layouts)

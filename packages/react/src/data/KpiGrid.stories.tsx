@@ -3,7 +3,7 @@ import { Cpu, HardDrive, Server, Thermometer, Users, Zap } from 'lucide-react';
 import { expect, within } from 'storybook/test';
 import { expectNoHorizontalOverflow, mobileViewport } from '../storybook-helpers';
 import { KpiCard } from './KpiCard';
-import { KpiGrid } from './KpiGrid';
+import { KpiGrid, type KpiGridMaxColumns } from './KpiGrid';
 
 const meta = {
   title: 'Data/Kpi Grid',
@@ -248,5 +248,62 @@ export const MinCardWidthAgainstTheDefaultChecks: Story = {
     await expect(shape(canvas)).toEqual([4]);
     const fallback = canvas.getByTestId('default').firstElementChild as HTMLElement;
     await expect(rowsOf(fallback).map((row) => row.length)).toEqual([2, 2]);
+  },
+};
+
+// ── maxColumns ──────────────────────────────────────────────────────────────
+
+/**
+ * `maxColumns` holds a row to that many cards, however wide the grid: five cards and three at most
+ * make a row of three and a row of two, both full to the edges.
+ */
+export const MaxColumns: Story = {
+  render: () => <KpiGrid maxColumns={3}>{cards(5)}</KpiGrid>,
+};
+
+const BoxedMax = ({
+  rem,
+  count,
+  maxColumns,
+}: {
+  rem: number;
+  count: number;
+  maxColumns: KpiGridMaxColumns;
+}) => (
+  <div data-testid="box" style={{ width: `${rem}rem` }}>
+    <KpiGrid data-testid="grid" minCardWidth="8rem" maxColumns={maxColumns}>
+      {cards(count)}
+    </KpiGrid>
+  </div>
+);
+
+/** In 95rem, where five cards make one row by default, three at most make three and two. */
+export const MaxColumnsHoldsTheRowsChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <BoxedMax rem={95} count={5} maxColumns={3} />,
+  play: async ({ canvas }) => {
+    await expect(shape(canvas)).toEqual([3, 2]);
+    expectFullRows(canvas.getByTestId('grid'), canvas.getByTestId('box'));
+    expectEqualHeights(canvas.getByTestId('grid'));
+  },
+};
+
+/** Under its limit, the width still decides: two fit in 20rem, whatever `maxColumns` allows. */
+export const MaxColumnsStillFollowsTheWidthChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <BoxedMax rem={20} count={4} maxColumns={3} />,
+  play: async ({ canvas }) => {
+    await expect(shape(canvas)).toEqual([2, 2]);
+    expectFullRows(canvas.getByTestId('grid'), canvas.getByTestId('box'));
+  },
+};
+
+/** One at most is a column of cards at any width. */
+export const MaxColumnsOfOneChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <BoxedMax rem={95} count={3} maxColumns={1} />,
+  play: async ({ canvas }) => {
+    await expect(shape(canvas)).toEqual([1, 1, 1]);
+    expectFullRows(canvas.getByTestId('grid'), canvas.getByTestId('box'));
   },
 };

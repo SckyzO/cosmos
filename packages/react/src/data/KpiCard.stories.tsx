@@ -1361,6 +1361,98 @@ export const LabelTrailingAtTheEndChecks: Story = {
   },
 };
 
+/**
+ * `labelTrailingPosition="end-wrap"` is `end` while the label and the node both fit on the row. In a
+ * card too narrow for both, the node goes under the label, where `end` breaks the label in two.
+ */
+export const LabelTrailingEndWrap: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-start gap-4">
+      {['w-72', 'w-48'].map((width) => (
+        <KpiCard
+          key={width}
+          className={width}
+          label="Supervision"
+          value="OK"
+          icon={Server}
+          labelTrailingPosition="end-wrap"
+          labelTrailing={<span className="text-xs text-gray-500 dark:text-gray-400">20 s ago</span>}
+        />
+      ))}
+    </div>
+  ),
+};
+
+/**
+ * In a box that gets narrower, the node leaves the end of the row for the line under the label, at
+ * its start, before the label breaks. `end` breaks the label at that width.
+ */
+export const LabelTrailingEndWrapChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () =>
+    bothDirections(() => (
+      <div className="space-y-4">
+        {(['end-wrap', 'end'] as const).map((position) => (
+          <div key={position} data-position={position}>
+            <KpiCard
+              label="Slurm nodes"
+              value="Idle"
+              icon={Server}
+              labelTrailingPosition={position}
+              labelTrailing={<span data-age="">2 min ago</span>}
+            />
+          </div>
+        ))}
+      </div>
+    )),
+  play: async ({ canvasElement }) => {
+    const lines = (element: Element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return new Set(Array.from(range.getClientRects()).map((r) => Math.round(r.top))).size;
+    };
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const read = (position: string, width: number) => {
+        const box = directionBox(canvasElement, dir).querySelector<HTMLElement>(
+          `[data-position="${position}"]`
+        )!;
+        box.style.width = `${width}px`;
+        const card = box.firstElementChild!;
+        const label = within(box).getByText('Slurm nodes');
+        const age = box.querySelector('[data-age]')!;
+        return {
+          labelLines: lines(label),
+          under: age.getBoundingClientRect().top >= label.getBoundingClientRect().bottom - 1,
+          start: startOffset(age, card) - startOffset(label, card),
+          toChip:
+            endOffset(age, card) -
+            endOffset(card.querySelector('svg')!.parentElement!, card) -
+            card.querySelector('svg')!.parentElement!.offsetWidth,
+        };
+      };
+      // Room for both: at the end of the row, 12px before the chip, as `end`.
+      const wide = read('end-wrap', 320);
+      await expect(wide.under, dir).toBe(false);
+      await expect(wide.toChip, dir).toBeCloseTo(12, 0);
+      // From there down, the label stays whole for as long as it fits alone.
+      let moved = false;
+      for (let width = 320; width >= 200; width -= 4) {
+        const { labelLines, under, start } = read('end-wrap', width);
+        await expect(labelLines, `${dir}: ${width}px`).toBe(1);
+        if (under) {
+          moved = true;
+          await expect(start, `${dir}: ${width}px`).toBeCloseTo(0, 0);
+        }
+      }
+      await expect(moved, dir).toBe(true);
+      // `end` keeps its place, and its label breaks.
+      const end = read('end', 200);
+      await expect(end.under, dir).toBe(false);
+      await expect(end.labelLines, dir).toBeGreaterThan(1);
+    }
+  },
+};
+
 export const DataAttributesGoOnTheCard: Story = {
   tags: ['!dev', '!autodocs'],
   render: () => (

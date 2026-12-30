@@ -13,6 +13,12 @@ show the overflow yourself ("112%"). `legend` adds a row of swatch, label and va
 under the bar, with what is left on the track. `aria-valuetext` lists the parts
 ("Documents 40, Images 25, Free 35"); `valueLabel` puts a unit on a part.
 
+A part that is no status takes a `color`, any CSS color, in place of its `intent`: the string
+`seriesColor(index)` of `@sckyzo/cosmos-charts` gives, so the bar and a chart agree. Its legend mark
+has the same color. Widths are in proportion, so one node down out of 9,856 is less than a pixel;
+`minSegmentWidth={4}` keeps every part that is not zero at least that many pixels wide, and the other
+parts give the room. It is off by default.
+
 ```tsx
 <ProgressBar
   aria-label="Storage"
@@ -22,6 +28,19 @@ under the bar, with what is left on the track. `aria-valuetext` lists the parts
     { label: 'Images', value: 25, intent: 'success', valueLabel: '25 GB' },
   ]}
   free={{ valueLabel: '35 GB' }}
+/>
+```
+
+```tsx
+<ProgressBar
+  aria-label="Nodes by state"
+  legend
+  max={9856}
+  minSegmentWidth={4}
+  segments={[
+    { label: 'Up', value: 9855, intent: 'success' },
+    { label: 'Down', value: 1, intent: 'danger' },
+  ]}
 />
 ```
 

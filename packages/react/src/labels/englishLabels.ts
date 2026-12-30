@@ -95,6 +95,7 @@ import {
   LANGUAGE_MENU_LABELS,
 } from '../settings/labels';
 import {
+  HEALTH_CHECK_LIST_LABELS,
   HEALTH_MATRIX_LABELS,
   HEALTH_STATUS_LABELS,
   HEALTH_SUMMARY_LABELS,
@@ -217,6 +218,7 @@ export const englishLabels: EnglishLabels = {
   fileInput: FILE_INPUT_LABELS,
   fileTile: FILE_TILE_LABELS,
   formFooter: FORM_FOOTER_LABELS,
+  healthCheckList: HEALTH_CHECK_LIST_LABELS,
   healthMatrix: HEALTH_MATRIX_LABELS,
   healthStatus: HEALTH_STATUS_LABELS,
   healthSummary: HEALTH_SUMMARY_LABELS,

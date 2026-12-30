@@ -98,6 +98,7 @@ import type {
 } from '../settings/labels';
 import type {
   HealthMatrixLabels,
+  HealthCheckListLabels,
   HealthStatusLabels,
   HealthSummaryLabels,
   NodeGridLabels,
@@ -213,6 +214,7 @@ export type CosmosLabels = {
   fileInput: FileInputLabels;
   fileTile: FileTileLabels;
   formFooter: FormFooterLabels;
+  healthCheckList: HealthCheckListLabels;
   healthMatrix: HealthMatrixLabels;
   healthStatus: HealthStatusLabels;
   healthSummary: HealthSummaryLabels;

@@ -8,7 +8,7 @@ import { fitSegments, fitSteps } from './progress';
 export type ProgressBarSize = 'xs' | 'sm' | 'md' | 'lg';
 export type ProgressBarIntent = Extract<
   Intent,
-  'neutral' | 'brand' | 'success' | 'warning' | 'danger'
+  'neutral' | 'brand' | 'info' | 'success' | 'warning' | 'danger'
 >;
 export type ProgressBarLabel = 'none' | 'inside' | 'outside';
 
@@ -34,6 +34,12 @@ export type ProgressBarSegment = {
   value: number;
   /** Colour of the part. The host picks it, so the meaning stays explicit. Default `brand`. */
   intent?: ProgressBarIntent;
+  /**
+   * A CSS color for a part that is no status, in place of `intent`: the color of its series in a
+   * chart, as `seriesColor(index)` of `@sckyzo/cosmos-charts` gives it. Its legend mark takes it
+   * too. Keep it 3:1 or more against the track.
+   */
+  color?: string;
   /** What the part is ("Documents"): the legend and the accessible text. */
   label: string;
   /** The value as the legend and the accessible text say it ("40 GB"). Default: the number. */
@@ -44,8 +50,8 @@ export type ProgressBarSegment = {
 export type SingleProgressBarProps = ProgressBarBaseProps & {
   value?: number;
   /**
-   * Color of the fill. `brand` (default) is the accent; `success`, `warning` and `danger` carry a
-   * meaning; `neutral` is gray, for a gauge with none (space used, a quota).
+   * Color of the fill. `brand` (default) is the accent; `info`, `success`, `warning` and `danger`
+   * carry a meaning; `neutral` is gray, for a gauge with none (space used, a quota).
    */
   intent?: ProgressBarIntent;
   /** Where to render the % label. `inside` requires `lg` size. Default `none`. */
@@ -58,6 +64,7 @@ export type SingleProgressBarProps = ProgressBarBaseProps & {
   legend?: undefined;
   free?: undefined;
   steps?: undefined;
+  minSegmentWidth?: undefined;
 };
 
 /** A bar split in parts that share the track, in order, 2px apart. */
@@ -67,6 +74,13 @@ export type SegmentedProgressBarProps = ProgressBarBaseProps & {
    * is cut off, and the host shows the overflow itself ("112%").
    */
   segments: ProgressBarSegment[];
+  /**
+   * The least width of a part that is not zero, in pixels: one node down out of 9,856 is less than a
+   * pixel and vanishes, `minSegmentWidth={4}` keeps it in sight. The room comes from the other parts,
+   * so the bar stays full and is no longer in exact proportion. When the track has no room for that
+   * many, the parts share it equally. Default `0`: in proportion.
+   */
+  minSegmentWidth?: number;
   /** Where to render the total %. Default `none`. */
   label?: Exclude<ProgressBarLabel, 'inside'>;
   /** A row of swatch, label and value under the bar, with what is left on the track. Default `false`. */
@@ -106,6 +120,7 @@ export type SteppedProgressBarProps = Omit<ProgressBarBaseProps, 'max'> & {
   indeterminate?: undefined;
   legend?: undefined;
   free?: undefined;
+  minSegmentWidth?: undefined;
 };
 
 export type ProgressBarProps =
@@ -122,20 +137,28 @@ const INTENT_BG: Record<ProgressBarIntent, string> = {
   // A gauge that means nothing (space used, a quota) has no color to carry: gray on the gray track.
   neutral: 'bg-gray-500 dark:bg-gray-400',
   brand: 'bg-brand-500',
+  info: 'bg-blue-500',
   success: 'bg-green-500',
   warning: 'bg-amber-500',
   danger: 'bg-red-500',
 };
 
 // The label inside a `lg` fill is white, except on the neutral one: gray-400 in dark is too light
-// for white text (2.5:1), so it takes the dark text there.
+// for white text (2.5:1), so it takes the dark text there. So does `info`: white is 3.7:1 on blue-500.
 const INTENT_LABEL: Record<ProgressBarIntent, string> = {
   neutral: 'text-white dark:text-gray-900',
   brand: 'text-white',
+  info: 'text-gray-900',
   success: 'text-white',
   warning: 'text-white',
   danger: 'text-white',
 };
+
+// The paint of a part and of its legend mark: its own color, or its intent's class.
+const segmentPaint = ({ intent = 'brand', color }: ProgressBarSegment) =>
+  color === undefined
+    ? { className: INTENT_BG[intent], style: undefined }
+    : { className: undefined, style: { backgroundColor: color } };
 
 const SingleProgressBar = ({
   value = 0,
@@ -245,6 +268,7 @@ const SegmentedProgressBar = ({
   segments,
   max = 100,
   size = 'md',
+  minSegmentWidth = 0,
   label = 'none',
   labelContent,
   legend = false,
@@ -259,6 +283,13 @@ const SegmentedProgressBar = ({
     segments.map((s) => s.value),
     max
   );
+  // Held to an equal share of the track less its 2px gaps, or the parts would run past its end.
+  const drawn = fit.segments.filter(({ value }) => value > 0).length;
+  const gaps = drawn - 1 + (fit.rest > 0 ? 1 : 0);
+  const minWidth =
+    minSegmentWidth > 0
+      ? `min(${minSegmentWidth}px, (100% - ${gaps} * 0.125rem) / ${drawn})`
+      : undefined;
   const freeLabel = free?.label ?? labels.free;
   const freeText = free?.valueLabel ?? String(fit.rest);
   const showFree = fit.rest > 0;
@@ -290,10 +321,15 @@ const SegmentedProgressBar = ({
               <div
                 key={index}
                 data-segment=""
-                style={{ flexGrow: value, flexBasis: 0 }}
+                style={{
+                  flexGrow: value,
+                  flexBasis: 0,
+                  minWidth,
+                  ...segmentPaint(segments[index]).style,
+                }}
                 className={clsx(
                   'h-full min-w-0 transition-[flex-grow] duration-300 ease-out',
-                  INTENT_BG[segments[index].intent ?? 'brand']
+                  segmentPaint(segments[index]).className
                 )}
               />
             ) : null
@@ -315,7 +351,8 @@ const SegmentedProgressBar = ({
             <li key={i} className="flex items-center gap-1.5">
               <span
                 aria-hidden="true"
-                className={clsx('size-2.5 shrink-0 rounded-[3px]', INTENT_BG[s.intent ?? 'brand'])}
+                style={segmentPaint(s).style}
+                className={clsx('size-2.5 shrink-0 rounded-[3px]', segmentPaint(s).className)}
               />
               <span className="text-[var(--color-text-muted)]">
                 <bdi>{s.label}</bdi>

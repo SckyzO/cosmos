@@ -17,6 +17,7 @@ export { NodeStateBar, type NodeStateBarProps } from './NodeStateBar';
 export { StateMark, type StateMarkProps, type StateMarkSize } from './StateMark';
 export type {
   HealthMatrixLabels,
+  HealthCheckListLabels,
   HealthStatusLabels,
   HealthSummaryLabels,
   NodeGridLabels,

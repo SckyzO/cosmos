@@ -544,6 +544,9 @@ export const frenchLabels: CosmosLabels = {
     cancel: 'Annuler',
     submit: 'Enregistrer les modifications',
   },
+  healthCheckList: {
+    highlighted: 'Mis en évidence',
+  },
   healthMatrix: {
     rowHeader: 'Service',
     legend: 'Légende',

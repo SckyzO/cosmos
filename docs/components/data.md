@@ -422,7 +422,8 @@ reader, and the card sets it in capitals and hyphenates it. On a card with `href
 is one link or button, `labelTrailing` must hold nothing that takes the focus: in development the card
 warns once when it does. `labelTrailingPosition="end"` sets it at the end of the label's row instead,
 before the icon chip: the age of the data against the card's edge. The label then takes the room
-left and wraps before it does.
+left and wraps before it does. `labelTrailingPosition="end-wrap"` sets it there too while both fit,
+and under the label in a card too narrow for both, so a short label is not broken in two.
 
 ```tsx
 <KpiCard
@@ -472,6 +473,10 @@ it, a `className` such as `lg:col-span-2` on a card has no effect: each card fil
 state, a short figure) that should stay on one row in a narrow column. The grid takes one column more
 each time its width holds one more card and its 1rem gap: with `10rem`, two columns from 22rem, three
 from 33rem, four from 44rem. The card's own content has to fit in that width.
+
+`maxColumns` lowers the most a row holds, from 6 to 1, however wide the grid. The width still decides
+under it, and the rows stay full: five cards with `maxColumns={3}` make a row of three and a row of
+two.
 
 ```tsx
 <KpiGrid minCardWidth="10rem">
