@@ -247,14 +247,13 @@ export const IgnoredWithVirtualizeChecks: Story = {
 /** Pinned columns stay at the edges of the header and of the rows, with the shadow of the edge. */
 export const PinnedColumnsChecks: Story = {
   tags: ['!dev', '!autodocs'],
-  render: () =>
-    bothDirections(() => (
-      <Page
-        width={560}
-        columns={withPins(columns, { start: ['host'] })}
-        renderRowAction={() => '…'}
-      />
-    )),
+  render: () => (
+    <Both
+      width={560}
+      columns={withPins(columns, { start: ['host'] })}
+      renderRowAction={() => '…'}
+    />
+  ),
   play: async ({ canvasElement }) => {
     for (const dir of ['ltr', 'rtl'] as const) {
       const parts = partsOf(directionBox(canvasElement, dir));
@@ -342,6 +341,60 @@ export const FocusedRowIsNotHiddenChecks: Story = {
     // A host that scrolls to a row finds it there too.
     row(16).scrollIntoView({ block: 'start' });
     await expect(Math.abs(rect(row(16)).top - rect(head).bottom)).toBeLessThanOrEqual(1);
+  },
+};
+
+/**
+ * `scrollToTopOnChange` takes the page back to the top of the table, under the app bar, when that has
+ * left the view. New rows alone, and a change made with the top in view, move nothing.
+ */
+export const BackToTheTopOfTheTableChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: function Render() {
+    const [rows, setRows] = useState(HOSTS);
+    const [search, setSearch] = useState('');
+    return (
+      <>
+        <Button size="sm" onClick={() => setRows(makeHosts(30))}>
+          Refresh
+        </Button>
+        <Button size="sm" onClick={() => setSearch((s) => (s ? '' : 'node'))}>
+          Search
+        </Button>
+        <Page
+          rows={rows}
+          searchValue={search}
+          onSearchChange={setSearch}
+          scrollToTopOnChange
+          selectable={false}
+        />
+      </>
+    );
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const parts = partsOf(canvasElement);
+    const { page, table } = parts;
+    const root = table.parentElement!.parentElement!.parentElement!;
+    const button = (name: string | RegExp) => canvas.getByRole('button', { name });
+    const changes: [string, () => Promise<unknown>][] = [
+      ['next page', () => userEvent.click(button(/^next/i))],
+      ['sort', () => userEvent.click(button(/^host/i))],
+      ['search', () => userEvent.click(button('Search'))],
+      ['show all', () => userEvent.click(button('Show all'))],
+    ];
+    for (const [name, change] of changes) {
+      page.scrollTop = 300;
+      await change();
+      await waitFor(() =>
+        expect(Math.abs(rect(root).top - lineOf(page)), name).toBeLessThanOrEqual(1)
+      );
+    }
+    page.scrollTop = 300;
+    await userEvent.click(button('Refresh'));
+    await expect(page.scrollTop).toBe(300);
+    page.scrollTop = 4;
+    await userEvent.click(button('Search'));
+    await expect(page.scrollTop, 'the top is in view').toBe(4);
   },
 };
 
