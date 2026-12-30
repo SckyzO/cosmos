@@ -188,6 +188,7 @@ export const BUTTON_ICON_SIZE: Record<ButtonSize, string> = {
  * The classes of a `Button`, with its defaults, for a link that looks like one:
  * `<Link to="/hosts" className={buttonClass({ variant: 'secondary', size: 'sm' })}>`. It takes the
  * same hover, focus and press. A link is never disabled: draw a `Button` for an action that can be.
+ * With Server Components, call it from a client file.
  * `loading` keeps a disabled primary in its colour.
  */
 // `Button` and a drawn `Menu.Trigger` call it too, so there is one look. It lives in this file, not

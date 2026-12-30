@@ -417,8 +417,8 @@ export type DrawerHeaderProps = {
   title: ReactNode;
   /**
    * Ref to the title's heading, for a drawer that stays open while its content moves to another
-   * item: `titleRef.current?.focus()` starts the reader on the new one. With it the title can take
-   * the focus, without being a Tab stop.
+   * item: `titleRef.current?.focus()`, once the new title is drawn, starts the reader on it. With
+   * it the title can take the focus, without being a Tab stop.
    */
   titleRef?: Ref<HTMLHeadingElement>;
   icon?: ElementType;
