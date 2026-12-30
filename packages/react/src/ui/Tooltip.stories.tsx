@@ -253,7 +253,8 @@ export const UnlinkedTooltipLeavesThePageChecks: Story = {
     (document.activeElement as HTMLElement | null)?.blur();
     await waitFor(() => expect(unlinked()).toBeNull());
     await userEvent.hover(trigger);
-    await waitFor(() => expect(unlinked()).toBeVisible());
+    // Wholly in, so that it takes its whole fade to leave.
+    await waitFor(() => expect(getComputedStyle(unlinked()!).opacity).toBe('1'));
     await userEvent.unhover(trigger);
     // Still there while it fades, gone after.
     await expect(unlinked()).toBeInTheDocument();
