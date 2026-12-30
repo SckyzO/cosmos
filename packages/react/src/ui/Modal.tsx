@@ -288,7 +288,7 @@ const Alert = ({
         role="alertdialog"
         ariaDescribedBy={message ? messageId : undefined}
       >
-        <div className="bg-white sm:flex sm:items-start sm:p-6 dark:bg-gray-900">
+        <div className="bg-white p-4 sm:flex sm:items-start sm:p-6 dark:bg-gray-900">
           <div
             className={clsx(
               'mx-auto flex size-12 shrink-0 items-center justify-center rounded-full sm:mx-0 sm:size-10',
