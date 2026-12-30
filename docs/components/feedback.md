@@ -13,6 +13,10 @@ show the overflow yourself ("112%"). `legend` adds a row of swatch, label and va
 under the bar, with what is left on the track. `aria-valuetext` lists the parts
 ("Documents 40, Images 25, Free 35"); `valueLabel` puts a unit on a part.
 
+A part that is no status takes a `color`, any CSS color, in place of its `intent`: the string
+`seriesColor(index)` of `@sckyzo/cosmos-charts` gives, so the bar and a chart agree. Its legend mark
+has the same color.
+
 ```tsx
 <ProgressBar
   aria-label="Storage"

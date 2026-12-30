@@ -48,7 +48,7 @@ export const Sizes: Story = {
   ),
 };
 
-const INTENTS: ProgressBarIntent[] = ['neutral', 'brand', 'success', 'warning', 'danger'];
+const INTENTS: ProgressBarIntent[] = ['neutral', 'brand', 'info', 'success', 'warning', 'danger'];
 
 export const Intents: Story = {
   render: () => (
@@ -451,6 +451,79 @@ export const SegmentsOnNarrowScreenChecks: Story = {
   tags: ['!dev', '!autodocs'],
   play: async () => {
     expectNoHorizontalOverflow();
+  },
+};
+
+// Two series as a chart draws them: `seriesColor(0)` and `seriesColor(2)` of cosmos-charts give
+// these strings. Written out here, since react does not depend on charts.
+const CPU_COLOR = 'var(--color-brand-500, #465fff)';
+const GPU_COLOR = 'var(--color-chart-3, #8b5cf6)';
+
+/**
+ * `info` is a state with nothing to act on. `color` paints a part that is no status with the color
+ * of its series in a chart (`seriesColor(index)` of `@sckyzo/cosmos-charts`), or any CSS color.
+ */
+export const SegmentColors: Story = {
+  render: () => (
+    <div className="max-w-md space-y-5">
+      <ProgressBar
+        aria-label="Nodes by state"
+        legend
+        segments={[
+          { label: 'Allocated', value: 62, intent: 'success' },
+          { label: 'Idle', value: 30, intent: 'info' },
+          { label: 'Down', value: 8, intent: 'danger' },
+        ]}
+      />
+      <ProgressBar
+        aria-label="Load by kind"
+        legend
+        segments={[
+          { label: 'CPU', value: 45, color: CPU_COLOR },
+          { label: 'GPU', value: 25, color: GPU_COLOR },
+        ]}
+      />
+    </div>
+  ),
+};
+
+/**
+ * The legend mark of a part has its color, in every theme; `info` is 3:1 or more against the card,
+ * and `color` wins over `intent`.
+ */
+export const SegmentColorsChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="w-80 bg-[var(--color-bg-panel)]" data-testid="card">
+      <ProgressBar
+        aria-label="Colors"
+        legend
+        segments={[
+          { label: 'Idle', value: 30, intent: 'info' },
+          { label: 'CPU', value: 20, color: CPU_COLOR },
+          { label: 'GPU', value: 20, color: GPU_COLOR, intent: 'danger' },
+        ]}
+      />
+      <div data-probe="info" className="h-2 bg-blue-500" />
+      <div data-probe="cpu" className="h-2" style={{ backgroundColor: CPU_COLOR }} />
+      <div data-probe="gpu" className="h-2" style={{ backgroundColor: GPU_COLOR }} />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const card = canvas.getByTestId('card');
+    const colorOf = (el: Element) => getComputedStyle(el).backgroundColor;
+    const parts = partsOf(canvas.getByRole('progressbar', { name: 'Colors' }));
+    const marks = [...canvasElement.querySelectorAll('li > span[aria-hidden]')];
+    const probes = [...canvasElement.querySelectorAll('[data-probe]')];
+    await expect(parts).toHaveLength(3);
+    inEachTheme(() => {
+      parts.forEach((part, i) => {
+        expect(colorOf(part)).toBe(colorOf(probes[i]!));
+        expect(colorOf(marks[i]!)).toBe(colorOf(part));
+      });
+      expectGraphicContrast(parts[0]!, { against: card });
+      expectGraphicContrast(marks[0]!, { against: card });
+    });
   },
 };
 

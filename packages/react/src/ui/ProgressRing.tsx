@@ -40,6 +40,7 @@ const SIZE_THICKNESS: Record<ProgressRingSize, number> = { sm: 4, md: 6, lg: 9 }
 const INTENT_STROKE: Record<ProgressRingIntent, string> = {
   neutral: 'stroke-gray-500 dark:stroke-gray-400',
   brand: 'stroke-brand-500',
+  info: 'stroke-blue-500',
   success: 'stroke-green-500',
   warning: 'stroke-amber-500',
   danger: 'stroke-red-500',

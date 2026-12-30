@@ -8,7 +8,7 @@ import { fitSegments, fitSteps } from './progress';
 export type ProgressBarSize = 'xs' | 'sm' | 'md' | 'lg';
 export type ProgressBarIntent = Extract<
   Intent,
-  'neutral' | 'brand' | 'success' | 'warning' | 'danger'
+  'neutral' | 'brand' | 'info' | 'success' | 'warning' | 'danger'
 >;
 export type ProgressBarLabel = 'none' | 'inside' | 'outside';
 
@@ -34,6 +34,12 @@ export type ProgressBarSegment = {
   value: number;
   /** Colour of the part. The host picks it, so the meaning stays explicit. Default `brand`. */
   intent?: ProgressBarIntent;
+  /**
+   * A CSS color for a part that is no status, in place of `intent`: the color of its series in a
+   * chart, as `seriesColor(index)` of `@sckyzo/cosmos-charts` gives it. Its legend mark takes it
+   * too. Keep it 3:1 or more against the track.
+   */
+  color?: string;
   /** What the part is ("Documents"): the legend and the accessible text. */
   label: string;
   /** The value as the legend and the accessible text say it ("40 GB"). Default: the number. */
@@ -44,8 +50,8 @@ export type ProgressBarSegment = {
 export type SingleProgressBarProps = ProgressBarBaseProps & {
   value?: number;
   /**
-   * Color of the fill. `brand` (default) is the accent; `success`, `warning` and `danger` carry a
-   * meaning; `neutral` is gray, for a gauge with none (space used, a quota).
+   * Color of the fill. `brand` (default) is the accent; `info`, `success`, `warning` and `danger`
+   * carry a meaning; `neutral` is gray, for a gauge with none (space used, a quota).
    */
   intent?: ProgressBarIntent;
   /** Where to render the % label. `inside` requires `lg` size. Default `none`. */
@@ -122,6 +128,7 @@ const INTENT_BG: Record<ProgressBarIntent, string> = {
   // A gauge that means nothing (space used, a quota) has no color to carry: gray on the gray track.
   neutral: 'bg-gray-500 dark:bg-gray-400',
   brand: 'bg-brand-500',
+  info: 'bg-blue-500',
   success: 'bg-green-500',
   warning: 'bg-amber-500',
   danger: 'bg-red-500',
@@ -132,10 +139,17 @@ const INTENT_BG: Record<ProgressBarIntent, string> = {
 const INTENT_LABEL: Record<ProgressBarIntent, string> = {
   neutral: 'text-white dark:text-gray-900',
   brand: 'text-white',
+  info: 'text-white',
   success: 'text-white',
   warning: 'text-white',
   danger: 'text-white',
 };
+
+// The paint of a part and of its legend mark: its own color, or its intent's class.
+const segmentPaint = ({ intent = 'brand', color }: ProgressBarSegment) =>
+  color === undefined
+    ? { className: INTENT_BG[intent], style: undefined }
+    : { className: undefined, style: { backgroundColor: color } };
 
 const SingleProgressBar = ({
   value = 0,
@@ -290,10 +304,14 @@ const SegmentedProgressBar = ({
               <div
                 key={index}
                 data-segment=""
-                style={{ flexGrow: value, flexBasis: 0 }}
+                style={{
+                  flexGrow: value,
+                  flexBasis: 0,
+                  ...segmentPaint(segments[index]).style,
+                }}
                 className={clsx(
                   'h-full min-w-0 transition-[flex-grow] duration-300 ease-out',
-                  INTENT_BG[segments[index].intent ?? 'brand']
+                  segmentPaint(segments[index]).className
                 )}
               />
             ) : null
@@ -315,7 +333,8 @@ const SegmentedProgressBar = ({
             <li key={i} className="flex items-center gap-1.5">
               <span
                 aria-hidden="true"
-                className={clsx('size-2.5 shrink-0 rounded-[3px]', INTENT_BG[s.intent ?? 'brand'])}
+                style={segmentPaint(s).style}
+                className={clsx('size-2.5 shrink-0 rounded-[3px]', segmentPaint(s).className)}
               />
               <span className="text-[var(--color-text-muted)]">
                 <bdi>{s.label}</bdi>
