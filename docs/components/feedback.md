@@ -51,10 +51,10 @@ Storybook: [Tooltip](https://sckyzo.github.io/cosmos/?path=/docs/feedback-toolti
 
 A `Tooltip` fades in over `--cosmos-motion-fast` (120ms) and out over `--cosmos-motion-exit` (80ms),
 and slides 4px out from its trigger: it waits that far toward the trigger, on the side it opened
-on as the screen sees it, so `start` and `end` mirror in right to left. It stays mounted while it
-is hidden, since `aria-describedby` points at it, with `display: none`: a screen reader still reads
-it as the description of its trigger, and a test finds it with
-`getByRole('tooltip', { hidden: true })`.
+on as the screen sees it, so `start` and `end` mirror in right to left. Linked to
+its trigger, as it is by default, it stays mounted while it is hidden, since `aria-describedby`
+points at it, with `display: none`: a screen reader still reads it as the description of its
+trigger, and a test finds it with `getByRole('tooltip', { hidden: true })`.
 
 Shown, it is drawn in the landmark of its trigger (`<main>`, `<aside>`…), and so is every panel that
 opens next to a trigger: `Menu`, `Dropdown`, `Popover`, `DatePicker`… It is in the browser's top
