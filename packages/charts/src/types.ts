@@ -89,6 +89,17 @@ export type ChartLegendProps = {
   legendPosition?: ChartLegendPosition;
 };
 
+/** A text written after a name in the legend, and what its color means. */
+export type ChartLegendValue = {
+  /** Plain text: markup in it shows as written. */
+  text: string;
+  /**
+   * Colors the text; `neutral` (default) is the text color. Not every reader sees a color: a text
+   * with an intent says it too, such as "91 °C, above 85 °C".
+   */
+  intent?: ChartIntent;
+};
+
 /** Props every chart wrapper takes. */
 export type ChartProps = ChartSize & {
   /**

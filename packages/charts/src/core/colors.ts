@@ -68,6 +68,18 @@ export const INTENT_COLORS: Record<ChartIntent, string> = {
   success: STATUS_OK,
 };
 
+// Small text in a bare status color drops to 3.6:1 on a light card. A quarter of the text color
+// darkens it there and lightens it in the dark themes: 4.5:1 or more in every theme.
+const intentText = (color: string) => `color-mix(in oklab, ${color} 75%, ${TEXT})`;
+
+/** The color of a text by its meaning: the text color for `neutral`, a readable shade of the status color otherwise. */
+export const INTENT_TEXT_COLORS: Record<ChartIntent, string> = {
+  neutral: TEXT,
+  warning: intentText(STATUS_WARN),
+  danger: intentText(STATUS_CRIT),
+  success: intentText(STATUS_OK),
+};
+
 /**
  * Five sequential steps of the accent over the card, low to high, on any
  * theme. Mixed in OKLab, which spaces the steps evenly to the eye: against the
