@@ -1368,7 +1368,7 @@ export const LabelTrailingAtTheEndChecks: Story = {
 export const LabelTrailingEndWrap: Story = {
   render: () => (
     <div className="flex flex-wrap items-start gap-4">
-      {['w-72', 'w-44'].map((width) => (
+      {['w-72', 'w-48'].map((width) => (
         <KpiCard
           key={width}
           className={width}
