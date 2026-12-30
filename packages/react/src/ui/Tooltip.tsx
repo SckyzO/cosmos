@@ -149,7 +149,8 @@ export type TooltipProps = {
   /**
    * Link the tooltip to its trigger as its description (`aria-describedby`). Default `true`. `false`
    * for a tooltip that only repeats the trigger's name, as an icon button's does: linked, the name
-   * would be read twice.
+   * would be read twice. Nothing points at it then, so it is in the page only from its opening to
+   * the end of its fade; a linked one stays while closed, hidden.
    */
   describeTrigger?: boolean;
 };
@@ -247,7 +248,8 @@ export const Tooltip = ({
   // Inside a modal dialog, rendered in it (see FloatingPanel).
   const container = usePortalContainer();
   // On screen until it has faded out, then `display: none` at the end of `<body>`:
-  // `aria-describedby` still reads it, and nothing else finds it on the page.
+  // `aria-describedby` still reads it, and nothing else finds it on the page. A tooltip that
+  // describes nothing leaves the page instead.
   const isClient = useIsClient();
   const boxRef = useRef<HTMLSpanElement>(null);
   const present = useExitTransition(open, boxRef);
@@ -259,7 +261,7 @@ export const Tooltip = ({
   });
   // Nowhere until the box it opens in is there, before the browser paints: its content mounts once.
   const isAway = isClient && container === undefined && !present;
-  const host = shownIn ?? (isAway ? document.body : null);
+  const host = present || describeTrigger ? (shownIn ?? (isAway ? document.body : null)) : null;
   const {
     style: anchored,
     side,
@@ -292,7 +294,7 @@ export const Tooltip = ({
     >
       {trigger}
       {/* Portaled, so no `overflow: hidden` ancestor clips it, and kept mounted
-          while hidden: `aria-describedby` points at it. Client-side only, as
+          while hidden if `aria-describedby` points at it. Client-side only, as
           portals are, and once the dialog it is in, if any, is mounted. */}
       {host &&
         createPortal(
