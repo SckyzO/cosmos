@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Activity, ArrowRight, Bell, Mail, MessageSquare, Server, Zap } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import { expect, userEvent } from 'storybook/test';
 import {
   bothDirections,
@@ -778,6 +779,9 @@ export const CutsWithoutScrolling: Story = {
           <span>layout</span>
         </Card>
       </div>
+      <div data-box="variable" style={{ '--card-min': '300px' } as CSSProperties}>
+        <Card className="min-h-(--card-min) min-w-(--card-min)">A size from a variable</Card>
+      </div>
     </>
   ),
   play: async ({ canvasElement }) => {
@@ -791,6 +795,8 @@ export const CutsWithoutScrolling: Story = {
     // A class of the app's still wins over the card's own.
     await expect(getComputedStyle(cardIn('class')).display).toBe('flex');
     await expect(getComputedStyle(cardIn('class')).minWidth).toBe('320px');
+    await expect(getComputedStyle(cardIn('variable')).minWidth).toBe('300px');
+    await expect(getComputedStyle(cardIn('variable')).minHeight).toBe('300px');
     await expect(getComputedStyle(cardIn('row')).overflow).toBe('clip');
   },
 };
