@@ -1855,6 +1855,13 @@ export const DataTable = <T,>({
               {showSkeleton ? (
                 Array.from({ length: loadingRows }, (_, i) => (
                   <tr key={i} role={roles.row}>
+                    {expandable && (
+                      <td
+                        role={roles.cell}
+                        style={pageHeader ? { width: EXPAND_COLUMN_WIDTH } : undefined}
+                        className={clsx('px-2 print:hidden', BODY_CELL_PADDING)}
+                      />
+                    )}
                     {selectable && (
                       <td
                         role={roles.cell}
