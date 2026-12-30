@@ -20,6 +20,7 @@ import { Badge } from '../ui/Badge';
 import { StatusBadge } from '../status/StatusBadge';
 import { ProgressBar, type ProgressBarIntent } from '../ui/ProgressBar';
 import { RowActionButton } from '../ui/RowActionButton';
+import { SectionCard } from '../templates/SectionCard';
 import {
   bothDirections,
   directionBox,
@@ -94,6 +95,52 @@ export const BasicChecks: Story = {
     const headers = canvas.getAllByRole('columnheader');
     await expect(headers).toHaveLength(5);
     for (const th of headers) await expect(th).toHaveAttribute('scope', 'col');
+  },
+};
+
+/** In a card of the host's: `card={false}` leaves the frame to the card. */
+export const InACard: Story = {
+  args: { card: false },
+  render: (args) => (
+    <SectionCard title="Compute nodes" flush>
+      <Table aria-label="Compute nodes" {...args}>
+        <NodeHead />
+        <TableBody>
+          {NODES.map((n) => (
+            <NodeRow key={n.host} node={n} />
+          ))}
+        </TableBody>
+      </Table>
+    </SectionCard>
+  ),
+};
+
+/** No border, no radius and no background without the card; all three with it, the default. */
+export const InACardChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <>
+      <Table aria-label="Framed">
+        <NodeHead />
+      </Table>
+      <Table aria-label="Cardless" card={false}>
+        <NodeHead />
+      </Table>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const frame = (name: string) =>
+      getComputedStyle(canvas.getByRole('table', { name }).parentElement!);
+    const none = frame('Cardless');
+    await expect(none.borderTopWidth).toBe('0px');
+    await expect(none.borderTopLeftRadius).toBe('0px');
+    await expect(none.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    // It still scrolls sideways in its own box.
+    await expect(none.overflowX).toBe('auto');
+    const framed = frame('Framed');
+    await expect(framed.borderTopWidth).toBe('1px');
+    await expect(framed.borderTopLeftRadius).not.toBe('0px');
+    await expect(framed.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
   },
 };
 
