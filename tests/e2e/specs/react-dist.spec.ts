@@ -78,8 +78,9 @@ test('the Toaster stylesheet is an explicit export, with the rules of sonner', a
 });
 
 // `ui/Button.tsx` holds the recipe Menu.Trigger draws with, so one import ships one file. The
-// recipe is shared inside the package and is not public API: `ui/index.ts` names what Button gives.
-test('the button recipe stays internal, and Button keeps its public names', () => {
+// recipe is public, for a link that looks like a button; the icon sizes stay inside the package:
+// `ui/index.ts` names what Button gives.
+test('the button recipe is public, its icon sizes are not, and Button keeps its names', () => {
   const script = `
     const cosmos = require(${JSON.stringify(cjs)});
     console.log(JSON.stringify({
@@ -91,13 +92,14 @@ test('the button recipe stays internal, and Button keeps its public names', () =
   const out = execFileSync(process.execPath, ['-e', script], { encoding: 'utf8' });
   expect(JSON.parse(out)).toEqual({
     button: 'function',
-    buttonClass: 'undefined',
+    buttonClass: 'function',
     iconSize: 'undefined',
   });
   const declarations = read(`${pkgDir}dist/index.d.ts`);
-  expect(declarations).not.toMatch(/\b(?:buttonClass|BUTTON_ICON_SIZE)\b/);
+  expect(declarations).not.toMatch(/\bBUTTON_ICON_SIZE\b/);
   for (const name of [
     'Button',
+    'buttonClass',
     'ButtonProps',
     'ButtonVariant',
     'ButtonIntent',

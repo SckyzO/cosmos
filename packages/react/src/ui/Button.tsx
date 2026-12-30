@@ -185,23 +185,20 @@ export const BUTTON_ICON_SIZE: Record<ButtonSize, string> = {
 };
 
 /**
- * The classes of a Button, without a `className`: `Button` and a drawn `Menu.Trigger` both call it,
- * so there is one look. It lives in this file, not its own: an app that imports `Button` ships
- * `ui/Button.js` alone (`react-dist.spec.ts`). `loading` keeps a disabled primary in its colour.
+ * The classes of a `Button`, with its defaults, for a link that looks like one:
+ * `<Link to="/hosts" className={buttonClass({ variant: 'secondary', size: 'sm' })}>`. It takes the
+ * same hover, focus and press. A link is never disabled: draw a `Button` for an action that can be.
+ * `loading` keeps a disabled primary in its colour.
  */
+// `Button` and a drawn `Menu.Trigger` call it too, so there is one look. It lives in this file, not
+// its own: an app that imports `Button` ships `ui/Button.js` alone (`react-dist.spec.ts`).
 export const buttonClass = ({
-  variant,
-  intent,
-  size,
-  shape,
+  variant = 'primary',
+  intent = 'brand',
+  size = 'md',
+  shape = 'rounded',
   loading = false,
-}: {
-  variant: ButtonVariant;
-  intent: ButtonIntent;
-  size: ButtonSize;
-  shape: ButtonShape;
-  loading?: boolean;
-}): string =>
+}: Pick<ButtonProps, 'variant' | 'intent' | 'size' | 'shape' | 'loading'> = {}): string =>
   clsx(
     // A label on one line in a button of fixed height: a row too narrow for it wraps or
     // scrolls the buttons, not the text.
@@ -215,8 +212,9 @@ export const buttonClass = ({
       ? LINK_CLASS
       : [
           // A press pushes the button 1px down, along the block axis (a `translate`, so the
-          // layout does not move). Not a disabled or loading one: it takes no press.
-          'enabled:active:translate-y-px',
+          // layout does not move). Not a disabled or loading one: it takes no press. Written
+          // `not-disabled`, as `enabled` never matches a link.
+          'not-disabled:active:translate-y-px',
           HEIGHT_CLASS[size],
           SHAPE_CLASS[shape],
           shape === 'circle' || shape === 'square' ? ICON_ONLY_WIDTH[size] : PADDING_X[size],
