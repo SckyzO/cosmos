@@ -269,6 +269,31 @@ export const HeaderControlsLeaveTheRowsInPlaceChecks: Story = {
   },
 };
 
+/** The same for a table with a height in the detail of a row, whose header is inside a row too. */
+export const NestedHeaderLeavesItsRowsInPlaceChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <DataTable
+      aria-label="Racks"
+      rows={makeHosts(2)}
+      columns={columns.slice(0, 2)}
+      rowKey={(r) => r.host}
+      renderExpandedRow={() => <Hosts />}
+      defaultExpandedRows={new Set(['node-00001'])}
+    />
+  ),
+  play: async ({ canvas }) => {
+    const table = canvas.getByRole('table', { name: 'Hosts' });
+    const scroller = scrollerOf(table);
+    scroller.scrollTop = 200;
+    for (const button of table.querySelectorAll<HTMLElement>('thead button')) {
+      button.focus();
+      await expect(button).toHaveFocus();
+      await expect(scroller.scrollTop, button.textContent ?? '').toBe(200);
+    }
+  },
+};
+
 const MESSAGES = {
   error: { rows: [], error: 'The inventory did not answer', onRetry: () => {} },
   empty: { rows: [], emptyTitle: 'No hosts', emptyDescription: 'None is declared yet.' },
