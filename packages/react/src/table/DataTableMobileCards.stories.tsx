@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState, type ReactNode } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
@@ -736,6 +737,23 @@ export const CardsWaitBeforeTheVeilChecks: Story = {
   },
 };
 
+/** The box of the table changes for the time of the reload only, and keeps its size. */
+export const BoxComesBackAfterTheReloadChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  render: () => <ReloadingCards />,
+  play: async ({ canvas }) => {
+    const reload = canvas.getByRole('button', { name: 'Reload' });
+    const box = reload.nextElementSibling!;
+    const { height } = box.getBoundingClientRect();
+    for (const overflow of ['clip', 'hidden']) {
+      await userEvent.click(reload);
+      await waitFor(() => expect(getComputedStyle(box).overflow).toBe(overflow));
+      await expect(box.getBoundingClientRect().height).toBe(height);
+    }
+  },
+};
+
 const IN_CARDS: Record<string, (table: ReactNode) => ReactNode> = {
   alone: (table) => table,
   card: (table) => <Card padding="none">{table}</Card>,
@@ -746,6 +764,29 @@ const IN_CARDS: Record<string, (table: ReactNode) => ReactNode> = {
   ),
 };
 
+// Each of `IN_CARDS`, reloading in a page of its own that scrolls.
+const reloadingPages = (stickyHeader?: 'page') => (
+  <>
+    {Object.entries(IN_CARDS).map(([name, inside]) => (
+      <div key={name} data-page={name} className="mb-4 h-96 overflow-y-auto">
+        <div style={{ height: 500 }} />
+        {inside(
+          <DataTable
+            aria-label={name}
+            rows={rows}
+            columns={columns}
+            rowKey={(r) => r.id}
+            mobileLayout="cards"
+            stickyHeader={stickyHeader}
+            loading
+          />
+        )}
+        <div style={{ height: 500 }} />
+      </div>
+    ))}
+  </>
+);
+
 /**
  * With `stickyHeader="page"`, over a list taller than the page, in a card or not, the spinner is at
  * the middle of the page while the list is there, and never past the first or the last row.
@@ -753,27 +794,7 @@ const IN_CARDS: Record<string, (table: ReactNode) => ReactNode> = {
 export const VeilStaysInTheListChecks: Story = {
   tags: ['!dev', '!autodocs'],
   globals: mobileViewport,
-  render: () => (
-    <>
-      {Object.entries(IN_CARDS).map(([name, inside]) => (
-        <div key={name} data-page={name} className="mb-4 h-96 overflow-y-auto">
-          <div style={{ height: 500 }} />
-          {inside(
-            <DataTable
-              aria-label={name}
-              rows={rows}
-              columns={columns}
-              rowKey={(r) => r.id}
-              mobileLayout="cards"
-              stickyHeader="page"
-              loading
-            />
-          )}
-          <div style={{ height: 500 }} />
-        </div>
-      ))}
-    </>
-  ),
+  render: () => reloadingPages('page'),
   play: async ({ canvasElement }) => {
     for (const name of Object.keys(IN_CARDS)) {
       const page = canvasElement.querySelector<HTMLElement>(`[data-page="${name}"]`)!;
@@ -797,6 +818,89 @@ export const VeilStaysInTheListChecks: Story = {
       await expect(at(spinner).bottom, `${name}, end`).toBeLessThanOrEqual(at(list).bottom + 1);
       await expect(at(spinner).bottom, `${name}, end`).toBeGreaterThan(at(list).bottom - 30);
     }
+  },
+};
+
+/** The same with the default `stickyHeader`: the cards have no header. */
+export const VeilStaysInTheListByDefaultChecks: Story = {
+  ...VeilStaysInTheListChecks,
+  tags: ['!dev', '!autodocs'],
+  render: () => reloadingPages(),
+};
+
+/**
+ * A table held to a height, by the app or by its parent, keeps its size and its spinner at the
+ * middle of the part in view; one the app made scroll still scrolls.
+ */
+export const VeilInATableOfAFixedHeightChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  render: () => (
+    <>
+      {(
+        [
+          ['app height', '', 'max-h-64'],
+          ['app scroll', '', 'max-h-64 overflow-y-auto'],
+          ['flex parent', 'flex h-64 flex-col', ''],
+          ['grid parent', 'grid h-64', ''],
+        ] as const
+      ).map(([name, parent, table]) => (
+        <div key={name} data-parent={name} className={clsx('mb-4', parent)}>
+          <DataTable
+            aria-label={name}
+            rows={rows}
+            columns={columns}
+            rowKey={(r) => r.id}
+            mobileLayout="cards"
+            className={table}
+            loading
+          />
+        </div>
+      ))}
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const parents = canvasElement.querySelectorAll<HTMLElement>('[data-parent]');
+    await expect(parents).toHaveLength(4);
+    for (const parent of parents) {
+      const name = parent.dataset.parent!;
+      const box = parent.firstElementChild as HTMLElement;
+      const list = box.querySelector('ul')!;
+      const spinner = list.parentElement!.querySelector(':scope > [aria-hidden="true"] > div')!;
+      const at = (el: Element) => el.getBoundingClientRect();
+      await expect(at(box).height, name).toBeCloseTo(256, 0);
+      await expect(
+        Math.abs((at(spinner).top + at(spinner).bottom - at(box).top - at(box).bottom) / 2),
+        name
+      ).toBeLessThan(2);
+      if (name === 'app scroll') {
+        box.scrollTop = 200;
+        await expect(box.scrollTop).toBe(200);
+      }
+    }
+  },
+};
+
+/** While it reloads, the table stays narrower than a long word of its cards in a flex parent. */
+export const ReloadKeepsTheWidthOfTheCardsChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  render: () => (
+    <div className="flex w-64" data-testid="parent">
+      <DataTable
+        aria-label="Long names"
+        rows={rows.map((r) => ({ ...r, name: 'x'.repeat(60) }))}
+        columns={columns}
+        rowKey={(r) => r.id}
+        mobileLayout="cards"
+        loading
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const box = canvas.getByTestId('parent').firstElementChild!;
+    await expect(getComputedStyle(box).overflowY).toBe('clip');
+    await expect(box.getBoundingClientRect().width).toBeCloseTo(256, 0);
   },
 };
 
