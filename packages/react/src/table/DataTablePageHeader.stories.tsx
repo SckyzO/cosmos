@@ -376,7 +376,7 @@ export const BackToTheTopOfTheTableChecks: Story = {
     const { page, table } = parts;
     const root = table.parentElement!.parentElement!.parentElement!;
     const button = (name: string | RegExp) => canvas.getByRole('button', { name });
-    // As a reader does: WebKit brings a control that takes the focus out of view back into it, later.
+    // As a reader does: on a control they see.
     const clickInView = (name: string | RegExp) => {
       button(name).scrollIntoView({ block: 'center' });
       return userEvent.click(button(name));
