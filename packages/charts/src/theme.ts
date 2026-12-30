@@ -1,5 +1,7 @@
 import { categoricalPalette } from './palette';
 
+export { seriesColor } from './core/colors';
+
 /** Default brand color (the blue accent). The charts themselves follow the accent through `--color-brand-500`. */
 export const COSMOS_BRAND = '#465fff';
 
@@ -7,7 +9,8 @@ export const COSMOS_BRAND = '#465fff';
  * The default series colors without the theme CSS: eight categorical colors,
  * the blue accent first. With the theme, the charts draw `--color-brand-500`
  * and `--color-chart-2` to `--color-chart-8` instead, and each accent skips the
- * hues that look like it (a cyan accent drops the cyan and the teal).
+ * hues that look like it (a cyan accent drops the cyan and the teal). These are
+ * fixed: for a mark in the color a chart gives a series, take `seriesColor`.
  *
  * Series do not read as statuses: green, amber and red are absent from the
  * first four places, and the status colors are never the default. A chart that

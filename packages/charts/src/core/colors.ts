@@ -33,7 +33,11 @@ const SERIES_TOKENS = [
  */
 export const SERIES = SERIES_TOKENS.map((name, i) => token(name, SERIES_FALLBACKS[i]));
 
-/** The color of series `index`: `colors[index]` when given (cycling), the palette otherwise. */
+/**
+ * The color the charts give series `index` (0 is the first): `colors[index]` when given (cycling),
+ * the palette otherwise. A palette color is a CSS variable with its hex fallback, so a legend or a
+ * mark painted with it follows the theme and the accent as the chart does.
+ */
 export const seriesColor = (index: number, colors?: readonly string[]): string =>
   colors?.length ? colors[index % colors.length] : SERIES[index % SERIES.length];
 
@@ -62,6 +66,18 @@ export const INTENT_COLORS: Record<ChartIntent, string> = {
   warning: STATUS_WARN,
   danger: STATUS_CRIT,
   success: STATUS_OK,
+};
+
+// Small text in a bare status color drops to 3.6:1 on a light card. A quarter of the text color
+// darkens it there and lightens it in the dark themes: 4.5:1 or more in every theme.
+const intentText = (color: string) => `color-mix(in oklab, ${color} 75%, ${TEXT})`;
+
+/** The color of a text by its meaning: the text color for `neutral`, a readable shade of the status color otherwise. */
+export const INTENT_TEXT_COLORS: Record<ChartIntent, string> = {
+  neutral: TEXT,
+  warning: intentText(STATUS_WARN),
+  danger: intentText(STATUS_CRIT),
+  success: intentText(STATUS_OK),
 };
 
 /**

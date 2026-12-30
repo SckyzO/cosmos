@@ -17,6 +17,7 @@ import { referenceMarks, referenceRows } from './core/reference';
 import type {
   ChartAxisTitleProps,
   ChartLegendProps,
+  ChartLegendValue,
   ChartLoadingProps,
   ChartProps,
   ChartReferenceProps,
@@ -30,17 +31,19 @@ export type LineAreaChartSeriesStyle = 'solid' | 'dashed' | 'step';
 // The dash of a `dashed` series, as the reference lines have it.
 const DASH = '6 4';
 
+export type LineAreaChartSeries = {
+  name: string;
+  data: number[];
+  /** `solid` (default), `dashed` or `step`: a line that jumps from one value to the next, such as a quota or a replica count. */
+  style?: LineAreaChartSeriesStyle;
+};
+
 export type LineAreaChartProps = ChartProps &
   ChartLoadingProps &
   ChartLegendProps &
   ChartAxisTitleProps &
   ChartReferenceProps & {
-    series: {
-      name: string;
-      data: number[];
-      /** `solid` (default), `dashed` or `step`: a line that jumps from one value to the next, such as a quota or a replica count. */
-      style?: LineAreaChartSeriesStyle;
-    }[];
+    series: LineAreaChartSeries[];
     categories: (string | number)[];
     /**
      * The categories the horizontal axis labels, such as every round 5 minutes of a time series.
@@ -56,6 +59,16 @@ export type LineAreaChartProps = ChartProps &
     formatValue?: (value: number) => string;
     /** Show the legend (auto-true when 2+ series). */
     showLegend?: boolean;
+    /**
+     * Write a text after the name of each series in the legend, such as its last value: called with
+     * the series and its index, it returns the text, or `{ text, intent }` to color it. Nothing is
+     * written for `undefined` or an empty text. With the legend on the left or the right the texts
+     * reach its right edge. Default: the names alone.
+     */
+    legendValue?: (
+      series: LineAreaChartSeries,
+      index: number
+    ) => string | ChartLegendValue | undefined;
     /** `area` (default) fills under each line with a gradient; `line` draws the lines alone. */
     variant?: LineAreaChartVariant;
     /** Pile the series on each other, so the top line is the sum: the share of each in a total. */
@@ -89,6 +102,7 @@ export const LineAreaChart = ({
   height = 280,
   width,
   showLegend,
+  legendValue,
   legendPosition = 'top',
   variant = 'area',
   stacked = false,
@@ -112,6 +126,15 @@ export const LineAreaChart = ({
     formatValue
   );
   const legendVisible = showLegend ?? series.length > 1;
+  // By key, not by place: an element of `children` can have an entry between those of the series.
+  const legendDetail =
+    legendValue &&
+    ((_: number, key: string) => {
+      const index = series.findIndex((_, i) => seriesKey(i) === key);
+      const value = index < 0 ? undefined : legendValue(series[index], index);
+      const { text, intent } = typeof value === 'object' ? value : { text: value };
+      return text ? { value: text, intent } : undefined;
+    });
   return (
     <AreaChart
       {...frameProps({ height, width, ariaLabel: name })}
@@ -145,7 +168,7 @@ export const LineAreaChart = ({
         {...axis}
         {...yAxisTitle(yTitle)}
       />
-      {legendVisible && <Legend {...legendProps(legendPosition, hidden)} />}
+      {legendVisible && <Legend {...legendProps(legendPosition, hidden, legendDetail)} />}
       <Tooltip
         content={<ChartTooltip format={formatValue} references={references} />}
         cursor={{ stroke: BORDER, strokeDasharray: '4 4' }}

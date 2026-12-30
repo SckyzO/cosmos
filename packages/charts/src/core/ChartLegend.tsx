@@ -1,7 +1,7 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import type { LegendPayload, LegendProps } from 'recharts';
-import type { ChartLegendPosition } from '../types';
-import { MUTED, TEXT } from './colors';
+import type { ChartIntent, ChartLegendPosition } from '../types';
+import { INTENT_TEXT_COLORS, MUTED } from './colors';
 import { TEXT_SIZE } from './axes';
 
 /**
@@ -20,6 +20,14 @@ export const useHiddenSeries = () => {
   return { hidden, toggle };
 };
 
+type LegendFigures = {
+  value: string;
+  /** The color of the value by its meaning. Default `neutral`, the text color. */
+  intent?: ChartIntent;
+  /** The share of the total, for a chart that divides one. */
+  share?: string;
+};
+
 type ChartLegendProps = {
   /** Given by Recharts: one entry per series, in the order the series are drawn. */
   payload?: readonly LegendPayload[];
@@ -29,11 +37,12 @@ type ChartLegendProps = {
   /** Items in a column (`left`, `right`) or a row (`top`, `bottom`). */
   column?: boolean;
   /**
-   * A figure written after the name of the entry at `index`: a value and its
-   * share. In a column the figures sit at the right edge, aligned on their
-   * last digit; in a row they follow the name.
+   * What is written after the name of the entry at `index`, whose series has the
+   * key `key`: a value, and its share if it has one; nothing for `undefined`. In a
+   * column the figures sit at the right edge, aligned on their last digit; in a
+   * row they follow the name.
    */
-  detail?: (index: number) => { value: string; share: string };
+  detail?: (index: number, key: string) => LegendFigures | undefined;
 };
 
 /**
@@ -59,7 +68,7 @@ export const ChartLegend = ({ payload, hidden, onToggle, column, detail }: Chart
   >
     {payload?.map((entry, index) => {
       const key = String(entry.dataKey);
-      const figures = detail?.(index);
+      const figures = detail?.(index, key);
       const off = hidden.has(key);
       return (
         <li key={key}>
@@ -80,8 +89,9 @@ export const ChartLegend = ({ payload, hidden, onToggle, column, detail }: Chart
               borderRadius: '0.25rem',
               cursor: 'pointer',
               textDecoration: off ? 'line-through' : undefined,
-              // The figures of a column reach its right edge, which aligns them.
-              ...(figures && column ? { display: 'flex', width: '100%', gap: '0.75rem' } : {}),
+              // The figures of a column reach its right edge, which aligns them. An entry
+              // with none takes the same layout, so the names stay aligned too.
+              ...(detail && column ? { display: 'flex', width: '100%', gap: '0.75rem' } : {}),
             }}
           >
             <span
@@ -95,30 +105,34 @@ export const ChartLegend = ({ payload, hidden, onToggle, column, detail }: Chart
                 opacity: off ? 0.35 : 1,
               }}
             />
-            {figures ? (
+            {detail ? (
               <>
                 <span style={column ? { flex: 1, textAlign: 'start' } : undefined}>
                   {entry.value as ReactNode}
                 </span>
-                <span
-                  style={{
-                    color: TEXT,
-                    fontWeight: 600,
-                    fontVariantNumeric: 'tabular-nums',
-                    textAlign: 'end',
-                  }}
-                >
-                  {figures.value}
-                </span>
-                <span
-                  style={{
-                    minWidth: column ? '3.5ch' : undefined,
-                    fontVariantNumeric: 'tabular-nums',
-                    textAlign: 'end',
-                  }}
-                >
-                  {figures.share}
-                </span>
+                {figures && (
+                  <span
+                    style={{
+                      color: INTENT_TEXT_COLORS[figures.intent ?? 'neutral'],
+                      fontWeight: 600,
+                      fontVariantNumeric: 'tabular-nums',
+                      textAlign: 'end',
+                    }}
+                  >
+                    {figures.value}
+                  </span>
+                )}
+                {figures?.share !== undefined && (
+                  <span
+                    style={{
+                      minWidth: column ? '3.5ch' : undefined,
+                      fontVariantNumeric: 'tabular-nums',
+                      textAlign: 'end',
+                    }}
+                  >
+                    {figures.share}
+                  </span>
+                )}
               </>
             ) : (
               (entry.value as ReactNode)
@@ -134,11 +148,13 @@ const GAP = '1rem';
 
 /**
  * The props of the `<Legend>` of a chart: on `position`, the chips and names
- * of `ChartLegend`, in series order, a `GAP` away from the plot.
+ * of `ChartLegend`, in series order, a `GAP` away from the plot, with the
+ * figures of `detail` after the names.
  */
 export const legendProps = (
   position: ChartLegendPosition,
-  { hidden, toggle }: ReturnType<typeof useHiddenSeries>
+  { hidden, toggle }: ReturnType<typeof useHiddenSeries>,
+  detail?: ChartLegendProps['detail']
 ): LegendProps => ({
   position,
   itemSorter: null,
@@ -153,6 +169,7 @@ export const legendProps = (
       hidden={hidden}
       onToggle={toggle}
       column={position === 'left' || position === 'right'}
+      detail={detail}
     />
   ),
 });

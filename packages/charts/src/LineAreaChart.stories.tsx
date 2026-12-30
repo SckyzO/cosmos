@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ReferenceLine } from 'recharts';
+import { Area, ReferenceLine } from 'recharts';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { BumpChart } from './BumpChart';
 import { ChartLabelsProvider } from './ChartLabelsProvider';
@@ -39,6 +39,7 @@ import {
   tooltipRows,
   hoverPlot,
 } from './storybook-recharts';
+import { seriesColor } from './theme';
 
 const HOURS = ['00h', '03h', '06h', '09h', '12h', '15h', '18h', '21h', '24h'];
 const WEEKS = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W10', 'W11', 'W12'];
@@ -90,6 +91,29 @@ export const MultiSeries: Story = {
       { name: 'p95 latency (ms)', data: [118, 124, 131, 172, 160, 141, 150, 184, 137] },
       { name: 'p99 latency (ms)', data: [210, 226, 240, 318, 296, 262, 281, 342, 251] },
     ],
+    categories: HOURS,
+  },
+};
+
+/**
+ * `legendValue` writes a text after each name: here the last value. An `intent` colors it, and
+ * the text says what the color means.
+ */
+export const LegendValues: Story = {
+  args: {
+    ariaLabel: 'GPU temperature',
+    formatValue: (v) => `${v} °C`,
+    legendValue: ({ data }) => {
+      const last = data.at(-1);
+      if (last === undefined) return 'no sample';
+      return last > 85 ? { text: `${last} °C, above 85 °C`, intent: 'warning' } : `${last} °C`;
+    },
+    series: [
+      { name: 'GPU 0', data: [61, 63, 66, 71, 70, 68, 69, 72, 71] },
+      { name: 'GPU 1', data: [64, 68, 74, 79, 83, 82, 85, 88, 91] },
+      { name: 'GPU 2', data: [] },
+    ],
+    referenceLines: [{ value: 85, intent: 'warning', dashed: true }],
     categories: HOURS,
   },
 };
@@ -955,6 +979,47 @@ export const PaletteSkipsTheAccentHue: Story = {
   },
 };
 
+/** A mark of the app painted with `seriesColor(1)` has the color of the second line, whatever the accent. */
+export const SeriesColorMatchesTheLines: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: MultiSeries.args,
+  render: (args) => (
+    <>
+      <LineAreaChart {...args} />
+      <span
+        data-testid="mark"
+        style={{ display: 'block', width: 12, height: 12, background: seriesColor(1) }}
+      />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const mark = within(canvasElement).getByTestId('mark');
+    const colors = () => ({
+      mark: resolveColor(getComputedStyle(mark).backgroundColor),
+      line: resolveColor(seriesStrokes(canvasElement)[1]),
+    });
+    const html = document.documentElement;
+    const previous = html.getAttribute('data-accent');
+    const seen: string[] = [];
+    try {
+      // The second hue is cyan, which the cyan accent leaves out.
+      for (const accent of [null, 'cyan']) {
+        if (accent === null) html.removeAttribute('data-accent');
+        else html.setAttribute('data-accent', accent);
+        await waitFor(() => {
+          expect(seriesStrokes(canvasElement)).toHaveLength(3);
+          expect(colors().mark).toBe(colors().line);
+        });
+        seen.push(colors().mark);
+      }
+      await expect(seen[0]).not.toBe(seen[1]);
+    } finally {
+      if (previous === null) html.removeAttribute('data-accent');
+      else html.setAttribute('data-accent', previous);
+    }
+  },
+};
+
 /** `legendPosition` puts the legend on each side of the plot. */
 export const LegendOnEachSide: Story = {
   tags: ['!dev', '!autodocs'],
@@ -971,6 +1036,163 @@ export const LegendOnEachSide: Story = {
     </LegendSides>
   ),
   play: expectLegendsOnTheirSide,
+};
+
+const LEGEND_TEXTS = ['GPU 071 °C', 'GPU 191 °C, above 85 °C', 'GPU 2no sample'];
+
+/** The values follow the names on each side of the plot, and reach the right edge of a column. */
+export const LegendValuesOnEachSide: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: LegendValues.args,
+  render: (args) => (
+    <LegendSides>
+      {(legendPosition) => <LineAreaChart {...args} legendPosition={legendPosition} />}
+    </LegendSides>
+  ),
+  play: async (context) => {
+    await expectLegendsOnTheirSide(context);
+    const chart = (side: string) =>
+      context.canvasElement.querySelector(`[data-side="${side}"]`) as HTMLElement;
+    const values = (side: string) =>
+      [...chart(side).querySelectorAll('.recharts-legend-wrapper button')].map(
+        (button) => button.lastElementChild as HTMLElement
+      );
+    await waitFor(() => {
+      for (const side of ['top', 'right', 'bottom', 'left'])
+        expect(legendTexts(chart(side)), side).toEqual(LEGEND_TEXTS);
+      for (const side of ['left', 'right']) {
+        const edges = values(side).map((el) => el.getBoundingClientRect().right);
+        expect(Math.max(...edges) - Math.min(...edges), side).toBeLessThan(1);
+      }
+    });
+  },
+};
+
+/** An entry with no value keeps its name on the line of the others. */
+export const LegendValueOfSomeSeries: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    ...LegendValues.args,
+    legendPosition: 'right',
+    legendValue: ({ name }, index) =>
+      name === 'GPU 0' ? `first, ${index}` : name === 'GPU 1' ? '' : undefined,
+  },
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(legendTexts(canvasElement)).toEqual(['GPU 0first, 0', 'GPU 1', 'GPU 2'])
+    );
+    const names = [...canvasElement.querySelectorAll('.recharts-legend-wrapper button')].map(
+      (button) => button.children[1].getBoundingClientRect().left
+    );
+    await expect(Math.max(...names) - Math.min(...names)).toBeLessThan(1);
+  },
+};
+
+/** The value is part of the button's name, and stays when a click hides the series. */
+export const LegendValueNamesTheButton: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...LegendValues.args, series: LegendValues.args?.series?.slice(0, 2) },
+  play: async ({ canvasElement }) => {
+    const button = () =>
+      within(canvasElement).getByRole('button', { name: 'GPU 1 91 °C, above 85 °C' });
+    await waitFor(() => expect(seriesStrokes(canvasElement)).toHaveLength(2));
+    await expect(button()).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(button());
+    await waitFor(() => expect(seriesStrokes(canvasElement)).toHaveLength(1));
+    await expect(button()).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(button());
+    await waitFor(() => expect(seriesStrokes(canvasElement)).toHaveLength(2));
+  },
+};
+
+const INTENTS = ['neutral', 'success', 'warning', 'danger'] as const;
+
+/** Each intent has a color of its own; the contrast pass reads the four of them in every theme. */
+export const LegendValueIntents: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    categories: ['A', 'B'],
+    series: INTENTS.map((name, i) => ({ name, data: [i + 1, i + 2] })),
+    legendValue: ({ name }) => ({ text: '12', intent: INTENTS.find((intent) => intent === name) }),
+  },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(legendTexts(canvasElement)).toEqual(INTENTS.map((i) => `${i}12`)));
+    const colors = [...canvasElement.querySelectorAll('.recharts-legend-wrapper button')].map(
+      (button) => getComputedStyle(button.lastElementChild as Element).color
+    );
+    await expect(new Set(colors).size).toBe(4);
+    await expect(resolveColor(colors[0])).toBe(
+      resolveColor(
+        getComputedStyle(document.documentElement).getPropertyValue('--color-text-primary').trim()
+      )
+    );
+  },
+};
+
+/** A value goes with its series, also after a series joins a chart whose `children` have an entry of their own. */
+export const LegendValuesFollowTheirSeries: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: LegendValues.args,
+  render: function Render(args) {
+    const [count, setCount] = useState(1);
+    return (
+      <>
+        <button type="button" onClick={() => setCount(2)}>
+          Add a series
+        </button>
+        <LineAreaChart {...args} showLegend series={args.series.slice(0, count)}>
+          <Area dataKey="category" name="extra" />
+        </LineAreaChart>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const sorted = () => legendTexts(canvasElement).sort();
+    await waitFor(() => expect(sorted()).toEqual(['GPU 071 °C', 'extra']));
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Add a series' }));
+    await waitFor(() =>
+      expect(sorted()).toEqual(['GPU 071 °C', 'GPU 191 °C, above 85 °C', 'extra'])
+    );
+  },
+};
+
+/** Markup in a value shows as written. */
+export const HtmlInLegendValueRendersAsText: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...LegendValues.args, legendValue: () => HOSTILE },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(legendTexts(canvasElement)[0]).toBe(`GPU 0${HOSTILE}`));
+    await expectNoInjectedImage(canvasElement);
+  },
+};
+
+/** At the width of a phone the values wrap, on each side of the plot, and nothing scrolls sideways. */
+export const LegendValuesFitNarrowBox: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...LegendValues.args, width: 900 },
+  render: (args) => (
+    <NarrowBox>
+      {(['top', 'right', 'bottom', 'left'] as const).map((legendPosition) => (
+        <div key={legendPosition} data-side={legendPosition}>
+          <LineAreaChart {...args} legendPosition={legendPosition} />
+        </div>
+      ))}
+    </NarrowBox>
+  ),
+  play: async (context) => {
+    await expectFitsNarrowBox(context);
+    const box = within(context.canvasElement).getByTestId('box').getBoundingClientRect();
+    await waitFor(() => {
+      const buttons = [
+        ...context.canvasElement.querySelectorAll('.recharts-legend-wrapper button'),
+      ].map((el) => el.getBoundingClientRect());
+      expect(buttons).toHaveLength(12);
+      for (const { left, right } of buttons) {
+        expect(left).toBeGreaterThanOrEqual(box.left - 1);
+        expect(right).toBeLessThanOrEqual(box.right + 1);
+      }
+    });
+  },
 };
 
 /** A chart wider than its box is cut to it, so a narrow screen never scrolls sideways. */
