@@ -519,8 +519,11 @@ export const FocusedCardIsNotHiddenChecks: Story = {
   play: async ({ canvasElement }) => {
     const bar = canvasElement.querySelector<HTMLElement>('[data-selection-bar]')!;
     const cards = [...canvasElement.querySelectorAll<HTMLElement>('li[data-row-key]')];
+    const page = canvasElement.querySelector<HTMLElement>('[data-page]')!;
     cards[8]!.querySelector<HTMLElement>('input')!.focus();
     for (const n of [7, 7, 6, 6, 5, 5]) {
+      // The first line of the card above is behind the bar.
+      page.scrollTop += rect(cards[n]!).top - rect(page).top - APP_BAR;
       await userEvent.tab({ shift: true });
       const focused = document.activeElement!;
       await expect(cards[n]).toContainElement(focused as HTMLElement);
