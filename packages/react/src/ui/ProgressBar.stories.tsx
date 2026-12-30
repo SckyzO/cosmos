@@ -233,6 +233,13 @@ export const ClampsOverflow: Story = {
   },
 };
 
+/** The label inside an `info` fill is readable in every theme: dark, where white would be 3.7:1. */
+export const InfoLabelIsReadable: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { value: 60, intent: 'info', label: 'inside', size: 'lg' },
+  play: ({ canvas }) => inEachTheme(() => expectTextContrast(canvas.getByText('60%'))),
+};
+
 /** The fill of `neutral` is gray and set apart from its track in every theme; the track is the same as ever. */
 export const NeutralFillIsGray: Story = {
   tags: ['!dev', '!autodocs'],

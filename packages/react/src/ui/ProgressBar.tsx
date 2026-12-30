@@ -144,11 +144,11 @@ const INTENT_BG: Record<ProgressBarIntent, string> = {
 };
 
 // The label inside a `lg` fill is white, except on the neutral one: gray-400 in dark is too light
-// for white text (2.5:1), so it takes the dark text there.
+// for white text (2.5:1), so it takes the dark text there. So does `info`: white is 3.7:1 on blue-500.
 const INTENT_LABEL: Record<ProgressBarIntent, string> = {
   neutral: 'text-white dark:text-gray-900',
   brand: 'text-white',
-  info: 'text-white',
+  info: 'text-gray-900',
   success: 'text-white',
   warning: 'text-white',
   danger: 'text-white',
