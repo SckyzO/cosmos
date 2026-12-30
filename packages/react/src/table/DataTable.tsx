@@ -60,6 +60,7 @@ import { rowInitials, triggerId } from './editing';
 import { isRowClick, RAISE_CONTROLS, ROW_LINK } from './rowInteraction';
 import { pinEdges, pinnedCell, pinOffsets, pinStyle } from './pinned';
 import { usePinnedWidths } from './usePinnedWidths';
+import { useHeaderClearance } from './useHeaderClearance';
 import { useScrollToTopOnChange } from './useScrollToTopOnChange';
 import { DataTableSelectionBar } from './DataTableSelectionBar';
 import { DATA_TABLE_LABELS, type DataTableLabels } from './labels';
@@ -820,6 +821,7 @@ export const DataTable = <T,>({
     ...(actionColumn ? [hasEndPin ? ('end' as const) : undefined] : []),
   ];
   const headRowRef = useRef<HTMLTableRowElement>(null);
+  useHeaderClearance(scrollerRef, headRowRef);
   const cellWidths = usePinnedWidths(headRowRef, hasStartPin || hasEndPin, cellPins.length);
   const offsets = pinOffsets(cellWidths, cellPins);
   const edges = pinEdges(cellPins);
