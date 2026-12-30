@@ -76,11 +76,14 @@ What each line does:
   `data-font` attribute load from `@sckyzo/cosmos-theme/fonts/<name>`; see
   [Appearance](guides/appearance.md#fonts).
 
-Two more lines, only when you need them:
+Three more lines, only when you need them:
 
 ```css
 /* Calendar, DatePicker, or a component built on them. */
 @import '@sckyzo/cosmos-react/calendar.css';
+
+/* Toaster, under a Content-Security-Policy that refuses inline styles. */
+@import '@sckyzo/cosmos-react/toaster.css';
 
 /* The charts carry a few Tailwind classes of their own (the legend focus ring, the calendar
    shades in a dark theme). */
@@ -92,6 +95,14 @@ styles are not in the JavaScript, so the package stays loadable with `require` i
 `calendar.css` is the explicit export that loads them; import it once, after Tailwind. Without
 it the calendar still draws, but its navigation arrows and the spacing of its header sit out of
 place.
+
+`Toaster` wraps [sonner](https://sonner.emilkowal.ski), which adds its stylesheet to the page from
+JavaScript. A strict `Content-Security-Policy`, such as `style-src 'self'`, refuses that `<style>`
+element, and the toasts land in the flow of the page instead of a corner of the screen.
+`toaster.css` is the same sheet, served as your own: import it for such an app, and leave it out
+otherwise. sonner still tries to add its element, so the browser reports two violations, which
+change nothing. To silence them, add to `style-src` the hashes that the console messages show;
+they can change with the version of sonner.
 
 ## A first component
 

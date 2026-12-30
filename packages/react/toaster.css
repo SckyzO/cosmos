@@ -1,0 +1,4 @@
+/* sonner's styles, used by <Toaster>. sonner adds them to the page by itself: import this only
+   where a Content-Security-Policy refuses that, such as `style-src 'self'`:
+     @import '@sckyzo/cosmos-react/toaster.css'; */
+@import 'sonner/dist/styles.css';
