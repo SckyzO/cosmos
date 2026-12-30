@@ -60,6 +60,9 @@ import { rowInitials, triggerId } from './editing';
 import { isRowClick, RAISE_CONTROLS, ROW_LINK } from './rowInteraction';
 import { pinEdges, pinnedCell, pinOffsets, pinStyle } from './pinned';
 import { usePinnedWidths } from './usePinnedWidths';
+import { HEADER_CLEARANCE, useHeaderClearance } from './useHeaderClearance';
+import { useScrollToTopOnChange } from './useScrollToTopOnChange';
+import { TableMessage } from './TableMessage';
 import { DataTableSelectionBar } from './DataTableSelectionBar';
 import { DATA_TABLE_LABELS, type DataTableLabels } from './labels';
 import { DetailRow } from './ExpandedDetail';
@@ -221,8 +224,12 @@ export type DataTableProps<T> = DataAttributes & {
    * Nodes shown in the selection bar while rows are selected, after `bulkActionItems`. Receives
    * the selected rows. They stay as given at every width: use `bulkActionItems` for actions that
    * fold into a menu when the bar runs out of room.
+   *
+   * The selection keeps the rows that the search or a filter hides, and `selectedRows` holds them.
+   * `hiddenCount` is how many of them are hidden now, to say so before acting on rows out of sight.
+   * With `manual` the table hides no row, so it is 0.
    */
-  bulkActions?: (selectedRows: T[]) => ReactNode;
+  bulkActions?: (selectedRows: T[], hiddenCount: number) => ReactNode;
   /**
    * The bulk actions as data, for a bar that adapts: the first is a button and, when the bar is
    * narrower than 1152px, the others fold into an "Actions" menu; with `mobileLayout="cards"` on a
@@ -315,6 +322,14 @@ export type DataTableProps<T> = DataAttributes & {
    * inline editing: both are off with it. On paper only the drawn rows print. Default `false`.
    */
   virtualize?: boolean;
+
+  /**
+   * Takes the rows back to the first one when the page, the page size, "Show all", the sort, the
+   * search or a filter changes, whoever changes it, in a table that scrolls in its own height
+   * (`className="max-h-96"`). Its place sideways stays. New `rows` alone, as a refresh brings, move
+   * nothing. Default `false`: the table stays where it was scrolled to.
+   */
+  scrollToTopOnChange?: boolean;
 
   // ── Sort and page ──────────────────────────────────────────────────────────
   /**
@@ -440,6 +455,13 @@ export type DataTableProps<T> = DataAttributes & {
    * is the same either way.
    */
   mobileLayout?: 'scroll' | 'cards';
+  /**
+   * With `selectable` and `mobileLayout="cards"`, puts a checkbox named by `labels.selectAll` above
+   * the cards, for the one of the table's header that a phone does not show. It has the same three
+   * states and selects the same rows: those the search and the filters keep, on every page. Default
+   * `false`.
+   */
+  cardsSelectAll?: boolean;
 };
 
 // The selection and action columns keep these widths whatever the data columns add up to.
@@ -483,6 +505,7 @@ export const DataTable = <T,>({
   pagination = true,
   rowCount,
   virtualize = false,
+  scrollToTopOnChange = false,
   loading = false,
   loadingRows = 5,
   error = null,
@@ -543,6 +566,7 @@ export const DataTable = <T,>({
   defaultColumnVisibility,
   onColumnVisibilityChange,
   mobileLayout = 'scroll',
+  cardsSelectAll = false,
   card = true,
   ...dataAttributes
 }: DataTableProps<T>) => {
@@ -810,6 +834,7 @@ export const DataTable = <T,>({
     ...(actionColumn ? [hasEndPin ? ('end' as const) : undefined] : []),
   ];
   const headRowRef = useRef<HTMLTableRowElement>(null);
+  useHeaderClearance(scrollerRef, headRowRef);
   const cellWidths = usePinnedWidths(headRowRef, hasStartPin || hasEndPin, cellPins.length);
   const offsets = pinOffsets(cellWidths, cellPins);
   const edges = pinEdges(cellPins);
@@ -833,6 +858,14 @@ export const DataTable = <T,>({
   const totalRows = manual ? (rowCount ?? rows.length) : sortedRows.length;
   // "Show all" has no meaning when the host holds the rows.
   const showAllRows = (showAll || pagination === false) && !manual;
+  useScrollToTopOnChange(scrollerRef, scrollToTopOnChange, {
+    page,
+    pageSize,
+    showAll: showAllRows,
+    sort,
+    searchValue,
+    filters,
+  });
   const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
   const safePage = Math.min(Math.max(page, 1), totalPages);
   const showFooter = showPaginationFooter(
@@ -1415,7 +1448,7 @@ export const DataTable = <T,>({
                           labels={labels}
                         />
                       )}
-                      {bulkActions?.(selectedRows)}
+                      {bulkActions?.(selectedRows, selectedRows.length - visibleSelectedCount)}
                     </div>
                   )}
                 </div>
@@ -1504,6 +1537,16 @@ export const DataTable = <T,>({
           selectable={selectable}
           isSelected={(key) => selection.has(key)}
           onToggleRow={toggleRow}
+          selectAll={
+            cardsSelectAll && selectable ? (
+              <Checkbox
+                label={labels.selectAll}
+                checked={allVisibleSelected}
+                indeterminate={someVisibleSelected}
+                onChange={toggleAllVisible}
+              />
+            ) : undefined
+          }
           renderRowAction={renderRowAction}
           renderExpandedRow={expandable ? renderExpandedRow : undefined}
           isExpanded={(key) => expanded.has(key)}
@@ -1541,6 +1584,7 @@ export const DataTable = <T,>({
           style={fade}
           className={clsx(
             'focus-visible:focus-indicator min-h-0 flex-1 overflow-y-auto focus-visible:ring-inset',
+            HEADER_CLEARANCE,
             // The edge fade is set inline; `!` lets paper drop it.
             'print:overflow-visible print:mask-none!',
             // The wrapper hides too; the scroller keeps its own, which the cards' stories read.
@@ -1702,7 +1746,7 @@ export const DataTable = <T,>({
               ) : !showRows ? (
                 <tr>
                   <td colSpan={columnCount} className="px-4">
-                    <div className="flex justify-center">
+                    <TableMessage>
                       {error ? (
                         <ErrorState message={error} onRetry={onRetry} />
                       ) : (
@@ -1712,7 +1756,7 @@ export const DataTable = <T,>({
                           action={emptyActionNode}
                         />
                       )}
-                    </div>
+                    </TableMessage>
                   </td>
                 </tr>
               ) : virtualParts ? (

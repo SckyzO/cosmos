@@ -244,6 +244,85 @@ export const CardsSelectionChecks: Story = {
   },
 };
 
+/**
+ * `cardsSelectAll`: a "Select all rows" checkbox above the cards, with the three states of the one
+ * in the table's header.
+ */
+const cardsSelectAll: Story = {
+  tags: ['!autodocs'],
+  globals: mobileViewport,
+  args: { onSelectionChange: fn() },
+  render: (args) => (
+    <DataTable
+      aria-label="Users"
+      rows={rows}
+      columns={columns}
+      rowKey={(r) => r.id}
+      mobileLayout="cards"
+      selectable
+      cardsSelectAll
+      defaultSearchValue=""
+      onSelectionChange={args.onSelectionChange}
+    />
+  ),
+};
+
+/** It selects the rows the search keeps and no other, on every page, and goes with the last card. */
+export const CardsSelectAllChecks: Story = {
+  ...cardsSelectAll,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas, args }) => {
+    const all = canvas.getByRole<HTMLInputElement>('checkbox', { name: 'Select all rows' });
+    await expect(canvas.getByText('Select all rows')).toBeVisible();
+    await expect(all).not.toBeChecked();
+    // Above the first card.
+    await expect(all.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      cards(canvas)[0]!.getBoundingClientRect().top
+    );
+    await userEvent.click(canvas.getByRole('checkbox', { name: 'Select row user-1' }));
+    await expect(all).toBePartiallyChecked();
+    const search = canvas.getByRole('searchbox', { name: 'Search rows' });
+    await userEvent.type(search, rows[2]!.name);
+    await waitFor(() => expect(cards(canvas)).toHaveLength(1));
+    await expect(all).not.toBePartiallyChecked();
+    await userEvent.click(all);
+    await expect(all).toBeChecked();
+    await expect(args.onSelectionChange).toHaveBeenLastCalledWith(new Set(['user-1', rows[2]!.id]));
+    await userEvent.click(all);
+    await expect(args.onSelectionChange).toHaveBeenLastCalledWith(new Set(['user-1']));
+    await userEvent.type(search, 'zzz');
+    await waitFor(() =>
+      expect(canvas.queryByRole('checkbox', { name: 'Select all rows' })).toBeNull()
+    );
+    expectNoHorizontalOverflow();
+  },
+};
+
+/** Without the prop, or on a table with no selection, the cards have no such checkbox. */
+export const CardsHaveNoSelectAllByDefaultChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  render: () => (
+    <>
+      {[{ selectable: true }, { cardsSelectAll: true }].map((props, i) => (
+        <DataTable
+          key={i}
+          aria-label={`Users ${i}`}
+          rows={rows.slice(0, 2)}
+          columns={columns}
+          rowKey={(r) => r.id}
+          mobileLayout="cards"
+          {...props}
+        />
+      ))}
+    </>
+  ),
+  play: async ({ canvas }) => {
+    await expect(cards(canvas)).toHaveLength(4);
+    await expect(canvas.queryByRole('checkbox', { name: 'Select all rows' })).toBeNull();
+  },
+};
+
 /** The action at the end of a card's first line opens its menu, and acts on that row. */
 const cardsRowAction: Story = {
   tags: ['!autodocs'],

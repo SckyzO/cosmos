@@ -44,6 +44,8 @@ type DataTableMobileCardsProps<T> = {
   selectable: boolean;
   isSelected: (key: string | number) => boolean;
   onToggleRow: (key: string | number) => void;
+  /** The checkbox that selects every row (`cardsSelectAll`), drawn above the cards. */
+  selectAll?: ReactNode;
   renderRowAction?: (row: T) => ReactNode;
   /** The detail content of an expandable row; with it a card gets a chevron on its title line. */
   renderExpandedRow?: (row: T) => ReactNode;
@@ -79,6 +81,7 @@ export const DataTableMobileCards = <T,>({
   selectable,
   isSelected,
   onToggleRow,
+  selectAll,
   renderRowAction,
   renderExpandedRow,
   isExpanded,
@@ -268,10 +271,17 @@ export const DataTableMobileCards = <T,>({
   // One wrapper in both states, so the list stays where it is and its dimming has a before to
   // come from: it waits and fades like the rows of the table.
   return (
-    <div className={dimmed ? 'relative sm:hidden' : 'contents'}>
-      {list}
-      {dimmed && <LoadingVeil sticky />}
-    </div>
+    <>
+      {selectAll && (
+        <div className="py-row-12 flex border-b border-gray-200 px-[var(--cosmos-table-inset,1rem)] sm:hidden dark:border-gray-800 print:hidden">
+          {selectAll}
+        </div>
+      )}
+      <div className={dimmed ? 'relative sm:hidden' : 'contents'}>
+        {list}
+        {dimmed && <LoadingVeil sticky />}
+      </div>
+    </>
   );
 };
 
