@@ -228,7 +228,7 @@ export const declaredWhile = (element: Element, pseudo: string, pseudoElement = 
 /**
  * The computed value of `property` for `element` while `pseudo` holds, from the rules
  * `declaredWhile` reads, put on a probe: the initial value (`none` for `translate`) when no rule
- * applies, as it is for a disabled button the `enabled:` variant leaves out.
+ * applies, as it is for a disabled button the `not-disabled:` variant leaves out.
  */
 export const valueWhile = (
   element: Element,

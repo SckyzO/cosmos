@@ -149,6 +149,10 @@ it holds links.
 </Tabs>
 ```
 
+An app that shows its list only when there is more than one tab can keep its `Tabs.Panel`: while no
+tab of its value is in the page, the panel is a plain box, with no role, no name and no Tab stop.
+What it holds stays mounted, and keeps what was typed in it, as the tabs come and go.
+
 ## Vertical navigation
 
 Storybook: [Vertical Navigation](https://sckyzo.github.io/cosmos/?path=/docs/navigation-vertical-navigation--docs).

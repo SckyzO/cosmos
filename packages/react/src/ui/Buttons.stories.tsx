@@ -13,7 +13,8 @@ import {
   textLines,
 } from '../storybook-helpers';
 import { tokenMs, transitionMs, valueWhile } from '../storybook-motion';
-import { Button, type ButtonSize } from './Button';
+import { Button, buttonClass, type ButtonSize } from './Button';
+import { Link } from './Link';
 import { SectionCard } from '../templates/SectionCard';
 
 // Icons that point along the line turn around in right to left.
@@ -840,6 +841,95 @@ export const LabelKeepsOneLine: Story = {
       const icon = button.querySelector('svg')!.getBoundingClientRect();
       await expect(Math.round(icon.width)).toBe(Math.round(icon.height));
     }
+  },
+};
+
+// ── A link that looks like a button ──────────────────────────────────────────
+
+/**
+ * `buttonClass` gives a link the look of a `Button`, with the same props and defaults: an address
+ * keeps its link (open in a new tab, copy), next to buttons that act. Each link sits beside the
+ * `Button` it copies.
+ */
+export const LinkWithTheLookOfAButton: Story = {
+  render: () => (
+    <Wrap>
+      <div className="flex flex-wrap items-center gap-3">
+        <a href="#hosts" className={buttonClass()}>
+          Open the host
+        </a>
+        <Button>Restart the host</Button>
+        <a href="#hosts" className={buttonClass({ variant: 'secondary', size: 'sm' })}>
+          Open the rack
+        </a>
+        <Button variant="secondary" size="sm">
+          Move the rack
+        </Button>
+      </div>
+    </Wrap>
+  ),
+};
+
+const LINK_LOOKS = [
+  ...[...EMPHASES, 'link' as const].flatMap((variant) =>
+    INTENTS.map((intent) => ({ variant, intent }))
+  ),
+  ...SIZES.map((size) => ({ size })),
+  { shape: 'pill' as const },
+  {},
+];
+
+const LOOK_AT_REST = [
+  'height',
+  'width',
+  'padding',
+  'color',
+  'background-color',
+  'border',
+  'border-radius',
+  'box-shadow',
+  'font-size',
+  'font-weight',
+  'line-height',
+  'text-decoration-line',
+  'translate',
+];
+
+export const LinkWithTheLookOfAButtonChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Wrap>
+      <div className="flex flex-wrap items-center gap-3">
+        {LINK_LOOKS.map((look, i) => (
+          <Fragment key={i}>
+            <a href="#hosts" className={buttonClass(look)}>
+              Host
+            </a>
+            <Button {...look}>Host</Button>
+          </Fragment>
+        ))}
+      </div>
+      <Link href="#hosts">After</Link>
+    </Wrap>
+  ),
+  play: async ({ canvas }) => {
+    const links = canvas.getAllByRole('link', { name: 'Host' });
+    const buttons = canvas.getAllByRole('button', { name: 'Host' });
+    await expect(links).toHaveLength(LINK_LOOKS.length);
+    const read = (element: Element) =>
+      LOOK_AT_REST.map((name) => `${name}: ${getComputedStyle(element).getPropertyValue(name)}`);
+    for (const [i, link] of links.entries()) {
+      const name = JSON.stringify(LINK_LOOKS[i]);
+      await expect(read(link), name).toEqual(read(buttons[i]));
+      for (const property of ['color', 'background-color']) {
+        await expect(valueWhile(link, ':hover', property), name).toBe(
+          valueWhile(buttons[i], ':hover', property)
+        );
+      }
+      const isText = 'variant' in LINK_LOOKS[i] && LINK_LOOKS[i].variant === 'link';
+      await expect(pressed(link), name).toBe(isText ? 'none' : PUSHED);
+    }
+    await expectFocusRing(links[0]);
   },
 };
 

@@ -57,6 +57,13 @@ type TabsContextValue = {
   panels: ReadonlySet<string>;
   /** Called by a `Tabs.Panel` while it is mounted; returns what unregisters it. */
   registerPanel: (value: string) => () => void;
+  /**
+   * The values of the tabs mounted, one entry per tab. `null` until the first ones are known (on
+   * the server too): a panel is then taken to have its tab, as nearly all do.
+   */
+  tabs: readonly string[] | null;
+  /** Called by a tab while it is mounted; returns what unregisters it. */
+  registerTab: (value: string) => () => void;
   /** Id of the tab that is the tab stop while no tab is selected: the first enabled one. */
   fallbackTabId: string | null;
   setFallbackTabId: (id: string | null) => void;
@@ -345,6 +352,19 @@ const Root = ({
         return next;
       });
   }, []);
+  const [tabs, setTabs] = useState<readonly string[] | null>(null);
+  const registerTab = useCallback((tabValue: string) => {
+    setTabs((current) => [...(current ?? []), tabValue]);
+    return () =>
+      setTabs((current) => {
+        const at = current?.indexOf(tabValue) ?? -1;
+        return current?.filter((_, index) => index !== at) ?? null;
+      });
+  }, []);
+  // The tabs mounted with this one have registered by now: with none, there are none. Only the
+  // commit knows which are mounted, and this settles it before the paint.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useLayoutEffect(() => setTabs((current) => current ?? []), []);
   const [value = '', onChange] = useControllableState({
     value: valueProp,
     defaultValue,
@@ -361,6 +381,8 @@ const Root = ({
         baseId,
         panels,
         registerPanel,
+        tabs,
+        registerTab,
         fallbackTabId,
         setFallbackTabId,
         labels,
@@ -554,6 +576,7 @@ const Trigger = ({
     variant,
     baseId,
     panels,
+    registerTab,
     fallbackTabId,
     labels,
   } = useTabs();
@@ -561,6 +584,8 @@ const Trigger = ({
   const styles = TRIGGER_CLASSES[variant][orientation];
   const marked = useContext(MarkedContext);
   const inLinks = useContext(LinksContext);
+  // A link is no tab: it names no panel.
+  useLayoutEffect(() => (inLinks ? undefined : registerTab(value)), [inLinks, registerTab, value]);
   const classes = clsx(
     'flex shrink-0 items-center gap-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-inset',
     isActive && styles.activeFocus ? styles.activeFocus : 'focus-visible:focus-indicator',
@@ -657,16 +682,19 @@ const Panel = ({
   children: ReactNode;
   className?: string;
 }) => {
-  const { value: active, orientation, variant, baseId, registerPanel } = useTabs();
+  const { value: active, orientation, variant, baseId, registerPanel, tabs } = useTabs();
   // Registered while mounted, active or not, and before paint: a tab never shows without its link.
   useLayoutEffect(() => registerPanel(value), [registerPanel, value]);
   if (value !== active) return null;
+  // Without its tab (an app that hides the list when one tab is left) nothing names it, and it is a
+  // plain box. The same element either way: what it holds stays mounted as the tabs come and go.
+  const hasTab = tabs === null || tabs.includes(value);
   return (
     <div
-      role="tabpanel"
+      role={hasTab ? 'tabpanel' : undefined}
       id={panelId(baseId, value)}
-      aria-labelledby={tabId(baseId, value)}
-      tabIndex={0}
+      aria-labelledby={hasTab ? tabId(baseId, value) : undefined}
+      tabIndex={hasTab ? 0 : undefined}
       className={clsx(
         'focus-visible:focus-indicator focus-visible:ring-inset',
         PANEL_CLASSES[variant][orientation],
