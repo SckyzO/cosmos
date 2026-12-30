@@ -455,6 +455,13 @@ export type DataTableProps<T> = DataAttributes & {
    * is the same either way.
    */
   mobileLayout?: 'scroll' | 'cards';
+  /**
+   * With `selectable` and `mobileLayout="cards"`, puts a checkbox named by `labels.selectAll` above
+   * the cards, for the one of the table's header that a phone does not show. It has the same three
+   * states and selects the same rows: those the search and the filters keep, on every page. Default
+   * `false`.
+   */
+  cardsSelectAll?: boolean;
 };
 
 // The selection and action columns keep these widths whatever the data columns add up to.
@@ -559,6 +566,7 @@ export const DataTable = <T,>({
   defaultColumnVisibility,
   onColumnVisibilityChange,
   mobileLayout = 'scroll',
+  cardsSelectAll = false,
   card = true,
   ...dataAttributes
 }: DataTableProps<T>) => {
@@ -1529,6 +1537,16 @@ export const DataTable = <T,>({
           selectable={selectable}
           isSelected={(key) => selection.has(key)}
           onToggleRow={toggleRow}
+          selectAll={
+            cardsSelectAll && selectable ? (
+              <Checkbox
+                label={labels.selectAll}
+                checked={allVisibleSelected}
+                indeterminate={someVisibleSelected}
+                onChange={toggleAllVisible}
+              />
+            ) : undefined
+          }
           renderRowAction={renderRowAction}
           renderExpandedRow={expandable ? renderExpandedRow : undefined}
           isExpanded={(key) => expanded.has(key)}
