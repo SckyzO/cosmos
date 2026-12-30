@@ -155,16 +155,16 @@ const COUNT_TEXT: Record<HealthStatus, string> = {
   INFO: 'text-blue-700 dark:text-blue-400',
 };
 
-// A marker: a 6px dot at the centre of the 16px box, inside a 2px ring of the card's color that
+// A marker: a 6px dot at the centre of the 16px box, inside a 1px ring of the card's color that
 // sets it off from the mark under it, whatever the mark's shape and fill. Whole pixels and an even
-// size: a dot that starts between two pixels is drawn off the centre of its mark. The ring stays
-// inside a solid diamond and clear of the focus ring. In forced colors the card is Canvas, and so
-// is the ring.
+// size: a dot that starts between two pixels is drawn off the centre of its mark. A wider ring
+// hollows out a diamond and eats the dashes of a dashed mark. In forced colors the card is Canvas,
+// and so is the ring.
 const MarkerDot = ({ intent }: { intent: NodeGridIntent }) => (
   <span
     aria-hidden="true"
     className={clsx(
-      'absolute inset-0 m-auto size-2.5 rounded-full border-2 border-[var(--color-bg-panel)] forced-color-adjust-none forced-colors:border-[Canvas]',
+      'absolute inset-0 m-auto size-2 rounded-full border border-[var(--color-bg-panel)] forced-color-adjust-none forced-colors:border-[Canvas]',
       nodeGridStateClass({ intent })
     )}
   />
