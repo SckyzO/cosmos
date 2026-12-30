@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from '../ui/Button';
-import { scrollAlong } from '../storybook-helpers';
+import { directionBox, scrollAlong } from '../storybook-helpers';
 import { DataTable } from './DataTable';
 import { hostColumns, makeHosts, patchColumns, type Host } from './storybook-fixtures';
 
@@ -228,6 +228,95 @@ export const LinkedRowIsClearOfTheHeaderChecks: Story = {
       await expect(row(n).getBoundingClientRect().top, `row ${n}`).toBeGreaterThanOrEqual(
         headBottom() - 1
       );
+    }
+  },
+};
+
+const MESSAGES = {
+  error: { rows: [], error: 'The inventory did not answer', onRetry: () => {} },
+  empty: { rows: [], emptyTitle: 'No hosts', emptyDescription: 'None is declared yet.' },
+} satisfies Record<string, HostsProps>;
+
+/**
+ * An error or an empty state is centred on what shows of a table wider than its box, wherever it is
+ * scrolled to, and inside the box.
+ */
+export const MessageStaysInViewChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  // `bothDirections` by hand: a table that scrolls is a landmark, so each needs a name of its own.
+  render: () => (
+    <>
+      {(['ltr', 'rtl'] as const).map((dir) => (
+        <div key={dir} dir={dir} data-direction={dir} className="mb-4 grid w-96 gap-4">
+          {Object.entries(MESSAGES).map(([name, props]) => (
+            <DataTable
+              key={name}
+              aria-label={`${name} ${dir}`}
+              columns={columns}
+              rowKey={(r: Host) => r.host}
+              selectable
+              {...props}
+            />
+          ))}
+        </div>
+      ))}
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const box = within(directionBox(canvasElement, dir));
+      for (const [name, text] of [
+        ['error', 'The inventory did not answer'],
+        ['empty', 'No hosts'],
+      ] as const) {
+        const scroller = scrollerOf(box.getByRole('table', { name: `${name} ${dir}` }));
+        const beyond = scroller.scrollWidth - scroller.clientWidth;
+        await expect(beyond).toBeGreaterThan(200);
+        for (const distance of [0, Math.round(beyond / 2), beyond]) {
+          scrollAlong(scroller, distance);
+          const at = `${dir} ${name} at ${distance}`;
+          const view = scroller.getBoundingClientRect();
+          await waitFor(() => {
+            const message = box.getByText(text).getBoundingClientRect();
+            const centre = (r: DOMRect) => r.left + r.width / 2;
+            expect(Math.abs(centre(message) - centre(view)), at).toBeLessThanOrEqual(1);
+            // Clear of the fade, 1.5rem at each edge.
+            expect(message.left, at).toBeGreaterThanOrEqual(view.left + 24);
+            expect(message.right, at).toBeLessThanOrEqual(view.right - 24);
+          });
+        }
+        // The message adds nothing to the width of the table.
+        await expect(scroller.scrollWidth - scroller.clientWidth).toBe(beyond);
+      }
+    }
+  },
+};
+
+/** The message follows the box when it changes width, and a table that fits centres it as before. */
+export const MessageFollowsTheBoxChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div data-box style={{ width: 384 }}>
+      <DataTable
+        aria-label="Hosts"
+        columns={columns.slice(0, 3)}
+        rowKey={(r: Host) => r.host}
+        {...MESSAGES.empty}
+      />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const scroller = scrollerOf(canvas.getByRole('table', { name: 'Hosts' }));
+    const box = canvasElement.querySelector<HTMLElement>('[data-box]')!;
+    for (const width of [384, 640, 320]) {
+      box.style.width = `${width}px`;
+      await waitFor(() => {
+        const message = canvas.getByText('No hosts').getBoundingClientRect();
+        const view = scroller.getBoundingClientRect();
+        const off = message.left + message.width / 2 - (view.left + view.width / 2);
+        expect(Math.abs(off), `${width}`).toBeLessThanOrEqual(1);
+      });
+      await expect(scroller.scrollWidth > scroller.clientWidth).toBe(width < 400);
     }
   },
 };
