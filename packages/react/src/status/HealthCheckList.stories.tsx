@@ -17,7 +17,10 @@ import {
   expectMirrored,
   expectFocusRing,
   expectNoHorizontalOverflow,
+  expectGraphicContrast,
   expectReadsLeftToRight,
+  expectTextContrastOnTint,
+  inEachTheme,
   mobileViewport,
 } from '../storybook-helpers';
 import { InEachDensity, expectDensitySteps } from '../storybook-density';
@@ -31,6 +34,7 @@ import {
   closedRotation,
   rotationOf,
 } from '../storybook-folds';
+import { COSMOS_ACCENTS } from '../settings/appearance';
 import { HealthCheckList } from './HealthCheckList';
 import { StatusBadge } from './StatusBadge';
 import { LabelsProvider } from '../labels/LabelsProvider';
@@ -950,5 +954,132 @@ export const NameWidthKeepsTheColumnsAligned: Story = {
     });
     await expect(starts).toHaveLength(3);
     await expect(new Set(starts).size).toBe(1);
+  },
+};
+
+// ── Highlighted checks ──────────────────────────────────────────────────────
+
+/**
+ * `highlightedChecks` marks some checks by id, whatever the `sort`: here those a group beside the
+ * list sets, while the reader points at it. A bar at the start of the row and a tint, or a frame
+ * around the card.
+ */
+export const HighlightedChecks: Story = {
+  render: () => (
+    <div className="space-y-6">
+      {(['list', 'grid'] as const).map((variant) => (
+        <HealthCheckList
+          key={variant}
+          variant={variant}
+          checks={EVERY_STATUS}
+          sort="severity"
+          highlightedChecks={['ok', 'warn']}
+          now={HEALTH_NOW}
+        />
+      ))}
+    </div>
+  ),
+};
+
+const highlightedNames = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll('li'))
+    .filter((row) => within(row).queryByText('Highlighted'))
+    .map((row) => row.querySelector('.font-medium')?.textContent);
+
+/**
+ * The right checks are marked in both variants, before and after a status changes and the sort moves
+ * them. The mark is a shape, a solid 3:1 bar or frame, and a word for a screen reader; the text of a
+ * marked check stays readable on its tint.
+ */
+export const HighlightedChecksFollowTheSort: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => {
+    const [failed, setFailed] = useState(false);
+    const checks = EVERY_STATUS.map((check) =>
+      failed && check.id === 'ok' ? { ...check, status: 'CRIT' as const } : check
+    );
+    return (
+      <>
+        <button type="button" onClick={() => setFailed(true)}>
+          Fail the database
+        </button>
+        {(['list', 'grid'] as const).map((variant) => (
+          <HealthCheckList
+            key={variant}
+            ariaLabel={variant}
+            variant={variant}
+            checks={checks}
+            sort="severity"
+            highlightedChecks={['ok', 'warn', 'gone']}
+            now={HEALTH_NOW}
+          />
+        ))}
+      </>
+    );
+  },
+  play: async ({ canvas }) => {
+    const lists = () => ['list', 'grid'].map((name) => canvas.getByRole('group', { name }));
+    for (const list of lists())
+      await expect(highlightedNames(list)).toEqual(['Job queue', 'Primary DB']);
+    await userEvent.click(canvas.getByRole('button', { name: 'Fail the database' }));
+    for (const list of lists()) {
+      await expect(highlightedNames(list)).toEqual(['Primary DB', 'Job queue']);
+      await expect(rowNames(list).indexOf('Primary DB')).toBeLessThan(2);
+    }
+
+    const [rows, cards] = lists();
+    const markedRow = within(rows!).getByText('Job queue').closest('li')!;
+    const plainRow = within(rows!).getByText('Payment gateway').closest('li')!;
+    const markedCard = within(cards!).getByText('Job queue').closest('li')!;
+    const plainCard = within(cards!).getByText('Payment gateway').closest('li')!;
+    await expect(getComputedStyle(plainRow, '::before').content).toBe('none');
+    await expect(getComputedStyle(plainCard).outlineStyle).toBe('none');
+    const probe = document.createElement('div');
+    probe.className = 'h-1 bg-brand-500';
+    markedRow.after(probe);
+    inEachTheme(() => {
+      const bar = getComputedStyle(markedRow, '::before');
+      expect(bar.borderInlineStartWidth).toBe('3px');
+      expect(bar.borderInlineStartColor).toBe(getComputedStyle(probe).backgroundColor);
+      expect(getComputedStyle(markedCard).outlineWidth).toBe('2px');
+      expect(getComputedStyle(markedCard).outlineColor).toBe(
+        getComputedStyle(probe).backgroundColor
+      );
+      expectGraphicContrast(probe, { against: rows! });
+    });
+    // The text of a marked check, in every theme and accent.
+    const root = document.documentElement;
+    const accent = root.dataset.accent;
+    try {
+      for (const { id } of COSMOS_ACCENTS) {
+        root.dataset.accent = id;
+        inEachTheme(() => {
+          for (const item of [markedRow, markedCard])
+            expectTextContrastOnTint(within(item).getByText('312 jobs waiting (limit 200)'));
+        });
+      }
+    } finally {
+      if (accent === undefined) delete root.dataset.accent;
+      else root.dataset.accent = accent;
+    }
+    probe.remove();
+  },
+};
+
+/** The bar of a marked row is at the start of the line: the right in right to left. */
+export const HighlightFollowsTheReadingDirection: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () =>
+    bothDirections(() => (
+      <HealthCheckList checks={EVERY_STATUS} highlightedChecks={['ok']} now={HEALTH_NOW} />
+    )),
+  play: ({ canvasElement }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const row = within(directionBox(canvasElement, dir)).getByText('Primary DB').closest('li')!;
+      const bar = getComputedStyle(row, '::before');
+      const [start, end] = dir === 'rtl' ? [bar.right, bar.left] : [bar.left, bar.right];
+      expect(start, dir).toBe('0px');
+      expect(parseFloat(end), dir).toBeGreaterThan(0);
+    }
   },
 };

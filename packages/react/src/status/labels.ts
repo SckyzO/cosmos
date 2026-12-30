@@ -34,6 +34,11 @@ export type HealthSummaryLabels = Record<HealthStatus, string> & {
   staleNote: string;
 };
 
+export type HealthCheckListLabels = {
+  /** Read out next to the status of a check of `highlightedChecks`. Default `Highlighted`. */
+  highlighted: string;
+};
+
 export type HealthMatrixLabels = {
   /** The text of the first header cell when the host gives no `rowHeader`. Default `Service`. */
   rowHeader: string;
@@ -97,6 +102,10 @@ export const HEALTH_STATUS_LABELS: HealthStatusLabels = {
   CRIT: 'Critical',
   UNKNOWN: 'Unknown',
   INFO: 'Info',
+};
+
+export const HEALTH_CHECK_LIST_LABELS: HealthCheckListLabels = {
+  highlighted: 'Highlighted',
 };
 
 export const STATUS_BADGE_LABELS: StatusBadgeLabels = {

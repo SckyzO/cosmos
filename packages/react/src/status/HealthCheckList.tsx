@@ -18,7 +18,11 @@ import {
   type HealthCheck,
   type HealthCheckGroup,
 } from './health';
-import { HEALTH_STATUS_LABELS } from './labels';
+import {
+  HEALTH_CHECK_LIST_LABELS,
+  HEALTH_STATUS_LABELS,
+  type HealthCheckListLabels,
+} from './labels';
 import { StatusBadge, type StatusBadgeProps } from './StatusBadge';
 import type { HealthStatus } from './types';
 
@@ -61,21 +65,42 @@ export type HealthCheckListProps = {
    * `grid` variant has nothing to drop: each check is a card already.
    */
   card?: boolean;
+  /**
+   * Ids of the checks to mark, in both variants and whatever the `sort`: those of the group the
+   * reader points at beside the list. A marked row takes a bar at its start and a tint, a card a
+   * frame and the tint, and a screen reader hears `labels.highlighted`. An id with no check is
+   * ignored; one used in several groups is marked in each. Default none.
+   */
+  highlightedChecks?: readonly string[];
   /** Accessible name of the list. */
   ariaLabel?: string;
   /** Freezes the "last check" texts at this moment. For stories and tests. */
   now?: Date | number;
+  /** The texts it writes, over `LabelsProvider`'s `healthCheckList` and the English defaults. */
+  labels?: Partial<HealthCheckListLabels>;
   className?: string;
 };
 
-// The accent edge of a card, and the tint of the ones that need a look.
+// The accent edge of a card.
 const CARD_EDGE: Record<HealthStatus, string> = {
   OK: 'border-t-green-500',
-  WARN: 'border-t-amber-500 bg-amber-50/50 dark:bg-amber-500/5',
-  CRIT: 'border-t-red-500 bg-red-50/50 dark:bg-red-500/5',
+  WARN: 'border-t-amber-500',
+  CRIT: 'border-t-red-500',
   UNKNOWN: 'border-t-gray-500 dark:border-t-gray-400',
   INFO: 'border-t-blue-500',
 };
+
+// The tint of the cards that need a look.
+const CARD_TINT: Partial<Record<HealthStatus, string>> = {
+  WARN: 'bg-amber-50/50 dark:bg-amber-500/5',
+  CRIT: 'bg-red-50/50 dark:bg-red-500/5',
+};
+
+// The tint of a highlighted check, in place of the one of its status. Mixed into the panel, not laid
+// over the page: a card outside any group sits on the page, darker, where the secondary text falls
+// under 4.5:1. Lighter in the light themes for the same reason.
+const HIGHLIGHT_TINT =
+  'bg-[color-mix(in_srgb,var(--color-brand-500)_5%,var(--color-bg-panel))] dark:bg-[color-mix(in_srgb,var(--color-brand-500)_10%,var(--color-bg-panel))]';
 
 // The disclosure chevron of a check and of a group: it points to the end of the line when closed
 // (turned around in right to left) and turns down as the block unfolds.
@@ -95,6 +120,8 @@ type CheckProps = {
   onToggle: () => void;
   outputId: string;
   now?: Date | number;
+  /** The word that says a highlighted check is one, `undefined` for the others. */
+  highlight?: string;
 };
 
 // A name that may wrap after `_`, `-` and `.`: a <wbr> there, and nothing else (the text and the
@@ -117,7 +144,7 @@ const CheckName = ({
   onToggle,
   outputId,
   className,
-}: Omit<CheckProps, 'now'> & { className?: string }) =>
+}: Omit<CheckProps, 'now' | 'highlight'> & { className?: string }) =>
   check.output === undefined ? (
     <span
       className={clsx(
@@ -169,17 +196,28 @@ const NamedStatus = (props: Omit<StatusBadgeProps, 'label'>) => {
   return <StatusBadge {...props} label={names[props.status]} />;
 };
 
+// The mark of a highlighted check for a screen reader, next to its status.
+const HighlightNote = ({ text }: { text?: string }) =>
+  text === undefined ? null : <span className="sr-only">{text}</span>;
+
 const Dash = () => (
   <span aria-hidden="true" className="text-[var(--color-text-muted)] @max-[48rem]:hidden">
     —
   </span>
 );
 
-const CheckRow = ({ check, open, onToggle, outputId, now }: CheckProps) => (
+const CheckRow = ({ check, open, onToggle, outputId, now, highlight }: CheckProps) => (
   <li
     className={clsx(
       'py-row-12 border-b border-[var(--color-border)] px-4 text-sm text-[var(--color-text-secondary)] last:border-b-0',
-      (check.status === 'WARN' || check.status === 'CRIT') && 'bg-gray-50/60 dark:bg-white/[0.02]'
+      highlight !== undefined
+        ? [
+            HIGHLIGHT_TINT,
+            // A border, which forced colors keep, over the row's own padding: nothing moves.
+            "before:border-brand-500 before:inset-s-0 relative before:absolute before:inset-y-0 before:border-s-[3px] before:content-['']",
+          ]
+        : (check.status === 'WARN' || check.status === 'CRIT') &&
+            'bg-gray-50/60 dark:bg-white/[0.02]'
     )}
   >
     {/* Three layouts, by the list's own width. Under 30rem the parts stack. From 30rem to 48rem
@@ -190,6 +228,7 @@ const CheckRow = ({ check, open, onToggle, outputId, now }: CheckProps) => (
     <div className="flex flex-col gap-1.5 @min-[30rem]:@max-[48rem]:grid @min-[30rem]:@max-[48rem]:grid-cols-[6.5rem_minmax(0,1fr)_auto_auto] @min-[30rem]:@max-[48rem]:items-center @min-[30rem]:@max-[48rem]:gap-3 @min-[48rem]:grid @min-[48rem]:grid-cols-[6.5rem_minmax(6rem,var(--cosmos-check-name-width,10rem))_minmax(0,12rem)_minmax(12rem,1fr)_5rem_7rem] @min-[48rem]:items-center @min-[48rem]:gap-3">
       <span className="@min-[30rem]:@max-[48rem]:col-start-1 @min-[30rem]:@max-[48rem]:row-start-1">
         <NamedStatus status={check.status} />
+        <HighlightNote text={highlight} />
       </span>
       <CheckName
         check={check}
@@ -241,11 +280,14 @@ const CheckRow = ({ check, open, onToggle, outputId, now }: CheckProps) => (
   </li>
 );
 
-const CheckCard = ({ check, open, onToggle, outputId, now }: CheckProps) => (
+const CheckCard = ({ check, open, onToggle, outputId, now, highlight }: CheckProps) => (
   <li
     className={clsx(
-      'flex min-w-0 flex-col gap-1.5 rounded-xl border border-t-4 border-[var(--color-border)] bg-[var(--color-bg-panel)] p-3.5 text-sm',
-      CARD_EDGE[check.status]
+      'flex min-w-0 flex-col gap-1.5 rounded-xl border border-t-4 border-[var(--color-border)] p-3.5 text-sm',
+      CARD_EDGE[check.status],
+      highlight !== undefined
+        ? [HIGHLIGHT_TINT, 'outline-brand-500 relative outline-2']
+        : ['bg-[var(--color-bg-panel)]', CARD_TINT[check.status]]
     )}
   >
     <div className="flex items-start gap-2">
@@ -253,6 +295,7 @@ const CheckCard = ({ check, open, onToggle, outputId, now }: CheckProps) => (
         <CheckName check={check} open={open} onToggle={onToggle} outputId={outputId} />
       </div>
       <NamedStatus status={check.status} size="sm" />
+      <HighlightNote text={highlight} />
     </div>
     {check.target && (
       <span className="font-mono text-xs break-all text-[var(--color-text-secondary)]">
@@ -294,11 +337,15 @@ export const HealthCheckList = ({
   onCollapsedGroupsChange,
   nameWidth,
   card = true,
+  highlightedChecks,
   ariaLabel,
   now,
+  labels: ownLabels,
   className,
 }: HealthCheckListProps) => {
   const names = useLabels('healthStatus', HEALTH_STATUS_LABELS);
+  const labels = useLabels('healthCheckList', HEALTH_CHECK_LIST_LABELS, ownLabels);
+  const highlighted = useMemo(() => new Set(highlightedChecks), [highlightedChecks]);
   const uid = useId();
   const [collapsed, setCollapsed] = useControllableState<string[]>({
     value: collapsedGroups,
@@ -342,6 +389,7 @@ export const HealthCheckList = ({
               onToggle={() => toggleOutput(key)}
               outputId={`${uid}-out-${key}`}
               now={now}
+              highlight={highlighted.has(check.id) ? labels.highlighted : undefined}
             />
           );
         })}
