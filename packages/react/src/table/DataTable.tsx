@@ -1858,28 +1858,37 @@ export const DataTable = <T,>({
                     {expandable && (
                       <td
                         role={roles.cell}
-                        style={pageHeader ? { width: EXPAND_COLUMN_WIDTH } : undefined}
-                        className={clsx('px-2 print:hidden', BODY_CELL_PADDING)}
+                        style={pinOf(0, 'idle').style}
+                        className={clsx(
+                          'px-2 print:hidden',
+                          BODY_CELL_PADDING,
+                          pinOf(0, 'idle').className
+                        )}
                       />
                     )}
                     {selectable && (
                       <td
                         role={roles.cell}
-                        style={pageHeader ? { width: SELECT_COLUMN_WIDTH } : undefined}
-                        className={clsx('px-4 print:hidden', BODY_CELL_PADDING)}
+                        style={pinOf(expandable ? 1 : 0, 'idle').style}
+                        className={clsx(
+                          'px-4 print:hidden',
+                          BODY_CELL_PADDING,
+                          pinOf(expandable ? 1 : 0, 'idle').className
+                        )}
                       />
                     )}
                     {columns.map((col, c) => (
                       <td
                         key={col.key}
                         role={roles.cell}
-                        style={pageHeader ? { width: cellColumnWidths[leadCount + c] } : undefined}
+                        style={pinOf(leadCount + c, 'idle').style}
                         className={clsx(
                           'px-4',
                           BODY_CELL_PADDING,
                           // The cell's own line height, so a row is as tall loading as loaded.
                           'text-sm',
-                          ALIGN_CELL[col.align ?? 'start']
+                          ALIGN_CELL[col.align ?? 'start'],
+                          pinOf(leadCount + c, 'idle').className
                         )}
                       >
                         <div
@@ -1896,12 +1905,12 @@ export const DataTable = <T,>({
                     {actionColumn && (
                       <td
                         role={roles.cell}
-                        style={
-                          pageHeader
-                            ? { width: cellColumnWidths[leadCount + columns.length] }
-                            : undefined
-                        }
-                        className={clsx('px-4 print:hidden', BODY_CELL_PADDING)}
+                        style={pinOf(leadCount + columns.length, 'idle').style}
+                        className={clsx(
+                          'px-4 print:hidden',
+                          BODY_CELL_PADDING,
+                          pinOf(leadCount + columns.length, 'idle').className
+                        )}
                       >
                         <div className="flex h-5 items-center justify-end">
                           <Sk h="h-5" w="w-12" round="rounded-lg" />
