@@ -337,7 +337,8 @@ export type DataTableProps<T> = DataAttributes & {
    * Takes the rows back to the first one when the page, the page size, "Show all", the sort, the
    * search or a filter changes, whoever changes it, in a table that scrolls in its own height
    * (`className="max-h-96"`). Its place sideways stays. New `rows` alone, as a refresh brings, move
-   * nothing. Default `false`: the table stays where it was scrolled to.
+   * nothing. With `stickyHeader="page"` the page goes back to the top of the table, when that has
+   * left the view. Default `false`: the table stays where it was scrolled to.
    */
   scrollToTopOnChange?: boolean;
 
@@ -913,14 +914,12 @@ export const DataTable = <T,>({
   const totalRows = manual ? (rowCount ?? rows.length) : sortedRows.length;
   // "Show all" has no meaning when the host holds the rows.
   const showAllRows = (showAll || pagination === false) && !manual;
-  useScrollToTopOnChange(scrollerRef, scrollToTopOnChange, {
-    page,
-    pageSize,
-    showAll: showAllRows,
-    sort,
-    searchValue,
-    filters,
-  });
+  useScrollToTopOnChange(
+    scrollerRef,
+    scrollToTopOnChange,
+    { page, pageSize, showAll: showAllRows, sort, searchValue, filters },
+    pageHeader ? rootRef : null
+  );
   const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
   const safePage = Math.min(Math.max(page, 1), totalPages);
   const showFooter = showPaginationFooter(
@@ -1481,7 +1480,7 @@ export const DataTable = <T,>({
         // `clip` cuts the corners as `hidden` does, and lets the header stick to the page. The
         // table is as high as its rows, whatever `className` or the parent says.
         pageHeader
-          ? 'isolate h-auto! max-h-none! min-h-auto! shrink-0! overflow-clip pb-(--cosmos-table-foot) print:pb-0'
+          ? 'isolate h-auto! max-h-none! min-h-auto! shrink-0! scroll-mt-(--cosmos-table-top) overflow-clip pb-(--cosmos-table-foot) print:pb-0'
           : 'overflow-hidden',
         card
           ? 'rounded-2xl border border-gray-200 bg-[var(--color-bg-panel)] dark:border-gray-800'
