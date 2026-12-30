@@ -5,9 +5,11 @@ import {
   endOffset,
   expectBelow,
   expectGraphicContrast,
+  expectNoHorizontalOverflow,
   expectReadsLeftToRight,
   inDirection,
   inEachTheme,
+  mobileViewport,
   portalDocsParams,
   startOffset,
 } from '../storybook-helpers';
@@ -1182,6 +1184,43 @@ export const HeaderAndFooterFollowTheDirection: Story = {
         expect(startOffset(cancel, dialog)).toBeLessThan(startOffset(confirm, dialog));
       });
     }
+  },
+};
+
+/**
+ * On a phone the horizontal alert stacks: its icon, title and message keep the side padding of the
+ * buttons under them, and the icon keeps clear of the top.
+ */
+export const MobileHorizontalAlertHasPadding: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  render: () => (
+    <Modal.Alert
+      open
+      onClose={() => {}}
+      layout="horizontal"
+      intent="danger"
+      title="Deactivate the account of everyone on the infrastructure team"
+      message="Everyone on the team signs in again with the account of the group. This cannot be undone."
+      labels={{ confirm: 'Deactivate' }}
+      cancelLabel="Cancel"
+    />
+  ),
+  play: async () => {
+    const dialog = await within(document.body).findByRole('alertdialog');
+    const text = within(dialog).getByRole('heading').parentElement!;
+    const chip = dialog.querySelector('svg')!.parentElement!;
+    const cancel = within(dialog).getByRole('button', { name: 'Cancel' });
+    const surface = surfaceOf(dialog);
+    for (const dir of ['ltr', 'rtl'] as const) {
+      await inDirection(dir, () => {
+        expect(startOffset(text, surface)).toBeCloseTo(startOffset(cancel, surface), 0);
+        expect(endOffset(text, surface)).toBeCloseTo(endOffset(cancel, surface), 0);
+        const top = chip.getBoundingClientRect().top - surface.getBoundingClientRect().top;
+        expect(top).toBeGreaterThanOrEqual(16);
+      });
+    }
+    await expectNoHorizontalOverflow();
   },
 };
 

@@ -116,8 +116,8 @@ export const WithTooltipChecks: Story = {
     const ownTip = await page.findByRole('tooltip', { name: 'Theme, language and density' });
     await waitFor(() => expect(ownTip).toBeVisible());
     await expect(settings).toHaveAccessibleDescription('Theme, language and density');
-    // No tooltip without the prop.
-    await expect(page.getAllByRole('tooltip', { hidden: true })).toHaveLength(2);
+    // No tooltip without the prop, and the one that showed the name has left the page.
+    await expect(page.getAllByRole('tooltip', { hidden: true })).toEqual([ownTip]);
   },
 };
 

@@ -70,10 +70,10 @@ Storybook: [Tooltip](https://sckyzo.github.io/cosmos/?path=/docs/feedback-toolti
 
 A `Tooltip` fades in over `--cosmos-motion-fast` (120ms) and out over `--cosmos-motion-exit` (80ms),
 and slides 4px out from its trigger: it waits that far toward the trigger, on the side it opened
-on as the screen sees it, so `start` and `end` mirror in right to left. It stays mounted while it
-is hidden, since `aria-describedby` points at it, with `display: none`: a screen reader still reads
-it as the description of its trigger, and a test finds it with
-`getByRole('tooltip', { hidden: true })`.
+on as the screen sees it, so `start` and `end` mirror in right to left. Linked to
+its trigger, as it is by default, it stays mounted while it is hidden, since `aria-describedby`
+points at it, with `display: none`: a screen reader still reads it as the description of its
+trigger, and a test finds it with `getByRole('tooltip', { hidden: true })`.
 
 Shown, it is drawn in the landmark of its trigger (`<main>`, `<aside>`…), and so is every panel that
 opens next to a trigger: `Menu`, `Dropdown`, `Popover`, `DatePicker`… It is in the browser's top
@@ -90,7 +90,9 @@ the item it closes on opens a dialog, leaves its tooltip hidden.
 
 A tooltip is linked to its trigger as its description. `describeTrigger={false}` leaves it
 unlinked, for a tooltip that only repeats the trigger's name (an icon button's): linked, the name
-would be read twice. `IconButton`'s `tooltip` does it for you.
+would be read twice. `IconButton`'s `tooltip` does it for you. Nothing points at an unlinked tooltip,
+so it is in the page only from its opening to the end of its fade: a test looks for a closed one
+with `queryByRole` and finds none.
 
 `TooltipHelp` is the small question-mark button that opens a `Tooltip`. Its `icon` prop is `help`
 (default, a question mark named `labels.label`) or `info` (an "i" named `labels.info`, "More
