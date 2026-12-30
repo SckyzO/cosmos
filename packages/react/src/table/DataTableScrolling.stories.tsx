@@ -158,3 +158,76 @@ export const StaysInPlaceByDefaultChecks: Story = {
     await expect(scroller.scrollTop).toBe(200);
   },
 };
+
+/** Going up the rows with Shift+Tab: the focused row is never under the header, however tall it is. */
+export const FocusedRowIsClearOfTheHeaderChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Hosts
+      onRowClick={() => {}}
+      columns={patchColumns(columns, { host: { label: 'Host name as the inventory knows it' } })}
+    />
+  ),
+  play: async ({ canvas }) => {
+    const table = canvas.getByRole('table', { name: 'Hosts' });
+    const scroller = scrollerOf(table);
+    const head = table.querySelector('thead')!;
+    const row = (n: number) => table.querySelectorAll<HTMLElement>('tbody tr')[n]!;
+    const top = (element: Element) => element.getBoundingClientRect().top;
+    row(12).focus();
+    // The row above is at the top of the box, wholly under the header.
+    scroller.scrollTop += top(row(11)) - top(scroller);
+    await expect(top(row(11))).toBeLessThan(head.getBoundingClientRect().bottom - 10);
+    for (let n = 11; n > 7; n--) {
+      await userEvent.tab({ shift: true });
+      await expect(row(n)).toHaveFocus();
+      await expect(top(row(n)), `row ${n}`).toBeGreaterThanOrEqual(
+        head.getBoundingClientRect().bottom - 1
+      );
+    }
+  },
+};
+
+/**
+ * The same for rows that are links: the focus shows on the whole row, which is higher than the link
+ * and than the checkbox in it.
+ */
+export const LinkedRowIsClearOfTheHeaderChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Hosts
+      rowHref={(r) => `#${r.host}`}
+      selectable
+      density="comfortable"
+      columns={patchColumns(columns, {
+        owner: {
+          render: (r) => (
+            <>
+              {r.owner}
+              <br />
+              {r.rack}
+              <br />
+              {r.dc}
+            </>
+          ),
+        },
+      })}
+    />
+  ),
+  play: async ({ canvas }) => {
+    const table = canvas.getByRole('table', { name: 'Hosts' });
+    const scroller = scrollerOf(table);
+    const headBottom = () => table.querySelector('thead')!.getBoundingClientRect().bottom;
+    const row = (n: number) => table.querySelectorAll<HTMLElement>('tbody tr')[n]!;
+    row(8).querySelector<HTMLElement>('input')!.focus();
+    scroller.scrollTop += row(7).getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    // Up through the link and the checkbox of each row.
+    for (const n of [7, 7, 6, 6, 5, 5]) {
+      await userEvent.tab({ shift: true });
+      await expect(row(n)).toContainElement(document.activeElement as HTMLElement);
+      await expect(row(n).getBoundingClientRect().top, `row ${n}`).toBeGreaterThanOrEqual(
+        headBottom() - 1
+      );
+    }
+  },
+};
