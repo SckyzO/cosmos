@@ -235,41 +235,42 @@ const sameMeasures = (a: Measures | null, b: Measures) =>
   a.origin.y === b.origin.y &&
   a.direction === b.direction;
 
-// Every hundredth: an anchor its scroller cuts in half is only half in sight, and still moves.
+// A callback at each hundredth of the anchor that comes into sight or leaves it.
 const EVERY_STEP = Array.from({ length: 101 }, (_, step) => step / 100);
 
 /**
- * Calls `onMove` once `anchor` is no longer at `place`, whatever moved it: the browser compares
- * the anchor with a box drawn around that place, so an anchor that stays costs nothing. `onMove`
- * is called at most once, and the caller watches the new place. Returns the cleanup.
+ * Calls `onMove`, once, when `anchor` has moved from `place` by a pixel or more, whatever moved
+ * it, then watches no more: the caller watches the new place. The browser does the comparing, so
+ * an anchor that stays costs nothing. Returns the cleanup.
+ *
+ * It watches how much of the anchor shows in a box drawn around `place`, which any move out of it
+ * changes, and how much shows on the screen, for an anchor its scroller cuts: one that comes
+ * further into view shows as much of itself in the box as before.
  */
 const watchPlace = (anchor: HTMLElement, place: Place, onMove: () => void) => {
-  // An app's tests in jsdom have none: the panel opens there as it did.
+  // Without one (an app's tests in jsdom), the panel still opens, but does not follow a move.
   if (typeof IntersectionObserver === 'undefined') return undefined;
-  let observer: IntersectionObserver | undefined;
   const { anchor: box, viewport } = place;
   // Whole pixels, outwards: a box a fraction too small would never hold the anchor.
-  const around = [box.top, viewport.width - box.right, viewport.height - box.bottom, box.left].map(
-    (inset) => `${-Math.floor(inset)}px`
-  );
-  const watch = (hidden: boolean) => {
-    observer?.disconnect();
-    observer = new IntersectionObserver(
-      (entries) => {
-        const inSight = entries[entries.length - 1]!.isIntersecting;
-        if (!samePlace(place, placeOf(anchor))) {
-          observer?.disconnect();
-          onMove();
-        } else if (inSight === hidden) watch(!hidden);
-      },
-      // An anchor its scroller hides whole is nowhere in the box, and leaves it unnoticed: wait
-      // for it anywhere on the screen instead.
-      { root: document, rootMargin: hidden ? '0px' : around.join(' '), threshold: EVERY_STEP }
-    );
-    observer.observe(anchor);
+  const around = [box.top, viewport.width - box.right, viewport.height - box.bottom, box.left]
+    .map((inset) => `${-Math.floor(inset)}px`)
+    .join(' ');
+  let stopped = false;
+  const stop = () => {
+    stopped = true;
+    observers.forEach((observer) => observer.disconnect());
   };
-  watch(false);
-  return () => observer?.disconnect();
+  const check = () => {
+    if (stopped || samePlace(place, placeOf(anchor))) return;
+    stop();
+    onMove();
+  };
+  const observers = [around, '0px'].map(
+    (rootMargin) =>
+      new IntersectionObserver(check, { root: document, rootMargin, threshold: EVERY_STEP })
+  );
+  observers.forEach((observer) => observer.observe(anchor));
+  return stop;
 };
 
 // The viewport point the fixed position of a panel in `container` is relative to: the
@@ -304,10 +305,11 @@ export type AnchorPosition = {
 /**
  * Keeps a floating panel in place next to its anchor. While `open`, measures the anchor and
  * the panel, and measures them again on a window resize, on any scroll (capture phase, so a
- * scrolling container counts as much as the page), when either changes size (a web font
+ * scrolling container counts as much as the page) and when either changes size (a web font
  * swap, a new label, a filtered list): a border-box `ResizeObserver`, since the default
- * content box misses padding changes, and when the anchor moves and keeps its size (an error
- * message that arrives above it, whichever component renders it): `watchPlace`.
+ * content box misses padding changes. An anchor that moves and keeps its size, pushed by an error
+ * message that arrives above it, is measured again too, whichever component moved it
+ * (`watchPlace`).
  *
  * The panel opens where `placement` says, then, once measured, flips or moves to stay in the
  * viewport (see `anchoredStyle`). Closed, it keeps the last position, so a panel fading out
