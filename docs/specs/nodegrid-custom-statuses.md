@@ -222,7 +222,7 @@ circle, a 10px square turned for the diamond.
   stripes are drawn at 90°: the mask turns with the square, so they land at 135° like the others.
 - `hollow`: no background, a 2px border of the color. A border and not an inset box shadow, which
   forced colors drop; `HealthMatrix` draws its unknown ring the same way.
-- **Marker**: a 6px dot at the centre of the box, set off from the mark by a 1.5px ring of the card
+- **Marker**: a 6px dot at the centre of the box, set off from the mark by a 2px ring of the card
   color. The centre suits the three shapes and the three fills, stays inside the box and clear of
   the focus ring, and is where the map draws it today at 14px. A corner dot would float outside a
   diamond and sit under the focus ring.
