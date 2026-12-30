@@ -1264,3 +1264,45 @@ export const FollowsATriggerPushedOutOfADrawer: Story = {
     await expectGap(panel, trigger, before);
   },
 };
+
+/**
+ * A trigger half hidden under the edge of its scroller comes further into view when a block above
+ * it goes: the panel goes up with it.
+ */
+export const FollowsATriggerItsScrollerCuts: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="h-40 overflow-auto" data-testid="scroller">
+      <LateBlock className="h-3" />
+      <div data-testid="spacer" />
+      <Popover>
+        <Popover.Trigger className="block h-10 rounded-lg border px-3 text-sm">
+          Open
+        </Popover.Trigger>
+        <Popover.Content aria-label="Panel">
+          <p>Panel</p>
+        </Popover.Content>
+      </Popover>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await document.fonts.ready;
+    const trigger = canvas.getByRole('button', { name: 'Open' });
+    const edge = canvas.getByTestId('scroller').getBoundingClientRect().bottom;
+    toggleBlock(canvas);
+    await canvas.findByTestId('late');
+    // 20 of its 40 pixels are under the edge, more than the 12 the block gives back.
+    const room = edge - trigger.getBoundingClientRect().top - 20;
+    canvas.getByTestId('spacer').style.height = `${room}px`;
+    await expect(edge - trigger.getBoundingClientRect().top).toBeCloseTo(20, 0);
+    // Clicked by script: a user's click would scroll it into view.
+    trigger.click();
+    const panel = await within(document.body).findByRole('dialog', { name: 'Panel' });
+    await nextFrames(5);
+    const before = gapTo(panel, trigger);
+    const { top } = trigger.getBoundingClientRect();
+    toggleBlock(canvas);
+    await waitFor(() => expect(trigger.getBoundingClientRect().top).toBeCloseTo(top - 12, 0));
+    await expectGap(panel, trigger, before);
+  },
+};
