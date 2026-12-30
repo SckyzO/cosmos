@@ -62,6 +62,7 @@ import { pinEdges, pinnedCell, pinOffsets, pinStyle } from './pinned';
 import { usePinnedWidths } from './usePinnedWidths';
 import { useHeaderClearance } from './useHeaderClearance';
 import { useScrollToTopOnChange } from './useScrollToTopOnChange';
+import { TableMessage } from './TableMessage';
 import { DataTableSelectionBar } from './DataTableSelectionBar';
 import { DATA_TABLE_LABELS, type DataTableLabels } from './labels';
 import { DetailRow } from './ExpandedDetail';
@@ -1722,7 +1723,7 @@ export const DataTable = <T,>({
               ) : !showRows ? (
                 <tr>
                   <td colSpan={columnCount} className="px-4">
-                    <div className="flex justify-center">
+                    <TableMessage>
                       {error ? (
                         <ErrorState message={error} onRetry={onRetry} />
                       ) : (
@@ -1732,7 +1733,7 @@ export const DataTable = <T,>({
                           action={emptyActionNode}
                         />
                       )}
-                    </div>
+                    </TableMessage>
                   </td>
                 </tr>
               ) : virtualParts ? (
