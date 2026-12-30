@@ -196,6 +196,33 @@ export const BulkActionsAsNodesChecks: Story = {
 };
 
 /**
+ * `bulkActions` is told how many of the selected rows the search and the filters hide, so a host can
+ * say so before it acts on them. The bar itself still counts the whole selection.
+ */
+export const BulkActionsAreToldTheHiddenRowsChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: laptop,
+  render: () => (
+    <Orders
+      bulkActionItems={undefined}
+      defaultSelection={selected}
+      bulkActions={(rows, hiddenCount) => (
+        <span>
+          {rows.length} to archive, {hiddenCount} hidden
+        </span>
+      )}
+    />
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('3 to archive, 0 hidden')).toBeVisible();
+    const kept = rows.find((r) => selected.has(r.id))!;
+    await userEvent.type(canvas.getByRole('searchbox', { name: 'Search rows' }), kept.customer);
+    await expect(await canvas.findByText('3 to archive, 2 hidden')).toBeVisible();
+    await expect(canvas.getByText('3 selected')).toBeVisible();
+  },
+};
+
+/**
  * Cards mode: a "Filters" button with the number of active filters opens a sheet with the filter
  * of each filterable column. Two filters are active here.
  */
