@@ -69,6 +69,7 @@ import { rowInitials, triggerId } from './editing';
 import { isRowClick, RAISE_CONTROLS, ROW_LINK } from './rowInteraction';
 import { pinEdges, pinnedCell, pinOffsets, pinStyle } from './pinned';
 import { usePinnedWidths } from './usePinnedWidths';
+import { CARDS_VEIL_ROOM, useCardsVeilRoom } from './useCardsVeilRoom';
 import { HEADER_CLEARANCE, useHeaderClearance } from './useHeaderClearance';
 import {
   PAGE_BODY,
@@ -880,6 +881,7 @@ export const DataTable = <T,>({
   const hasRows = sortedRows.length > 0;
   const showSkeleton = loading && !hasRows;
   const dimRows = loading && hasRows;
+  const cardsVeilRoom = useCardsVeilRoom(rootRef, dimRows && mobileCards && !pageHeader);
   // The first load ends: the rows fade in where the placeholders were.
   const arrive = useAfterSkeleton(showSkeleton);
 
@@ -1502,6 +1504,7 @@ export const DataTable = <T,>({
         pageHeader
           ? 'isolate h-auto! max-h-none! min-h-auto! shrink-0! scroll-mt-(--cosmos-table-top) overflow-clip pb-(--cosmos-table-foot) print:pb-0'
           : 'overflow-hidden',
+        cardsVeilRoom && CARDS_VEIL_ROOM,
         card
           ? 'rounded-2xl border border-gray-200 bg-[var(--color-bg-panel)] dark:border-gray-800'
           : undefined,
