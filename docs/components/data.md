@@ -474,6 +474,10 @@ state, a short figure) that should stay on one row in a narrow column. The grid 
 each time its width holds one more card and its 1rem gap: with `10rem`, two columns from 22rem, three
 from 33rem, four from 44rem. The card's own content has to fit in that width.
 
+`maxColumns` lowers the most a row holds, from 6 to 1, however wide the grid. The width still decides
+under it, and the rows stay full: five cards with `maxColumns={3}` make a row of three and a row of
+two.
+
 ```tsx
 <KpiGrid minCardWidth="10rem">
   <KpiCard label="Supervision" value="OK" />

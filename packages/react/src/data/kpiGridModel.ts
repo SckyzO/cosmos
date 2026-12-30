@@ -11,6 +11,9 @@ export const KPI_GRID_MIN_CARD_WIDTHS = [
 
 export type KpiGridMinCardWidth = (typeof KPI_GRID_MIN_CARD_WIDTHS)[number];
 
+/** The most cards a row of a `KpiGrid` may hold. */
+export type KpiGridMaxColumns = 1 | 2 | 3 | 4 | 5 | 6;
+
 /** The column counts past one that a KPI grid steps through, six being the most a row holds. */
 export const KPI_GRID_COLUMNS: readonly number[] = [2, 3, 4, 5, 6];
 
