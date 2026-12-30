@@ -362,9 +362,10 @@ export type DataTableProps<T> = DataAttributes & {
    * header follows, at times one frame late.
    *
    * With `'page'` a height has no effect, so that no row is cut. For a box on a large screen and
-   * the page on a small one, change the value with the width. An ancestor with `overflow: hidden`
-   * between the table and what scrolls (a card with rounded corners) stops the header from
-   * sticking: give it `overflow: clip`. Ignored with `virtualize`, whose rows need the box.
+   * the page on a small one, change the value with the width. A `Card` and a
+   * `SectionCard` around the table let the header stick. Any other ancestor with
+   * `overflow: hidden`, `auto` or `scroll` between the table and what scrolls stops it: give it
+   * `overflow: clip`. Ignored with `virtualize`, whose rows need the box.
    */
   stickyHeader?: 'box' | 'page';
   /**
