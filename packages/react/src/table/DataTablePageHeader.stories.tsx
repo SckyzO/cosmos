@@ -376,11 +376,16 @@ export const BackToTheTopOfTheTableChecks: Story = {
     const { page, table } = parts;
     const root = table.parentElement!.parentElement!.parentElement!;
     const button = (name: string | RegExp) => canvas.getByRole('button', { name });
+    // As a reader does: WebKit brings a control that takes the focus out of view back into it, later.
+    const clickInView = (name: string | RegExp) => {
+      button(name).scrollIntoView({ block: 'center' });
+      return userEvent.click(button(name));
+    };
     const changes: [string, () => Promise<unknown>][] = [
-      ['next page', () => userEvent.click(button(/^next/i))],
+      ['next page', () => clickInView(/^next/i)],
       ['sort', () => userEvent.click(button(/^host/i))],
       ['search', () => userEvent.click(button('Search'))],
-      ['show all', () => userEvent.click(button('Show all'))],
+      ['show all', () => clickInView('Show all')],
     ];
     for (const [name, change] of changes) {
       page.scrollTop = 300;
@@ -395,6 +400,132 @@ export const BackToTheTopOfTheTableChecks: Story = {
     page.scrollTop = 4;
     await userEvent.click(button('Search'));
     await expect(page.scrollTop, 'the top is in view').toBe(4);
+  },
+};
+
+const LONG = 'a_name_with_no_place_to_break_'.repeat(8);
+const lastWith = (patch: object) => columns.map((c, i) => (i === 9 ? { ...c, ...patch } : c));
+
+/**
+ * Something wider than its column, in a row or in the header: both scroll as far, and the columns
+ * stay under their headers. The rows are a stop of the keyboard even if the header alone fits.
+ */
+export const AWideCellScrollsBothChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <>
+      <Both width={560} columns={lastWith({ render: () => <span>{LONG}</span> })} />
+      <div data-direction="header">
+        <Page
+          aria-label="Header"
+          width={560}
+          columns={lastWith({ label: <span className="whitespace-nowrap">{LONG}</span> })}
+        />
+      </div>
+      <div data-direction="fits">
+        <Page
+          aria-label="Fits"
+          columns={columns.slice(0, 2).map((c) => ({ ...c, render: () => LONG.repeat(3) }))}
+        />
+      </div>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const boxes = [...canvasElement.querySelectorAll<HTMLElement>('[data-direction]')];
+    for (const box of boxes) {
+      const at = box.dataset.direction!;
+      const parts = partsOf(box);
+      const { head, body } = parts;
+      const widest = head.scrollWidth > body.scrollWidth ? head : body;
+      const other = widest === head ? body : head;
+      await expect(widest.scrollWidth, at).toBeGreaterThan(other.scrollWidth + 50);
+      const end = widest.scrollWidth - widest.clientWidth;
+      scrollAlong(widest, end);
+      await waitFor(() => expect(other.scrollLeft, at).toBe(widest.scrollLeft));
+      await expect(Math.abs(Math.abs(widest.scrollLeft) - end), at).toBeLessThan(1);
+      await expectAligned(parts, 3, at);
+      await expect(body, at).toHaveAttribute('tabindex', '0');
+      scrollAlong(other, 40);
+      await waitFor(() => expect(widest.scrollLeft, at).toBe(other.scrollLeft));
+      await expectAligned(parts, 3, `${at}, back`);
+    }
+  },
+};
+
+/** Widths in any unit: a column is as wide in the header as in the rows, and as in the box. */
+export const ColumnWidthUnitsChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => {
+    const widths = ['12em', '20ch', '10rem', '15%', 'calc(4em + 20px)', undefined];
+    const sized = columns.slice(0, 6).map((c, i) => ({ ...c, width: widths[i] }));
+    return (
+      <>
+        <Page aria-label="Page" columns={sized} />
+        <Page aria-label="Box" columns={sized} stickyHeader="box" />
+        <Page aria-label="Loading" columns={sized} rows={[]} loading />
+      </>
+    );
+  },
+  play: async ({ canvas }) => {
+    const cellsOf = (name: string, row: string) =>
+      [...canvas.getByRole('table', { name }).querySelector(row)!.children].map(
+        (c) => rect(c).width
+      );
+    const expected = cellsOf('Box', 'thead tr');
+    for (const name of ['Page', 'Loading']) {
+      for (const row of ['thead tr', 'tbody tr']) {
+        cellsOf(name, row).forEach((width, i) =>
+          expect(Math.abs(width - expected[i]!), `${name}, ${row}, ${i}`).toBeLessThan(1)
+        );
+      }
+    }
+  },
+};
+
+/** A reload keeps the focus and the place of the reader who scrolls the rows sideways. */
+export const ReloadKeepsTheReaderChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: function Render() {
+    const [loading, setLoading] = useState(false);
+    return (
+      <>
+        <Button size="sm" onClick={() => setLoading(!loading)}>
+          Reload
+        </Button>
+        <Page width={560} loading={loading} />
+      </>
+    );
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const { body, row } = partsOf(canvasElement);
+    body.focus();
+    scrollAlong(body, 80);
+    // A click with no pointer, which leaves the focus where it is.
+    canvas.getByRole('button', { name: 'Reload' }).click();
+    await waitFor(() => expect(row(3)).toHaveAttribute('inert'));
+    await expect(body).toHaveFocus();
+    await expect(body).not.toHaveAttribute('inert');
+    await expect(Math.abs(body.scrollLeft)).toBe(80);
+  },
+};
+
+/** On a phone, a card reached with Shift+Tab stops under the selection bar. */
+export const FocusedCardIsNotHiddenChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  render: () => (
+    <Page mobileLayout="cards" defaultSelection={SELECTED} rowHref={(r) => `#${r.host}`} />
+  ),
+  play: async ({ canvasElement }) => {
+    const bar = canvasElement.querySelector<HTMLElement>('[data-selection-bar]')!;
+    const cards = [...canvasElement.querySelectorAll<HTMLElement>('li[data-row-key]')];
+    cards[8]!.querySelector<HTMLElement>('input')!.focus();
+    for (const n of [7, 7, 6, 6, 5, 5]) {
+      await userEvent.tab({ shift: true });
+      const focused = document.activeElement!;
+      await expect(cards[n]).toContainElement(focused as HTMLElement);
+      await expect(rect(focused).top, `card ${n}`).toBeGreaterThanOrEqual(rect(bar).bottom - 1);
+    }
   },
 };
 
