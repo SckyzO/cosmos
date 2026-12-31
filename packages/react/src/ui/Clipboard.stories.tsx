@@ -962,11 +962,20 @@ export const ButtonLooksMatchButton: Story = {
           </div>
         ))
       )}
+      {/* With no `buttonSize`, that of `size`, `sm` by default. */}
+      {([undefined, 'sm', 'md'] as const).map((size) => (
+        <div key={`${size}`} data-testid="pair" className="flex items-center gap-2">
+          <Button icon={Copy} size={size ?? 'sm'}>
+            Copy
+          </Button>
+          <Clipboard value="a" variant="button" buttonVariant="primary" size={size} />
+        </div>
+      ))}
     </div>
   ),
   play: async ({ canvas }) => {
     const pairs = canvas.getAllByTestId('pair');
-    await expect(pairs).toHaveLength(LOOK_PAIRS.length * 2);
+    await expect(pairs).toHaveLength(LOOK_PAIRS.length * 2 + 3);
     for (const pair of pairs) {
       const [button, clipboard] = within(pair).getAllByRole('button');
       const [wanted, got] = [getComputedStyle(button), getComputedStyle(clipboard)];
