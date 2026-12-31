@@ -199,15 +199,16 @@
 }
 
 /* ── Focus indicator ───────────────────────────────────────────────────────
- * One focus look for every control: a solid accent indicator plus the
- * --shadow-focus-ring halo. The halo is 12% of the accent, too faint to be the
- * only cue, so the solid part is what carries WCAG 1.4.11 (brand-500 reaches
- * 3:1 on the surfaces of the four themes, see scripts/check-contrast.mjs).
+ * One focus look for every control: a 2px accent ring, 2px off its edge. The gap
+ * is transparent, so the surface behind shows through it and sets the ring apart
+ * from a control filled with the accent. brand-500 reaches 3:1 on the surfaces of
+ * the four themes (WCAG 1.4.11, see scripts/check-contrast.mjs). A text field
+ * shows its focus with its border and the --shadow-focus-ring halo.
  *
  * The utilities hold no state: put the variant that fits in front of them.
  *
  *   focus-visible:focus-indicator    a button, link, toggle, tab, menu item…:
- *                                    2px accent ring + halo, keyboard focus only
+ *                                    the accent ring, keyboard focus only
  *   peer-focus-visible:…, group-focus-visible:…, focus-within:…
  *                                    the same, for a control drawn by a sibling
  *                                    or a wrapper (checkbox, radio, card)
@@ -215,18 +216,43 @@
  *   focus-within:field-focus         the same on a wrapper of the field
  *   focus:field-focus-error          the field in error: red border + red halo
  *   focus-visible:focus-indicator-on-accent
- *                                    a control filled with brand-500 (the active
- *                                    segment, the selected day), where a brand
- *                                    ring would vanish: a 2px white ring, no halo
+ *                                    a control on a colored surface, or whose ring
+ *                                    sits inside its accent fill (the active
+ *                                    segment, the selected day): the ring in white
  *                                    (white on brand-500 is checked at 4.5:1)
  *
- * No ring offset. Add ring-inset where an ancestor clips (overflow-hidden) or a
- * neighbour hides the outer ring.
+ * Add focus-visible:ring-inset where an ancestor clips (overflow-hidden) or a
+ * neighbour hides the outer ring: the ring moves against the edge, inside.
+ * The white one goes 2px further in: against the edge, it would melt into a light surface.
  *
- * outline-hidden hides the browser outline but keeps it in forced-colors mode,
- * where box-shadow is not painted: the indicator never disappears there. */
+ * The ring is an outline, which forced-colors mode paints in a color of its own. */
+@property --cosmos-focus-offset {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --cosmos-focus-offset-on-accent {
+  syntax: '*';
+  inherits: false;
+}
+
 @utility focus-indicator {
-  @apply ring-brand-500 shadow-focus-ring ring-2 outline-hidden;
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: var(--cosmos-focus-offset, 2px);
+}
+
+@utility focus-indicator-on-accent {
+  outline: 2px solid var(--color-white);
+  outline-offset: var(--cosmos-focus-offset-on-accent, 2px);
+}
+
+/* Adds to Tailwind's own ring-inset, which only reaches a box-shadow. A plain `ring-inset`, at rest,
+ * belongs to a ring that is not the focus one: it leaves the focus ring outside. */
+@utility ring-inset {
+  &:not(.ring-inset) {
+    --cosmos-focus-offset: -2px;
+    --cosmos-focus-offset-on-accent: -4px;
+  }
 }
 
 @utility field-focus {
@@ -235,8 +261,4 @@
 
 @utility field-focus-error {
   @apply shadow-focus-ring-error border-red-500 outline-hidden;
-}
-
-@utility focus-indicator-on-accent {
-  @apply ring-2 ring-white outline-hidden;
 }

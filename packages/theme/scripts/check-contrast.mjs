@@ -527,7 +527,8 @@ for (const theme of THEMES) {
     // The default AuthLayout aside: white text on a brand-600 panel.
     check(theme.id, 'white on accent panel', color('white'), brand('600'), 4.5);
     // The focus indicator (a field's border, the ring of any other control) is
-    // brand-500 against what surrounds it: WCAG 1.4.11 asks 3:1.
+    // brand-500 against what surrounds it: WCAG 1.4.11 asks 3:1. Off the control by
+    // 2px, the ring has that surface on both sides, whatever the control is filled with.
     for (const surface of focusSurfaces) {
       check(theme.id, 'focus indicator', brand('500'), surface, 3);
     }
