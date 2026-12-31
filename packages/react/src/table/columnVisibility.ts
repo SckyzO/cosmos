@@ -1,7 +1,7 @@
 import type { ColumnDef } from './types';
 
 // Which columns of a DataTable are shown, kept apart from the component so it can be unit-tested.
-// Internal: not re-exported.
+// Internal: only the `ColumnVisibility` type is re-exported.
 
 /** Column key → shown. A key that is missing takes the column's own default. */
 export type ColumnVisibility = Record<string, boolean>;

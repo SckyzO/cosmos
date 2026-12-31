@@ -367,6 +367,22 @@ test.describe('the generator', () => {
       })
     ).toThrow(/Loose.*props/);
   });
+
+  test('fails on a type the props name and the package keeps to itself', () => {
+    const meter = (level: string) => ({
+      'entry.ts': `export * from './Meter';`,
+      'Meter.tsx': `
+        type Tone = 'low' | 'high';
+        ${level} Level = { at: number };
+        type MeterProps = { levels: Level[]; tone?: Tone };
+        export const Meter = ({ levels, tone }: MeterProps) => <i>{levels.length}{tone}</i>;`,
+      'Meter.stories.tsx': story('Data/Meter', 'Meter', './Meter'),
+    });
+    expect(() => pagesOf(meter('type'))).toThrow(/Level.*not exported/);
+    // The values of `Tone` are written in its place, and the component's own props are its table: a
+    // reader looks for neither.
+    expect(pagesOf(meter('export type'))['data.md']).toContain('### Level (type)');
+  });
 });
 
 test.describe('docs/api', () => {
