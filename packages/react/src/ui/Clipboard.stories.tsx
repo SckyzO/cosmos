@@ -4,7 +4,12 @@ import { useId, useState } from 'react';
 import { expect, fn, screen, spyOn, userEvent, waitFor, within } from 'storybook/test';
 import { Input } from '../forms/Input';
 import { Textarea } from '../forms/Textarea';
-import { expectFocusRing, expectTextContrastOnTint, inEachTheme } from '../storybook-helpers';
+import {
+  expectFocusRing,
+  expectTextContrastOnTint,
+  inEachTheme,
+  startOffset,
+} from '../storybook-helpers';
 import { isFading, tokenMs, transitionMs } from '../storybook-motion';
 import { SectionCard } from '../templates';
 import { Button, type ButtonIntent, type ButtonSize, type ButtonVariant } from './Button';
@@ -279,10 +284,10 @@ export const InputGroupWithCopyChecks: Story = {
     inEachTheme(() => expectTextContrastOnTint(button.querySelector('.lucide-copy')!));
     // The three parts stay joined: no gap, no corner in the middle, one height.
     const field = canvas.getByRole('textbox');
-    const [a, b] = [field.getBoundingClientRect(), button.getBoundingClientRect()];
-    await expect(Math.abs(a.right - b.left)).toBeLessThan(1);
-    await expect(Math.abs(a.height - b.height)).toBeLessThan(1);
-    await expect(getComputedStyle(button).borderTopLeftRadius).toBe('0px');
+    const { width, height } = field.getBoundingClientRect();
+    await expect(Math.abs(startOffset(button, field) - width)).toBeLessThan(1);
+    await expect(Math.abs(button.getBoundingClientRect().height - height)).toBeLessThan(1);
+    await expect(getComputedStyle(button).borderStartStartRadius).toBe('0px');
   },
 };
 
