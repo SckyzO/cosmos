@@ -28,8 +28,8 @@ import { BarChart } from '@sckyzo/cosmos-charts';
 | `referenceLines` | `ChartReferenceLine[]` | – | Lines across the plot at a value of the value axis: the vertical axis, or the horizontal one on a chart of horizontal bars. A line outside the data makes the axis reach it. On `MixedChart` they read the left axis (the right one when no series is on the left). Drawn above the series. |
 | `referenceLinesInTooltip` | `boolean` | `false`\* | List the reference lines in the tooltip, under the values of the point: the name of each, its color and its value, written like the other values of the tooltip that are on its axis. Default off. |
 | `referenceBands` | `ChartReferenceBand[]` | – | Bands across the plot between two values of the value axis, behind the series. Same axis rules as `referenceLines`. |
-| `series` | `{ name: string; data: number[]; }[]` | **required** | |
-| `categories` | `(string \| number)[]` | **required** | |
+| `series` | `{ name: string; data: number[]; }[]` | **required** | The bars of each series: one value per category, in the order of `categories`. |
+| `categories` | `(string \| number)[]` | **required** | The names along the category axis, where a long one is cut; the tooltip has it in full. |
 | `orientation` | `'vertical'`, `'horizontal'` | `'vertical'` | `vertical` (default) draws bars upward; `horizontal` draws them rightward. |
 | `stacked` | `boolean` | `false` | Stack multi-series bars instead of grouping them side-by-side. |
 | `colors` | `string[]` | – | Override the default Cosmos palette. |
@@ -124,7 +124,7 @@ import { BoxPlotChart } from '@sckyzo/cosmos-charts';
 | `referenceLinesInTooltip` | `boolean` | `false`\* | List the reference lines in the tooltip, under the values of the point: the name of each, its color and its value, written like the other values of the tooltip that are on its axis. Default off. |
 | `referenceBands` | `ChartReferenceBand[]` | – | Bands across the plot between two values of the value axis, behind the series. Same axis rules as `referenceLines`. |
 | `series` | `{ name: string; data: BoxPlotSummary[]; }[]` | **required** | One summary per category, in the order of `categories`. |
-| `categories` | `string[]` | **required** | |
+| `categories` | `string[]` | **required** | The names along the category axis, where a long one is cut; the tooltip has it in full. |
 | `orientation` | `'vertical'`, `'horizontal'` | `'vertical'` | `vertical` (default) draws boxes upward; `horizontal` draws them rightward. |
 | `colors` | `string[]` | – | Override the default Cosmos palette, one color per series. |
 | `formatValue` | `(value: number) => string` | `String` | Format the value axis labels and the tooltip values. |
@@ -182,7 +182,7 @@ import { BubbleChart } from '@sckyzo/cosmos-charts';
 | `formatX` | `(value: number) => string` | – | Format the x-axis labels and the tooltip's x value (default: at most two decimals). |
 | `formatY` | `(value: number) => string` | – | Format the y-axis labels and the tooltip's y value (default: at most two decimals). |
 | `showLegend` | `boolean` | – | Show the legend (auto-true when 2+ series). |
-| `series` | `{ name: string; data: BubblePoint[]; }[]` | **required** | |
+| `series` | `{ name: string; data: BubblePoint[]; }[]` | **required** | The bubbles of each series, in a color of its own, named in the tooltip and the legend. |
 | `formatSize` | `(value: number) => string` | – | Format the size in the tooltip (default: at most two decimals). |
 | `labels` | `Partial<CommonChartLabels & BubbleChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `bubbleChart` and `chart` and the English defaults. |
 
@@ -192,8 +192,8 @@ Types: [`BubblePoint`](#bubblepoint-type), [`BubbleChartLabels`](#bubblechartlab
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `x` | `number` | **required** | |
-| `y` | `number` | **required** | |
+| `x` | `number` | **required** | Where the point sits on the x-axis. |
+| `y` | `number` | **required** | Where the point sits on the y-axis. |
 | `label` | `string` | – | Names the point in the tooltip title: a node, a host, a rack. |
 | `z` | `number` | **required** | Third measure, drawn as the bubble size. |
 
@@ -564,7 +564,7 @@ import { DonutChart } from '@sckyzo/cosmos-charts';
 | `loading` | `boolean` | `false`\* | Draws a skeleton of the chart's height in place of the chart, while the data is on its way: a busy group named by `ariaLabel` and the word "loading", still under `prefers-reduced-motion`. It wins over the empty message and over any data given. Default off. |
 | `heightOf` | `'chart'`, `'plot'` | `'chart'` | What `height` measures. `chart` (default) is all of it: a legend on `top` or `bottom` that takes one more line takes it from the plot. `plot` is the plot with its axes: the chart is higher than `height` by what the legend takes, and the plot stays the same in a narrow card or with more series. `height` is then a length, not a percentage. No effect with the legend on `left` or `right`, or without one. |
 | `legendPosition` | `'top'`, `'right'`, `'bottom'`, `'left'` | `'bottom'` | The side of the plot the legend sits on. Default `top` (`bottom` on `DonutChart`, `right` on `SunburstChart`). The legend is a row on `top` and `bottom` and a column on `left` and `right`, and takes its room from the plot (`heightOf` says otherwise for `top` and `bottom`). |
-| `series` | `number[]` | **required** | |
+| `series` | `number[]` | **required** | The value of each slice, drawn as its share of their sum. |
 | `names` | `string[]` | **required** | The name of each slice, in the order of `series`. |
 | `colors` | `string[]` | – | Override the default Cosmos palette. |
 | `formatValue` | `(value: number) => string` | `String` | Format the slice values in the center and the tooltip, and the total. |
@@ -738,7 +738,7 @@ import { MixedChart } from '@sckyzo/cosmos-charts';
 | `referenceLinesInTooltip` | `boolean` | `false`\* | List the reference lines in the tooltip, under the values of the point: the name of each, its color and its value, written like the other values of the tooltip that are on its axis. Default off. |
 | `referenceBands` | `ChartReferenceBand[]` | – | Bands across the plot between two values of the value axis, behind the series. Same axis rules as `referenceLines`. |
 | `series` | `MixedChartSeries[]` | **required** | Lines and columns on one category axis. |
-| `categories` | `(string \| number)[]` | **required** | |
+| `categories` | `(string \| number)[]` | **required** | The names along the horizontal axis, where a long one is cut; the tooltip has it in full. |
 | `colors` | `string[]` | – | Override the default Cosmos palette. |
 | `formatValue` | `(value: number) => string` | – | Format the left axis labels and the tooltip values of its series. |
 | `formatRightValue` | `(value: number) => string` | – | Format the right axis labels and the tooltip values of its series. |
@@ -753,9 +753,9 @@ Types: [`MixedChartSeries`](#mixedchartseries-type), [`ChartReferenceLine`](#cha
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `name` | `string` | **required** | |
+| `name` | `string` | **required** | Its name in the tooltip and the legend. |
 | `type` | `'line'`, `'column'`, `'area'` | **required** | `column` draws bars, `line` draws a line over them, `area` fills under a line, behind the bars. |
-| `data` | `number[]` | **required** | |
+| `data` | `number[]` | **required** | One value per category, in the order of `categories`. |
 | `axis` | `'left'`, `'right'` | `'left'` | The y axis the series is read on. Any `right` series adds a second axis. Default `left`. |
 
 ## RadarChart
@@ -904,7 +904,7 @@ import { ScatterChart } from '@sckyzo/cosmos-charts';
 | `formatX` | `(value: number) => string` | – | Format the x-axis labels and the tooltip's x value (default: at most two decimals). |
 | `formatY` | `(value: number) => string` | – | Format the y-axis labels and the tooltip's y value (default: at most two decimals). |
 | `showLegend` | `boolean` | – | Show the legend (auto-true when 2+ series). |
-| `series` | `{ name: string; data: ScatterPoint[]; }[]` | **required** | |
+| `series` | `{ name: string; data: ScatterPoint[]; }[]` | **required** | The points of each series, in a color of its own, named in the tooltip and the legend. |
 | `labels` | `Partial<CommonChartLabels & ScatterChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `scatterChart` and `chart` and the English defaults. |
 
 Types: [`ScatterPoint`](#scatterpoint-type), [`ChartReferenceLine`](#chartreferenceline-type), [`ChartReferenceBand`](#chartreferenceband-type), [`CommonChartLabels`](#commonchartlabels-type), [`ScatterChartLabels`](#scatterchartlabels-type).
@@ -913,8 +913,8 @@ Types: [`ScatterPoint`](#scatterpoint-type), [`ChartReferenceLine`](#chartrefere
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `x` | `number` | **required** | |
-| `y` | `number` | **required** | |
+| `x` | `number` | **required** | Where the point sits on the x-axis. |
+| `y` | `number` | **required** | Where the point sits on the y-axis. |
 | `label` | `string` | – | Names the point in the tooltip title: a node, a host, a rack. |
 
 ## SemiCircleGauge
