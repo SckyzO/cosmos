@@ -3,8 +3,10 @@ import { useId, useState } from 'react';
 import { expect, fn, screen, spyOn, userEvent, waitFor, within } from 'storybook/test';
 import { Input } from '../forms/Input';
 import { Textarea } from '../forms/Textarea';
+import { expectFocusRing, expectTextContrastOnTint, inEachTheme } from '../storybook-helpers';
 import { isFading, tokenMs, transitionMs } from '../storybook-motion';
 import { SectionCard } from '../templates';
+import { Button, type ButtonIntent, type ButtonSize, type ButtonVariant } from './Button';
 import { Clipboard } from './Clipboard';
 import { LabelsProvider } from '../labels/LabelsProvider';
 import { Modal } from './Modal';
@@ -31,6 +33,49 @@ export const ButtonWithLabel: Story = {
 
 export const SizeMd: Story = {
   args: { size: 'md', variant: 'button' },
+};
+
+/** `buttonVariant` draws it as a `Button`: here the main action of a dialog, next to a real one. */
+export const AsAButton: Story = {
+  args: {
+    variant: 'button',
+    buttonVariant: 'primary',
+    size: 'md',
+    value: 'curl -fsSL https://example.com/install.sh | sh',
+    labels: { copy: 'Copy the script' },
+  },
+  render: (args) => (
+    <div className="flex flex-wrap gap-2">
+      <Button variant="secondary">Close</Button>
+      <Clipboard {...args} />
+    </div>
+  ),
+};
+
+const VARIANTS: ButtonVariant[] = ['primary', 'secondary', 'ghost', 'soft', 'link'];
+const INTENTS: ButtonIntent[] = ['brand', 'success', 'warning', 'danger'];
+const SIZES: ButtonSize[] = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl'];
+
+/** Every variant of `Button`, with each `intent`, and its disabled look. */
+export const ButtonLooks: Story = {
+  render: () => (
+    <div className="space-y-3">
+      {VARIANTS.map((variant) => (
+        <div key={variant} className="flex flex-wrap items-center gap-3">
+          {INTENTS.map((intent) => (
+            <Clipboard
+              key={intent}
+              value={intent}
+              variant="button"
+              buttonVariant={variant}
+              intent={intent}
+            />
+          ))}
+          <Clipboard value="off" variant="button" buttonVariant={variant} disabled />
+        </div>
+      ))}
+    </div>
+  ),
 };
 
 export const Floating: Story = {
@@ -880,6 +925,162 @@ export const UnmountedDuringTheCopy: Story = {
       await expect(timers.mock.calls.filter(([, delay]) => delay === args.duration)).toEqual([]);
     } finally {
       timers.mockRestore();
+      browser.restore();
+    }
+  },
+};
+
+// ── The looks of Button ──────────────────────────────────────────────────────
+
+const LOOK_PAIRS = [
+  ...VARIANTS.flatMap((variant) =>
+    INTENTS.map((intent) => ({ variant, intent, size: 'md' as ButtonSize }))
+  ),
+  ...SIZES.map((size) => ({ variant: 'primary' as const, intent: 'brand' as const, size })),
+];
+
+/** It is the box of a `Button` with the same props: size, corner, colours, disabled or not. */
+export const ButtonLooksMatchButton: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="space-y-2">
+      {[false, true].flatMap((disabled) =>
+        LOOK_PAIRS.map(({ variant, intent, size }, index) => (
+          <div key={`${index}-${disabled}`} data-testid="pair" className="flex items-center gap-2">
+            <Button variant={variant} intent={intent} size={size} disabled={disabled}>
+              Copy
+            </Button>
+            <Clipboard
+              value="a"
+              variant="button"
+              buttonVariant={variant}
+              intent={intent}
+              size={size}
+              disabled={disabled}
+            />
+          </div>
+        ))
+      )}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const pairs = canvas.getAllByTestId('pair');
+    await expect(pairs).toHaveLength(LOOK_PAIRS.length * 2);
+    for (const pair of pairs) {
+      const [button, clipboard] = within(pair).getAllByRole('button');
+      const [wanted, got] = [getComputedStyle(button), getComputedStyle(clipboard)];
+      for (const property of [
+        'height',
+        'paddingInlineStart',
+        'borderTopLeftRadius',
+        'borderTopWidth',
+        'borderTopColor',
+        'backgroundColor',
+        'color',
+        'opacity',
+        'boxShadow',
+        'cursor',
+        'fontSize',
+      ] as const) {
+        await expect(got[property], `${button.className}: ${property}`).toBe(wanted[property]);
+      }
+    }
+  },
+};
+
+/** The three icons and their texts are legible on every fill, in every theme. */
+export const ButtonLooksKeepContrast: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="flex flex-wrap gap-2">
+      {VARIANTS.flatMap((variant) =>
+        INTENTS.map((intent) => (
+          <Clipboard
+            key={`${variant}-${intent}`}
+            value="a"
+            duration={60_000}
+            variant="button"
+            buttonVariant={variant}
+            intent={intent}
+          />
+        ))
+      )}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const buttons = canvas.getAllByRole('button');
+    // The icon and the text that show, whichever the state.
+    const checkAll = (icon: string, text: string) =>
+      inEachTheme(() => {
+        for (const button of buttons) {
+          expect(button).toHaveAccessibleName(text);
+          expectTextContrastOnTint(button.querySelector(icon)!);
+          expectTextContrastOnTint(within(button).getByText(text));
+        }
+      });
+    checkAll('.lucide-copy', 'Copy');
+    for (const [clipboard, icon, text] of [
+      ['works', '.lucide-check', 'Copied!'],
+      ['rejects', '.lucide-x', 'Copy failed'],
+    ] as const) {
+      const browser = stubBrowser({ clipboard, execCommand: false });
+      try {
+        for (const button of buttons) button.click();
+        await waitFor(() => {
+          for (const button of buttons) expect(button).toHaveAccessibleName(text);
+        });
+      } finally {
+        browser.restore();
+      }
+      checkAll(icon, text);
+    }
+  },
+};
+
+/** What the gray button does holds: same width once copied, the focus ring, no copy when disabled. */
+export const ButtonLooksBehaveTheSame: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { onCopy: fn(), onError: fn() },
+  render: ({ onCopy, onError }) => (
+    <div className="flex items-start gap-4">
+      {(['primary', 'secondary'] as const).map((variant) => (
+        <Clipboard
+          key={variant}
+          value={variant}
+          variant="button"
+          buttonVariant={variant}
+          size="xs"
+          labels={{ copy: `Copy the ${variant}`, copied: 'Done' }}
+          onCopy={onCopy}
+          onError={onError}
+        />
+      ))}
+      <Clipboard
+        value="off"
+        variant="button"
+        buttonVariant="primary"
+        labels={{ copy: 'Off' }}
+        onCopy={onCopy}
+        disabled
+      />
+    </div>
+  ),
+  play: async ({ args, canvas }) => {
+    const browser = stubBrowser({ clipboard: 'works' });
+    try {
+      for (const variant of ['primary', 'secondary']) {
+        const button = canvas.getByRole('button', { name: `Copy the ${variant}` });
+        await expectFocusRing(button);
+        const before = button.getBoundingClientRect().toJSON();
+        await userEvent.click(button);
+        await waitFor(() => expect(button).toHaveAccessibleName('Done'));
+        await expect(button.getBoundingClientRect().toJSON()).toEqual(before);
+      }
+      canvas.getByRole('button', { name: 'Off' }).click();
+      await expect(browser.written).toEqual(['primary', 'secondary']);
+      await expect(args.onCopy).toHaveBeenCalledTimes(2);
+      await expect(args.onError).not.toHaveBeenCalled();
+    } finally {
       browser.restore();
     }
   },
