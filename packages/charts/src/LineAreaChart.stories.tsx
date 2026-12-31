@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Profiler, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Area, ReferenceLine } from 'recharts';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
@@ -1403,6 +1403,8 @@ export const TickLabelsFollowALateFont: Story = {
   },
 };
 
+let plotRenders = 0;
+
 /** The plot has its height from the first drawing on: the legend does not make it draw again. */
 export const HeightOfThePlotIsDrawnOnce: Story = {
   tags: ['!dev', '!autodocs'],
@@ -1414,11 +1416,16 @@ export const HeightOfThePlotIsDrawnOnce: Story = {
         <button type="button" onClick={() => setShown(true)}>
           Draw
         </button>
-        {shown && <LineAreaChart {...args} />}
+        {shown && (
+          <Profiler id="plot" onRender={() => (plotRenders += 1)}>
+            <LineAreaChart {...args} />
+          </Profiler>
+        )}
       </div>
     );
   },
   play: async ({ canvas, canvasElement }) => {
+    plotRenders = 0;
     const seen = new Set<number>();
     const look = () => {
       const grid = canvasElement.querySelector('.recharts-cartesian-grid');
@@ -1435,6 +1442,11 @@ export const HeightOfThePlotIsDrawnOnce: Story = {
       observer.disconnect();
     }
     await expect([...seen], 'the heights the plot was drawn at').toHaveLength(1);
+    // Once drawn it is at rest: the legend and the plot do not answer each other.
+    const drawn = plotRenders;
+    await expect(drawn).toBeGreaterThan(0);
+    await new Promise((done) => setTimeout(done, 300));
+    await expect(plotRenders, 'renders at rest').toBe(drawn);
     // A series hidden from its legend, out of the chart now, still goes.
     await userEvent.click(canvas.getByRole('button', { name: /GPU 0/ }));
     await waitFor(() => expect(seriesStrokes(canvasElement)).toHaveLength(7));

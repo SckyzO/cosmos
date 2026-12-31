@@ -577,7 +577,12 @@ const LONG_NAMES = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'].map(
 );
 const six = <T,>(data: T[]) => LONG_NAMES.map((name) => ({ name, data }));
 
-type PlotProps = ChartHeightProps & ChartLegendProps & { height: number; showLegend?: boolean };
+type PlotProps = ChartHeightProps &
+  ChartLegendProps & {
+    height: number;
+    width: string;
+    showLegend?: boolean;
+  };
 
 // The charts with the legend of `ChartLegend`, each with six entries.
 const LEGEND_CHARTS: Record<string, (props: PlotProps) => ReactNode> = {
@@ -612,6 +617,7 @@ export const PlotKeepsItsHeight: Story = {
           <div key={`${name}-${side}`} data-plot={`${name}-${side}`} style={{ width: 300 }}>
             {chart({
               height: PLOT_HEIGHT,
+              width: '90%',
               heightOf: 'plot',
               legendPosition: side,
               showLegend: side !== undefined,
@@ -639,6 +645,8 @@ export const PlotKeepsItsHeight: Story = {
         });
         const legend = box.querySelector('ul')!.getBoundingClientRect();
         const plot = drawing(box)!.getBoundingClientRect();
+        // A share of what holds the chart, taken once (the sunburst is a disc in that width).
+        if (surface(box)) await expect(plot.width, at).toBeCloseTo(270, 0);
         // Several lines, on its side of the plot, and the chart is as high as the two with their gap.
         await expect(legend.height, at).toBeGreaterThan(40);
         if (side === 'top') await expect(legend.bottom, at).toBeLessThanOrEqual(plot.top);

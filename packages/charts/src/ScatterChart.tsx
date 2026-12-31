@@ -118,7 +118,11 @@ const XYChart = ({
   width,
 }: XYProps) => {
   const hidden = useHiddenSeries();
-  const { room, inRoom } = useLegendRoom({ heightOf, width, position: legendPosition });
+  const { room, chartWidth, inRoom } = useLegendRoom({
+    heightOf,
+    width,
+    position: legendPosition,
+  });
   const [axis, fontLoads] = useAxis();
   const name = ariaLabel ?? labels.name(series.map((s) => s.name).join(', '));
   if (loading)
@@ -157,7 +161,7 @@ const XYChart = ({
 
   return inRoom(
     <RechartsScatterChart
-      {...frameProps({ height, width, ariaLabel: name })}
+      {...frameProps({ height, width: chartWidth, ariaLabel: name })}
       margin={{ top: 4, right: bubbles ? 24 : 12, bottom: 0, left: 0 }}
     >
       <CartesianGrid stroke={GRID} strokeDasharray="4 4" />

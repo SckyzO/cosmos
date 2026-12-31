@@ -116,7 +116,11 @@ export const MixedChart = ({
   const labels = useChartLabels('mixedChart', MIXED_CHART_LABELS, ownLabels);
   const uid = safeId(useId());
   const hidden = useHiddenSeries();
-  const { room, inRoom } = useLegendRoom({ heightOf, width, position: legendPosition });
+  const { room, chartWidth, inRoom } = useLegendRoom({
+    heightOf,
+    width,
+    position: legendPosition,
+  });
   const [axis, fontLoads] = useAxis();
   const name = ariaLabel ?? labels.name(series.map((s) => s.name).join(', '));
   if (loading)
@@ -164,7 +168,7 @@ export const MixedChart = ({
 
   return inRoom(
     <ComposedChart
-      {...frameProps({ height, width, ariaLabel: name })}
+      {...frameProps({ height, width: chartWidth, ariaLabel: name })}
       data={toRows(categories, series)}
       // Stacks of both signs: the negative values stack down from zero, apart from the positive ones.
       {...(stackedColumns ? { stackOffset: 'sign' as const } : {})}

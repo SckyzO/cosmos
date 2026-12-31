@@ -71,7 +71,11 @@ export const DonutChart = ({
 }: DonutChartProps) => {
   const labels = useChartLabels('donutChart', DONUT_CHART_LABELS, ownLabels);
   const hidden = useHiddenSeries();
-  const { room, inRoom } = useLegendRoom({ heightOf, width, position: legendPosition });
+  const { room, chartWidth, inRoom } = useLegendRoom({
+    heightOf,
+    width,
+    position: legendPosition,
+  });
   // The slice the pointer is on, shown in the center in place of the total.
   const [active, setActive] = useState<number>();
   const pie = variant === 'pie';
@@ -97,7 +101,7 @@ export const DonutChart = ({
     : undefined;
   return inRoom(
     <PieChart
-      {...frameProps({ height, width, ariaLabel: name })}
+      {...frameProps({ height, width: chartWidth, ariaLabel: name })}
       margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
     >
       <Pie

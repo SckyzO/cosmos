@@ -173,7 +173,11 @@ export const RangeBarChart = ({
 }: RangeBarChartProps) => {
   const labels = useChartLabels('rangeBarChart', RANGE_BAR_CHART_LABELS, ownLabels);
   const hidden = useHiddenSeries();
-  const { room, inRoom } = useLegendRoom({ heightOf, width, position: legendPosition });
+  const { room, chartWidth, inRoom } = useLegendRoom({
+    heightOf,
+    width,
+    position: legendPosition,
+  });
   const [axis, fontLoads] = useAxis();
   // Recharts names the layout after the axis the categories sit on.
   const categoryKeys = useCategoryKeys('vertical');
@@ -240,7 +244,7 @@ export const RangeBarChart = ({
   return inRoom(
     <BarChart
       ref={categoryKeys}
-      {...frameProps({ height, width, ariaLabel: name })}
+      {...frameProps({ height, width: chartWidth, ariaLabel: name })}
       data={rows}
       layout="vertical"
       margin={{ top: 4, right: 16, bottom: 0, left: 0 }}

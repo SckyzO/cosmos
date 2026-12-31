@@ -152,7 +152,11 @@ export const BoxPlotChart = ({
 }: BoxPlotChartProps) => {
   const labels = useChartLabels('boxPlotChart', BOX_PLOT_CHART_LABELS, ownLabels);
   const hidden = useHiddenSeries();
-  const { room, inRoom } = useLegendRoom({ heightOf, width, position: legendPosition });
+  const { room, chartWidth, inRoom } = useLegendRoom({
+    heightOf,
+    width,
+    position: legendPosition,
+  });
   const [axis, fontLoads] = useAxis();
   // Recharts names the layout after the axis the categories sit on.
   const categoryKeys = useCategoryKeys(orientation === 'horizontal' ? 'vertical' : 'horizontal');
@@ -206,7 +210,7 @@ export const BoxPlotChart = ({
   return inRoom(
     <BarChart
       ref={categoryKeys}
-      {...frameProps({ height, width, ariaLabel: name })}
+      {...frameProps({ height, width: chartWidth, ariaLabel: name })}
       data={rows}
       // Recharts names the layout after the axis the categories sit on.
       layout={horizontal ? 'vertical' : 'horizontal'}

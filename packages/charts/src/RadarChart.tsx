@@ -65,7 +65,11 @@ export const RadarChart = ({
 }: RadarChartProps) => {
   const labels = useChartLabels('radarChart', RADAR_CHART_LABELS, ownLabels);
   const hidden = useHiddenSeries();
-  const { room, inRoom } = useLegendRoom({ heightOf, width, position: legendPosition });
+  const { room, chartWidth, inRoom } = useLegendRoom({
+    heightOf,
+    width,
+    position: legendPosition,
+  });
   const { ref: box, width: boxWidth } = useElementWidth();
   const name = ariaLabel ?? labels.name(series.map((s) => s.name).join(', '));
   if (loading)
@@ -87,7 +91,7 @@ export const RadarChart = ({
         })
       : '70%';
   return inRoom(
-    <div ref={box} style={{ width: width ?? '100%', maxWidth: '100%' }}>
+    <div ref={box} style={{ width: chartWidth ?? '100%', maxWidth: '100%' }}>
       <RechartsRadarChart
         {...frameProps({ height, width: '100%', ariaLabel: name })}
         data={toRows(categories, series)}

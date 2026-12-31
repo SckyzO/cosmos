@@ -121,7 +121,11 @@ export const LineAreaChart = ({
   const labels = useChartLabels('lineAreaChart', LINE_AREA_CHART_LABELS, ownLabels);
   const uid = safeId(useId());
   const hidden = useHiddenSeries();
-  const { room, inRoom } = useLegendRoom({ heightOf, width, position: legendPosition });
+  const { room, chartWidth, inRoom } = useLegendRoom({
+    heightOf,
+    width,
+    position: legendPosition,
+  });
   const [axis, fontLoads] = useAxis();
   const name = ariaLabel ?? labels.name(series.map((s) => s.name).join(', '));
   if (loading)
@@ -146,7 +150,7 @@ export const LineAreaChart = ({
     });
   return inRoom(
     <AreaChart
-      {...frameProps({ height, width, ariaLabel: name })}
+      {...frameProps({ height, width: chartWidth, ariaLabel: name })}
       data={toRows(categories, series)}
       margin={{ top: 4, right: 8, bottom: 0, left: 0 }}
     >

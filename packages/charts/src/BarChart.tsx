@@ -119,7 +119,11 @@ export const BarChart = ({
 }: BarChartProps) => {
   const labels = useChartLabels('barChart', BAR_CHART_LABELS, ownLabels);
   const hidden = useHiddenSeries();
-  const { room, inRoom } = useLegendRoom({ heightOf, width, position: legendPosition });
+  const { room, chartWidth, inRoom } = useLegendRoom({
+    heightOf,
+    width,
+    position: legendPosition,
+  });
   const [axis, fontLoads] = useAxis();
   // Recharts names the layout after the axis the categories sit on.
   const categoryKeys = useCategoryKeys(orientation === 'horizontal' ? 'vertical' : 'horizontal');
@@ -183,7 +187,7 @@ export const BarChart = ({
     <RechartsBarChart
       // With bars to choose, the keyboard is theirs and not the chart's.
       ref={onBarSelect ? select.ref : categoryKeys}
-      {...frameProps({ height, width, ariaLabel: name, keyboard: !onBarSelect })}
+      {...frameProps({ height, width: chartWidth, ariaLabel: name, keyboard: !onBarSelect })}
       // Not the `img` of a chart with no keyboard, which would hide the buttons in it.
       {...(onBarSelect ? { role: 'group' } : {})}
       data={rows}
