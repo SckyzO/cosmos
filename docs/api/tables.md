@@ -19,11 +19,11 @@ import { ActiveFiltersBar } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `filters` | `ActiveFilter[]` | **required** | |
-| `onClearOne` | `(key: string) => void` | **required** | |
-| `onClearAll` | `() => void` | **required** | |
+| `filters` | `ActiveFilter[]` | **required** | The filters that are set, one chip each. With none, the bar draws nothing. |
+| `onClearOne` | `(key: string) => void` | **required** | Called with the `key` of the filter whose chip is dismissed. |
+| `onClearAll` | `() => void` | **required** | Called by "Clear all". |
 | `labels` | `Partial<ActiveFiltersBarLabels>` | – | The texts it writes, over `LabelsProvider`'s `activeFiltersBar` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the bar. |
 
 Types: [`ActiveFilter`](#activefilter-type), [`ActiveFiltersBarLabels`](#activefiltersbarlabels-type).
 
@@ -31,8 +31,8 @@ Types: [`ActiveFilter`](#activefilter-type), [`ActiveFiltersBarLabels`](#activef
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `key` | `string` | **required** | |
-| `label` | `string` | **required** | |
+| `key` | `string` | **required** | Identifies the filter: `onClearOne` gets it. |
+| `label` | `string` | **required** | The name of the filter, before its value ("Status"). |
 | `value` | `string` | **required** | Comma-joined preview of selected values. |
 
 ### ActiveFiltersBarLabels (type)
@@ -127,9 +127,9 @@ import { DataTable } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `rows` | `T[]` | **required** | |
-| `columns` | `ColumnDef<T>[]` | **required** | |
-| `rowKey` | `(row: T) => string \| number` | **required** | |
+| `rows` | `T[]` | **required** | The rows, any objects of yours: the columns say what to draw from them. With `manual`, the current page only. |
+| `columns` | `ColumnDef<T>[]` | **required** | The columns, in the order they are drawn. |
+| `rowKey` | `(row: T) => string \| number` | **required** | The key of a row, unique and stable: the selection, the open rows and the React keys use it. Never the index, which changes with the sort. |
 | `onRowClick` | `(row: T) => void` | – | Called when a row is clicked, or when Enter or Space is pressed on it: the row then takes the keyboard focus and a pointer cursor. A click on a control inside the row (the checkbox, the action column, a link or button in a cell) does not call it. With `rowHref`, a click on the row's link calls it too, once the browser follows the link. |
 | `rowHref` | `(row: T) => string \| undefined` | – | Makes each row a link to the returned URL (a row that returns `undefined` stays a plain row). The first column holds the link, drawn over the whole row: a click anywhere on it, a middle click, "Open in a new tab" and Enter on the focused link all work as on a link. Keep the first column's content free of buttons and links (they cannot nest in a link), and give the others' as many as you want: they stay clickable above the row. |
 | `rowIntent` | `(row: T) => Intent \| undefined` | – | Draws a 4px band in the returned intent's colour on the start side of the row (in its first cell), and of its card on a phone; a row that returns `undefined` has none. The colour only repeats what the row already says: name the reason in a cell ("yours", a severity), since a colour alone is not read aloud and not seen by everyone. |
@@ -138,38 +138,38 @@ import { DataTable } from '@sckyzo/cosmos-react';
 | `pagination` | `boolean`, `'auto'` | `true` | Whether the table pages its rows and draws the footer with the page info, "Show all" and the step buttons. `true` always draws it (the default). `'auto'` draws it only when there is more than one page, or when `pageSizeOptions` gives it a "Rows per page" select, and brings it back if the rows grow past a page. `false` does not page: every row is drawn, as "Show all" does, and there is no footer, whatever `pageSize` says; `virtualize` applies as it does with "Show all". With `manual` the rows are the host's page, so the footer is what changes: `'auto'` goes by the host's `rowCount`, and `false` leaves the host no way to ask for another page from the table. With `mobileLayout="cards"` below `sm` the cards follow the same value. |
 | `loading` | `boolean` | `false` | The table is waiting for rows. With none on screen yet, it keeps the header and shows `loadingRows` placeholder rows in place of the body, so the columns and the page do not jump when the rows arrive. With rows on screen (the next page, a new sort), they stay, dimmed and inert so nothing in them can be clicked meanwhile, under a centred spinner. The table is `aria-busy` either way. The same in both modes. |
 | `loadingRows` | `number` | `5` | How many placeholder rows `loading` draws. Default 5. |
-| `error` | `string \| null` | `null` | |
-| `onRetry` | `() => void` | – | |
+| `error` | `string \| null` | `null` | The rows could not be loaded: this message takes the place of the rows, under the header. While `loading` is set, the rows on screen stay instead. Default `null`. |
+| `onRetry` | `() => void` | – | Adds a "Try again" button to the `error`, which calls it. |
 | `emptyTitle` | `string` | `labels.emptyTitle`\* | Title of the empty state. Default `labels.emptyTitle`, `'No results'`. |
-| `emptyDescription` | `string` | – | |
+| `emptyDescription` | `string` | – | A line under the title of the empty state. |
 | `emptyAction` | `ReactNode` | – | A call to action under the empty state ("Create the first order"). It shows when the table has no data to start with. When a search or filters hide every row it gives way to a "Clear filters" button that clears both, since a call to create would not answer an empty result. With `manual`, where the host holds the rows, an active search or filter counts as the cause. |
 | `density` | `'compact'`, `'default'`, `'comfortable'` | – | Row height. Without it (and without `defaultDensity`) the table follows the page's `data-density`. Set, it is a local override of the page: `default` keeps the standard rows, `compact` pads the header and body cells less, `comfortable` more, for rows that carry two lines (a name over an email, an avatar) or need more room. Cell content stays vertically centred. A `density` passed without `onDensityChange` is a controlled value that never moves: applying a saved view then reports its density and keeps this one. A table that follows the page saves `default` in a view. |
-| `defaultDensity` | `'compact'`, `'default'`, `'comfortable'` | – | |
+| `defaultDensity` | `'compact'`, `'default'`, `'comfortable'` | – | Initial row height, when uncontrolled. Default: the page's `data-density`. |
 | `onDensityChange` | `(density: DataTableDensity) => void` | – | Called with the density to move to, in both modes (a saved view sets it). |
 | `renderExpandedRow` | `(row: T) => ReactNode` | – | Makes the rows expandable: a first column holds a chevron button per row (`aria-expanded`, `aria-controls` the detail row while it is open, named "Show details for \<row key>"), and the content this returns is drawn in a row below it that spans every column. Opening a row never selects it nor counts as a click on it. Not combined with `virtualize`: the rows of a virtualized table have one fixed height, so nothing expands there (the prop is ignored). With `mobileLayout="cards"` below `sm` the chevron sits on the card's title line and the content opens inside the card, under its fields. |
 | `expandedRows` | `Set<string \| number>` | – | The keys (`rowKey`) of the open rows, when controlled. A controlled table shows a toggle once the host passes the new set back through `onExpandedRowsChange`. |
-| `defaultExpandedRows` | `Set<string \| number>` | – | |
+| `defaultExpandedRows` | `Set<string \| number>` | – | The keys of the rows open at first, when uncontrolled. Default: none. |
 | `onExpandedRowsChange` | `(expanded: Set<string \| number>) => void` | – | Called with the set of open row keys after a row is toggled, in both modes. |
 | `editTrigger` | `'cell'`, `'button'`, `'row'` | `'cell'` | How an editable cell (a column with `edit`) opens its editor. Only one cell, or one row, edits at a time. Not combined with `virtualize` (its fixed-height cells would clip an editor and its error) nor with the cards of `mobileLayout="cards"`: the prop is ignored there.<br>- `'cell'` (default): the cell's content is a button that fills it; a click, Enter or F2 on it opens the editor in place, focused. Enter or blur saves, Escape cancels and puts the focus back on the cell's button.<br>- `'button'`: a pencil button in each editable cell, shown on the hovered or focused row and always on a screen with no hover, opens the editor, which has Save and Cancel buttons too. Keys and blur as in `'cell'`.<br>- `'row'`: an Edit button in the row's action column turns every editable cell of the row into its field, with Cancel and Save in their place. Save (or Enter in a field) calls `onRowEdit` once with the cells that changed; Escape or Cancel drops the changes. |
 | `onCellEdit` | `(row: T, columnKey: string, value: string) => void \| PromiseLike<unknown>` | – | Saves one cell, with `editTrigger` `'cell'` or `'button'`: the row, the column `key` and the draft string (parse it yourself). Not called when the draft did not change. Without it those cells are not editable. Return a promise to show the save: the cell is `aria-busy` with a spinner until it settles, then the editor closes. If it rejects (or throws), the editor opens again with the value the user typed, and the error's message shows under the cell, tied to the field by `aria-describedby`. The table never changes `rows`: update them from here. |
 | `onRowEdit` | `(row: T, changes: Record<string, string>) => void \| PromiseLike<unknown>` | – | Saves a row, with `editTrigger="row"`: the row and its changes, column `key` → draft string, for the cells that changed only (not called when none did). Without it the Edit button is not shown. Return a promise to show the save: the row's Save button spins and the fields are disabled until it settles. If it rejects (or throws) the fields stay open with what was typed, and the error's message shows in a row under the row. |
 | `selectable` | `boolean` | `false` | Show a checkbox column and enable row selection. |
 | `selection` | `Set<string \| number>` | – | Controlled selection set (row keys). |
-| `defaultSelection` | `Set<string \| number>` | – | |
-| `onSelectionChange` | `(selection: Set<string \| number>) => void` | – | |
+| `defaultSelection` | `Set<string \| number>` | – | The keys of the rows selected at first, when uncontrolled. Default: none. |
+| `onSelectionChange` | `(selection: Set<string \| number>) => void` | – | Called with the whole set of selected row keys after a change, in both modes. |
 | `bulkActions` | `(selectedRows: T[], hiddenCount: number) => ReactNode` | – | Nodes shown in the selection bar while rows are selected, after `bulkActionItems`. Receives the selected rows. They stay as given at every width: use `bulkActionItems` for actions that fold into a menu when the bar runs out of room.<br>The selection keeps the rows that the search or a filter hides, and `selectedRows` holds them. `hiddenCount` is how many of them are hidden now, to say so before acting on rows out of sight. With `manual` the table hides no row, so it is 0. |
 | `bulkActionItems` | `DataTableBulkAction<T>[]` | – | The bulk actions as data, for a bar that adapts: the first is a button and, when the bar is narrower than 1152px, the others fold into an "Actions" menu; with `mobileLayout="cards"` on a phone each is an icon button named by its `label`. While rows are selected the bar holds the count, "Clear" and these actions on the start side, and the search and the toolbar on the end side; the toolbar buttons go icon-only and the search narrows below 1360px, and under 640px the bar wraps to two lines. Shown before the nodes of `bulkActions`, which keeps working. |
 | `searchValue` | `string` | – | Controlled search value. When provided, the search input is shown. |
-| `defaultSearchValue` | `string` | – | |
-| `onSearchChange` | `(value: string) => void` | – | |
+| `defaultSearchValue` | `string` | – | Initial search, when uncontrolled. The search input shows as soon as this, `searchValue` or `onSearchChange` is set: `defaultSearchValue=""` is enough. |
+| `onSearchChange` | `(value: string) => void` | – | Called with the text of the search as it is typed, in both modes. It shows the search input. |
 | `aria-label` | `string` | – | Names the table ("Recent alerts"). While the rows scroll, the scrolling area is a region with the same name. Without a name (and without `aria-labelledby`) it is still focusable while it scrolls, but it is not a region: a region with no name is no landmark. |
 | `aria-labelledby` | `string` | – | Id of the element that names the table, in place of `aria-label`. |
 | `labels` | `Partial<DataTableLabels>` | – | The texts the table writes (the search field, the selection bar, the export, columns and views menus, the row expanders and checkboxes, the pager's name, inline editing, the cards on a phone…), over `LabelsProvider`'s `dataTable` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the table's frame. A height (`max-h-96`) makes the rows scroll under the header. |
 | `card` | `boolean` | `true` | Whether the table draws its own frame: the border, the rounded corners and the panel background. `false` drops them, for a table that sits in a card of the host's, under the card's header. The cells keep their inset. The card is expected to bring a `--color-bg-panel` background and corners that clip (`overflow-hidden` with a radius), since the header, pinned and selected cells paint opaque colors. Default `true`. |
 | `filters` | `Record<string, Set<string>>` | – | Controlled column filters: column `key` → the selected values. Pass this or `defaultFilters`; a filter picked in a column header, a status tab or the active filters bar goes through `onFiltersChange`, and a controlled table shows it once the host passes it back. |
-| `defaultFilters` | `Record<string, Set<string>>` | – | |
-| `onFiltersChange` | `(filters: Record<string, Set<string>>) => void` | – | |
+| `defaultFilters` | `Record<string, Set<string>>` | – | Initial column filters, when uncontrolled: column `key` → the selected values. Default: none. |
+| `onFiltersChange` | `(filters: Record<string, Set<string>>) => void` | – | Called with the filters of every column after a change, in both modes. |
 | `filterTabs` | `DataTableFilterTabsConfig` | – | Underlined tabs at the top of the card ("All", then one per option) that set the filter of one column; "All" clears it. The tabs and the active filters bar stay in sync. The counts come from the host (they may come from a server), the table never computes them. |
 | `manual` | `boolean` | `false` | Turns the in-memory search, column filters, sort and pagination off: `rows` is the current page as the host fetched it, drawn in its order, and nothing is filtered, reordered or sliced here. The controls still report every change (`onSearchChange`, `onFiltersChange`, `onSortChange`, `onPageChange`, `onPageSizeChange`), and the host fetches the next page. Pass `rowCount` for the pager, and `filterOptions` on a filterable column (its values cannot be read from one page). The built-in CSV export (`exportable`) holds only the loaded rows here: pass `onExport` to export on the server. Selection works on the loaded rows; "Show all" is not offered. Default `false`. |
 | `rowCount` | `number` | – | With `manual`, the total number of rows across every page, for the pager and its "Showing X to Y of Z". Without it the pager counts `rows.length`. Ignored without `manual`. |
@@ -191,16 +191,16 @@ import { DataTable } from '@sckyzo/cosmos-react';
 | `onShowAllChange` | `(showAll: boolean) => void` | – | Called with the state to move to, from the "Show all" / "Show paginated" button and from a saved view that changes it. Never with `manual`. |
 | `columnsMenu` | `boolean` | `false` | Shows a "Columns" button at the end of the toolbar, with a checkbox per column. The toolbar then shows even without a search field. Default `false`. |
 | `columnVisibility` | `ColumnVisibility` | – | Controlled visibility: column key → shown. A key that is missing follows the column's `defaultHidden`, and a `hideable: false` column is shown whatever it says. |
-| `defaultColumnVisibility` | `ColumnVisibility` | – | |
+| `defaultColumnVisibility` | `ColumnVisibility` | – | Initial visibility, when uncontrolled: column `key` → shown. A key that is missing follows the column's `defaultHidden`. |
 | `onColumnVisibilityChange` | `(visibility: ColumnVisibility) => void` | – | Called with the visibility of every column when one is toggled from the menu. |
 | `exportable` | `boolean` | `false` | Shows an "Export" button in the toolbar, before the "Columns" one; the toolbar then shows even without a search field. It downloads a CSV of every page of the rows that the search, the filters and the sort keep, in the visible columns and their order (the selection and action columns are not data). While rows are selected it follows the selection: the button says "Export 3" and downloads those rows alone, in the table's sort order. With `manual` it holds the loaded rows only, one page: pass `onExport` to export on the server. A column's header is its `label` when that is a string or a number, else its `mobileLabel` when that is a string, else its `key`; its cells come from `exportValue` (see `ColumnDef`, and `toCsv` for the format). The file is UTF-8 with a byte order mark, so that spreadsheets read accents. Default `false`. |
 | `exportFileName` | `string` | `'export.csv'` | Name of the downloaded file. Default `'export.csv'`. |
 | `onExport` | `(query: DataTableExportQuery) => void` | – | Makes the Export button call this with what the table shows (search, filters, sort, visible column keys, and the selected keys while rows are selected) and build no file: for a host that exports on the server. |
 | `views` | `DataTableView[]` | – | The saved views, when controlled. Passing this or `defaultViews` shows a "Views" button in the toolbar (which then shows even without a search field): its menu applies a view, saves the current state as a new one, renames the active view or deletes it. A view holds the search, filters, sort, visible columns, page size and density as plain JSON; the host keeps it (`onViewsChange`). Applying a view sets each part through the table's own setters, so a controlled part reports its `on*Change` (a part the host does not let move, such as a `pageSize` with no `onPageSizeChange`, stays where it is), and goes back to the first page. |
-| `defaultViews` | `DataTableView[]` | – | |
+| `defaultViews` | `DataTableView[]` | – | The saved views at first, when uncontrolled. Default: none. |
 | `onViewsChange` | `(views: DataTableView[]) => void` | – | Called with the whole list after a view is saved, renamed or deleted. |
 | `activeView` | `string \| null` | – | The `id` of the active view, or `null` for none; when controlled. |
-| `defaultActiveView` | `string \| null` | `null` | |
+| `defaultActiveView` | `string \| null` | `null` | The `id` of the view active at first, when uncontrolled. Default: none. |
 | `onActiveViewChange` | `(id: string \| null) => void` | – | Called with the `id` of the view that became active, or `null` (the active view was deleted). |
 | `mobileLayout` | `'scroll'`, `'cards'` | `'scroll'` | What the rows become below `sm` (640px). `scroll` (the default) keeps the table, scrolling sideways. `cards` swaps it for a list of blocks: the selection checkbox, the `mobile: 'title'` column and the row action on the first line, then one label/value pair per remaining column (`mobileLabel`, else the column header; `mobile: 'hidden'` leaves a column out). The toolbar gets a second line with a "Filters" button (when a column is filterable), a "Sort by" select for the sortable columns and the columns button. "Filters" shows how many values are filtered and opens a bottom sheet with each filterable column's filter, "Clear all" and "Show n rows"; it sets the same `filters` as the column headers do, controlled or not. From `sm` up the table is the same either way. |
 | `cardsSelectAll` | `boolean` | `false` | With `selectable` and `mobileLayout="cards"`, puts a checkbox named by `labels.selectAll` above the cards, for the one of the table's header that a phone does not show. It has the same three states and selects the same rows: those the search and the filters keep, on every page. Default `false`. |
@@ -214,7 +214,7 @@ Types: [`ColumnDef`](#columndef-type), [`Intent`](#intent-type), [`DataTableDens
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `key` | `string` | **required** | Stable key — used for sort/filter identity. |
-| `label` | `ReactNode` | **required** | |
+| `label` | `ReactNode` | **required** | The header of the column. |
 | `width` | `string` | – | Optional fixed width (CSS value, e.g. `'20%'` or `'180px'`). |
 | `minWidth` | `string` | `'8rem'` | The narrowest the column is drawn when `width` is a percentage or unset (a length, `'180px'`, is kept as it is). Default `'8rem'`. The table is never narrower than what its columns need, so on a narrow screen it scrolls sideways instead of squeezing them. Columns without a width split what the others leave in equal parts: each gets at least the largest `minWidth` of them. |
 | `align` | `'start'`, `'end'`, `'center'` | – | Text alignment override: `start` (the default), `end` or `center`. `end` is for numbers. |
@@ -223,8 +223,8 @@ Types: [`ColumnDef`](#columndef-type), [`Intent`](#intent-type), [`DataTableDens
 | `filterValue` | `(row: T) => string` | – | Returns the raw filterable string for the row. |
 | `searchValue` | `(row: T) => string` | – | Returns the searchable string for the row. Falls back to `filterValue` if absent. |
 | `exportValue` | `(row: T) => string \| number \| null` | – | The cell's value in a CSV export (`exportable`, `toCsv`). Without it the export takes `sortValue`, then `searchValue`, then `filterValue`, then an empty cell. `null` is an empty cell too. |
-| `sortable` | `boolean` | – | |
-| `filterable` | `boolean` | – | |
+| `sortable` | `boolean` | `false` | The header sorts the rows on a click: ascending, descending, then not at all. Needs `sortValue` (without it the rows keep their order), or `manual`. Default `false`. |
+| `filterable` | `boolean` | `false` | Adds a filter to the header, with the values of the column to tick. Needs `filterValue`, or `filterOptions` with `manual`; with no value to offer the filter is not shown. Default `false`. |
 | `filterOptions` | `string[]` | – | The values this column's filter dropdown offers, in this order, in place of the distinct `filterValue`s found in `rows` (sorted). Without `manual` they come from every row; with it `rows` is one page, so list the values here or the dropdown offers that page's only. Valid in both modes; a column with it still needs `filterable`. |
 | `hideable` | `boolean` | `true` | With `columnsMenu`, whether the column can be hidden from the menu. Default `true`; `false` keeps it shown and its checkbox disabled (the column that names the row). |
 | `defaultHidden` | `boolean` | – | Starts hidden, until `columnVisibility` or the menu says otherwise. |
@@ -265,7 +265,7 @@ button; when the bar runs out of room the others fold into an "Actions" menu, an
 | `label` | `string` | **required** | The text of the button or menu item, and the name of its icon-only form. |
 | `icon` | `ComponentType<{ className?: string; }>` | – | Drawn before the label. An action with no icon is a text button on a phone too. |
 | `intent` | `'neutral'`, `'danger'` | `'neutral'` | `danger` colors a destructive action red. Default `neutral`. |
-| `disabled` | `boolean` | – | |
+| `disabled` | `boolean` | `false` | The action shows but cannot be used. Default `false`. |
 | `onClick` | `(selectedRows: T[]) => void` | **required** | Called with the selected rows. |
 
 ### DataTableLabels (type)
@@ -319,7 +319,7 @@ button; when the bar runs out of room the others fold into an "Actions" menu, an
 | `editCellHint` | `(column: string) => string` | `, edit Rack` | Hidden text after the value of an editable cell, given the column. Default `, edit Rack`. |
 | `editKeys` | `string` | `'Enter saves · Esc cancels'` | Hint under a cell's editor. Default `Enter saves · Esc cancels`. |
 | `edit` | `string` | `'Edit'` | The Edit button of a row, and its name with the row's key. Default `Edit`, `Edit node-a02`. |
-| `editRow` | `(row: string \| number) => string` | – | |
+| `editRow` | `(row: string \| number) => string` | `Edit node-a02` | The name of a row's Edit button, from the row's key. Default `Edit node-a02`. |
 | `save` | `string` | `'Save'` | The Save button of an editor. Default `Save`. |
 | `cancel` | `string` | `'Cancel'` | The Cancel button of an editor, and of the views dialogs. Default `Cancel`. |
 | `notSaved` | `string` | `'Not saved'` | The error shown when a save fails with no message. Default `Not saved`. |
@@ -329,7 +329,7 @@ button; when the bar runs out of room the others fold into an "Actions" menu, an
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `columnKey` | `string` | **required** | `key` of the column the tabs filter. |
-| `options` | `DataTableFilterTabOption[]` | **required** | |
+| `options` | `DataTableFilterTabOption[]` | **required** | The tabs after "All", in order. |
 | `allCount` | `number` | – | Count of the "All" tab. |
 
 ### DataTableSort (type)
@@ -358,7 +358,7 @@ What `DataTable` hands to `onExport`: the table as the user has set it, not the 
 | --- | --- | --- | --- |
 | `search` | `string` | **required** | The search text (empty without a search). |
 | `filters` | `Record<string, string[]>` | **required** | Column `key` → the selected filter values. |
-| `sort` | `DataTableSort` | **required** | |
+| `sort` | `DataTableSort` | **required** | The sort, or `null` for the order of `rows`. |
 | `columns` | `string[]` | **required** | The keys of the visible data columns, in the order they are drawn. |
 | `selection` | `(string \| number)[]` | – | The `rowKey`s of the selected rows, present only while rows are selected: the export is of those rows alone, whatever the search and the filters keep. |
 
@@ -370,13 +370,13 @@ the host can keep it anywhere (local storage, a server).
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `id` | `string` | **required** | Identifies the view; `activeView` holds it. Unique among the views of a table. |
-| `name` | `string` | **required** | |
+| `name` | `string` | **required** | The name shown in the views menu. |
 | `search` | `string` | **required** | The search text. |
 | `filters` | `Record<string, string[]>` | **required** | Column `key` → the selected filter values. |
-| `sort` | `DataTableSort` | **required** | |
+| `sort` | `DataTableSort` | **required** | The sort, or `null` for the order of `rows`. |
 | `columnVisibility` | `ColumnVisibility` | **required** | Column `key` → shown. |
 | `pageSize` | `number \| 'all'` | **required** | Rows per page; `'all'` is "Show all". |
-| `density` | `'compact'`, `'default'`, `'comfortable'` | **required** | |
+| `density` | `'compact'`, `'default'`, `'comfortable'` | **required** | The row height. |
 
 ### ColumnEdit (type)
 
@@ -392,7 +392,7 @@ The editor of a column (`ColumnDef.edit`).
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `string` | **required** | The column value the tab filters on. |
-| `label` | `ReactNode` | **required** | |
+| `label` | `ReactNode` | **required** | The text of the tab. |
 | `count` | `number` | – | Shown in a pill after the label. Given by the host, never computed from the rows. |
 
 ### SortDirection (type)

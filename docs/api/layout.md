@@ -20,7 +20,7 @@ import { Card } from '@sckyzo/cosmos-react';
 | `className` | `string` | – | |
 | `padding` | `'none'`, `'sm'`, `'md'`, `'lg'` | `'md'` | Inner padding: `none`, `sm` (12px), `md` (16px, default) or `lg` (24px). `Card.Header`, `Card.Body` and `Card.Footer` pad themselves, so pair them with `none`. |
 | `interactive` | `boolean` | `false` | The card rises 2px with a soft shadow under the pointer, and on keyboard focus when it holds a link or a button, and shows the pointer cursor. Wrap it in your router's Link, or put one in it. |
-| `edgeToEdgeMobile` | `boolean` | `false` | When `true`, the card is flush with the viewport edges on mobile (no rounded corners, no horizontal margins) and switches to rounded + bordered at the `sm` breakpoint and above. Mirrors the TUI Plus "Card, edge-to-edge on mobile" pattern. |
+| `edgeToEdgeMobile` | `boolean` | `false` | When `true`, the card is flush with the viewport edges on mobile (no rounded corners, no horizontal margins) and switches to rounded + bordered at the `sm` breakpoint and above. |
 | `orientation` | `'vertical'`, `'horizontal'` | `'vertical'` | `vertical` (default) stacks the parts. `horizontal` puts a `Card.Image` in a fixed-width column at the start and the rest after it from the `sm` breakpoint, and stacks them below it. |
 | `intent` | `'neutral'`, `'brand'`, `'info'`, `'success'`, `'warning'`, `'danger'` | – | The meaning of the card, as a tone: its border in the intent's color and its background a tint of it, mixed into the theme's panel, as a `tinted` `SectionCard`'s; the dividers of `Card.Header` and `Card.Footer` take the border's color. For a line of parts that carries a state (a next step, a run under way); a single message is an `AlertBanner`. The card says nothing to assistive technology: say the meaning in its text. Default none: the plain card. |
 
@@ -198,7 +198,7 @@ import { PageHeader } from '@sckyzo/cosmos-react';
 | `badge` | `ReactNode` | – | A node on the title's line, after the title: a `Badge` that qualifies the page (Demo, Beta, Read only), a status. It wraps under the title when the line is too narrow. |
 | `description` | `string` | – | Optional description shown below the title, with or without a `breadcrumb`. |
 | `breadcrumb` | `ReactNode` | – | Breadcrumb shown above the title. |
-| `meta` | `ReactNode` | – | Optional meta row shown below the title — typically a `flex gap-x-6` of `<PageHeader.MetaItem icon=...>` children, mirroring the TUI "With meta and actions" pattern. Renders below the title and the `description`. |
+| `meta` | `ReactNode` | – | Optional meta row shown below the title — typically a `flex gap-x-6` of `<PageHeader.MetaItem icon=...>` children. Renders below the title and the `description`. |
 | `metaPosition` | `'title'`, `'below'` | `'title'` | Where `meta` goes. `title` (default): in the title's column, under the description, beside the actions. `below`: a row of its own under the title and the actions, as wide as the header, for a meta row too long to hold beside the actions (a state, a line of text, a group of buttons). A child with `ms-auto` ends that row at the header's end, under the actions. With `icon`, the row starts where the title does. |
 | `icon` | `ElementType` | – | Icon in a rounded tile before the title and description: 48px, 40px below `sm`. It is decorative (`aria-hidden`); the title says what the page is. |
 | `iconIntent` | `'neutral'`, `'brand'`, `'info'`, `'success'`, `'warning'`, `'danger'` | `'brand'` | Color of the icon tile, from `INTENT_STYLE`. Default `brand`. Needs `icon`. |
@@ -208,7 +208,6 @@ import { PageHeader } from '@sckyzo/cosmos-react';
 ### PageHeader.MetaItem
 
 MetaItem — single icon+text item for the PageHeader `meta` slot.
-Mirrors TUI: `<div class="flex items-center text-sm"><Icon class="mr-1.5 size-5" />Text</div>`.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -364,7 +363,7 @@ import { Shell } from '@sckyzo/cosmos-react';
 | `topbar` | `ReactNode` | – | Top header bar: typically `<Topbar />`, or any header (a `<Navbar>`). Shell passes it no props: a Topbar or a `SidebarToggle` reads the sidebar state from Shell's context. |
 | `sidebar` | `ReactNode` | – | Left sidebar: typically `<Sidebar />`, which reads its collapsed state from Shell's context. |
 | `children` | `ReactNode` | **required** | Main content area. |
-| `secondary` | `ReactNode` | – | Optional end-aligned secondary panel — mirrors the TUI Plus "Multi- column" application shell pattern (sidebar + main + secondary). Renders after `children` inside a flex row below the topbar; below `lg` it stacks under `children`. |
+| `secondary` | `ReactNode` | – | Optional panel at the end of the line, for a page in three columns (sidebar, main, secondary). It sits beside `children`, below the topbar; below `lg` it stacks under them. |
 | `secondaryWidthClassName` | `string` | `'w-80'` | Width class for the secondary panel. Default `w-80` (320px). |
 | `defaultSidebarCollapsed` | `boolean` | `false` | Initial collapsed state of the sidebar. Default: `false`. |
 | `sidebarCollapsed` | `boolean` | – | If you control the collapsed state externally (e.g. from a router or a playlist context), pass it here. When set, Shell becomes a controlled component and `defaultSidebarCollapsed` is ignored. |
@@ -468,29 +467,29 @@ Types: [`SidebarLabels`](#sidebarlabels-type).
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` | **required** | |
+| `label` | `string` | **required** | The text of the header, a button that folds the rows. The collapsed sidebar hides it. |
 | `open` | `boolean` | – | Open state of the group, when controlled. |
 | `defaultOpen` | `boolean` | `true` | Initial open state, when uncontrolled. Default `true`. |
 | `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
-| `collapsed` | `boolean` | – | |
-| `children` | `ReactNode` | **required** | |
+| `collapsed` | `boolean` | – | Override the inherited collapsed state. |
+| `children` | `ReactNode` | **required** | The rows: `Sidebar.Item` and `Sidebar.SubMenu`. |
 
 ### Sidebar.Section
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` | – | |
+| `label` | `string` | – | The title above the rows. Without it, only the space (or the `divider`) sets the section apart. |
 | `badge` | `ReactNode` | – | Optional badge (a count, "new"…) at the end of the title's line. Shown only with the title: not without a `label`, nor in the collapsed or compact rail. |
 | `divider` | `boolean` | `false` | Opens the section with a line, which stays alone when the sidebar is collapsed. Default `false`: space sets the section apart, and a "···" mark when collapsed. |
-| `collapsed` | `boolean` | – | |
-| `children` | `ReactNode` | **required** | |
+| `collapsed` | `boolean` | – | Override the inherited collapsed state. |
+| `children` | `ReactNode` | **required** | The rows: `Sidebar.Item` and `Sidebar.SubMenu`. |
 
 ### Sidebar.SubMenu
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `icon` | `ComponentType<{ className?: string; }>` | – | Icon component. Drawn at the top level only, like `Sidebar.Item`'s. |
-| `label` | `string` | **required** | |
+| `label` | `string` | **required** | The text of the row. The collapsed sidebar hides it and keeps it as the name of the row. |
 | `href` | `string` | – | The sub-menu's own page. The label then opens it, and unfolds the list, while a separate chevron only toggles the list. Without `href` or `onClick` the whole row toggles. |
 | `onClick` | `() => void` | – | Click handler of the label, instead of `href`. It also unfolds the list. |
 | `open` | `boolean` | – | Open state of the nested list, when controlled. The panel the collapsed sidebar opens beside the icon keeps its own state. |
@@ -718,8 +717,7 @@ Layout: [toggle] [brand] [startActions] [pageTitle] [center] [endActions]
 The site brand belongs in `<Sidebar.Brand />`; the `brand` prop repeats the logo here while
 the sidebar is off screen (below `lg` in a Shell). Otherwise the topbar carries only
 the sidebar collapse button (a `SidebarToggle`, `hamburger` variant), the
-current page title, and contextual actions. Matches the rackscope/TailAdmin
-pattern.
+current page title, and contextual actions.
 
 Height: 72px. Background: `var(--color-bg-panel)` with a 500ms
 background-color transition (eases the dark/light toggle).

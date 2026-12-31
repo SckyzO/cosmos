@@ -63,8 +63,7 @@ export type TopbarProps = {
  * The site brand belongs in `<Sidebar.Brand />`; the `brand` prop repeats the logo here while
  * the sidebar is off screen (below `lg` in a Shell). Otherwise the topbar carries only
  * the sidebar collapse button (a `SidebarToggle`, `hamburger` variant), the
- * current page title, and contextual actions. Matches the rackscope/TailAdmin
- * pattern.
+ * current page title, and contextual actions.
  *
  * Height: 72px. Background: `var(--color-bg-panel)` with a 500ms
  * background-color transition (eases the dark/light toggle).

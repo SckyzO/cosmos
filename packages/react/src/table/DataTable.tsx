@@ -100,8 +100,17 @@ import type {
 } from './types';
 
 export type DataTableProps<T> = DataAttributes & {
+  /**
+   * The rows, any objects of yours: the columns say what to draw from them. With `manual`, the
+   * current page only.
+   */
   rows: T[];
+  /** The columns, in the order they are drawn. */
   columns: ColumnDef<T>[];
+  /**
+   * The key of a row, unique and stable: the selection, the open rows and the React keys use it.
+   * Never the index, which changes with the sort.
+   */
   rowKey: (row: T) => string | number;
   /**
    * Called when a row is clicked, or when Enter or Space is pressed on it: the row then takes the
@@ -152,10 +161,16 @@ export type DataTableProps<T> = DataAttributes & {
   loading?: boolean;
   /** How many placeholder rows `loading` draws. Default 5. */
   loadingRows?: number;
+  /**
+   * The rows could not be loaded: this message takes the place of the rows, under the header. While
+   * `loading` is set, the rows on screen stay instead. Default `null`.
+   */
   error?: string | null;
+  /** Adds a "Try again" button to the `error`, which calls it. */
   onRetry?: () => void;
   /** Title of the empty state. Default `labels.emptyTitle`, `'No results'`. */
   emptyTitle?: string;
+  /** A line under the title of the empty state. */
   emptyDescription?: string;
   /**
    * A call to action under the empty state ("Create the first order"). It shows when the table
@@ -175,6 +190,7 @@ export type DataTableProps<T> = DataAttributes & {
    * follows the page saves `default` in a view.
    */
   density?: DataTableDensity;
+  /** Initial row height, when uncontrolled. Default: the page's `data-density`. */
   defaultDensity?: DataTableDensity;
   /** Called with the density to move to, in both modes (a saved view sets it). */
   onDensityChange?: (density: DataTableDensity) => void;
@@ -195,6 +211,7 @@ export type DataTableProps<T> = DataAttributes & {
    * the host passes the new set back through `onExpandedRowsChange`.
    */
   expandedRows?: Set<string | number>;
+  /** The keys of the rows open at first, when uncontrolled. Default: none. */
   defaultExpandedRows?: Set<string | number>;
   /** Called with the set of open row keys after a row is toggled, in both modes. */
   onExpandedRowsChange?: (expanded: Set<string | number>) => void;
@@ -238,7 +255,9 @@ export type DataTableProps<T> = DataAttributes & {
   selectable?: boolean;
   /** Controlled selection set (row keys). */
   selection?: Set<string | number>;
+  /** The keys of the rows selected at first, when uncontrolled. Default: none. */
   defaultSelection?: Set<string | number>;
+  /** Called with the whole set of selected row keys after a change, in both modes. */
   onSelectionChange?: (selection: Set<string | number>) => void;
   /**
    * Nodes shown in the selection bar while rows are selected, after `bulkActionItems`. Receives
@@ -263,7 +282,14 @@ export type DataTableProps<T> = DataAttributes & {
   // ── Global search ──────────────────────────────────────────────────────────
   /** Controlled search value. When provided, the search input is shown. */
   searchValue?: string;
+  /**
+   * Initial search, when uncontrolled. The search input shows as soon as this, `searchValue` or
+   * `onSearchChange` is set: `defaultSearchValue=""` is enough.
+   */
   defaultSearchValue?: string;
+  /**
+   * Called with the text of the search as it is typed, in both modes. It shows the search input.
+   */
   onSearchChange?: (value: string) => void;
 
   /**
@@ -281,6 +307,10 @@ export type DataTableProps<T> = DataAttributes & {
    * phone…), over `LabelsProvider`'s `dataTable` and the English defaults.
    */
   labels?: Partial<DataTableLabels>;
+  /**
+   * Classes added to the table's frame. A height (`max-h-96`) makes the rows scroll under the
+   * header.
+   */
   className?: string;
   /**
    * Whether the table draws its own frame: the border, the rounded corners and the panel
@@ -298,7 +328,11 @@ export type DataTableProps<T> = DataAttributes & {
    * `onFiltersChange`, and a controlled table shows it once the host passes it back.
    */
   filters?: Record<string, Set<string>>;
+  /**
+   * Initial column filters, when uncontrolled: column `key` → the selected values. Default: none.
+   */
   defaultFilters?: Record<string, Set<string>>;
+  /** Called with the filters of every column after a change, in both modes. */
   onFiltersChange?: (filters: Record<string, Set<string>>) => void;
   /**
    * Underlined tabs at the top of the card ("All", then one per option) that set the filter of
@@ -441,6 +475,10 @@ export type DataTableProps<T> = DataAttributes & {
    * `defaultHidden`, and a `hideable: false` column is shown whatever it says.
    */
   columnVisibility?: ColumnVisibility;
+  /**
+   * Initial visibility, when uncontrolled: column `key` → shown. A key that is missing follows the
+   * column's `defaultHidden`.
+   */
   defaultColumnVisibility?: ColumnVisibility;
   /** Called with the visibility of every column when one is toggled from the menu. */
   onColumnVisibilityChange?: (visibility: ColumnVisibility) => void;
@@ -478,11 +516,13 @@ export type DataTableProps<T> = DataAttributes & {
    * with no `onPageSizeChange`, stays where it is), and goes back to the first page.
    */
   views?: DataTableView[];
+  /** The saved views at first, when uncontrolled. Default: none. */
   defaultViews?: DataTableView[];
   /** Called with the whole list after a view is saved, renamed or deleted. */
   onViewsChange?: (views: DataTableView[]) => void;
   /** The `id` of the active view, or `null` for none; when controlled. */
   activeView?: string | null;
+  /** The `id` of the view active at first, when uncontrolled. Default: none. */
   defaultActiveView?: string | null;
   /** Called with the `id` of the view that became active, or `null` (the active view was deleted). */
   onActiveViewChange?: (id: string | null) => void;

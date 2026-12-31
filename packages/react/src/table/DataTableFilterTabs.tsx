@@ -6,6 +6,7 @@ import type { DataTableLabels } from './labels';
 export type DataTableFilterTabOption = {
   /** The column value the tab filters on. */
   value: string;
+  /** The text of the tab. */
   label: ReactNode;
   /** Shown in a pill after the label. Given by the host, never computed from the rows. */
   count?: number;
@@ -14,6 +15,7 @@ export type DataTableFilterTabOption = {
 export type DataTableFilterTabsConfig = {
   /** `key` of the column the tabs filter. */
   columnKey: string;
+  /** The tabs after "All", in order. */
   options: DataTableFilterTabOption[];
   /** Count of the "All" tab. */
   allCount?: number;

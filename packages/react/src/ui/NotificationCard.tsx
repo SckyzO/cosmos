@@ -35,7 +35,7 @@ export type NotificationIntent = Extract<Intent, 'success' | 'info' | 'warning' 
 // ── Simple variant ───────────────────────────────────────────────────────────
 
 export type NotificationCardSimpleProps = {
-  /** Primary text (TUI: text-sm font-medium text-gray-900). */
+  /** Primary text. */
   title: ReactNode;
   /** Secondary text under the title. */
   description?: ReactNode;

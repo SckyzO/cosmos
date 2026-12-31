@@ -155,14 +155,14 @@ import { Button } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | – | |
+| `children` | `ReactNode` | – | The label. Leave it out for an icon alone, with `shape="square"` or `"circle"` and an `aria-label`. |
 | `variant` | `'primary'`, `'secondary'`, `'ghost'`, `'soft'`, `'link'` | `'primary'` | Emphasis. Default `primary`. `link` is an action that looks like a link: underlined text with no fixed height, padding or margin, so `size` only sets the text size. There is no neutral `link` (`ghost` is the gray one), and `Link` stays the anchor for navigation. |
 | `intent` | `'brand'`, `'success'`, `'warning'`, `'danger'` | `'brand'` | Meaning. Default `brand`: the accent on `primary`, `soft` and `link`, the neutral gray on `secondary` and `ghost`. `success` turns any variant green, `warning` amber, `danger` red. |
 | `size` | `'xs'`, `'sm'`, `'md'`, `'lg'`, `'xl'`, `'2xl'`, `'3xl'` | `'md'` | Seven steps, `xs` (28px) to `3xl` (64px), `md` (36px) by default. The height follows `data-density`: 4px less in `compact`, 4px more in `comfortable`. |
-| `shape` | `'rounded'`, `'pill'`, `'circle'`, `'square'` | `'rounded'` | |
-| `icon` | `ElementType` | – | |
+| `shape` | `'rounded'`, `'pill'`, `'circle'`, `'square'` | `'rounded'` | The corners, and the width of an icon-only button. `rounded` (default) and `pill` are as wide as their content; `circle` and `square` are as wide as they are tall, for an icon with no text, and need an `aria-label`. Ignored by `variant="link"`. |
+| `icon` | `ElementType` | – | An icon component that takes a `className` (a lucide-react icon, not an element): `icon={Plus}`. Drawn at the size that goes with `size`, on the side of `iconPosition`. Default: none. |
 | `iconPosition` | `'start'`, `'end'` | `'start'` | `start` leads the label, `end` follows it. Both follow the reading direction. Default `start`. |
-| `loading` | `boolean` | `false` | |
+| `loading` | `boolean` | `false` | The action is running: a spinner takes the place of the `icon`, at the start of the label, and the button is `disabled`. Keep the label, or change it to say what is running ("Saving…"): the spinner is not read aloud. Default `false`. |
 | `ref` | `Ref<HTMLButtonElement>` | – | Ref to the `<button>`. |
 | `disabled` | `boolean` | – | |
 | `type` | `'submit'`, `'reset'`, `'button'` | `'button'` | |

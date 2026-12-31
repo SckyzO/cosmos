@@ -542,7 +542,7 @@ import { KpiCard } from '@sckyzo/cosmos-react';
 | `label` | `string` | **required** | The card's name, a string: it is what a screen reader reads, and the card sets it in capitals and hyphenates it. For a help or a badge after it, use `labelTrailing`. |
 | `labelTrailing` | `ReactNode` | – | A node right after the label, on its line and outside its capitals: a `TooltipHelp` (its `icon="info"`), a `Badge`. It wraps with the label in a narrow card. On a card with `href` or `onClick`, which is one link or button, it must hold nothing that takes the focus: in development the card warns once when it does. |
 | `labelTrailingPosition` | `'inline'`, `'end'`, `'end-wrap'` | `'inline'` | Where `labelTrailing` goes. `inline` (default) is right after the label, on its line. `end` sets it at the end of the label's row, before the `icon`: the age of the data against the card's edge. The label takes the room left and wraps before it does. `end-wrap` sets it there too, and under the label in a card too narrow for both: the label then breaks only when it does not fit on a line of its own. |
-| `value` | `ReactNode` | **required** | |
+| `value` | `ReactNode` | **required** | The figure, already formatted with its unit (`€12.4M`, `98.2%`): the card formats nothing. |
 | `exactValue` | `string` | – | The exact figure behind an abbreviated `value` (`€12,418,906.40` for `€12.4M`). A tooltip shows it on hover and focus, and it is part of the card's accessible name, which would otherwise read only "12.4M". On a plain card the value becomes a tab stop to reach the tooltip; a link or button card shows it when the card takes keyboard focus. Ignored while `loading`. |
 | `sub` | `ReactNode` | – | Smaller text under the value — e.g. "across 3 sites". |
 | `icon` | `ElementType` | – | Lucide icon (or any component taking `className`), in a tinted chip next to the label. |
@@ -557,7 +557,7 @@ import { KpiCard } from '@sckyzo/cosmos-react';
 | `onClick` | `MouseEventHandler<HTMLElement>` | – | Makes the whole card one button (a link when `href` is set too). |
 | `ref` | `Ref<HTMLAnchorElement \| HTMLButtonElement \| HTMLDivElement>` | – | Ref to the card's root: an `<a>` with `href`, a `<button>` with `onClick`, a `<div>` otherwise. |
 | `labels` | `Partial<KpiCardLabels>` | – | The texts it writes, over `LabelsProvider`'s `kpiCard` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the card. |
 
 Also takes `data-*` attributes.
 

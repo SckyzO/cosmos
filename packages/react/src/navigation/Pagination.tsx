@@ -16,18 +16,22 @@ export type PaginationProps = {
   page?: number;
   /** 1-indexed first page, when uncontrolled. Default `1`. */
   defaultPage?: number;
+  /** How many pages there are. Anything under 1 counts as one page. */
   totalPages: number;
   /** Called with the page to go to. */
   onPageChange?: (page: number) => void;
   /** Render "Showing X to Y of Z". Requires `pageSize` + `total`. */
   showInfo?: boolean;
+  /** Rows per page, for the text of `showInfo` only: it does not change `totalPages`. */
   pageSize?: number;
+  /** How many results there are over all the pages, for the text of `showInfo`. */
   total?: number;
   /**
    * `text` (default) shows numbered buttons, or "Page X / Y" below `sm` and where they do not fit.
    * `compact` shows chevrons + "Page X of Y".
    */
   variant?: PaginationVariant;
+  /** The height of the buttons: `sm` or `md`. */
   size?: PaginationSize;
   /**
    * How Previous and Next read. `icon` (default) is a chevron alone; `text` adds the word beside the
@@ -58,6 +62,7 @@ export type PaginationProps = {
   'aria-label'?: string;
   /** The texts it writes, over `LabelsProvider`'s `pagination` and the English defaults. */
   labels?: Partial<PaginationLabels>;
+  /** Classes added to the landmark. */
   className?: string;
 };
 

@@ -64,6 +64,7 @@ export type KpiCardProps = DataAttributes & {
    * on a line of its own.
    */
   labelTrailingPosition?: KpiCardLabelTrailingPosition;
+  /** The figure, already formatted with its unit (`€12.4M`, `98.2%`): the card formats nothing. */
   value: ReactNode;
   /**
    * The exact figure behind an abbreviated `value` (`€12,418,906.40` for `€12.4M`). A tooltip shows
@@ -125,6 +126,7 @@ export type KpiCardProps = DataAttributes & {
   ref?: Ref<HTMLAnchorElement | HTMLButtonElement | HTMLDivElement>;
   /** The texts it writes, over `LabelsProvider`'s `kpiCard` and the English defaults. */
   labels?: Partial<KpiCardLabels>;
+  /** Classes added to the card. */
   className?: string;
 };
 

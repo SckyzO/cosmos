@@ -230,13 +230,13 @@ import { Pagination } from '@sckyzo/cosmos-react';
 | --- | --- | --- | --- |
 | `page` | `number` | – | 1-indexed current page, when controlled. |
 | `defaultPage` | `number` | `1` | 1-indexed first page, when uncontrolled. Default `1`. |
-| `totalPages` | `number` | **required** | |
+| `totalPages` | `number` | **required** | How many pages there are. Anything under 1 counts as one page. |
 | `onPageChange` | `(page: number) => void` | – | Called with the page to go to. |
 | `showInfo` | `boolean` | `false` | Render "Showing X to Y of Z". Requires `pageSize` + `total`. |
-| `pageSize` | `number` | – | |
-| `total` | `number` | – | |
+| `pageSize` | `number` | – | Rows per page, for the text of `showInfo` only: it does not change `totalPages`. |
+| `total` | `number` | – | How many results there are over all the pages, for the text of `showInfo`. |
 | `variant` | `'text'`, `'compact'` | `'text'` | `text` (default) shows numbered buttons, or "Page X / Y" below `sm` and where they do not fit. `compact` shows chevrons + "Page X of Y". |
-| `size` | `'sm'`, `'md'` | `'sm'` | |
+| `size` | `'sm'`, `'md'` | `'sm'` | The height of the buttons: `sm` or `md`. |
 | `prevNextLabel` | `'icon'`, `'text'` | `'icon'` | How Previous and Next read. `icon` (default) is a chevron alone; `text` adds the word beside the chevron ("‹ Previous", "Next ›"), for a long list or readers who don't take a chevron for a direction. The accessible names stay "Previous page" and "Next page", and the words stay in the short form. The buttons of `showEdges` keep their icon. |
 | `showEdges` | `boolean` | `false` | Add "First page" and "Last page" buttons around Previous and Next, for long lists. They stay in the short form, as Previous and Next do. Default `false`. |
 | `showAll` | `boolean` | `false` | Show every result on one page instead of paginating: the page buttons go away and the info reads "Showing all N results". Controlled only; pair it with `onShowAllChange`, which also adds the "Show all" / "Show paginated" button. |
@@ -244,7 +244,7 @@ import { Pagination } from '@sckyzo/cosmos-react';
 | `controls` | `ReactNode` | – | A control that belongs with the paging ones (a rows-per-page select), shown before "Show all" and the page buttons. The group wraps when the row is too narrow for all of them. |
 | `aria-label` | `string` | `labels.landmark`\* | Names the landmark. Default `labels.landmark`, `Pagination`; two pagers on one page need distinct names. |
 | `labels` | `Partial<PaginationLabels>` | – | The texts it writes, over `LabelsProvider`'s `pagination` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the landmark. |
 
 Types: [`PaginationLabels`](#paginationlabels-type).
 
@@ -459,8 +459,8 @@ import { Tabs } from '@sckyzo/cosmos-react';
 | `orientation` | `'horizontal'`, `'vertical'` | `'horizontal'` | Layout direction. `horizontal` (default) puts the tab list on top; `vertical` puts it at the start of the line. |
 | `variant` | `'underline'`, `'folder'`, `'pills'`, `'raised'` | `'underline'` | Visual style. `underline` (default) marks the active tab with an accent line. `folder` draws file-folder tabs attached to their panel, which then gets its own border, background and padding. `pills` puts rounded triggers on a tinted track and fills the active one with the accent. `raised` puts them on a neutral gray track and raises the active one on it, with no accent. |
 | `labels` | `Partial<TabsLabels>` | – | The texts the tabs write, over `LabelsProvider`'s `tabs` and the English defaults. |
-| `children` | `ReactNode` | **required** | |
-| `className` | `string` | – | |
+| `children` | `ReactNode` | **required** | One `Tabs.List` of `Tabs.Trigger`s, then one `Tabs.Panel` per trigger. |
+| `className` | `string` | – | Classes added to the box around the list and the panels. |
 
 Types: [`TabsLabels`](#tabslabels-type).
 
@@ -468,30 +468,30 @@ Types: [`TabsLabels`](#tabslabels-type).
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
-| `className` | `string` | – | |
+| `children` | `ReactNode` | **required** | The `Tabs.Trigger`s, in order. |
+| `className` | `string` | – | Classes added to the list. |
 | `aria-label` | `string` | – | The name of the list. A list of links is a `nav`, named by default by `labels.navigation` (`Sections`): name it after what it moves between (`Host sections`). |
 
 ### Tabs.Trigger
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `string` | **required** | |
-| `children` | `ReactNode` | **required** | |
+| `value` | `string` | **required** | Identifies the tab. The `Tabs.Panel` of the same `value` shows while it is active. |
+| `children` | `ReactNode` | **required** | The text of the tab. |
 | `href` | `string` | – | Makes the trigger a link to this address, for tabs that are pages of their own (routes): it is drawn through the app's `LinkProvider`, the one whose `value` is the `Tabs`' value is the current page (`aria-current="page"`), and the list becomes a `nav` of links, which the Tab key moves through. Give every trigger of the list an `href`. Pass the current page as the `Tabs`' `value`; there are no `Tabs.Panel`s, the page is the panel. |
-| `icon` | `ElementType` | – | |
-| `badge` | `ReactNode` | – | |
+| `icon` | `ElementType` | – | An icon component that takes a `className`, before the text. Default: none. |
+| `badge` | `ReactNode` | – | A count or a short text in a pill after the tab's text, read as part of its name. |
 | `dirty` | `boolean` | `false` | Marks the tab as holding unsaved changes: a small dot in the warning colour after its text, and the `dirty` label (`Unsaved changes`) added to its name for assistive technology. |
-| `disabled` | `boolean` | – | |
-| `className` | `string` | – | |
+| `disabled` | `boolean` | `false`\* | The tab cannot be picked, and the arrow keys skip it. Default `false`. |
+| `className` | `string` | – | Classes added to the tab. |
 
 ### Tabs.Panel
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `string` | **required** | |
-| `children` | `ReactNode` | **required** | |
-| `className` | `string` | – | |
+| `value` | `string` | **required** | The `value` of its `Tabs.Trigger`. |
+| `children` | `ReactNode` | **required** | What the tab shows. Mounted only while the tab is active: state kept inside is lost on a switch. |
+| `className` | `string` | – | Classes added to the panel. |
 
 ### TabsLabels (type)
 
@@ -513,7 +513,7 @@ import { VerticalNavigation } from '@sckyzo/cosmos-react';
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | |
-| `variant` | `'default'`, `'on-gray'` | `'default'` | Tighter padding (TUI "On gray" pattern), useful inside a gray-bg surface. |
+| `variant` | `'default'`, `'on-gray'` | `'default'` | `on-gray` draws the list on a gray surface of its own, with rounded corners and a padding. Default `default`. |
 | `labels` | `Partial<VerticalNavigationLabels>` | – | The texts it writes (the landmark's name), over `LabelsProvider`'s `verticalNavigation` and the English defaults. |
 | `ref` | `Ref<HTMLElement>` | – | |
 | `className` | `string` | – | |

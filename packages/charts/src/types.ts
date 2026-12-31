@@ -3,7 +3,9 @@ import type { ReactNode } from 'react';
 export type ChartSeriesPoint = [number, number] | { x: number | string; y: number };
 
 export type ChartSize = {
+  /** In pixels, or a CSS length. A percentage needs a parent with a height of its own. */
   height?: number | string;
+  /** In pixels, or a CSS length, never wider than the parent. Default `100%`. */
   width?: number | string;
 };
 

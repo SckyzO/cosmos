@@ -141,12 +141,11 @@ export type DescriptionListProps = ComponentPropsWithRef<'dl'> & {
   description?: ReactNode;
   /**
    * When `true`, wraps the list in a card surface with border + rounded +
-   * shadow (TUI "Left-aligned in card" pattern).
+   * shadow.
    */
   inCard?: boolean;
   /**
-   * When `true`, items get an alternating gray background (TUI "Left-aligned
-   * striped" pattern). Implementation uses `even:bg-gray-50`.
+   * When `true`, every other item gets a gray background.
    */
   striped?: boolean;
   /**

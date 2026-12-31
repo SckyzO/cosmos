@@ -500,9 +500,9 @@ Also takes the other props of `<li>`.
 | `avatar` | `ReactNode` | – | Leading slot — typically an `<img>` (size-12, rounded-full) or `<Avatar>`. |
 | `title` | `ReactNode` | **required** | Primary text. |
 | `subtitle` | `ReactNode` | – | Secondary text below the title (truncated by default). |
-| `meta` | `ReactNode` | – | End-aligned meta column, hidden on mobile (mirrors TUI `hidden sm:flex`). |
+| `meta` | `ReactNode` | – | End-aligned meta column, hidden below `sm`. |
 | `trailing` | `ReactNode` | – | Trailing slot rendered after `meta` (icon, actions menu, badge…). |
-| `href` | `string` | – | If set, the entire row becomes a navigable link via a full-row overlay (TUI pattern: `<a><span class="absolute inset-x-0 -top-px bottom-0"></span></a>`). `trailing` is lifted above the overlay so its actions stay clickable; give any other interactive element (in `subtitle`, `details` or `meta`) `position: relative`. |
+| `href` | `string` | – | If set, the entire row becomes a navigable link via a full-row overlay. `trailing` is lifted above the overlay so its actions stay clickable; give any other interactive element (in `subtitle`, `details` or `meta`) `position: relative`. |
 | `target` | `string` | – | With `href`: where the link opens. `_blank` adds `rel="noopener noreferrer"`, and the link stays a plain `<a>` under a `LinkProvider`. |
 | `onClick` | `MouseEventHandler<HTMLElement>` | – | Makes the title a button, with the same full-row overlay as `href`, or runs on the link when `href` is set too. It is the title's handler, not the `<li>`'s: it no longer fires from a click on a control or on a part of the row that is not the title. |
 | `chevron` | `boolean` | – | When `href` is set, also append a chevron-right icon to indicate navigation. |

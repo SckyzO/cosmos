@@ -136,6 +136,7 @@ export type DataTableLabels = {
   editKeys: string;
   /** The Edit button of a row, and its name with the row's key. Default `Edit`, `Edit node-a02`. */
   edit: string;
+  /** The name of a row's Edit button, from the row's key. Default `Edit node-a02`. */
   editRow: (row: string | number) => string;
   /** The Save button of an editor. Default `Save`. */
   save: string;

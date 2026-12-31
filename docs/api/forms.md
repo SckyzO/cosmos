@@ -19,8 +19,8 @@ import { ActionPanel } from '@sckyzo/cosmos-react';
 | `title` | `ReactNode` | **required** | Section title (rendered as `<h3>`). |
 | `description` | `ReactNode` | – | Body text shown under the title. |
 | `action` | `ReactNode` | – | Trailing action — button, link, toggle, etc. |
-| `layout` | `'stacked'`, `'inline'` | `'stacked'` | Layout. `stacked` (default): action sits below the description. `inline`: action floats at the top end (TUI "With button at top right"). |
-| `well` | `boolean` | `false` | Use a tinted gray surface instead of a white card (TUI "Simple well"). |
+| `layout` | `'stacked'`, `'inline'` | `'stacked'` | Layout. `stacked` (default): action sits below the description. `inline`: action floats at the top end. |
+| `well` | `boolean` | `false` | Use a tinted gray surface instead of a white card. |
 | `ref` | `Ref<HTMLDivElement>` | – | |
 | `className` | `string` | – | |
 | `children` | `ReactNode` | – | |
@@ -307,11 +307,11 @@ import { Checkbox } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `ReactNode` | – | |
-| `description` | `string` | – | |
+| `label` | `ReactNode` | – | The text beside the box, and its name. Without it, name the box with `aria-label` or `aria-labelledby`. |
+| `description` | `string` | – | A muted line under the label. |
 | `onChange` | `(checked: boolean, e: ChangeEvent<HTMLInputElement>) => void` | – | Called with the next checked state. |
 | `indeterminate` | `boolean` | `false` | When true, renders the indeterminate (minus) icon. Overrides `checked` visually. |
-| `size` | `'sm'`, `'md'` | `'md'` | |
+| `size` | `'sm'`, `'md'` | `'md'` | `md` (default) is an 18px box with `text-sm`, `sm` a 16px one with `text-xs`. |
 | `className` | `string` | – | |
 | `defaultChecked` | `boolean` | – | |
 | `id` | `string` | – | |
@@ -452,8 +452,8 @@ Types: [`ComboboxOption`](#comboboxoption-type), [`ComboboxLabels`](#comboboxlab
 | --- | --- | --- | --- |
 | `value` | `string` | **required** | |
 | `label` | `string` | **required** | |
-| `secondary` | `ReactNode` | – | Optional secondary text shown to the right (mirrors TUI "With secondary text"). |
-| `leading` | `ReactNode` | – | Optional status dot/icon shown to the left (TUI "With status indicator"). |
+| `secondary` | `ReactNode` | – | Optional secondary text shown to the right. |
+| `leading` | `ReactNode` | – | Optional status dot/icon shown to the left. |
 | `disabled` | `boolean` | – | |
 
 ### ComboboxLabels (type)
@@ -2110,9 +2110,9 @@ import { Toggle } from '@sckyzo/cosmos-react';
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | `md` (default) is a 44×24 track; `sm` a 36×20 one, `lg` a 52×28 one for a settings page. The label stays in the same `<label>`. |
 | `intent` | `'brand'`, `'success'`, `'warning'`, `'danger'` | `'brand'` | The colour of the track while on. Default `brand`. The track is gray while off, whatever it is. |
 | `labelPosition` | `'start'`, `'end'` | `'end'` | Which side of the switch the label sits on. `start` puts it before the switch, which then rests on the end edge of the row: the layout of a settings list. Follows the reading direction. Default `end`. |
-| `name` | `string` | `on`\* | With `name`, the field a native form posts: `value` while the switch is on, nothing while it is off or disabled, as a checkbox does. Default `on`. |
-| `value` | `string` | `'on'` | |
-| `disabled` | `boolean` | `false` | |
+| `name` | `string` | – | The field a native form posts: `value` while the switch is on, nothing while it is off or disabled, as a checkbox does. Without it, nothing is posted. |
+| `value` | `string` | `'on'` | What a native form posts for `name` while the switch is on. Default `on`. |
+| `disabled` | `boolean` | `false` | The switch cannot be flipped. Default `false`. |
 | `label` | `string` | – | The text beside the switch, and its name unless `aria-label` or `aria-labelledby` says otherwise. Without it the switch takes the label of the FormRow it sits in. |
 | `description` | `string` | – | A line under the label. It describes the switch (`aria-describedby`, with the FormRow's description and the host's) and is not part of its name. A click on it flips the switch. |
 | `ref` | `Ref<HTMLButtonElement>` | – | Ref to the switch `<button role="switch">`, the element to focus on a validation error. |

@@ -32,7 +32,9 @@ export type LineAreaChartSeriesStyle = 'solid' | 'dashed' | 'step';
 const DASH = '6 4';
 
 export type LineAreaChartSeries = {
+  /** The name of the series, in the legend and the tooltip. */
   name: string;
+  /** One value per category, in the order of `categories`. */
   data: number[];
   /** `solid` (default), `dashed` or `step`: a line that jumps from one value to the next, such as a quota or a replica count. */
   style?: LineAreaChartSeriesStyle;
@@ -43,7 +45,9 @@ export type LineAreaChartProps = ChartProps &
   ChartLegendProps &
   ChartAxisTitleProps &
   ChartReferenceProps & {
+    /** The lines, each with its `name` and its `data`. */
     series: LineAreaChartSeries[];
+    /** The labels of the horizontal axis, one per value of each series. */
     categories: (string | number)[];
     /**
      * The categories the horizontal axis labels, such as every round 5 minutes of a time series.

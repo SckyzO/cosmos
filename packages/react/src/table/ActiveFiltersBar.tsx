@@ -4,18 +4,24 @@ import { Tag } from '../ui/Tag';
 import { ACTIVE_FILTERS_BAR_LABELS, type ActiveFiltersBarLabels } from './labels';
 
 export type ActiveFilter = {
+  /** Identifies the filter: `onClearOne` gets it. */
   key: string;
+  /** The name of the filter, before its value ("Status"). */
   label: string;
   /** Comma-joined preview of selected values. */
   value: string;
 };
 
 export type ActiveFiltersBarProps = {
+  /** The filters that are set, one chip each. With none, the bar draws nothing. */
   filters: ActiveFilter[];
+  /** Called with the `key` of the filter whose chip is dismissed. */
   onClearOne: (key: string) => void;
+  /** Called by "Clear all". */
   onClearAll: () => void;
   /** The texts it writes, over `LabelsProvider`'s `activeFiltersBar` and the English defaults. */
   labels?: Partial<ActiveFiltersBarLabels>;
+  /** Classes added to the bar. */
   className?: string;
 };
 

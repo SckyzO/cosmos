@@ -74,11 +74,13 @@ export type ToggleProps = FieldA11yProps & {
    */
   labelPosition?: 'start' | 'end';
   /**
-   * With `name`, the field a native form posts: `value` while the switch is on, nothing while it
-   * is off or disabled, as a checkbox does. Default `on`.
+   * The field a native form posts: `value` while the switch is on, nothing while it is off or
+   * disabled, as a checkbox does. Without it, nothing is posted.
    */
   name?: string;
+  /** What a native form posts for `name` while the switch is on. Default `on`. */
   value?: string;
+  /** The switch cannot be flipped. Default `false`. */
   disabled?: boolean;
   /**
    * The text beside the switch, and its name unless `aria-label` or `aria-labelledby` says

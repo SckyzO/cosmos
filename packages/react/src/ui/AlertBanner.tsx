@@ -25,6 +25,7 @@ export type AlertBannerProps = {
    * the body is the only line and keeps the intent color.
    */
   bodyTone?: AlertBannerBodyTone;
+  /** The message, under the `title` when there is one. */
   children: ReactNode;
   /**
    * Element around `children`. `p` (default) holds text and inline elements only. `div` holds
@@ -45,6 +46,7 @@ export type AlertBannerProps = {
   role?: 'alert' | 'status' | 'none';
   /** The texts it writes (the close button), over `LabelsProvider`'s `alertBanner` and the English defaults. */
   labels?: Partial<AlertBannerLabels>;
+  /** Classes added to the banner. */
   className?: string;
 };
 

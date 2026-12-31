@@ -36,9 +36,13 @@ const useCtx = (): Ctx => {
 // ── Root ─────────────────────────────────────────────────────────────────────
 
 export type PopoverProps = {
+  /** Open state, when controlled. */
   open?: boolean;
+  /** Initial open state, when uncontrolled. Default `false`. */
   defaultOpen?: boolean;
+  /** Called with the open state to move to: a click on the trigger, Escape, or a click outside. */
   onOpenChange?: (open: boolean) => void;
+  /** One `Popover.Trigger` and one `Popover.Content`. */
   children: ReactNode;
 };
 
@@ -163,7 +167,9 @@ export type PopoverContentProps = {
   width?: string;
   /** Tailwind padding class. Default `p-4`. */
   padding?: string;
+  /** Classes added to the panel. */
   className?: string;
+  /** What the panel shows. It can hold controls, unlike a `Tooltip`. */
   children: ReactNode;
 };
 

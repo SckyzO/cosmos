@@ -119,8 +119,20 @@ const INTENT_ARROW: Record<TooltipIntent, string> = {
 };
 
 export type TooltipProps = {
+  /**
+   * What the tooltip says. Text, or inline elements: a tooltip takes no focus, so a link or a
+   * button in it is out of reach (use a `Popover`).
+   */
   content: ReactNode;
+  /**
+   * The trigger. Give it one focusable element, a button or a link, so that the keyboard shows the
+   * tooltip too.
+   */
   children: ReactNode;
+  /**
+   * The side of the trigger it opens on; it goes to the other side when there is no room. `start`
+   * and `end` follow the reading direction. Default `top`.
+   */
   position?: TooltipPosition;
   /** Surface: `dark` (default) or `white`. Ignored while `intent` is set. */
   variant?: TooltipVariant;
