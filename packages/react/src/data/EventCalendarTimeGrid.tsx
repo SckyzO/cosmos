@@ -159,7 +159,12 @@ const TimedEvent = ({
       data-calendar-hit
       title={event.title}
       onClick={() => onClick(event)}
-      className={clsx(className, INTENT_CHIP_HOVER[intent], 'focus-visible:focus-indicator')}
+      // `ring-inset`: the calendar clips what is drawn around an event.
+      className={clsx(
+        className,
+        INTENT_CHIP_HOVER[intent],
+        'focus-visible:focus-indicator focus-visible:ring-inset'
+      )}
     >
       {content}
     </button>
