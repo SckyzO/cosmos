@@ -454,7 +454,8 @@ by kind. None of them may widen the page.
   rows (`flex-wrap`, and `break-all` on a path or URL that has no break point).
 - **Collapse** what has a primary part and a long tail: `Breadcrumb` (`maxItems` folds the middle
   into a menu, the current crumb stays), `Topbar` (the title goes, `moreActions` becomes a "More"
-  menu), `Pagination` (the info on its own row, "Page 2 / 9" in place of the numbers),
+  menu), `Pagination` (the info on its own row, "Page 2 / 9" in place of the numbers, below `sm`
+  and in any box too narrow for them, which it measures: `navigation/usePagerFit.ts`),
   `EventCalendar` (one-letter weekdays, the picked day listed under the grid; a week becomes a
   strip of its seven days over the grid of the picked day), `SegmentedControl` with
   `narrow="select"` (a `Select` in place of the row). A layout with a side column stacks it

@@ -1,7 +1,8 @@
 import { clsx } from 'clsx';
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { buildRange } from './pageRange';
+import { usePagerFit } from './usePagerFit';
 import { useControllableState } from '../hooks/useControllableState';
 import { useLabels } from '../labels/labelsContext';
 import { PAGINATION_LABELS, type PaginationLabels } from './labels';
@@ -22,19 +23,22 @@ export type PaginationProps = {
   showInfo?: boolean;
   pageSize?: number;
   total?: number;
-  /** `text` (default) shows numbered buttons. `compact` shows chevrons + "Page X of Y". */
+  /**
+   * `text` (default) shows numbered buttons, or "Page X / Y" below `sm` and where they do not fit.
+   * `compact` shows chevrons + "Page X of Y".
+   */
   variant?: PaginationVariant;
   size?: PaginationSize;
   /**
    * How Previous and Next read. `icon` (default) is a chevron alone; `text` adds the word beside the
    * chevron ("‹ Previous", "Next ›"), for a long list or readers who don't take a chevron for a
-   * direction. The accessible names stay "Previous page" and "Next page", and the words stay below
-   * `sm`. The buttons of `showEdges` keep their icon.
+   * direction. The accessible names stay "Previous page" and "Next page", and the words stay in the
+   * short form. The buttons of `showEdges` keep their icon.
    */
   prevNextLabel?: PaginationPrevNextLabel;
   /**
    * Add "First page" and "Last page" buttons around Previous and Next, for long lists. They stay
-   * below `sm`, where Previous and Next do. Default `false`.
+   * in the short form, as Previous and Next do. Default `false`.
    */
   showEdges?: boolean;
   /**
@@ -120,15 +124,31 @@ export const Pagination = ({
     }
   }
 
+  const navRef = useRef<HTMLElement>(null);
+  const pagesRef = useRef<HTMLDivElement>(null);
+  const { stacked, short } = usePagerFit(navRef, pagesRef, infoNode !== null);
+  // The page button that has the focus goes away with the numbers: hand the focus to a step.
+  useLayoutEffect(() => {
+    const focused = document.activeElement;
+    if (!short || !focused || !pagesRef.current?.contains(focused)) return;
+    if (focused.getClientRects().length > 0) return;
+    const steps = pagesRef.current.querySelectorAll<HTMLElement>('[data-step]:enabled');
+    steps[steps.length - 1]?.focus({ preventScroll: true });
+  }, [short]);
+
   return (
-    // Below `sm` the info takes its own row and the controls shrink to
-    // "Previous · Page 2 / 9 · Next": the numbered buttons cannot wrap.
+    // Below `sm`, and in a box too narrow for the whole line, the info takes its own row. The
+    // numbered buttons shrink to "Previous · Page 2 / 9 · Next" where their own row does not fit.
     <nav
+      ref={navRef}
+      data-stacked={stacked || undefined}
+      data-short={short || undefined}
       aria-label={ariaLabel ?? labels.landmark}
       className={clsx(
-        'flex items-center gap-3',
+        'group/pager flex items-center gap-3 data-measuring:*:w-max data-measuring:*:max-w-none data-measuring:*:shrink-0',
         infoNode
-          ? 'flex-col sm:flex-row sm:justify-between'
+          ? // Stacked, the attribute's variant outweighs `sm:flex-row`, whatever their order.
+            'flex-col sm:flex-row sm:justify-between sm:data-stacked:flex-col'
           : onShowAllChange
             ? 'justify-between'
             : 'justify-center',
@@ -140,12 +160,7 @@ export const Pagination = ({
           <bdi>{infoNode}</bdi>
         </span>
       )}
-      <div
-        className={clsx(
-          'flex items-center gap-3',
-          controls && 'max-w-full flex-wrap justify-center'
-        )}
-      >
+      <div className="flex max-w-full flex-wrap items-center justify-center gap-3">
         {controls}
         {onShowAllChange && (
           <button
@@ -157,7 +172,7 @@ export const Pagination = ({
           </button>
         )}
         {!showAll && (
-          <div className="flex items-center gap-1">
+          <div ref={pagesRef} className="flex flex-wrap items-center justify-center gap-1">
             {showEdges && (
               <button
                 type="button"
@@ -174,6 +189,7 @@ export const Pagination = ({
               aria-label={labels.previous}
               disabled={isFirst}
               onClick={() => goTo(safePage - 1)}
+              data-step
               className={stepClass}
             >
               <ChevronLeft className="h-4 w-4 rtl:-scale-x-100" />
@@ -191,7 +207,7 @@ export const Pagination = ({
               </span>
             ) : (
               <>
-                <span className="px-3 text-xs text-gray-600 sm:hidden dark:text-gray-300">
+                <span className="px-3 text-xs text-gray-600 sm:group-not-data-short/pager:hidden dark:text-gray-300">
                   <bdi>
                     {labels.pageOfShort(
                       <span className="font-medium">{safePage}</span>,
@@ -205,7 +221,7 @@ export const Pagination = ({
                       key={`ellipsis-${i}`}
                       aria-hidden
                       className={clsx(
-                        'hidden items-center justify-center text-gray-500 sm:inline-flex dark:text-gray-400',
+                        'hidden items-center justify-center text-gray-500 sm:group-not-data-short/pager:inline-flex dark:text-gray-400',
                         SIZE_BTN[size]
                       )}
                     >
@@ -221,7 +237,7 @@ export const Pagination = ({
                       className={clsx(
                         btnClass,
                         SIZE_BTN[size],
-                        'hidden sm:inline-flex',
+                        'hidden sm:group-not-data-short/pager:inline-flex',
                         p === safePage ? activeClass : idleClass
                       )}
                     >
@@ -237,6 +253,7 @@ export const Pagination = ({
               aria-label={labels.next}
               disabled={isLast}
               onClick={() => goTo(safePage + 1)}
+              data-step
               className={stepClass}
             >
               {withText && labels.nextText}
