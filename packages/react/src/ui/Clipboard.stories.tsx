@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Copy } from 'lucide-react';
 import { useId, useState } from 'react';
 import { expect, fn, screen, spyOn, userEvent, waitFor, within } from 'storybook/test';
 import { Input } from '../forms/Input';
@@ -947,7 +948,7 @@ export const ButtonLooksMatchButton: Story = {
       {[false, true].flatMap((disabled) =>
         LOOK_PAIRS.map(({ variant, intent, size }, index) => (
           <div key={`${index}-${disabled}`} data-testid="pair" className="flex items-center gap-2">
-            <Button variant={variant} intent={intent} size={size} disabled={disabled}>
+            <Button icon={Copy} variant={variant} intent={intent} size={size} disabled={disabled}>
               Copy
             </Button>
             <Clipboard
@@ -955,7 +956,7 @@ export const ButtonLooksMatchButton: Story = {
               variant="button"
               buttonVariant={variant}
               intent={intent}
-              size={size}
+              buttonSize={size}
               disabled={disabled}
             />
           </div>
@@ -984,6 +985,8 @@ export const ButtonLooksMatchButton: Story = {
       ] as const) {
         await expect(got[property], `${button.className}: ${property}`).toBe(wanted[property]);
       }
+      const [icon, own] = [button, clipboard].map((el) => el.querySelector('svg')!);
+      await expect(getComputedStyle(own!).width).toBe(getComputedStyle(icon!).width);
     }
   },
 };
@@ -1037,6 +1040,21 @@ export const ButtonLooksKeepContrast: Story = {
   },
 };
 
+/** The icon-only button has no such look: it stays as it is. */
+export const IconIgnoresButtonVariant: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <>
+      <Clipboard value="a" />
+      <Clipboard value="a" buttonVariant="primary" buttonSize="3xl" />
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const [plain, given] = canvas.getAllByRole('button', { name: 'Copy' });
+    await expect(given!.outerHTML).toBe(plain!.outerHTML);
+  },
+};
+
 /** What the gray button does holds: same width once copied, the focus ring, no copy when disabled. */
 export const ButtonLooksBehaveTheSame: Story = {
   tags: ['!dev', '!autodocs'],
@@ -1049,7 +1067,7 @@ export const ButtonLooksBehaveTheSame: Story = {
           value={variant}
           variant="button"
           buttonVariant={variant}
-          size="xs"
+          buttonSize="xs"
           labels={{ copy: `Copy the ${variant}`, copied: 'Done' }}
           onCopy={onCopy}
           onError={onError}

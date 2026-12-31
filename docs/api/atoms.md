@@ -204,6 +204,11 @@ import { Clipboard } from '@sckyzo/cosmos-react';
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `string` | **required** | Text written to the clipboard on click. |
+| `variant` | `'icon'`, `'button'` | `'icon'` | `icon` (default) → square icon-only button. `button` → icon + label. |
+| `buttonVariant` | `'primary'`, `'secondary'`, `'ghost'`, `'soft'`, `'link'` | – | Draws the labelled button as a `Button` of this `variant`: `primary` when copying is the main action of a dialog. It takes its colours, height, corner, press and disabled look, and the icons take the colour of the text. Only with `variant="button"`; `floating` and `plain` are ignored with it. Left out, the button is gray with a border. |
+| `intent` | `'brand'`, `'success'`, `'warning'`, `'danger'` | `'brand'`\* | The `intent` of that `Button`. Only with `buttonVariant`. Default `brand`. |
+| `buttonSize` | `'xs'`, `'sm'`, `'md'`, `'lg'`, `'xl'`, `'2xl'`, `'3xl'` | – | The `size` of that `Button`, for one that `size` does not have: `xs` (28px) to `3xl` (64px). Only with `buttonVariant`. Left out, it is `size`, where `sm` is then 32px high. |
+| `size` | `'sm'`, `'md'` | `'sm'` | `sm` (28px, the default) or `md` (36px). |
 | `labels` | `Partial<ClipboardLabels>` | – | The texts it writes, over `LabelsProvider`'s `clipboard` and the English defaults. |
 | `duration` | `number` | `1500` | Milliseconds the "copied" or "failed" state stays visible. Default 1500. |
 | `onCopy` | `(value: string) => void` | – | Fires after the value is copied, never when the copy failed. |
@@ -213,24 +218,6 @@ import { Clipboard } from '@sckyzo/cosmos-react';
 | `className` | `string` | – | |
 | `onClick` | `MouseEventHandler<HTMLButtonElement>` | – | |
 | `ref` | `Ref<HTMLButtonElement>` | – | |
-
-These sets of props exclude each other.
-
-With `variant` left out or set to `'icon'`, `'button'`:
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `variant` | `'icon'`, `'button'` | `'icon'` | `icon` (default) → square icon-only button. `button` → icon + label. |
-| `size` | `'sm'`, `'md'` | `'sm'` | `sm` (28px, the default) or `md` (36px). |
-
-With `variant` set to `'button'`:
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `variant` | `'button'` | **required** | `button` → icon + label. The icon-only button has no `buttonVariant`. |
-| `buttonVariant` | `'primary'`, `'secondary'`, `'ghost'`, `'soft'`, `'link'` | **required** | Draws the labelled button as a `Button` of this `variant`: `primary` when copying is the main action of a dialog. It takes its colours, height, corner, press and disabled look, and the icons take the colour of the text. Excludes `floating` and `plain`. Left out, the button is gray with a border. |
-| `intent` | `'brand'`, `'success'`, `'warning'`, `'danger'` | `'brand'`\* | The `intent` of that `Button`. Default `brand`. |
-| `size` | `'xs'`, `'sm'`, `'md'`, `'lg'`, `'xl'`, `'2xl'`, `'3xl'` | `'sm'` | The seven sizes of `Button`, `xs` (28px) to `3xl` (64px). Default `sm` (32px). |
 
 Also takes the other props of `<button>`.
 
