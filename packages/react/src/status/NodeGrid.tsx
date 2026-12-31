@@ -223,8 +223,8 @@ const NODE_BOX =
  * other way round in right to left), up and down by the visual column, which is read from where
  * the marks are drawn, since the wrapping depends on the width; Home and End go to the first and
  * last node. Hovering or focusing a node shows a tooltip with its name, its status and its
- * `detail` (which may stand in for the status, `detailReplacesStatus`); Escape hides it. Each node is named in words ("node-07, Critical"), so no status
- * rests on its color.
+ * `detail` (which may stand in for the status, `detailReplacesStatus`); Escape hides it. Each
+ * node is named in words ("node-07, Critical"), so no status rests on its color.
  *
  * An app with states of its own (maintenance, drained, powered off) declares them in `states`,
  * each with a label, an intent, a fill (solid, hatched, half, hollow, dashed) and a shape, and a
