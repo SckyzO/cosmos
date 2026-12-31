@@ -1181,19 +1181,22 @@ export const TheTabStopFollowsTheCut: Story = {
   },
 };
 
-// jsdom, which the tests of many apps run in, has no `document.fonts`.
-const withoutDocumentFonts = async (run: () => Promise<void>) => {
+// jsdom, which the tests of many apps run in, has neither `document.fonts` nor `ResizeObserver`.
+const asInJsdom = async (run: () => Promise<void>) => {
+  const { ResizeObserver } = window;
   Object.defineProperty(document, 'fonts', { configurable: true, value: undefined });
+  Reflect.set(window, 'ResizeObserver', undefined);
   try {
     await run();
   } finally {
-    // The browser's own is a getter of the prototype, which this one hid.
+    // The browser's own `fonts` is a getter of the prototype, which this one hid.
     Reflect.deleteProperty(document, 'fonts');
+    Reflect.set(window, 'ResizeObserver', ResizeObserver);
   }
 };
 
-/** Where `document.fonts` is missing, a list with a target mounts, finds its cut and unmounts. */
-export const TargetsWithoutDocumentFonts: Story = {
+/** In jsdom's conditions, a list with a target mounts, finds its cut and unmounts. */
+export const TargetsMountAsInJsdom: Story = {
   tags: ['!dev', '!autodocs'],
   render: () => {
     const [shown, setShown] = useState(false);
@@ -1210,8 +1213,9 @@ export const TargetsWithoutDocumentFonts: Story = {
   },
   play: async ({ canvas }) => {
     const toggle = () => userEvent.click(canvas.getByRole('button', { name: 'Toggle' }));
-    await withoutDocumentFonts(async () => {
+    await asInJsdom(async () => {
       await expect(document.fonts).toBeUndefined();
+      await expect(typeof ResizeObserver).toBe('undefined');
       await toggle();
       await waitFor(() =>
         expect(focusableTargets(canvas.getByTestId('box'))).toEqual([LONG_TARGET, OTHER_TARGET])
@@ -1221,5 +1225,6 @@ export const TargetsWithoutDocumentFonts: Story = {
       await waitFor(() => expect(canvas.getByTestId('box')).toBeEmptyDOMElement());
     });
     await expect(document.fonts).toBeDefined();
+    await expect(typeof ResizeObserver).toBe('function');
   },
 };
