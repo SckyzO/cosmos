@@ -15,6 +15,7 @@ import { categoryAxis, trimLabel } from './core/categoryAxis';
 import { useCategoryKeys } from './core/categoryKeys';
 import { TooltipCard, type TooltipRow } from './core/ChartTooltip';
 import { legendProps, useHiddenSeries } from './core/ChartLegend';
+import { useLegendRoom } from './core/legendRoom';
 import { BORDER, seriesColor } from './core/colors';
 import { hasNoData, seriesKey } from './core/data';
 import { ChartEmpty, ChartSkeleton, frameProps } from './core/frame';
@@ -27,6 +28,7 @@ import { useChartLabels } from './core/labelsContext';
 import { referenceMarks, referenceRows } from './core/reference';
 import type {
   ChartAxisTitleProps,
+  ChartHeightProps,
   ChartLegendProps,
   ChartLoadingProps,
   ChartProps,
@@ -40,6 +42,7 @@ export type BoxPlotSummary = [min: number, q1: number, median: number, q3: numbe
 
 export type BoxPlotChartProps = ChartProps &
   ChartLoadingProps &
+  ChartHeightProps &
   ChartLegendProps &
   ChartAxisTitleProps &
   ChartReferenceProps & {
@@ -139,6 +142,7 @@ export const BoxPlotChart = ({
   referenceBands,
   showLegend,
   legendPosition = 'top',
+  heightOf = 'chart',
   labels: ownLabels,
   loading,
   ariaLabel,
@@ -148,6 +152,11 @@ export const BoxPlotChart = ({
 }: BoxPlotChartProps) => {
   const labels = useChartLabels('boxPlotChart', BOX_PLOT_CHART_LABELS, ownLabels);
   const hidden = useHiddenSeries();
+  const { room, chartWidth, inRoom } = useLegendRoom({
+    heightOf,
+    width,
+    position: legendPosition,
+  });
   const [axis, fontLoads] = useAxis();
   // Recharts names the layout after the axis the categories sit on.
   const categoryKeys = useCategoryKeys(orientation === 'horizontal' ? 'vertical' : 'horizontal');
@@ -198,10 +207,10 @@ export const BoxPlotChart = ({
     return <TooltipCard title={label} rows={[...lines, ...references]} />;
   };
 
-  return (
+  return inRoom(
     <BarChart
       ref={categoryKeys}
-      {...frameProps({ height, width, ariaLabel: name })}
+      {...frameProps({ height, width: chartWidth, ariaLabel: name })}
       data={rows}
       // Recharts names the layout after the axis the categories sit on.
       layout={horizontal ? 'vertical' : 'horizontal'}
@@ -253,7 +262,9 @@ export const BoxPlotChart = ({
           />
         </>
       )}
-      {(showLegend ?? series.length > 1) && <Legend {...legendProps(legendPosition, hidden)} />}
+      {(showLegend ?? series.length > 1) && room !== null && (
+        <Legend {...legendProps(legendPosition, hidden, undefined, room)} />
+      )}
       <Tooltip
         content={tooltip}
         cursor={{ fill: BORDER, fillOpacity: 0.35, radius: 8 }}

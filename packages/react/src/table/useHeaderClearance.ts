@@ -20,6 +20,9 @@ export const HEADER_CLEARANCE =
  * - the row of a link or a control reached with the keyboard comes into view whole: the browser
  *   only looks at the control, and the row shows the focus of its link on all its height.
  *
+ * With `page`, `--cosmos-table-head-height` is that height alone, for what `usePageHeader` draws
+ * behind the header.
+ *
  * Written on the element: the table does not render again. `headRowRef` is the header's row. With
  * `page` (`stickyHeader="page"`) the page scrolls, and what stays above the header (the offset and
  * the selection bar) needs its room too.
@@ -35,13 +38,20 @@ export const useHeaderClearance = (
     const scroller = scrollerRef.current;
     const head = headRowRef.current;
     if (!scroller || !head) return;
-    const measure = () =>
+    const measure = () => {
+      if (page) {
+        // To the fraction of a pixel, which `offsetHeight` rounds, and as laid out: a box on screen
+        // is that of a scaled ancestor. `auto` when the table is hidden.
+        const height = parseFloat(getComputedStyle(head).height) || 0;
+        scroller.style.setProperty('--cosmos-table-head-height', `${height}px`);
+      }
       scroller.style.setProperty(
         '--cosmos-table-head',
         page
           ? `calc(var(--cosmos-table-top) + var(--cosmos-table-bar, 0px) + ${head.offsetHeight}px)`
           : `${head.offsetHeight}px`
       );
+    };
     const onFocusIn = ({ target }: FocusEvent) => {
       // Not on a click on a link or a button: the row would move from under the pointer. A text
       // field matches however it is reached, and its row is better whole to type in.

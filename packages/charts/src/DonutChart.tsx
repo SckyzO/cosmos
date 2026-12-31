@@ -2,6 +2,7 @@ import { useState, type ComponentProps } from 'react';
 import { Legend, Pie, PieChart, Tooltip } from 'recharts';
 import { ANIMATION } from './core/animation';
 import { ChartLegend, legendProps, useHiddenSeries } from './core/ChartLegend';
+import { useLegendRoom } from './core/legendRoom';
 import { ChartTooltip } from './core/ChartTooltip';
 import { PANEL, seriesColor } from './core/colors';
 import { seriesKey } from './core/data';
@@ -10,12 +11,13 @@ import { DONUT_CHART_LABELS, type CommonChartLabels, type DonutChartLabels } fro
 import { useChartLabels } from './core/labelsContext';
 import { CenterText } from './core/radial';
 import { shares } from './core/shares';
-import type { ChartLegendProps, ChartLoadingProps, ChartProps } from './types';
+import type { ChartHeightProps, ChartLegendProps, ChartLoadingProps, ChartProps } from './types';
 
 export type DonutChartVariant = 'donut' | 'pie';
 
 export type DonutChartProps = ChartProps &
   ChartLoadingProps &
+  ChartHeightProps &
   ChartLegendProps & {
     series: number[];
     /** The name of each slice, in the order of `series`. */
@@ -59,6 +61,7 @@ export const DonutChart = ({
   centerValue,
   legendValues = false,
   legendPosition = 'bottom',
+  heightOf = 'chart',
   labels: ownLabels,
   loading,
   ariaLabel,
@@ -68,6 +71,11 @@ export const DonutChart = ({
 }: DonutChartProps) => {
   const labels = useChartLabels('donutChart', DONUT_CHART_LABELS, ownLabels);
   const hidden = useHiddenSeries();
+  const { room, chartWidth, inRoom } = useLegendRoom({
+    heightOf,
+    width,
+    position: legendPosition,
+  });
   // The slice the pointer is on, shown in the center in place of the total.
   const [active, setActive] = useState<number>();
   const pie = variant === 'pie';
@@ -85,15 +93,15 @@ export const DonutChart = ({
   }));
   const total = data.reduce((sum, slice) => sum + slice.value, 0);
   const slice = active === undefined ? undefined : data[active];
-  const legend = legendProps(legendPosition, hidden);
+  const legend = legendProps(legendPosition, hidden, undefined, room ?? undefined);
   // The legend figures keep the whole series: hiding a slice does not move the others' share.
   const percents = shares(series);
   const detail = legendValues
     ? (index: number) => ({ value: formatValue(series[index]), share: `${percents[index]}%` })
     : undefined;
-  return (
+  return inRoom(
     <PieChart
-      {...frameProps({ height, width, ariaLabel: name })}
+      {...frameProps({ height, width: chartWidth, ariaLabel: name })}
       margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
     >
       <Pie
@@ -118,17 +126,19 @@ export const DonutChart = ({
         />
       )}
       <Tooltip content={<ChartTooltip format={formatValue} hideTitle />} animationDuration={150} />
-      <Legend
-        {...legend}
-        content={
-          <PieLegend
-            hidden={hidden.hidden}
-            onToggle={hidden.toggle}
-            column={legendPosition === 'left' || legendPosition === 'right'}
-            detail={detail}
-          />
-        }
-      />
+      {room !== null && (
+        <Legend
+          {...legend}
+          content={
+            <PieLegend
+              hidden={hidden.hidden}
+              onToggle={hidden.toggle}
+              column={legendPosition === 'left' || legendPosition === 'right'}
+              detail={detail}
+            />
+          }
+        />
+      )}
       {children}
     </PieChart>
   );

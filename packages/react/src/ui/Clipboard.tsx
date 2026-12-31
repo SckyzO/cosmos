@@ -2,6 +2,13 @@ import { clsx } from 'clsx';
 import { Check, Copy, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ComponentPropsWithRef } from 'react';
 import { useLabels } from '../labels/labelsContext';
+import {
+  BUTTON_ICON_SIZE,
+  buttonClass,
+  type ButtonIntent,
+  type ButtonSize,
+  type ButtonVariant,
+} from './Button';
 import { copyText } from './copyText';
 import { CLIPBOARD_LABELS, type ClipboardLabels } from './labels';
 
@@ -13,6 +20,21 @@ export type ClipboardProps = Omit<ComponentPropsWithRef<'button'>, 'onCopy' | 'o
   value: string;
   /** `icon` (default) → square icon-only button. `button` → icon + label. */
   variant?: ClipboardVariant;
+  /**
+   * Draws the labelled button as a `Button` of this `variant`: `primary` when copying is the main
+   * action of a dialog. It takes its colours, height, corner, press and disabled look, and the icons
+   * take the colour of the text. Only with `variant="button"`; `floating` and `plain` are ignored
+   * with it. Left out, the button is gray with a border.
+   */
+  buttonVariant?: ButtonVariant;
+  /** The `intent` of that `Button`. Only with `buttonVariant`. Default `brand`. */
+  intent?: ButtonIntent;
+  /**
+   * The `size` of that `Button`, for one that `size` does not have: `xs` (28px) to `3xl` (64px). Only
+   * with `buttonVariant`. Left out, it is `size`, where `sm` is then 32px high.
+   */
+  buttonSize?: ButtonSize;
+  /** `sm` (28px, the default) or `md` (36px). */
   size?: ClipboardSize;
   /** The texts it writes, over `LabelsProvider`'s `clipboard` and the English defaults. */
   labels?: Partial<ClipboardLabels>;
@@ -60,10 +82,12 @@ const CopyIcons = ({
   status,
   size,
   checkClass,
+  crossClass,
 }: {
   status: CopyStatus;
   size: string;
-  checkClass: string;
+  checkClass?: string;
+  crossClass?: string;
 }) => (
   <span className="inline-grid shrink-0 place-items-center *:col-start-1 *:row-start-1">
     <Copy className={clsx(size, FADE, status !== 'idle' && 'opacity-0')} aria-hidden />
@@ -71,9 +95,7 @@ const CopyIcons = ({
       className={clsx(size, FADE, checkClass, status !== 'copied' && 'opacity-0')}
       aria-hidden
     />
-    {status === 'failed' && (
-      <X className={clsx(size, 'text-red-600 dark:text-red-400')} aria-hidden />
-    )}
+    {status === 'failed' && <X className={clsx(size, crossClass)} aria-hidden />}
   </span>
 );
 
@@ -91,7 +113,10 @@ const CopyText = ({ status, labels }: { status: CopyStatus; labels: ClipboardLab
 export function Clipboard({
   value,
   variant = 'icon',
+  buttonVariant,
+  intent,
   size = 'sm',
+  buttonSize = size,
   labels: ownLabels,
   duration = 1500,
   onCopy,
@@ -152,14 +177,6 @@ export function Clipboard({
   }, []);
 
   const flatStyle = plain && !floating;
-  const icons = (
-    <CopyIcons
-      status={status}
-      size={SIZE_ICON[size].icon}
-      checkClass={flatStyle ? 'text-green-600 dark:text-green-400' : 'text-green-500'}
-    />
-  );
-
   const baseClass = floating
     ? 'border border-gray-200 bg-white/90 text-gray-500 opacity-0 transition-opacity group-hover:opacity-100 hover:text-gray-700 focus-visible:opacity-100 focus-visible:focus-indicator dark:border-gray-700 dark:bg-gray-800/90 dark:text-gray-400 dark:hover:text-gray-200'
     : flatStyle
@@ -167,6 +184,8 @@ export function Clipboard({
       : 'border border-gray-200 bg-white text-gray-700 transition-colors hover:bg-gray-50 focus-visible:focus-indicator dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700';
 
   const isIcon = variant === 'icon';
+  // The `variant` of the `Button` it is drawn as, if it is.
+  const look = isIcon ? undefined : buttonVariant;
 
   return (
     <>
@@ -175,17 +194,32 @@ export function Clipboard({
         type="button"
         aria-label={isIcon ? labels[status === 'idle' ? 'copy' : status] : undefined}
         onClick={handleClick}
-        className={clsx(
-          'inline-flex items-center justify-center',
-          isIcon
-            ? [flatStyle ? 'rounded-lg' : 'rounded-md', SIZE_ICON[size].box]
-            : ['rounded-md font-medium', SIZE_BUTTON[size]],
-          baseClass,
-          className
-        )}
+        className={
+          look
+            ? clsx(buttonClass({ variant: look, intent, size: buttonSize }), className)
+            : clsx(
+                'inline-flex items-center justify-center',
+                isIcon
+                  ? [flatStyle ? 'rounded-lg' : 'rounded-md', SIZE_ICON[size].box]
+                  : ['rounded-md font-medium', SIZE_BUTTON[size]],
+                baseClass,
+                className
+              )
+        }
         {...rest}
       >
-        {icons}
+        {look ? (
+          // The colour of the text, the one that is legible on every fill: a green check is lost on
+          // the accent, a red cross on red.
+          <CopyIcons status={status} size={BUTTON_ICON_SIZE[buttonSize]} />
+        ) : (
+          <CopyIcons
+            status={status}
+            size={SIZE_ICON[size].icon}
+            checkClass={flatStyle ? 'text-green-600 dark:text-green-400' : 'text-green-500'}
+            crossClass="text-red-600 dark:text-red-400"
+          />
+        )}
         {!isIcon && <CopyText status={status} labels={labels} />}
       </button>
       {/* Mounted only for a failure: a sibling at rest would change the layouts that count them. */}

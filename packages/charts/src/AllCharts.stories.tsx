@@ -33,11 +33,12 @@ import {
   expectNoInjectedImage,
   HOSTILE,
   resolveColor,
+  surface,
   switchTheme,
   themeColor,
   tickTexts,
 } from './storybook-recharts';
-import type { ChartLoadingProps } from './types';
+import type { ChartHeightProps, ChartLegendProps, ChartLoadingProps } from './types';
 
 // What every wrapper takes in common, checked on all of them at once: a wrapper
 // that forgets to pass a prop on to the frame drops it without a type error.
@@ -565,6 +566,97 @@ export const LoadingPulsesOnlyWhereMotionIsAllowed: Story = {
       }
       // With no preference set, it does run.
       await expect(block.getAnimations(), name).toHaveLength(1);
+    }
+  },
+};
+
+// ── The height of the plot ───────────────────────────────────────────────────
+
+const LONG_NAMES = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'].map(
+  (name) => `The ${name} series`
+);
+const six = <T,>(data: T[]) => LONG_NAMES.map((name) => ({ name, data }));
+
+type PlotProps = ChartHeightProps &
+  ChartLegendProps & {
+    height: number;
+    width: string;
+    showLegend?: boolean;
+  };
+
+// The charts with the legend of `ChartLegend`, each with six entries.
+const LEGEND_CHARTS: Record<string, (props: PlotProps) => ReactNode> = {
+  BarChart: (p) => <BarChart series={six([3, 5, 4])} categories={CATEGORIES} {...p} />,
+  BoxPlotChart: (p) => <BoxPlotChart series={six(BOX)} categories={['A', 'B']} {...p} />,
+  DonutChart: ({ showLegend: _, ...p }) => (
+    <DonutChart series={[1, 2, 3, 4, 5, 6]} names={LONG_NAMES} {...p} />
+  ),
+  LineAreaChart: (p) => <LineAreaChart series={six([3, 5, 4])} categories={CATEGORIES} {...p} />,
+  MixedChart: (p) => (
+    <MixedChart
+      series={six([3, 5, 4]).map((s) => ({ ...s, type: 'line' as const }))}
+      categories={CATEGORIES}
+      {...p}
+    />
+  ),
+  RadarChart: (p) => <RadarChart series={six([3, 5, 4])} categories={CATEGORIES} {...p} />,
+  RangeBarChart: (p) => <RangeBarChart series={six(RANGE)} {...p} />,
+  ScatterChart: (p) => <ScatterChart series={six([{ x: 1, y: 2 }])} {...p} />,
+  SunburstChart: ({ showLegend: _, ...p }) => (
+    <SunburstChart data={LONG_NAMES.map((name) => ({ name, value: 1 }))} {...p} />
+  ),
+};
+const PLOT_HEIGHT = 240;
+
+/** `heightOf="plot"`: the plot is as high with a legend on several lines as with none. */
+export const PlotKeepsItsHeight: Story = {
+  render: () => (
+    <div className="grid gap-4 md:grid-cols-3">
+      {Object.entries(LEGEND_CHARTS).map(([name, chart]) =>
+        (['top', 'bottom', undefined] as const).map((side) => (
+          <div key={`${name}-${side}`} data-plot={`${name}-${side}`} style={{ width: 300 }}>
+            {chart({
+              height: PLOT_HEIGHT,
+              width: '90%',
+              heightOf: 'plot',
+              legendPosition: side,
+              showLegend: side !== undefined,
+            })}
+          </div>
+        ))
+      )}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const heightOf = (el: Element | null | undefined) => el?.getBoundingClientRect().height ?? 0;
+    const boxOf = (name: string) =>
+      canvasElement.querySelector<HTMLElement>(`[data-plot="${name}"]`)!;
+    const drawing = (box: HTMLElement) =>
+      surface(box) ?? box.querySelector('[data-sunburst-plot] svg');
+    const grid = (box: HTMLElement) =>
+      box.querySelector('.recharts-cartesian-grid, .recharts-polar-grid');
+    for (const name of Object.keys(LEGEND_CHARTS)) {
+      for (const side of ['top', 'bottom'] as const) {
+        const at = `${name}, ${side}`;
+        const box = boxOf(`${name}-${side}`);
+        await waitFor(() => {
+          expect(box.querySelectorAll('ul button'), at).toHaveLength(6);
+          expect(heightOf(drawing(box)), at).toBeCloseTo(PLOT_HEIGHT, 0);
+        });
+        const legend = box.querySelector('ul')!.getBoundingClientRect();
+        const plot = drawing(box)!.getBoundingClientRect();
+        // A share of what holds the chart, taken once (the sunburst is a disc in that width).
+        if (surface(box)) await expect(plot.width, at).toBeCloseTo(270, 0);
+        // Several lines, on its side of the plot, and the chart is as high as the two with their gap.
+        await expect(legend.height, at).toBeGreaterThan(40);
+        if (side === 'top') await expect(legend.bottom, at).toBeLessThanOrEqual(plot.top);
+        else await expect(legend.top, at).toBeGreaterThanOrEqual(plot.bottom);
+        await expect(heightOf(box), at).toBeCloseTo(PLOT_HEIGHT + legend.height + 16, 0);
+        const bare = grid(boxOf(`${name}-undefined`));
+        if (bare) {
+          await waitFor(() => expect(heightOf(grid(box)), at).toBeCloseTo(heightOf(bare), 0));
+        }
+      }
     }
   },
 };

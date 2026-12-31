@@ -15,6 +15,7 @@ import { categoryAxis, trimLabel } from './core/categoryAxis';
 import { useCategoryKeys } from './core/categoryKeys';
 import { ChartTooltip } from './core/ChartTooltip';
 import { legendProps, useHiddenSeries } from './core/ChartLegend';
+import { useLegendRoom } from './core/legendRoom';
 import { BORDER, seriesColor } from './core/colors';
 import { hasNoData, seriesKey, toRows } from './core/data';
 import { ChartEmpty, ChartSkeleton, frameProps } from './core/frame';
@@ -25,6 +26,7 @@ import { centralAxis, referenceMarks, referenceRows } from './core/reference';
 import { isOuterInStack, roundedBarShape } from './core/roundedBar';
 import type {
   ChartAxisTitleProps,
+  ChartHeightProps,
   ChartLegendProps,
   ChartLoadingProps,
   ChartProps,
@@ -36,6 +38,7 @@ export type { BarSelection } from './core/barSelect';
 
 export type BarChartProps = ChartProps &
   ChartLoadingProps &
+  ChartHeightProps &
   ChartLegendProps &
   ChartAxisTitleProps &
   ChartReferenceProps & {
@@ -100,6 +103,7 @@ export const BarChart = ({
   referenceBands,
   showLegend,
   legendPosition = 'top',
+  heightOf = 'chart',
   borderRadius = 4,
   colorByValue,
   distributed = false,
@@ -115,6 +119,11 @@ export const BarChart = ({
 }: BarChartProps) => {
   const labels = useChartLabels('barChart', BAR_CHART_LABELS, ownLabels);
   const hidden = useHiddenSeries();
+  const { room, chartWidth, inRoom } = useLegendRoom({
+    heightOf,
+    width,
+    position: legendPosition,
+  });
   const [axis, fontLoads] = useAxis();
   // Recharts names the layout after the axis the categories sit on.
   const categoryKeys = useCategoryKeys(orientation === 'horizontal' ? 'vertical' : 'horizontal');
@@ -174,11 +183,11 @@ export const BarChart = ({
   );
   const piled = stacked || mirrored;
   const shown = series.map((_, i) => seriesKey(i)).filter((key) => !hidden.hidden.has(key));
-  return (
+  return inRoom(
     <RechartsBarChart
       // With bars to choose, the keyboard is theirs and not the chart's.
       ref={onBarSelect ? select.ref : categoryKeys}
-      {...frameProps({ height, width, ariaLabel: name, keyboard: !onBarSelect })}
+      {...frameProps({ height, width: chartWidth, ariaLabel: name, keyboard: !onBarSelect })}
       // Not the `img` of a chart with no keyboard, which would hide the buttons in it.
       {...(onBarSelect ? { role: 'group' } : {})}
       data={rows}
@@ -232,7 +241,9 @@ export const BarChart = ({
           />
         </>
       )}
-      {(showLegend ?? series.length > 1) && <Legend {...legendProps(legendPosition, hidden)} />}
+      {(showLegend ?? series.length > 1) && room !== null && (
+        <Legend {...legendProps(legendPosition, hidden, undefined, room)} />
+      )}
       <Tooltip
         content={<ChartTooltip format={format} colorOf={fillFor} references={references} />}
         cursor={{ fill: BORDER, fillOpacity: 0.35, radius: 8 }}
