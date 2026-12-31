@@ -13,6 +13,7 @@ import { ANIMATION } from './core/animation';
 import { useAxis, xAxisTitle, yAxisTitle } from './core/axes';
 import { TooltipCard } from './core/ChartTooltip';
 import { legendProps, useHiddenSeries } from './core/ChartLegend';
+import { useLegendRoom } from './core/legendRoom';
 import { BORDER, GRID, seriesColor } from './core/colors';
 import { hasNoData, seriesKey } from './core/data';
 import { ChartEmpty, ChartSkeleton, frameProps } from './core/frame';
@@ -25,7 +26,13 @@ import {
 } from './core/labels';
 import { useChartLabels } from './core/labelsContext';
 import { referenceMarks, referenceRows } from './core/reference';
-import type { ChartLegendProps, ChartLoadingProps, ChartProps, ChartReferenceProps } from './types';
+import type {
+  ChartHeightProps,
+  ChartLegendProps,
+  ChartLoadingProps,
+  ChartProps,
+  ChartReferenceProps,
+} from './types';
 
 export type ScatterPoint = {
   x: number;
@@ -41,6 +48,7 @@ export type BubblePoint = ScatterPoint & {
 
 type XYChartProps = ChartProps &
   ChartLoadingProps &
+  ChartHeightProps &
   ChartLegendProps &
   ChartReferenceProps & {
     /** Title under the x-axis. Also labels the x value in the tooltip (default `x`). */
@@ -101,6 +109,7 @@ const XYChart = ({
   referenceBands,
   showLegend,
   legendPosition = 'top',
+  heightOf = 'chart',
   labels,
   loading,
   ariaLabel,
@@ -109,6 +118,11 @@ const XYChart = ({
   width,
 }: XYProps) => {
   const hidden = useHiddenSeries();
+  const { room, chartWidth, inRoom } = useLegendRoom({
+    heightOf,
+    width,
+    position: legendPosition,
+  });
   const [axis, fontLoads] = useAxis();
   const name = ariaLabel ?? labels.name(series.map((s) => s.name).join(', '));
   if (loading)
@@ -145,9 +159,9 @@ const XYChart = ({
     );
   };
 
-  return (
+  return inRoom(
     <RechartsScatterChart
-      {...frameProps({ height, width, ariaLabel: name })}
+      {...frameProps({ height, width: chartWidth, ariaLabel: name })}
       margin={{ top: 4, right: bubbles ? 24 : 12, bottom: 0, left: 0 }}
     >
       <CartesianGrid stroke={GRID} strokeDasharray="4 4" />
@@ -177,7 +191,9 @@ const XYChart = ({
       ) : (
         <ZAxis type="number" range={[POINT_AREA, POINT_AREA]} />
       )}
-      {(showLegend ?? series.length > 1) && <Legend {...legendProps(legendPosition, hidden)} />}
+      {(showLegend ?? series.length > 1) && room !== null && (
+        <Legend {...legendProps(legendPosition, hidden, undefined, room)} />
+      )}
       <Tooltip
         content={tooltip}
         cursor={{ stroke: BORDER, strokeDasharray: '4 4' }}

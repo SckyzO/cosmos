@@ -35,12 +35,13 @@ import {
   type Move,
   type SunburstNode,
 } from './sunburst';
-import type { ChartLegendProps, ChartLoadingProps, ChartProps } from './types';
+import type { ChartHeightProps, ChartLegendProps, ChartLoadingProps, ChartProps } from './types';
 
 export type { SunburstNode } from './sunburst';
 
 export type SunburstChartProps = Omit<ChartProps, 'children'> &
   ChartLoadingProps &
+  ChartHeightProps &
   ChartLegendProps & {
     /**
      * The first ring: its nodes share the whole circle by their values, and
@@ -149,6 +150,7 @@ export const SunburstChart = ({
   centerValue,
   legendValues = false,
   legendPosition = 'right',
+  heightOf = 'chart',
   onSelect,
   selected,
   defaultSelected,
@@ -285,6 +287,7 @@ export const SunburstChart = ({
       ? undefined
       : Math.floor(height === undefined ? boxWidth : Math.min(boxWidth, boxHeight ?? boxWidth));
   const side = legendPosition === 'left' || legendPosition === 'right';
+  const plotHeight = heightOf === 'plot' && !side ? height : undefined;
   const legendFirst = legendPosition === 'top' || legendPosition === 'left';
 
   const picture =
@@ -483,7 +486,9 @@ export const SunburstChart = ({
         ? { flex: '1 1 16rem', minWidth: 0, maxWidth: MAX_SIZE, aspectRatio: '1' }
         : { width: '100%', maxWidth: MAX_SIZE, aspectRatio: '1' }
       : {
-          flex: '1 1 0',
+          // `heightOf="plot"`: the frame is as high as its content, and the plot has the height.
+          flex: plotHeight === undefined ? '1 1 0' : '0 0 auto',
+          height: plotHeight,
           minWidth: 0,
           minHeight: 0,
           width: side ? undefined : '100%',
@@ -508,7 +513,7 @@ export const SunburstChart = ({
         justifyContent: 'center',
         gap: '1rem 1.5rem',
         width: width ?? '100%',
-        height,
+        height: plotHeight === undefined ? height : undefined,
         maxWidth: '100%',
         minWidth: 0,
         // A chart keeps its left-to-right layout under `dir="rtl"`, as the Recharts ones do.
