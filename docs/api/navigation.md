@@ -31,7 +31,7 @@ import { Breadcrumb } from '@sckyzo/cosmos-react';
 | `aria-label` | `string` | `labels.landmark`\* | Name of the navigation landmark. Default `labels.landmark`, `'Breadcrumb'`. A page that holds several breadcrumbs gives each its own, or a screen reader cannot tell them apart. |
 | `labels` | `Partial<BreadcrumbLabels>` | – | The texts the trail writes, over `LabelsProvider`'s `breadcrumb` and the English defaults. |
 | `maxItems` | `number` | – | Most crumbs shown at once (at least 2). A longer trail keeps its first crumb and its last `maxItems - 1`, and the ones in between collapse into a "…" menu that links to them. Default: all of them, except below `sm`, where a trail that doesn't fit its box folds as few crumbs after the first as it needs for every label to read whole. Set, it applies at every width. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`BreadcrumbItem`](#breadcrumbitem-type), [`BreadcrumbSeparator`](#breadcrumbseparator-type), [`BreadcrumbLabels`](#breadcrumblabels-type).
 
@@ -289,7 +289,7 @@ import { RecordPager } from '@sckyzo/cosmos-react';
 | `labels` | `Partial<RecordPagerLabels>` | – | The texts it writes, over `LabelsProvider`'s `recordPager` and the English defaults: another language, or a wording `noun` can't build. |
 | `hotkeys` | `RecordPagerHotkeys` | – | Keyboard shortcuts, off unless given: a default key would be taken from apps that never asked for one. They listen on the document and do nothing while a field is being typed in. List them for the user in a `HelpOverlay`; the pager doesn't register itself there. The keys are literal and do not follow the reading direction: where the page reads right to left, give Previous the arrow that points to the right if you want one. |
 | `aria-label` | `string` | `labels.landmark`\* | Names the landmark. Default `labels.landmark`, `{Noun} navigation`; two pagers on one page need distinct names. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`RecordPagerLabels`](#recordpagerlabels-type), [`RecordPagerHotkeys`](#recordpagerhotkeys-type).
 
@@ -353,7 +353,7 @@ import { Stepper } from '@sckyzo/cosmos-react';
 | `clickable` | `boolean` | `false` | Make steps clickable for back-navigation. |
 | `onStepClick` | `(index: number) => void` | – | Called with the index of the step clicked, the step to move to. |
 | `labels` | `Partial<StepperLabels>` | – | The texts it writes, over `LabelsProvider`'s `stepper` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | |
 
 Types: [`StepperLabels`](#stepperlabels-type).
@@ -392,7 +392,7 @@ import { StepperRoot } from '@sckyzo/cosmos-react';
 | `clickable` | `boolean` | `false` | Make steps clickable for back-navigation. |
 | `onStepClick` | `(index: number) => void` | – | Called with the index of the step clicked, the step to move to. |
 | `labels` | `Partial<StepperLabels>` | – | The texts it writes, over `LabelsProvider`'s `stepper` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | |
 
 Types: [`StepperLabels`](#stepperlabels-type).
@@ -425,7 +425,7 @@ import { StickyScrollNav } from '@sckyzo/cosmos-react';
 | `onNavigate` | `(id: string) => void` | – | Custom scroll behavior. Replaces the default, a smooth scroll that puts the top of the section just below the nav (on the nav's own top when the vertical list is beside the sections) and, from a button, the focus on the section. With it the host moves both. |
 | `topOffset` | `number` | `0` | CSS top offset (px) of the sticky nav — pass the height of any fixed header above. A jump lands the section below the nav, so below that header too. |
 | `labels` | `Partial<StickyScrollNavLabels>` | – | The texts it writes, over `LabelsProvider`'s `stickyScrollNav` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`StickyScrollNavSection`](#stickyscrollnavsection-type), [`StickyScrollNavLabels`](#stickyscrollnavlabels-type).
 

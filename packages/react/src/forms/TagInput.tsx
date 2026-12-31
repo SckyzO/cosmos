@@ -29,6 +29,7 @@ import {
 } from './tagField';
 
 export type TagInputProps = {
+  /** The field's name, above it, and the only one its input takes. */
   label?: ReactNode;
   /** The tags, when controlled. */
   value?: string[];
@@ -42,6 +43,7 @@ export type TagInputProps = {
    * sent without it.
    */
   onInputChange?: (text: string) => void;
+  /** Shown in the field while it holds no tag. None when omitted. */
   placeholder?: string;
   /** Texts offered in a list under the field while typing; the ones already added are left out. */
   suggestions?: string[];

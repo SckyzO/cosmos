@@ -47,7 +47,15 @@ export type AppearanceSettingsProps<T extends CosmosThemeChoice = CosmosTheme> =
   theme: T;
   /** Selected accent. */
   accent: CosmosAccent;
+  /**
+   * Called with the theme picked. The page only changes once the app applies it
+   * (`applyAppearance`).
+   */
   onThemeChange: (theme: T) => void;
+  /**
+   * Called with the accent picked. The page only changes once the app applies it
+   * (`applyAppearance`).
+   */
   onAccentChange: (accent: CosmosAccent) => void;
   /**
    * Themes to offer. Default: all of `COSMOS_THEMES`. Add `COSMOS_SYSTEM_THEME`

@@ -12,7 +12,12 @@ export type CosmosTheme = 'light' | 'sand' | 'dark' | 'deep-blue';
 export type CosmosThemeChoice = CosmosTheme | 'system';
 
 /** The themes `system` resolves to. */
-export type CosmosSystemThemes = { light: CosmosTheme; dark: CosmosTheme };
+export type CosmosSystemThemes = {
+  /** The theme while the device asks for a light one. */
+  light: CosmosTheme;
+  /** The theme while the device asks for a dark one. */
+  dark: CosmosTheme;
+};
 
 /** A Cosmos accent: the `data-accent` attribute on `<html>`, none for `blue`. */
 export type CosmosAccent =
@@ -54,17 +59,53 @@ export type CosmosMotion = 'full' | 'reduced';
 /** The reading direction of the page. */
 export type CosmosDirection = 'ltr' | 'rtl';
 
-export type CosmosThemeMeta = PaletteMeta & { id: CosmosTheme; dark: boolean };
+export type CosmosThemeMeta = PaletteMeta & {
+  id: CosmosTheme;
+  /** Whether it is a dark theme, one that turns the `dark:` classes on. */
+  dark: boolean;
+};
 /** The `system` entry for `<PalettePicker>`: see `COSMOS_SYSTEM_THEME`. */
 export type CosmosSystemThemeMeta = PaletteMeta & { id: 'system' };
 export type CosmosAccentMeta = AccentColor & { id: CosmosAccent };
-/** `family` is the CSS font stack the theme sets for this font. */
-export type CosmosFontMeta = { id: CosmosFont; label: string; family: string };
-/** `scale` is the factor the theme applies to every text size. */
-export type CosmosTextSizeMeta = { id: CosmosTextSize; label: string; scale: number };
-export type CosmosDensityMeta = { id: CosmosDensity; label: string };
-export type CosmosRadiusMeta = { id: CosmosRadius; label: string };
-export type CosmosMotionMeta = { id: CosmosMotion; label: string };
+/** A font as the pickers offer it. */
+export type CosmosFontMeta = {
+  /** The font it sets: `font` in `CosmosAppearance`. */
+  id: CosmosFont;
+  /** The name shown. The `appearance` labels of `LabelsProvider` translate the Cosmos one. */
+  label: string;
+  /** The CSS font stack the theme sets for this font. */
+  family: string;
+};
+/** A text size as the pickers offer it. */
+export type CosmosTextSizeMeta = {
+  /** The text size it sets: `textSize` in `CosmosAppearance`. */
+  id: CosmosTextSize;
+  /** The name shown. The `appearance` labels of `LabelsProvider` translate the Cosmos one. */
+  label: string;
+  /** The factor the theme applies to every text size. */
+  scale: number;
+};
+/** A density as the pickers offer it. */
+export type CosmosDensityMeta = {
+  /** The density it sets: `density` in `CosmosAppearance`. */
+  id: CosmosDensity;
+  /** The name shown. The `appearance` labels of `LabelsProvider` translate the Cosmos one. */
+  label: string;
+};
+/** A corner radius as the pickers offer it. */
+export type CosmosRadiusMeta = {
+  /** The radius it sets: `radius` in `CosmosAppearance`. */
+  id: CosmosRadius;
+  /** The name shown. The `appearance` labels of `LabelsProvider` translate the Cosmos one. */
+  label: string;
+};
+/** A motion setting as the pickers offer it. */
+export type CosmosMotionMeta = {
+  /** The setting it sets: `motion` in `CosmosAppearance`. */
+  id: CosmosMotion;
+  /** The name shown. The `appearance` labels of `LabelsProvider` translate the Cosmos one. */
+  label: string;
+};
 
 /**
  * The page's appearance. `font`, `textSize`, `density`, `radius`, `motion` and `direction`
@@ -75,10 +116,15 @@ export type CosmosAppearance = {
   theme: CosmosThemeChoice;
   /** The themes `system` resolves to. Default `{ light: 'light', dark: 'dark' }`. */
   systemThemes?: CosmosSystemThemes;
+  /** The accent color: the `data-accent` attribute on `<html>`, none for `blue`. */
   accent: CosmosAccent;
+  /** The font: the `data-font` attribute on `<html>`, none for `outfit`. */
   font?: CosmosFont;
+  /** The size of every text: the `data-text-size` attribute on `<html>`, none for `md`. */
   textSize?: CosmosTextSize;
+  /** The height of controls and rows: the `data-density` attribute on `<html>`, none for `default`. */
   density?: CosmosDensity;
+  /** How round the corners are: the `data-radius` attribute on `<html>`, none for `default`. */
   radius?: CosmosRadius;
   /** Whether animations play: the `data-motion` attribute on `<html>`, none for `full`. */
   motion?: CosmosMotion;

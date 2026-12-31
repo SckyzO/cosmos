@@ -221,8 +221,11 @@ export type IconPickerLabels = {
 export type LineItemsLabels = {
   /** Column titles, and the names of the fields ("Quantity, line 2"). */
   item: string;
+  /** As `item`, for the quantity. */
   quantity: string;
+  /** As `item`, for the price of one unit. */
   rate: string;
+  /** Title of the amount column, and what is read before an amount ("Amount, line 2"). */
   amount: string;
   /** Placeholder of the item field, whatever the editor holds: it wins over `selectItem` and `describeItem`. */
   itemPlaceholder?: string;
@@ -230,10 +233,13 @@ export type LineItemsLabels = {
   selectItem: string;
   /** Placeholder of the item field when there is none. Default `Describe the item`. */
   describeItem: string;
+  /** The button that adds a line. */
   add: string;
   /** The row of the default totals block. */
   subtotal: string;
+  /** Title shown when there is no line. */
   emptyTitle: string;
+  /** The text under that title, left out when the editor is `readOnly`. */
   emptyDescription: string;
   /** The title of a line in the stacked layout. */
   line: (n: number) => string;

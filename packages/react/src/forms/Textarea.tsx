@@ -19,6 +19,10 @@ import { RequiredMark } from './RequiredMark';
 export type TextareaResize = 'none' | 'vertical' | 'horizontal' | 'both';
 
 export type TextareaProps = ComponentPropsWithRef<'textarea'> & {
+  /**
+   * The field's name, above it. Without it, give `aria-label`, or put the field in a `FormRow`,
+   * whose label it takes.
+   */
   label?: string;
   /** A hint under the field. It stays when there is an error or a success message, above it. */
   description?: string;

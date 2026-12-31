@@ -23,6 +23,7 @@ export type LabelsProviderProps = {
    * it, else the runtime's default.
    */
   locale?: string;
+  /** The app, or the part of it that takes these labels and this locale. */
   children: ReactNode;
 };
 

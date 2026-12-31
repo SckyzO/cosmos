@@ -42,6 +42,10 @@ const SWATCH_GAP: Record<FieldSize, string> = {
 };
 
 export type ColorInputProps = FieldA11yProps & {
+  /**
+   * The field's name, above the swatches. Without it, the hex field takes `aria-label`, the label
+   * of the `FormRow` it sits in, or `labels.hex`.
+   */
   label?: string;
   /** Helper text under the field. It stays when there is an error, above it. */
   description?: string;
@@ -64,6 +68,7 @@ export type ColorInputProps = FieldA11yProps & {
   presets?: ColorPreset[];
   /** The texts it writes, over `LabelsProvider`'s `colorInput` and the English defaults. */
   labels?: Partial<ColorInputLabels>;
+  /** Dims the swatches and the hex field: no color can be picked or typed. */
   disabled?: boolean;
   /** Merged on the wrapper. */
   className?: string;

@@ -38,6 +38,7 @@ export type TimePickerProps = Omit<
   ComponentPropsWithRef<'input'>,
   'type' | 'value' | 'onChange' | 'size'
 > & {
+  /** The field's name, above it. Without it, give `aria-label`. */
   label?: string;
   /** A hint under the field. It stays when there is an error, above it. */
   description?: string;
@@ -52,6 +53,7 @@ export type TimePickerProps = Omit<
   required?: boolean;
   /** HH:MM (24h) string. `''` for no time. */
   value?: string;
+  /** The time at first, when uncontrolled, as HH:MM (24h). None when omitted. */
   defaultValue?: string;
   /**
    * Called with the new HH:MM time (`''` once the field is emptied) and the input's change event:

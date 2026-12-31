@@ -53,6 +53,10 @@ const useCountryNames = () => {
 };
 
 export type PhoneInputProps = FieldA11yProps & {
+  /**
+   * The field's name, above it. Without it, give `aria-label`, or put the field in a `FormRow`,
+   * whose label it takes.
+   */
   label?: string;
   /** Helper text under the field. It stays when there is an error, above it. */
   description?: string;
@@ -89,9 +93,11 @@ export type PhoneInputProps = FieldA11yProps & {
    * reported as `''`.
    */
   validate?: (value: string) => string | undefined;
+  /** Shown in the number field while it is empty. None when omitted. */
   placeholder?: string;
   /** The texts it writes, over `LabelsProvider`'s `phoneInput` and the English defaults. */
   labels?: Partial<PhoneInputLabels>;
+  /** Dims the field: the number can't be edited nor the country changed. */
   disabled?: boolean;
   /** Merged on the wrapper. */
   className?: string;

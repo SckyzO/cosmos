@@ -508,7 +508,8 @@ component that has its page) takes the `not-a-component` tag, so it isn't counte
 the pages with the change.** Otherwise CI fails and names the page that is behind; `make check-quick`
 says so before the push. `docs/api/` is the reference of the props, written from the TypeScript
 sources: never edit it by hand. The comment above a prop is its description there: say what happens
-when the prop is left out and which props it excludes.
+when the prop is left out and which props it excludes. Two need no comment, since the script reads
+them in the code: a `className` that goes to the root element, and a key of the labels.
 A default comes from the code; when the code does not show it, the comment gives it (marked `*` in
 the page), as "Default `md`.". After a merge conflict in `docs/api/`, run `make api-docs` again
 instead of resolving it.

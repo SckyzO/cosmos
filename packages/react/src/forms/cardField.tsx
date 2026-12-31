@@ -36,6 +36,10 @@ type CardInputAttributes = Omit<
 >;
 
 export type CardFieldProps = CardInputAttributes & {
+  /**
+   * The field's name, above it. Without it, give `aria-label`, or put the field in a `FormRow`,
+   * whose label it takes.
+   */
   label?: string;
   /** Helper text under the field. It stays when there is an error, above it. */
   description?: string;

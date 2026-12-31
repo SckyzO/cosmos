@@ -1801,7 +1801,8 @@ export const DataTable = <T,>({
               role={roles.rowgroup}
               // It scrolls with the body, which is the stop of the keyboard: no second one here.
               tabIndex={pageHeader && scrolls ? -1 : undefined}
-              // No fade at its edges as the rows have: those that pass under it would show there.
+              // It fades as the rows do. Those that pass under it do not show there: see `PAGE_TABLE`.
+              style={pageHeader ? fade : undefined}
               className={clsx('z-10', pageHeader ? PAGE_HEAD : 'sticky top-0 print:static')}
             >
               <tr

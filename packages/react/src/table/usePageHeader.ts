@@ -11,9 +11,14 @@ import { observeContent } from '../hooks/observeContent';
 //
 // On paper it is an ordinary table again, whose header repeats on each page.
 
+// A sheet of the panel's colour right behind the header, which it follows: the fade of the header's
+// edges is a mask, and the rows that pass under it would show there. It takes its height back from
+// the header (`PAGE_HEAD`), so it has no room of its own.
+const BACKING =
+  "before:sticky before:top-[calc(var(--cosmos-table-top)+var(--cosmos-table-bar,0px))] before:z-10 before:block before:h-(--cosmos-table-head-height) before:bg-[var(--color-bg-panel)] before:content-[''] print:before:hidden";
+
 /** The classes of the `<table>`, and of its rows (not of those of a table inside a cell). */
-export const PAGE_TABLE =
-  '[--cosmos-table-ch:1ch] [--cosmos-table-em:1em] not-print:block print:min-w-(--cosmos-table-min) [&>*>tr]:not-print:table [&>*>tr]:not-print:w-full [&>*>tr]:not-print:min-w-(--cosmos-table-min) [&>*>tr]:not-print:table-fixed [&>*>tr]:not-print:border-separate [&>*>tr]:not-print:border-spacing-0';
+export const PAGE_TABLE = `${BACKING} [--cosmos-table-ch:1ch] [--cosmos-table-em:1em] not-print:block print:min-w-(--cosmos-table-min) [&>*>tr]:not-print:table [&>*>tr]:not-print:w-full [&>*>tr]:not-print:min-w-(--cosmos-table-min) [&>*>tr]:not-print:table-fixed [&>*>tr]:not-print:border-separate [&>*>tr]:not-print:border-spacing-0`;
 
 // A line of no height, as wide as the content of the other of the two when that one is wider (a
 // long word that runs out of its cell): both then scroll as far. See `useSidewaysSync`.
@@ -21,7 +26,7 @@ const EXTENT =
   "after:-mt-px after:block after:h-px after:w-[var(--cosmos-table-extent,0px)] after:content-[''] print:after:hidden";
 
 /** The header, under the selection bar. It scrolls too (a wheel over it), with no scroll bar. */
-export const PAGE_HEAD = `top-[calc(var(--cosmos-table-top)+var(--cosmos-table-bar,0px))] overflow-x-auto overflow-y-hidden ${EXTENT} [scrollbar-width:none] not-print:sticky not-print:block [&::-webkit-scrollbar]:hidden`;
+export const PAGE_HEAD = `top-[calc(var(--cosmos-table-top)+var(--cosmos-table-bar,0px))] not-print:mt-[calc(-1*var(--cosmos-table-head-height,0px))] overflow-x-auto overflow-y-hidden ${EXTENT} [scrollbar-width:none] not-print:sticky not-print:block [&::-webkit-scrollbar]:hidden print:mask-none!`;
 
 export const PAGE_BODY = `focus-visible:focus-indicator overflow-x-auto overflow-y-hidden ${EXTENT} not-print:block focus-visible:ring-inset print:mask-none!`;
 

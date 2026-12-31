@@ -21,6 +21,7 @@ export type AccentPickerProps = FieldA11yProps & {
   value?: string;
   /** First selected colour id, when uncontrolled. None when omitted. */
   defaultValue?: string;
+  /** Called with the `id` of the color picked, by a click or an arrow key. */
   onChange?: (id: string) => void;
   /** Number of columns on small screens (default 5). */
   cols?: number;

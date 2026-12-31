@@ -23,7 +23,7 @@ import { Blockquote } from '@sckyzo/cosmos-react';
 | `author` | `ReactNode` | – | Author / source — required when `variant="testimonial"`. |
 | `role` | `ReactNode` | – | Author's role / company. Rendered below `author`. |
 | `authorAvatar` | `string` | – | Optional avatar URL. Replaced by initials of `author` if it fails. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ## DescriptionList
 
@@ -173,7 +173,7 @@ import { Kbd } from '@sckyzo/cosmos-react';
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | |
 | `size` | `'sm'`, `'md'` | `'md'` | |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ## Link
 
@@ -211,7 +211,7 @@ import { List } from '@sckyzo/cosmos-react';
 | `marker` | `'disc'`, `'check'`, `'arrow'`, `'dot'`, `'none'` | `'disc'` | Marker style (only applies when `variant="unordered"`). Default `disc`. |
 | `spacing` | `'tight'`, `'normal'`, `'loose'` | `'normal'` | |
 | `orientation` | `'vertical'`, `'horizontal'` | `'vertical'` | |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | |
 
 ### List.Item
@@ -220,5 +220,5 @@ import { List } from '@sckyzo/cosmos-react';
 | --- | --- | --- | --- |
 | `icon` | `ComponentType<{ className?: string; }>` | – | Override the parent marker for this single item. |
 | `iconColor` | `string` | – | Override the icon color (Tailwind class). Default depends on the marker. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | |

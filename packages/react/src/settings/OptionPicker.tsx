@@ -7,11 +7,13 @@ import { useControllableState } from '../hooks/useControllableState';
 export type OptionItem = Pick<OptionCardProps, 'id' | 'label' | 'desc' | 'preview' | 'action'>;
 
 export type OptionPickerProps = FieldA11yProps & {
+  /** The cards, in the order shown. */
   options: OptionItem[];
   /** Selected option id, when controlled. */
   value?: string;
   /** First selected option id, when uncontrolled. None when omitted. */
   defaultValue?: string;
+  /** Called with the `id` of the card picked, by a click or an arrow key. */
   onChange?: (id: string) => void;
   /** Number of grid columns. Default 5. */
   cols?: number;

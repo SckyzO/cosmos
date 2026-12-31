@@ -52,6 +52,11 @@ of their root (#884).
 - A default is read from the code: the destructuring of the props, a constant, the components that
   get `{...props}`; the comment ("Default `md`.") fills in when the code has none, with a `*`, so
   that a default taken out of the code changes the page even when its comment stays.
+- Two props get a description from the code when they have no comment, and a comment always wins: a
+  `className` that lands on the root element in every return (`classOnRoot`), and a key of the
+  labels an app translates, with the components that take or read them (`textsOf`). Anywhere else
+  the class goes (an inner element, a portal, the root in some cases only), the row stays empty: a
+  comment has to say it.
 - It fails on a component it can't place or whose props it can't read. Don't make it skip one.
 - It fails on a type the props name and the package does not export: an app that wraps the component
   can't import it. Export it from the index of its folder.

@@ -50,7 +50,9 @@ export type NotificationRowProps = ComponentPropsWithRef<'button'> & {
    * chip keeps the color of the intent.
    */
   icon?: ComponentType<{ className?: string }>;
+  /** What happened, cut to one line. */
   title: string;
+  /** A muted line under the title, cut to one line. */
   subtitle?: string;
   /** Small mono caption shown below the subtitle (e.g. check id, error code). */
   caption?: string;

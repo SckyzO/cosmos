@@ -153,23 +153,42 @@ export function Checkbox({
 // ── CheckboxGroup ────────────────────────────────────────────────────────────
 
 export type CheckboxGroupOption = {
+  /** What `value` and `onChange` hold for this option. Unique in the group. */
   value: string;
+  /** The text beside the box, and its name. */
   label: string;
+  /** A muted line under the option's label. */
   description?: string;
+  /**
+   * Dims this option alone: it can't be checked or unchecked, and stays in the value if it was
+   * there.
+   */
   disabled?: boolean;
 };
 
 export type CheckboxGroupProps = {
+  /** The question the boxes answer, above them: the `<legend>` that names the group. */
   legend?: string;
+  /** A muted line under the legend, above the boxes. */
   description?: string;
+  /** The `value` of each checked option, when controlled. */
   value?: string[];
+  /** The options checked at first, when uncontrolled. None when omitted. */
   defaultValue?: string[];
+  /**
+   * Called with the whole list after a box is checked or unchecked. An option just checked comes
+   * last, whatever its place in `options`.
+   */
   onChange?: (value: string[]) => void;
+  /** The boxes, in the order shown. */
   options: CheckboxGroupOption[];
+  /** `vertical` puts one option per line, `horizontal` puts them in a row that wraps. */
   orientation?: 'vertical' | 'horizontal';
+  /** Error message in red, under the options. It changes nothing on the boxes themselves. */
   error?: string;
   /** Shared `name` attribute for all checkboxes. */
   name?: string;
+  /** Size of every box and of its label, as `Checkbox`'s. */
   size?: CheckboxSize;
   className?: string;
 };

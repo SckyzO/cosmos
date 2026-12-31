@@ -60,11 +60,15 @@ const useCtx = (): Ctx => {
 // ── Root ─────────────────────────────────────────────────────────────────────
 
 export type MenuProps = {
+  /** Whether the menu is open, when controlled. */
   open?: boolean;
+  /** Whether the menu is open at first, when uncontrolled. */
   defaultOpen?: boolean;
+  /** Called with the open state to move to. */
   onOpenChange?: (open: boolean) => void;
   /** Edge of the trigger the menu lines up with: where the text starts or ends, so the right under `dir="rtl"` for `start`. Default `start`. */
   align?: 'start' | 'end';
+  /** A `Menu.Trigger` and a `Menu.Content`. */
   children: ReactNode;
 };
 
@@ -191,7 +195,12 @@ export type MenuContentProps = {
   width?: string;
   /** Name of the menu. Default: the trigger's. */
   'aria-label'?: string;
+  /** Classes added to the panel of the menu. */
   className?: string;
+  /**
+   * The items (`Menu.Item`, `Menu.CheckboxItem`, `Menu.RadioItem`), and the `Menu.Group` and
+   * `Menu.Separator` that arrange them.
+   */
   children: ReactNode;
 };
 
@@ -267,6 +276,7 @@ export type MenuGroupProps = {
   /** An icon drawn before the heading, in its colour. Decoration: the group stays named by `label`. */
   icon?: ComponentType<{ className?: string }>;
   className?: string;
+  /** The items of the group. */
   children: ReactNode;
 };
 
@@ -299,7 +309,9 @@ export type MenuItemProps = Omit<
   ComponentPropsWithRef<'button'>,
   'children' | 'onSelect' | 'type'
 > & {
+  /** The label of the item, and its name. */
   children: ReactNode;
+  /** Icon before the label. */
   icon?: ComponentType<{ className?: string }>;
   /** `danger` colors a destructive item (delete, sign out) red. Default `neutral`. */
   intent?: MenuItemIntent;
@@ -468,9 +480,11 @@ export type MenuCheckboxItemProps = Omit<
   ComponentPropsWithRef<'button'>,
   'children' | 'onSelect' | 'type' | 'role' | 'defaultChecked'
 > & {
+  /** The label of the item, and its name. The box is drawn before it. */
   children: ReactNode;
   /** Controlled state. Only `undefined` means uncontrolled. */
   checked?: boolean;
+  /** Whether the item is on at first, when uncontrolled. */
   defaultChecked?: boolean;
   /** Called with the state to move to, on click, Enter or Space. */
   onCheckedChange?: (checked: boolean) => void;
@@ -546,6 +560,7 @@ export type MenuRadioItemProps = Omit<
   ComponentPropsWithRef<'button'>,
   'children' | 'onSelect' | 'type' | 'role'
 > & {
+  /** The label of the item, and its name. The dot is drawn before it. */
   children: ReactNode;
   /** Whether this is the picked item of its group. The host owns it: the item never flips itself. */
   checked: boolean;

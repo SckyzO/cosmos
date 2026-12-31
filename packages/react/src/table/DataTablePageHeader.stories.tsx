@@ -3,7 +3,7 @@ import { useState, type ComponentProps, type ReactNode } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
-import { directionBox, mobileViewport, scrollAlong } from '../storybook-helpers';
+import { directionBox, expectEdgeFade, mobileViewport, scrollAlong } from '../storybook-helpers';
 import { SectionCard } from '../templates/SectionCard';
 import { DataTable } from './DataTable';
 import { hostColumns, makeHosts, patchColumns, withPins, type Host } from './storybook-fixtures';
@@ -159,6 +159,62 @@ export const StaysWithThePageChecks: Story = {
         expect(Math.abs(rect(head).top - line), `${dir}, no selection`).toBeLessThan(1)
       );
     }
+  },
+};
+
+/**
+ * The header fades at its edges with the rows, and the ones that pass under it do not show through:
+ * a sheet of the panel's colour is behind it, as high as it is.
+ */
+export const TheHeaderFadesWithTheRowsChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <>
+      <Both width={560} />
+      <div data-direction="pinned">
+        <Page
+          aria-label="Hosts pinned"
+          width={560}
+          columns={withPins(columns, { start: ['host'] })}
+        />
+      </div>
+      <div data-direction="fits">
+        <Page aria-label="Hosts that fit" columns={columns.slice(0, 2)} />
+      </div>
+      <div data-direction="scaled" style={{ transform: 'scale(0.8)' }}>
+        <Page aria-label="Hosts on a scaled page" columns={columns.slice(0, 2)} />
+      </div>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const box = (name: string) =>
+      canvasElement.querySelector<HTMLElement>(`[data-direction="${name}"]`)!;
+    const maskOf = (el: Element) => getComputedStyle(el).maskImage;
+    for (const name of ['ltr', 'rtl', 'pinned']) {
+      const parts = partsOf(box(name));
+      const { page, table, head, body, row } = parts;
+      const atRest = rect(row(0)).top - rect(table).top;
+      await expect(atRest, `${name}, the sheet takes no room`).toBeCloseTo(rect(head).height, 0);
+      await scrollTo(parts, row(12));
+      await expect(Math.abs(rect(head).top - lineOf(page)), name).toBeLessThan(1);
+      await expectEdgeFade(head, { pinnedStart: name === 'pinned' });
+      await expect(maskOf(head), name).toBe(maskOf(body));
+      const sheet = getComputedStyle(table, '::before');
+      const headStyle = getComputedStyle(head);
+      await expect(sheet.position).toBe('sticky');
+      await expect(sheet.top).toBe(headStyle.top);
+      await expect(sheet.zIndex, 'over the rows').toBe(headStyle.zIndex);
+      await expect(parseFloat(sheet.height)).toBeCloseTo(rect(head).height, 1);
+      await expect(sheet.backgroundColor).toBe(
+        getComputedStyle(table.closest('.rounded-2xl')!).backgroundColor
+      );
+    }
+    await expect(maskOf(partsOf(box('fits')).head)).toBe('none');
+    const scaled = partsOf(box('scaled'));
+    await expect(
+      parseFloat(getComputedStyle(scaled.table, '::before').height),
+      'as high as the header is laid out'
+    ).toBeCloseTo(parseFloat(getComputedStyle(scaled.head).height), 1);
   },
 };
 

@@ -32,6 +32,7 @@ export type CalendarProps = DayPickerProps & {
    * own `labels` (`labelNext`, `labelDayButton`…) go in the same prop and win over these.
    */
   labels?: Partial<CalendarLabels>;
+  /** Classes added to the root of the calendar, after its padding and text size. */
   className?: string;
 };
 

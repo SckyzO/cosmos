@@ -11,6 +11,7 @@ import { CONFIRMATION_MODAL_LABELS, type ConfirmationModalLabels } from './label
 import { useDialogTitleId } from './overlayA11y';
 
 export type ConfirmationModalProps = {
+  /** Whether the dialog is open. The app owns it: no button closes the dialog by itself. */
   open: boolean;
   /** Default `labels.title`, 'Unsaved changes'. */
   title?: string;
@@ -18,8 +19,20 @@ export type ConfirmationModalProps = {
   message?: string;
   /** Called by the Stay button, the close icon, the backdrop and Escape. */
   onClose: () => void;
+  /**
+   * Called by the discard button, which is only there when this is given. `onClose` is not called
+   * with it.
+   */
   onDiscard?: () => void;
+  /**
+   * Called by the Save button, which is only there when this is given. `onClose` is not called with
+   * it.
+   */
   onSave?: () => void;
+  /**
+   * Shows a spinner in the Save button, which can't be pressed meanwhile. The others still can.
+   * Default `false`.
+   */
   saving?: boolean;
   /** Icon of the confirm button: a lucide-react component, or `null` for none. Default `Save`. */
   icon?: ElementType | null;
