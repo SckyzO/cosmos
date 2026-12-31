@@ -835,8 +835,8 @@ export const frenchLabels: CosmosLabels = {
     legend: 'Légende',
     allHealthy: 'Tous les nœuds sont en bonne santé',
     noNodes: 'Aucun nœud',
-    node: (name, status, marker) =>
-      marker === undefined ? `${name}, ${status}` : `${name}, ${status}, ${marker}`,
+    node: (name, status, marker, nameDetail) =>
+      [name, status, marker, nameDetail].filter((part) => part !== undefined).join(', '),
     groupSize: (count) => `${count} ${count <= 1 ? 'nœud' : 'nœuds'}`,
   },
   nodeStateBar: {

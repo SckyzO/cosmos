@@ -185,6 +185,13 @@ const groups: NodeGridGroup[] = [
   states of your own it counts them too (see [Custom states](#custom-states)).
 - Hovering or focusing a node shows a tooltip with its label (its `id` when it has none), its
   status and its `detail`, which is plain text since the tooltip is not interactive. Escape hides it.
+- A `detail` that lists the reasons, each with its [`StateMark`](#state-mark), often starts with the
+  status the tooltip has just written. `detailReplacesStatus` on the node leaves out that status
+  line, so `detail` stands in for it and has to say the status itself. The line stays when `detail`
+  draws nothing (`''`, `null`, `false`, `[]`). The node's name says the status all the same.
+- `nameDetail` on a node adds words at the end of its name, after the status and the marker:
+  "web-01, Critical, last reading 2 h ago". It is **not drawn**: only a screen reader gets it, so
+  put it in `detail` too, for the people who read the tooltip.
 - `onNodeSelect(node, group)` makes every node a button, reached with Enter, Space or a click.
   Without it a node is not interactive besides the tooltip.
 - `maxHeight` scrolls the groups in the card, the header and the legend staying in view.
@@ -280,18 +287,20 @@ const markers: NodeGridMarker[] = [
   leaves out, and a state with no node reads 0: on a live screen the legend stays in place.
 - A node that names a state or a marker the grid does not declare is drawn and named by its status,
   and the grid warns once in the console, in development builds.
-- `labels.node(name, status, marker)` writes the name of a node, so another language orders its
-  parts its own way.
+- `labels.node(name, status, marker, nameDetail)` writes the name of a node, so another language
+  orders its parts its own way. The last two are `undefined` when the node has none. A `node` of your
+  own that does not take `nameDetail` leaves it unsaid.
 - `nodeGridStateClass(state)` returns the classes of a state's look: the fill of its intent for
   each theme, the stripes of `hatched`, the lower half of `half`, the border of `hollow`, the
-  dashes of `dashed`. The grid paints its marks with them, so a bar or a swatch of yours that shows
-  the same states takes the same colors from one place:
+  dashes of `dashed`. The grid draws its marks, its legend and its markers with them, so a bar or a
+  swatch of yours that shows the same states takes the same colors from one place:
   `<span className={clsx('h-2', nodeGridStateClass(drained))} />`. They paint the color only: the
-  size and the shape are yours, and a dashed swatch is drawn smaller by the app, as the grid does.
+  size and the shape are yours, and a dashed square is drawn smaller by the app, as the grid does.
   Where the color is the data, add `forced-color-adjust-none`, as the grid does. A swatch you turn
   into a diamond takes `[--node-grid-hatch-angle:90deg]` and `[--node-grid-half-angle:135deg]`, so
-  the stripes and the half line land as on the other shapes. For a mark with its size and its
-  shape, use [`StateMark`](#state-mark).
+  the stripes and the half line land as on the other shapes. The grid cuts the dashes of a circle
+  and of a diamond itself, the same in every browser, which these classes do not. For a mark, with
+  its size and its shape, use [`StateMark`](#state-mark).
 - To let the people who read the map choose how each state looks, a settings page puts a
   [`MarkStylePicker`](forms.md#mark-style-picker) next to each state: its value,
   `{ intent, fill, shape }`, spreads into the state as it is (`{ id, label, ...style }`).

@@ -24,6 +24,7 @@ import { SegmentedControl } from '../forms/SegmentedControl';
 import { Card } from '../ui/Card';
 import { NodeGrid, type NodeGridProps } from './NodeGrid';
 import { nodeGridStateClass } from './nodeGridLook';
+import { StateMark } from './StateMark';
 import type {
   NodeGridFill,
   NodeGridGroup,
@@ -2335,5 +2336,153 @@ export const DataAttributesGoOnAPictureNode: Story = {
   render: () => <NodeGrid groups={MARKED_GROUPS} />,
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('img', { name: /n1/ })).toHaveAttribute('data-testid', 'n1');
+  },
+};
+
+const CHECK_STATES: NodeGridState[] = [
+  { id: 'failed', label: 'Check failed', intent: 'danger' },
+  { id: 'waiting', label: 'Review pending', intent: 'warning', shape: 'diamond' },
+  { id: 'passed', label: 'Passed', intent: 'success', shape: 'circle' },
+];
+const reason = (state: NodeGridState) => (
+  <span key={state.id} className="flex items-center gap-1.5">
+    <StateMark state={state} size="sm" />
+    {state.label}
+  </span>
+);
+const SERVICES: NodeGridNode[] = [
+  {
+    id: 'api',
+    status: 'CRIT',
+    state: 'failed',
+    detail: CHECK_STATES.slice(0, 2).map(reason),
+    detailReplacesStatus: true,
+  },
+  { id: 'web', status: 'OK', state: 'passed' },
+  {
+    id: 'worker',
+    status: 'OK',
+    state: 'passed',
+    nameDetail: 'last reading 2 h ago',
+    detail: 'Last reading 2 h ago',
+  },
+];
+
+/**
+ * A node's own words. `detail` may list the reasons, each with its mark: `detailReplacesStatus`
+ * then leaves out the status line, which would say the first one twice. `nameDetail` ends the
+ * node's name ("worker, Passed, last reading 2 h ago") and is not drawn, so it is in `detail` too.
+ */
+export const NodeWords: Story = {
+  parameters: portalDocsParams.md(),
+  render: () => (
+    <div className="max-w-xs pt-28">
+      <NodeGrid
+        states={CHECK_STATES}
+        groups={[{ id: 'services', label: 'Services', nodes: SERVICES }]}
+      />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await userEvent.hover(canvas.getByRole('img', { name: 'api, Check failed' }));
+    await body(canvasElement).findByRole('tooltip');
+  },
+};
+
+const tipLines = async (canvasElement: HTMLElement, node: HTMLElement) => {
+  await userEvent.hover(node);
+  const tip = await body(canvasElement).findByRole('tooltip');
+  const lines = Array.from(tip.children, (line) => line.textContent);
+  await userEvent.unhover(node);
+  await waitFor(() => expect(body(canvasElement).queryByRole('tooltip')).toBeNull());
+  return lines;
+};
+
+// Every `detail` that draws nothing: the status line is all the tooltip has to say the state.
+const NOTHING = { empty: '', none: null, no: false, list: [] } as const;
+
+export const NodeWordsReachTheNameAndTheTooltip: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <NodeGrid
+      states={CHECK_STATES}
+      markers={[{ id: 'muted', label: 'muted', intent: 'info' }]}
+      groups={[
+        {
+          id: 'services',
+          label: 'Services',
+          nodes: [
+            ...SERVICES,
+            {
+              id: 'queue',
+              status: 'WARN',
+              marker: 'muted',
+              nameDetail: 'last reading 2 h ago',
+              detail: 'Backlog',
+              detailReplacesStatus: true,
+            },
+            { id: 'cron', status: 'WARN', nameDetail: '', detail: 'Late' },
+            ...Object.entries(NOTHING).map(([id, detail]) => ({
+              id,
+              status: 'CRIT' as const,
+              detail,
+              detailReplacesStatus: true,
+            })),
+          ],
+        },
+      ]}
+    />
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(nodesOf(canvasElement).map((node) => node.getAttribute('aria-label'))).toEqual([
+      'api, Check failed',
+      'web, Passed',
+      'worker, Passed, last reading 2 h ago',
+      'queue, Warning, muted, last reading 2 h ago',
+      'cron, Warning',
+      'empty, Critical',
+      'none, Critical',
+      'no, Critical',
+      'list, Critical',
+    ]);
+    const lines = (name: string) =>
+      tipLines(canvasElement, canvas.getByRole('img', { name: new RegExp(`^${name},`) }));
+    await expect(await lines('api')).toEqual(['api', 'Check failedReview pending']);
+    await expect(await lines('worker')).toEqual(['worker', 'Passed', 'Last reading 2 h ago']);
+    await expect(await lines('queue')).toEqual(['queue', 'muted', 'Backlog']);
+    await expect(await lines('cron')).toEqual(['cron', 'Warning', 'Late']);
+    for (const id of Object.keys(NOTHING)) {
+      await expect((await lines(id)).slice(0, 2), id).toEqual([id, 'Critical']);
+    }
+  },
+};
+
+const nameLabels = (node: NodeGridProps['labels']) => (
+  <NodeGrid
+    labels={node}
+    groups={[
+      {
+        id: 'services',
+        label: 'Services',
+        nodes: [{ id: 'worker', status: 'OK', nameDetail: 'last reading 2 h ago' }],
+      },
+    ]}
+  />
+);
+
+/** A `labels.node` written for three arguments names as it did; a fourth gets `nameDetail`. */
+export const NodeNameLabelTakesTheExtraWords: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="space-y-4">
+      {nameLabels({ node: (name, status) => `${status}: ${name}` })}
+      {nameLabels({ node: (name, status, _marker, detail) => `${name} (${detail}), ${status}` })}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('img', { name: 'OK: worker' })).toBeVisible();
+    await expect(
+      canvas.getByRole('img', { name: 'worker (last reading 2 h ago), OK' })
+    ).toBeVisible();
   },
 };

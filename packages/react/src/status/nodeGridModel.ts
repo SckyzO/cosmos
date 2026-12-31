@@ -17,6 +17,17 @@ export type NodeGridNode = DataAttributes & {
   /** More for the tooltip, under the status: a reason, a metric. Plain text, the tooltip is not interactive. */
   detail?: ReactNode;
   /**
+   * `true` leaves the status line out of the tooltip, for a `detail` that says the status itself,
+   * such as a list of reasons with their marks. The line stays when `detail` draws nothing (`''`,
+   * `null`, `false`, `[]`). The node's name says the status all the same. Default `false`.
+   */
+  detailReplacesStatus?: boolean;
+  /**
+   * More for the node's name, said last: "web-01, Critical, last reading 2 h ago". It is not drawn,
+   * so put it in `detail` too, or only a screen reader gets it.
+   */
+  nameDetail?: string;
+  /**
    * The id of one of the grid's `states`. The node takes its look and is named by its label
    * ("c017, Maintenance"); `status` still decides the counts, `show` and the status legend.
    */
@@ -62,7 +73,8 @@ export type NodeGridIntent =
 
 /**
  * How a mark is filled: with its color, with stripes of it, its lower half, or not at all, inside a
- * border of it, solid (`hollow`) or dashed and smaller (`dashed`).
+ * border of it, solid (`hollow`) or dashed (`dashed`). A dashed square and a dashed circle are
+ * smaller; a dashed diamond keeps the same 10px side, without its corners.
  */
 export type NodeGridFill = 'solid' | 'hatched' | 'half' | 'hollow' | 'dashed';
 

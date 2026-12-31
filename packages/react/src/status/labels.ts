@@ -69,11 +69,11 @@ export type NodeGridLabels = {
   /** What is said when there is no node at all. Default `No nodes`. */
   noNodes: string;
   /**
-   * The name of a node, in its tooltip's order: its label, its state's label or its status in full,
-   * and its marker's label when it carries one. Default `node-07, Critical`,
-   * `c017, Maintenance, error under maintenance`.
+   * The name of a node: its label, its state's label or its status in full, its marker's label when
+   * it carries one, then its `nameDetail`. Default `node-07, Critical`,
+   * `c017, Maintenance, error under maintenance`, `web-01, Critical, last reading 2 h ago`.
    */
-  node: (name: string, status: string, marker?: string) => string;
+  node: (name: string, status: string, marker?: string, nameDetail?: string) => string;
   /** How many nodes a group holds, on its line with `showGroupCounts`. Default `1 node`, `24 nodes`. */
   groupSize: (count: number) => string;
 };
@@ -147,8 +147,8 @@ export const NODE_GRID_LABELS: NodeGridLabels = {
   legend: 'Legend',
   allHealthy: 'All nodes healthy',
   noNodes: 'No nodes',
-  node: (name, status, marker) =>
-    marker === undefined ? `${name}, ${status}` : `${name}, ${status}, ${marker}`,
+  node: (name, status, marker, nameDetail) =>
+    [name, status, marker, nameDetail].filter((part) => part !== undefined).join(', '),
   groupSize: (count) => `${count} ${count === 1 ? 'node' : 'nodes'}`,
 };
 
