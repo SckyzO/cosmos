@@ -548,7 +548,7 @@ export const CardWithAnActionKeepsTheCardLook: Story = {
     expectKeepsItsPlace(frame);
     await expectFocusRing(health, { ring: frame });
     // The radio draws no ring of its own inside the frame.
-    await expect(getComputedStyle(health).boxShadow).toBe('none');
+    await expect(getComputedStyle(health).outlineStyle).toBe('none');
   },
 };
 

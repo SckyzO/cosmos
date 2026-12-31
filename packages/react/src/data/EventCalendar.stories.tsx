@@ -8,6 +8,7 @@ import type { EventCalendarLabels } from './labels';
 import {
   bothDirections,
   directionBox,
+  expectFocusRing,
   expectMirrored,
   expectNoHorizontalOverflow,
   expectReadsLeftToRight,
@@ -442,6 +443,20 @@ export const MobileChecks: Story = {
   },
 };
 
+/**
+ * The picked day keeps a ring of its own inside its edge: the focus ring is a second one, outside.
+ * Here it is today too, filled with the accent.
+ */
+export const PickedDayFocusRingIsOutside: Story = {
+  ...mobile,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const day = canvas.getByRole('button', { name: 'Thursday, May 7, 2026' });
+    await expect(day).toHaveAttribute('aria-pressed', 'true');
+    await expectFocusRing(day);
+  },
+};
+
 // ── Right to left ───────────────────────────────────────────────────────────
 
 /**
@@ -779,6 +794,19 @@ export const WeekChecks: Story = {
     // Opens at 7 AM: nothing starts before 9, so there is no earlier hour to show.
     const area = canvas.getByRole('group', { name: /^Schedule for/ });
     await expect(area.scrollTop).toBe(7 * 48);
+  },
+};
+
+/** The grid that scrolls the hours and the all-day row clip an event's ring: it is drawn inside. */
+export const EventFocusRingIsInside: Story = {
+  ...Week,
+  tags: ['!dev', '!autodocs'],
+  args: { ...Week.args, onEventClick: fn() },
+  play: async ({ canvas }) => {
+    await expectFocusRing(canvas.getByRole('button', { name: /^Maya on leave/ }), { inset: true });
+    await expectFocusRing(canvas.getByRole('button', { name: /^Sprint planning/ }), {
+      inset: true,
+    });
   },
 };
 

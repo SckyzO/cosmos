@@ -223,7 +223,7 @@ export const NotDismissibleHasNoCloseBtn: Story = {
   },
 };
 
-// The brand bar is brand-500: the ring of its dismiss button is white, with no halo.
+// The brand bar is brand-500: the ring of its dismiss button is white.
 
 export const BrandDismissFocusShowsWhiteRingInDark: Story = {
   tags: ['!dev', '!autodocs'],
@@ -232,7 +232,6 @@ export const BrandDismissFocusShowsWhiteRingInDark: Story = {
   play: async ({ canvas }) => {
     await expectFocusRing(canvas.getByRole('button', { name: 'Dismiss announcement' }), {
       token: '--color-white',
-      halo: false,
     });
   },
 };

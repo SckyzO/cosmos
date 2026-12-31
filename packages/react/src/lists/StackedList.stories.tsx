@@ -1809,7 +1809,7 @@ export const InboxFocusRingIsOnTheTitle: Story = {
     await expectFocusRing(row.getByRole('button', { name: 'Li Wei' }), { ring: li, inset: true });
     await userEvent.tab();
     await expect(row.getByRole('button', { name: 'Archive Li Wei' })).toHaveFocus();
-    await expect(getComputedStyle(li).boxShadow).toBe('none');
+    await expect(getComputedStyle(li).outlineStyle).toBe('none');
   },
 };
 

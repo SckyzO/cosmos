@@ -214,8 +214,9 @@ export const Breadcrumb = ({
   const hiddenTo = collapsed ? items.length - (limit - 1) : 1;
   const hidden = items.slice(hiddenFrom, hiddenTo);
   const shown = collapsed ? [...items.slice(0, hiddenFrom), ...items.slice(hiddenTo)] : items;
+  // `ring-inset`: the trail scrolls sideways, which cuts what is drawn around a crumb.
   const linkClass =
-    'text-brand-600 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-500/10 focus-visible:focus-indicator flex max-w-32 min-w-0 items-center gap-1.5 rounded-sm px-2 py-1 text-sm font-medium whitespace-nowrap transition-colors sm:max-w-none';
+    'text-brand-600 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-500/10 focus-visible:focus-indicator focus-visible:ring-inset flex max-w-32 min-w-0 items-center gap-1.5 rounded-sm px-2 py-1 text-sm font-medium whitespace-nowrap transition-colors sm:max-w-none';
   return (
     <nav
       ref={navRef}
@@ -239,7 +240,7 @@ export const Breadcrumb = ({
                 <Menu>
                   <Menu.Trigger
                     aria-label={labels.showHidden(hidden.length)}
-                    className="text-brand-600 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-500/10 flex shrink-0 items-center rounded-sm px-2 py-1 transition-colors"
+                    className="text-brand-600 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-500/10 flex shrink-0 items-center rounded-sm px-2 py-1 transition-colors focus-visible:ring-inset"
                   >
                     <Ellipsis className="h-4 w-4" aria-hidden />
                   </Menu.Trigger>

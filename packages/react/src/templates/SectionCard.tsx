@@ -162,7 +162,7 @@ const SOLID_TOGGLE: Record<Intent, string> = {
   info: 'hover:bg-black/15 focus-visible:focus-indicator-on-accent',
   success: 'hover:bg-black/15 focus-visible:focus-indicator-on-accent',
   warning:
-    'hover:bg-black/10 focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:outline-hidden',
+    'hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900',
   danger: 'hover:bg-black/15 focus-visible:focus-indicator-on-accent',
 };
 

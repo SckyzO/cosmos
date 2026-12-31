@@ -4,6 +4,7 @@ import { expect, fn, userEvent } from 'storybook/test';
 import { Plus, ArrowRight, Trash2, Download, Undo2 } from 'lucide-react';
 import {
   bothDirections,
+  expectColorContrast,
   expectFocusRing,
   expectMirrored,
   expectRefFocuses,
@@ -98,8 +99,9 @@ export const Intents: Story = {
   render: () => (
     <Wrap>
       <SectionCard title="Variants × intents">
-        {/* A matrix keeps its columns: on a phone it scrolls in its card. */}
-        <div className="overflow-x-auto">
+        {/* A matrix keeps its columns: on a phone it scrolls in its card. The padding leaves room
+            for the focus ring of the buttons at the edges. */}
+        <div className="-m-1 overflow-x-auto p-1">
           <div className="grid grid-cols-[repeat(5,max-content)] items-center gap-x-6 gap-y-3">
             <span />
             {EMPHASES.map((variant) => (
@@ -753,7 +755,7 @@ export const ForwardsRef: Story = {
   },
 };
 
-// The keyboard focus indicator: a 2px accent ring and its halo, on every theme.
+// The keyboard focus indicator: a 2px accent ring, 2px off the button, on every theme.
 
 export const FocusShowsRingInDark: Story = {
   tags: ['!dev', '!autodocs'],
@@ -768,6 +770,32 @@ export const FocusShowsRingInLight: Story = {
   ...FocusShowsRingInDark,
   tags: ['!dev', '!autodocs'],
   globals: { theme: 'light' },
+};
+
+/**
+ * The ring has the color of a brand button: the gap is what sets it apart. The surface shows
+ * through it, and both the fill and the ring reach 3:1 against that surface (WCAG 1.4.11).
+ */
+export const FocusRingStandsOffAFilledButton: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div data-testid="surface" className="flex gap-4 bg-[var(--color-bg-panel)] p-4">
+      <Button>Save</Button>
+      <Button intent="danger">Delete</Button>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const surface = getComputedStyle(canvas.getByTestId('surface'));
+    for (const name of ['Save', 'Delete']) {
+      const button = canvas.getByRole('button', { name });
+      await expectFocusRing(button);
+      inEachTheme(() => {
+        const { backgroundColor, outlineColor } = getComputedStyle(button);
+        expectColorContrast(backgroundColor, surface.backgroundColor);
+        expectColorContrast(outlineColor, surface.backgroundColor);
+      });
+    }
+  },
 };
 
 export const LinkShowsFocusRing: Story = {

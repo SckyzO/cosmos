@@ -900,6 +900,19 @@ export const LegendListsEverySeries: Story = {
   },
 };
 
+/** The chart clips what leaves its box: the focus ring of a legend entry is drawn inside it. */
+export const LegendFocusRingIsInside: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: MultiSeries.args,
+  play: async ({ canvas }) => {
+    const entry = await canvas.findByRole('button', { name: 'CRIT' });
+    for (let i = 0; i < 10 && document.activeElement !== entry; i += 1) await userEvent.tab();
+    await expect(entry).toHaveFocus();
+    const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(entry);
+    await expect([outlineStyle, outlineWidth, outlineOffset]).toEqual(['solid', '2px', '-2px']);
+  },
+};
+
 /** A click on a legend entry hides its series and shows it again; the stack closes up. */
 export const LegendTogglesSeries: Story = {
   tags: ['!dev', '!autodocs'],

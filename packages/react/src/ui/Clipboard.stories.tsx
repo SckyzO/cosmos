@@ -246,8 +246,8 @@ export const InputGroupWithCopy: Story = {
         >
           Verify your website
         </label>
-        <div className="flex items-stretch overflow-hidden rounded-lg border border-gray-200 shadow-sm dark:border-gray-700">
-          <span className="flex shrink-0 items-center border-r border-gray-200 bg-gray-50 px-3 text-sm text-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400">
+        <div className="flex items-stretch rounded-lg border border-gray-200 shadow-sm dark:border-gray-700">
+          <span className="flex shrink-0 items-center rounded-s-lg border-r border-gray-200 bg-gray-50 px-3 text-sm text-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400">
             URL
           </span>
           <input
@@ -258,7 +258,7 @@ export const InputGroupWithCopy: Story = {
           />
           <Clipboard
             value={url}
-            className="bg-brand-500 hover:bg-brand-600 dark:bg-brand-500 dark:hover:bg-brand-600 h-auto w-12 shrink-0 rounded-none border-0 text-white dark:text-white"
+            className="bg-brand-500 hover:bg-brand-600 dark:bg-brand-500 dark:hover:bg-brand-600 h-auto w-12 shrink-0 rounded-s-none rounded-e-lg border-0 text-white dark:text-white"
             size="md"
           />
         </div>

@@ -13,6 +13,7 @@ const HEALTH_DOT = 'status-health-dot--labelled';
 const MATRIX_DOTS = 'monitoring-health-matrix--every-status';
 const MATRIX_SQUARES = 'monitoring-health-matrix--every-status-squares';
 const AVATAR_STATUSES = 'atoms-avatar--statuses';
+const COLOR_SWATCHES = 'forms-color-input--default';
 
 const open = async (page: Page, id: string) => {
   await page.goto(`/iframe.html?viewMode=story&id=${id}`);
@@ -217,3 +218,18 @@ for (const forcedColors of ['none', 'active'] as const) {
     }
   });
 }
+
+// Forced colors paint no box-shadow, which draws the ring of the picked swatch, and the check keeps
+// an ink chosen for the swatch, which can be the color of the page: an outline draws the ring there.
+test('the picked swatch of a ColorInput keeps a ring, forced colors active', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await open(page, COLOR_SWATCHES);
+  const outline = (swatch: Locator) =>
+    swatch.evaluate((element) => {
+      const { outlineStyle, outlineWidth } = getComputedStyle(element);
+      return `${outlineWidth} ${outlineStyle}`;
+    });
+  await expect(page.locator(':focus')).toHaveCount(0);
+  expect(await outline(page.getByRole('radio', { checked: true }))).toBe('2px solid');
+  expect(await outline(page.getByRole('radio', { checked: false }).first())).not.toContain('solid');
+});

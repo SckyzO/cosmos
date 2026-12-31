@@ -134,7 +134,7 @@ function NotificationsPanelTrigger({
       onClick={() => setOpen(!open)}
       className={clsx(
         // The ping around the count grows to twice its size: clipped to the bell, it never widens
-        // the row that holds it. The focus ring is a shadow, outside the clip.
+        // the row that holds it. The focus ring is an outline, outside the clip.
         'relative overflow-hidden',
         // The bell alone is the top bar's 40px control. A wide count and the muted state keep a
         // frame of their own: the count widens the box, and a muted bell has no hover.

@@ -76,7 +76,8 @@ export const ChartLegend = ({ payload, hidden, onToggle, column, detail }: Chart
             type="button"
             aria-pressed={!off}
             onClick={() => onToggle(key)}
-            className="focus-visible:focus-indicator"
+            // `ring-inset`: the chart clips what is drawn around an entry.
+            className="focus-visible:focus-indicator focus-visible:ring-inset"
             style={{
               display: 'inline-flex',
               alignItems: 'center',

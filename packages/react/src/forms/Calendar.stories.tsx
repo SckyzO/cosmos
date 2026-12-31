@@ -4,7 +4,13 @@ import type { DateRange, Matcher } from 'react-day-picker';
 import { fr, ja } from 'react-day-picker/locale';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { LabelsProvider } from '../labels/LabelsProvider';
-import { bothDirections, directionBox, expectMirrored, keyToEnd } from '../storybook-helpers';
+import {
+  bothDirections,
+  directionBox,
+  expectFocusRing,
+  expectMirrored,
+  keyToEnd,
+} from '../storybook-helpers';
 import { monthAnimations, monthSlideNames, tokenMs } from '../storybook-motion';
 import { Calendar } from './Calendar';
 
@@ -477,6 +483,32 @@ export const RangeFillsTheDaysBetween: Story = {
     await expect(canvas.getByText('Range: 2026-05-11 to 2026-05-14')).toBeVisible();
     // 11, 12, 13 and 14 are all marked.
     await expect(canvas.getAllByRole('gridcell', { selected: true })).toHaveLength(4);
+  },
+};
+
+/** The ring sits inside the day: white on the accent fill of an end, the accent on the tint between. */
+export const FocusRingReadsOnThePickedDays: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Calendar
+      mode="range"
+      defaultMonth={MAY}
+      today={TODAY}
+      selected={{ from: new Date(2026, 4, 11), to: new Date(2026, 4, 14) }}
+    />
+  ),
+  play: async ({ canvas }) => {
+    // Tab first, so the keyboard is the last input and :focus-visible matches.
+    await userEvent.tab();
+    for (const [name, token] of [
+      [/May 11th, 2026/, '--color-white'],
+      [/May 12th, 2026/, '--color-brand-500'],
+      [/May 20th, 2026/, '--color-brand-500'],
+    ] as const) {
+      const day = canvas.getByRole('button', { name });
+      day.focus();
+      await expectFocusRing(day, { token, inset: true });
+    }
   },
 };
 

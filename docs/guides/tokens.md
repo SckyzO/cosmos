@@ -47,16 +47,16 @@ Accent-colored **text** (links, active labels) is `text-brand-600 dark:text-bran
 ## Focus indicator
 
 Four Tailwind utilities, shipped with `@sckyzo/cosmos-theme/tailwind`, give every control the same
-keyboard focus look: a solid accent indicator plus the `--shadow-focus-ring` halo (12% of the
-accent). The halo alone is too faint to count: the solid part is what reaches 3:1 against the
-surface (WCAG 1.4.11; `brand-500` is checked on every theme and accent pair by the theme package's contrast check).
+keyboard focus look: a solid accent indicator, a ring 2px off a control or the border of a field. A
+field adds the `--shadow-focus-ring` halo (12% of the accent), too faint to count alone: the solid
+part is what reaches 3:1 against the surface (WCAG 1.4.11; `brand-500` is checked on every theme and accent pair by the theme package's contrast check).
 
-| Utility                     | Paints                      | For                                                                   |
-| --------------------------- | --------------------------- | --------------------------------------------------------------------- |
-| `focus-indicator`           | 2px `brand-500` ring + halo | buttons, links, toggles, tabs, menu items, cards…                     |
-| `field-focus`               | `brand-500` border + halo   | text inputs, textarea, select and their wrappers                      |
-| `field-focus-error`         | `red-500` border + red halo | the same fields in error (`--shadow-focus-ring-error`)                |
-| `focus-indicator-on-accent` | 2px white ring, no halo     | a control filled with `brand-500`, where the accent ring would vanish |
+| Utility                     | Paints                                    | For                                                                             |
+| --------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------- |
+| `focus-indicator`           | 2px `brand-500` ring, 2px off the control | buttons, links, toggles, tabs, menu items, cards…                               |
+| `field-focus`               | `brand-500` border + halo                 | text inputs, textarea, select and their wrappers                                |
+| `field-focus-error`         | `red-500` border + red halo               | the same fields in error (`--shadow-focus-ring-error`)                          |
+| `focus-indicator-on-accent` | the same ring in white                    | a control on a colored surface, or filled with `brand-500` with its ring inside |
 
 They hold no state: put the variant that fits in front of them.
 
@@ -69,9 +69,14 @@ They hold no state: put the variant that fits in front of them.
 <span class="peer-focus-visible:focus-indicator"></span>
 ```
 
-There is no ring offset. Add `ring-inset` where an ancestor clips with `overflow-hidden`, or a
-neighbor covers the outer ring. The utilities use `outline-hidden`, so the indicator survives
-forced-colors mode, where box shadows are not painted.
+The ring takes 4px around the control. Where an ancestor clips it with `overflow-hidden`, or a
+neighbor covers it, add `ring-inset` behind the same variant
+(`focus-visible:focus-indicator focus-visible:ring-inset`): the ring moves inside, against the edge.
+The white one goes 2px further in, so the fill shows around it: against the edge, it would melt into
+a light surface.
+A plain `ring-inset` leaves it outside, even with
+`focus-visible:ring-inset` next to it. The ring is an `outline` and a field uses `outline-hidden`,
+so both survive forced-colors mode, where box shadows are not painted.
 
 ## Motion
 

@@ -6,6 +6,7 @@ import {
   bothDirections,
   directionBox,
   endOffset,
+  expectFocusRing,
   expectMirrored,
   expectNoHorizontalOverflow,
   mobileViewport,
@@ -206,6 +207,18 @@ export const CollapsedMiddleChecks: Story = {
     await userEvent.click(await menu.findByRole('menuitem', { name: 'Room A' }));
     await expect(args.items[1].onClick).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(menu.queryByRole('menu')).toBeNull());
+  },
+};
+
+/** The trail scrolls sideways, which would cut a ring drawn around a crumb: it is drawn inside. */
+export const FocusRingIsInsideTheCrumbs: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { items: DEEP_PATH, maxItems: 3 },
+  play: async ({ canvas }) => {
+    await expectFocusRing(canvas.getByRole('link', { name: 'DC Paris' }), { inset: true });
+    await expectFocusRing(canvas.getByRole('button', { name: 'Show 3 more pages' }), {
+      inset: true,
+    });
   },
 };
 

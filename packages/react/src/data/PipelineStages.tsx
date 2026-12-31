@@ -89,7 +89,7 @@ const DOT: Record<PipelineStageIntent, string> = {
 };
 
 // The 1px inside the border, drawn on a pseudo-element: the picked stage reads 2px wide without
-// moving the layout, and the focus ring (a box-shadow) is left alone.
+// moving the layout, and the focus ring (an outline) is left alone.
 const SELECTED_EDGE =
   "before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:border before:border-brand-500 before:content-['']";
 
