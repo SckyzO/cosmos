@@ -174,8 +174,9 @@ const Slot = ({
 );
 
 // The border of a link or button card under the pointer: the color of its intent, one step stronger
-// than at rest, and the accent for a card with no meaning of its own. A solid card is not here: it
-// keeps its edge in its fill, and only the lift says it is under the pointer.
+// than at rest, and the accent for a neutral card. An outline brand card already rests at that tone
+// and keeps it. A solid card is not here: it keeps its edge in its fill. For both, only the lift
+// says the card is under the pointer.
 const HOVER_BORDER: Record<Exclude<KpiCardVariant, 'solid'>, Record<KpiCardIntent, string>> = {
   outline: {
     neutral: 'hover:border-brand-300 dark:hover:border-brand-500/40',

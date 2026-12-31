@@ -1149,13 +1149,14 @@ const INTENT_PALETTE: Record<Exclude<KpiCardIntent, 'neutral'>, string> = {
 const INTENTS: KpiCardIntent[] = ['neutral', 'brand', 'info', 'success', 'warning', 'danger'];
 
 // The tone of the border under the pointer: the step in a light theme, the share of the `-500` in a
-// dark one. One step over the border at rest; the plain and the accent card take the accent's.
+// dark one. One step over the border at rest; the neutral and the brand card take the accent's, which
+// an outline brand card already has at rest.
 const hoverTone = (variant: 'outline' | 'tinted', intent: KpiCardIntent) =>
   variant === 'outline' && intent !== 'neutral' && intent !== 'brand'
     ? { step: 400, share: 60 }
     : { step: 300, share: 40 };
 
-/** Under the pointer the border stays in the color of the intent, one step stronger than at rest. */
+/** Under the pointer the border takes the tone of its intent, never the accent over a severity. */
 export const HoverKeepsTheColorOfTheIntent: Story = {
   tags: ['!dev', '!autodocs'],
   render: () => (
