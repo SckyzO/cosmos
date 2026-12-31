@@ -38,7 +38,10 @@ export type DropzoneProps = {
    * (`image/*,.pdf`). Checked on a drop too. Any file when omitted.
    */
   accept?: string;
-  /** Dims the zone, which then opens no file dialog, takes no drop and leaves the tab order. */
+  /**
+   * Dims the zone, which then opens no file dialog, takes no drop and leaves the tab order. The
+   * files listed stay, and their remove buttons are disabled.
+   */
   disabled?: boolean;
   /** Called with the new list of accepted files. */
   onChange?: (files: File[]) => void;
@@ -300,12 +303,13 @@ export const Dropzone = ({
               </div>
               <button
                 type="button"
+                disabled={disabled}
                 onClick={(e) => {
                   e.stopPropagation();
                   removeAt(idx);
                 }}
                 aria-label={labels.remove(f.name)}
-                className="focus-visible:focus-indicator h-ctrl-28 w-ctrl-28 flex shrink-0 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-200"
+                className="focus-visible:focus-indicator h-ctrl-28 w-ctrl-28 flex shrink-0 items-center justify-center rounded-md text-gray-400 transition-colors enabled:hover:bg-gray-100 enabled:hover:text-gray-600 disabled:cursor-not-allowed disabled:opacity-50 dark:enabled:hover:bg-gray-700 dark:enabled:hover:text-gray-200"
               >
                 <X className="h-4 w-4" />
               </button>

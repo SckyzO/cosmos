@@ -155,6 +155,23 @@ export const RemovingClearsFile: Story = {
   },
 };
 
+/** Disabled, the zone keeps the files it lists. */
+export const DisabledKeepsItsFiles: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    label: 'Locked',
+    disabled: true,
+    value: [new File(['x'], 'contract.pdf', { type: 'application/pdf' })],
+    onChange: fn(),
+  },
+  play: async ({ args, canvas }) => {
+    const remove = canvas.getByRole('button', { name: /remove contract\.pdf/i });
+    fireEvent.click(remove);
+    await expect(args.onChange).not.toHaveBeenCalled();
+    await expect(remove).toBeDisabled();
+  },
+};
+
 export const RejectsByAccept: Story = {
   tags: ['!dev'],
   args: { label: 'Images', accept: 'image/*' },
