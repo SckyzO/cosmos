@@ -19,10 +19,11 @@ export const useCutText = (text: string) => {
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(node);
-    document.fonts.addEventListener('loadingdone', measure);
+    // `document.fonts` is missing in some test environments.
+    document.fonts?.addEventListener('loadingdone', measure);
     return () => {
       observer.disconnect();
-      document.fonts.removeEventListener('loadingdone', measure);
+      document.fonts?.removeEventListener('loadingdone', measure);
     };
   }, [node, text]);
   return [setNode, cut] as const;
