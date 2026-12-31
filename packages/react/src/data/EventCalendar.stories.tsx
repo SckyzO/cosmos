@@ -8,6 +8,7 @@ import type { EventCalendarLabels } from './labels';
 import {
   bothDirections,
   directionBox,
+  expectFocusRing,
   expectMirrored,
   expectNoHorizontalOverflow,
   expectReadsLeftToRight,
@@ -439,6 +440,20 @@ export const MobileChecks: Story = {
 
     await userEvent.click(canvas.getByRole('button', { name: 'Wednesday, May 13, 2026' }));
     await expect(canvas.getByText('No events')).toBeVisible();
+  },
+};
+
+/**
+ * The picked day keeps a ring of its own inside its edge: the focus ring is a second one, outside.
+ * Here it is today too, filled with the accent.
+ */
+export const PickedDayFocusRingIsOutside: Story = {
+  ...mobile,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const day = canvas.getByRole('button', { name: 'Thursday, May 7, 2026' });
+    await expect(day).toHaveAttribute('aria-pressed', 'true');
+    await expectFocusRing(day);
   },
 };
 

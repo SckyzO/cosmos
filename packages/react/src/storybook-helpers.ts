@@ -523,7 +523,7 @@ const spreadLayer = (el: Element, spread: number) =>
   shadowLayers(el).find((l) => l.x === 0 && l.y === 0 && l.blur === 0 && l.spread === spread);
 
 /**
- * The halo of the focus indicator on `el`: a 4px spread of `token` at 12% alpha
+ * The halo of a focused field on `el`: a 4px spread of `token` at 12% alpha
  * (`--shadow-focus-ring`, or `--shadow-focus-ring-error` for the red token).
  */
 const expectHalo = (el: Element, token: string) => {
@@ -534,13 +534,22 @@ const expectHalo = (el: Element, token: string) => {
   expect(halo!.alpha).toBeLessThan(0.14);
 };
 
+/** Whether `el` draws the outline of the focus indicator now, and how. */
+const focusOutline = (el: Element) => {
+  const { outlineStyle, outlineWidth, outlineOffset, outlineColor } = getComputedStyle(el);
+  return outlineStyle === 'solid' && outlineWidth === '2px'
+    ? { offset: outlineOffset, rgba: toRgba(outlineColor) }
+    : undefined;
+};
+
 /**
  * Play-function assertion for a control that is not a field: focused from the
  * keyboard (Tab, so `:focus-visible` matches), it draws a 2px ring of `token`
- * (the accent by default) and the halo; unfocused, it draws neither. `ring` is
- * the element that draws them (the control itself, the box next to a hidden
- * input, the wrapper of a `has-focus-visible:` card). `inset` for `ring-inset`;
- * `halo: false` for the white ring of an accent-filled control, which has none.
+ * (the accent by default), 2px off its edge and with no halo; unfocused, it
+ * draws none. `ring` is the element that draws it (the control itself, the box
+ * next to a hidden input, the wrapper of a `has-focus-visible:` card). `inset`
+ * for `ring-inset`, which sets the ring against the edge, inside, and the white
+ * one 2px further in, so the fill shows around it.
  *
  * A control that moves focus onto itself (a menu item) is focused already: the
  * check starts from there.
@@ -551,24 +560,23 @@ export const expectFocusRing = async (
     ring = target,
     token = '--color-brand-500',
     inset = false,
-    halo = true,
-  }: { ring?: HTMLElement; token?: string; inset?: boolean; halo?: boolean } = {}
+  }: { ring?: HTMLElement; token?: string; inset?: boolean } = {}
 ) => {
   if (document.activeElement !== target) {
     (document.activeElement as HTMLElement | null)?.blur();
-    await waitFor(() => expect(spreadLayer(ring, 4)).toBeUndefined());
+    await waitFor(() => expect(focusOutline(ring)).toBeUndefined());
     for (let i = 0; i < 40 && document.activeElement !== target; i += 1) await userEvent.tab();
   }
   await expect(target).toHaveFocus();
   expect(target.matches(':focus-visible'), 'the control did not get :focus-visible').toBe(true);
   await waitFor(() => {
-    const solid = spreadLayer(ring, 2);
-    expect(solid, 'the 2px ring is missing from the box-shadow').toBeDefined();
-    expect(solid!.alpha).toBeGreaterThan(0.99);
-    expect(closeTo(solid!.rgb, tokenRgb(token))).toBe(true);
-    expect(solid!.inset).toBe(inset);
-    if (halo) expectHalo(ring, token);
-    else expect(spreadLayer(ring, 4)).toBeUndefined();
+    const outline = focusOutline(ring);
+    expect(outline, 'the 2px ring is missing from the outline').toBeDefined();
+    expect(outline!.rgba[3]).toBe(255);
+    expect(closeTo(outline!.rgba.slice(0, 3), tokenRgb(token))).toBe(true);
+    const insideAFill = token === '--color-white' ? '-4px' : '-2px';
+    expect(outline!.offset).toBe(inset ? insideAFill : '2px');
+    expect(spreadLayer(ring, 4), 'a halo is drawn').toBeUndefined();
   });
 };
 
@@ -652,6 +660,11 @@ const over = (fg: number[], bg: number[]) =>
  */
 export const expectOpaqueBackground = (el: Element) => {
   expect(toRgba(getComputedStyle(el).backgroundColor)[3]).toBe(255);
+};
+
+/** Play-function assertion: two opaque colours reach `min` against each other (WCAG 1.4.11 by default). */
+export const expectColorContrast = (color: string, other: string, min = 3) => {
+  expect(contrastRatio(toRgba(color), toRgba(other))).toBeGreaterThanOrEqual(min);
 };
 
 /**

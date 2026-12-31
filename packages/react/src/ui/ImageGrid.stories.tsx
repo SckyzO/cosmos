@@ -226,7 +226,7 @@ export const OverlayShowsOnFocus: Story = {
     // Focus shows the overlay and the focus indicator, like hover does.
     await expect(button.matches(':focus-visible')).toBe(true);
     await waitFor(() => expect(getComputedStyle(overlay).opacity).toBe('1'));
-    await expect(getComputedStyle(button).boxShadow).not.toBe('none');
+    await expect(getComputedStyle(button).outlineStyle).toBe('solid');
   },
 };
 

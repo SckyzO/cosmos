@@ -1069,7 +1069,7 @@ export const PillsVerticalArrowKeysMoveSelection: Story = {
   },
 };
 
-/** The active pill sits on the accent, so its ring is the white one with no halo. */
+/** The active pill sits on the accent, so its ring is the white one. */
 export const PillsFocusRing: Story = {
   tags: ['!dev', '!autodocs'],
   // The ring helper reads rgb() shadows: pinned to the theme whose white is one.
@@ -1083,14 +1083,12 @@ export const PillsFocusRing: Story = {
     await expectFocusRing(canvas.getByRole('tab', { name: 'Overview' }), {
       token: '--color-white',
       inset: true,
-      halo: false,
     });
     // Arrow keys select on focus: the pill that takes the focus is the active one.
     await userEvent.keyboard(`{${keyToEnd()}}`);
     await expectFocusRing(canvas.getByRole('tab', { name: 'Alerts' }), {
       token: '--color-white',
       inset: true,
-      halo: false,
     });
   },
 };

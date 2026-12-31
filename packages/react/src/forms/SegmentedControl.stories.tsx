@@ -199,7 +199,6 @@ export const FocusShowsWhiteRingOnCheckedSegmentInDark: Story = {
     await expectFocusRing(canvas.getByRole('radio', { name: 'List' }), {
       token: '--color-white',
       inset: true,
-      halo: false,
     });
   },
 };

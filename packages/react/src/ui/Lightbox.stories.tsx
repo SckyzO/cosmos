@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { placeholderCover } from '../storybook-avatars';
 import {
+  expectFocusRing,
   expectNoHorizontalOverflow,
   expectReadsLeftToRight,
   inDirection,
@@ -1029,24 +1030,9 @@ export const FocusWrapsRoundTheVisibleControlsOnAPhone: Story = {
   },
 };
 
-// The white ring of a control on the dark surface: 2px, the theme's white, no halo. Read from
-// the box-shadow by hand: `expectFocusRing` only knows the colour syntaxes of the accent.
-const expectWhiteRing = async (control: HTMLElement) => {
-  await expect(control).toHaveFocus();
-  expect(control.matches(':focus-visible'), 'the control did not get :focus-visible').toBe(true);
-  await waitFor(() => {
-    const shadow = getComputedStyle(control).boxShadow;
-    const ring = shadow.match(/((?:rgba?|oklch|oklab|color)\([^)]*\))\s+0px 0px 0px 2px/);
-    expect(ring, `the 2px ring is missing from ${shadow}`).not.toBeNull();
-    const white = toRgba(
-      getComputedStyle(document.documentElement).getPropertyValue('--color-white')
-    );
-    toRgba(ring![1]!).forEach((channel, i) =>
-      expect(Math.abs(channel - white[i]!)).toBeLessThan(4)
-    );
-    expect(shadow, 'a halo is drawn').not.toMatch(/0px 0px 0px 4px/);
-  });
-};
+// The white ring of a control on the dark surface.
+const expectWhiteRing = (control: HTMLElement) =>
+  expectFocusRing(control, { token: '--color-white' });
 
 /** The controls on the dark surface take the white focus ring, from the keyboard. */
 export const ControlsHaveAFocusRing: Story = {
