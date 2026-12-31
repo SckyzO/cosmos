@@ -35,6 +35,7 @@ import {
   LoadToggle,
 } from '../storybook-arrival';
 import {
+  declaredWhile,
   expectKeepsItsPlace,
   expectLiftsOnHover,
   expectStaysUnderHover,
@@ -42,12 +43,13 @@ import {
   tokenMs,
   transitionMs,
   transitions,
+  valueWhile,
 } from '../storybook-motion';
 import { Badge } from '../ui/Badge';
 import { ProgressBar } from '../ui/ProgressBar';
 import { ProgressRing } from '../ui/ProgressRing';
 import { TooltipHelp } from '../ui/Tooltip';
-import { KpiCard } from './KpiCard';
+import { KpiCard, type KpiCardIntent } from './KpiCard';
 import { TrendDelta } from './TrendDelta';
 
 const meta = {
@@ -263,7 +265,7 @@ export const Loading: Story = {
   },
 };
 
-/** With `href` the whole card is one link: the border turns to the accent on hover, and it rises. */
+/** With `href` the whole card is one link: under the pointer its border grows stronger, and it rises. */
 export const AsLink: Story = {
   parameters: { settleMotion: false },
   args: {
@@ -1130,10 +1132,77 @@ export const SolidKeepsItsEdgeUnderThePointer: Story = {
   render: () => <SolidSeverities />,
   play: async ({ canvas }) => {
     const card = canvas.getByRole('link', { name: /Critical/ });
-    const edge = getComputedStyle(card).borderTopColor;
-    await expect(edge).toBe(getComputedStyle(card).backgroundColor);
-    await userEvent.hover(card);
-    await expect(getComputedStyle(card).borderTopColor).toBe(edge);
+    const { backgroundColor, borderTopColor } = getComputedStyle(card);
+    await expect(borderTopColor).toBe(backgroundColor);
+    await expect(declaredWhile(card, ':hover').has('border-top-color')).toBe(false);
+  },
+};
+
+// The palette behind each intent, whose tones the border of a card takes.
+const INTENT_PALETTE: Record<Exclude<KpiCardIntent, 'neutral'>, string> = {
+  brand: 'brand',
+  info: 'blue',
+  success: 'green',
+  warning: 'amber',
+  danger: 'red',
+};
+const INTENTS: KpiCardIntent[] = ['neutral', 'brand', 'info', 'success', 'warning', 'danger'];
+
+// The tone of the border under the pointer: the step in a light theme, the share of the `-500` in a
+// dark one. One step over the border at rest; the plain and the accent card take the accent's.
+const hoverTone = (variant: 'outline' | 'tinted', intent: KpiCardIntent) =>
+  variant === 'outline' && intent !== 'neutral' && intent !== 'brand'
+    ? { step: 400, share: 60 }
+    : { step: 300, share: 40 };
+
+/** Under the pointer the border stays in the color of the intent, one step stronger than at rest. */
+export const HoverKeepsTheColorOfTheIntent: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="grid gap-4 sm:grid-cols-3">
+      {(['outline', 'tinted'] as const).flatMap((variant) =>
+        INTENTS.map((intent) => (
+          <KpiCard
+            key={`${variant} ${intent}`}
+            variant={variant}
+            intent={intent}
+            label={`${variant} ${intent}`}
+            value="9"
+            href="#alerts"
+          />
+        ))
+      )}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const probe = document.createElement('div');
+    document.body.append(probe);
+    const computed = (color: string) => {
+      probe.style.borderTopColor = color;
+      return getComputedStyle(probe).borderTopColor;
+    };
+    try {
+      inEachTheme(() => {
+        const dark = document.documentElement.matches('.dark, .deep-blue');
+        for (const variant of ['outline', 'tinted'] as const) {
+          for (const intent of INTENTS) {
+            const card = canvas.getByRole('link', { name: new RegExp(`${variant} ${intent}`) });
+            const palette = INTENT_PALETTE[intent === 'neutral' ? 'brand' : intent];
+            const { step, share } = hoverTone(variant, intent);
+            const hovered = valueWhile(card, ':hover', 'border-top-color');
+            expect(hovered, `${variant} ${intent}`).toBe(
+              computed(
+                dark
+                  ? `color-mix(in oklab, var(--color-${palette}-500) ${share}%, transparent)`
+                  : `var(--color-${palette}-${step})`
+              )
+            );
+          }
+        }
+      });
+    } finally {
+      probe.remove();
+    }
   },
 };
 

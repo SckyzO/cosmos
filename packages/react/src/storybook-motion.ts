@@ -216,7 +216,15 @@ export const declaredWhile = (element: Element, pseudo: string, pseudoElement = 
         }
         if (!applies) continue;
         for (const name of Array.from(rule.style)) {
-          declared.set(name, rule.style.getPropertyValue(name));
+          // A shorthand set from a `var()` leaves its sides empty: `border-color` has the value.
+          const shorthand = name.replace(
+            /^border-(?:top|right|bottom|left)-color$/,
+            'border-color'
+          );
+          declared.set(
+            name,
+            rule.style.getPropertyValue(name) || rule.style.getPropertyValue(shorthand)
+          );
         }
       } else if ('cssRules' in rule) visit(rule.cssRules as CSSRuleList);
     }
