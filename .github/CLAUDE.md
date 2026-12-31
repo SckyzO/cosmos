@@ -39,6 +39,12 @@ unpacks the tarball and publishes the directory. Constraints that are easy to br
 - `npm publish` runs from the **package directory** — OIDC does not engage on tarball publish.
 - npm can't read pnpm's `workspace:*`, so react's theme dep is rewritten to a real range at publish.
 
+The run for `cosmos-charts`, the last of a release, ends with a `context7` job that asks Context7 to
+read the docs again. What Context7 reads is set by the root `context7.json`: `docs/` without
+`docs/specs/`, the package READMEs, the Storybook guides, and the root README, always. It ignores an
+entry it finds invalid and drops every rule when it refuses one, and says so only in its own logs:
+`repo-policy.spec.ts` checks the file.
+
 Version bumps go through release-please (`release.yml`, `release-please-config.json`,
 `.release-please-manifest.json`): it maintains a release PR on every push to `main`. The three
 packages share one version number (`linked-versions` plugin): a release of one releases the three.

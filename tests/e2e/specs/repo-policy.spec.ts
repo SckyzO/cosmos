@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import ts from 'typescript';
 
@@ -140,6 +140,40 @@ test('only the publish job holds the npm OIDC token, and it runs nothing but npm
   expect(withToken.map((job) => job.split(':')[0])).toEqual(['publish']);
   // Install, build and checkout run in the job without the token.
   expect(withToken[0]).not.toMatch(/pnpm |actions\/checkout|cache:/);
+});
+
+test('context7.json holds only what Context7 accepts', () => {
+  // Context7 ignores an entry it finds invalid, and drops every rule when it refuses one. It says
+  // so only in its own logs. The limits are those of https://context7.com/schema/context7.json.
+  const config = JSON.parse(read('context7.json')) as {
+    projectTitle: string;
+    description: string;
+    folders: string[];
+    excludeFolders: string[];
+    excludeFiles: string[];
+    rules: string[];
+  };
+  expect(Object.keys(config).sort()).toEqual([
+    '$schema',
+    'description',
+    'excludeFiles',
+    'excludeFolders',
+    'folders',
+    'projectTitle',
+    'rules',
+  ]);
+  expect(config.projectTitle.length).toBeLessThanOrEqual(100);
+  expect(config.description.length).toBeLessThanOrEqual(500);
+  expect(config.rules.length).toBeLessThanOrEqual(50);
+  for (const rule of config.rules) expect(rule.length, rule).toBeLessThanOrEqual(255);
+
+  // A folder that moved: its docs would leave Context7, or the internal specs come back.
+  for (const folder of [...config.folders, ...config.excludeFolders]) {
+    expect(existsSync(new URL(`../../../${folder}/`, import.meta.url)), folder).toBe(true);
+  }
+  // The list replaces Context7's own, which holds the changelogs. A name, never a path.
+  expect(config.excludeFiles).toEqual(expect.arrayContaining(['CHANGELOG.md', 'CLAUDE.md']));
+  for (const file of config.excludeFiles) expect(file).not.toMatch(/[/\\]/);
 });
 
 test('the Claude review only runs on an `@claude review` comment from a maintainer', () => {
