@@ -27,8 +27,14 @@ import { RequiredMark } from './RequiredMark';
 import { mergeRefs } from '../ui/mergeRefs';
 
 export type SelectOption = {
+  /**
+   * What the `<select>` holds once the option is picked: `event.target.value` in `onChange`. Unique
+   * in the list.
+   */
   value: string;
+  /** The text of the option. */
   label: string;
+  /** Keeps the option in the list: it can't be picked. */
   disabled?: boolean;
   /**
    * Icon of the option (lucide-react). The closed field shows it at its start while the option is
@@ -110,7 +116,12 @@ const FIELD_PAD_END_CHECK: Record<FieldSize, string> = {
 };
 
 export type SelectProps = Omit<ComponentPropsWithRef<'select'>, 'children' | 'size'> & {
+  /** The options, in the order listed, after the `placeholder`. */
   options: SelectOption[];
+  /**
+   * The field's name, above it. Without it, give `aria-label`, or put the field in a `FormRow`,
+   * whose label it takes.
+   */
   label?: string;
   /** A hint under the field. It stays when there is an error or a success message, above it. */
   description?: string;

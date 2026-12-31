@@ -11,7 +11,14 @@ import type { FieldSize } from './fieldRecipe';
 import { CARD_FIELDS_LABELS, type CardFieldsLabels } from './labels';
 
 /** What a card group holds: the number as digits, the expiry as `MMYY`, the code as digits. */
-export type CardValue = { number: string; expiry: string; cvc: string };
+export type CardValue = {
+  /** The card number, digits only. */
+  number: string;
+  /** The expiry date as `MMYY`, without the slash the field draws. */
+  expiry: string;
+  /** The security code, digits only. */
+  cvc: string;
+};
 
 /** A field of the card, by its key in `CardValue`. */
 export type CardFieldKey = keyof CardValue;

@@ -18,8 +18,11 @@ import { SlidingIndicator } from '../ui/SlidingIndicator';
 import { Tooltip } from '../ui/Tooltip';
 
 export type SegmentOption<T extends string> = {
+  /** The text of the option, and its name. */
   label: string;
+  /** What `value` and `onChange` hold for this option. Unique in the group. */
   value: T;
+  /** Icon before the label, or in its place with `iconOnly`. */
   icon?: ElementType;
   /**
    * A count or short text in a small pill after the label. It is part of the radio's accessible
@@ -46,11 +49,16 @@ export type SegmentOption<T extends string> = {
 };
 
 export type SegmentedControlProps<T extends string> = FieldA11yProps & {
+  /** The options, in the order shown. */
   options: SegmentOption<T>[];
   /** Selected value, when controlled. */
   value?: T;
   /** Initial value, when uncontrolled. None selected when omitted. */
   defaultValue?: T;
+  /**
+   * Called with the `value` of the option clicked, or reached with an arrow key. A click on the
+   * selected one calls it again.
+   */
   onChange?: (v: T) => void;
   /**
    * `segments` (default) is a bordered row of joined segments. `pills` is a
@@ -84,6 +92,10 @@ export type SegmentedControlProps<T extends string> = FieldA11yProps & {
    * `sm`.
    */
   narrow?: 'row' | 'select';
+  /**
+   * Classes added to the row of options, and to the box of the `Select` that `narrow="select"` puts
+   * in its place.
+   */
   className?: string;
   /**
    * Ref to the segment `<button>` that is the group's tab stop: the selected

@@ -14,9 +14,14 @@ export type UploadStatus = 'queued' | 'uploading' | 'done' | 'failed';
 export type UploadQueueItem = {
   /** Stable key of the upload: what `onRetry` and `onRemove` get back. */
   id: string;
+  /** The file's name, shown in the row and said in the names of its buttons. */
   name: string;
   /** Bytes. Without it the row shows no size and the progress is a bare percentage. */
   size?: number;
+  /**
+   * Where the upload is: `queued` waits, `uploading` draws the progress bar, `done` a check mark,
+   * `failed` the `error`.
+   */
   status: UploadStatus;
   /** 0 to 100, while `uploading`. Without it the bar is indeterminate. */
   progress?: number;
@@ -27,6 +32,7 @@ export type UploadQueueItem = {
 };
 
 export type UploadQueueProps = {
+  /** The uploads, in the order shown. Nothing is drawn while the list is empty. */
   items: UploadQueueItem[];
   /** Adds a Retry button to the failed rows. */
   onRetry?: (id: string) => void;

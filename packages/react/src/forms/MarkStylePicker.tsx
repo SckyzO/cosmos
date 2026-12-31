@@ -15,12 +15,19 @@ import { onRadioGroupKeyDown, radioTabIndex } from './radioGroupA11y';
 
 /** How a mark looks: the part of a `NodeGridState` that is not its id or its label. */
 export type MarkStyle = {
+  /**
+   * The color. In a style read back without one it is `neutral`; a color the picker doesn't know is
+   * kept and drawn gray.
+   */
   intent: NodeGridIntent;
+  /** How the shape is filled. One missing or unknown is read as `solid`. */
   fill: NodeGridFill;
+  /** The shape of the mark. One missing or unknown is read as `square`. */
   shape: NodeGridMark;
 };
 
 export type MarkStylePickerProps = FieldA11yProps & {
+  /** The style, when controlled. */
   value?: MarkStyle;
   /** Default `{ intent: 'neutral', fill: 'solid', shape: 'square' }`. */
   defaultValue?: MarkStyle;
@@ -28,7 +35,9 @@ export type MarkStylePickerProps = FieldA11yProps & {
   onChange?: (style: MarkStyle) => void;
   /** Whether the panel is open, when controlled. */
   open?: boolean;
+  /** Whether the panel is open at first, when uncontrolled. */
   defaultOpen?: boolean;
+  /** Called with the open state to move to. */
   onOpenChange?: (open: boolean) => void;
   /**
    * The colors offered. The meaning colors always come first, on a line of their own, then the
@@ -41,8 +50,11 @@ export type MarkStylePickerProps = FieldA11yProps & {
   shapes?: readonly NodeGridMark[];
   /** As every field. Default `md`. */
   size?: FieldSize;
+  /** Dims the trigger: the panel can't be opened. */
   disabled?: boolean;
+  /** The texts it writes, over `LabelsProvider`'s `markStylePicker` and the English defaults. */
   labels?: Partial<MarkStylePickerLabels>;
+  /** Classes added to the trigger button, not to the panel. */
   className?: string;
   /** Ref to the trigger button. */
   ref?: Ref<HTMLButtonElement>;

@@ -7,6 +7,7 @@ export type LineItem = {
   id: string;
   /** What is sold: free text, or the label of a catalogue entry. */
   item: string;
+  /** How many units. The amount of the line is `quantity` × `rate`, rounded as the currency is. */
   quantity: number;
   /** Price of one unit, in units of the currency (`24.5`, not 2450 cents). */
   rate: number;

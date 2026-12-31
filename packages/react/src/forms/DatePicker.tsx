@@ -22,7 +22,9 @@ import { RequiredMark } from './RequiredMark';
 import { outsideBounds, resolvePreset, sameRange, startOfDay } from './rangePresets';
 
 export type DateRange = {
+  /** The first day, included. `undefined` while none is picked. */
   from: Date | undefined;
+  /** The last day, included. `undefined` until it is picked. */
   to: Date | undefined;
 };
 
@@ -43,17 +45,27 @@ export type DateRangePreset = {
 // `defaultValue`, and `onChange`. Without a union TypeScript would force
 // consumers to type-narrow at every call site.
 type SingleProps = {
+  /** One date, picked from one trigger: what the picker does when `mode` is omitted. */
   mode?: 'single';
+  /** The date, when controlled. `undefined` counts as uncontrolled, not as an empty value. */
   value?: Date;
+  /** The date picked at first, when uncontrolled. None when omitted. */
   defaultValue?: Date;
+  /**
+   * Called with the date picked, and with `undefined` when the picked day is clicked again, which
+   * clears it.
+   */
   onChange?: (date: Date | undefined) => void;
   /** Placeholder for the (single) trigger. Default `labels.placeholder`. */
   placeholder?: string;
 };
 
 type RangeProps = {
+  /** A start and an end, each with its trigger, picked in the same calendar. */
   mode: 'range';
+  /** The range, when controlled. `{ from: undefined, to: undefined }` is the empty one. */
   value?: DateRange;
+  /** The range at first, when uncontrolled. Empty when omitted. */
   defaultValue?: DateRange;
   /** Called with the range. After the first day picked in the calendar `to` is `undefined`. */
   onChange?: (range: DateRange) => void;
@@ -77,6 +89,7 @@ type RangeProps = {
 };
 
 type CommonProps = {
+  /** The field's name, above it. In a range it points at the start trigger. */
   label?: string;
   /** A hint under the field. It stays when there is an error, above it. */
   description?: string;
@@ -89,13 +102,21 @@ type CommonProps = {
    * `aria-required`, so the label also tells assistive technology ("required").
    */
   required?: boolean;
+  /** Dims the trigger, both of them in a range: the calendar can't be opened. */
   disabled?: boolean;
   /** Earliest selectable date (inclusive). */
   fromDate?: Date;
   /** Latest selectable date (inclusive). */
   toDate?: Date;
-  /** Year range for the year dropdown. Default: current year ±10. */
+  /**
+   * First year the calendar goes to, from January. Not read when `fromDate` is set. Default: ten
+   * years before this one.
+   */
   fromYear?: number;
+  /**
+   * Last year the calendar goes to, through December. Not read when `toDate` is set. Default: ten
+   * years after this one.
+   */
   toYear?: number;
   /** Caption style. `dropdown` (default) shows month + year as `<select>`s. */
   captionLayout?: 'dropdown' | 'dropdown-months' | 'dropdown-years' | 'label';

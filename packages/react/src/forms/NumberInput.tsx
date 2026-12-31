@@ -15,14 +15,23 @@ import {
 } from './fieldRecipe';
 
 export type NumberInputProps = FieldA11yProps & {
+  /** Name of the input in the form it is submitted with. Not submitted when omitted. */
   name?: string;
   /** Value, when controlled. */
   value?: number;
   /** Initial value, when uncontrolled. Default `0`, brought within `min`…`max`. */
   defaultValue?: number;
+  /**
+   * Called with the number while it is typed, if it is within `min` and `max`, and by the step
+   * buttons. Leaving the field or pressing Enter brings a number out of bounds back to the nearest
+   * one, and calls it then.
+   */
   onChange?: (v: number) => void;
+  /** Lowest value. The button that lowers it is disabled there. No limit when omitted. */
   min?: number;
+  /** Highest value. The button that raises it is disabled there. No limit when omitted. */
   max?: number;
+  /** What the buttons and the arrow keys add or take away. */
   step?: number;
   /**
    * A whole-number field. Only a whole number reaches `onChange` while typing ("1.5" does not);
@@ -74,6 +83,7 @@ export type NumberInputProps = FieldA11yProps & {
   fullWidth?: boolean;
   /** The texts it writes (the step buttons), over `LabelsProvider`'s `numberInput` and the English defaults. */
   labels?: Partial<NumberInputLabels>;
+  /** Dims the field and its buttons: the value can't be changed. */
   disabled?: boolean;
   className?: string;
   /** Ref to the number `<input>`, not to the step buttons. */

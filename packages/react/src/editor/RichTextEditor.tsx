@@ -55,6 +55,7 @@ export type RichTextEditorProps<F extends RichTextFormat = 'html'> = {
   toolbar?: readonly RichTextAction[];
   /** Replaces any text the editor draws itself: the buttons, their tooltips and menus, the link and image fields. */
   labels?: RichTextLabels;
+  /** The field's name, above it; a click on it focuses the text. Without it, give `aria-label`. */
   label?: string;
   /** A hint under the editor. It stays when there is an error, above it. */
   description?: string;
@@ -69,6 +70,7 @@ export type RichTextEditorProps<F extends RichTextFormat = 'html'> = {
   labelTrailing?: ReactNode;
   /** Text size and padding, aligned on the other fields. Default `md`. */
   size?: FieldSize;
+  /** Shown while the document is empty. None when omitted. */
   placeholder?: string;
   /** The text can be selected and its links followed, not changed. The toolbar is hidden. */
   readOnly?: boolean;

@@ -32,16 +32,23 @@ import { RequiredMark } from './RequiredMark';
 // control, no external lib (cmdk/headlessui not needed for this surface).
 
 export type ComboboxOption = {
+  /** What `value` and `onChange` hold for this option. Unique in the list. */
   value: string;
+  /**
+   * The text of the option: what the list shows, what the typed text is searched in, and what the
+   * field shows once it is picked.
+   */
   label: string;
   /** Optional secondary text shown to the right. */
   secondary?: ReactNode;
   /** Optional status dot/icon shown to the left. */
   leading?: ReactNode;
+  /** Keeps the option in the list, dimmed: it can't be picked. */
   disabled?: boolean;
 };
 
 export type ComboboxProps = {
+  /** The field's name, above it. Without it, give `aria-label`. */
   label?: ReactNode;
   /**
    * Names the input when there is no visible `label`, as for a field in a table row or a grid
@@ -75,7 +82,12 @@ export type ComboboxProps = {
    * only a filter, and the field goes back to the selected option when focus leaves.
    */
   allowCustomValue?: boolean;
+  /**
+   * The options, in the order listed. Typing keeps the ones whose `label` contains the text,
+   * whatever the case.
+   */
   options: ComboboxOption[];
+  /** Shown in the field while it is empty. None when omitted. */
   placeholder?: string;
   /** The texts it writes, over `LabelsProvider`'s `combobox` and the English defaults. */
   labels?: Partial<ComboboxLabels>;

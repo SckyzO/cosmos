@@ -29,7 +29,7 @@ import { ChatComposer } from '@sckyzo/cosmos-react';
 | `onStop` | `() => void` | – | Called when the Stop button is pressed. |
 | `labels` | `Partial<ChatComposerLabels>` | – | The texts it writes, over `LabelsProvider`'s `chatComposer` and the English defaults. |
 | `maxHeight` | `number` | `160` | Height in px the textarea grows to before it scrolls. Default `160`. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLTextAreaElement>` | – | Ref to the `<textarea>`, to focus it for example. |
 
 Types: [`ChatComposerLabels`](#chatcomposerlabels-type).
@@ -63,7 +63,7 @@ import { ChatConversationList } from '@sckyzo/cosmos-react';
 | `onSelect` | `(id: string) => void` | **required** | |
 | `label` | `string` | `labels.label`\* | Accessible name of the list. Default `labels.label`, `Conversations`. |
 | `labels` | `Partial<ChatConversationListLabels>` | – | The texts it writes, over `LabelsProvider`'s `chatConversationList` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`ChatConversation`](#chatconversation-type), [`ChatConversationListLabels`](#chatconversationlistlabels-type).
 
@@ -130,7 +130,7 @@ import { ChatMessage } from '@sckyzo/cosmos-react';
 | `bubble` | `boolean` | `true` | Draw an incoming message in a bubble. Default `true`. `false` drops the bubble: the content takes the whole column next to the avatar, with the avatar and the name at the top, so a code block, a table or an image grid gets the full width (an assistant reply). An outgoing message keeps its bubble either way. |
 | `actions` | `ReactNode` | – | Actions under the message, in a row after the time: a `ChatMessageActions`. With a pointer they stay out of sight (their space is kept) until the message is hovered or holds the focus; on touch they always show, and keyboard focus always reveals them. |
 | `labels` | `Partial<ChatMessageLabels>` | – | The texts it writes (the delivery states), over `LabelsProvider`'s `chatMessage` and English. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 These sets of props exclude each other.
 
@@ -177,7 +177,7 @@ import { ChatMessageActions } from '@sckyzo/cosmos-react';
 | `defaultFeedback` | `'up'`, `'down'`, `null` | – | Initial feedback, when uncontrolled. Default none. |
 | `onFeedbackChange` | `(feedback: ChatFeedback \| null) => void` | – | Called with the feedback to move to; pressing the pressed button again gives `null`. |
 | `labels` | `Partial<ChatMessageActionsLabels>` | – | The texts it writes, over `LabelsProvider`'s `chatMessageActions` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`ChatFeedback`](#chatfeedback-type), [`ChatMessageActionsLabels`](#chatmessageactionslabels-type).
 
@@ -218,7 +218,7 @@ import { ChatSources } from '@sckyzo/cosmos-react';
 | `sources` | `ChatSource[]` | **required** | |
 | `label` | `string` | `labels.label`\* | Visible caption of the list, and its accessible name. Default `labels.label`, `Sources`. |
 | `labels` | `Partial<ChatSourcesLabels>` | – | The texts it writes, over `LabelsProvider`'s `chatSources` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`ChatSource`](#chatsource-type), [`ChatSourcesLabels`](#chatsourceslabels-type).
 
@@ -252,7 +252,7 @@ import { ChatSuggestions } from '@sckyzo/cosmos-react';
 | `onSelect` | `(text: string) => void` | **required** | Called with the text of the chip the user picks. |
 | `label` | `string` | `labels.label`\* | Accessible name of the list. Default `labels.label`, `Suggested replies`. |
 | `labels` | `Partial<ChatSuggestionsLabels>` | – | The texts it writes, over `LabelsProvider`'s `chatSuggestions` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`ChatSuggestionsLabels`](#chatsuggestionslabels-type).
 
@@ -281,7 +281,7 @@ import { ChatThread } from '@sckyzo/cosmos-react';
 | `children` | `ReactNode` | **required** | `ChatMessage`, `ChatDaySeparator` and `ChatTypingIndicator` elements. |
 | `label` | `string` | `labels.label`\* | Accessible name of the message log. Default `labels.label`, `Conversation`. |
 | `labels` | `Partial<ChatThreadLabels>` | – | The texts it writes, over `LabelsProvider`'s `chatThread` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`ChatThreadLabels`](#chatthreadlabels-type).
 
@@ -317,7 +317,7 @@ import { ChatToolCall } from '@sckyzo/cosmos-react';
 | `defaultOpen` | `boolean` | `false` | Initial open state, when uncontrolled. Default `false`. |
 | `onOpenChange` | `(open: boolean) => void` | – | |
 | `labels` | `Partial<ChatToolCallLabels>` | – | The texts it writes, over `LabelsProvider`'s `chatToolCall` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`ChatToolCallLabels`](#chattoolcalllabels-type).
 

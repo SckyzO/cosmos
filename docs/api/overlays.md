@@ -106,7 +106,7 @@ Also takes the other props of `Command.Loading` from `cmdk`.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | |
 
 ### CommandPaletteLabels (type)
@@ -246,14 +246,14 @@ Types: [`DrawerLabels`](#drawerlabels-type).
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ### Drawer.Footer
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ### DrawerLabels (type)
 
@@ -280,7 +280,7 @@ import { Dropdown } from '@sckyzo/cosmos-react';
 | `placeholder` | `string` | `label`\* | What the trigger says while nothing is selected. Default `label`, else `labels.placeholder`. |
 | `align` | `'start'`, `'end'` | `'start'` | Edge of the trigger the menu lines up with: where the text starts or ends. Default `start`. |
 | `disabled` | `boolean` | `false` | |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `open` | `boolean` | – | Open state of the menu, when controlled. |
 | `defaultOpen` | `boolean` | `false` | Initial open state, when uncontrolled. Default `false`. |
 | `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
@@ -344,7 +344,7 @@ Types: [`HelpOverlayLabels`](#helpoverlaylabels-type).
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `title` | `ReactNode` | **required** | |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | |
 
 ### HelpOverlay.Shortcut
@@ -353,7 +353,7 @@ Types: [`HelpOverlayLabels`](#helpoverlaylabels-type).
 | --- | --- | --- | --- |
 | `keys` | `string \| readonly string[]` | **required** | Either a single combo (`'mod+k'`) or a sequence of combos to press in order (`['g', 'h']`), the syntax `useShortcut` takes. For chord display, separate parts with `+` inside each string. A key is drawn as it is written: a lone letter keeps its case (`'s'` shows "s", write `'S'` for a capital), a letter after a modifier is a capital (`'shift+s'` shows "⇧ S"). |
 | `description` | `ReactNode` | **required** | |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ### HelpOverlayLabels (type)
 
@@ -415,7 +415,7 @@ Also takes the other props of `<button>`.
 | --- | --- | --- | --- |
 | `label` | `string` | – | Heading of the group. The group is named by it. |
 | `icon` | `ComponentType<{ className?: string; }>` | – | An icon drawn before the heading, in its colour. Decoration: the group stays named by `label`. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | |
 
 ### Menu.Item
@@ -514,7 +514,7 @@ Types: [`ModalLabels`](#modallabels-type).
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `ariaLabel` | `string` | – | The name a screen reader gives the body while it scrolls and is a Tab stop. Without it, the body takes the name of the dialog: the `ariaLabel` of `Modal`, or the title of `Modal.Header`. Give it in a dialog that has neither, or to tell two bodies of one dialog apart. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | |
 
 ### Modal.Footer
@@ -522,7 +522,7 @@ Types: [`ModalLabels`](#modallabels-type).
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ### Modal.Alert
 
@@ -596,7 +596,7 @@ Also takes the other props of `<button>`, except `onClick` and `children`.
 | `title` | `string` | **required** | |
 | `onMarkAllRead` | `() => void` | – | Shows a "Mark all as read" button in the header, which calls this. The button is not rendered without it, and the panel stays open: the host clears its `unread` items. |
 | `children` | `ReactNode` | – | Slot at the end of the line — pills, action buttons, etc. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ### NotificationsPanel.Counters
 
@@ -622,7 +622,7 @@ Also takes the other props of `<button>`.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `maxHeight` | `string` | `'max-h-96'` | Optional max height. Default `max-h-96`. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | |
 
 ### NotificationsPanel.Item
@@ -760,7 +760,7 @@ Also takes the other props of `<button>`, except `onClick` and `children`.
 | `email` | `string` | – | |
 | `avatarSrc` | `string` | – | |
 | `badge` | `ReactNode` | – | Shown after the name on the same line, for what the user is here: a `Badge` with their role or plan. The name gives way to it (it truncates), the badge never shrinks. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ### UserMenu.Items
 

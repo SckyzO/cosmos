@@ -52,6 +52,7 @@ export type AvatarUploaderProps = AvatarUploaderHandlers & {
   maxSizeMB?: number;
   /** File picker accept attribute. Default `image/*`. */
   accept?: string;
+  /** Disables the buttons that pick and remove the image, as `loading` does. */
   disabled?: boolean;
   /** The texts it writes, over `LabelsProvider`'s `avatarUploader` and the English defaults. */
   labels?: Partial<AvatarUploaderLabels>;
