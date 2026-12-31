@@ -292,14 +292,15 @@ const markers: NodeGridMarker[] = [
   own that does not take `nameDetail` leaves it unsaid.
 - `nodeGridStateClass(state)` returns the classes of a state's look: the fill of its intent for
   each theme, the stripes of `hatched`, the lower half of `half`, the border of `hollow`, the
-  dashes of `dashed`. The grid paints its marks with them, so a bar or a swatch of yours that shows
-  the same states takes the same colors from one place:
+  dashes of `dashed`. The grid draws its marks, its legend and its markers with them, so a bar or a
+  swatch of yours that shows the same states takes the same colors from one place:
   `<span className={clsx('h-2', nodeGridStateClass(drained))} />`. They paint the color only: the
-  size and the shape are yours, and a dashed swatch is drawn smaller by the app, as the grid does.
+  size and the shape are yours, and a dashed square is drawn smaller by the app, as the grid does.
   Where the color is the data, add `forced-color-adjust-none`, as the grid does. A swatch you turn
   into a diamond takes `[--node-grid-hatch-angle:90deg]` and `[--node-grid-half-angle:135deg]`, so
-  the stripes and the half line land as on the other shapes. For a mark with its size and its
-  shape, use [`StateMark`](#state-mark).
+  the stripes and the half line land as on the other shapes. The grid cuts the dashes of a circle
+  and of a diamond itself, the same in every browser, which these classes do not. For a mark, with
+  its size and its shape, use [`StateMark`](#state-mark).
 - To let the people who read the map choose how each state looks, a settings page puts a
   [`MarkStylePicker`](forms.md#mark-style-picker) next to each state: its value,
   `{ intent, fill, shape }`, spreads into the state as it is (`{ id, label, ...style }`).

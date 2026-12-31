@@ -73,7 +73,8 @@ export type NodeGridIntent =
 
 /**
  * How a mark is filled: with its color, with stripes of it, its lower half, or not at all, inside a
- * border of it, solid (`hollow`) or dashed and smaller (`dashed`).
+ * border of it, solid (`hollow`) or dashed (`dashed`). A dashed square and a dashed circle are
+ * smaller; a dashed diamond keeps the same 10px side, without its corners.
  */
 export type NodeGridFill = 'solid' | 'hatched' | 'half' | 'hollow' | 'dashed';
 
