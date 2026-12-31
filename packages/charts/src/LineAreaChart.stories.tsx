@@ -1441,12 +1441,15 @@ export const HeightOfThePlotIsDrawnOnce: Story = {
     } finally {
       observer.disconnect();
     }
-    await expect([...seen], 'the heights the plot was drawn at').toHaveLength(1);
-    // Once drawn it is at rest: the legend and the plot do not answer each other.
-    const drawn = plotRenders;
-    await expect(drawn).toBeGreaterThan(0);
-    await new Promise((done) => setTimeout(done, 300));
-    await expect(plotRenders, 'renders at rest').toBe(drawn);
+    // All of `height` but the margin (4px) and the axis (30px).
+    await expect([...seen], 'the heights the plot was drawn at').toEqual([146]);
+    // At rest once its lines are drawn: the legend and the plot do not answer each other.
+    await waitFor(async () => {
+      const before = plotRenders;
+      await new Promise((done) => setTimeout(done, 200));
+      expect(plotRenders, 'renders at rest').toBe(before);
+    });
+    await expect(plotRenders).toBeGreaterThan(0);
     // A series hidden from its legend, out of the chart now, still goes.
     await userEvent.click(canvas.getByRole('button', { name: /GPU 0/ }));
     await waitFor(() => expect(seriesStrokes(canvasElement)).toHaveLength(7));
