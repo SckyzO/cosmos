@@ -22,7 +22,7 @@ import { Blockquote } from '@sckyzo/cosmos-react';
 | `align` | `'start'`, `'center'`, `'end'` | `'start'` | Alignment of the text, and of what the `variant` adds: the icon, the author. |
 | `author` | `ReactNode` | – | The author or the source, under the quote. Only drawn by `testimonial`. |
 | `role` | `ReactNode` | – | The author's role or company, under `author`. Only drawn by `testimonial`. |
-| `authorAvatar` | `string` | – | URL of the author's picture. Only drawn by `testimonial`; nothing takes its place if it fails. |
+| `authorAvatar` | `string` | – | URL of the author's picture. Only drawn by `testimonial`. When it fails to load, the initials of `author` take its place, or a `?` when `author` is not a string. |
 | `className` | `string` | – | Classes added to the root element. |
 
 ## DescriptionList
