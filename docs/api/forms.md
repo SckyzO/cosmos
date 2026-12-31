@@ -573,7 +573,7 @@ import { Dropzone } from '@sckyzo/cosmos-react';
 | `error` | `string` | – | Error message under the zone, with a red border. It takes the place of the zone's own message about a file it turned down. |
 | `multiple` | `boolean` | `false` | Accepts several files, and adds the new ones to the list. Without it the zone keeps one file, and a new one replaces it. |
 | `accept` | `string` | – | The types accepted, as in a file input: MIME types and extensions separated by commas (`image/*,.pdf`). Checked on a drop too. Any file when omitted. |
-| `disabled` | `boolean` | `false` | Dims the zone, which then opens no file dialog, takes no drop and leaves the tab order. |
+| `disabled` | `boolean` | `false` | Dims the zone, which then opens no file dialog, takes no drop and leaves the tab order. The files listed stay, and their remove buttons are disabled. |
 | `onChange` | `(files: File[]) => void` | – | Called with the new list of accepted files. |
 | `value` | `File[]` | – | Controlled file list. |
 | `onFilesAdded` | `(files: File[]) => void` | – | Called with only the files just accepted, in the order they came, so the host can start uploading them. `onChange` and `value` are unchanged: they carry the whole list. Not called when nothing was accepted. |

@@ -1,6 +1,7 @@
 import { clsx } from 'clsx';
 import { Quote } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Avatar } from '../ui/Avatar';
 
 export type BlockquoteVariant = 'plain' | 'solid' | 'icon' | 'testimonial';
 export type BlockquoteSize = 'sm' | 'md' | 'lg';
@@ -25,7 +26,10 @@ export type BlockquoteProps = {
   author?: ReactNode;
   /** The author's role or company, under `author`. Only drawn by `testimonial`. */
   role?: ReactNode;
-  /** URL of the author's picture. Only drawn by `testimonial`; nothing takes its place if it fails. */
+  /**
+   * URL of the author's picture. Only drawn by `testimonial`. When it fails to load, the initials
+   * of `author` take its place, or a `?` when `author` is not a string.
+   */
   authorAvatar?: string;
   className?: string;
 };
@@ -94,11 +98,14 @@ export const Blockquote = ({
             )}
           >
             {authorAvatar && (
-              <img
-                src={authorAvatar}
-                alt=""
-                className="h-10 w-10 shrink-0 rounded-full object-cover"
-              />
+              // The author is written next to it.
+              <span aria-hidden className="inline-flex shrink-0">
+                <Avatar
+                  src={authorAvatar}
+                  name={typeof author === 'string' ? author : undefined}
+                  alt=""
+                />
+              </span>
             )}
             <div className={clsx(align === 'center' && 'text-center')}>
               {author && (
