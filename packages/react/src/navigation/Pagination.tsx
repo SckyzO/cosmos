@@ -148,7 +148,7 @@ export const Pagination = ({
         'group/pager flex items-center gap-3 data-measuring:*:w-max data-measuring:*:max-w-none data-measuring:*:shrink-0',
         infoNode
           ? // Stacked, the attribute's variant outweighs `sm:flex-row`, whatever their order.
-            'flex-col sm:flex-row sm:justify-between sm:data-stacked:flex-col'
+            'flex-col sm:flex-row sm:justify-between sm:data-stacked:flex-col sm:data-stacked:justify-start'
           : onShowAllChange
             ? 'justify-between'
             : 'justify-center',

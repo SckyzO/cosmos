@@ -695,6 +695,49 @@ export const FollowsItsBox: Story = {
   },
 };
 
+/** A box that only gets taller, as around a list that grows, is not measured again. */
+export const MeasuresOnlyWidths: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: crowded,
+  render: (args) => (
+    <div data-testid="box" style={{ width: 600, height: 100 }}>
+      <Pagination {...args} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const box = canvas.getByTestId('box');
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 200));
+    await settle();
+    // A measure takes the nav's attributes off and puts them back.
+    let seen = 0;
+    const measures = new MutationObserver((records) => (seen += records.length));
+    measures.observe(canvas.getByRole('navigation'), { attributes: true });
+    box.style.height = '300px';
+    await settle();
+    await expect(seen).toBe(0);
+    box.style.width = '500px';
+    await waitFor(() => expect(seen).toBeGreaterThan(0));
+    measures.disconnect();
+  },
+};
+
+/** Stretched by a taller neighbour, the info and the controls stay together. */
+export const StackedStaysTogether: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: crowded,
+  render: (args) => (
+    <div className="flex h-60" style={{ width: 448 }}>
+      <Pagination {...args} className="flex-1" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const info = canvas.getByText(/^Showing/).getBoundingClientRect();
+    const next = canvas.getByRole('button', { name: 'Next page' }).getBoundingClientRect();
+    await expect(next.top - info.bottom).toBeGreaterThan(0);
+    await expect(next.top - info.bottom).toBeLessThan(20);
+  },
+};
+
 /** The page button that had the focus gives way to the short form: Next takes the focus. */
 export const FocusSurvivesTheShortForm: Story = {
   tags: ['!dev', '!autodocs'],

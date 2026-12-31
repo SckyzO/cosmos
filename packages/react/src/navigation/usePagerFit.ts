@@ -44,7 +44,9 @@ const measureFit = (nav: HTMLElement, pages: HTMLElement | null): PagerFit => {
  * Neither is a fixed width: they depend on the number of pages, the texts, the font and the
  * controls the app adds. Measured before the first paint, after each render, and when the nav, one
  * of its parts or any box around it changes size: in a box that sizes to its content, the short
- * form keeps that box small, and only a box further out tells that there is room again. `hasInfo`
+ * form keeps that box small, and only a box further out tells that there is room again. Room that a
+ * neighbour gives back in such a box is seen at the next render: give the box a width (`flex-1`) for
+ * it to be seen at once. `hasInfo`
  * says whether the info is there, a part that may come after the first render. A server render and a browser without `ResizeObserver` start from the full
  * layout.
  *
@@ -74,7 +76,15 @@ export const usePagerFit = (
     // In the next frame: the new layout changes the sizes being reported, which the browser would
     // log as an error ("ResizeObserver loop completed with undelivered notifications").
     let frame = 0;
-    const observer = new ResizeObserver(() => {
+    // Only a width counts: a list that grows on the page changes the height of the boxes around.
+    const widths = new Map<Element, number>();
+    const observer = new ResizeObserver((entries) => {
+      let changed = false;
+      for (const { target, contentRect } of entries) {
+        if (widths.get(target) !== contentRect.width) changed = true;
+        widths.set(target, contentRect.width);
+      }
+      if (!changed) return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(update);
     });
