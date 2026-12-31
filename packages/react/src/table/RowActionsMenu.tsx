@@ -16,8 +16,11 @@ export type RowActionsMenuProps = {
   align?: 'start' | 'end';
   /** Tailwind width class of the menu. Default `w-48`. */
   width?: string;
+  /** Whether the menu is open, when controlled. */
   open?: boolean;
+  /** Whether the menu is open at first, when uncontrolled. */
   defaultOpen?: boolean;
+  /** Called with the open state to move to. */
   onOpenChange?: (open: boolean) => void;
   /** `Menu.Item`s, `Menu.Group`s and `Menu.Separator`s. A destructive one takes `intent="danger"`. */
   children: ReactNode;

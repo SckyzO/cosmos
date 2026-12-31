@@ -19,6 +19,7 @@ export type DonutChartProps = ChartProps &
   ChartLoadingProps &
   ChartHeightProps &
   ChartLegendProps & {
+    /** The value of each slice, drawn as its share of their sum. */
     series: number[];
     /** The name of each slice, in the order of `series`. */
     names: string[];

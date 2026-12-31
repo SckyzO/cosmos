@@ -42,7 +42,9 @@ export type BarChartProps = ChartProps &
   ChartLegendProps &
   ChartAxisTitleProps &
   ChartReferenceProps & {
+    /** The bars of each series: one value per category, in the order of `categories`. */
     series: { name: string; data: number[] }[];
+    /** The names along the category axis, where a long one is cut; the tooltip has it in full. */
     categories: (string | number)[];
     /** `vertical` (default) draws bars upward; `horizontal` draws them rightward. */
     orientation?: BarChartOrientation;

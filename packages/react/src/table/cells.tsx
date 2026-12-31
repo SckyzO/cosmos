@@ -61,6 +61,7 @@ export const TableIdentityCell = ({
 // ── Identifier ───────────────────────────────────────────────────────────────
 
 export type TableIdCellProps = {
+  /** The identifier, in full in the tooltip of the cell. */
   children: string;
   /** Tailwind max-width class. */
   className?: string;
@@ -84,6 +85,7 @@ export const TableIdCell = ({ children, className }: TableIdCellProps) => (
 const CLAMP = { 1: 'truncate', 2: 'line-clamp-2', 3: 'line-clamp-3' } as const;
 
 export type TableDescriptionCellProps = {
+  /** The text, in full in the tooltip of the cell. */
   children: string;
   /** How many lines show before the text is cut. Default 1. */
   lines?: keyof typeof CLAMP;
@@ -108,6 +110,7 @@ export const TableDescriptionCell = ({
 // ── Amount ───────────────────────────────────────────────────────────────────
 
 export type TableAmountCellProps = {
+  /** The amount: a gain above 0, a loss under it. */
   value: number;
   /** ISO 4217 code (`'EUR'`): formats the value as a price. Without it, as a plain number. */
   currency?: string;

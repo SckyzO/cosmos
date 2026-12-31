@@ -12,7 +12,9 @@ import { RadialGauge } from './core/RadialGauge';
 import type { ChartProps } from './types';
 
 export type GradientRadialProps = ChartProps & {
+  /** The value, written in the center, and drawn as an arc from `min` to `max`. */
   value: number;
+  /** Text under the value, which also names the gauge. Default `labels.label`, "Score". */
   label?: string;
   /** Color the arc starts from, fading to the theme's success color. Default: the accent. */
   color?: string;

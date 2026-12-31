@@ -26,11 +26,15 @@ import type { ChartLoadingProps, ChartProps } from './types';
 export type CalendarDay = {
   /** The date, `YYYY-MM-DD`. A day listed twice adds up; anything else is ignored. */
   day: string;
+  /**
+   * The value of the day: the higher, the deeper the color of its square, in four steps. Zero and less have none.
+   */
   value: number;
 };
 
 export type CalendarChartProps = Omit<ChartProps, 'children' | 'height'> &
   ChartLoadingProps & {
+    /** The days that have a value, in any order. The others read 0. */
     data: CalendarDay[];
     /**
      * First day shown, `YYYY-MM-DD`. Default: the first day of the earliest

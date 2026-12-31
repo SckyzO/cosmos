@@ -7,7 +7,9 @@ import { RadialGauge } from './core/RadialGauge';
 import type { ChartProps } from './types';
 
 export type StrokedGaugeProps = ChartProps & {
+  /** The value, written in the center, and drawn as an arc from `min` to `max`. */
   value: number;
+  /** Text under the value, which also names the gauge. None when omitted. */
   label?: string;
   /** Color of the arc. Default: the accent. */
   color?: string;

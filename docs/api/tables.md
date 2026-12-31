@@ -56,11 +56,11 @@ import { ColumnFilterDropdown } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `values` | `string[]` | **required** | |
-| `selected` | `Set<string>` | **required** | |
-| `searchable` | `boolean` | `true` | |
-| `onToggle` | `(value: string) => void` | **required** | |
-| `onClear` | `() => void` | **required** | |
+| `values` | `string[]` | **required** | The values offered, one checkbox each, in this order. |
+| `selected` | `Set<string>` | **required** | The values checked. The app holds them. |
+| `searchable` | `boolean` | `true` | A search field above the list, which narrows it to the values that contain the text. It takes the focus. |
+| `onToggle` | `(value: string) => void` | **required** | Called with the value to check or uncheck. |
+| `onClear` | `() => void` | **required** | Called by the button that unchecks every value. It is there once one is checked. |
 | `labels` | `Partial<ColumnFilterDropdownLabels>` | – | The texts it writes, over `LabelsProvider`'s `columnFilterDropdown` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
 
@@ -82,16 +82,16 @@ import { ColumnHeader } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `ReactNode` | **required** | |
-| `align` | `'start'`, `'end'`, `'center'` | `'start'` | |
-| `sortable` | `boolean` | – | |
-| `filterable` | `boolean` | – | |
+| `label` | `ReactNode` | **required** | The text of the header. The filter button is named after it when it is a string. |
+| `align` | `'start'`, `'end'`, `'center'` | `'start'` | Alignment of the header: give it the one of the cells under it. |
+| `sortable` | `boolean` | – | Makes the label a button that calls `onSortToggle`, with the arrow of `sortDir`. |
+| `filterable` | `boolean` | – | Adds the filter button, once `filterValues` has a value. |
 | `sortDir` | `'asc'`, `'desc'`, `null` | `null` | Current sort direction for this column, or null if not active. |
-| `onSortToggle` | `() => void` | – | |
+| `onSortToggle` | `() => void` | – | Called when the label of a `sortable` column is pressed. The app sorts, and gives the new `sortDir`. |
 | `filterValues` | `string[]` | `[]` | Filter popover state — values, selected set, callbacks. |
-| `filterSelected` | `Set<string>` | – | |
-| `onFilterToggle` | `(v: string) => void` | – | |
-| `onFilterClear` | `() => void` | – | |
+| `filterSelected` | `Set<string>` | – | The values checked, whose count is written next to the filter icon. None when omitted. |
+| `onFilterToggle` | `(v: string) => void` | – | Called with the value to check or uncheck. The filter does not open without it and `onFilterClear`. |
+| `onFilterClear` | `() => void` | – | Called by the button that unchecks every value. |
 | `density` | `'compact'`, `'default'`, `'comfortable'` | – | Cell padding, matching the `density` of the table it heads. Default: the page's. |
 | `labels` | `Partial<ColumnHeaderLabels>` | – | The texts it writes, over `LabelsProvider`'s `columnHeader` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
@@ -430,9 +430,9 @@ import { RowActionsMenu } from '@sckyzo/cosmos-react';
 | `labels` | `Partial<RowActionsMenuLabels>` | – | The texts it writes, over `LabelsProvider`'s `rowActionsMenu` and the English defaults. |
 | `align` | `'start'`, `'end'` | `'end'` | Edge of the trigger the menu lines up with. Default `end`: the column is the table's last. |
 | `width` | `string` | `'w-48'` | Tailwind width class of the menu. Default `w-48`. |
-| `open` | `boolean` | – | |
-| `defaultOpen` | `boolean` | – | |
-| `onOpenChange` | `(open: boolean) => void` | – | |
+| `open` | `boolean` | – | Whether the menu is open, when controlled. |
+| `defaultOpen` | `boolean` | – | Whether the menu is open at first, when uncontrolled. |
+| `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
 | `children` | `ReactNode` | **required** | `Menu.Item`s, `Menu.Group`s and `Menu.Separator`s. A destructive one takes `intent="danger"`. |
 
 Types: [`RowActionsMenuLabels`](#rowactionsmenulabels-type).
@@ -486,7 +486,7 @@ import { TableAmountCell } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `number` | **required** | |
+| `value` | `number` | **required** | The amount: a gain above 0, a loss under it. |
 | `currency` | `string` | – | ISO 4217 code (`'EUR'`): formats the value as a price. Without it, as a plain number. |
 | `locale` | `string` | – | BCP 47 locale of the number. Default: the user's. |
 | `format` | `(value: number) => string` | – | Formats the value yourself, in place of `currency` and `locale`. |
@@ -551,7 +551,7 @@ import { TableDescriptionCell } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `string` | **required** | |
+| `children` | `string` | **required** | The text, in full in the tooltip of the cell. |
 | `lines` | `1`, `2`, `3` | `1` | How many lines show before the text is cut. Default 1. |
 | `className` | `string` | `max-w-sm`\* | Tailwind max-width class. Default `max-w-sm`. |
 
@@ -618,7 +618,7 @@ import { TableIdCell } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `string` | **required** | |
+| `children` | `string` | **required** | The identifier, in full in the tooltip of the cell. |
 | `className` | `string` | – | Tailwind max-width class. |
 
 ## TableIdentityCell

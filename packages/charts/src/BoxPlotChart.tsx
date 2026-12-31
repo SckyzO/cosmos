@@ -48,6 +48,7 @@ export type BoxPlotChartProps = ChartProps &
   ChartReferenceProps & {
     /** One summary per category, in the order of `categories`. */
     series: { name: string; data: BoxPlotSummary[] }[];
+    /** The names along the category axis, where a long one is cut; the tooltip has it in full. */
     categories: string[];
     /** `vertical` (default) draws boxes upward; `horizontal` draws them rightward. */
     orientation?: BoxPlotChartOrientation;

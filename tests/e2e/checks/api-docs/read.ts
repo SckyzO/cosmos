@@ -26,6 +26,8 @@ export type ApiProp = {
   description: string;
   /** What the code tells of a prop its comment says nothing of; render.ts puts it into words. */
   told?: ApiTold;
+  /** Where a prop of ours is declared (`packages/react/src/ui/Tag.tsx:13`) when nothing describes it. */
+  undescribed?: string;
 };
 
 /**
@@ -557,6 +559,12 @@ export const readApi = (
 
   type Tell = (symbol: ts.Symbol) => ApiTold | undefined;
 
+  const lineOf = (declaration: ts.Declaration) => {
+    const file = declaration.getSourceFile();
+    const { line } = file.getLineAndCharacterOfPosition(declaration.getStart());
+    return `${file.fileName.replace(root, '')}:${line + 1}`;
+  };
+
   const propOf = (
     symbol: ts.Symbol,
     defaults: Map<string, string | undefined>,
@@ -581,6 +589,7 @@ export const readApi = (
             )
             .replace(/ \| undefined$/, ''),
         };
+    const told = own && !description ? tell?.(symbol) : undefined;
     return {
       name: symbol.name,
       required: !(symbol.flags & ts.SymbolFlags.Optional),
@@ -588,7 +597,8 @@ export const readApi = (
       default: defaults.get(symbol.name) ?? documentedDefault(description, type),
       fromComment: !defaults.get(symbol.name),
       description,
-      told: own && !description ? tell?.(symbol) : undefined,
+      told,
+      undescribed: own && !description && !told ? lineOf(declaration) : undefined,
     };
   };
 
@@ -1024,6 +1034,21 @@ const entriesOf = (root: string, name: string) => {
       `${manifest.name}${path.slice(1)}`,
       `${folder}src/${path === '.' ? '' : path.slice(2) + '/'}index.ts`,
     ]);
+};
+
+/** Our props that neither a comment nor the code describes, once each, with where to write one. */
+export const undescribedProps = (components: ApiComponent[]): string[] => {
+  const places = new Map<string, string>();
+  const add = (owner: string, { shared, forms }: ApiProps) => {
+    for (const { name, undescribed } of [...shared, ...forms.flatMap((form) => form.props)])
+      if (undescribed && !places.has(undescribed)) places.set(undescribed, `${owner}.${name}`);
+  };
+  for (const { name, props, parts, types } of components) {
+    add(name, props);
+    for (const part of parts) add(part.name, part.props);
+    for (const type of types) if (type.members) add(type.name, type.members);
+  }
+  return [...places].map(([place, prop]) => `${prop} (${place})`);
 };
 
 /** The components of the repository at `root`, which ends with a slash. */

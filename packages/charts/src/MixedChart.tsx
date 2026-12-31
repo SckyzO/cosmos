@@ -36,9 +36,11 @@ import type {
 export type MixedChartAxis = 'left' | 'right';
 
 export type MixedChartSeries = {
+  /** Its name in the tooltip and the legend. */
   name: string;
   /** `column` draws bars, `line` draws a line over them, `area` fills under a line, behind the bars. */
   type: 'line' | 'column' | 'area';
+  /** One value per category, in the order of `categories`. */
   data: number[];
   /** The y axis the series is read on. Any `right` series adds a second axis. Default `left`. */
   axis?: MixedChartAxis;
@@ -52,6 +54,7 @@ export type MixedChartProps = ChartProps &
   ChartReferenceProps & {
     /** Lines and columns on one category axis. */
     series: MixedChartSeries[];
+    /** The names along the horizontal axis, where a long one is cut; the tooltip has it in full. */
     categories: (string | number)[];
     /** Override the default Cosmos palette. */
     colors?: string[];
