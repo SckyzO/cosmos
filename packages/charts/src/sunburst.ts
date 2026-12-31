@@ -3,9 +3,14 @@
 // it runs in plain Node.
 
 export type SunburstNode = {
+  /** The text of the arc, and its name in the tooltip. */
   name: string;
   /** The value of a node with no children. A node with children takes the sum of theirs. */
   value?: number;
+  /**
+   * The nodes of the next ring, which share the arc of this one. None: the node is the last of its
+   * branch.
+   */
   children?: SunburstNode[];
 };
 

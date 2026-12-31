@@ -23,6 +23,7 @@ export type HeatmapColorRange = {
   from: number;
   /** Highest value of the range, inclusive. A value on a shared bound takes the later range. */
   to: number;
+  /** A CSS color, for the cells of the range and its mark in the legend. */
   color: string;
   /** Legend label. Default: `from – to`, formatted with `formatValue`. */
   name?: string;
@@ -34,6 +35,7 @@ export type HeatmapChartProps = Omit<ChartProps, 'children'> &
   ChartAxisTitleProps & {
     /** One row per series, drawn top to bottom; one value per category. */
     series: { name: string; data: number[] }[];
+    /** The columns, from the start: the category of each value of a series, in the same order. */
     categories: (string | number)[];
     /**
      * Color steps, low to high, spread over the data range in buckets with

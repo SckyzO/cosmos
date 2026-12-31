@@ -15,10 +15,16 @@ import { useChartLabels } from './core/labelsContext';
 import { textOn } from './core/readable';
 import type { ChartLoadingProps, ChartProps } from './types';
 
-export type TreemapDatum = { x: string; y: number };
+export type TreemapDatum = {
+  /** The name of the tile. Two tiles of one name share a color. */
+  x: string;
+  /** Its value, which its area is in proportion to. Zero and less draw no tile. */
+  y: number;
+};
 
 export type TreemapChartProps = ChartProps &
   ChartLoadingProps & {
+    /** The tiles. Several series are drawn as groups, each under its `name`. */
     series: { name?: string; data: TreemapDatum[] }[];
     /**
      * Override the default Cosmos palette. Tiles are colored by name, in the

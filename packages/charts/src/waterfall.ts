@@ -2,6 +2,7 @@
 // the text that names it. No DOM and no colors, so it runs in plain Node.
 
 export type WaterfallDatum = {
+  /** The text of the bar on the category axis, cut there past 14 characters. */
   label: string;
   /** A step: the signed change. A total: sets the running total to it (an opening balance). */
   value?: number;
