@@ -336,8 +336,8 @@ const CarouselThumbnails = ({ children, className }: CarouselThumbnailsProps) =>
       ref={strip}
       role="group"
       aria-label={labels.thumbnails}
-      // The padding leaves room for the selected ring and its halo, which the scroll container
-      // would clip.
+      // The padding leaves room for the ring of the current or the focused thumbnail, which the
+      // scroll container would clip.
       className={clsx(
         'mt-3 flex gap-2 overflow-x-auto p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
         className
@@ -354,8 +354,9 @@ const CarouselThumbnails = ({ children, className }: CarouselThumbnailsProps) =>
             onClick={() => scrollTo(i)}
             className={clsx(
               'focus-visible:focus-indicator h-14 w-19 shrink-0 overflow-hidden rounded-lg transition-opacity [&_img]:h-full [&_img]:w-full [&_img]:object-cover',
+              // The accent ring of keyboard focus takes the place of the current one's.
               active
-                ? 'ring-brand-500 ring-2 ring-offset-2 ring-offset-[var(--color-bg-panel)]'
+                ? 'ring-(color:--color-text-primary) ring-offset-2 ring-offset-[var(--color-bg-panel)] not-focus-visible:ring-2'
                 : 'opacity-70 hover:opacity-100'
             )}
           >
