@@ -1,0 +1,552 @@
+# Navigation: props
+
+<!-- Written by `make api-docs` from the TypeScript sources. Do not edit. -->
+
+The props of the components of the Navigation group. [All the groups](README.md).
+
+A default is read in the code. One with a `*` is given by the comment of the prop alone.
+
+## Breadcrumb
+
+Navigable path: Site → Room → Aisle → Rack → Device.
+
+Each item except the last is clickable. Last item renders as plain text
+(the current page). Use icons for the most important items in the path,
+or `homeIcon` for the Home icon of a page header. In a box too narrow for the
+trail, the labels shrink and end with an ellipsis; below `sm`, the trail first
+folds the crumbs after the first into the "…" menu, as few as it needs, so the
+first crumb and the current page read whole.
+
+```tsx
+import { Breadcrumb } from '@sckyzo/cosmos-react';
+```
+
+[Navigation/Breadcrumb in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/navigation-breadcrumb--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `BreadcrumbItem[]` | **required** | |
+| `separator` | `BreadcrumbSeparator` | `'chevron'` | Visual separator between items. Default `'chevron'`. Pass any ReactNode for full custom. |
+| `homeIcon` | `boolean` | `false` | Put a Home icon on the first item (the usual page-header path). It is named "Home" for assistive technology, so a first item labelled "Home" reads twice: label it otherwise (a site name). An `icon` set on that item wins. |
+| `aria-label` | `string` | `labels.landmark`\* | Name of the navigation landmark. Default `labels.landmark`, `'Breadcrumb'`. A page that holds several breadcrumbs gives each its own, or a screen reader cannot tell them apart. |
+| `labels` | `Partial<BreadcrumbLabels>` | – | The texts the trail writes, over `LabelsProvider`'s `breadcrumb` and the English defaults. |
+| `maxItems` | `number` | – | Most crumbs shown at once (at least 2). A longer trail keeps its first crumb and its last `maxItems - 1`, and the ones in between collapse into a "…" menu that links to them. Default: all of them, except below `sm`, where a trail that doesn't fit its box folds as few crumbs after the first as it needs for every label to read whole. Set, it applies at every width. |
+| `className` | `string` | – | |
+
+Types: [`BreadcrumbItem`](#breadcrumbitem-type), [`BreadcrumbSeparator`](#breadcrumbseparator-type), [`BreadcrumbLabels`](#breadcrumblabels-type).
+
+### BreadcrumbItem (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | **required** | |
+| `icon` | `ComponentType<{ className?: string; }>` | – | Optional icon (lucide-react component) |
+| `href` | `string` | – | Link target — last item is rendered as plain text (no link) regardless |
+| `onClick` | `() => void` | – | Or click handler |
+
+### BreadcrumbSeparator (type)
+
+```ts
+type BreadcrumbSeparator = 'chevron' | 'slash' | 'dot' | ReactNode;
+```
+
+### BreadcrumbLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `landmark` | `string` | `'Breadcrumb'` | Name of the navigation landmark when the host passes no `aria-label`. Default `Breadcrumb`. |
+| `home` | `string` | `'Home'` | Name of the Home icon `homeIcon` puts on the first crumb. Default `Home`. |
+| `showHidden` | `(count: number) => string` | `Show 2 more pages` | Name of the "…" button that holds the folded crumbs. Default `Show 2 more pages`. |
+| `hiddenMenu` | `string` | `'Hidden pages'` | Name of the menu of folded crumbs. Default `Hidden pages`. |
+
+## LinkProvider
+
+Makes the components' links go through the app's router. Mount it once, at the
+root. The links of `Sidebar`, `Navbar`, `Breadcrumb`, `Menu`, `Link`, `Tag`, `DataTable` rows,
+`Row` and the other components that take an `href` then render `component` in place of `<a>`:
+a click navigates without reloading the page, and middle-click and "Open in a new tab" keep
+working, since the element is still a real link.
+
+```tsx
+// Next.js: its Link takes `href` as it is.
+import NextLink from 'next/link';
+<LinkProvider component={NextLink}>{app}</LinkProvider>
+
+// React Router: its Link wants `to`.
+import { Link } from 'react-router';
+const AppLink = ({ href, ...props }: LinkComponentProps) => <Link to={href} {...props} />;
+<LinkProvider component={AppLink}>{app}</LinkProvider>
+```
+
+Without a provider every link is a plain `<a>`, as before. These stay a plain `<a>` under one:
+a link with `target="_blank"`, a link with no `href` or a bare `#`, and the links in chat
+messages (user content). A nested provider replaces the outer one for its subtree, to send one
+part of the page through another component.
+
+`cosmos-react` imports no router: the adapter is yours. Keep it a plain pass-through (`ref`,
+`className`, `onClick` and the `aria-*` and `data-*` attributes must reach the element), as a
+component that reads them from its link, `DataTable` for one, relies on it. Define it once, at
+module level: a function made on each render is a new component type, and every link remounts.
+
+```tsx
+import { LinkProvider } from '@sckyzo/cosmos-react';
+```
+
+[Navigation/LinkProvider in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/navigation-linkprovider--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `component` | `LinkComponent` | **required** | The component every internal link renders through, instead of `<a>`. It gets the props the `<a>` would have had (see `LinkComponentProps`), `ref` included: pass them all on. |
+| `children` | `ReactNode` | **required** | |
+
+Types: [`LinkComponent`](#linkcomponent-type), [`LinkComponentProps`](#linkcomponentprops-type).
+
+### LinkComponent (type)
+
+A component that renders an internal link: your router's `Link`, or a thin adapter around it.
+
+```ts
+type LinkComponent = ComponentType<LinkComponentProps>;
+```
+
+### LinkComponentProps (type)
+
+What a `LinkProvider`'s `component` receives: every prop the Cosmos component would have put on
+its `<a>`, with `href` always set. That is `className`, `children` and `ref`, the `aria-*` and
+`data-*` attributes, and `onClick`, `id`, `title`, `tabIndex`, `rel`, `target`… when the
+component sets them. Pass them on to the element you render.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `href` | `string` | **required** | |
+
+Also takes the other props of `<a>`.
+
+## Navbar
+
+```tsx
+import { Navbar } from '@sckyzo/cosmos-react';
+```
+
+[Navigation/Navbar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/navigation-navbar--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | **required** | |
+| `theme` | `'light'`, `'dark'` | `'light'` | `light` follows the page theme (white, gray-800 in the dark themes); `dark` stays dark in every theme. Also the default theme of the parts. Default `light`. |
+| `maxWidth` | `'none'`, `'7xl'` | `'7xl'` | Constrain inner content to a max width container. Default `7xl`. |
+| `heightClassName` | `string` | `'h-16'` | Override the inner row height. Default `h-16` (64px). |
+| `labels` | `Partial<NavbarLabels>` | – | The texts its parts write ("More", the mobile button's name), over `LabelsProvider`'s `navbar` and the English defaults. |
+| `ref` | `Ref<HTMLElement>` | – | |
+| `className` | `string` | – | |
+
+Also takes the other props of `<nav>`.
+
+Types: [`NavbarLabels`](#navbarlabels-type).
+
+### Navbar.Brand
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `className` | `string` | – | |
+| `children` | `ReactNode` | – | |
+
+Also takes the other props of `<div>`.
+
+### Navbar.Items
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `className` | `string` | – | |
+| `children` | `ReactNode` | – | |
+
+Also takes the other props of `<div>`.
+
+### Navbar.Item
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `active` | `boolean` | `false` | |
+| `theme` | `'light'`, `'dark'` | – | Defaults to the theme of the parent `<Navbar>`. |
+| `className` | `string` | – | |
+| `children` | `ReactNode` | – | |
+
+Also takes the other props of `<a>`.
+
+### Navbar.Menu
+
+A dropdown group of links in a `Navbar`: a trigger with a chevron that opens a `Menu` (the
+menu button pattern: Enter, Space and the arrows open it, the arrows move between the links,
+Escape closes it and gives the focus back to the trigger, Tab leaves it).
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | **required** | Text of the trigger. It also names the group in the "More" menu when the bar is full. |
+| `active` | `boolean` | `false` | Marks the group as holding the current page, the way `Navbar.Item`'s `active` marks a page. Mark the current link itself with `aria-current="page"`. |
+| `theme` | `'light'`, `'dark'` | – | Defaults to the theme of the parent `<Navbar>`. |
+| `open` | `boolean` | – | Open state, when controlled. |
+| `defaultOpen` | `boolean` | `false`\* | Initial open state, when uncontrolled. Default `false`. |
+| `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
+| `align` | `'start'`, `'end'` | `'start'` | Edge of the trigger the panel lines up with. Default `start`. |
+| `width` | `string` | `w-56`\* | Tailwind width class of the panel. Default `w-56` (224px). |
+| `className` | `string` | – | |
+| `children` | `ReactNode` | **required** | The links: `Menu.Item` with an `href`, `Menu.Group`, `Menu.Separator`. |
+
+### Navbar.Actions
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `className` | `string` | – | |
+| `children` | `ReactNode` | – | |
+
+Also takes the other props of `<div>`.
+
+### Navbar.MobileMenuButton
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `theme` | `'light'`, `'dark'` | – | Defaults to the theme of the parent `<Navbar>`. |
+| `className` | `string` | – | |
+| `children` | `ReactNode` | – | |
+
+Also takes the other props of `<button>`.
+
+### NavbarLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `more` | `string` | `'More'` | The menu that takes the items that do not fit. Default `More`. |
+| `toggleMenu` | `string` | `'Toggle menu'` | Name of `Navbar.MobileMenuButton`. Default `Toggle menu`. |
+
+## Pagination
+
+```tsx
+import { Pagination } from '@sckyzo/cosmos-react';
+```
+
+[Navigation/Pagination in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/navigation-pagination--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `page` | `number` | – | 1-indexed current page, when controlled. |
+| `defaultPage` | `number` | `1` | 1-indexed first page, when uncontrolled. Default `1`. |
+| `totalPages` | `number` | **required** | |
+| `onPageChange` | `(page: number) => void` | – | Called with the page to go to. |
+| `showInfo` | `boolean` | `false` | Render "Showing X to Y of Z". Requires `pageSize` + `total`. |
+| `pageSize` | `number` | – | |
+| `total` | `number` | – | |
+| `variant` | `'text'`, `'compact'` | `'text'` | `text` (default) shows numbered buttons, or "Page X / Y" below `sm` and where they do not fit. `compact` shows chevrons + "Page X of Y". |
+| `size` | `'sm'`, `'md'` | `'sm'` | |
+| `prevNextLabel` | `'icon'`, `'text'` | `'icon'` | How Previous and Next read. `icon` (default) is a chevron alone; `text` adds the word beside the chevron ("‹ Previous", "Next ›"), for a long list or readers who don't take a chevron for a direction. The accessible names stay "Previous page" and "Next page", and the words stay in the short form. The buttons of `showEdges` keep their icon. |
+| `showEdges` | `boolean` | `false` | Add "First page" and "Last page" buttons around Previous and Next, for long lists. They stay in the short form, as Previous and Next do. Default `false`. |
+| `showAll` | `boolean` | `false` | Show every result on one page instead of paginating: the page buttons go away and the info reads "Showing all N results". Controlled only; pair it with `onShowAllChange`, which also adds the "Show all" / "Show paginated" button. |
+| `onShowAllChange` | `(showAll: boolean) => void` | – | Called with the mode to switch to. |
+| `controls` | `ReactNode` | – | A control that belongs with the paging ones (a rows-per-page select), shown before "Show all" and the page buttons. The group wraps when the row is too narrow for all of them. |
+| `aria-label` | `string` | `labels.landmark`\* | Names the landmark. Default `labels.landmark`, `Pagination`; two pagers on one page need distinct names. |
+| `labels` | `Partial<PaginationLabels>` | – | The texts it writes, over `LabelsProvider`'s `pagination` and the English defaults. |
+| `className` | `string` | – | |
+
+Types: [`PaginationLabels`](#paginationlabels-type).
+
+### PaginationLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `landmark` | `string` | `'Pagination'` | Name of the landmark when the host passes no `aria-label`. Default `Pagination`. |
+| `showingAll` | `(total: ReactNode) => ReactNode` | – | The info with `showAll`, "Showing all 95 results". The number arrives as a node, set apart (medium weight): put it in your own words and it keeps that emphasis. |
+| `showing` | `(from: ReactNode, to: ReactNode, total: ReactNode) => ReactNode` | – | The info, "Showing 1 to 10 of 95". The three numbers arrive as nodes, set apart. |
+| `showPaginated` | `string` | `'Show paginated'` | The button that goes back to the pages. Default `Show paginated`. |
+| `showAll` | `string` | `'Show all'` | The button that puts every result on one page. Default `Show all`. |
+| `first` | `string` | `'First page'` | Name of the button to the first page. Default `First page`. |
+| `previous` | `string` | `'Previous page'` | Name of the previous button. Default `Previous page`. |
+| `next` | `string` | `'Next page'` | Name of the next button. Default `Next page`. |
+| `last` | `string` | `'Last page'` | Name of the button to the last page. Default `Last page`. |
+| `previousText` | `string` | `'Previous'` | The word beside the chevron with `prevNextLabel="text"`. Default `Previous`. |
+| `nextText` | `string` | `'Next'` | The word beside the chevron with `prevNextLabel="text"`. Default `Next`. |
+| `page` | `(page: number) => string` | `Page 3` | Name of the button of a page. Default `Page 3`. |
+| `pageOf` | `(page: ReactNode, total: ReactNode) => ReactNode` | – | The position of the `compact` variant, "Page 2 of 9". The numbers arrive as nodes, set apart. |
+| `pageOfShort` | `(page: ReactNode, total: ReactNode) => ReactNode` | – | The position below `sm`, "Page 2 / 9". The numbers arrive as nodes, set apart. |
+
+## RecordPager
+
+```tsx
+import { RecordPager } from '@sckyzo/cosmos-react';
+```
+
+[Navigation/Record Pager in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/navigation-record-pager--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `position` | `number` | **required** | 1-indexed position of the record on show in the list. |
+| `total` | `number` | **required** | How many records the list holds. |
+| `previousHref` | `string` | – | Destination of Previous. A link, through the app's router (`LinkProvider`). |
+| `nextHref` | `string` | – | Destination of Next. A link, through the app's router (`LinkProvider`). |
+| `onPrevious` | `() => void` | – | Called when Previous is used. Alone it makes Previous a button; with `previousHref` it runs on the click of the link too. |
+| `onNext` | `() => void` | – | Same as `onPrevious`, for Next. |
+| `backHref` | `string` | – | Adds a "Back to list" link to this destination, before the pager. |
+| `variant` | `'default'`, `'compact'` | `'default'` | `default` is the count between two labelled buttons; `compact` shrinks the buttons to icons (still named), for the actions of a `PageHeader`. |
+| `noun` | `string` | `labels.noun`\* | What the list holds, in the singular and lower case: "order" gives "Previous order" and "Next order". Default `labels.noun`, `record`. |
+| `labels` | `Partial<RecordPagerLabels>` | – | The texts it writes, over `LabelsProvider`'s `recordPager` and the English defaults: another language, or a wording `noun` can't build. |
+| `hotkeys` | `RecordPagerHotkeys` | – | Keyboard shortcuts, off unless given: a default key would be taken from apps that never asked for one. They listen on the document and do nothing while a field is being typed in. List them for the user in a `HelpOverlay`; the pager doesn't register itself there. The keys are literal and do not follow the reading direction: where the page reads right to left, give Previous the arrow that points to the right if you want one. |
+| `aria-label` | `string` | `labels.landmark`\* | Names the landmark. Default `labels.landmark`, `{Noun} navigation`; two pagers on one page need distinct names. |
+| `className` | `string` | – | |
+
+Types: [`RecordPagerLabels`](#recordpagerlabels-type), [`RecordPagerHotkeys`](#recordpagerhotkeys-type).
+
+### RecordPagerLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `noun` | `string` | `'record'` | What the list holds, in the singular, when the host gives no `noun`. Default `record`. |
+| `previous` | `(noun: string) => string` | `Previous record` | Name of the previous button, from the `noun`. Default `Previous record`. |
+| `next` | `(noun: string) => string` | `Next record` | Name of the next button, from the `noun`. Default `Next record`. |
+| `back` | `string` | `'Back to list'` | The "Back to list" link. Default `Back to list`. |
+| `count` | `(position: ReactNode, total: ReactNode) => ReactNode` | – | The position, "12 of 340" by default. Receives the 1-indexed position and the total as nodes, already set apart (medium weight, primary color) as in the English default: put them in your own words, `(position, total) => <>{position} sur {total}</>`, and they keep that emphasis in any language. |
+| `landmark` | `(noun: string) => string` | `Record navigation` | Name of the landmark when the host passes no `aria-label`, from the `noun`. Default `Record navigation`. |
+
+### RecordPagerHotkeys (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `previous` | `string` | – | A hotkey in the syntax of `HelpOverlay`'s: `'['`, `'k'`, `'mod+arrowleft'`. |
+| `next` | `string` | – | |
+
+## StepMark
+
+The mark of one step in a list: a 24px circle with the step's number, a green tick once it is
+done, filled with the accent for the next step, red for a failure.
+
+`Stepper` draws a line of steps done in order. This is the mark alone, for steps done in any
+order; `Checklist` draws one on each of its steps.
+
+It is hidden from assistive technology: write the state in the text beside it.
+
+```tsx
+import { StepMark } from '@sckyzo/cosmos-react';
+```
+
+[Navigation/Step Mark in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/navigation-step-mark--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `status` | `'done'`, `'active'`, `'pending'`, `'running'`, `'failed'` | `'pending'` | Default `pending`. |
+| `children` | `ReactNode` | – | The step's number, or an icon of 14px (`size-3.5`). A `done` step draws a tick in its place, and a `running` one a spinner. |
+| `className` | `string` | – | |
+
+Also takes the other props of `<span>`, except `aria-hidden`.
+
+## Stepper
+
+```tsx
+import { Stepper } from '@sckyzo/cosmos-react';
+```
+
+[Navigation/Stepper in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/navigation-stepper--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `current` | `number` | – | Current step (0-indexed), when controlled. Steps before are `done`, equal is `active`, after are `pending`. |
+| `defaultCurrent` | `number` | `0` | First current step, when uncontrolled. Default `0`. A click on a step moves to it. |
+| `orientation` | `'horizontal'`, `'vertical'` | `'horizontal'` | |
+| `size` | `'sm'`, `'md'` | `'md'` | |
+| `variant` | `'indicators'`, `'bars'`, `'panels'` | `'indicators'` | |
+| `clickable` | `boolean` | `false` | Make steps clickable for back-navigation. |
+| `onStepClick` | `(index: number) => void` | – | Called with the index of the step clicked, the step to move to. |
+| `labels` | `Partial<StepperLabels>` | – | The texts it writes, over `LabelsProvider`'s `stepper` and the English defaults. |
+| `className` | `string` | – | |
+| `children` | `ReactNode` | **required** | |
+
+Types: [`StepperLabels`](#stepperlabels-type).
+
+### Stepper.Step
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | **required** | Step label (the headline). |
+| `description` | `string` | – | Optional secondary text shown under the label. |
+| `icon` | `ComponentType<{ className?: string; }>` | – | Optional icon shown inside the step indicator. Overridden by a Check when status is `done`. |
+| `disabled` | `boolean` | – | Disable user interaction for this step (only meaningful when the parent is `clickable`). |
+
+### StepperLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `progress` | `string` | `'Progress'` | Name of the list of steps. Default `Progress`. |
+| `step` | `(step: number) => string` | `Step 2` | The "Step 2" above a step of the `bars` variant, from its 1-based number. Default `Step 2`. |
+
+## StepperRoot
+
+```tsx
+import { StepperRoot } from '@sckyzo/cosmos-react';
+```
+
+[Navigation/Stepper in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/navigation-stepper--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `current` | `number` | – | Current step (0-indexed), when controlled. Steps before are `done`, equal is `active`, after are `pending`. |
+| `defaultCurrent` | `number` | `0` | First current step, when uncontrolled. Default `0`. A click on a step moves to it. |
+| `orientation` | `'horizontal'`, `'vertical'` | `'horizontal'` | |
+| `size` | `'sm'`, `'md'` | `'md'` | |
+| `variant` | `'indicators'`, `'bars'`, `'panels'` | `'indicators'` | |
+| `clickable` | `boolean` | `false` | Make steps clickable for back-navigation. |
+| `onStepClick` | `(index: number) => void` | – | Called with the index of the step clicked, the step to move to. |
+| `labels` | `Partial<StepperLabels>` | – | The texts it writes, over `LabelsProvider`'s `stepper` and the English defaults. |
+| `className` | `string` | – | |
+| `children` | `ReactNode` | **required** | |
+
+Types: [`StepperLabels`](#stepperlabels-type).
+
+## StickyScrollNav
+
+On a long page, a row of buttons stays pinned at the top. Each one scrolls to
+its section, found by `id`, and lands just under the bar, so the heading stays visible. The
+button of the section being read is marked (`aria-current="location"`), by a fill that slides
+from one button to the next as the page scrolls. On a phone the row becomes a select that shows
+the section you are reading and moves to the one picked. For settings pages, docs and long
+template pages.
+
+With `orientation="vertical"` it is a list down the side of the page instead, one item per line;
+the app puts it in a two-column grid of its own. It lands a section on its own top, since it
+sits beside the sections and not above them. The nav is named ("On this page"), and a jump moves
+the focus to the section when a button is clicked, in either orientation, so the next Tab goes
+into it. The jump select scrolls and keeps the focus.
+
+```tsx
+import { StickyScrollNav } from '@sckyzo/cosmos-react';
+```
+
+[Navigation/Sticky Scroll Nav in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/navigation-sticky-scroll-nav--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `sections` | `StickyScrollNavSection[]` | **required** | |
+| `orientation` | `'horizontal'`, `'vertical'` | `'horizontal'` | `horizontal` (default): a row of buttons. `vertical`: a list down the side of the page, one item per line, its label wrapping. The vertical nav draws its list and nothing around it: put it in a two-column grid of your own, beside the sections. Below `lg` it is the jump select, as the row is below `sm`. |
+| `onNavigate` | `(id: string) => void` | – | Custom scroll behavior. Replaces the default, a smooth scroll that puts the top of the section just below the nav (on the nav's own top when the vertical list is beside the sections) and, from a button, the focus on the section. With it the host moves both. |
+| `topOffset` | `number` | `0` | CSS top offset (px) of the sticky nav — pass the height of any fixed header above. A jump lands the section below the nav, so below that header too. |
+| `labels` | `Partial<StickyScrollNavLabels>` | – | The texts it writes, over `LabelsProvider`'s `stickyScrollNav` and the English defaults. |
+| `className` | `string` | – | |
+
+Types: [`StickyScrollNavSection`](#stickyscrollnavsection-type), [`StickyScrollNavLabels`](#stickyscrollnavlabels-type).
+
+### StickyScrollNavSection (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | **required** | |
+| `label` | `string` | **required** | |
+
+### StickyScrollNavLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `jump` | `string` | `'Jump to section'` | Name of the jump menu shown below `sm` (below `lg` when vertical). Default `Jump to section`. |
+| `landmark` | `string` | `'On this page'` | Name of the navigation landmark. Default `On this page`. |
+
+## Tabs
+
+```tsx
+import { Tabs } from '@sckyzo/cosmos-react';
+```
+
+[Navigation/Tabs in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/navigation-tabs--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | – | Active tab, when controlled. Pass this or `defaultValue`: with neither, no tab is active. |
+| `defaultValue` | `string` | – | First active tab, when uncontrolled. |
+| `onChange` | `(value: string) => void` | – | Called with the tab to activate. |
+| `orientation` | `'horizontal'`, `'vertical'` | `'horizontal'` | Layout direction. `horizontal` (default) puts the tab list on top; `vertical` puts it at the start of the line. |
+| `variant` | `'underline'`, `'folder'`, `'pills'`, `'raised'` | `'underline'` | Visual style. `underline` (default) marks the active tab with an accent line. `folder` draws file-folder tabs attached to their panel, which then gets its own border, background and padding. `pills` puts rounded triggers on a tinted track and fills the active one with the accent. `raised` puts them on a neutral gray track and raises the active one on it, with no accent. |
+| `labels` | `Partial<TabsLabels>` | – | The texts the tabs write, over `LabelsProvider`'s `tabs` and the English defaults. |
+| `children` | `ReactNode` | **required** | |
+| `className` | `string` | – | |
+
+Types: [`TabsLabels`](#tabslabels-type).
+
+### Tabs.List
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | **required** | |
+| `className` | `string` | – | |
+| `aria-label` | `string` | – | The name of the list. A list of links is a `nav`, named by default by `labels.navigation` (`Sections`): name it after what it moves between (`Host sections`). |
+
+### Tabs.Trigger
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | **required** | |
+| `children` | `ReactNode` | **required** | |
+| `href` | `string` | – | Makes the trigger a link to this address, for tabs that are pages of their own (routes): it is drawn through the app's `LinkProvider`, the one whose `value` is the `Tabs`' value is the current page (`aria-current="page"`), and the list becomes a `nav` of links, which the Tab key moves through. Give every trigger of the list an `href`. Pass the current page as the `Tabs`' `value`; there are no `Tabs.Panel`s, the page is the panel. |
+| `icon` | `ElementType` | – | |
+| `badge` | `ReactNode` | – | |
+| `dirty` | `boolean` | `false` | Marks the tab as holding unsaved changes: a small dot in the warning colour after its text, and the `dirty` label (`Unsaved changes`) added to its name for assistive technology. |
+| `disabled` | `boolean` | – | |
+| `className` | `string` | – | |
+
+### Tabs.Panel
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | **required** | |
+| `children` | `ReactNode` | **required** | |
+| `className` | `string` | – | |
+
+### TabsLabels (type)
+
+The package does not export this type.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `dirty` | `string` | `'Unsaved changes'` | Read out after the name of a tab marked `dirty`. Default `Unsaved changes`. |
+| `navigation` | `string` | `'Sections'` | Name of a list of links (`Tabs.Trigger` with `href`), when it has no `aria-label`. Default `Sections`. |
+
+## VerticalNavigation
+
+```tsx
+import { VerticalNavigation } from '@sckyzo/cosmos-react';
+```
+
+[Navigation/Vertical Navigation in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/navigation-vertical-navigation--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | **required** | |
+| `variant` | `'default'`, `'on-gray'` | `'default'` | Tighter padding (TUI "On gray" pattern), useful inside a gray-bg surface. |
+| `labels` | `Partial<VerticalNavigationLabels>` | – | The texts it writes (the landmark's name), over `LabelsProvider`'s `verticalNavigation` and the English defaults. |
+| `ref` | `Ref<HTMLElement>` | – | |
+| `className` | `string` | – | |
+
+Also takes the other props of `<nav>`.
+
+Types: [`VerticalNavigationLabels`](#verticalnavigationlabels-type).
+
+### VerticalNavigation.Item
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `icon` | `ComponentType<{ className?: string; 'aria-hidden'?: boolean; }>` | – | Leading icon (lucide-react component). |
+| `badge` | `ReactNode` | – | Trailing badge content (count, "new", etc.). |
+| `active` | `boolean` | `false` | |
+| `ref` | `Ref<HTMLAnchorElement>` | – | |
+| `className` | `string` | – | |
+| `children` | `ReactNode` | – | |
+
+Also takes the other props of `<a>`.
+
+### VerticalNavigation.Section
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `ReactNode` | **required** | Section label, rendered as a small uppercase header. |
+| `className` | `string` | – | |
+| `children` | `ReactNode` | – | |
+
+Also takes the other props of `<li>`.
+
+### VerticalNavigationLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `landmark` | `string` | `'Sidebar'` | Name of the navigation landmark when the host passes no `aria-label`. Default `Sidebar`. |

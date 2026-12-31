@@ -1,9 +1,9 @@
 # Cosmos documentation
 
 The user documentation of `@sckyzo/cosmos-theme`, `@sckyzo/cosmos-react` and
-`@sckyzo/cosmos-charts`. The [Storybook](https://sckyzo.github.io/cosmos/) is the reference for
-every component and its props; these pages cover the setup, and what the props alone do not
-explain.
+`@sckyzo/cosmos-charts`. The [Storybook](https://sckyzo.github.io/cosmos/) shows every component
+live, and the [props reference](api/README.md) lists the props of each; these pages cover the
+setup, and what the props alone do not explain.
 
 ## Start here
 
@@ -46,6 +46,12 @@ Storybook page.
 | [Media](components/media.md)                     | `CodeBlock`, `QrCode`, `Lightbox`                                                                                                                                                                         |
 | [Typography](components/typography.md)           | `Highlight`                                                                                                                                                                                               |
 | [Variants worth knowing](components/variants.md) | Props that are easy to miss                                                                                                                                                                               |
+
+## Props reference
+
+[Every component](api/README.md) with its import line and its props: type, default and
+description, then the types they name. One page per Storybook group, written from the sources by
+`make api-docs`.
 
 ## Specifications
 

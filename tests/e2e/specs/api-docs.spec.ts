@@ -1,0 +1,380 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { test, expect } from '@playwright/test';
+import ts from 'typescript';
+import { readApi, repoApi } from '../checks/api-docs/read';
+import { renderApi } from '../checks/api-docs/render';
+
+// docs/api/ is the reference of the props, written by `make api-docs` from the TypeScript sources of
+// cosmos-react and cosmos-charts. The last tests compare it with the sources; the first ones hold the
+// generator to its rules, on small sources compiled in memory.
+
+const root = fileURLToPath(new URL('../../..', import.meta.url));
+
+/** The pages of a package made of `files`, their paths relative to `packages/react/src`. */
+const pagesOf = (files: Record<string, string>, entries: Record<string, string> = {}) => {
+  const src = `${root}packages/react/src/`;
+  const sources = new Map(Object.entries(files).map(([name, text]) => [src + name, text]));
+  const options: ts.CompilerOptions = {
+    jsx: ts.JsxEmit.ReactJSX,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    target: ts.ScriptTarget.ES2022,
+    strict: true,
+    noEmit: true,
+    skipLibCheck: true,
+  };
+  const host = ts.createCompilerHost(options);
+  const { fileExists, readFile, getSourceFile } = host;
+  host.fileExists = (file) => sources.has(file) || fileExists(file);
+  host.readFile = (file) => sources.get(file) ?? readFile(file);
+  host.getSourceFile = (file, version, ...rest) => {
+    const text = sources.get(file);
+    return text === undefined
+      ? getSourceFile(file, version, ...rest)
+      : ts.createSourceFile(file, text, version, true);
+  };
+  const program = ts.createProgram([...sources.keys()], options, host);
+  const all = Object.entries({ '@sckyzo/cosmos-react': 'entry.ts', ...entries });
+  return renderApi(
+    readApi(program, {
+      root,
+      entries: Object.fromEntries(all.map(([from, file]) => [from, src + file])),
+    })
+  );
+};
+
+const story = (title: string, component: string, from: string, more = `tags: ['autodocs']`) =>
+  `import { ${component} } from '${from}';
+   const meta = { title: '${title}', component: ${component}, ${more} };
+   export default meta;`;
+
+/** The row of a prop, as its cells. */
+const row = (page: string | undefined, prop: string) =>
+  page
+    ?.split('\n')
+    .find((line) => line.startsWith(`| \`${prop}\` |`))
+    ?.split(/(?<!\\)\|/)
+    .slice(2, -1)
+    .map((cell) => cell.trim());
+
+const BOX = `
+  type Intent = 'neutral' | 'brand' | 'danger' | 'success';
+  export type BoxSize = 'sm' | 'md' | 'lg';
+  export type BoxProps = {
+    /** Its width. */
+    size?: BoxSize;
+    intent?: Extract<Intent, 'success' | 'brand'>;
+    /** Called once \`a | b\` is read,
+     * from <main>. */
+    onRead: (value: string | null) => void;
+    /** Rows shown. Default \`10\`. */
+    rows?: number;
+    steps?: readonly number[];
+  };
+  const STEPS = [1, 2] as const;
+  /** Box — a frame around its content. */
+  export const Box = ({ size = 'md', intent, onRead, rows, steps = STEPS }: BoxProps) =>
+    <i onClick={() => onRead(size)}>{intent}{rows}{steps}</i>;`;
+
+test.describe('the generator', () => {
+  test('writes a component with its import, its Storybook page and its props', () => {
+    const page = pagesOf({
+      'entry.ts': `export * from './Box';`,
+      'Box.tsx': BOX,
+      'Box.stories.tsx': story('Data Display/Box', 'Box', './Box'),
+    })['data-display.md'];
+    expect(page).toContain('## Box\n\nA frame around its content.\n');
+    expect(page).toContain(`import { Box } from '@sckyzo/cosmos-react';`);
+    expect(page).toContain('https://sckyzo.github.io/cosmos/?path=/docs/data-display-box--docs');
+    expect(row(page, 'size')).toEqual(["`'sm'`, `'md'`, `'lg'`", "`'md'`", 'Its width.']);
+    // In the order of the source, not in the checker's.
+    expect(row(page, 'intent')?.[0]).toBe("`'brand'`, `'success'`");
+    expect(row(page, 'onRead')).toEqual([
+      '`(value: string \\| null) => void`',
+      '**required**',
+      'Called once `a \\| b` is read, from \\<main>.',
+    ]);
+    // A default the code does not hold comes from the comment, and says so: one taken out of the code
+    // changes the page. A constant gives its value.
+    expect(row(page, 'rows')?.[1]).toBe('`10`\\*');
+    expect(row(page, 'steps')?.[1]).toBe('`[1, 2]`');
+  });
+
+  test('lists the parts of a compound component under its exported name', () => {
+    const page = pagesOf({
+      'entry.ts': `export * from './Panel';`,
+      'Panel.tsx': `
+        /** A panel. */
+        const Root = ({ open }: { open: boolean }) => <i>{open}</i>;
+        /** Its title row. */
+        const Header = ({ title }: { title: string }) => <b>{title}</b>;
+        export const Panel = Object.assign(Root, { Header });`,
+      'Panel.stories.tsx': story('Overlays/Panel', 'Panel', './Panel'),
+    })['overlays.md'];
+    expect(page).toContain('## Panel\n\nA panel.\n');
+    expect(page).toContain('### Panel.Header\n\nIts title row.\n');
+    expect(page).not.toContain('Root');
+    expect(row(page, 'open')?.[1]).toBe('**required**');
+    expect(row(page, 'title')?.[0]).toBe('`string`');
+  });
+
+  test('lists the native props a component handles, and names the element for the others', () => {
+    const page = pagesOf({
+      'entry.ts': `export * from './Push';`,
+      'Push.tsx': `
+        import type { ButtonHTMLAttributes, ComponentPropsWithRef } from 'react';
+        export type PushProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'title'> & {
+          /** What it says. */
+          children?: string;
+        };
+        export const Push = ({ children, type = 'button', ...rest }: PushProps) =>
+          <button type={type} {...rest}>{children}</button>;
+        export const Out = (props: ComponentPropsWithRef<'a'>) => <a {...props} />;`,
+      'Push.stories.tsx': story('Atoms/Push', 'Push', './Push'),
+    })['atoms.md'];
+    expect(row(page, 'children')).toEqual(['`string`', '–', 'What it says.']);
+    expect(row(page, 'type')?.[1]).toBe("`'button'`");
+    // The component's own props come first.
+    expect(page!.indexOf('| `children` |')).toBeLessThan(page!.indexOf('| `type` |'));
+    expect(row(page, 'disabled')).toBeUndefined();
+    expect(page).toContain('Also takes the other props of `<button>`, except `title`.');
+    // Out has no story of its own: it goes with the component of its file.
+    expect(page).toMatch(/## Out\n[^#]*Takes the props of `<a>`\./);
+  });
+
+  test('writes the props that exclude each other one form at a time', () => {
+    const page = pagesOf({
+      'entry.ts': `export * from './Bar';`,
+      'Bar.tsx': `
+        type Base = { max?: number };
+        type One = Base & { value?: number; parts?: undefined; steps?: undefined };
+        type Many = Base & { parts: string[]; value?: undefined; steps?: undefined };
+        type Run = Base & { steps: number; value?: undefined; parts?: undefined };
+        export const Bar = (props: One | Many | Run) => {
+          const { max = 100, value, parts } = props;
+          return <i>{max}{value}{parts}</i>;
+        };
+        type Pick1 = { clearable?: false; onPick?: (id: string) => void };
+        type Pick0 = { clearable: true; onPick?: (id: string | null) => void };
+        export const Stages = ({ clearable, onPick }: Pick1 | Pick0) =>
+          <i onClick={() => onPick?.('a')}>{clearable}</i>;`,
+      'Bar.stories.tsx': story('Feedback/Bar', 'Bar', './Bar', 'subcomponents: { Stages }').replace(
+        '{ Bar }',
+        '{ Bar, Stages }'
+      ),
+    })['feedback.md'];
+    const [bar, stages] = page!.split('## Stages');
+    expect(row(bar, 'max')?.[1]).toBe('`100`');
+    expect(stages).toContain('With `clearable` left out or set to `false`:');
+    expect(bar).toMatch(/Without `parts` or `steps`:\n\n[^:]*`value`/);
+    expect(bar).toMatch(/With `parts`:\n\n[^:]*`parts`/);
+    const [, cleared] = stages.split('With `clearable` set to `true`:');
+    expect(row(cleared, 'onPick')?.[0]).toBe('`(id: string \\| null) => void`');
+  });
+
+  test('describes the types the props name, once', () => {
+    const page = pagesOf({
+      'entry.ts': `export * from './Grid'; export * from './types';`,
+      'types.ts': `
+        export type Align = 'start' | 'end';
+        export type Column<T> = {
+          /** Its title. */
+          header: string;
+          align?: Align;
+          cell?: (row: T) => Cell;
+        };
+        export type Cell = string | { text: string };
+        export type GridLabels = Record<'up' | 'down', string> & {
+          /** The empty line. */
+          empty: string;
+          /** How many there are. Default \`3 rows\`. */
+          count: (n: number) => string;
+        };
+        export type GridTexts = Partial<GridLabels>;
+        const STATES = { up: 'Up', down: 'Down' };
+        export const GRID_LABELS: GridLabels = {
+          ...STATES,
+          empty: 'No rows',
+          count: (n) => n + ' rows',
+        };`,
+      'Grid.tsx': `
+        import type { Align, Column, GridLabels, GridTexts } from './types';
+        type GridProps<T> = { columns: Column<T>[]; aligns?: Align[]; labels?: Partial<GridLabels> };
+        export const Grid = <T,>({ columns, aligns, labels }: GridProps<T>) =>
+          <i>{columns.length}{aligns}{labels?.empty}</i>;
+        export const Rows = ({ columns }: { columns: Column<string>[]; texts?: GridTexts }) =>
+          <i>{columns.length}</i>;`,
+      'Grid.stories.tsx': story('Tables/Grid', 'Grid', './Grid'),
+    })['tables.md'];
+    expect(row(page, 'columns')?.[0]).toBe('`Column<T>[]`');
+    expect(page?.match(/### Column \(type\)/g)).toHaveLength(1);
+    expect(row(page, 'header')).toEqual(['`string`', '**required**', 'Its title.']);
+    expect(row(page, 'align')?.[0]).toBe("`'start'`, `'end'`");
+    // An app gives the labels it translates, and leaves the others in English.
+    expect(row(page, 'empty')).toEqual(['`string`', "`'No rows'`", 'The empty line.']);
+    expect(row(page, 'down')).toEqual(['`string`', "`'Down'`", '']);
+    expect(row(page, 'count')?.[1]).toBe('`3 rows`');
+    expect(page).not.toContain('Record');
+    expect(page).toContain('type GridTexts = Partial<GridLabels>;');
+    expect(page).toContain('type Cell = string | { text: string };');
+    expect(page).toContain("type Align = 'start' | 'end';");
+    expect(page!.split('## Rows')[1]).toContain('[`Column`](#column-type)');
+  });
+
+  test('links the page of the component, not the page of one of its features', () => {
+    const page = pagesOf({
+      'entry.ts': `export * from './Box';`,
+      'Box.tsx': BOX,
+      'A.stories.tsx': story(
+        'Data/Box and export',
+        'Box',
+        './Box',
+        `tags: ['autodocs', 'not-a-component']`
+      ),
+      'B.stories.tsx': story('Data/Box', 'Box', './Box'),
+    })['data.md'];
+    expect(page?.match(/^## /gm)).toHaveLength(1);
+    expect(page).toContain('/docs/data-box--docs');
+  });
+
+  test('finds a default in the comment, whichever way it is written', () => {
+    const page = pagesOf({
+      'entry.ts': `export * from './Tag';`,
+      'Tag.tsx': `
+        type Size = 'sm' | 'md';
+        export const Tag = (props: {
+          /** \`md\` (default) is 36px high, \`sm\` 28px. */
+          size?: Size;
+          /** Between them. Default
+           * \`sm\`. */
+          gap?: Size;
+          /** Folds. Default off. */
+          fold?: boolean;
+          /** Most shown. Default: 99. */
+          most?: number;
+          /** Default \`LabelsProvider\`'s \`locale\`. */
+          locale?: string;
+        }) => <i {...props} />;`,
+      'Tag.stories.tsx': story('Atoms/Tag', 'Tag', './Tag'),
+    })['atoms.md'];
+    expect(row(page, 'size')?.[1]).toBe("`'md'`\\*");
+    expect(row(page, 'gap')?.[1]).toBe("`'sm'`\\*");
+    expect(row(page, 'fold')?.[1]).toBe('`false`\\*');
+    expect(row(page, 'most')?.[1]).toBe('`99`\\*');
+    expect(row(page, 'locale')?.[1]).toBe('–');
+  });
+
+  test('names an exported constant too long to write out', () => {
+    const page = pagesOf({
+      'entry.ts': `export * from './Range';`,
+      'Range.tsx': `
+        export const RANGES = ['last 5 minutes', 'last 15 minutes', 'last hour', 'last day', 'the last seven days'];
+        export const Range = ({ ranges = RANGES }: { ranges?: string[] }) => <i>{ranges}</i>;`,
+      'Range.stories.tsx': story('Forms/Range', 'Range', './Range'),
+    })['forms.md'];
+    expect(row(page, 'ranges')?.[1]).toBe('`RANGES`');
+  });
+
+  test('reads the defaults of the component that gets every prop', () => {
+    const page = pagesOf({
+      'entry.ts': `export * from './Gauge';`,
+      'Gauge.tsx': `
+        type Props = { max?: number; size?: number; ring?: boolean };
+        const Ring = ({ max = 100, size = 40 }: Props) => <i>{max}{size}</i>;
+        const Line = ({ max = 100, size = 8 }: Props) => <b>{max}{size}</b>;
+        export const Gauge = (props: Props) =>
+          props.ring ? <Ring {...props} /> : <Line {...props} />;`,
+      'Gauge.stories.tsx': story('Feedback/Gauge', 'Gauge', './Gauge'),
+    })['feedback.md'];
+    expect(row(page, 'max')?.[1]).toBe('`100`');
+    // Two defaults: the table can't give one.
+    expect(row(page, 'size')?.[1]).toBe('–');
+  });
+
+  test('names what the other props come from', () => {
+    const page = pagesOf({
+      'entry.ts': `export * from './Fold';`,
+      'Fold.tsx': `
+        import * as RadixAccordion from '@radix-ui/react-accordion';
+        import type { ComponentPropsWithRef } from 'react';
+        type DataAttributes = { [name: \`data-\${string}\`]: string };
+        type FieldProps = Omit<ComponentPropsWithRef<'input'>, 'size'> & { icon?: string };
+        export const Fold = (props: ComponentPropsWithRef<typeof RadixAccordion.Item>) =>
+          <RadixAccordion.Item {...props} />;
+        export const Field = ({ hint, ...rest }: Omit<FieldProps, 'icon' | 'type'> & { hint?: string }) =>
+          <input {...rest} title={hint} />;
+        export const Row = ({ id, ...rest }: DataAttributes & { id: string }) => <i id={id} {...rest} />;`,
+      'Fold.stories.tsx': story('Data/Fold', 'Fold', './Fold'),
+    })['data.md'];
+    expect(page).toContain('Takes the props of `Accordion.Item` from `@radix-ui/react-accordion`.');
+    // `icon` is no prop of an input.
+    expect(page).toContain('Also takes the other props of `<input>`, except `type` and `size`.');
+    expect(page).toContain('Also takes `data-*` attributes.');
+  });
+
+  test('links no docs page when the stories have none', () => {
+    const page = pagesOf({
+      'entry.ts': `export * from './Box';`,
+      'Box.tsx': BOX,
+      'Box.stories.tsx': story('Data/Box', 'Box', './Box', `tags: ['!autodocs']`),
+    })['data.md'];
+    expect(page).toContain('## Box');
+    expect(page).not.toContain('path=/docs/');
+  });
+
+  test('keeps apart two components of one name, from two entries', () => {
+    const page = pagesOf(
+      {
+        'entry.ts': `export * from './Box';`,
+        'Box.tsx': BOX,
+        'Box.stories.tsx': story('Media/Box', 'Box', './Box'),
+        'code/index.ts': `export * from './Box';`,
+        'code/Box.tsx': `
+          /** Colours what it holds. */
+          export const Box = ({ language }: { language: string }) => <i>{language}</i>;`,
+      },
+      { '@sckyzo/cosmos-react/code': 'code/index.ts' }
+    )['media.md'];
+    expect(page).toContain('## Box\n\nA frame');
+    expect(page).toContain('## Box (@sckyzo/cosmos-react/code)\n\nColours what it holds.');
+    expect(page).toContain(`import { Box } from '@sckyzo/cosmos-react/code';`);
+  });
+
+  test('fails on a component it cannot place or read, and names it', () => {
+    expect(() => pagesOf({ 'entry.ts': `export * from './Box';`, 'Box.tsx': BOX })).toThrow(
+      /Box.*no Storybook group/
+    );
+    expect(() =>
+      pagesOf({
+        'entry.ts': `export * from './Loose';`,
+        'Loose.tsx': `export const Loose = (props: any) => <i>{props.a}</i>;`,
+        'Loose.stories.tsx': story('Data/Loose', 'Loose', './Loose'),
+      })
+    ).toThrow(/Loose.*props/);
+  });
+});
+
+test.describe('docs/api', () => {
+  const folder = `${root}docs/api/`;
+  let pages: Record<string, string>;
+  test.beforeAll(() => {
+    pages = renderApi(repoApi(root));
+  });
+
+  test('is what the sources give', () => {
+    const written = existsSync(folder) ? readdirSync(folder) : [];
+    expect(written.sort(), 'run `make api-docs`').toEqual(Object.keys(pages).sort());
+    const behind = written.filter((name) => readFileSync(folder + name, 'utf8') !== pages[name]);
+    expect(behind, 'pages behind the sources: run `make api-docs`').toEqual([]);
+  });
+
+  test('holds the components the Storybook manifest gives no props for', () => {
+    const section = (page: string, name: string) =>
+      pages[page]?.split(/^## /m).find((part) => part.startsWith(`${name}\n`));
+    expect(row(section('overlays.md', 'Drawer'), 'side')?.[1]).toBe("`'end'`");
+    expect(row(section('chat.md', 'Chatbot'), 'messages')?.[1]).toBe('**required**');
+    expect(row(section('charts.md', 'WorldMap'), 'geography')?.[1]).toBe('**required**');
+    expect(row(section('feedback.md', 'ProgressBar'), 'segments')).toBeDefined();
+  });
+});
