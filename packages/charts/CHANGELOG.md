@@ -5,6 +5,20 @@ All notable changes to `@sckyzo/cosmos-charts` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.23.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-charts@0.22.0...@sckyzo/cosmos-charts@0.23.0) (2026-12-31)
+
+
+### Features
+
+* **charts:** export `seriesColor`, the palette that follows the accent ([9e052fe](https://github.com/SckyzO/cosmos/commit/9e052fe91579280ac69ee7ab337b4e9bc015d3ad)), refs [#850](https://github.com/SckyzO/cosmos/issues/850)
+* **charts:** let BarChart report the bar chosen with `onBarSelect` ([d681ce5](https://github.com/SckyzO/cosmos/commit/d681ce546819e774bb1a5832a00f7758c449e2a9))
+* **charts:** write a value beside each name in LineAreaChart's legend ([61c1f59](https://github.com/SckyzO/cosmos/commit/61c1f59dc490e17690ce252013e4e1a32ff062ec)), refs [#850](https://github.com/SckyzO/cosmos/issues/850)
+
+
+### Bug Fixes
+
+* **charts:** draw the ring again when an overlay gives the focus back ([a5489d6](https://github.com/SckyzO/cosmos/commit/a5489d68c4a1e79a0ae53b678cd1ab9a390f1ffe))
+
 ## [0.22.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-charts@0.21.0...@sckyzo/cosmos-charts@0.22.0) (2026-12-28)
 
 

@@ -5,6 +5,72 @@ All notable changes to `@sckyzo/cosmos-react` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.23.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.22.0...@sckyzo/cosmos-react@0.23.0) (2026-12-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* **react:** an open panel is held by a <div> of its own, in the landmark or at the end of <body>: neither "main > [role=menu]" nor "body > [role=menu]" finds it.
+* **react:** an open Tooltip, Menu, Dropdown, Popover or any other panel that opens next to its trigger is no longer a child of <body> but of the landmark of its trigger (main, nav, aside...), just before its last child; a selector such as "body > [role=menu]" no longer finds it. It is in the browser's top layer, in front of the whole page whatever the z-index, a toast included; to keep something in front of it, show it as a popover. A closed Tooltip is display: none, so getByRole('tooltip') finds it only with { hidden: true }, and it is mounted anew when it opens and when it closes, so look it up again rather than keep the element.
+
+### Features
+
+* **react:** add "Select all" above DataTable's cards ([debe68f](https://github.com/SckyzO/cosmos/commit/debe68f4579c5d936dfab2c2d56ca7c9cf710361)), refs [#848](https://github.com/SckyzO/cosmos/issues/848)
+* **react:** add a least width to ProgressBar's parts ([68a0110](https://github.com/SckyzO/cosmos/commit/68a0110463ecae6e34369676687d123f51389790))
+* **react:** cap the cards a KpiGrid row holds ([13c4ea4](https://github.com/SckyzO/cosmos/commit/13c4ea4588c6ffa4d339797729cc1b1387b029ca))
+* **react:** export buttonClass for a link that looks like a button ([c300583](https://github.com/SckyzO/cosmos/commit/c30058300922be1e07942e7d84b9ff5810a5c0c7))
+* **react:** export iconButtonClass for a control that draws its own button ([e42dc6e](https://github.com/SckyzO/cosmos/commit/e42dc6e0dccc12c2ac7aaf4218b6ab2e291c71ae))
+* **react:** export sonner's stylesheet as toaster.css ([c150adb](https://github.com/SckyzO/cosmos/commit/c150adb9eb7c4f1da4ea5959f678931550c33126))
+* **react:** give Drawer.Header a ref on its title ([cae9d87](https://github.com/SckyzO/cosmos/commit/cae9d876e06a07f18a679f0b4c32beb7d22ccfe0))
+* **react:** give ProgressBar's parts info and a color of their own ([b0d1a57](https://github.com/SckyzO/cosmos/commit/b0d1a57b9316ff94366706f98765ac9b1599473e))
+* **react:** hand data-* attributes on from KpiCard, BarList and NodeGrid ([c2faf95](https://github.com/SckyzO/cosmos/commit/c2faf95b0b03b3f7e34f3739e8e96edfbccc2945))
+* **react:** highlight some checks of a HealthCheckList ([cb6b401](https://github.com/SckyzO/cosmos/commit/cb6b4018acc893617826f3e140f7d43dc56c65e4))
+* **react:** keep DataTable's header in view as the page scrolls ([375508c](https://github.com/SckyzO/cosmos/commit/375508c4a6e99efc838875a3b13df99e393b8957))
+* **react:** let DataTable go back to its first row on a change ([49eba87](https://github.com/SckyzO/cosmos/commit/49eba8778ca92d53804e10cdb59409b75a87f8d5)), refs [#848](https://github.com/SckyzO/cosmos/issues/848)
+* **react:** let KpiCard's trailing node go under the label ([de67397](https://github.com/SckyzO/cosmos/commit/de673975fbed19df6dbb6885bd23d3a829c2b09b))
+* **react:** let SignInForm drop the e-mail field and the remember box ([50a24e4](https://github.com/SckyzO/cosmos/commit/50a24e4af0ca041f321d9a0684938e96d1289e54))
+* **react:** let StackedList.Item open its link with `target` ([4cb0c9e](https://github.com/SckyzO/cosmos/commit/4cb0c9e510026f2f6e339972b8bebbd7e7c99359))
+* **react:** let Table leave its frame to the card around it ([815a863](https://github.com/SckyzO/cosmos/commit/815a8630e949edb992d51914c39b6883dbc0a601)), refs [#848](https://github.com/SckyzO/cosmos/issues/848)
+* **react:** make a state's title a heading with `as` ([9586733](https://github.com/SckyzO/cosmos/commit/9586733787dc44120d600dff50669bede07396de))
+* **react:** show the whole of a target HealthCheckList cuts ([0081ffa](https://github.com/SckyzO/cosmos/commit/0081ffa892b4a96db420751eb390db63bfc0e616))
+* **react:** take the page back to the top of a DataTable it scrolls ([f3fc1ac](https://github.com/SckyzO/cosmos/commit/f3fc1ac8c55334705645a2fd193ee7d33bf1d500))
+* **react:** tell bulkActions how many selected rows are hidden ([c4b5b15](https://github.com/SckyzO/cosmos/commit/c4b5b15c0331cc97c272fef362c773a807e46db9)), refs [#848](https://github.com/SckyzO/cosmos/issues/848)
+
+
+### Bug Fixes
+
+* **react:** center DataTable's error and empty states in view ([1d5bac1](https://github.com/SckyzO/cosmos/commit/1d5bac162eb1da4612d38eb50a4b79351ee399db)), refs [#848](https://github.com/SckyzO/cosmos/issues/848)
+* **react:** centre the marker dot of NodeGrid on its mark ([cd998e8](https://github.com/SckyzO/cosmos/commit/cd998e867e3371970e39b7aab065607ce2a4991a))
+* **react:** copy Customizer's config over plain http, show a failure ([35c829b](https://github.com/SckyzO/cosmos/commit/35c829b56800cefb5b52d19090346651c387a210)), refs [#832](https://github.com/SckyzO/cosmos/issues/832)
+* **react:** draw a Tabs.Panel without its tab as a plain box ([20eff55](https://github.com/SckyzO/cosmos/commit/20eff55f22301367c7569f0556bfa35b3f2876c3))
+* **react:** draw open panels in the landmark of their trigger ([80212a3](https://github.com/SckyzO/cosmos/commit/80212a337d7537b2c341c4acaadc78dc754e38e8))
+* **react:** drop TagInput's moot error, give the typed text ([6d36e04](https://github.com/SckyzO/cosmos/commit/6d36e04e39f51f8319f5aa236176981461cd0c7e)), refs [#831](https://github.com/SckyzO/cosmos/issues/831)
+* **react:** follow a trigger its scroller cuts ([c7ab8e8](https://github.com/SckyzO/cosmos/commit/c7ab8e8fcdb0a6e3972abb0d8db468e0cb8f53d2)), refs [#868](https://github.com/SckyzO/cosmos/issues/868)
+* **react:** give the focus back to an SVG element that opened an overlay ([c4d610c](https://github.com/SckyzO/cosmos/commit/c4d610c02d1a71ff15abc2d64b875319c0b81661))
+* **react:** hold the page header's columns, focus and reload ([f06a12d](https://github.com/SckyzO/cosmos/commit/f06a12df7cab1f41c36b0e00cacbf4ccf982a494))
+* **react:** keep a focused DataTable row clear of the header ([160ac77](https://github.com/SckyzO/cosmos/commit/160ac7732ed148d78101ea9073f75eeb1c2a78f5)), refs [#848](https://github.com/SckyzO/cosmos/issues/848)
+* **react:** keep a table's reload spinner in view on a phone ([0b8c378](https://github.com/SckyzO/cosmos/commit/0b8c378b6cb95a69df13e117a2c2cc24279f27d6)), refs [#870](https://github.com/SckyzO/cosmos/issues/870)
+* **react:** keep an open panel beside a trigger that moves ([0e9b4f1](https://github.com/SckyzO/cosmos/commit/0e9b4f1f7c578efcf02113f802f7c8414cd8a2cc))
+* **react:** keep an open panel when its landmark moves ([118152f](https://github.com/SckyzO/cosmos/commit/118152fd4d8713332cf82720f63d90949030babf))
+* **react:** keep nested panels open when their landmark moves ([a572427](https://github.com/SckyzO/cosmos/commit/a5724276456c90e2facee3247a5aae4109c4384d))
+* **react:** keep pinned columns in place in a table's loading rows ([95d9921](https://github.com/SckyzO/cosmos/commit/95d992130b22a631b819f5fd8289bc7bf260c570))
+* **react:** keep the reload spinner inside the list of cards ([53b9b65](https://github.com/SckyzO/cosmos/commit/53b9b6501828af730a009be689418103effa6203))
+* **react:** keep the toggle column in a table's loading rows ([6ecd6bc](https://github.com/SckyzO/cosmos/commit/6ecd6bcded80cb3f20d815fdd403f3d6c11edc85))
+* **react:** let a table's header stay with the page in a card ([9527e04](https://github.com/SckyzO/cosmos/commit/9527e0433a53709166da3618111ac5d4e4cdd1a8))
+* **react:** let an OptionCard's preview keep its own width ([59ec348](https://github.com/SckyzO/cosmos/commit/59ec348be5d5ecfc1ee3a90950e6cb1c9b2d5528)), refs [#844](https://github.com/SckyzO/cosmos/issues/844)
+* **react:** lighten red and blue marks on a dark tooltip ([acfc807](https://github.com/SckyzO/cosmos/commit/acfc80702b3b51801e510193eddf9d555e310da7))
+* **react:** lighten violet, pink and indigo marks on a dark tooltip ([4d53dc5](https://github.com/SckyzO/cosmos/commit/4d53dc59a11d65e2a969c109fdbee575a888d9a8))
+* **react:** measure a page header's table again when its rows change ([ca817ac](https://github.com/SckyzO/cosmos/commit/ca817ac67db7bd593b3c1c25585a6e66ab57a05f))
+* **react:** pad the horizontal Modal.Alert on a phone ([e2f7add](https://github.com/SckyzO/cosmos/commit/e2f7add6b32f00e7fd569117d3e9f1c29ec4b54b))
+* **react:** read a column's width in linear time ([14e652e](https://github.com/SckyzO/cosmos/commit/14e652e2c3d4963c4d77f732f4e39598f4e4f7c8))
+* **react:** read OptionCard's description to a screen reader ([92e4e68](https://github.com/SckyzO/cosmos/commit/92e4e68db267af73013ec5c0bef51a1eae6ab114)), refs [#844](https://github.com/SckyzO/cosmos/issues/844)
+* **react:** render a check's target without document.fonts ([f6783d1](https://github.com/SckyzO/cosmos/commit/f6783d1ff310bfcbeb6bf50f5e657306bb923fa9))
+* **react:** render a check's target without ResizeObserver ([b10b2b1](https://github.com/SckyzO/cosmos/commit/b10b2b1559406ad600cdda3d16b644428e1f79df))
+* **react:** say when Clipboard fails, and copy over plain http ([467a099](https://github.com/SckyzO/cosmos/commit/467a0992090f0eac0a0e055de39d9aaed406a0d8)), refs [#830](https://github.com/SckyzO/cosmos/issues/830)
+* **react:** see a cell that changes under a page header ([4f01892](https://github.com/SckyzO/cosmos/commit/4f018926e11c9bf92a06032a77923dcbdcdafa40))
+* **react:** show one cross in DataTable's search field ([acc8122](https://github.com/SckyzO/cosmos/commit/acc812295dc7aacbf7cd1cfe557e1fa46e0576f7)), refs [#828](https://github.com/SckyzO/cosmos/issues/828)
+* **react:** take an unlinked Tooltip off the page while closed ([e5de8ee](https://github.com/SckyzO/cosmos/commit/e5de8ee3eea68c684bf0365b09a98bad5c4a90f1))
+
 ## [0.22.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.21.0...@sckyzo/cosmos-react@0.22.0) (2026-12-28)
 
 
