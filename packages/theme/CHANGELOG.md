@@ -5,6 +5,13 @@ All notable changes to `@sckyzo/cosmos-theme` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.23.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-theme@0.22.0...@sckyzo/cosmos-theme@0.23.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* **react:** hold the page header's columns, focus and reload ([f06a12d](https://github.com/SckyzO/cosmos/commit/f06a12df7cab1f41c36b0e00cacbf4ccf982a494))
+
 ## [0.22.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-theme@0.21.0...@sckyzo/cosmos-theme@0.22.0) (2026-12-28)
 
 
