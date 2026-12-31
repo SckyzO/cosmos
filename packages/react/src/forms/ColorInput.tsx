@@ -174,12 +174,13 @@ export const ColorInput = ({
                 // The border (15% black, 25% white in the dark themes) makes a pale or a dark
                 // preset read on every surface. The selected swatch is ringed in the text
                 // colour, set off by the panel colour; the accent ring of keyboard focus takes its
-                // place, and the check still marks it.
+                // place, and the check still marks it. `outline-hidden` draws the ring at rest in
+                // forced colors, which paint no shadow.
                 className={clsx(
                   'flex size-8 shrink-0 items-center justify-center rounded-full border border-black/15 p-0 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/25',
                   'focus-visible:focus-indicator',
                   on &&
-                    'ring-(color:--color-text-primary) ring-offset-2 ring-offset-(color:--color-bg-panel) not-focus-visible:ring-2'
+                    'ring-(color:--color-text-primary) ring-offset-2 ring-offset-(color:--color-bg-panel) outline-hidden not-focus-visible:ring-2'
                 )}
               >
                 {on && (
