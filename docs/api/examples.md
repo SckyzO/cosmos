@@ -39,7 +39,7 @@ import { AuthLayout } from '@sckyzo/cosmos-react';
 | `asidePosition` | `'start'`, `'end'` | `'end'` | `split` only: which side the panel takes. Default `end`. |
 | `cover` | `{ src: string; alt?: string; }` | – | `cover` only: the image behind the card, drawn under a dark scrim (`alt` is empty unless given). Without it, a gradient of the accent's own shades. |
 | `children` | `ReactNode` | **required** | Form content rendered inside the card, below the brand block. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ## ErrorPage
 
@@ -74,7 +74,7 @@ import { ErrorPage } from '@sckyzo/cosmos-react';
 | `description` | `ReactNode` | – | |
 | `illustration` | `ReactNode` | – | Optional illustration (image, SVG, or animated component) shown above the code. |
 | `actions` | `ReactNode` | – | Action buttons (typically two: primary + secondary). |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ## NewPasswordForm
 
@@ -103,7 +103,7 @@ import { NewPasswordForm } from '@sckyzo/cosmos-react';
 | `title` | `string` | `labels.title`\* | The title of the form. Default `labels.title`. |
 | `description` | `string` | `labels.description`\* | The line under the title. Default `labels.description`. |
 | `labels` | `Partial<NewPasswordFormLabels>` | – | The texts it writes, over `LabelsProvider`'s `newPasswordForm` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`NewPasswordFormLabels`](#newpasswordformlabels-type), [`PasswordRule`](forms.md#passwordrule-type).
 
@@ -148,7 +148,7 @@ import { ResetPasswordForm } from '@sckyzo/cosmos-react';
 | `onResend` | `() => void` | – | Resend handler in the `sent` view. Hidden if not provided. |
 | `resendCooldown` | `number` | `0` | Seconds the resend button waits before it can be pressed again, from the moment the `sent` view shows (the e-mail was just sent) and from each press. Default `0`: no wait. While it waits the button is `aria-disabled` and keeps focus, the countdown is its description, and a polite status says when a new link went out and when the wait is over. The server stays the authority: show its refusal (a 429) through `error`. |
 | `labels` | `Partial<ResetPasswordFormLabels>` | – | The texts it writes, over `LabelsProvider`'s `resetPasswordForm` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`ResetPasswordFormLabels`](#resetpasswordformlabels-type).
 
@@ -192,7 +192,7 @@ import { SignInForm } from '@sckyzo/cosmos-react';
 | `loading` | `boolean` | `false` | |
 | `error` | `string` | – | |
 | `extraTop` | `ReactNode` | – | Slot rendered above the form (e.g. social provider buttons). |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`SignInFormValues`](#signinformvalues-type), [`SignInFormLabels`](#signinformlabels-type).
 
@@ -242,7 +242,7 @@ import { SignUpForm } from '@sckyzo/cosmos-react';
 | `description` | `string` | `labels.description`\* | The line under the title. Default `labels.description`. |
 | `labels` | `Partial<SignUpFormLabels>` | – | The texts it writes, over `LabelsProvider`'s `signUpForm` and the English defaults. |
 | `extraTop` | `ReactNode` | – | Slot rendered above the form (e.g. social provider buttons). |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`SignUpFormValues`](#signupformvalues-type), [`SignUpFormLabels`](#signupformlabels-type), [`PasswordRule`](forms.md#passwordrule-type).
 
@@ -293,7 +293,7 @@ import { SocialAuthButtons } from '@sckyzo/cosmos-react';
 | `layout` | `'stacked'`, `'grid'` | `'stacked'` | `stacked` (1 per row) or `grid` (2 cols). Default `stacked`. |
 | `labels` | `Partial<SocialAuthButtonsLabels>` | – | The texts it writes, over `LabelsProvider`'s `socialAuthButtons` and the English defaults. |
 | `position` | `'above'`, `'below'` | `'above'` | Render at the top (above divider) or below (between form & nothing). |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`SocialProvider`](#socialprovider-type), [`SocialAuthButtonsLabels`](#socialauthbuttonslabels-type).
 
@@ -335,7 +335,7 @@ import { TwoStepVerificationForm } from '@sckyzo/cosmos-react';
 | `autoSubmit` | `boolean` | `true` | `code` only: trigger onSubmit automatically when the user fills the last cell. Default `true`. |
 | `cancelHref` | `string` | – | |
 | `title` | `string` | `labels.title`\* | The title of the code entry. Default `labels.title`. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`TwoStepMethod`](#twostepmethod-type), [`TwoStepVerificationLabels`](#twostepverificationlabels-type).
 

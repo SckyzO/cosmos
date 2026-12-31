@@ -306,6 +306,91 @@ test.describe('the generator', () => {
     expect(row(page, 'size')?.[1]).toBe('–');
   });
 
+  test('says where the class goes when the code shows it and the comment does not', () => {
+    const page = pagesOf({
+      'clsx.ts': `export const clsx = (...parts: unknown[]) => parts.join(' ');`,
+      'entry.ts': `export * from './Panel';`,
+      'Panel.tsx': `
+        import { createContext } from 'react';
+        import { clsx } from './clsx';
+        const Open = createContext(false);
+        type PanelProps = { className?: string; empty?: boolean };
+        export const Panel = ({ className, empty }: PanelProps) => {
+          const root = clsx('p-4', className);
+          if (empty) return <p className={root} />;
+          return <Open.Provider value><div className={root}><i /></div></Open.Provider>;
+        };
+        export const Wrapper = (props: PanelProps) => <Panel {...props} />;
+        export const Rest = ({ empty, ...rest }: PanelProps) => <div {...rest}>{empty}</div>;
+        export const Dropped = ({ className, ...rest }: PanelProps) =>
+          <div {...rest}><i className={className} /></div>;
+        export const Joined = ({ className }: { className?: string }) =>
+          <div className={\`p-4 \${className ?? ''}\`} />;
+        export const Replaced = ({ className }: { className?: string }) =>
+          <div className={clsx('p-4', className ?? 'max-w-sm')} />;
+        export const Named = ({ className }: { className?: string }) => {
+          const Tag = className ? 'b' : 'i';
+          return className === '' ? null : <Tag className={className} />;
+        };
+        /** The class is on the button. */
+        export const Inner = ({ className }: { className?: string }) =>
+          <div><button className={className} /></div>;
+        export const Partly = ({ className, empty }: PanelProps) =>
+          empty ? <p /> : <div className={className} />;
+        export const Sometimes = ({ className, empty }: PanelProps) =>
+          <div className={empty ? className : undefined} />;
+        export const Told = ({ className }: {
+          /** Classes of the frame. */
+          className?: string;
+        }) => <div className={className} />;
+        export const Native = ({ className }: React.HTMLAttributes<HTMLDivElement>) =>
+          <div className={className} />;`,
+      'Panel.stories.tsx': story('Layout/Panel', 'Panel', './Panel'),
+    })['layout.md'];
+    const said = (name: string) =>
+      row(page?.split(`## ${name}\n`)[1].split('\n## ')[0], 'className')?.[2];
+    for (const name of ['Panel', 'Wrapper', 'Rest', 'Joined', 'Named'])
+      expect(said(name), name).toBe('Classes added to the root element.');
+    // Not on the root, or not always: a comment has to say it.
+    for (const name of ['Inner', 'Dropped', 'Partly', 'Sometimes', 'Replaced', 'Native'])
+      expect(said(name), name).toBe('');
+    expect(said('Told')).toBe('Classes of the frame.');
+  });
+
+  test('says whose texts a key of the labels holds, from the components that take them', () => {
+    const page = pagesOf({
+      'entry.ts': `export * from './Provider'; export * from './Pager'; export * from './labels';`,
+      'labels.ts': `
+        export type PagerLabels = { /** The button. */ next: string };
+        export type StateLabels = { ok: string };
+        export type AppLabels = {
+          pager: PagerLabels;
+          /** The states, in every table. */
+          state: StateLabels;
+        };
+        export type LabelsInput = { [K in keyof AppLabels]?: Partial<AppLabels[K]> };`,
+      'Provider.tsx': `
+        import type { LabelsInput } from './labels';
+        export const Provider = ({ labels }: { labels?: LabelsInput }) => <i>{!!labels}</i>;`,
+      'Pager.tsx': `
+        import type { PagerLabels } from './labels';
+        type PagerProps = { labels?: Partial<PagerLabels> };
+        export const Pager = ({ labels }: PagerProps) => <i>{labels?.next}</i>;
+        const Item = ({ labels }: PagerProps) => <i>{labels?.next}</i>;
+        export const Steps = Object.assign(() => <i />, { Item });
+        const useLabels = (key: string) => key;
+        /** Takes no labels, and writes them all the same. */
+        export const Rows = () => <i>{useLabels('pager')}</i>;`,
+      'Provider.stories.tsx': story('Foundations/Provider', 'Provider', './Provider'),
+      'Pager.stories.tsx': story('Navigation/Pager', 'Pager', './Pager'),
+    })['foundations.md'];
+    expect(row(page, 'pager')?.[2]).toBe(
+      'The texts of [`Pager`](navigation.md#pager), [`Rows`](navigation.md#rows) and ' +
+        '[`Steps`](navigation.md#steps).'
+    );
+    expect(row(page, 'state')?.[2]).toBe('The states, in every table.');
+  });
+
   test('names what the other props come from', () => {
     const page = pagesOf({
       'entry.ts': `export * from './Fold';`,

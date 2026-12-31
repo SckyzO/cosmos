@@ -29,7 +29,7 @@ import { AccentPicker } from '@sckyzo/cosmos-react';
 | `onChange` | `(id: string) => void` | – | |
 | `cols` | `number` | `5` | Number of columns on small screens (default 5). |
 | `smCols` | `number` | – | Number of columns from the `sm:` breakpoint (640px) up (default: the value of `cols`). |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`AccentColor`](#accentcolor-type).
 
@@ -244,7 +244,7 @@ import { AppearanceSettings } from '@sckyzo/cosmos-react';
 | `motions` | `CosmosMotionMeta[]` | – | Motion settings to offer. Default: all of `COSMOS_MOTIONS`. |
 | `stickyHeadings` | `boolean` | `false` | Pin each group's heading to the top of the scrolling ancestor while its group is in view. For a panel that scrolls (`AppearanceMenu` sets it): the headings paint the `Popover` surface (`bg-white`, `dark:bg-gray-900`) and bleed 1rem on each side, so the container needs a 1rem padding. Default `false`. |
 | `labels` | `Partial<AppearanceSettingsLabels>` | – | The headings of the groups, over `LabelsProvider`'s `appearanceSettings` and the English defaults. The names of the default options (themes, accents, sizes…) are the provider's `appearance`. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`AppearanceSettingsLabels`](#appearancesettingslabels-type), [`CosmosAccent`](#cosmosaccent-type), [`CosmosThemeMeta`](#cosmosthememeta-type), [`CosmosSystemThemeMeta`](#cosmossystemthememeta-type), [`CosmosSystemThemes`](#cosmossystemthemes-type), [`CosmosAccentMeta`](#cosmosaccentmeta-type), [`CosmosFont`](#cosmosfont-type), [`CosmosTextSize`](#cosmostextsize-type), [`CosmosDensity`](#cosmosdensity-type), [`CosmosMotion`](#cosmosmotion-type), [`CosmosFontMeta`](#cosmosfontmeta-type), [`CosmosTextSizeMeta`](#cosmostextsizemeta-type), [`CosmosDensityMeta`](#cosmosdensitymeta-type), [`CosmosMotionMeta`](#cosmosmotionmeta-type).
 
@@ -276,7 +276,7 @@ import { ColorSwatch } from '@sckyzo/cosmos-react';
 | `active` | `boolean` | `false` | Whether this swatch is currently selected. |
 | `onClick` | `() => void` | – | |
 | `tabIndex` | `number` | – | Roving tab stop, set by the picker's radio group. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLButtonElement>` | – | Ref to the `<button role="radio">`. |
 
 ## Customizer
@@ -516,7 +516,7 @@ import { OptionPicker } from '@sckyzo/cosmos-react';
 | `defaultValue` | `string` | – | First selected option id, when uncontrolled. None when omitted. |
 | `onChange` | `(id: string) => void` | – | |
 | `cols` | `number` | `5` | Number of grid columns. Default 5. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`OptionItem`](#optionitem-type).
 
@@ -543,7 +543,7 @@ import { PaletteCard } from '@sckyzo/cosmos-react';
 | `disabled` | `boolean` | `false` | Dims the card and takes it out of the tab order: it can't be picked. Default `false`. |
 | `onClick` | `() => void` | – | |
 | `tabIndex` | `number` | – | Roving tab stop, set by the picker's radio group. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLButtonElement>` | – | Ref to the `<button role="radio">`. |
 
 Types: [`PaletteMeta`](#palettemeta-type), [`PalettePreview`](#palettepreview-type).
@@ -591,7 +591,7 @@ import { PalettePicker } from '@sckyzo/cosmos-react';
 | `onChange` | `(id: string) => void` | – | |
 | `disabled` | `boolean` | `false` | Dims every card and leaves the group read only: the selected card stays marked. Default `false`. |
 | `cols` | `number` | `4` | Number of columns from the `sm:` breakpoint (640px) up. Default 4; below it the grid has 2 (1 if `cols` is 1). |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`PaletteMeta`](#palettemeta-type).
 

@@ -157,12 +157,17 @@ import type { UptimeLabels } from '../uptime/labels';
  * once with `LabelsProvider`. A text that holds a value is a function of it, so word order and
  * plurals stay with the app: `breadcrumb.showHidden: (count) => …`.
  *
- * `englishLabels` holds the defaults, a starting point for a translation.
+ * `englishLabels` holds the defaults, a starting point for a translation, but for `mapMarkerList`,
+ * `mapView` and `richTextEditor`: the `/map` and `/editor` entries export theirs.
  */
 export type CosmosLabels = {
   activeFiltersBar: ActiveFiltersBarLabels;
   alertBanner: AlertBannerLabels;
   announcementBar: AnnouncementBarLabels;
+  /**
+   * The names of the choices `AppearanceSettings`, `AppearanceMenu` and `Customizer` offer: themes,
+   * accents, text sizes, densities, corners and motion.
+   */
   appearance: AppearanceLabels;
   appearanceMenu: AppearanceMenuLabels;
   appearanceSettings: AppearanceSettingsLabels;
@@ -259,6 +264,10 @@ export type CosmosLabels = {
   refreshButton: RefreshButtonLabels;
   repeater: RepeaterLabels;
   resetPasswordForm: ResetPasswordFormLabels;
+  /**
+   * The texts of `RichTextEditor`. Their English is `RICH_TEXT_EDITOR_LABELS`, from
+   * `@sckyzo/cosmos-react/editor`: `englishLabels` does not hold it.
+   */
   richTextEditor: RichTextEditorLabels;
   rowActionButton: RowActionButtonLabels;
   rowActionsMenu: RowActionsMenuLabels;

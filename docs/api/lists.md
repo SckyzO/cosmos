@@ -118,7 +118,7 @@ import { Comment } from '@sckyzo/cosmos-react';
 | `maxReplies` | `number` | `2` | Replies shown before the rest fold behind a "Show n more replies" button. Default `2`. |
 | `keepReplies` | `'first'`, `'last'` | `'first'` | Which replies stay on screen when they fold: the `first` `maxReplies` (the rest fold below them, "Show n more replies"), or the `last` ones, for a ticket where the latest exchanges matter (the older ones fold above them, "Show n earlier replies"). Default `first`. |
 | `labels` | `Partial<CommentLabels>` | – | Texts for another language; a `CommentThread` can give them to all of its comments. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLElement>` | – | Ref to the root `<article>`. |
 
 These sets of props exclude each other.
@@ -192,7 +192,7 @@ import { CommentComposer } from '@sckyzo/cosmos-react';
 | `rows` | `number` | `2`\* | Rows the field starts with before it grows. Default `2`, `1` with `singleLine`. |
 | `maxRows` | `number` | `10` | Rows the field grows to before it scrolls. Default `10`. |
 | `autoFocus` | `boolean` | `false` | Put the focus in the field when the composer appears, the caret at the end. Default `false`. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLTextAreaElement>` | – | Ref to the `<textarea>`. |
 
 Types: [`CommentComposerMode`](#commentcomposermode-type), [`CommentComposerLabels`](#commentcomposerlabels-type).
@@ -272,7 +272,7 @@ import { FileTile } from '@sckyzo/cosmos-react';
 | `href` | `string` | – | Makes the name a link (through the app's `LinkProvider`). Wins over `onOpen`. |
 | `actions` | `ReactNode` | – | Trailing control, typically a `Menu` whose trigger is named "More actions for {name}". It is a sibling of the name, never nested in it. |
 | `labels` | `Partial<FileTileLabels>` | – | The texts it writes, over `LabelsProvider`'s `fileTile` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLLIElement>` | – | Ref to the `<li>`. |
 
 Types: [`FileTileLabels`](#filetilelabels-type).

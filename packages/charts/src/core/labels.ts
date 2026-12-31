@@ -292,6 +292,7 @@ export type WorldMapLabels = {
  * `englishChartLabels` holds the defaults.
  */
 export type ChartLabels = {
+  /** What every chart writes: its message with no data, its name while it loads, a gauge's name. */
   chart: CommonChartLabels;
   barChart: BarChartLabels;
   boxPlotChart: BoxPlotChartLabels;

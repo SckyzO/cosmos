@@ -62,7 +62,7 @@ import { ColumnFilterDropdown } from '@sckyzo/cosmos-react';
 | `onToggle` | `(value: string) => void` | **required** | |
 | `onClear` | `() => void` | **required** | |
 | `labels` | `Partial<ColumnFilterDropdownLabels>` | – | The texts it writes, over `LabelsProvider`'s `columnFilterDropdown` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`ColumnFilterDropdownLabels`](#columnfilterdropdownlabels-type).
 
@@ -94,7 +94,7 @@ import { ColumnHeader } from '@sckyzo/cosmos-react';
 | `onFilterClear` | `() => void` | – | |
 | `density` | `'compact'`, `'default'`, `'comfortable'` | – | Cell padding, matching the `density` of the table it heads. Default: the page's. |
 | `labels` | `Partial<ColumnHeaderLabels>` | – | The texts it writes, over `LabelsProvider`'s `columnHeader` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `style` | `CSSProperties` | – | Inline style of the header cell (a pinned column's offset). |
 | `role` | `'columnheader'` | – | Writes the role out, for a table whose `display` is not a table's (it can lose its roles). |
 
