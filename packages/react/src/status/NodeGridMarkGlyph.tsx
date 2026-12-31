@@ -19,8 +19,9 @@ const MARK_SIZE: Record<MarkSize, Record<NodeGridMark, string>> = {
   xl: { square: 'size-4', circle: 'size-3.5', diamond: 'size-2.5' },
 };
 
-// A dashed mark is drawn smaller than the plain ones on the map (`xl`), in the same box. Every side
-// is even, as the boxes are: an odd one leaves half a pixel over, and lands off center.
+// On the map (`xl`), a dashed mark looks smaller than the plain ones, in the same box: its square
+// and its circle are, and its diamond has no corners. Every side is even, as the boxes are: an odd
+// one leaves half a pixel over, and lands off center.
 const DASHED_SIZE: Record<MarkSize, Record<NodeGridMark, string>> = {
   sm: { square: 'size-2', circle: 'size-2', diamond: 'size-2' },
   md: { square: 'size-2.5', circle: 'size-2.5', diamond: 'size-2' },

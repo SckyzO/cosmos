@@ -279,6 +279,10 @@ export const SizesChecks: Story = {
         // A diamond is measured across its corners.
         const mark = boxes[i].firstElementChild!.getBoundingClientRect();
         const cut = fill === 'dashed' && shape === 'diamond' ? 2 * CUT_CORNER : 0;
+        if (fill === 'dashed' && shape !== 'square') {
+          const { maskImage } = getComputedStyle(boxes[i].firstElementChild!);
+          await expect(maskImage, `${size} ${label}`).toContain('gradient');
+        }
         await expect(mark.width - cut, `${size} ${label}`).toBeLessThanOrEqual(px);
       }
     }
