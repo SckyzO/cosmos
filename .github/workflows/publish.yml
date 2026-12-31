@@ -130,6 +130,8 @@ jobs:
     if: inputs.package == 'cosmos-charts'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # The packages are on npm whatever happens here: the run stays green, with the error on it.
+    continue-on-error: true
     permissions: {}
     steps:
       - name: Ask for a refresh
@@ -144,4 +146,8 @@ jobs:
             -X POST https://context7.com/api/v1/refresh \
             -H 'Content-Type: application/json' \
             -H "Authorization: Bearer $CONTEXT7_API_KEY" \
-            -d '{"libraryName": "/sckyzo/cosmos"}'
+            -d '{"libraryName": "/sckyzo/cosmos"}' || {
+            echo # the answer has no newline, and ::error:: must start its line
+            echo "::error::Context7 refused the refresh: ask for it on https://context7.com/sckyzo/cosmos."
+            exit 1
+          }
