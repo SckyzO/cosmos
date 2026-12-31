@@ -28,6 +28,12 @@ export type ControllableStateOptions<T, A extends unknown[] = [], D extends T | 
    * uncontrolled.
    */
   name: string;
+  /**
+   * For a state whose own callback gives `undefined` for "nothing" (a date cleared): an `undefined`
+   * after a value of the host empties the state, where it would bring the last internal value back,
+   * and the switch logs no warning. The host still holds an empty state with `null`.
+   */
+  undefinedAsEmpty?: boolean;
 };
 
 /**
@@ -47,6 +53,7 @@ export function useControllableState<T, A extends unknown[] = [], D extends T | 
   defaultValue,
   onChange,
   name,
+  undefinedAsEmpty = false,
 }: ControllableStateOptions<T, A, D>): [
   value: T | D,
   setValue: (next: ControllableUpdate<T, T | D>, ...args: A) => void,
@@ -54,6 +61,12 @@ export function useControllableState<T, A extends unknown[] = [], D extends T | 
 ] {
   const isControlled = value !== undefined;
   const [internal, setInternal] = useState<T | D>(defaultValue);
+  // Adjusted while rendering, which React redoes at once: the old value is never painted.
+  const [wasControlled, setWasControlled] = useState(isControlled);
+  if (undefinedAsEmpty && wasControlled !== isControlled) {
+    setWasControlled(isControlled);
+    if (!isControlled) setInternal(undefined as D);
+  }
   const current = isControlled ? value : internal;
 
   // What the setter reads. Refreshed after each render, before any effect or event handler
@@ -75,7 +88,7 @@ export function useControllableState<T, A extends unknown[] = [], D extends T | 
     state.onChange?.(resolved, ...args);
   }, []);
 
-  useModeSwitchWarning(isControlled, name);
+  useModeSwitchWarning(isControlled, name, undefinedAsEmpty);
 
   return [current, setValue, isControlled];
 }
@@ -102,11 +115,11 @@ export const isProductionBuild = (() => {
  * usually a host passing `undefined` for an empty value. Development builds only, like
  * React's warnings.
  */
-function useModeSwitchWarning(isControlled: boolean, name: string) {
+function useModeSwitchWarning(isControlled: boolean, name: string, allowed: boolean) {
   const initial = useRef(isControlled);
   const warned = useRef(false);
   useEffect(() => {
-    if (isProductionBuild || warned.current || initial.current === isControlled) return;
+    if (isProductionBuild || allowed || warned.current || initial.current === isControlled) return;
     warned.current = true;
     const from = initial.current ? 'controlled' : 'uncontrolled';
     const to = isControlled ? 'controlled' : 'uncontrolled';
@@ -114,5 +127,5 @@ function useModeSwitchWarning(isControlled: boolean, name: string) {
       `Cosmos: ${name} switched from ${from} to ${to}. Keep it one or the other for the ` +
         'life of the component: only `undefined` means uncontrolled.'
     );
-  }, [isControlled, name]);
+  }, [isControlled, name, allowed]);
 }

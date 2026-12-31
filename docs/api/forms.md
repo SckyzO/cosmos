@@ -506,7 +506,7 @@ With `mode` left out or set to `'single'`:
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `mode` | `'single'` | – | One date, picked from one trigger: what the picker does when `mode` is omitted. |
-| `value` | `Date` | – | The date, when controlled. `undefined` counts as uncontrolled, not as an empty value. |
+| `value` | `Date \| null` | – | The date, when controlled. `null` is an empty date the app holds. `undefined` after a date empties the field too, so the `undefined` of `onChange` can be passed back; a field that has only had `undefined` keeps its own date. |
 | `defaultValue` | `Date` | – | The date picked at first, when uncontrolled. None when omitted. |
 | `onChange` | `(date: Date \| undefined) => void` | – | Called with the date picked, and with `undefined` when the picked day is clicked again, which clears it. |
 | `placeholder` | `string` | `labels.placeholder`\* | Placeholder for the (single) trigger. Default `labels.placeholder`. |
