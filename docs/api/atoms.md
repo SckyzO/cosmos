@@ -26,7 +26,7 @@ import { Avatar } from '@sckyzo/cosmos-react';
 | `appearance` | `'light'`, `'solid'` | `'light'` | The look of the initials. `light` (default) is the tint of the `intent` with initials in its color; `solid` fills the avatar with it and writes the initials in white (in dark ink on the warning orange, and on the neutral fill of a dark theme), as `Badge`'s `solid`. It has no effect over an image. |
 | `status` | `'online'`, `'away'`, `'busy'`, `'offline'` | – | Presence dot at the bottom-right (bottom-left in right to left). The status is also text: it joins the accessible name ("Ana Costa, online"). |
 | `statusLabel` | `string` | – | The word read for `status`, for another language ("en ligne"). Defaults to the status. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ## AvatarGroup
 
@@ -55,7 +55,7 @@ import { AvatarGroup } from '@sckyzo/cosmos-react';
 | `labels` | `Partial<AvatarGroupLabels>` | – | The texts it writes (the name of the "+N"), over `LabelsProvider`'s `avatarGroup` and the English defaults. |
 | `ref` | `Ref<HTMLButtonElement>` | – | Ref of the "+N" button, when `onOverflowClick` is set. |
 | `renderOverflow` | `(hidden: number) => ReactNode` | – | Replaces the "+N" with the host's own element (a popover trigger, say), which then owns its name, size and focus. It sits in the stack with the same overlap. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`AvatarGroupLabels`](#avatargrouplabels-type), [`Avatar`](#avatar).
 
@@ -116,7 +116,7 @@ import { Backdrop } from '@sckyzo/cosmos-react';
 | `zIndex` | `number` | `30` | |
 | `variant` | `'dim'`, `'blur'`, `'blur-dark'` | `'dim'` | The veil. `dim` (default) is the colour alone, with no blur, the cheapest on a large page; `blur` blurs the page by 8px under a light veil, so it stays recognisable; `blur-dark` blurs it under a dark one. The colours come from the theme, one set per theme. |
 | `open` | `boolean` | `true` | Shown while true. It fades in when it mounts, and fades out when this turns false: it stays mounted and stops taking clicks, and the component that owns it unmounts it once the fade has played. Default `true`. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLDivElement>` | – | |
 
 ## Badge
@@ -136,7 +136,7 @@ import { Badge } from '@sckyzo/cosmos-react';
 | `appearance` | `'light'`, `'solid'`, `'outline'`, `'dot'` | `'light'` | Visual style. `light` (default) = soft tinted bg + colored text. `solid` = filled bg: white text, dark text on the bright `success` and `warning` fills. `outline` = no fill, a colored border and text. `dot` = no fill, neutral text led by a dot of the intent color: for a status in a dense list, where a filled pill would shout. |
 | `icon` | `ElementType` | – | Optional Lucide icon. |
 | `iconPosition` | `'start'`, `'end'` | `'start'` | `start` leads the label, `end` follows it. Both follow the reading direction. Default `start`. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Also takes `data-*` attributes.
 
@@ -190,7 +190,7 @@ import { ButtonGroup } from '@sckyzo/cosmos-react';
 | `orientation` | `'horizontal'`, `'vertical'` | `'horizontal'` | Stacking direction. Default `horizontal`. |
 | `attached` | `boolean` | `true` | Render as attached (shared border, rounded only on outer edges). Default `true`. |
 | `gap` | `string` | `'gap-2'` | Gap between buttons when `attached={false}`. Tailwind size token. Default `gap-2`. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | |
 
 ## Clipboard
@@ -248,7 +248,7 @@ import { IconBox } from '@sckyzo/cosmos-react';
 | `size` | `'xs'`, `'sm'`, `'md'`, `'lg'`, `'xl'`, `'2xl'`, `'3xl'` | `'md'` | Seven steps, `xs` (24px) to `3xl` (64px), `md` (32px) by default. |
 | `bg` | `string` | `'bg-gray-100 dark:bg-gray-800'` | Tailwind background classes — default neutral gray. |
 | `color` | `string` | `'text-gray-500 dark:text-gray-400'` | Tailwind text color classes — default neutral gray. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ## Ribbon
 
@@ -264,7 +264,7 @@ import { Ribbon } from '@sckyzo/cosmos-react';
 | `intent` | `'neutral'`, `'brand'`, `'success'`, `'warning'`, `'danger'` | `'brand'` | |
 | `shape` | `'flat'`, `'angled'`, `'pill'` | `'flat'` | `flat` = rectangle hugging the corner. `angled` = 45° diagonal banner across the corner. `pill` = fully rounded label set inside the card, 12px from the corner of its `position`. |
 | `children` | `ReactNode` | **required** | |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ## SecretValue
 
@@ -290,7 +290,7 @@ import { SecretValue } from '@sckyzo/cosmos-react';
 | `visibleSuffix` | `number` | `0` | Trailing characters left visible while masked, to tell two secrets apart. Default `0`. At most half of the value is ever shown, so a short secret is not given away. |
 | `autoHideAfter` | `number` | – | Milliseconds after which a revealed value hides again. Default: it stays shown. |
 | `labels` | `Partial<SecretValueLabels>` | – | The texts it writes (the buttons' names), over `LabelsProvider`'s `secretValue` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLDivElement>` | – | Ref to the root element. |
 
 Types: [`SecretValueLabels`](#secretvaluelabels-type).
@@ -378,7 +378,7 @@ import { Tag } from '@sckyzo/cosmos-react';
 | `href` | `string` | – | Makes the tag a link. Wins over `onClick`, which still runs on click. |
 | `onClick` | `() => void` | – | Makes the tag a button. |
 | `ref` | `Ref<HTMLElement>` | – | Points at the element that takes focus: the link or the button when the tag is one, else the remove button, else the root `span` (not focusable). |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`TagLabels`](#taglabels-type).
 

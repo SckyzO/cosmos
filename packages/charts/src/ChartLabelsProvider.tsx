@@ -38,6 +38,7 @@ export type ChartLabelsProviderProps = {
    * out stays as the outer provider has it, else English.
    */
   labels: ChartLabelsInput;
+  /** The app, or the part of it whose charts take these labels. */
   children: ReactNode;
 };
 

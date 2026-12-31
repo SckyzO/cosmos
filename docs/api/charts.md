@@ -327,7 +327,7 @@ import { ChartLabelsProvider } from '@sckyzo/cosmos-charts';
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `labels` | `ChartLabelsInput` | **required** | The texts the charts write, translated: `chart` for what every chart writes (the empty message, the loading name) and a key per chart for the rest (see `ChartLabels`). What is left out stays as the outer provider has it, else English. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The app, or the part of it whose charts take these labels. |
 
 Types: [`ChartLabelsInput`](#chartlabelsinput-type), [`DonutChartLabels`](#donutchartlabels-type), [`FunnelChartLabels`](#funnelchartlabels-type), [`GradientRadialLabels`](#gradientradiallabels-type), [`HeatmapChartLabels`](#heatmapchartlabels-type), [`LineAreaChartLabels`](#lineareachartlabels-type), [`MixedChartLabels`](#mixedchartlabels-type), [`RadarChartLabels`](#radarchartlabels-type), [`RadialBarChartLabels`](#radialbarchartlabels-type), [`RangeBarChartLabels`](#rangebarchartlabels-type), [`RealtimeChartLabels`](#realtimechartlabels-type), [`ScatterChartLabels`](#scatterchartlabels-type), [`SemiCircleGaugeLabels`](#semicirclegaugelabels-type), [`SparklineLabels`](#sparklinelabels-type), [`SunburstChartLabels`](#sunburstchartlabels-type), [`TreemapChartLabels`](#treemapchartlabels-type), [`WaterfallChartLabels`](#waterfallchartlabels-type), [`WorldMapLabels`](#worldmaplabels-type).
 
@@ -338,29 +338,29 @@ A key or a wrapper left out keeps its English default.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `chart` | `CommonChartLabels` | – | |
-| `barChart` | `BarChartLabels` | – | |
-| `boxPlotChart` | `BoxPlotChartLabels` | – | |
-| `bubbleChart` | `BubbleChartLabels` | – | |
-| `bumpChart` | `BumpChartLabels` | – | |
-| `calendarChart` | `CalendarChartLabels` | – | |
-| `donutChart` | `DonutChartLabels` | – | |
-| `funnelChart` | `FunnelChartLabels` | – | |
-| `gradientRadial` | `GradientRadialLabels` | – | |
-| `heatmapChart` | `HeatmapChartLabels` | – | |
-| `lineAreaChart` | `LineAreaChartLabels` | – | |
-| `mixedChart` | `MixedChartLabels` | – | |
-| `radarChart` | `RadarChartLabels` | – | |
-| `radialBarChart` | `RadialBarChartLabels` | – | |
-| `rangeBarChart` | `RangeBarChartLabels` | – | |
-| `realtimeChart` | `RealtimeChartLabels` | – | |
-| `scatterChart` | `ScatterChartLabels` | – | |
-| `semiCircleGauge` | `SemiCircleGaugeLabels` | – | |
-| `sparkline` | `SparklineLabels` | – | |
-| `sunburstChart` | `SunburstChartLabels` | – | |
-| `treemapChart` | `TreemapChartLabels` | – | |
-| `waterfallChart` | `WaterfallChartLabels` | – | |
-| `worldMap` | `WorldMapLabels` | – | |
+| `chart` | `CommonChartLabels` | – | What every chart writes: its message with no data, its name while it loads, a gauge's name. |
+| `barChart` | `BarChartLabels` | – | The texts of [`BarChart`](charts.md#barchart). |
+| `boxPlotChart` | `BoxPlotChartLabels` | – | The texts of [`BoxPlotChart`](charts.md#boxplotchart). |
+| `bubbleChart` | `BubbleChartLabels` | – | The texts of [`BubbleChart`](charts.md#bubblechart). |
+| `bumpChart` | `BumpChartLabels` | – | The texts of [`BumpChart`](charts.md#bumpchart). |
+| `calendarChart` | `CalendarChartLabels` | – | The texts of [`CalendarChart`](charts.md#calendarchart). |
+| `donutChart` | `DonutChartLabels` | – | The texts of [`DonutChart`](charts.md#donutchart). |
+| `funnelChart` | `FunnelChartLabels` | – | The texts of [`FunnelChart`](charts.md#funnelchart). |
+| `gradientRadial` | `GradientRadialLabels` | – | The texts of [`GradientRadial`](charts.md#gradientradial). |
+| `heatmapChart` | `HeatmapChartLabels` | – | The texts of [`HeatmapChart`](charts.md#heatmapchart). |
+| `lineAreaChart` | `LineAreaChartLabels` | – | The texts of [`LineAreaChart`](charts.md#lineareachart). |
+| `mixedChart` | `MixedChartLabels` | – | The texts of [`MixedChart`](charts.md#mixedchart). |
+| `radarChart` | `RadarChartLabels` | – | The texts of [`RadarChart`](charts.md#radarchart). |
+| `radialBarChart` | `RadialBarChartLabels` | – | The texts of [`RadialBarChart`](charts.md#radialbarchart). |
+| `rangeBarChart` | `RangeBarChartLabels` | – | The texts of [`RangeBarChart`](charts.md#rangebarchart). |
+| `realtimeChart` | `RealtimeChartLabels` | – | The texts of [`RealtimeChart`](charts.md#realtimechart). |
+| `scatterChart` | `ScatterChartLabels` | – | The texts of [`ScatterChart`](charts.md#scatterchart). |
+| `semiCircleGauge` | `SemiCircleGaugeLabels` | – | The texts of [`SemiCircleGauge`](charts.md#semicirclegauge). |
+| `sparkline` | `SparklineLabels` | – | The texts of [`Sparkline`](charts.md#sparkline). |
+| `sunburstChart` | `SunburstChartLabels` | – | The texts of [`SunburstChart`](charts.md#sunburstchart). |
+| `treemapChart` | `TreemapChartLabels` | – | The texts of [`TreemapChart`](charts.md#treemapchart). |
+| `waterfallChart` | `WaterfallChartLabels` | – | The texts of [`WaterfallChart`](charts.md#waterfallchart). |
+| `worldMap` | `WorldMapLabels` | – | The texts of [`WorldMap`](charts.md#worldmap). |
 
 ### DonutChartLabels (type)
 

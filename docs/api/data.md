@@ -160,7 +160,7 @@ import { BarList } from '@sckyzo/cosmos-react';
 | `loading` | `boolean` | `false` | Shows skeleton rows and sets `aria-busy`. As many rows as `items`, so the list keeps its height; five when there are none yet. |
 | `labels` | `Partial<BarListLabels>` | – | The texts it writes, over `LabelsProvider`'s `barList` and the English defaults. |
 | `aria-label` | `string` | – | Names the list for assistive technology ("Top pages"). |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`BarListItem`](#barlistitem-type), [`BarListLabels`](#barlistlabels-type).
 
@@ -211,7 +211,7 @@ import { Clock } from '@sckyzo/cosmos-react';
 | `showDate` | `boolean` | `false` | Shows the date under the time (before it, in `inline`). Default `false`. |
 | `label` | `ReactNode` | – | Names the zone ("Tokyo"), above the time (before it, in `inline`). |
 | `now` | `Date \| number` | – | Freezes the clock at this moment, and sets no timer. For stories and tests; leave it unset in an app. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ## Countdown
 
@@ -240,7 +240,7 @@ import { Countdown } from '@sckyzo/cosmos-react';
 | `completedLabel` | `ReactNode` | `labels.completed`\* | `inline`, `card` and `display`: the text once the count has reached zero, in place of `label`. Default `labels.completed`, `Ended`. |
 | `aria-label` | `string` | – | Names the timer. `compact`, `card` and `display` default to the full count ("2 days 4 hours…"), read from `labels`. |
 | `now` | `Date \| number` | – | Freezes the countdown at this moment, and sets no timer. For stories and tests; leave it unset in an app. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`DateTimeValue`](#datetimevalue-type), [`CountdownUnit`](#countdownunit-type), [`CountdownLabels`](#countdownlabels-type).
 
@@ -427,7 +427,7 @@ import { IntegrationCard } from '@sckyzo/cosmos-react';
 | `onSecondary` | `() => void` | – | |
 | `loading` | `boolean` | `false` | |
 | `labels` | `Partial<IntegrationCardLabels>` | – | The texts it writes (the status badge), over `LabelsProvider`'s `integrationCard` and English. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`IntegrationCardLabels`](#integrationcardlabels-type).
 
@@ -470,7 +470,7 @@ import { KanbanBoard } from '@sckyzo/cosmos-react';
 | `loading` | `boolean` | `false` | Shows skeleton columns, as many as `value` has (three when it has none), and sets `aria-busy`. |
 | `ariaLabel` | `string` | `labels.board`\* | Names the board for assistive technology. Default `labels.board`, `Kanban board`. |
 | `labels` | `Partial<KanbanBoardLabels>` | – | The texts it writes (the names of the grip and the menu of a card, what a screen reader is told while a card moves, the empty column and the add button), over `LabelsProvider`'s `kanbanBoard` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLDivElement>` | – | Ref of the board's root element. |
 
 Types: [`KanbanColumn`](#kanbancolumn-type), [`KanbanMove`](#kanbanmove-type), [`KanbanCard`](#kanbancard-type), [`KanbanBoardLabels`](#kanbanboardlabels-type).
@@ -625,7 +625,7 @@ import { MiniCalendar } from '@sckyzo/cosmos-react';
 | `eventDays` | `Set<string>` | – | Set of ISO date strings (YYYY-MM-DD) marking days with events. |
 | `locale` | `string` | – | BCP 47 language tag (`'fr-FR'`) for the weekday names, the month title and the accessible name of each day. Defaults to `LabelsProvider`'s `locale`, else the browser's. The grid itself stays Gregorian, weeks starting on Monday, whatever the locale. The button names (Previous month, Next month) are `labels`. An invalid tag throws a `RangeError`. |
 | `labels` | `Partial<MiniCalendarLabels>` | – | The texts it writes, over `LabelsProvider`'s `miniCalendar` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`MiniCalendarLabels`](#minicalendarlabels-type).
 
@@ -660,7 +660,7 @@ import { PipelineStages } from '@sckyzo/cosmos-react';
 | `defaultSelectedId` | `string` | – | The picked stage, when uncontrolled. None is picked when omitted. |
 | `aria-label` | `string` | – | Names the list, or the group of stages when they can be picked. |
 | `labels` | `Partial<PipelineStagesLabels>` | – | The texts it writes, over `LabelsProvider`'s `pipelineStages` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLElement>` | – | Ref to the root: an `ol`, or a `div` when the stages can be picked. |
 
 These sets of props exclude each other.
@@ -795,7 +795,7 @@ import { Timeline } from '@sckyzo/cosmos-react';
 | --- | --- | --- | --- |
 | `items` | `TimelineItem[]` | **required** | |
 | `variant` | `'dot'`, `'avatar'`, `'stepper'`, `'card'`, `'alternating'` | `'dot'` | |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`TimelineItem`](#timelineitem-type).
 
@@ -897,7 +897,7 @@ import { TrendDelta } from '@sckyzo/cosmos-react';
 | `label` | `ReactNode` | – | What the change is measured against, as muted text after the pill: "vs last month". |
 | `size` | `'sm'`, `'md'` | `'md'` | |
 | `labels` | `Partial<TrendDeltaLabels>` | – | The texts it writes, over `LabelsProvider`'s `trendDelta` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`TrendDeltaLabels`](#trenddeltalabels-type).
 

@@ -17,7 +17,7 @@ import { Card } from '@sckyzo/cosmos-react';
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `padding` | `'none'`, `'sm'`, `'md'`, `'lg'` | `'md'` | Inner padding: `none`, `sm` (12px), `md` (16px, default) or `lg` (24px). `Card.Header`, `Card.Body` and `Card.Footer` pad themselves, so pair them with `none`. |
 | `interactive` | `boolean` | `false` | The card rises 2px with a soft shadow under the pointer, and on keyboard focus when it holds a link or a button, and shows the pointer cursor. Wrap it in your router's Link, or put one in it. |
 | `edgeToEdgeMobile` | `boolean` | `false` | When `true`, the card is flush with the viewport edges on mobile (no rounded corners, no horizontal margins) and switches to rounded + bordered at the `sm` breakpoint and above. |
@@ -29,21 +29,21 @@ import { Card } from '@sckyzo/cosmos-react';
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ### Card.Body
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ### Card.Footer
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ### Card.Image
 
@@ -75,7 +75,7 @@ import { ColBox } from '@sckyzo/cosmos-react';
 | --- | --- | --- | --- |
 | `label` | `string` | **required** | Label shown centered, typically the width the layout gives the box, like "50%" or "18rem". |
 | `height` | `number` | `80` | Min height in px. Default: 80 |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ## ContentNarrow
 
@@ -94,7 +94,7 @@ import { ContentNarrow } from '@sckyzo/cosmos-react';
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | |
 | `maxWidth` | `number` | `680` | Max width in px. Default: 680 |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ## MediaObject
 
@@ -175,7 +175,7 @@ import { PageContainer } from '@sckyzo/cosmos-react';
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | |
 | `width` | `'narrow'`, `'default'`, `'full'` | `'default'` | Width of the page column: `narrow` (768px, a form or a profile), `default` (960px, a settings screen) or `full` (the whole content area, a dashboard). Default: `default`. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ## PageHeader
 
@@ -203,7 +203,7 @@ import { PageHeader } from '@sckyzo/cosmos-react';
 | `icon` | `ElementType` | – | Icon in a rounded tile before the title and description: 48px, 40px below `sm`. It is decorative (`aria-hidden`); the title says what the page is. |
 | `iconIntent` | `'neutral'`, `'brand'`, `'info'`, `'success'`, `'warning'`, `'danger'` | `'brand'` | Color of the icon tile, from `INTENT_STYLE`. Default `brand`. Needs `icon`. |
 | `actions` | `ReactNode` | – | Actions at the end of the line (buttons, icon buttons, etc.). Below `sm` they take the whole line, at its start, and wrap when they don't fit on one: under the meta with the default `metaPosition` (`title`), above it with `below`, whose row comes last. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ### PageHeader.MetaItem
 
@@ -241,7 +241,7 @@ import { ProfileHeader } from '@sckyzo/cosmos-react';
 | `actions` | `ReactNode` | – | Right-aligned actions (follow, message, edit). Below `sm` they share the row's width. |
 | `stats` | `ProfileHeaderStat[]` | – | Counters, read as pairs of terms and values ("Followers 1,204"). |
 | `tabs` | `ReactNode` | – | The `Tabs.List` of a `Tabs` that routes the page, placed under the block behind a border. The header lays it out; the content is the page's. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`ProfileHeaderStat`](#profileheaderstat-type).
 
@@ -695,7 +695,7 @@ import { SplitView } from '@sckyzo/cosmos-react';
 | `activePane` | `string` | – | Id of the pane shown below the breakpoint, when you control it. The pane that appears takes focus. Unset, SplitView manages it (see `defaultActivePane`). |
 | `defaultActivePane` | `string` | – | Pane shown below the breakpoint at first, when uncontrolled. Default: the first pane. |
 | `onActivePaneChange` | `(id: string) => void` | – | Fired when a descendant moves to another pane with `useSplitView().setActivePane`, in both modes, with the id of the pane to show. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ### SplitView.Pane
 
@@ -705,7 +705,7 @@ import { SplitView } from '@sckyzo/cosmos-react';
 | `label` | `string` | **required** | Accessible name of the pane (the `aria-label` of its `<section>`). |
 | `width` | `string` | – | A Tailwind width class (`w-56`, `w-80`, `w-1/3`). Without it the pane takes the remaining space. Below the breakpoint the active pane is full width whatever this says. |
 | `children` | `ReactNode` | – | |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLElement>` | – | |
 
 ## Topbar
