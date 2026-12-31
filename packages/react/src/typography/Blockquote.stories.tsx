@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, within } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 import { placeholderAvatar } from '../storybook-avatars';
 import { bothDirections, directionBox, endOffset, startOffset } from '../storybook-helpers';
 import { Blockquote } from './Blockquote';
@@ -57,6 +57,23 @@ export const Centered: Story = {
 
 export const End: Story = {
   args: { variant: 'solid', align: 'end' },
+};
+
+/** A photo that fails to load leaves its place to the initials of the author, as in Avatar. */
+export const PhotoFailureShowsTheInitials: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    variant: 'testimonial',
+    author: 'Jane Doe',
+    role: 'Senior SRE',
+    authorAvatar: 'data:image/png;base64,broken',
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await waitFor(() => expect(canvas.getByText('JD')).toBeVisible());
+    await expect(canvasElement.querySelector('img')).toBeNull();
+    // The name is written next to it: the picture says nothing more to a screen reader.
+    await expect(canvas.queryByRole('img')).toBeNull();
+  },
 };
 
 // ── Right to left ───────────────────────────────────────────────────────────
