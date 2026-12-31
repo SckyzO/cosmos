@@ -2,6 +2,60 @@
 
 Storybook group: Feedback.
 
+## Toast
+
+Storybook: [Toast](https://sckyzo.github.io/cosmos/?path=/docs/feedback-toast--docs). Props: [Toaster](../api/feedback.md#toaster).
+
+Mount one `Toaster` at the root of the app, then call `toast` from anywhere. Both come from
+`@sckyzo/cosmos-react`: a `toast` imported from another copy of `sonner` shows nothing.
+
+```tsx
+import { Button, Toaster, toast } from '@sckyzo/cosmos-react';
+
+export function App() {
+  return (
+    <>
+      <Button
+        onClick={() =>
+          toast.success('Backup completed', { description: '42 hosts in 3 min 12 s.' })
+        }
+      >
+        Back up
+      </Button>
+      <Toaster />
+    </>
+  );
+}
+```
+
+`toast.info`, `toast.warning` and `toast.error` take the other colors, and
+`toast.promise(promise, { loading, success, error })` follows a promise. A toast goes away: an error
+the user has to act on belongs in an `AlertBanner`.
+
+## Alert banner
+
+Storybook: [Alert Banner](https://sckyzo.github.io/cosmos/?path=/docs/feedback-alert-banner--docs). Props: [AlertBanner](../api/feedback.md#alertbanner).
+
+```tsx
+import { AlertBanner, Button } from '@sckyzo/cosmos-react';
+
+<AlertBanner
+  intent="danger"
+  title="3 hosts do not answer"
+  action={
+    <Button size="sm" variant="secondary">
+      See them
+    </Button>
+  }
+  onDismiss={() => console.log('dismissed')}
+>
+  Last contact 12 minutes ago.
+</AlertBanner>;
+```
+
+It interrupts a screen reader by default (`role="alert"`). Give a state that can wait
+`role="status"`. `onDismiss` shows the close button, and the host removes the banner.
+
 ## Progress
 
 Storybook: [Progress Bar](https://sckyzo.github.io/cosmos/?path=/docs/feedback-progress-bar--docs), [Progress Ring](https://sckyzo.github.io/cosmos/?path=/docs/feedback-progress-ring--docs).
@@ -66,7 +120,17 @@ spins a quarter arc, except under reduced motion.
 
 ## Tooltip
 
-Storybook: [Tooltip](https://sckyzo.github.io/cosmos/?path=/docs/feedback-tooltip--docs).
+Storybook: [Tooltip](https://sckyzo.github.io/cosmos/?path=/docs/feedback-tooltip--docs). Props: [Tooltip](../api/feedback.md#tooltip).
+
+Wrap one focusable element, so that the keyboard shows the tooltip too:
+
+```tsx
+import { Button, Tooltip } from '@sckyzo/cosmos-react';
+
+<Tooltip content="Runs every check again" shortcut={['R']} position="bottom">
+  <Button variant="secondary">Refresh</Button>
+</Tooltip>;
+```
 
 A `Tooltip` fades in over `--cosmos-motion-fast` (120ms) and out over `--cosmos-motion-exit` (80ms),
 and slides 4px out from its trigger: it waits that far toward the trigger, on the side it opened

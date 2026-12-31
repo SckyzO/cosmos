@@ -201,6 +201,153 @@ For what a chart has no prop for, every chart but `HeatmapChart`, `CalendarChart
 
 Every chart takes an `ariaLabel`, the name screen readers read for it. Without one, the chart is named from its type and its series. Tab reaches a chart, and the arrow keys move from point to point and announce each one: ArrowRight goes to the next point, ArrowLeft to the previous one, and on a chart with its categories on the vertical axis (a horizontal `BarChart` or `BoxPlotChart`, `RangeBarChart`) ArrowDown and ArrowRight go to the next category and ArrowUp and ArrowLeft to the previous one. The gauges and `Sparkline` show a single value or a trend: they are named images, out of the tab order.
 
+## One example of each
+
+The smallest useful call of the charts that have no example above. The props of all of them are in
+the [reference](../api/charts.md).
+
+```tsx
+import {
+  BarChart,
+  BumpChart,
+  MixedChart,
+  RangeBarChart,
+  RealtimeChart,
+} from '@sckyzo/cosmos-charts';
+
+const days = ['Mon', 'Tue', 'Wed'];
+
+<>
+  <BarChart series={[{ name: 'Jobs', data: [120, 98, 143] }]} categories={days} />
+  <MixedChart
+    series={[
+      { name: 'Requests', type: 'column', data: [820, 932, 901] },
+      { name: 'Errors (%)', type: 'line', data: [0.4, 1.2, 0.6], axis: 'right' },
+    ]}
+    categories={days}
+  />
+  <RangeBarChart
+    series={[
+      {
+        name: 'Maintenance',
+        data: [{ x: 'web-01', y: [Date.UTC(2026, 9, 14, 2), Date.UTC(2026, 9, 14, 4)] }],
+      },
+    ]}
+  />
+  <BumpChart
+    series={[
+      {
+        name: 'Paris',
+        data: [
+          { x: 'Q1', rank: 2 },
+          { x: 'Q2', rank: 1 },
+        ],
+      },
+      {
+        name: 'Lyon',
+        data: [
+          { x: 'Q1', rank: 1 },
+          { x: 'Q2', rank: 2 },
+        ],
+      },
+    ]}
+  />
+  <RealtimeChart generator={() => 40 + Math.random() * 20} intervalMs={5000} warnThreshold={70} />
+</>;
+```
+
+```tsx
+import {
+  BoxPlotChart,
+  BubbleChart,
+  CalendarChart,
+  HeatmapChart,
+  RadarChart,
+  ScatterChart,
+} from '@sckyzo/cosmos-charts';
+
+<>
+  <HeatmapChart
+    series={[
+      { name: 'web-01', data: [12, 48, 91] },
+      { name: 'web-02', data: [8, 15, 22] },
+    ]}
+    categories={['00h', '08h', '16h']}
+  />
+  <CalendarChart
+    data={[
+      { day: '2026-10-14', value: 12 },
+      { day: '2026-10-15', value: 7 },
+    ]}
+  />
+  <ScatterChart
+    series={[{ name: 'Hosts', data: [{ x: 42, y: 61, label: 'web-01' }] }]}
+    xTitle="CPU (%)"
+    yTitle="Memory (%)"
+  />
+  <BubbleChart series={[{ name: 'Racks', data: [{ x: 18, y: 24, z: 42, label: 'B12' }] }]} />
+  <RadarChart
+    series={[{ name: 'Web', data: [80, 65, 90] }]}
+    categories={['Speed', 'Cost', 'Uptime']}
+  />
+  <BoxPlotChart
+    series={[{ name: 'Latency', data: [[12, 18, 24, 31, 58]] }]}
+    categories={['GET /hosts']}
+  />
+</>;
+```
+
+```tsx
+import {
+  DonutChart,
+  FunnelChart,
+  RadialBarChart,
+  TreemapChart,
+  WaterfallChart,
+} from '@sckyzo/cosmos-charts';
+
+<>
+  <DonutChart series={[62, 28, 10]} names={['Up', 'Idle', 'Down']} />
+  <RadialBarChart series={[76, 54]} names={['CPU', 'Memory']} />
+  <TreemapChart
+    series={[
+      {
+        data: [
+          { x: 'Logs', y: 420 },
+          { x: 'Backups', y: 260 },
+        ],
+      },
+    ]}
+    showValues
+  />
+  <FunnelChart
+    stages={[
+      { label: 'Visits', value: 5200 },
+      { label: 'Orders', value: 310 },
+    ]}
+  />
+  <WaterfallChart
+    data={[
+      { label: 'January', value: 1200, kind: 'total' },
+      { label: 'New', value: 340 },
+      { label: 'Lost', value: -90 },
+      { label: 'February', kind: 'total' },
+    ]}
+  />
+</>;
+```
+
+```tsx
+import { GradientRadial, SemiCircleGauge, Sparkline, StrokedGauge } from '@sckyzo/cosmos-charts';
+
+<>
+  <Sparkline data={[4, 8, 6, 9, 12]} ariaLabel="Orders, last 5 days" />
+  <GradientRadial value={84} label="Quota" />
+  <SemiCircleGauge value={67} label="CPU" />
+  <StrokedGauge value={92} label="Uptime" />
+</>;
+```
+
 ## Translating
 
 The charts write some text of their own: the empty message ("No data"), the name a screen reader

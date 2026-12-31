@@ -928,6 +928,30 @@ description, linked with `aria-describedby`, and not part of its name: a disable
 />
 ```
 
+`Checkbox` and `Toggle` call `onChange` with the new state, not with the event (a `Checkbox` passes
+the event second). Uncontrolled, they take `defaultChecked`.
+
+```tsx
+import { useState } from 'react';
+import { Checkbox, Toggle } from '@sckyzo/cosmos-react';
+
+export function AlertSettings() {
+  const [email, setEmail] = useState(true);
+  const [muted, setMuted] = useState(false);
+  return (
+    <>
+      <Checkbox
+        label="Send an email"
+        description="One message per alert."
+        checked={email}
+        onChange={setEmail}
+      />
+      <Toggle label="Mute everything" checked={muted} onChange={setMuted} />
+    </>
+  );
+}
+```
+
 ## Mark style picker
 
 Storybook: [Mark Style Picker](https://sckyzo.github.io/cosmos/?path=/docs/forms-mark-style-picker--docs).
