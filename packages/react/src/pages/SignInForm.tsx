@@ -11,13 +11,21 @@ import { Link } from '../ui/Link';
 import { SIGN_IN_FORM_LABELS, type SignInFormLabels } from './labels';
 
 export type SignInFormValues = {
+  /** The e-mail typed, `''` with `showEmail={false}`. */
   email: string;
+  /** The password typed. */
   password: string;
+  /** Whether "Keep me signed in" is checked, `false` with `showRemember={false}`. */
   remember: boolean;
 };
 
 export type SignInFormProps = {
+  /**
+   * Called with the values when the form is sent. The browser checks them first: no field left
+   * empty, an e-mail that looks like one.
+   */
   onSubmit: (values: SignInFormValues) => void | Promise<void>;
+  /** Called by the "Forgot password?" button, which is only there when this is given. */
   onForgotPassword?: () => void;
   /** Sign-up CTA target (router link href). Hidden if not provided. */
   signUpHref?: string;
@@ -31,7 +39,9 @@ export type SignInFormProps = {
   description?: string;
   /** The texts it writes, over `LabelsProvider`'s `signInForm` and the English defaults. */
   labels?: Partial<SignInFormLabels>;
+  /** Shows a spinner in the button and disables the fields, while the request runs. */
   loading?: boolean;
+  /** What went wrong, in a banner above the fields. */
   error?: string;
   /** Slot rendered above the form (e.g. social provider buttons). */
   extraTop?: ReactNode;

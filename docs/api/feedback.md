@@ -46,15 +46,15 @@ import { AnnouncementBar } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `intent` | `'brand'`, `'info'`, `'success'`, `'warning'`, `'danger'` | `'info'` | |
+| `intent` | `'brand'`, `'info'`, `'success'`, `'warning'`, `'danger'` | `'info'` | The color of the bar and its icon. `brand` is a solid fill of the accent, the others a tint. |
 | `icon` | `ElementType \| null` | – | Override the default icon for the intent. Pass `null` to hide. |
-| `message` | `ReactNode` | **required** | |
+| `message` | `ReactNode` | **required** | The text of the bar. |
 | `action` | `ReactNode` | – | Slot at the end of the line — a Link, Button, etc. |
 | `dismissible` | `boolean` | `false` | Render a close button. |
 | `onDismiss` | `() => void` | – | Called when the user clicks close. |
 | `sticky` | `boolean` | `false` | Stick to the top of the viewport. |
 | `labels` | `Partial<AnnouncementBarLabels>` | – | The texts it writes (the close button), over `LabelsProvider`'s `announcementBar` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the bar itself, inside the box that `sticky` pins. |
 
 Types: [`AnnouncementBarLabels`](#announcementbarlabels-type).
 
@@ -74,13 +74,13 @@ import { CookieBanner } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `open` | `boolean` | – | |
-| `defaultOpen` | `boolean` | `true` | |
-| `onOpenChange` | `(open: boolean) => void` | – | |
-| `position` | `'bottom'`, `'top'`, `'floating'` | `'bottom'` | |
+| `open` | `boolean` | – | Whether the banner shows, when controlled. |
+| `defaultOpen` | `boolean` | `true` | Whether the banner shows at first, when uncontrolled. It remembers no answer: pass `false` once the app has one. |
+| `onOpenChange` | `(open: boolean) => void` | – | Called with `false` after Accept or Deny. Settings does not close the banner. |
+| `position` | `'bottom'`, `'top'`, `'floating'` | `'bottom'` | `bottom` and `top` run along that edge of the window, `floating` is a card above the bottom one. |
 | `title` | `string` | `labels.title`\* | Default `labels.title`, 'We use cookies'. Empty, the banner has no title. |
 | `ariaLabel` | `string` | – | Accessible name of the dialog, for a banner with no `title` to name it. With a `title`, the dialog is named after it and this is unnecessary. |
-| `message` | `ReactNode` | **required** | |
+| `message` | `ReactNode` | **required** | What the cookies are for, under the title. |
 | `onSettings` | `() => void` | – | Render the Settings button. Hidden if no handler. |
 | `onDeny` | `() => void` | – | Render the Deny All button. Hidden if no handler. |
 | `onAccept` | `() => void` | **required** | Required Accept handler — primary action. |
@@ -264,7 +264,7 @@ import { ProgressBar } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `size` | `'xs'`, `'sm'`, `'md'`, `'lg'` | `'md'` | |
+| `size` | `'xs'`, `'sm'`, `'md'`, `'lg'` | `'md'` | Height of the bar: `xs` 4px, `sm` 8px, `md` 12px, `lg` 20px. |
 | `labelContent` | `ReactNode` | – | Replace the auto-computed label (the %, or the count of `steps`) with custom content. |
 | `aria-label` | `string` | – | Accessible name of the bar: what is progressing ("Storage used"). The bar has no text of its own, so without this or `aria-labelledby` a screen reader announces a bare percentage. The `label` text does not name it. |
 | `aria-labelledby` | `string` | – | Id of the element that names the bar, when a visible label already says it. |
@@ -276,8 +276,8 @@ Without `segments` or `steps`:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `max` | `number` | `100` | |
-| `value` | `number` | `0` | |
+| `max` | `number` | `100` | What a full bar stands for. |
+| `value` | `number` | `0` | How far it got, from 0 to `max`; beyond, it is held there. Not read with `indeterminate`. |
 | `intent` | `'neutral'`, `'brand'`, `'info'`, `'success'`, `'warning'`, `'danger'` | `'brand'` | Color of the fill. `brand` (default) is the accent; `info`, `success`, `warning` and `danger` carry a meaning; `neutral` is gray, for a gauge with none (space used, a quota). |
 | `label` | `'none'`, `'inside'`, `'outside'` | `'none'` | Where to render the % label. `inside` requires `lg` size. Default `none`. |
 | `striped` | `boolean` | `false` | Animated diagonal stripes pattern over the filled bar. |
@@ -287,7 +287,7 @@ With `segments`:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `max` | `number` | `100` | |
+| `max` | `number` | `100` | What a full bar stands for. |
 | `segments` | `ProgressBarSegment[]` | **required** | The parts, laid out in order. Their sum is held to `max`: what goes over is cut off, and the host shows the overflow itself ("112%"). |
 | `minSegmentWidth` | `number` | `0` | The least width of a part that is not zero, in pixels: one node down out of 9,856 is less than a pixel and vanishes, `minSegmentWidth={4}` keeps it in sight. The room comes from the other parts, so the bar stays full and is no longer in exact proportion. When the track has no room for that many, the parts share it equally. Default `0`: in proportion. |
 | `label` | `'none'`, `'outside'` | `'none'` | Where to render the total %. Default `none`. |
@@ -336,11 +336,11 @@ import { ProgressRing } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `number` | `0` | |
-| `max` | `number` | `100` | |
+| `value` | `number` | `0` | How far it got, from 0 to `max`; beyond, it is held there. Not read with `indeterminate`. |
+| `max` | `number` | `100` | What a full ring stands for. |
 | `size` | `ProgressRingSize \| number` | `'md'` | `sm` 32px, `md` 56px, `lg` 96px, or a side in pixels. Default `md`. |
 | `thickness` | `number` | – | Stroke width in pixels. Default: about a tenth of the size. |
-| `intent` | `'neutral'`, `'brand'`, `'info'`, `'success'`, `'warning'`, `'danger'` | `'brand'` | |
+| `intent` | `'neutral'`, `'brand'`, `'info'`, `'success'`, `'warning'`, `'danger'` | `'brand'` | Color of the arc, as `ProgressBar`'s. The one that spins with `indeterminate` is always gray. |
 | `children` | `ReactNode` | – | The centre: a value, an icon, a label. It sits inside the progressbar, so a screen reader reads the ring's name and value and not this text a second time; say what matters in `aria-label`. |
 | `indeterminate` | `boolean` | `false` | A quarter arc that spins (not under reduced motion) when total progress is unknown. |
 | `aria-label` | `string` | – | Accessible name of the ring: what is progressing ("Course progress"). Without this or `aria-labelledby` a screen reader announces a bare percentage. |
@@ -441,8 +441,8 @@ import { SkeletonList } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `rows` | `number` | `4` | |
-| `showAction` | `boolean` | `true` | |
+| `rows` | `number` | `4` | How many rows. |
+| `showAction` | `boolean` | `true` | Draws the place of a button at the end of each row. |
 | `className` | `string` | – | Classes added to the root element. |
 
 ## SkeletonTable
@@ -455,8 +455,8 @@ import { SkeletonTable } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `rows` | `number` | `4` | |
-| `cols` | `number` | `4` | |
+| `rows` | `number` | `4` | How many rows under the header. |
+| `cols` | `number` | `4` | How many columns. |
 | `className` | `string` | – | Classes added to the root element. |
 
 ## SkeletonText
@@ -469,7 +469,7 @@ import { SkeletonText } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `lines` | `number` | `4` | |
+| `lines` | `number` | `4` | How many lines, the first one thicker than the others, as a title. |
 | `className` | `string` | – | Classes added to the root element. |
 
 ## Toaster
@@ -535,10 +535,10 @@ import { TooltipHelp } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `text` | `string` | **required** | |
-| `position` | `'top'`, `'bottom'`, `'start'`, `'end'` | `'top'` | |
-| `variant` | `'dark'`, `'white'` | `'dark'` | |
-| `intent` | `'brand'`, `'success'`, `'warning'`, `'danger'` | – | |
+| `text` | `string` | **required** | What the tooltip says. |
+| `position` | `'top'`, `'bottom'`, `'start'`, `'end'` | `'top'` | Side of the button the tooltip opens on, as `Tooltip`'s. |
+| `variant` | `'dark'`, `'white'` | `'dark'` | Surface of the tooltip, as `Tooltip`'s. Ignored while `intent` is set. |
+| `intent` | `'brand'`, `'success'`, `'warning'`, `'danger'` | – | Colors the tooltip by meaning, over `variant`. The plain surface when omitted. |
 | `icon` | `'help'`, `'info'` | `'help'` | `help` (default): a question mark, named `labels.label`. `info`: an "i", named `labels.info`. |
 | `labels` | `Partial<TooltipHelpLabels>` | – | The texts it writes (the button's name), over `LabelsProvider`'s `tooltipHelp` and the English defaults. |
 

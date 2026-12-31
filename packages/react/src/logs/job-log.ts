@@ -23,6 +23,7 @@ export type JobLogStep = {
   id: string;
   /** The name of the step. Text, never HTML. */
   name: string;
+  /** Where the step stands: the icon before its name, which a screen reader reads as a word. */
   status: JobStatus;
   /** How long the step took, in milliseconds. The host measures it, and updates it while the step runs. */
   duration?: number;
@@ -32,8 +33,13 @@ export type JobLogStep = {
   lines: readonly (string | JobLogLine)[];
 };
 
-/** A line of a step: `line` counts from 1 in each step. */
-export type JobLogLineRef = { step: string; line: number };
+/** A line of a step. */
+export type JobLogLineRef = {
+  /** The `id` of the step. */
+  step: string;
+  /** The number of the line, counted from 1 in each step. */
+  line: number;
+};
 
 /** How the timestamps column reads: the time of day of each line, or the time since its step started. */
 export type JobLogTimestampFormat = 'clock' | 'elapsed';

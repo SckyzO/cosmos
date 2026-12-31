@@ -2,22 +2,29 @@ import { toTimestamp, type DateTimeValue } from '../data/time';
 import { HEALTH_STATUS_LABELS } from './labels';
 import type { HealthStatus } from './types';
 
-/**
- * One health check: a named probe and its last result.
- *
- * `latency` is in milliseconds. `checkedAt` is a `Date`, a timestamp in milliseconds or an
- * ISO 8601 string. `output` is the raw text of the probe, shown in a code block when a row is
- * expanded.
- */
+/** One health check: a named probe and its last result. */
 export type HealthCheck = {
+  /** Unique in its group. `highlightedChecks` names a check by it. */
   id: string;
+  /** What the check is called. */
   name: string;
+  /** Its last result: its badge, and what the status of its groups is worked out from. */
   status: HealthStatus;
+  /** What the probe answered, or why it failed. None when omitted. */
   message?: string;
   /** What the check probes: a URL, a DSN, a host. */
   target?: string;
+  /** How long the probe took, in milliseconds. */
   latency?: number;
+  /**
+   * When it last ran: a `Date`, a timestamp in milliseconds or an ISO 8601 string. Shown as a
+   * relative time.
+   */
   checkedAt?: DateTimeValue;
+  /**
+   * The raw text of the probe, in a code block that a click on the name unfolds. Without it the
+   * name is plain text.
+   */
   output?: string;
 };
 
@@ -27,9 +34,13 @@ export type HealthCheck = {
  * of everything under it (`groupWorst`).
  */
 export type HealthCheckGroup = {
+  /** Unique among the groups: two groups with one id fold together. */
   id: string;
+  /** The heading of the group. */
   name: string;
+  /** The checks of the group itself, above its `groups`. */
   checks?: HealthCheck[];
+  /** The groups inside this one, one level deeper. */
   groups?: HealthCheckGroup[];
 };
 

@@ -7,44 +7,48 @@ import { UPTIME_LABELS } from './labels';
  */
 export type BeatStatus = 'up' | 'down' | 'degraded' | 'maintenance' | 'pending';
 
-/**
- * One check of a monitor: when it ran and what it found. `latency` is in milliseconds.
- * `time` is a `Date`, a timestamp in milliseconds or an ISO 8601 string. `message` says why
- * (a timeout, an HTTP status), and shows in the beat's tooltip.
- */
+/** One check of a monitor: when it ran and what it found. */
 export type Beat = {
+  /** When the check ran: a `Date`, a timestamp in milliseconds or an ISO 8601 string. */
   time: DateTimeValue;
+  /** What it found: the color and the shape of its mark. */
   status: BeatStatus;
+  /** How long the answer took, in milliseconds. */
   latency?: number;
+  /** Why, in the tooltip of the beat: a timeout, an HTTP status. */
   message?: string;
 };
 
-/**
- * One day of history. `uptime` is a share from 0 to 1 (0.9995 is 99.95 %), or `null` for a day
- * with no data (the monitor did not exist yet, or was paused). `date` is a `Date`, a timestamp or
- * an ISO string; a bare `YYYY-MM-DD` names that calendar day whatever the time zone of the
- * reader. `incidents` is how many incidents the day had.
- */
+/** One day of history. */
 export type UptimeDay = {
+  /**
+   * The day: a `Date`, a timestamp or an ISO string. A bare `YYYY-MM-DD` names that calendar day
+   * whatever the time zone of the reader.
+   */
   date: DateTimeValue;
+  /**
+   * A share from 0 to 1 (0.9995 is 99.95%), or `null` for a day with no data: the monitor did not
+   * exist yet, or was paused.
+   */
   uptime: number | null;
+  /** How many incidents the day had, written in its tooltip. */
   incidents?: number;
 };
 
-/**
- * The limits that colour an uptime, as shares from 0 to 1. An uptime of `good` or more is
- * green, one from `warning` up to `good` is amber, one below `warning` is red. Defaults: 0.999
- * (99.9 %) and 0.99 (99 %).
- */
+/** The limits that colour an uptime, as shares from 0 to 1. */
 export type UptimeThresholds = {
+  /** The lowest uptime drawn in green. Default `0.999` (99.9%). */
   good: number;
+  /**
+   * The lowest uptime drawn in amber: below it, red. Held to `good` at most. Default `0.99` (99%).
+   */
   warning: number;
 };
 
 /** What a threshold makes of an uptime. `none` is a day with no data. */
 export type UptimeLevel = 'good' | 'warning' | 'bad' | 'none';
 
-/** The statuses of a beat, worst last, as the legend lists them. */
+/** Every status of a beat: from the best result to the worst, then the two that are no result. */
 export const BEAT_STATUSES: readonly BeatStatus[] = [
   'up',
   'degraded',

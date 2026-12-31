@@ -375,9 +375,13 @@ export const Tooltip = ({
 };
 
 export type TooltipHelpProps = {
+  /** What the tooltip says. */
   text: string;
+  /** Side of the button the tooltip opens on, as `Tooltip`'s. */
   position?: TooltipPosition;
+  /** Surface of the tooltip, as `Tooltip`'s. Ignored while `intent` is set. */
   variant?: TooltipVariant;
+  /** Colors the tooltip by meaning, over `variant`. The plain surface when omitted. */
   intent?: TooltipIntent;
   /** `help` (default): a question mark, named `labels.label`. `info`: an "i", named `labels.info`. */
   icon?: 'help' | 'info';

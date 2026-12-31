@@ -9,6 +9,7 @@ import type { HealthStatus } from './types';
  * the button with `onNodeSelect`.
  */
 export type NodeGridNode = DataAttributes & {
+  /** Unique in its group. It is what the node is called without a `label`. */
   id: string;
   /** Decides the header counts, what `show` draws and the status legend, with or without a `state`. */
   status: HealthStatus;
@@ -38,8 +39,11 @@ export type NodeGridNode = DataAttributes & {
 
 /** A group of nodes with a label above it: a room, a rack, a cluster. */
 export type NodeGridGroup = {
+  /** Unique among the groups. */
   id: string;
+  /** The heading above the nodes, which names their list. */
   label: string;
+  /** The nodes, in the order drawn. */
   nodes: NodeGridNode[];
   /**
    * With `groupLayout="wrap"`, the group takes a line of its own, across the whole width: the
@@ -84,9 +88,11 @@ export type NodeGridFill = 'solid' | 'hatched' | 'half' | 'hollow' | 'dashed';
  * decides the counts, `show` and the status legend.
  */
 export type NodeGridState = {
+  /** What the `state` of a node names. */
   id: string;
   /** Said in a node's name and tooltip, written in the legend and the group counts. */
   label: string;
+  /** The color of its mark. */
   intent: NodeGridIntent;
   /** Default `solid`. */
   fill?: NodeGridFill;
@@ -96,9 +102,11 @@ export type NodeGridState = {
 
 /** A dot at the centre of a node's mark, on top of its state: an error under a maintenance. */
 export type NodeGridMarker = {
+  /** What the `marker` of a node names. */
   id: string;
   /** Said after the state in a node's name: "c017, Maintenance, error under maintenance". */
   label: string;
+  /** The color of the dot. */
   intent: NodeGridIntent;
 };
 

@@ -41,6 +41,7 @@ export const Sk = ({
 );
 
 export type SkeletonTextProps = {
+  /** How many lines, the first one thicker than the others, as a title. */
   lines?: number;
   className?: string;
 };
@@ -57,7 +58,9 @@ export const SkeletonText = ({ lines = 4, className }: SkeletonTextProps) => (
 );
 
 export type SkeletonTableProps = {
+  /** How many rows under the header. */
   rows?: number;
+  /** How many columns. */
   cols?: number;
   className?: string;
 };
@@ -98,7 +101,9 @@ export const SkeletonTable = ({ rows = 4, cols = 4, className }: SkeletonTablePr
 );
 
 export type SkeletonListProps = {
+  /** How many rows. */
   rows?: number;
+  /** Draws the place of a button at the end of each row. */
   showAction?: boolean;
   className?: string;
 };

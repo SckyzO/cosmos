@@ -34,7 +34,9 @@ export type NewPasswordFormProps = {
    * the field once something is typed. Cosmos bundles no estimator: see the docs.
    */
   strength?: (password: string) => number;
+  /** Shows a spinner in the button and disables the fields, while the password is being saved. */
   loading?: boolean;
+  /** What went wrong, in a banner above the fields. The `form` view alone shows it. */
   error?: string;
   /** The title of the form. Default `labels.title`. */
   title?: string;

@@ -23,9 +23,19 @@ const AWAY: Record<CookieBannerPosition, { rest: string; first: string }> = {
 };
 
 export type CookieBannerProps = {
+  /** Whether the banner shows, when controlled. */
   open?: boolean;
+  /**
+   * Whether the banner shows at first, when uncontrolled. It remembers no answer: pass `false` once
+   * the app has one.
+   */
   defaultOpen?: boolean;
+  /** Called with `false` after Accept or Deny. Settings does not close the banner. */
   onOpenChange?: (open: boolean) => void;
+  /**
+   * `bottom` and `top` run along that edge of the window, `floating` is a card above the bottom
+   * one.
+   */
   position?: CookieBannerPosition;
   /** Default `labels.title`, 'We use cookies'. Empty, the banner has no title. */
   title?: string;
@@ -34,6 +44,7 @@ export type CookieBannerProps = {
    * dialog is named after it and this is unnecessary.
    */
   ariaLabel?: string;
+  /** What the cookies are for, under the title. */
   message: ReactNode;
   /** Render the Settings button. Hidden if no handler. */
   onSettings?: () => void;
