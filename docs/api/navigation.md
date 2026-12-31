@@ -495,8 +495,6 @@ Types: [`TabsLabels`](#tabslabels-type).
 
 ### TabsLabels (type)
 
-The package does not export this type.
-
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `dirty` | `string` | `'Unsaved changes'` | Read out after the name of a tab marked `dirty`. Default `Unsaved changes`. |

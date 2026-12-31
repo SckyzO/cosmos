@@ -82,6 +82,7 @@ export type {
   SecretValueLabels,
   SpinnerLabels,
   StatefulSaveButtonLabels,
+  TabsLabels,
   TagLabels,
   ThemeToggleLabels,
   ToasterLabels,

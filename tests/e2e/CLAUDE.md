@@ -53,6 +53,8 @@ of their root (#884).
   get `{...props}`; the comment ("Default `md`.") fills in when the code has none, with a `*`, so
   that a default taken out of the code changes the page even when its comment stays.
 - It fails on a component it can't place or whose props it can't read. Don't make it skip one.
+- It fails on a type the props name and the package does not export: an app that wraps the component
+  can't import it. Export it from the index of its folder.
 - `api-docs.spec.ts` holds each rule on small sources compiled in memory, then compares the pages.
 
 ## Captures

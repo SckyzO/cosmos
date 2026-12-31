@@ -344,8 +344,6 @@ type DataTableSort = { key: string; direction: SortDirection } | null;
 
 Column key → shown. A key that is missing takes the column's own default.
 
-The package does not export this type.
-
 ```ts
 type ColumnVisibility = Record<string, boolean>;
 ```
