@@ -1123,7 +1123,7 @@ export const FocusShowsOnEveryControl: Story = {
     await expectFocusRing(actionsOf(canvas, TITLES.billing));
     await expectFocusRing(canvas.getAllByRole('button', { name: /^Add card/ })[0]);
     const open = canvas.getByRole('button', { name: TITLES.billing });
-    const ring = () => getComputedStyle(open, '::after').boxShadow;
+    const ring = () => getComputedStyle(open, '::after').outlineStyle;
     expect(ring()).toBe('none');
     open.blur();
     for (let i = 0; i < 40 && document.activeElement !== open; i += 1) await userEvent.tab();
