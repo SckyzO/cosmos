@@ -229,7 +229,7 @@ import { SignUpForm } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `onSubmit` | `(values: SignUpFormValues) => void \| Promise<void>` | **required** | Called with the values when the form is sent: every field filled, the terms accepted and the `rules` met. |
+| `onSubmit` | `(values: SignUpFormValues) => void \| Promise<void>` | **required** | Called with the values when the form is sent: every field filled, the terms accepted and, with `showPolicy`, the `rules` met. |
 | `signInHref` | `string` | – | Where the "Sign in" link under the form goes. No link when omitted. |
 | `termsHref` | `string` | `'#'` | Where the link to the terms goes. Give it: the default leads nowhere. |
 | `privacyHref` | `string` | `'#'` | Where the link to the privacy policy goes. Give it: the default leads nowhere. |

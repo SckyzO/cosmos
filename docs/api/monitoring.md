@@ -49,7 +49,7 @@ One health check: a named probe and its last result.
 | `id` | `string` | **required** | Unique in its group. `highlightedChecks` names a check by it. |
 | `name` | `string` | **required** | What the check is called. |
 | `status` | `'OK'`, `'WARN'`, `'CRIT'`, `'UNKNOWN'`, `'INFO'` | **required** | Its last result: its badge, and what the status of its groups is worked out from. |
-| `message` | `string` | – | What the probe answered, or why it failed, after the name. |
+| `message` | `string` | – | What the probe answered, or why it failed. None when omitted. |
 | `target` | `string` | – | What the check probes: a URL, a DSN, a host. |
 | `latency` | `number` | – | How long the probe took, in milliseconds. |
 | `checkedAt` | `DateTimeValue` | – | When it last ran: a `Date`, a timestamp in milliseconds or an ISO 8601 string. Shown as a relative time. |

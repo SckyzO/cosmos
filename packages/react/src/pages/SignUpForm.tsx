@@ -26,8 +26,8 @@ export type SignUpFormValues = {
 
 export type SignUpFormProps = {
   /**
-   * Called with the values when the form is sent: every field filled, the terms accepted and the
-   * `rules` met.
+   * Called with the values when the form is sent: every field filled, the terms accepted and, with
+   * `showPolicy`, the `rules` met.
    */
   onSubmit: (values: SignUpFormValues) => void | Promise<void>;
   /** Where the "Sign in" link under the form goes. No link when omitted. */

@@ -10,7 +10,7 @@ export type HealthCheck = {
   name: string;
   /** Its last result: its badge, and what the status of its groups is worked out from. */
   status: HealthStatus;
-  /** What the probe answered, or why it failed, after the name. */
+  /** What the probe answered, or why it failed. None when omitted. */
   message?: string;
   /** What the check probes: a URL, a DSN, a host. */
   target?: string;
