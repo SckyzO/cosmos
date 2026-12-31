@@ -265,6 +265,20 @@ test.describe('the generator', () => {
     expect(row(page, 'locale')?.[1]).toBe('–');
   });
 
+  test('escapes a tag and a pipe once, even one the comment escapes itself', () => {
+    const page = pagesOf({
+      'entry.ts': `export * from './Note';`,
+      'Note.tsx': String.raw`
+        export type NoteProps = {
+          /** Named "<row> key", or "\<row> key", in a | b or a \| b. */
+          name?: string;
+        };
+        export const Note = ({ name }: NoteProps) => <i>{name}</i>;`,
+      'Note.stories.tsx': story('Forms/Note', 'Note', './Note'),
+    })['forms.md'];
+    expect(page).toContain(String.raw`Named "\<row> key", or "\<row> key", in a \| b or a \| b.`);
+  });
+
   test('names an exported constant too long to write out', () => {
     const page = pagesOf({
       'entry.ts': `export * from './Range';`,

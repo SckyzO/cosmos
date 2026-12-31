@@ -35,16 +35,21 @@ const outsideCode = (text: string, edit: (text: string) => string) =>
     .split(/(```[\s\S]*?```|`[^`]*`)/)
     .map((part, index) => (index % 2 ? part : edit(part)))
     .join('');
-const prose = (text: string) => outsideCode(text, (part) => part.replace(/</g, '\\<'));
+/** `character` behind a backslash, unless the comment put one there: two would undo each other. */
+const escaped = (text: string, character: '<' | '|') =>
+  text.replace(/\\.|[<|]/g, (found) => (found === character ? `\\${found}` : found));
+const prose = (text: string) => outsideCode(text, (part) => escaped(part, '<'));
 const code = (text: string) => (text.includes('`') ? `\`\` ${text} \`\`` : `\`${text}\``);
 
 /** A table cell is one line, and a `|` closes it, even in code. */
 const cell = (text: string) =>
-  text
-    .trim()
-    .replace(/\n\s*\n|\n\s*(?=[-*] )/g, '<br>')
-    .replace(/\s*\n\s*/g, ' ')
-    .replace(/\|/g, '\\|');
+  escaped(
+    text
+      .trim()
+      .replace(/\n\s*\n|\n\s*(?=[-*] )/g, '<br>')
+      .replace(/\s*\n\s*/g, ' '),
+    '|'
+  );
 
 const typeCell = (type: ApiTypeText) =>
   'values' in type ? type.values.map(code).join(', ') : code(type.code);
