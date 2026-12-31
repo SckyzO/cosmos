@@ -100,7 +100,7 @@ import { RefreshButton } from '@sckyzo/cosmos-react';
 | `onIntervalChange` | `(ms: number) => void` | **required** | |
 | `options` | `RefreshOption[]` | `REFRESH_OPTIONS`\* | The intervals offered. Default `REFRESH_OPTIONS`, whose "Off" reads `labels.off`. |
 | `labels` | `Partial<RefreshButtonLabels>` | – | The texts it writes, over `LabelsProvider`'s `refreshButton` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`RefreshOption`](#refreshoption-type), [`RefreshButtonLabels`](#refreshbuttonlabels-type).
 
@@ -196,7 +196,7 @@ import { UnsavedIndicator } from '@sckyzo/cosmos-react';
 | --- | --- | --- | --- |
 | `visible` | `boolean` | **required** | |
 | `labels` | `Partial<UnsavedIndicatorLabels>` | – | The texts it writes, over `LabelsProvider`'s `unsavedIndicator` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`UnsavedIndicatorLabels`](#unsavedindicatorlabels-type).
 

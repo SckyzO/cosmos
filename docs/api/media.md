@@ -20,7 +20,7 @@ import { Carousel } from '@sckyzo/cosmos-react';
 | `autoplay` | `boolean \| number` | `false` | Auto-advance. Pass `true` for default 4 s, or a number (ms). |
 | `stopOnInteraction` | `boolean` | `true` | Pause autoplay on user interaction. Default `true`. |
 | `labels` | `Partial<CarouselLabels>` | – | The texts its controls, dots and thumbnails write, over `LabelsProvider`'s `carousel` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | |
 
 Types: [`CarouselOptions`](#carouseloptions-type), [`CarouselLabels`](#carousellabels-type).
@@ -30,14 +30,14 @@ Types: [`CarouselOptions`](#carouseloptions-type), [`CarouselLabels`](#carousell
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ### Carousel.Slide
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `basis` | `string` | `'basis-full'` | Slide width as a Tailwind class. Default `basis-full` (one per view). |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | |
 
 ### Carousel.Controls
@@ -52,14 +52,14 @@ Types: [`CarouselOptions`](#carouseloptions-type), [`CarouselLabels`](#carousell
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `position` | `'inside'`, `'outside'` | `'outside'` | Place the dots. `outside` puts them under the slide (default); `inside` sets them at the bottom center of the carousel, 12px from the edge, on a dark pill that keeps them readable over any image. `inside` is measured from the bottom of the carousel, so keep `outside` when `Carousel.Controls` is `outside` too: its row sits under the slide, and the dots would land on it. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ### Carousel.Thumbnails
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | One node per slide, usually a small `<img>`, matched to the slides by index. The button carries the name ("Go to slide N"), so an image takes `alt=""` unless it says more. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ### CarouselOptions (type)
 
@@ -90,7 +90,7 @@ import { CarouselRoot } from '@sckyzo/cosmos-react';
 | `autoplay` | `boolean \| number` | `false` | Auto-advance. Pass `true` for default 4 s, or a number (ms). |
 | `stopOnInteraction` | `boolean` | `true` | Pause autoplay on user interaction. Default `true`. |
 | `labels` | `Partial<CarouselLabels>` | – | The texts its controls, dots and thumbnails write, over `LabelsProvider`'s `carousel` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | |
 
 Types: [`CarouselOptions`](#carouseloptions-type), [`CarouselLabels`](#carousellabels-type).
@@ -117,7 +117,7 @@ import { CodeBlock } from '@sckyzo/cosmos-react';
 | `diff` | `boolean` | `false` | Show `code` as a diff, written as a unified diff is: the first column of each line is its sign, `+` added, `-` removed, a space unchanged. Added and removed lines are tinted and marked in a gutter with `+` and `−`; the sign column is not part of the copy. |
 | `variant` | `'default'`, `'terminal'` | `'default'` | `terminal` shows a shell session: a line starting with `$ ` is a command (the prompt is drawn apart, a trailing `\` continues it onto the next line), any other line is its output. Only the commands are highlighted (as `bash`) and copied. Default `default`. |
 | `labels` | `Partial<CodeBlockLabels>` | – | The texts it writes (the name of the scrolling region), over `LabelsProvider`'s `codeBlock` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`CodeBlockLabels`](#codeblocklabels-type).
 
@@ -154,7 +154,7 @@ import { CodeBlock } from '@sckyzo/cosmos-react/code';
 | `diff` | `boolean` | – | Show `code` as a diff, written as a unified diff is: the first column of each line is its sign, `+` added, `-` removed, a space unchanged. Added and removed lines are tinted and marked in a gutter with `+` and `−`; the sign column is not part of the copy. |
 | `variant` | `'default'`, `'terminal'` | `'default'`\* | `terminal` shows a shell session: a line starting with `$ ` is a command (the prompt is drawn apart, a trailing `\` continues it onto the next line), any other line is its output. Only the commands are highlighted (as `bash`) and copied. Default `default`. |
 | `labels` | `Partial<CodeBlockLabels>` | – | The texts it writes (the name of the scrolling region), over `LabelsProvider`'s `codeBlock` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`CodeBlockLabels`](#codeblocklabels-type).
 
@@ -173,7 +173,7 @@ import { ImageGrid } from '@sckyzo/cosmos-react';
 | `gap` | `'sm'`, `'md'`, `'lg'` | `'md'` | |
 | `aspectRatio` | `string` | `'aspect-square'` | Tailwind aspect-* class applied to each cell. Default `aspect-square`. Ignored by `masonry`. |
 | `rounded` | `boolean` | `true` | Round each cell. Default `true`. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | |
 
 Types: [`ImageGridColumns`](#imagegridcolumns-type).
@@ -271,7 +271,7 @@ import { MapMarkerList } from '@sckyzo/cosmos-react/map';
 | `onSelect` | `(id: string) => void` | – | A row was chosen: set the map's `selectedId` to it. |
 | `ariaLabel` | `string` | `labels.places`\* | Names the list. Default `labels.places`, `Places`. |
 | `labels` | `Partial<MapMarkerListLabels>` | – | The texts it writes, over `LabelsProvider`'s `mapMarkerList` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`MapMarker`](#mapmarker-type), [`MapMarkerListLabels`](#mapmarkerlistlabels-type).
 
@@ -327,7 +327,7 @@ import { MapView } from '@sckyzo/cosmos-react/map';
 | `onSelectedIdChange` | `(id: string \| null) => void` | – | |
 | `onViewChange` | `(view: MapViewState) => void` | – | The view after each pan or zoom, however it was triggered (pointer, keyboard, buttons). |
 | `labels` | `Partial<MapViewLabels>` | – | The texts it writes (the zoom buttons, the popup's close button…), over `LabelsProvider`'s `mapView` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLDivElement>` | – | |
 
 Types: [`MapViewState`](#mapviewstate-type), [`MapViewLabels`](#mapviewlabels-type), [`MapMarker`](#mapmarker-type).
@@ -374,7 +374,7 @@ import { QrCode } from '@sckyzo/cosmos-react/qr';
 | `label` | `string` | **required** | Accessible name: what the code is for ("Authenticator setup code"). A screen reader cannot read a code, so give the same data as text next to it. |
 | `size` | `number` | `192` | Side of the square in pixels, quiet zone included. It shrinks in a narrower parent. Default `192`. |
 | `ecc` | `'low'`, `'medium'`, `'quartile'`, `'high'` | `'medium'` | How much of the code can be lost and still scan: `low` 7%, `medium` 15%, `quartile` 25%, `high` 30%. A higher level draws more modules for the same text. Default `medium`. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<SVGSVGElement>` | – | Ref to the `<svg>`. |
 
 ## VideoEmbed
@@ -402,7 +402,7 @@ import { VideoEmbed } from '@sckyzo/cosmos-react';
 | `poster` | `string` | – | Poster image: the native video's `poster`, and the backdrop of the `facade`. |
 | `facade` | `boolean` | `false` | Click-to-load: show the poster and a play button, and put the iframe in the page only once the button is pressed, so the page loads no third-party player (and sets none of its cookies) until the visitor asks for the video. The player then starts on its own. Default `false`: the iframe is there from the start. Only applies to `type="iframe"`. |
 | `labels` | `Partial<VideoEmbedLabels>` | – | The texts it writes (the play button's name), over `LabelsProvider`'s `videoEmbed` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`VideoEmbedAspect`](#videoembedaspect-type), [`VideoEmbedLabels`](#videoembedlabels-type).
 

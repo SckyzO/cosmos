@@ -48,7 +48,7 @@ import { AvatarUploader } from '@sckyzo/cosmos-react';
 | `accept` | `string` | `'image/*'` | File picker accept attribute. Default `image/*`. |
 | `disabled` | `boolean` | `false` | |
 | `labels` | `Partial<AvatarUploaderLabels>` | – | The texts it writes, over `LabelsProvider`'s `avatarUploader` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 These sets of props exclude each other.
 
@@ -341,7 +341,7 @@ import { CheckboxGroup } from '@sckyzo/cosmos-react';
 | `error` | `string` | – | |
 | `name` | `string` | – | Shared `name` attribute for all checkboxes. |
 | `size` | `'sm'`, `'md'` | `'md'` | |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`CheckboxGroupOption`](#checkboxgroupoption-type).
 
@@ -438,7 +438,7 @@ import { Combobox } from '@sckyzo/cosmos-react';
 | `error` | `string` | – | Error message — replaces helperText when set. |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size, aligned on Button's. Default `md`. |
 | `required` | `boolean` | – | Marks the field required: an asterisk after the label and `aria-required` on the input. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLInputElement>` | – | Ref to the `<input role="combobox">`, not to the toggle button. |
 | `open` | `boolean` | – | Open state of the list, when controlled. |
 | `defaultOpen` | `boolean` | `false` | Initial open state, when uncontrolled. Default `false`. |
@@ -493,7 +493,7 @@ import { DatePicker } from '@sckyzo/cosmos-react';
 | `labels` | `Partial<DatePickerLabels>` | – | The texts it writes, over `LabelsProvider`'s `datePicker` and the English defaults. |
 | `fullWidth` | `boolean` | `false` | Stretch the trigger(s) to fill the parent. |
 | `aria-describedby` | `string` | – | Ids of more elements that describe the trigger(s), read after the field's own `error` or `description`. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `open` | `boolean` | – | Open state of the calendar, when controlled. Opened this way, it anchors to the trigger the label points at, as a click on it does. |
 | `defaultOpen` | `boolean` | `false` | Initial open state of the calendar, when uncontrolled. Default `false`. |
 | `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
@@ -582,7 +582,7 @@ import { Dropzone } from '@sckyzo/cosmos-react';
 | `maxSize` | `number` | – | Max bytes per file. |
 | `children` | `ReactNode` | – | Custom content shown inside the drop area (overrides defaults). |
 | `hideFileList` | `boolean` | `false` | Hide the file list rendered below the drop area. Default `false`. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `labels` | `Partial<DropzoneLabels>` | – | The texts it writes, over `LabelsProvider`'s `dropzone` and the English defaults. |
 | `ref` | `Ref<HTMLDivElement>` | – | Ref to the drop area (`<div role="button">`), the focusable element, not the hidden file input. |
 
@@ -633,7 +633,7 @@ import { ErrorSummary } from '@sckyzo/cosmos-react';
 | `errors` | `ErrorSummaryItem[]` | **required** | One entry per field in error, in the order of the page. Nothing is drawn for an empty list. |
 | `title` | `string` | `labels.title`\* | Bold first line of the banner. Default `labels.title`, "There is a problem". |
 | `labels` | `Partial<ErrorSummaryLabels>` | – | The texts it writes, over `LabelsProvider`'s `errorSummary` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`ErrorSummaryItem`](#errorsummaryitem-type), [`ErrorSummaryLabels`](#errorsummarylabels-type).
 
@@ -714,7 +714,7 @@ import { FormFooter } from '@sckyzo/cosmos-react';
 | `extra` | `ReactNode` | – | Optional content shown opposite the buttons (helper text, last-saved indicator…). |
 | `children` | `ReactNode` | – | Replace the entire button row (still keeps padding + border). |
 | `labels` | `Partial<FormFooterLabels>` | – | The texts it writes, over `LabelsProvider`'s `formFooter` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`FormFooterLabels`](#formfooterlabels-type).
 
@@ -749,7 +749,7 @@ import { FormRow } from '@sckyzo/cosmos-react';
 | `description` | `string` | – | |
 | `tooltip` | `string` | – | Renders a `(?)` help icon next to the label. |
 | `children` | `ReactNode \| ((ids: FormRowIds) => ReactNode)` | **required** | The control. A function gets the ids of the label and the description, for a control that does not read the row by itself (a native `<select>`): `aria-labelledby={labelId}` and `aria-describedby={descriptionId}`. A wrapper component between the row and the control swallows what a `cloneElement` would hand it, so the ids come as arguments. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`FormRowIds`](#formrowids-type).
 
@@ -1089,7 +1089,7 @@ import { MultiSelect } from '@sckyzo/cosmos-react';
 | `error` | `string` | – | Error message — replaces helperText when set. |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size, aligned on Button's. Default `md`. |
 | `required` | `boolean` | – | Marks the field required: an asterisk after the label and `aria-required` on the input. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLInputElement>` | – | Ref to the `<input role="combobox">`, not to the toggle button. |
 | `open` | `boolean` | – | Open state of the list, when controlled. |
 | `defaultOpen` | `boolean` | `false` | Initial open state, when uncontrolled. Default `false`. |
@@ -1158,7 +1158,7 @@ import { NumberInput } from '@sckyzo/cosmos-react';
 | `fullWidth` | `boolean` | `false` | Stretch the whole control to fill its parent (`flex w-full`). Default `false` — the control sizes to its content (buttons + input width + unit). Use `fullWidth` for form grids where the column should be filled. |
 | `labels` | `Partial<NumberInputLabels>` | – | The texts it writes (the step buttons), over `LabelsProvider`'s `numberInput` and the English defaults. |
 | `disabled` | `boolean` | `false` | |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLInputElement>` | – | Ref to the number `<input>`, not to the step buttons. |
 
 Types: [`NumberInputLabels`](#numberinputlabels-type).
@@ -1192,7 +1192,7 @@ import { OtpInput } from '@sckyzo/cosmos-react';
 | `mask` | `boolean` | `false` | Render each filled cell as a `•` instead of the actual character. |
 | `autoFocus` | `boolean` | `false` | |
 | `name` | `string` | – | Hidden input `name` for native form submission. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `ariaLabel` | `string` | `labels.code`\* | Name of the group of cells. Default `labels.code`, "Verification code". |
 | `labels` | `Partial<OtpInputLabels>` | – | The texts it writes, over `LabelsProvider`'s `otpInput` and the English defaults. |
 | `ref` | `Ref<HTMLInputElement>` | – | Ref to the first cell's `<input>`, where focus belongs on a validation error. The other cells are not exposed. |
@@ -1256,7 +1256,7 @@ import { PasswordPolicyChecker } from '@sckyzo/cosmos-react';
 | `rules` | `PasswordRule[]` | **required** | |
 | `title` | `string \| null` | `labels.title`\* | Title shown above the rules list. Default `labels.title`. Pass `null` to hide it. |
 | `labels` | `Partial<PasswordPolicyLabels>` | – | The texts it writes, over `LabelsProvider`'s `passwordPolicyChecker` and the English defaults: the title, the line for no rule, and the words said after each rule's label for a screen reader only ("At least 12 characters, not met"), since the tick and the cross are drawn. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`PasswordRule`](#passwordrule-type), [`PasswordPolicyLabels`](#passwordpolicylabels-type).
 
@@ -1305,7 +1305,7 @@ import { PasswordStrengthMeter } from '@sckyzo/cosmos-react';
 | `score` | `number` | **required** | How strong the password is, from 0 to 4 (zxcvbn's scale). Cosmos bundles no estimator: the page works the score out. A value outside the range is held to it and rounded. |
 | `id` | `string` | – | Id of the visible text ("Password strength: Fair"). Point the field's `aria-describedby` at it so the level is read when the field gets focus. Generated when omitted. |
 | `labels` | `Partial<PasswordStrengthLabels>` | – | The texts it writes, over `LabelsProvider`'s `passwordStrengthMeter` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`PasswordStrengthLabels`](#passwordstrengthlabels-type), [`PasswordStrengthLevels`](#passwordstrengthlevels-type).
 
@@ -1359,7 +1359,7 @@ import { PermissionGrid } from '@sckyzo/cosmos-react';
 | `labels` | `Partial<PermissionGridLabels>` | – | Replaces the texts the grid writes itself, e.g. for another language. |
 | `ariaLabel` | `string` | **required** | Accessible name of the grid. |
 | `maxHeight` | `number \| string` | – | Height past which the grid scrolls vertically, its header row staying in view. The grid always scrolls sideways in its own box when the columns do not fit, its first column staying in view. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`PermissionGridGroup`](#permissiongridgroup-type), [`PermissionGridColumn`](#permissiongridcolumn-type), [`PermissionGridLabels`](#permissiongridlabels-type), [`PermissionGridRow`](#permissiongridrow-type).
 
@@ -1506,7 +1506,7 @@ import { RadioGroup } from '@sckyzo/cosmos-react';
 | `error` | `string` | – | |
 | `name` | `string` | – | Shared `name` for the radios (auto-generated via useId if omitted). |
 | `size` | `'sm'`, `'md'` | `'md'` | |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`RadioGroupOption`](#radiogroupoption-type).
 
@@ -1568,7 +1568,7 @@ import { Repeater } from '@sckyzo/cosmos-react';
 | `max` | `number` | – | The most rows: "Add" is disabled once they are there. Default no limit. |
 | `disabled` | `boolean` | `false` | Disables "Add" and every remove button. The fields are the host's to disable. |
 | `labels` | `Partial<RepeaterLabels>` | – | The texts it writes, over `LabelsProvider`'s `repeater` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`RepeaterRow`](#repeaterrow-type), [`RepeaterLabels`](#repeaterlabels-type).
 
@@ -1642,7 +1642,7 @@ import { RichTextEditor } from '@sckyzo/cosmos-react/editor';
 | `id` | `string` | – | Id of the editable text. Default: generated. |
 | `name` | `string` | – | Posts the content with a native form: a hidden input of this name holds it (JSON as text). |
 | `aria-label` | `string` | – | Accessible name when there is no `label`. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`RichTextValue`](#richtextvalue-type), [`RichTextAction`](#richtextaction-type), [`RichTextLabels`](#richtextlabels-type), [`RichTextEditorLabels`](#richtexteditorlabels-type).
 
@@ -1736,7 +1736,7 @@ import { SearchInput } from '@sckyzo/cosmos-react';
 | `labels` | `Partial<SearchInputLabels>` | – | The texts it writes, over `LabelsProvider`'s `searchInput` and the English defaults. |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size, aligned on Button's. Default `md`. |
 | `required` | `boolean` | – | Sets `aria-required` on the input. It has no label of its own to carry an asterisk. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLInputElement>` | – | Ref to the text `<input>`. `data-*` attributes land on the same element. |
 
 Also takes `data-*` attributes.
@@ -1881,7 +1881,7 @@ import { Slider } from '@sckyzo/cosmos-react';
 | `reference` | `number` | – | A value to point out under the track, such as the default a reset returns to: its tick and its label (`formatValue`) take the value's color, between the two end labels. A value off the scale is not drawn. |
 | `labels` | `Partial<SliderLabels>` | – | The texts it writes (the names of a range's two handles), over `LabelsProvider`'s `slider` and the English defaults. |
 | `disabled` | `boolean` | `false` | |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`SliderValue`](#slidervalue-type), [`SliderLabels`](#sliderlabels-type).
 
@@ -1933,7 +1933,7 @@ import { TagInput } from '@sckyzo/cosmos-react';
 | `error` | `string` | – | Error message, shown in place of the helper text and of `invalidMessage`. |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size, aligned on Button's. Default `md`. |
 | `required` | `boolean` | – | Marks the field required: an asterisk after the label and `aria-required` on the input. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLInputElement>` | – | Ref to the `<input>`. |
 | `open` | `boolean` | – | Open state of the suggestions, when controlled. |
 | `defaultOpen` | `boolean` | `false` | Initial open state of the suggestions, when uncontrolled. Default `false`. |
@@ -2063,7 +2063,7 @@ import { TimeRangeSelect } from '@sckyzo/cosmos-react';
 | `onPausedChange` | `(paused: boolean) => void` | – | |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | As every field. Default `md`. |
 | `labels` | `Partial<TimeRangeSelectLabels>` | – | |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`TimeRangeOption`](#timerangeoption-type), [`TimeRangeSelectLabels`](#timerangeselectlabels-type), [`TimeRangeUnit`](#timerangeunit-type).
 
@@ -2136,7 +2136,7 @@ import { UploadQueue } from '@sckyzo/cosmos-react';
 | `onRemove` | `(id: string) => void` | – | Adds a button to every row: "Cancel {name}" while queued or uploading, "Dismiss {name}" once done, "Remove {name}" when failed. The host stops the transfer and drops the item. |
 | `label` | `string` | `labels.title`\* | Title of the card and name of the region. Default `labels.title`, `Uploads`. |
 | `labels` | `Partial<UploadQueueLabels>` | – | The texts it writes, over `LabelsProvider`'s `uploadQueue` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLElement>` | – | Ref to the card (`<section>`). |
 
 Types: [`UploadQueueItem`](#uploadqueueitem-type), [`UploadQueueLabels`](#uploadqueuelabels-type).
@@ -2193,7 +2193,7 @@ import { ZoomBar } from '@sckyzo/cosmos-react';
 | `onReset` | `() => void` | – | |
 | `fullWidth` | `boolean` | `false` | Stretch the zoom group to fill its parent (`flex w-full`). Default `false` — the group sizes to its content. Zoom bars are usually floated over a canvas, so the compact default is the right one. |
 | `labels` | `Partial<ZoomBarLabels>` | – | The texts it writes (the buttons' names and tooltips), over `LabelsProvider`'s `zoomBar` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`ZoomBarLabels`](#zoombarlabels-type).
 

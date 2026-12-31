@@ -24,7 +24,15 @@ export type ApiProp = {
   /** The default is the one its comment gives: the code that takes the props apart shows none. */
   fromComment: boolean;
   description: string;
+  /** What the code tells of a prop its comment says nothing of; render.ts puts it into words. */
+  told?: ApiTold;
 };
+
+/**
+ * `onRoot`: a `className` the component puts on its outermost element. `textsOf`: a key of the labels
+ * an app translates, with the components whose texts it holds.
+ */
+export type ApiTold = { onRoot: true } | { textsOf: { component: string; group: string }[] };
 
 /**
  * What a component takes besides the props it names: the ones of an element (`button`, or `*` for the
@@ -307,6 +315,127 @@ export const readApi = (
     return handled;
   };
 
+  // ── Classes ──
+
+  /**
+   * Whether a component adds its `className` to its outermost element whatever it renders. False when
+   * the code doesn't show it: the class goes to an inner element, or to the root in some cases only.
+   */
+  const classOnRoot = (component: ts.SignatureDeclaration | undefined, depth = 0): boolean => {
+    const { body } = (component ?? {}) as ts.FunctionLikeDeclaration;
+    const props = component?.parameters[0]?.name;
+    if (!body || !props || depth > 3) return false;
+    /** The pattern that takes the props apart, or the name they keep. */
+    const isProps = (node: ts.Node | undefined): boolean =>
+      node === props ||
+      (!!node &&
+        ts.isIdentifier(node) &&
+        ts.isIdentifier(props) &&
+        symbolAt(node) === symbolAt(props));
+    const bindingOf = (node: ts.Identifier) => {
+      const declaration = symbolAt(node)?.valueDeclaration;
+      if (!declaration || !ts.isBindingElement(declaration)) return undefined;
+      const { parent } = declaration.parent;
+      const ofProps =
+        declaration.parent === props ||
+        (ts.isVariableDeclaration(parent) && isProps(parent.initializer));
+      return ofProps ? declaration : undefined;
+    };
+    const localOf = (node: ts.Identifier) => {
+      const declaration = symbolAt(node)?.valueDeclaration;
+      return declaration && ts.isVariableDeclaration(declaration)
+        ? declaration.initializer
+        : undefined;
+    };
+    /** Whether a class text always holds the `className` of the component. */
+    const holdsClass = (expression: ts.Expression): boolean => {
+      const node = unwrap(expression);
+      if (ts.isIdentifier(node)) {
+        const binding = bindingOf(node);
+        if (binding) return (binding.propertyName ?? binding.name).getText() === 'className';
+        const local = localOf(node);
+        return !!local && holdsClass(local);
+      }
+      if (ts.isPropertyAccessExpression(node))
+        return node.name.text === 'className' && isProps(node.expression);
+      if (ts.isCallExpression(node))
+        return node.expression.getText() === 'clsx' && node.arguments.some(holdsClass);
+      if (ts.isConditionalExpression(node))
+        return holdsClass(node.whenTrue) && holdsClass(node.whenFalse);
+      // `${className ?? ''}`; any other fallback is a class the prop replaces.
+      if (ts.isBinaryExpression(node))
+        return node.right.getText() === "''" && holdsClass(node.left);
+      return (
+        ts.isTemplateExpression(node) && node.templateSpans.some((s) => holdsClass(s.expression))
+      );
+    };
+    /** `{...props}`, or what is left of them when the component keeps no `className`. */
+    const spreadsClass = (node: ts.Expression) => {
+      if (isProps(node)) return true;
+      const rest = ts.isIdentifier(node) ? bindingOf(node) : undefined;
+      return (
+        !!rest?.dotDotDotToken &&
+        !rest.parent.elements.some((e) => (e.propertyName ?? e.name).getText() === 'className')
+      );
+    };
+    const takesClass = ({ tagName, attributes }: ts.JsxOpeningLikeElement) => {
+      const given = [...attributes.properties]
+        .reverse()
+        .find((p) => ts.isJsxSpreadAttribute(p) || p.name.getText() === 'className');
+      const holds =
+        !!given &&
+        (ts.isJsxSpreadAttribute(given)
+          ? spreadsClass(given.expression)
+          : !!given.initializer &&
+            ts.isJsxExpression(given.initializer) &&
+            !!given.initializer.expression &&
+            holdsClass(given.initializer.expression));
+      if (!holds) return false;
+      const type = checker.getTypeAtLocation(tagName);
+      const isElement = (t: ts.Type): boolean =>
+        t.isUnion() ? t.types.every(isElement) : t.isStringLiteral();
+      if (ts.isIdentifier(tagName) && /^[a-z]/.test(tagName.text)) return true;
+      if (isElement(type)) return true;
+      const target = type.getCallSignatures()[0]?.getDeclaration() as
+        ts.SignatureDeclaration | undefined;
+      return isOurs(target) && classOnRoot(target, depth + 1);
+    };
+    const isContext = (tag: ts.JsxTagNameExpression) =>
+      tag.getText().endsWith('.Provider') ||
+      !!checker.getTypeAtLocation(tag).getProperty('Provider');
+    const rendersOnRoot = (expression: ts.Expression): boolean => {
+      const node = unwrap(expression);
+      if (node.kind === ts.SyntaxKind.NullKeyword) return true;
+      if (ts.isConditionalExpression(node))
+        return rendersOnRoot(node.whenTrue) && rendersOnRoot(node.whenFalse);
+      if (ts.isJsxSelfClosingElement(node)) return takesClass(node);
+      if (ts.isJsxElement(node)) {
+        if (!isContext(node.openingElement.tagName)) return takesClass(node.openingElement);
+        const children = node.children.filter(
+          (child) => !(ts.isJsxText(child) && child.containsOnlyTriviaWhiteSpaces)
+        );
+        const [child] = children;
+        if (children.length !== 1 || ts.isJsxText(child) || ts.isJsxFragment(child)) return false;
+        return ts.isJsxExpression(child)
+          ? !!child.expression && rendersOnRoot(child.expression)
+          : rendersOnRoot(child);
+      }
+      const local = ts.isIdentifier(node) && !bindingOf(node) ? localOf(node) : undefined;
+      return !!local && rendersOnRoot(local);
+    };
+    const returned: ts.Expression[] = [];
+    const visit = (node: ts.Node) => {
+      if (ts.isReturnStatement(node) && node.expression) returned.push(node.expression);
+      if (!ts.isFunctionLike(node)) ts.forEachChild(node, visit);
+    };
+    if (ts.isBlock(body)) visit(body);
+    else returned.push(body);
+    return (
+      returned.some((node) => unwrap(node).kind !== ts.SyntaxKind.NullKeyword) &&
+      returned.every(rendersOnRoot)
+    );
+  };
+
   // ── Props ──
 
   /**
@@ -424,7 +553,13 @@ export const readApi = (
     return found;
   };
 
-  const propOf = (symbol: ts.Symbol, defaults: Map<string, string | undefined>): ApiProp => {
+  type Tell = (symbol: ts.Symbol) => ApiTold | undefined;
+
+  const propOf = (
+    symbol: ts.Symbol,
+    defaults: Map<string, string | undefined>,
+    tell?: Tell
+  ): ApiProp => {
     const declaration = declarationOf(symbol);
     const nodes = typeNodesOf(declaration);
     const readable = nodes.length > 0 && (isOurs(declaration) || !namesTypeParameter(nodes));
@@ -451,13 +586,15 @@ export const readApi = (
       default: defaults.get(symbol.name) ?? documentedDefault(description, type),
       fromComment: !defaults.get(symbol.name),
       description,
+      told: own && !description ? tell?.(symbol) : undefined,
     };
   };
 
   const readProps = (
     type: ts.Type,
     node: ts.TypeNode | undefined,
-    handled: Map<string, string | undefined>
+    handled: Map<string, string | undefined>,
+    tell?: Tell
   ): { props: ApiProps; symbols: ts.Symbol[] } => {
     const { native, picked } = basesOf(node);
     const isListed = (symbol: ts.Symbol) =>
@@ -504,12 +641,12 @@ export const readApi = (
               other.every((symbol, i) => declarationOf(symbol) === declarationOf(list[i]))
           ) === index
       );
-    const props = lists.map((list) => list.map((symbol) => propOf(symbol, handled)));
+    const props = lists.map((list) => list.map((symbol) => propOf(symbol, handled, tell)));
     const forms = lists.length > 1 ? props.map((list, index) => formOf(list, index, props)) : [];
     const names = new Set([...shared, ...lists.flat()].map((symbol) => symbol.name));
     return {
       props: {
-        shared: shared.map((symbol) => propOf(symbol, handled)),
+        shared: shared.map((symbol) => propOf(symbol, handled, tell)),
         forms,
         native: native
           .map((base) => ({ ...base, except: base.except.filter((name) => !names.has(name)) }))
@@ -556,6 +693,20 @@ export const readApi = (
 
   // ── Components ──
 
+  /** The keys of the labels a component reads in its own code: `useLabels('breadcrumb', …)`. */
+  const labelKeysOf = (component: ts.SignatureDeclaration | undefined) => {
+    const keys = new Set<string>();
+    const visit = (node: ts.Node) => {
+      if (ts.isCallExpression(node) && /^use(Chart)?Labels$/.test(node.expression.getText())) {
+        const [key] = node.arguments;
+        if (key && ts.isStringLiteral(key)) keys.add(key.text);
+      }
+      ts.forEachChild(node, visit);
+    };
+    if (component) visit(component);
+    return keys;
+  };
+
   const partOf = (name: string, symbol: ts.Symbol) => {
     const [signature] = checker.getTypeOfSymbol(symbol).getCallSignatures();
     const declaration = signature.getDeclaration() as ts.SignatureDeclaration | undefined;
@@ -570,7 +721,9 @@ export const readApi = (
       const type = checker.getTypeOfSymbol(parameter);
       if (type.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown))
         throw new Error(`docs/api: ${name}: can't read its props, their type is not known`);
-      read = readProps(type, node, handledBy(declaration));
+      read = readProps(type, node, handledBy(declaration), ({ name }) =>
+        name === 'className' && classOnRoot(declaration) ? { onRoot: true } : undefined
+      );
       const { shared, forms, native } = read.props;
       if (!shared.length && !forms.length && !native.length)
         throw new Error(`docs/api: ${name}: can't read its props, none found in its type`);
@@ -587,6 +740,7 @@ export const readApi = (
     return {
       part,
       props,
+      labelKeys: labelKeysOf(declaration),
       cited: read.symbols.flatMap((s) => citedBy(typeNodesOf(declarationOf(s)))),
     };
   };
@@ -732,6 +886,21 @@ export const readApi = (
     return english;
   };
 
+  /** A key of the labels an app gives (`breadcrumb: BreadcrumbLabels`): who takes or reads them. */
+  const textsOf: Tell = (key) => {
+    const [node, ...others] = typeNodesOf(declarationOf(key));
+    const labels = node && ts.isTypeReferenceNode(node) && !others.length && ourType(node)?.symbol;
+    if (!labels || !labels.name.endsWith('Labels')) return undefined;
+    const takers = components.filter(({ main, parts }) =>
+      [main, ...parts].some(
+        ({ cited, labelKeys }) => cited.includes(labels) || labelKeys.has(key.name)
+      )
+    );
+    return takers.length
+      ? { textsOf: takers.map(({ heading, group }) => ({ component: heading, group })) }
+      : undefined;
+  };
+
   const readType = (symbol: ts.Symbol): { type: ApiType; cited: ts.Symbol[] } => {
     const declaration = symbol.declarations!.find(
       (d) => ts.isTypeAliasDeclaration(d) || ts.isInterfaceDeclaration(d)
@@ -753,7 +922,12 @@ export const readApi = (
       !type.getStringIndexType();
     if (isRecord) {
       const isLabels = symbol.name.endsWith('Labels');
-      const { props, symbols } = readProps(type, node, isLabels ? englishOf(symbol) : new Map());
+      const { props, symbols } = readProps(
+        type,
+        node,
+        isLabels ? englishOf(symbol) : new Map(),
+        textsOf
+      );
       // Labels are given as a `Partial`: an app translates the ones it shows.
       const members = isLabels
         ? { ...props, shared: props.shared.map((label) => ({ ...label, required: false })) }

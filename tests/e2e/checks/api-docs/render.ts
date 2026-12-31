@@ -54,15 +54,25 @@ const cell = (text: string) =>
 const typeCell = (type: ApiTypeText) =>
   'values' in type ? type.values.map(code).join(', ') : code(type.code);
 
+/** The comment of a prop, else what the code tells of it. */
+const about = ({ description, told }: ApiProp) => {
+  if (!told) return prose(description);
+  if ('onRoot' in told) return 'Classes added to the root element.';
+  const links = told.textsOf.map(
+    ({ component, group }) => `[${code(component)}](${pageOf(group)}#${anchor(component)})`
+  );
+  return `The texts of ${list(links)}.`;
+};
+
 /** The `*` marks a default that only the comment gives, `note` says so at the top of the page. */
 const table = (props: ApiProp[], marked: boolean) =>
   [
     '| Prop | Type | Default | Description |',
     '| --- | --- | --- | --- |',
-    ...props.map(({ name, type, required, description, fromComment, ...prop }) => {
-      const given = prop.default && code(prop.default) + (marked && fromComment ? '\\*' : '');
-      const value = required ? '**required**' : (given ?? '–');
-      const cells = [code(name), typeCell(type), value, prose(description)];
+    ...props.map((prop) => {
+      const given = prop.default && code(prop.default) + (marked && prop.fromComment ? '\\*' : '');
+      const value = prop.required ? '**required**' : (given ?? '–');
+      const cells = [code(prop.name), typeCell(prop.type), value, about(prop)];
       return `| ${cells.map(cell).join(' | ')} |`.replace(/ {2,}/g, ' ');
     }),
   ].join('\n');

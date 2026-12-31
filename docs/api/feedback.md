@@ -86,7 +86,7 @@ import { CookieBanner } from '@sckyzo/cosmos-react';
 | `onAccept` | `() => void` | **required** | Required Accept handler — primary action. |
 | `showIcon` | `boolean` | `true` | Show the Cookie icon next to the title. Default `true`. |
 | `labels` | `Partial<CookieBannerLabels>` | – | The texts it writes, over `LabelsProvider`'s `cookieBanner` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`CookieBannerLabels`](#cookiebannerlabels-type).
 
@@ -126,7 +126,7 @@ import { EmptyState } from '@sckyzo/cosmos-react';
 | `icon` | `ElementType` | `Inbox` | Icon drawn in the tile, any component taking `className`. Default `Inbox`, whatever the intent. |
 | `compact` | `boolean` | – | Tighter spacing, for a card or a table body. |
 | `labels` | `Partial<EmptyStateLabels>` | – | The texts it writes, over `LabelsProvider`'s `emptyState` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`EmptyStateLabels`](#emptystatelabels-type).
 
@@ -160,7 +160,7 @@ import { ErrorState } from '@sckyzo/cosmos-react';
 | `action` | `ReactNode` | – | A way out that is not a retry ("Back to tickets" on a record that does not exist), next to the retry button, which comes first. Alone when there is no `onRetry`. |
 | `compact` | `boolean` | – | Tighter spacing, for a card or a table body. |
 | `labels` | `Partial<ErrorStateLabels>` | – | The texts it writes (the retry button…), over `LabelsProvider`'s `errorState` and English. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`ErrorStateLabels`](#errorstatelabels-type).
 
@@ -192,7 +192,7 @@ import { LoadingState } from '@sckyzo/cosmos-react';
 | `message` | `string` | – | Alias of `title`, kept for existing callers. `title` wins when both are set. |
 | `compact` | `boolean` | – | Tighter spacing, for a card or a table body. |
 | `labels` | `Partial<LoadingStateLabels>` | – | The texts it writes, over `LabelsProvider`'s `loadingState` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`LoadingStateLabels`](#loadingstatelabels-type).
 
@@ -218,7 +218,7 @@ import { NotificationCard } from '@sckyzo/cosmos-react';
 | `icon` | `LucideIcon` | – | Override the icon entirely (replaces the intent-derived one). |
 | `onDismiss` | `() => void` | – | When provided, renders an X button that calls this on click. |
 | `labels` | `Partial<NotificationCardLabels>` | – | The texts it writes (the close button), over `LabelsProvider`'s `notificationCard` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`NotificationCardLabels`](#notificationcardlabels-type).
 
@@ -232,7 +232,7 @@ Types: [`NotificationCardLabels`](#notificationcardlabels-type).
 | `icon` | `LucideIcon` | – | Override the icon entirely (replaces the intent-derived one). |
 | `onDismiss` | `() => void` | – | When provided, renders an X button that calls this on click. |
 | `labels` | `Partial<NotificationCardLabels>` | – | The texts it writes (the close button), over `LabelsProvider`'s `notificationCard` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ### NotificationCard.Condensed
 
@@ -243,7 +243,7 @@ Types: [`NotificationCardLabels`](#notificationcardlabels-type).
 | `onAction` | `() => void` | – | Called when the action is clicked. Required when `actionLabel` is set. |
 | `onDismiss` | `() => void` | – | When provided, renders a trailing X button. |
 | `labels` | `Partial<NotificationCardLabels>` | – | The texts it writes (the close button), over `LabelsProvider`'s `notificationCard` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ### NotificationCardLabels (type)
 
@@ -268,7 +268,7 @@ import { ProgressBar } from '@sckyzo/cosmos-react';
 | `labelContent` | `ReactNode` | – | Replace the auto-computed label (the %, or the count of `steps`) with custom content. |
 | `aria-label` | `string` | – | Accessible name of the bar: what is progressing ("Storage used"). The bar has no text of its own, so without this or `aria-labelledby` a screen reader announces a bare percentage. The `label` text does not name it. |
 | `aria-labelledby` | `string` | – | Id of the element that names the bar, when a visible label already says it. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 These sets of props exclude each other.
 
@@ -345,7 +345,7 @@ import { ProgressRing } from '@sckyzo/cosmos-react';
 | `indeterminate` | `boolean` | `false` | A quarter arc that spins (not under reduced motion) when total progress is unknown. |
 | `aria-label` | `string` | – | Accessible name of the ring: what is progressing ("Course progress"). Without this or `aria-labelledby` a screen reader announces a bare percentage. |
 | `aria-labelledby` | `string` | – | Id of the element that names the ring, when a visible label already says it. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 Types: [`ProgressRingSize`](#progressringsize-type).
 
@@ -377,7 +377,7 @@ import { Rating } from '@sckyzo/cosmos-react';
 | `count` | `ReactNode` | – | Text after the stars, e.g. "(128 reviews)". |
 | `showValue` | `boolean` | `false` | Show the number ("4.5") next to the stars. |
 | `disabled` | `boolean` | `false` | Interactive only: the stars can't be picked. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLSpanElement>` | – | Ref to the outer element. |
 
 Types: [`RatingLabels`](#ratinglabels-type).
@@ -414,7 +414,7 @@ import { Sk } from '@sckyzo/cosmos-react';
 | `w` | `string` | `'w-full'` | Tailwind width class — default `w-full`. |
 | `round` | `string` | `'rounded-sm'` | Tailwind border-radius class — default `rounded-sm`. |
 | `as` | `'div'`, `'span'` | `'div'` | Element to render — default `div`; `span` where only phrasing content is allowed (inside a button). |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ## SkeletonAvatarText
 
@@ -429,7 +429,7 @@ import { SkeletonAvatarText } from '@sckyzo/cosmos-react';
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `lines` | `number` | `2` | Lines of text beside the avatar: a title, then shorter ones. Default 2. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ## SkeletonList
 
@@ -443,7 +443,7 @@ import { SkeletonList } from '@sckyzo/cosmos-react';
 | --- | --- | --- | --- |
 | `rows` | `number` | `4` | |
 | `showAction` | `boolean` | `true` | |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ## SkeletonTable
 
@@ -457,7 +457,7 @@ import { SkeletonTable } from '@sckyzo/cosmos-react';
 | --- | --- | --- | --- |
 | `rows` | `number` | `4` | |
 | `cols` | `number` | `4` | |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ## SkeletonText
 
@@ -470,7 +470,7 @@ import { SkeletonText } from '@sckyzo/cosmos-react';
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `lines` | `number` | `4` | |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element. |
 
 ## Toaster
 
