@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect } from 'storybook/test';
+import { expect, screen, userEvent } from 'storybook/test';
+import { expectGraphicContrast, inEachTheme, portalDocsParams } from '../storybook-helpers';
 import { Badge } from '../ui/Badge';
+import { Tooltip } from '../ui/Tooltip';
 import { NodeGrid } from './NodeGrid';
-import type { NodeGridFill, NodeGridMark, NodeGridState } from './nodeGridModel';
+import type { NodeGridFill, NodeGridIntent, NodeGridMark, NodeGridState } from './nodeGridModel';
 import { StateMark, type StateMarkSize } from './StateMark';
 
 const IDLE: NodeGridState = { id: 'idle', label: 'Idle', intent: 'success', fill: 'hollow' };
@@ -108,6 +110,79 @@ const DrainedIcon = () => <StateMark state={DRAINED} />;
 /** The icon of a neutral badge: the mark holds the color, the badge the word. */
 export const InABadge: Story = {
   render: () => <Badge icon={DrainedIcon}>Drained</Badge>,
+};
+
+const INTENTS: NodeGridIntent[] = [
+  'success',
+  'warning',
+  'danger',
+  'info',
+  'neutral',
+  'teal',
+  'violet',
+  'orange',
+  'pink',
+  'indigo',
+];
+
+// Every intent in every fill, a line per intent.
+const IntentMarks = () => (
+  <span className="grid grid-cols-[repeat(5,auto)_1fr] items-center gap-x-1.5 gap-y-1">
+    {INTENTS.map((intent) => (
+      <span key={intent} data-intent={intent} className="contents">
+        {FILLS.map((fill) => (
+          <StateMark key={fill} state={{ intent, fill }} />
+        ))}
+        <span>{intent}</span>
+      </span>
+    ))}
+  </span>
+);
+
+/**
+ * On the dark surface of a `Tooltip`, the marks that would be too dark there take a lighter step on
+ * their own.
+ */
+export const InATooltip: Story = {
+  parameters: portalDocsParams.lg(),
+  render: () => (
+    <div className="flex justify-center pt-64">
+      <Tooltip defaultOpen content={<IntentMarks />}>
+        <button type="button" className="text-sm">
+          node-014
+        </button>
+      </Tooltip>
+    </div>
+  ),
+};
+
+/** The same in the tooltip of a `NodeGrid`: a node's `detail` takes the marks of its other layers. */
+export const InTheTooltipOfAGrid: Story = {
+  parameters: portalDocsParams.lg(),
+  render: () => (
+    <div className="pt-64">
+      <NodeGrid
+        states={INTENTS.map((intent) => ({ id: intent, label: intent, intent }))}
+        legend
+        groups={[
+          {
+            id: 'rack',
+            label: 'Rack 1',
+            nodes: INTENTS.map((intent) => ({
+              id: `node-${intent}`,
+              status: 'OK' as const,
+              state: intent,
+              detail: <IntentMarks />,
+            })),
+          },
+        ]}
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.hover(canvas.getByRole('img', { name: 'node-info, info' }));
+    await screen.findByRole('tooltip');
+  },
 };
 
 // ── Checks ───────────────────────────────────────────────────────────────────
@@ -225,5 +300,102 @@ export const PassesPropsThrough: Story = {
       forcedColorAdjust: 'none',
     });
     await expect(mark.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+  },
+};
+
+// In every theme, each mark of `IntentMarks` reaches 3:1 on the tooltip (WCAG 1.4.11): the fill of a
+// solid and a hatched one, the border of the others, and the gradient of `half` in the same color.
+const expectMarksToReadOn = async (tip: HTMLElement) => {
+  const rows = INTENTS.map((intent) => {
+    const boxes = tip.querySelectorAll(`[data-intent="${intent}"] > [aria-hidden="true"]`);
+    return { intent, marks: [...boxes].map((box) => box.firstElementChild!) };
+  });
+  for (const { intent, marks } of rows) {
+    await expect(marks, intent).toHaveLength(FILLS.length);
+  }
+  const failures: string[] = [];
+  inEachTheme(() => {
+    const theme = document.documentElement.className || 'light';
+    for (const { intent, marks } of rows) {
+      const [solid, hatched, half, hollow, dashed] = marks;
+      const color = getComputedStyle(solid).backgroundColor;
+      try {
+        expectGraphicContrast(solid, { against: tip });
+      } catch (error) {
+        failures.push(`${theme} ${intent}: ${(error as Error).message}`);
+      }
+      expect(getComputedStyle(hatched).backgroundColor, `${intent} hatched`).toBe(color);
+      for (const outlined of [half, hollow, dashed]) {
+        expect(getComputedStyle(outlined).borderTopColor, `${intent} border`).toBe(color);
+      }
+      expect(getComputedStyle(half).backgroundImage, `${intent} half`).toContain(color);
+    }
+  });
+  await expect(failures).toEqual([]);
+};
+
+export const InATooltipChecks: Story = {
+  ...InATooltip,
+  tags: ['!dev', '!autodocs'],
+  play: async () => {
+    await expectMarksToReadOn(await screen.findByRole('tooltip'));
+  },
+};
+
+/** The marks of the tooltip read on it, and those of the grid and its legend keep their colors. */
+export const InTheTooltipOfAGridChecks: Story = {
+  ...InTheTooltipOfAGrid,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas, canvasElement }) => {
+    const paints = () => {
+      const marks = canvasElement.querySelectorAll('.forced-color-adjust-none');
+      return [...marks]
+        .filter((mark) => !mark.closest('[role="tooltip"]'))
+        .map((mark) => getComputedStyle(mark).backgroundColor);
+    };
+    const before = paints();
+    // Ten nodes and ten entries of the legend.
+    await expect(before).toHaveLength(20);
+    await userEvent.hover(canvas.getByRole('img', { name: 'node-info, info' }));
+    await expectMarksToReadOn(await screen.findByRole('tooltip'));
+    await expect(paints()).toEqual(before);
+  },
+};
+
+const PaletteColors = () => (
+  <span data-testid="palette" className="flex gap-1">
+    <span className="size-3 bg-red-500" />
+    <span className="size-3 bg-blue-500" />
+  </span>
+);
+
+/** Only the marks change: another red or blue of the app keeps the palette's in a tooltip. */
+export const TooltipKeepsItsOtherColors: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="pt-24">
+      <PaletteColors />
+      <Tooltip
+        defaultOpen
+        content={
+          <>
+            node-014 <PaletteColors />
+          </>
+        }
+      >
+        <button type="button">node-014</button>
+      </Tooltip>
+    </div>
+  ),
+  play: async () => {
+    await screen.findByRole('tooltip');
+    const palettes = screen.getAllByTestId('palette');
+    await expect(palettes).toHaveLength(2);
+    inEachTheme(() => {
+      const [card, tip] = palettes.map((palette) =>
+        [...palette.children].map((color) => getComputedStyle(color).backgroundColor)
+      );
+      expect(tip).toEqual(card);
+    });
   },
 };
