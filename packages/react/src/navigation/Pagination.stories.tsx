@@ -1,14 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { expect, fn, userEvent, within } from 'storybook/test';
-import { Pagination } from './Pagination';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { Pagination, type PaginationProps } from './Pagination';
 import {
   bothDirections,
   directionBox,
+  endOffset,
   expectMirrored,
   expectNoHorizontalOverflow,
   expectReadsLeftToRight,
   mobileViewport,
+  startOffset,
 } from '../storybook-helpers';
 import { LabelsProvider } from '../labels/LabelsProvider';
 
@@ -520,6 +522,215 @@ export const PageButtonsStaySquareInEachDensity: Story = {
     }
     // Six paginations, two sizes in three densities: the heights do move.
     await expect(heights.size).toBeGreaterThan(2);
+  },
+};
+
+// ── A narrow box of a wide window (#876) ─────────────────────────────────────
+// The layout follows the room the pager has, not the window's width. Each box below is a drawer or
+// a side card in a window wide enough for the full row.
+
+/** 7,680 rows in a drawer: the most a pager carries, in the least room. */
+const crowded = {
+  page: 1,
+  totalPages: 768,
+  showInfo: true,
+  pageSize: 10,
+  total: 7680,
+  onShowAllChange: fn(),
+} satisfies Partial<PaginationProps>;
+
+const rowsPerPage = (
+  <label className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+    Rows per page
+    <select className="h-ctrl-32 rounded-md border border-gray-200 bg-transparent px-2 dark:border-gray-700">
+      <option>10</option>
+    </select>
+  </label>
+);
+
+const boxed = (width: number, props: PaginationProps) => (
+  <div style={{ width }}>
+    <Pagination {...props} aria-label={`${props['aria-label'] ?? 'Pagination'} ${width}`} />
+  </div>
+);
+
+/** Nothing the pager draws leaves its box, on either side. */
+const expectInside = (nav: HTMLElement) => {
+  const box = nav.getBoundingClientRect();
+  for (const element of nav.querySelectorAll('span, button, select')) {
+    const { left, right, width } = element.getBoundingClientRect();
+    if (width === 0) continue;
+    const name = `${nav.getAttribute('aria-label')}: ${element.textContent}`;
+    expect(left, name).toBeGreaterThanOrEqual(box.left - 0.5);
+    expect(right, name).toBeLessThanOrEqual(box.right + 0.5);
+  }
+};
+
+const isShort = (nav: HTMLElement) =>
+  within(nav).queryByRole('button', { name: 'Page 1' }) === null;
+
+const middle = (element: Element) => {
+  const { top, bottom } = element.getBoundingClientRect();
+  return (top + bottom) / 2;
+};
+
+export const NarrowContainer: Story = {
+  args: crowded,
+  render: (args) => (
+    <div className="space-y-6">
+      {[720, 416, 280].map((width) => (
+        <div
+          key={width}
+          style={{ maxWidth: width }}
+          className="rounded-lg border border-gray-200 p-3 dark:border-gray-700"
+        >
+          <Pagination {...args} aria-label={`Pagination ${width}`} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+export const NarrowContainerStaysInside: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: crowded,
+  render: (args) =>
+    bothDirections(() => (
+      <div className="space-y-4">
+        {[720, 448, 416, 320, 240].map((width) => (
+          <div key={width} className="space-y-4">
+            {boxed(width, { ...args, 'aria-label': 'Crowded' })}
+            {boxed(width, { ...args, page: 384, 'aria-label': 'Middle' })}
+            {boxed(width, { ...args, page: 768, showEdges: true, 'aria-label': 'Edges' })}
+            {boxed(width, { ...args, prevNextLabel: 'text', size: 'md', 'aria-label': 'Words' })}
+            {boxed(width, { ...args, controls: rowsPerPage, 'aria-label': 'Controls' })}
+            {boxed(width, { ...args, showInfo: false, 'aria-label': 'No info' })}
+            {boxed(width, { ...args, variant: 'compact', 'aria-label': 'Compact' })}
+            {boxed(width, { ...args, showAll: true, 'aria-label': 'Show all' })}
+          </div>
+        ))}
+      </div>
+    )),
+  // The two directions repeat each landmark's name: the boxes are here to be measured.
+  parameters: { a11y: { config: { rules: [{ id: 'landmark-unique', enabled: false }] } } },
+  play: ({ canvasElement }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const box = within(directionBox(canvasElement, dir));
+      box.getAllByRole('navigation').forEach(expectInside);
+      const nav = (name: string) => box.getByRole('navigation', { name });
+      // The numbers stay while their own row fits, and "Page 1 / 768" replaces them below that.
+      expect(isShort(nav('Crowded 416')), dir).toBe(false);
+      expect(isShort(nav('Crowded 320')), dir).toBe(true);
+      expect(within(nav('Crowded 320')).getByText(/^Page/)).toHaveTextContent('Page 1 / 768');
+      // Previous, the pages and Next always share a line there.
+      for (const name of ['Crowded 416', 'Crowded 320', 'Crowded 240']) {
+        const buttons = within(nav(name));
+        expect(
+          Math.abs(
+            middle(buttons.getByRole('button', { name: 'Previous page' })) -
+              middle(buttons.getByRole('button', { name: 'Next page' }))
+          ),
+          name
+        ).toBeLessThan(1);
+      }
+    }
+  },
+};
+
+/** Where the whole line fits it stays one line, in a box narrower than `sm` too. */
+export const FullRowWhereItFits: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { page: 2, totalPages: 9, showInfo: true, pageSize: 10, total: 87 },
+  render: (args) => (
+    <>
+      {boxed(900, args)}
+      {boxed(560, args)}
+    </>
+  ),
+  play: ({ canvas }) => {
+    for (const nav of canvas.getAllByRole('navigation')) {
+      expect(isShort(nav)).toBe(false);
+      const info = within(nav).getByText(/^Showing/);
+      const next = within(nav).getByRole('button', { name: 'Next page' });
+      expect(Math.abs(middle(info) - middle(next))).toBeLessThan(1);
+      expect(startOffset(info, nav)).toBeCloseTo(0, 1);
+      expect(endOffset(next, nav)).toBeCloseTo(0, 1);
+    }
+  },
+};
+
+/** The box is resized under it: the layout follows, both ways, also when the box fits its content. */
+export const FollowsItsBox: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: crowded,
+  render: (args) => (
+    <div data-testid="box" style={{ width: 900 }}>
+      <Pagination {...args} />
+      <div className="mt-4 flex">
+        <Pagination page={1} totalPages={768} aria-label="In a flex row" />
+      </div>
+      <div className="mt-4 flex justify-end">
+        <div>
+          <Pagination {...args} aria-label="In a box that fits its content" />
+        </div>
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const box = canvas.getByTestId('box');
+    const navs = canvas.getAllByRole('navigation');
+    for (const [width, short] of [
+      [300, true],
+      [900, false],
+      [300, true],
+    ] as const) {
+      box.style.width = `${width}px`;
+      await waitFor(() => {
+        for (const nav of navs) {
+          expect(isShort(nav), `${width}`).toBe(short);
+          expectInside(nav);
+        }
+      });
+    }
+  },
+};
+
+/** The page button that had the focus gives way to the short form: Next takes the focus. */
+export const FocusSurvivesTheShortForm: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { page: 1, totalPages: 768 },
+  render: (args) => (
+    <div data-testid="box" style={{ width: 600 }}>
+      <Pagination {...args} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    canvas.getByRole('button', { name: 'Page 3' }).focus();
+    canvas.getByTestId('box').style.width = '240px';
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Next page' })).toHaveFocus());
+  },
+};
+
+/** On a phone, everything at once wraps instead of leaving the screen. */
+export const MobileCrowdedChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  args: { ...crowded, showEdges: true, prevNextLabel: 'text', controls: rowsPerPage },
+  render: (args) => {
+    let count = 0;
+    return bothDirections(() => (
+      <>
+        <Pagination {...args} aria-label={`Pagination ${++count}`} />
+        <Pagination {...args} controls={undefined} aria-label={`Pagination ${++count}`} />
+      </>
+    ));
+  },
+  play: ({ canvas }) => {
+    expectNoHorizontalOverflow();
+    for (const nav of canvas.getAllByRole('navigation')) {
+      expectInside(nav);
+      expect(isShort(nav)).toBe(true);
+    }
   },
 };
 
