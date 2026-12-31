@@ -1049,6 +1049,12 @@ export const ControlsHaveAFocusRing: Story = {
       await userEvent.tab();
       await expectWhiteRing(control);
     }
+    // The current thumbnail is ringed at rest. One ring at a time: the focus ring replaces it.
+    const current = within(viewer).getByRole('button', { name: 'Go to picture 3' });
+    await expect(current).toHaveAttribute('aria-current', 'true');
+    await expect(getComputedStyle(current).boxShadow).toContain('0px 0px 0px 2px');
+    await expectWhiteRing(current);
+    await expect(getComputedStyle(current).boxShadow).not.toContain('0px 0px 0px 2px');
   },
 };
 

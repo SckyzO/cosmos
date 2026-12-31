@@ -1123,12 +1123,15 @@ export const FocusShowsOnEveryControl: Story = {
     await expectFocusRing(actionsOf(canvas, TITLES.billing));
     await expectFocusRing(canvas.getAllByRole('button', { name: /^Add card/ })[0]);
     const open = canvas.getByRole('button', { name: TITLES.billing });
-    const ring = () => getComputedStyle(open, '::after').outlineStyle;
-    expect(ring()).toBe('none');
+    const ring = () => {
+      const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(open, '::after');
+      return [outlineStyle, outlineWidth, outlineOffset];
+    };
+    expect(ring()[0]).toBe('none');
     open.blur();
     for (let i = 0; i < 40 && document.activeElement !== open; i += 1) await userEvent.tab();
     await expect(open).toHaveFocus();
-    await waitFor(() => expect(ring()).not.toBe('none'));
+    await waitFor(() => expect(ring()).toEqual(['solid', '2px', '2px']));
     // The ring is on the pseudo-element that covers the card, not on the title alone.
     const card = open.closest('li > div') as HTMLElement;
     const box = card.getBoundingClientRect();
