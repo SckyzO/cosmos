@@ -7,6 +7,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 // cannot emulate a media feature; this spec can. In CI it runs against the static build.
 const EVERY_STATUS = 'monitoring-node-grid--every-status';
 const FILLS = 'monitoring-node-grid--fills';
+const DOTS_IN_A_TOOLTIP = 'status-health-dot--in-a-tooltip';
 const TOOLTIP_OF_A_GRID = 'monitoring-state-mark--in-the-tooltip-of-a-grid';
 const HEALTH_DOT = 'status-health-dot--labelled';
 const MATRIX_DOTS = 'monitoring-health-matrix--every-status';
@@ -196,6 +197,23 @@ for (const forcedColors of ['none', 'active'] as const) {
       );
       if (forcedColors === 'active') expect(inTooltip, intent).toBe(onCard);
       else expect(inTooltip, intent).not.toBe(onCard);
+    }
+  });
+
+  test(`a HealthDot in a dark tooltip, forced colors ${forcedColors}`, async ({ page }) => {
+    await page.emulateMedia({ forcedColors });
+    await open(page, `${DOTS_IN_A_TOOLTIP}&globals=theme:dark`);
+    const tooltip = page.getByRole('tooltip');
+    await expect(tooltip).toBeVisible();
+    for (const status of ['CRIT', 'INFO']) {
+      const colorIn = (box: Locator) =>
+        box
+          .locator(`[data-status="${status}"] .rounded-full`)
+          .evaluate((element) => getComputedStyle(element).backgroundColor);
+      const onCard = await colorIn(page.getByTestId('card'));
+      const inTooltip = await colorIn(tooltip);
+      if (forcedColors === 'active') expect(inTooltip, status).toBe(onCard);
+      else expect(inTooltip, status).not.toBe(onCard);
     }
   });
 }

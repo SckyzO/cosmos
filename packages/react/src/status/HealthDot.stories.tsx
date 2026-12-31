@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect } from 'storybook/test';
-import { expectGraphicContrast, inEachTheme } from '../storybook-helpers';
+import { expect, screen, userEvent } from 'storybook/test';
+import { expectGraphicContrast, inEachTheme, portalDocsParams } from '../storybook-helpers';
 import { loopStops } from '../storybook-motion';
+import { Tooltip } from '../ui/Tooltip';
 import { HealthDot } from './HealthDot';
+import { NodeGrid } from './NodeGrid';
 import type { HealthStatus } from './types';
 
 const meta = {
@@ -94,6 +96,103 @@ export const MarksReachContrast: Story = {
     inEachTheme(() => {
       for (const dot of dots) expectGraphicContrast(dot);
     });
+  },
+};
+
+const EachStatus = () => (
+  <span className="flex flex-col gap-1">
+    {STATUSES.map((status) => (
+      <span key={status} data-status={status} className="flex items-center gap-2">
+        <HealthDot status={status} label={`Database: ${status}`} />
+        {status}
+      </span>
+    ))}
+  </span>
+);
+
+/** On the dark surface of a `Tooltip`, the red and the blue take a lighter step on their own. */
+export const InATooltip: Story = {
+  parameters: portalDocsParams.lg(),
+  render: () => (
+    <div className="flex flex-col items-center gap-6 pt-40">
+      <Tooltip defaultOpen content={<EachStatus />}>
+        <button type="button" className="text-sm">
+          node-014
+        </button>
+      </Tooltip>
+      <div data-testid="card">
+        <EachStatus />
+      </div>
+    </div>
+  ),
+};
+
+/** The dots reach 3:1 on the tooltip in every theme (WCAG 1.4.11). */
+const expectDotsToReadOn = async (tip: HTMLElement) => {
+  const dots = STATUSES.map((status) =>
+    tip.querySelector(`[data-status="${status}"] .rounded-full`)!
+  );
+  const failures: string[] = [];
+  inEachTheme(() => {
+    dots.forEach((dot, i) => {
+      try {
+        expectGraphicContrast(dot, { against: tip });
+      } catch (error) {
+        const theme = document.documentElement.className || 'light';
+        failures.push(`${theme} ${STATUSES[i]}: ${(error as Error).message}`);
+      }
+    });
+  });
+  await expect(failures).toEqual([]);
+};
+
+export const InATooltipChecks: Story = {
+  ...InATooltip,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas, canvasElement }) => {
+    await expectDotsToReadOn(await screen.findByRole('tooltip'));
+    // The dots of the page, next to the tooltip, keep the color of the palette.
+    const probe = document.createElement('span');
+    canvasElement.append(probe);
+    try {
+      inEachTheme(() => {
+        for (const [status, color] of [
+          ['CRIT', 'red'],
+          ['INFO', 'blue'],
+        ]) {
+          probe.style.backgroundColor = `var(--color-${color}-500)`;
+          const dot = canvas
+            .getByTestId('card')
+            .querySelector(`[data-status="${status}"] .rounded-full`)!;
+          expect(getComputedStyle(dot).backgroundColor, status).toBe(
+            getComputedStyle(probe).backgroundColor
+          );
+        }
+      });
+    } finally {
+      probe.remove();
+    }
+  },
+};
+
+export const InTheTooltipOfANodeChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="pt-40">
+      <NodeGrid
+        groups={[
+          {
+            id: 'rack',
+            label: 'Rack 1',
+            nodes: [{ id: 'node-014', status: 'OK', detail: <EachStatus /> }],
+          },
+        ]}
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.hover(canvas.getByRole('img', { name: /^node-014/ }));
+    await expectDotsToReadOn(await screen.findByRole('tooltip'));
   },
 };
 
