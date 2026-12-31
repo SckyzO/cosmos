@@ -548,6 +548,9 @@ bumps the minor version (`bump-minor-pre-major`). The three packages share one v
    `cosmos-charts`. Each run builds and packs the package in one job, then publishes the
    tarball from a second job that alone holds the npm OIDC token. The `npm-publish`
    environment only accepts `main` and waits for approval.
+   The charts run ends by asking [Context7](https://context7.com/sckyzo/cosmos), which serves the
+   docs to coding agents, to read them again. It needs the `CONTEXT7_API_KEY` repository secret; if
+   that job fails, the package is published all the same.
 
 ## Merge strategy
 

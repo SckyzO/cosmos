@@ -120,3 +120,28 @@ jobs:
           tar -xzf package/*.tgz -C package
           cd package/package
           npm publish --provenance --access public --ignore-scripts
+
+  # Context7 serves the docs to coding agents. On its own it reads them again after 45 days at the
+  # earliest, so a release asks for it. The charts are published last: by then the three packages
+  # the docs describe are on npm. No `environment:`, so the run asks for no second approval.
+  context7:
+    name: Refresh the docs on Context7
+    needs: publish
+    if: inputs.package == 'cosmos-charts'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Ask for a refresh
+        env:
+          CONTEXT7_API_KEY: ${{ secrets.CONTEXT7_API_KEY }}
+        run: |
+          if [ -z "$CONTEXT7_API_KEY" ]; then
+            echo "::error::The package is on npm, but the CONTEXT7_API_KEY repository secret is missing: refresh https://context7.com/sckyzo/cosmos by hand."
+            exit 1
+          fi
+          curl --silent --show-error --fail-with-body --retry 3 \
+            -X POST https://context7.com/api/v1/refresh \
+            -H 'Content-Type: application/json' \
+            -H "Authorization: Bearer $CONTEXT7_API_KEY" \
+            -d '{"libraryName": "/sckyzo/cosmos"}'
