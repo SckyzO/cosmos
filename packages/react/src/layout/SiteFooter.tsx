@@ -306,7 +306,9 @@ function SiteFooterBanner({ className, ref, ...rest }: SiteFooterBannerProps) {
 // ── Bottom ───────────────────────────────────────────────────────────────────
 
 export type SiteFooterBottomLink = Omit<ComponentPropsWithRef<'a'>, 'children' | 'href'> & {
+  /** The text of the link. */
   label: ReactNode;
+  /** Where the link goes. */
   href: string;
 };
 

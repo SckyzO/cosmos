@@ -26,6 +26,7 @@ export type CommentThreadProps = {
    * `emptyTitle`, are props.
    */
   labels?: Partial<CommentLabels>;
+  /** Classes added to the root element, around the comments and the composer. */
   className?: string;
 };
 

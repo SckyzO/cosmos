@@ -58,6 +58,10 @@ export type CarouselProps = {
    */
   labels?: Partial<CarouselLabels>;
   className?: string;
+  /**
+   * The parts: `Carousel.Viewport`, then `Carousel.Controls`, `Carousel.Indicators` and
+   * `Carousel.Thumbnails` as needed.
+   */
   children: ReactNode;
 };
 
@@ -135,7 +139,11 @@ export const CarouselRoot = ({
 
 // ── Viewport (the scroll container) ──────────────────────────────────────────
 
-export type CarouselViewportProps = { children: ReactNode; className?: string };
+export type CarouselViewportProps = {
+  /** The slides: `Carousel.Slide`. */
+  children: ReactNode;
+  className?: string;
+};
 
 const CarouselViewport = ({ children, className }: CarouselViewportProps) => {
   const { emblaRef } = useCtx();
@@ -152,6 +160,7 @@ export type CarouselSlideProps = {
   /** Slide width as a Tailwind class. Default `basis-full` (one per view). */
   basis?: string;
   className?: string;
+  /** The content of the slide: an image, a card. */
   children: ReactNode;
 };
 
@@ -164,6 +173,7 @@ const CarouselSlide = ({ basis = 'basis-full', className, children }: CarouselSl
 export type CarouselControlsProps = {
   /** Place buttons. `inside` overlays them on the viewport edges; `outside` puts them above the indicators. Default `inside`. */
   position?: 'inside' | 'outside';
+  /** Classes added to the row of the buttons, or to each button when they are `inside`. */
   className?: string;
 };
 

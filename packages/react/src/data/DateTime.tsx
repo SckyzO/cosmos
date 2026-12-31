@@ -48,6 +48,10 @@ export type DateTimeProps = {
    * reaches the tooltip: leave it off in a long list. Default `false`.
    */
   tooltip?: boolean;
+  /**
+   * Classes added to the `<time>`, or to the box around it with an `icon` or another `variant` than
+   * `inline`.
+   */
   className?: string;
 };
 

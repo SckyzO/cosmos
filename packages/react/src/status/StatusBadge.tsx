@@ -13,7 +13,9 @@ import { STATUS_BADGE_LABELS, type StatusBadgeLabels } from './labels';
 import { type HealthStatus, STATUS_PILL } from './types';
 
 export type StatusBadgeProps = {
+  /** Picks the color, the `icon` and the text. */
   status: HealthStatus;
+  /** Size of the text: `sm` 10px, `md` 12px, `lg` 14px. */
   size?: 'sm' | 'md' | 'lg';
   /** Corners. `pill` (default) is fully rounded; `rounded` is a rounded rectangle, as on `Badge`. */
   shape?: BadgeShape;

@@ -13,12 +13,14 @@ export type RibbonProps = {
    * `top-end` ribbon sits in the top-left corner.
    */
   position?: RibbonPosition;
+  /** Color of the ribbon, a solid fill. */
   intent?: RibbonIntent;
   /**
    * `flat` = rectangle hugging the corner. `angled` = 45° diagonal banner across the corner.
    * `pill` = fully rounded label set inside the card, 12px from the corner of its `position`.
    */
   shape?: RibbonShape;
+  /** The text of the ribbon. Short: an `angled` one is 160px long. */
   children: ReactNode;
   className?: string;
 };

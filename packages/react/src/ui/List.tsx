@@ -49,12 +49,16 @@ const useCtx = (): Ctx => {
 // ── Root ─────────────────────────────────────────────────────────────────────
 
 export type ListProps = {
+  /** `unordered` draws a `marker` before each item, `ordered` its number, `plain` nothing. */
   variant?: ListVariant;
   /** Marker style (only applies when `variant="unordered"`). Default `disc`. */
   marker?: ListMarker;
+  /** Space between the items: 4, 8 or 12px, and 8, 16 or 24px in a `horizontal` list. */
   spacing?: ListSpacing;
+  /** `horizontal` puts the items side by side, on more lines when they do not fit. */
   orientation?: ListOrientation;
   className?: string;
+  /** The items: `List.Item`. */
   children: ReactNode;
 };
 
@@ -112,6 +116,7 @@ export type ListItemProps = {
   /** Override the icon color (Tailwind class). Default depends on the marker. */
   iconColor?: string;
   className?: string;
+  /** The content of the item. */
   children: ReactNode;
 };
 

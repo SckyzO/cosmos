@@ -30,6 +30,7 @@ export type LinkProps = ComponentPropsWithRef<'a'> & {
   external?: boolean;
   /** Hide the auto-added external icon when `external` is true. */
   hideExternalIcon?: boolean;
+  /** The text of the link. */
   children?: ReactNode;
 };
 

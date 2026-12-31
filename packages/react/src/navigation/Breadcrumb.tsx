@@ -15,6 +15,7 @@ import { Menu } from '../ui/Menu';
 import { BREADCRUMB_LABELS, type BreadcrumbLabels } from './labels';
 
 export type BreadcrumbItem = {
+  /** The text of the crumb. */
   label: string;
   /** Optional icon (lucide-react component) */
   icon?: ComponentType<{ className?: string }>;
@@ -27,6 +28,7 @@ export type BreadcrumbItem = {
 export type BreadcrumbSeparator = 'chevron' | 'slash' | 'dot' | ReactNode;
 
 export type BreadcrumbProps = {
+  /** The trail, from the top of the site to the current page, which is the last one. */
   items: BreadcrumbItem[];
   /** Visual separator between items. Default `'chevron'`. Pass any ReactNode for full custom. */
   separator?: BreadcrumbSeparator;

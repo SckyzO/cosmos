@@ -133,6 +133,7 @@ const Root = ({
 export type PageHeaderMetaItemProps = {
   /** Lucide icon (or any component accepting `className`). */
   icon?: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
+  /** The text of the item. */
   children: ReactNode;
 };
 

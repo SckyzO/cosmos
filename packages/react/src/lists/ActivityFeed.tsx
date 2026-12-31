@@ -157,6 +157,7 @@ function ActivityFeedItem({
 // ── Root ─────────────────────────────────────────────────────────────────────
 
 export type ActivityFeedProps = Omit<ComponentPropsWithRef<'ul'>, 'children'> & {
+  /** The events: `ActivityFeed.Item`. A line joins each one to the next. */
   children: ReactNode;
   /**
    * `sm` is for a feed in a dashboard card: discs of 28px in place of 40px, and rows of 48px in

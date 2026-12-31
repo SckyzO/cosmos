@@ -27,6 +27,7 @@ export type FileTileProps = {
   layout?: FileTileLayout;
   /** Controlled starred state. Setting it, `defaultStarred` or `onStarredChange` adds the star button. */
   starred?: boolean;
+  /** Whether the star is on at first, when uncontrolled. */
   defaultStarred?: boolean;
   /** Called with the state the star moves to. */
   onStarredChange?: (starred: boolean) => void;

@@ -7,6 +7,7 @@ import { CHECKLIST_LABELS, type ChecklistLabels } from './labels';
 export type ChecklistStep = {
   /** Tells the steps apart from one render to the next. */
   id: string;
+  /** What there is to do. */
   title: ReactNode;
   /**
    * Where the step is. The host picks it: steps may be done in any order, and `active` is the one

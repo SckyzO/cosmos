@@ -7,7 +7,9 @@ import { SectionLabel } from './SectionLabel';
 import { parseCode, parseLineRanges, splitLines, type CodeRow } from './codeLines';
 
 export type CodeBlockProps = {
+  /** The code, as text. The copy button copies it. */
   code: string;
+  /** The language of the code (`yaml`, `tsx`), written in the header and handed to `highlight`. */
   language?: string;
   /**
    * Turns `code` into highlighted nodes, rendered inside the block's `<code>`.

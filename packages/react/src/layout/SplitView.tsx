@@ -53,8 +53,10 @@ export type SplitViewPaneProps = {
    * space. Below the breakpoint the active pane is full width whatever this says.
    */
   width?: string;
+  /** The content of the pane. */
   children?: ReactNode;
   className?: string;
+  /** Ref to the `<section>`. */
   ref?: Ref<HTMLElement>;
 };
 

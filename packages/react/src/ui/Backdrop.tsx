@@ -5,7 +5,11 @@ import { BACKDROP_VARIANT_CLASS, type BackdropVariant } from './backdropStyle';
 export type { BackdropVariant };
 
 export type BackdropProps = {
+  /**
+   * Called on a click on the veil, to close what is above it. Not called once `open` is `false`.
+   */
   onClick?: () => void;
+  /** Its `z-index`: give the window above it a higher one. */
   zIndex?: number;
   /**
    * The veil. `dim` (default) is the colour alone, with no blur, the cheapest on a large page;
@@ -20,6 +24,7 @@ export type BackdropProps = {
    */
   open?: boolean;
   className?: string;
+  /** Ref to the root element. */
   ref?: Ref<HTMLDivElement>;
 };
 

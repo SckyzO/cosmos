@@ -16,11 +16,13 @@ import { ChatThread, ChatTypingIndicator } from './ChatThread';
 import { CHATBOT_LABELS, type ChatbotLabels } from './labels';
 
 export type ChatbotMessage = {
+  /** Unique in the conversation. */
   id: string;
   /** `user` messages sit on the right, `bot` ones on the left. */
   role: 'user' | 'bot';
   /** Rendered as text, never HTML. */
   text: string;
+  /** When it was sent, already written ("10:42"), next to the message. None when omitted. */
   time?: string;
   /** Delivery state of a user message. */
   status?: ChatMessageStatus;
@@ -37,6 +39,7 @@ export type ChatbotProps = {
   open?: boolean;
   /** Initial open state, when uncontrolled. Default `false`. */
   defaultOpen?: boolean;
+  /** Called with the open state to move to. */
   onOpenChange?: (open: boolean) => void;
   /** Name of the bot, shown in the panel header. Default `labels.title`, `Assistant`. */
   title?: string;
@@ -50,6 +53,7 @@ export type ChatbotProps = {
   suggestions?: string[];
   /** Error shown above the composer, with a Retry button when `onRetry` is set. */
   error?: string;
+  /** Called by the Retry button next to `error`, which is only there when this is given. */
   onRetry?: () => void;
   /** Unread messages, shown as a badge on the launcher while the panel is closed. */
   unreadCount?: number;

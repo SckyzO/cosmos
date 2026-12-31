@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react';
 
 export type ContentNarrowProps = {
+  /** The content of the column. */
   children: ReactNode;
   /** Max width in px. Default: 680 */
   maxWidth?: number;

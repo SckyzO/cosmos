@@ -8,7 +8,9 @@ import type { KanbanBoardLabels } from './labels';
 export type KanbanCard = {
   /** Stable key of the card, unique across the whole board. */
   id: string;
+  /** What the card is, read out as it moves. A button with `onCardOpen`. */
   title: string;
+  /** A few words under the title. None when omitted. */
   description?: ReactNode;
   /** Under the description: normally a few `<Tag>`s. */
   badges?: ReactNode;
@@ -19,7 +21,9 @@ export type KanbanCard = {
 export type KanbanColumn = {
   /** Stable key of the column, unique across the whole board. */
   id: string;
+  /** The heading of the column, read out as a card moves into it. */
   title: string;
+  /** The cards, from the top. */
   cards: KanbanCard[];
   /** Color of the dot before the title. Default `neutral`. */
   intent?: Intent;
@@ -28,8 +32,14 @@ export type KanbanColumn = {
 };
 
 export type KanbanMove = {
+  /** The `id` of the card that moved. */
   cardId: string;
+  /** The `id` of the column it left. */
   fromColumnId: string;
+  /**
+   * The `id` of the column it is in now: the same as `fromColumnId` for a card moved within its
+   * column.
+   */
   toColumnId: string;
   /** Position in the column the card lands in, from 0. */
   index: number;

@@ -15,6 +15,7 @@ export type BadgeAppearance = 'light' | 'solid' | 'outline' | 'dot';
 
 /** Its `data-*` attributes (`data-testid`, a mark an app finds the badge by) go on the badge. */
 export type BadgeProps = DataAttributes & {
+  /** The text of the badge. */
   children: ReactNode;
   /**
    * Color of the badge: one of the six intents, or `violet`, a category color with no meaning of

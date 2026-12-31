@@ -127,6 +127,7 @@ function AccordionItem({ className, ref, ...rest }: AccordionItemProps) {
 // ── Trigger (folds Radix Header inside) ──────────────────────────────────────
 
 export type AccordionTriggerProps = ComponentPropsWithRef<typeof RadixAccordion.Trigger> & {
+  /** The title of the item. */
   children: ReactNode;
   /** Hide the chevron indicator. Default `false`. */
   hideChevron?: boolean;

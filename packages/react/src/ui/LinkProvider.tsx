@@ -9,6 +9,7 @@ export type LinkProviderProps = {
    * `<a>` would have had (see `LinkComponentProps`), `ref` included: pass them all on.
    */
   component: LinkComponent;
+  /** The app, or the part of it whose links go through `component`. */
   children: ReactNode;
 };
 

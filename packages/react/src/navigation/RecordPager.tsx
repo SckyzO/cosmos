@@ -11,6 +11,7 @@ export type RecordPagerVariant = 'default' | 'compact';
 export type RecordPagerHotkeys = {
   /** A hotkey in the syntax of `HelpOverlay`'s: `'['`, `'k'`, `'mod+arrowleft'`. */
   previous?: string;
+  /** Same as `previous`, for Next. */
   next?: string;
 };
 

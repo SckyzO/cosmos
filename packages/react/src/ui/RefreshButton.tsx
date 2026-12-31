@@ -5,7 +5,12 @@ import { useLabels } from '../labels/labelsContext';
 import { FloatingPanel } from './FloatingPanel';
 import { REFRESH_BUTTON_LABELS, type RefreshButtonLabels } from './labels';
 
-export type RefreshOption = { label: string; ms: number };
+export type RefreshOption = {
+  /** The interval as the menu and the button write it: `30s`. */
+  label: string;
+  /** The interval in milliseconds. `0` turns the refresh off. */
+  ms: number;
+};
 
 export const REFRESH_OPTIONS: RefreshOption[] = [
   { label: 'Off', ms: 0 },
@@ -57,9 +62,19 @@ export const useAutoRefresh = (pageKey: string, onRefresh: () => void | Promise<
 };
 
 export type RefreshButtonProps = {
+  /** Spins the icon and disables the button, while the data is on its way. */
   refreshing?: boolean;
+  /**
+   * The interval picked, in milliseconds: the `ms` of one of the `options`, `0` for off.
+   * `useAutoRefresh` holds it.
+   */
   autoRefreshMs: number;
+  /**
+   * Called when the button is pressed. The component runs no timer: `useAutoRefresh` calls it at
+   * each interval.
+   */
   onRefresh: () => void | Promise<void>;
+  /** Called with the `ms` of the interval picked in the menu. */
   onIntervalChange: (ms: number) => void;
   /** The intervals offered. Default `REFRESH_OPTIONS`, whose "Off" reads `labels.off`. */
   options?: RefreshOption[];

@@ -6,6 +6,7 @@ import { type HealthStatus, STATUS_DOT } from './types';
 type HealthDotSize = 'xs' | 'sm' | 'md' | 'lg';
 
 export type HealthDotProps = {
+  /** Picks the color, and the word read when there is no `label`. */
   status: HealthStatus;
   /** `xs` 6px, `sm` 8px, `md` 10px or `lg` 12px. Default `md`. */
   size?: HealthDotSize;

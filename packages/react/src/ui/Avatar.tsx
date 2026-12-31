@@ -16,10 +16,13 @@ export type AvatarAppearance = 'light' | 'solid';
 export type AvatarStatus = 'online' | 'away' | 'busy' | 'offline';
 
 export type AvatarProps = {
+  /** URL of the picture. The initials of `name` when omitted, or when it fails to load. */
   src?: string;
+  /** The accessible name, in place of `name`. */
   alt?: string;
   /** Used to compute initials if `src` not provided or fails to load. */
   name?: string;
+  /** Eight steps, `2xs` (20px) to `3xl` (96px). */
   size?: AvatarSize;
   /**
    * The outline of the box and of the image. `circle` (default), `rounded` (8px radius) or

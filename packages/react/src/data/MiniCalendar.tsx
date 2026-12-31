@@ -8,6 +8,7 @@ import { useControllableState } from '../hooks/useControllableState';
 import { useLabels, useLocale } from '../labels/labelsContext';
 
 export type MiniCalendarProps = {
+  /** The day marked as today, whose month a click on the title goes back to. Defaults to now. */
   today?: Date;
   /** Selected day, when controlled. */
   selected?: Date;

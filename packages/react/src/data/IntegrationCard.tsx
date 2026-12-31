@@ -11,8 +11,11 @@ export type IntegrationStatus = 'connected' | 'available' | 'error' | 'pending';
 export type IntegrationCardProps = {
   /** SVG element or `<img>` for the provider logo. Rendered inside a 48 px square. */
   logo: ReactNode;
+  /** The name of the service, as the heading of the card. Cut on one line. */
   name: string;
+  /** What the service does, cut after two lines. None when omitted. */
   description?: string;
+  /** The badge at the end of the top row, worded by `labels`. None when omitted. */
   status?: IntegrationStatus;
   /** Optional small label rendered above the name (e.g. "Communication"). */
   category?: string;
@@ -24,10 +27,13 @@ export type IntegrationCardProps = {
   actionVariant?: ButtonVariant;
   /** Meaning of the primary action button: `danger` for a disconnect. Default `brand`. */
   actionIntent?: ButtonIntent;
+  /** Called by the primary button, which `actionLabel` adds. */
   onAction?: () => void;
   /** Secondary action button label. */
   secondaryLabel?: string;
+  /** Called by the secondary button, which `secondaryLabel` adds. */
   onSecondary?: () => void;
+  /** Shows a spinner in the primary button and disables both buttons. */
   loading?: boolean;
   /** The texts it writes (the status badge), over `LabelsProvider`'s `integrationCard` and English. */
   labels?: Partial<IntegrationCardLabels>;

@@ -34,6 +34,7 @@ export type RelativeTimeProps = {
    * For stories and tests; leave it unset in an app.
    */
   now?: Date | number;
+  /** Classes added to the `<time>`. */
   className?: string;
 };
 

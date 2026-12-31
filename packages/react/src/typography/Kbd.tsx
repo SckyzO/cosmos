@@ -4,7 +4,9 @@ import type { ReactNode } from 'react';
 export type KbdSize = 'sm' | 'md';
 
 export type KbdProps = {
+  /** The key as its cap reads: `K`, `Ctrl`, `⌘`. */
   children: ReactNode;
+  /** Height of the key: `sm` 20px, `md` 24px. */
   size?: KbdSize;
   className?: string;
 };

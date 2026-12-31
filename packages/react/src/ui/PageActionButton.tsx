@@ -28,6 +28,7 @@ const variantClass = (variant: PageActionVariant, intent?: PageActionIntent) =>
   variant === 'primary' ? PRIMARY_CLASS[intent ?? 'brand'] : OUTLINE_CLASS[intent ?? 'neutral'];
 
 export type PageActionButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  /** Icon before the text: any component taking `className` (a lucide icon). None when omitted. */
   icon?: ElementType;
   /** Emphasis. Default `outline`. */
   variant?: PageActionVariant;
@@ -36,6 +37,7 @@ export type PageActionButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
    * red. Unset keeps a neutral `outline` and a brand `primary`.
    */
   intent?: PageActionIntent;
+  /** The text of the button. */
   children?: ReactNode;
   /** Ref to the `<button>`. */
   ref?: Ref<HTMLButtonElement>;
@@ -70,6 +72,7 @@ export type PageActionIconButtonProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
   'children'
 > & {
+  /** The icon, 16px. It names nothing: give the button an `aria-label`. */
   icon: ElementType;
   /** Emphasis. Default `outline`. */
   variant?: PageActionVariant;

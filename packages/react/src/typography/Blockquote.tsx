@@ -7,22 +7,25 @@ export type BlockquoteSize = 'sm' | 'md' | 'lg';
 export type BlockquoteAlign = 'start' | 'center' | 'end';
 
 export type BlockquoteProps = {
+  /** The words quoted. No quotation mark is added. */
   children: ReactNode;
   /**
    * Visual treatment:
-   * - `plain` (default): bare italic quote
+   * - `plain` (default): a gray border on the start edge
    * - `solid`: muted background + brand-coloured border on the start edge
    * - `icon`: large quote glyph above the text
    * - `testimonial`: solid background + author block in the footer
    */
   variant?: BlockquoteVariant;
+  /** Size of the text: `sm` 16px, `md` 18px, `lg` 24px. */
   size?: BlockquoteSize;
+  /** Alignment of the text, and of what the `variant` adds: the icon, the author. */
   align?: BlockquoteAlign;
-  /** Author / source — required when `variant="testimonial"`. */
+  /** The author or the source, under the quote. Only drawn by `testimonial`. */
   author?: ReactNode;
-  /** Author's role / company. Rendered below `author`. */
+  /** The author's role or company, under `author`. Only drawn by `testimonial`. */
   role?: ReactNode;
-  /** Optional avatar URL. Replaced by initials of `author` if it fails. */
+  /** URL of the author's picture. Only drawn by `testimonial`; nothing takes its place if it fails. */
   authorAvatar?: string;
   className?: string;
 };

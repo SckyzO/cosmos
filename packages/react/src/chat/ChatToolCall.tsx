@@ -26,6 +26,7 @@ export type ChatToolCallProps = {
   open?: boolean;
   /** Initial open state, when uncontrolled. Default `false`. */
   defaultOpen?: boolean;
+  /** Called with the open state to move to. */
   onOpenChange?: (open: boolean) => void;
   /** The texts it writes, over `LabelsProvider`'s `chatToolCall` and the English defaults. */
   labels?: Partial<ChatToolCallLabels>;

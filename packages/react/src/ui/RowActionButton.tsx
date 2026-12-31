@@ -7,6 +7,7 @@ import { ROW_ACTION_BUTTON_LABELS, type RowActionButtonLabels } from './labels';
 export type RowActionButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   /** The text. Default `labels.view`, 'View'. */
   children?: ReactNode;
+  /** Leaves out the chevron after the text, for an action that goes nowhere. */
   hideChevron?: boolean;
   /** The texts it writes, over `LabelsProvider`'s `rowActionButton` and the English defaults. */
   labels?: Partial<RowActionButtonLabels>;

@@ -21,6 +21,7 @@ export type RowProps = {
   onClick?: () => void;
   /** Or provide an href to render an `<a>` instead */
   href?: string;
+  /** Classes added to the row itself, the `<a>` or the `<button>`. */
   className?: string;
   /** Ref to the row's root: an `<a>` when `href` is set, a `<button>` otherwise. */
   ref?: Ref<HTMLAnchorElement | HTMLButtonElement>;

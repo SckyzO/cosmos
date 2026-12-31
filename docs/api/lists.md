@@ -16,7 +16,7 @@ import { ActivityFeed } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The events: `ActivityFeed.Item`. A line joins each one to the next. |
 | `size` | `'sm'`, `'md'` | `'md'` | `sm` is for a feed in a dashboard card: discs of 28px in place of 40px, and rows of 48px in place of 74px, at the default text size, for a title (`text-sm`) with a line of text (`text-xs`) under it. Default `md`. |
 | `className` | `string` | – | |
 | `ref` | `Ref<HTMLUListElement>` | – | |
@@ -69,7 +69,7 @@ Types: [`ChecklistStep`](#checkliststep-type), [`ChecklistLabels`](#checklistlab
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `id` | `string` | **required** | Tells the steps apart from one render to the next. |
-| `title` | `ReactNode` | **required** | |
+| `title` | `ReactNode` | **required** | What there is to do. |
 | `status` | `'done'`, `'active'`, `'pending'`, `'running'`, `'failed'` | `'pending'` | Where the step is. The host picks it: steps may be done in any order, and `active` is the one to do next. Default `pending`. |
 | `statusLabel` | `string` | – | The state a screen reader hears before the title, in place of the status's own word: "blocked" on a `pending` step that waits for another one. |
 | `description` | `ReactNode` | – | A line under the title: what the step asks, why it waits or why it failed (then in red). |
@@ -240,7 +240,7 @@ import { CommentThread } from '@sckyzo/cosmos-react';
 | `emptyTitle` | `string` | `No comments yet`\* | Title of the empty state. Default `No comments yet`, from the same key. |
 | `emptyDescription` | `string` | – | A line under the empty title ("Be the first to write one"). |
 | `labels` | `Partial<CommentLabels>` | – | The texts of every `Comment` inside, over `LabelsProvider`'s `comment` and the English defaults (a comment's own `labels` win). The thread's own two texts, `label` and `emptyTitle`, are props. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root element, around the comments and the composer. |
 
 Types: [`CommentLabels`](#commentlabels-type).
 
@@ -264,7 +264,7 @@ import { FileTile } from '@sckyzo/cosmos-react';
 | `meta` | `ReactNode` | – | Small text under the name ("2.4 MB · Edited yesterday"). |
 | `layout` | `'tile'`, `'row'` | `'tile'` | `tile` (default) is a card with a preview area, for a grid; `row` is one line, for a list. |
 | `starred` | `boolean` | – | Controlled starred state. Setting it, `defaultStarred` or `onStarredChange` adds the star button. |
-| `defaultStarred` | `boolean` | – | |
+| `defaultStarred` | `boolean` | – | Whether the star is on at first, when uncontrolled. |
 | `onStarredChange` | `(starred: boolean) => void` | – | Called with the state the star moves to. |
 | `shared` | `boolean` | `false` | Adds a "Shared" badge: over the preview in `tile`, in the meta line in `row`. |
 | `selected` | `boolean` | `false` | Draws the tile as picked: an accent border and fill. Also sets `aria-current` on the name. |
@@ -296,7 +296,7 @@ import { GridList } from '@sckyzo/cosmos-react';
 | --- | --- | --- | --- |
 | `cols` | `1`, `2`, `3`, `4` | `3` | Maximum number of columns. The grid starts at one column on phones and adds one at `sm`, `lg` and `xl` until it reaches this count. |
 | `gapClassName` | `string` | `'gap-6'` | Gap class (Tailwind). Default `gap-6` (24px). |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The cards: `GridList.Card`. |
 | `className` | `string` | – | |
 | `ref` | `Ref<HTMLUListElement>` | – | |
 
@@ -410,7 +410,7 @@ Types: [`OutcomeListItem`](#outcomelistitem-type), [`OutcomeListLabels`](#outcom
 | --- | --- | --- | --- |
 | `id` | `string` | **required** | Tells the items apart from one render to the next. |
 | `name` | `ReactNode` | **required** | What the action ran on: a server, a user, a file. |
-| `status` | `'done'`, `'pending'`, `'running'`, `'failed'` | **required** | |
+| `status` | `'done'`, `'pending'`, `'running'`, `'failed'` | **required** | Where the item is: its mark, and the word a screen reader hears. |
 | `statusLabel` | `string` | – | The state a screen reader hears, in place of the status's own word: "Skipped" on a `done` row. |
 | `detail` | `ReactNode` | – | What came out of it, why it failed (then in red), or when it starts. |
 | `action` | `ReactNode` | – | A control at the end of the row, a Retry on a failed one. Name it after the item: "Retry web-03". |
@@ -449,7 +449,7 @@ import { Row } from '@sckyzo/cosmos-react';
 | `status` | `'OK'`, `'WARN'`, `'CRIT'`, `'UNKNOWN'`, `'INFO'` | – | Health shown as a `StatusBadge` at the end of the row, in place of the navigation chevron. |
 | `onClick` | `() => void` | – | Click handler — renders a button |
 | `href` | `string` | – | Or provide an href to render an `<a>` instead |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the row itself, the `<a>` or the `<button>`. |
 | `ref` | `Ref<HTMLAnchorElement \| HTMLButtonElement>` | – | Ref to the row's root: an `<a>` when `href` is set, a `<button>` otherwise. |
 
 ## StackedList
@@ -462,7 +462,7 @@ import { StackedList } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The rows: `StackedList.Item`, and `StackedList.Header` above a group of them. |
 | `as` | `'ul'`, `'ol'` | `'ul'` | `ol` for rows whose order counts (steps, a ranking), so that a screen reader says the list is ordered. No number is drawn: give the items a `rank`, or a `StepMark` as their `avatar`. Default `ul`. |
 | `density` | `'default'`, `'compact'` | `'default'` | `compact` puts 8px above and below each row in place of 20px (12px in a triage list) and sets the titles in a regular weight; an `unread` title keeps its own. Default `default`. |
 | `card` | `boolean` | `false` | Put the list on a card surface (ring, shadow, rounded from `sm` up) and inset its items so their content clears the card edge. `className` then styles the card; `ref` and the other props stay on the list. |
@@ -496,7 +496,7 @@ Also takes the other props of `<li>`.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `defaultChecked` | `boolean` | – | |
+| `defaultChecked` | `boolean` | – | Whether the checkbox is checked at first, when uncontrolled. |
 | `avatar` | `ReactNode` | – | Leading slot — typically an `<img>` (size-12, rounded-full) or `<Avatar>`. |
 | `title` | `ReactNode` | **required** | Primary text. |
 | `subtitle` | `ReactNode` | – | Secondary text below the title (truncated by default). |
@@ -516,7 +516,7 @@ Also takes the other props of `<li>`.
 | `checked` | `boolean` | – | Controlled state of the row's checkbox. Setting it, `defaultChecked` or `onCheckedChange` adds the checkbox. |
 | `onCheckedChange` | `(checked: boolean) => void` | – | Called with the state the checkbox moves to. |
 | `starred` | `boolean` | – | Controlled state of the star. Setting it, `defaultStarred` or `onStarredChange` adds the star toggle. |
-| `defaultStarred` | `boolean` | – | |
+| `defaultStarred` | `boolean` | – | Whether the star is on at first, when uncontrolled. |
 | `onStarredChange` | `(starred: boolean) => void` | – | Called with the state the star moves to. |
 | `actions` | `StackedListAction[]` | – | Actions on the row. Icon buttons that appear on hover and focus (they are only transparent until then, so a keyboard reaches them); on a phone, and on a screen with no hover, one "More actions" menu. Anything else goes in `trailing`. |
 | `labels` | `Partial<StackedListLabels>` | – | The texts it writes, over `LabelsProvider`'s `stackedList` and the English defaults. |
@@ -544,5 +544,5 @@ One action of a row: an icon button on a wide screen, an item of a menu on a pho
 | `label` | `string` | **required** | What the action does ("Archive"). The button's name, with the row's title, and the menu item's text. |
 | `icon` | `ComponentType<{ className?: string; }>` | **required** | Icon of the button, and of the menu item. |
 | `intent` | `'neutral'`, `'danger'` | `'neutral'` | `danger` colors a destructive action (delete). Default `neutral`. |
-| `disabled` | `boolean` | – | |
+| `disabled` | `boolean` | – | Greys the action out: it stays in view and does nothing. |
 | `onSelect` | `() => void` | **required** | Runs when the action is chosen. |

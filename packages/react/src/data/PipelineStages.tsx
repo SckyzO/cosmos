@@ -19,6 +19,7 @@ export type PipelineStage = {
   id: string;
   /** Name of the stage ("Qualified"). A string also names it in the conversion read aloud. */
   label: ReactNode;
+  /** How many are in the stage. The conversion rates are worked out from the counts. */
   count: number;
   /** Value of the stage, written by the host ("$842k"). */
   amount?: ReactNode;
@@ -55,6 +56,7 @@ type PipelineStagesBaseProps = {
 
 /** Once a stage is picked, one stays picked: picking the picked stage again changes nothing. */
 type StrictPickProps = {
+  /** Leave it out, and picking the picked stage again changes nothing. */
   clearable?: false;
   /** The picked stage, when controlled. */
   selectedId?: string;

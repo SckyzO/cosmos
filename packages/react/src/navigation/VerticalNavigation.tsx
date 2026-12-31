@@ -43,6 +43,7 @@ export type VerticalNavigationItemProps = ComponentPropsWithRef<'a'> & {
   icon?: ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
   /** Trailing badge content (count, "new", etc.). */
   badge?: ReactNode;
+  /** Marks the link of the current page: the active look, and `aria-current="page"`. */
   active?: boolean;
 };
 
@@ -126,6 +127,10 @@ export type VerticalNavigationProps = ComponentPropsWithRef<'nav'> & {
   variant?: 'default' | 'on-gray';
   /** The texts it writes (the landmark's name), over `LabelsProvider`'s `verticalNavigation` and the English defaults. */
   labels?: Partial<VerticalNavigationLabels>;
+  /**
+   * The links: `VerticalNavigation.Item`, in a `VerticalNavigation.Section` for a group with a
+   * title.
+   */
   children: ReactNode;
 };
 
