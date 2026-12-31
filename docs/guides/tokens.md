@@ -74,7 +74,8 @@ neighbor covers it, add `ring-inset` behind the same variant
 (`focus-visible:focus-indicator focus-visible:ring-inset`): the ring moves inside, against the edge.
 The white one goes 2px further in, so the fill shows around it: against the edge, it would melt into
 a light surface.
-A plain `ring-inset` leaves it outside. The ring is an `outline` and a field uses `outline-hidden`,
+A plain `ring-inset` leaves it outside, even with
+`focus-visible:ring-inset` next to it. The ring is an `outline` and a field uses `outline-hidden`,
 so both survive forced-colors mode, where box shadows are not painted.
 
 ## Motion

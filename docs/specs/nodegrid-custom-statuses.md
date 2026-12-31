@@ -166,7 +166,7 @@ line) is written as the header writes "40 CRIT" today, in a `<bdi>`.
   is unchanged: left and right in reading order, on to the next group; up and down by the column
   as drawn, which can lead into the group beside.
 - **`card={false}`.** The header, the groups, the legend and the tooltip stay; only the frame goes.
-  The marks keep 4px around them, the reach of the focus ring and its halo, which the groups' scroll
+  The marks keep 4px around them, the reach of the focus ring and its gap, which the groups' scroll
   box would clip otherwise.
 
 ## Colors

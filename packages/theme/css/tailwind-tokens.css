@@ -247,7 +247,8 @@
 }
 
 /* Adds to Tailwind's own ring-inset, which only reaches a box-shadow. A plain `ring-inset`, at rest,
- * belongs to a ring that is not the focus one: it leaves the focus ring outside. */
+ * belongs to a ring that is not the focus one: it leaves the focus ring outside,
+ * even with focus-visible:ring-inset next to it. */
 @utility ring-inset {
   &:not(.ring-inset) {
     --cosmos-focus-offset: -2px;

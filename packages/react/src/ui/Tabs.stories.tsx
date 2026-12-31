@@ -1072,7 +1072,6 @@ export const PillsVerticalArrowKeysMoveSelection: Story = {
 /** The active pill sits on the accent, so its ring is the white one. */
 export const PillsFocusRing: Story = {
   tags: ['!dev', '!autodocs'],
-  // The ring helper reads rgb() shadows: pinned to the theme whose white is one.
   globals: { theme: 'dark' },
   render: () => (
     <Wrap>

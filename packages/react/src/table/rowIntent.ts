@@ -3,7 +3,7 @@ import type { Intent } from '../ui/intent';
 // What `rowIntent` draws: a 4px band in the intent's colour on the start side of a row, in its first
 // cell, and of a card. It is a background image, so it takes no room (the first column's content
 // and header stay lined up), paints over a pinned cell's own background, and leaves the row's
-// focus ring (a box-shadow) and the selected or open background as they are. A gradient has no
+// focus ring (an outline) and the selected or open background as they are. A gradient has no
 // logical direction, so right to left takes the other one.
 
 /** The colour of the band, by intent: `-600` in light, `-500` in dark, as `INTENT_STYLE.edge`. */
