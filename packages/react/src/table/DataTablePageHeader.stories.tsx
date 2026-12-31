@@ -181,6 +181,9 @@ export const TheHeaderFadesWithTheRowsChecks: Story = {
       <div data-direction="fits">
         <Page aria-label="Hosts that fit" columns={columns.slice(0, 2)} />
       </div>
+      <div data-direction="scaled" style={{ transform: 'scale(0.8)' }}>
+        <Page aria-label="Hosts on a scaled page" columns={columns.slice(0, 2)} />
+      </div>
     </>
   ),
   play: async ({ canvasElement }) => {
@@ -200,12 +203,18 @@ export const TheHeaderFadesWithTheRowsChecks: Story = {
       const headStyle = getComputedStyle(head);
       await expect(sheet.position).toBe('sticky');
       await expect(sheet.top).toBe(headStyle.top);
+      await expect(sheet.zIndex, 'over the rows').toBe(headStyle.zIndex);
       await expect(parseFloat(sheet.height)).toBeCloseTo(rect(head).height, 1);
       await expect(sheet.backgroundColor).toBe(
         getComputedStyle(table.closest('.rounded-2xl')!).backgroundColor
       );
     }
     await expect(maskOf(partsOf(box('fits')).head)).toBe('none');
+    const scaled = partsOf(box('scaled'));
+    await expect(
+      parseFloat(getComputedStyle(scaled.table, '::before').height),
+      'as high as the header is laid out'
+    ).toBeCloseTo(parseFloat(getComputedStyle(scaled.head).height), 1);
   },
 };
 

@@ -40,7 +40,9 @@ export const useHeaderClearance = (
     if (!scroller || !head) return;
     const measure = () => {
       if (page) {
-        const { height } = head.getBoundingClientRect();
+        // To the fraction of a pixel, which `offsetHeight` rounds, and as laid out: a box on screen
+        // is that of a scaled ancestor. `auto` when the table is hidden.
+        const height = parseFloat(getComputedStyle(head).height) || 0;
         scroller.style.setProperty('--cosmos-table-head-height', `${height}px`);
       }
       scroller.style.setProperty(
