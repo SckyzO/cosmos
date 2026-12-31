@@ -4,9 +4,8 @@ const TIMING = 'duration-(--cosmos-motion-base) ease-(--cosmos-ease-out)';
 
 /**
  * A card that is itself the control (a button or a link) rises 2px with a soft shadow under the
- * pointer, and 2px on keyboard focus (`:focus-visible`), over `--cosmos-motion-base`. On focus the
- * shadow slot belongs to the focus indicator, whose ring and halo are drawn with it, so focus
- * lifts the card and leaves the shadow to the ring.
+ * pointer, and 2px on keyboard focus (`:focus-visible`), over `--cosmos-motion-base`. Focus
+ * lifts the card with no shadow of its own: the ring is enough.
  *
  * The card moves out from under the pointer, so a strip under it keeps the place it had (a
  * pseudo-element, only while the pointer is over the card): a pointer resting on the lower edge
