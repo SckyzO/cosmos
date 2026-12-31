@@ -537,7 +537,7 @@ Also takes the other props of `<a>`.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `ReactNode` | **required** | Section label, rendered as a small uppercase header. |
+| `label` | `ReactNode` | **required** | The title of the group, small and gray above its links. |
 | `className` | `string` | – | |
 | `children` | `ReactNode` | – | |
 

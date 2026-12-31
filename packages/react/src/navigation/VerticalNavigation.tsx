@@ -105,7 +105,7 @@ function Item({
 // ── Section heading (between item groups) ───────────────────────────────────
 
 export type VerticalNavigationSectionProps = HTMLAttributes<HTMLLIElement> & {
-  /** Section label, rendered as a small uppercase header. */
+  /** The title of the group, small and gray above its links. */
   label: ReactNode;
 };
 
