@@ -439,7 +439,11 @@ const NotificationsPage = ({ initial = NOTICES }: { initial?: Notice[] }) => {
             </Tabs.Trigger>
           </Tabs.List>
         </Tabs>
-        <div ref={results} tabIndex={-1} className="focus-visible:focus-indicator">
+        <div
+          ref={results}
+          tabIndex={-1}
+          className="focus-visible:focus-indicator focus-visible:ring-inset"
+        >
           {shown.length === 0 ? (
             <EmptyState
               compact

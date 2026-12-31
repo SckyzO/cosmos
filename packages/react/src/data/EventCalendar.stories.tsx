@@ -797,6 +797,19 @@ export const WeekChecks: Story = {
   },
 };
 
+/** The grid that scrolls the hours and the all-day row clip an event's ring: it is drawn inside. */
+export const EventFocusRingIsInside: Story = {
+  ...Week,
+  tags: ['!dev', '!autodocs'],
+  args: { ...Week.args, onEventClick: fn() },
+  play: async ({ canvas }) => {
+    await expectFocusRing(canvas.getByRole('button', { name: /^Maya on leave/ }), { inset: true });
+    await expectFocusRing(canvas.getByRole('button', { name: /^Sprint planning/ }), {
+      inset: true,
+    });
+  },
+};
+
 export const DayChecks: Story = {
   ...Day,
   tags: ['!dev', '!autodocs'],

@@ -99,8 +99,9 @@ export const Intents: Story = {
   render: () => (
     <Wrap>
       <SectionCard title="Variants × intents">
-        {/* A matrix keeps its columns: on a phone it scrolls in its card. */}
-        <div className="overflow-x-auto">
+        {/* A matrix keeps its columns: on a phone it scrolls in its card. The padding leaves room
+            for the focus ring of the buttons at the edges. */}
+        <div className="-m-1 overflow-x-auto p-1">
           <div className="grid grid-cols-[repeat(5,max-content)] items-center gap-x-6 gap-y-3">
             <span />
             {EMPHASES.map((variant) => (
