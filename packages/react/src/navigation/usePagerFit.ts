@@ -23,10 +23,10 @@ const measureFit = (nav: HTMLElement, pages: HTMLElement | null): PagerFit => {
   const style = getComputedStyle(nav);
   const room =
     px(style.width) -
-    px(style.paddingLeft) -
-    px(style.paddingRight) -
-    px(style.borderLeftWidth) -
-    px(style.borderRightWidth) +
+    px(style.paddingInlineStart) -
+    px(style.paddingInlineEnd) -
+    px(style.borderInlineStartWidth) -
+    px(style.borderInlineEndWidth) +
     ROUNDING;
   const gap = px(style.columnGap);
   nav.dataset.measuring = '';
