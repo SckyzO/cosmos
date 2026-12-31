@@ -1635,20 +1635,22 @@ export const HalfFillFillsTheLowerHalf: Story = {
 };
 
 /**
- * A dashed mark is a 1.5px dashed border around nothing, smaller than its cell: 12px square, 11px
- * circle, 9px diamond. Its node keeps the 16px box, 4px from the next.
+ * A dashed mark is a 1.5px dashed border around nothing, smaller than its cell: 12px square and
+ * circle, 10px diamond, even sides so that it is centered to the pixel. The dashes of the last two
+ * are cut by a mask. Its node keeps the 16px box, 4px from the next.
  */
 export const DashedFillIsSmallerInItsCell: Story = {
   ...Fills,
   tags: ['!dev', '!autodocs'],
   play: async ({ canvas }) => {
-    const sizes = { square: 12, circle: 11, diamond: 9 };
+    const sizes = { square: 12, circle: 12, diamond: 10 };
     for (const shape of MARK_SHAPES) {
       const node = canvas.getByRole('img', {
         name: `danger-${shape}, Danger dashed ${shape}`,
       });
       const style = getComputedStyle(markOf(node));
-      await expect(style.borderTopStyle, shape).toBe('dashed');
+      if (shape === 'square') await expect(style.borderTopStyle, shape).toBe('dashed');
+      else await expect(style.maskImage, shape).toContain('gradient');
       // 1.5px, which Chromium draws as 1px on a screen of one pixel per pixel.
       await expect(style.borderTopWidth, shape).toMatch(/^1(\.5)?px$/);
       await expect(style.backgroundColor, shape).toBe('rgba(0, 0, 0, 0)');
