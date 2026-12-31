@@ -254,12 +254,13 @@ export const InputGroupWithCopy: Story = {
             id={id}
             readOnly
             value={url}
-            className="flex-1 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none dark:bg-gray-800 dark:text-white"
+            className="flex-1 bg-white px-3 text-sm text-gray-900 focus:outline-none dark:bg-gray-800 dark:text-white"
           />
           <Clipboard
             value={url}
-            className="bg-brand-500 hover:bg-brand-600 dark:bg-brand-500 dark:hover:bg-brand-600 h-auto w-12 shrink-0 rounded-s-none rounded-e-lg border-0 text-white dark:text-white"
-            size="md"
+            variant="button"
+            buttonVariant="primary"
+            className="shrink-0 rounded-s-none"
           />
         </div>
         <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
@@ -267,6 +268,21 @@ export const InputGroupWithCopy: Story = {
         </p>
       </div>
     );
+  },
+};
+
+export const InputGroupWithCopyChecks: Story = {
+  ...InputGroupWithCopy,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole('button', { name: 'Copy' });
+    inEachTheme(() => expectTextContrastOnTint(button.querySelector('.lucide-copy')!));
+    // The three parts stay joined: no gap, no corner in the middle, one height.
+    const field = canvas.getByRole('textbox');
+    const [a, b] = [field.getBoundingClientRect(), button.getBoundingClientRect()];
+    await expect(Math.abs(a.right - b.left)).toBeLessThan(1);
+    await expect(Math.abs(a.height - b.height)).toBeLessThan(1);
+    await expect(getComputedStyle(button).borderTopLeftRadius).toBe('0px');
   },
 };
 
