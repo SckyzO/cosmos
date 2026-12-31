@@ -10,6 +10,7 @@ import {
 import { ANIMATION } from './core/animation';
 import { AXIS, TEXT_SIZE } from './core/axes';
 import { legendProps, useHiddenSeries } from './core/ChartLegend';
+import { useLegendRoom } from './core/legendRoom';
 import { ChartTooltip } from './core/ChartTooltip';
 import { BORDER, GRID, MUTED, seriesColor } from './core/colors';
 import { hasNoData, seriesKey, toRows } from './core/data';
@@ -18,10 +19,11 @@ import { RADAR_CHART_LABELS, type RadarChartLabels, type CommonChartLabels } fro
 import { useChartLabels } from './core/labelsContext';
 import { radarSize } from './radarSize';
 import { useElementWidth } from './core/useElementWidth';
-import type { ChartLegendProps, ChartLoadingProps, ChartProps } from './types';
+import type { ChartHeightProps, ChartLegendProps, ChartLoadingProps, ChartProps } from './types';
 
 export type RadarChartProps = ChartProps &
   ChartLoadingProps &
+  ChartHeightProps &
   ChartLegendProps & {
     /** One polygon per series; one value per category, in the same order. */
     series: { name: string; data: number[] }[];
@@ -51,6 +53,7 @@ export const RadarChart = ({
   formatValue,
   showLegend,
   legendPosition = 'top',
+  heightOf = 'chart',
   max,
   showScale = false,
   labels: ownLabels,
@@ -62,6 +65,7 @@ export const RadarChart = ({
 }: RadarChartProps) => {
   const labels = useChartLabels('radarChart', RADAR_CHART_LABELS, ownLabels);
   const hidden = useHiddenSeries();
+  const { room, inRoom } = useLegendRoom({ heightOf, width, position: legendPosition });
   const { ref: box, width: boxWidth } = useElementWidth();
   const name = ariaLabel ?? labels.name(series.map((s) => s.name).join(', '));
   if (loading)
@@ -79,10 +83,10 @@ export const RadarChart = ({
           height,
           width: boxWidth,
           categories,
-          legend: legendVisible ? legendPosition : undefined,
+          legend: legendVisible && room === undefined ? legendPosition : undefined,
         })
       : '70%';
-  return (
+  return inRoom(
     <div ref={box} style={{ width: width ?? '100%', maxWidth: '100%' }}>
       <RechartsRadarChart
         {...frameProps({ height, width: '100%', ariaLabel: name })}
@@ -100,7 +104,9 @@ export const RadarChart = ({
           tick={showScale ? { fill: MUTED, style: { fontSize: TEXT_SIZE } } : false}
           axisLine={false}
         />
-        {legendVisible && <Legend {...legendProps(legendPosition, hidden)} />}
+        {legendVisible && room !== null && (
+          <Legend {...legendProps(legendPosition, hidden, undefined, room)} />
+        )}
         <Tooltip
           content={<ChartTooltip format={formatValue} />}
           cursor={{ stroke: BORDER, strokeDasharray: '4 4' }}

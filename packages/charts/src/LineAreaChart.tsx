@@ -4,6 +4,7 @@ import { ANIMATION } from './core/animation';
 import { GRID_PROPS, useAxis, xAxisTitle, yAxisTitle } from './core/axes';
 import { ChartTooltip } from './core/ChartTooltip';
 import { legendProps, useHiddenSeries } from './core/ChartLegend';
+import { useLegendRoom } from './core/legendRoom';
 import { BORDER, PANEL, seriesColor } from './core/colors';
 import { hasNoData, safeId, seriesKey, toRows } from './core/data';
 import { ChartEmpty, ChartSkeleton, frameProps } from './core/frame';
@@ -16,6 +17,7 @@ import { useChartLabels } from './core/labelsContext';
 import { referenceMarks, referenceRows } from './core/reference';
 import type {
   ChartAxisTitleProps,
+  ChartHeightProps,
   ChartLegendProps,
   ChartLegendValue,
   ChartLoadingProps,
@@ -42,6 +44,7 @@ export type LineAreaChartSeries = {
 
 export type LineAreaChartProps = ChartProps &
   ChartLoadingProps &
+  ChartHeightProps &
   ChartLegendProps &
   ChartAxisTitleProps &
   ChartReferenceProps & {
@@ -108,6 +111,7 @@ export const LineAreaChart = ({
   showLegend,
   legendValue,
   legendPosition = 'top',
+  heightOf = 'chart',
   variant = 'area',
   stacked = false,
   markers = false,
@@ -117,6 +121,7 @@ export const LineAreaChart = ({
   const labels = useChartLabels('lineAreaChart', LINE_AREA_CHART_LABELS, ownLabels);
   const uid = safeId(useId());
   const hidden = useHiddenSeries();
+  const { room, inRoom } = useLegendRoom({ heightOf, width, position: legendPosition });
   const [axis, fontLoads] = useAxis();
   const name = ariaLabel ?? labels.name(series.map((s) => s.name).join(', '));
   if (loading)
@@ -139,7 +144,7 @@ export const LineAreaChart = ({
       const { text, intent } = typeof value === 'object' ? value : { text: value };
       return text ? { value: text, intent } : undefined;
     });
-  return (
+  return inRoom(
     <AreaChart
       {...frameProps({ height, width, ariaLabel: name })}
       data={toRows(categories, series)}
@@ -172,7 +177,9 @@ export const LineAreaChart = ({
         {...axis}
         {...yAxisTitle(yTitle)}
       />
-      {legendVisible && <Legend {...legendProps(legendPosition, hidden, legendDetail)} />}
+      {legendVisible && room !== null && (
+        <Legend {...legendProps(legendPosition, hidden, legendDetail, room)} />
+      )}
       <Tooltip
         content={<ChartTooltip format={formatValue} references={references} />}
         cursor={{ stroke: BORDER, strokeDasharray: '4 4' }}

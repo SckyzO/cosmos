@@ -149,14 +149,17 @@ const GAP = '1rem';
 /**
  * The props of the `<Legend>` of a chart: on `position`, the chips and names
  * of `ChartLegend`, in series order, a `GAP` away from the plot, with the
- * figures of `detail` after the names.
+ * figures of `detail` after the names. In `room` (`useLegendRoom`) it is drawn there, and takes
+ * nothing from the plot.
  */
 export const legendProps = (
   position: ChartLegendPosition,
   { hidden, toggle }: ReturnType<typeof useHiddenSeries>,
-  detail?: ChartLegendProps['detail']
+  detail?: ChartLegendProps['detail'],
+  room?: HTMLElement
 ): LegendProps => ({
   position,
+  portal: room,
   itemSorter: null,
   wrapperStyle: {
     top: { width: '100%', paddingBottom: GAP },

@@ -91,6 +91,18 @@ export type ChartLegendProps = {
   legendPosition?: ChartLegendPosition;
 };
 
+/** Props of the charts whose legend grows with its series. */
+export type ChartHeightProps = {
+  /**
+   * What `height` measures. `chart` (default) is all of it: a legend on `top` or `bottom` that takes
+   * one more line takes it from the plot. `plot` is the plot with its axes: the chart is higher than
+   * `height` by what the legend takes, and the plot stays the same in a narrow card or with more
+   * series. `height` is then a length, not a percentage. No effect with the legend on `left` or
+   * `right`, or without one.
+   */
+  heightOf?: 'chart' | 'plot';
+};
+
 /** A text written after a name in the legend, and what its color means. */
 export type ChartLegendValue = {
   /** Plain text: markup in it shows as written. */

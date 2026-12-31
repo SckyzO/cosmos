@@ -118,6 +118,37 @@ export const LegendValues: Story = {
   },
 };
 
+const EIGHT_GPUS = Array.from({ length: 8 }, (_, gpu) => ({
+  name: `GPU ${gpu}`,
+  data: HOURS.map((_, i) => 60 + ((gpu * 7 + i * 3) % 20)),
+}));
+
+/**
+ * `heightOf="plot"` makes `height` the height of the plot and its axes: the legend takes more lines
+ * in the narrow card, and the lines are as high in both.
+ */
+export const HeightOfThePlot: Story = {
+  args: {
+    ariaLabel: 'GPU temperature',
+    height: 180,
+    heightOf: 'plot',
+    formatValue: (v) => `${v} °C`,
+    legendValue: ({ data }) => `${data.at(-1)} °C`,
+    series: EIGHT_GPUS,
+    categories: HOURS,
+  },
+  render: (args) => (
+    <div className="flex flex-wrap items-start gap-6">
+      <div className="w-full max-w-75" data-card="narrow">
+        <LineAreaChart {...args} />
+      </div>
+      <div className="w-full max-w-150" data-card="wide">
+        <LineAreaChart {...args} />
+      </div>
+    </div>
+  ),
+};
+
 /** The fill runs from the line to zero, below the axis too. */
 export const NegativeValues: Story = {
   args: {
@@ -1369,5 +1400,43 @@ export const TickLabelsFollowALateFont: Story = {
       unload();
       body.style.fontFamily = previous;
     }
+  },
+};
+
+/** The plot has its height from the first drawing on: the legend does not make it draw again. */
+export const HeightOfThePlotIsDrawnOnce: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: HeightOfThePlot.args,
+  render: (args) => {
+    const [shown, setShown] = useState(false);
+    return (
+      <div style={{ width: 300 }} data-card="">
+        <button type="button" onClick={() => setShown(true)}>
+          Draw
+        </button>
+        {shown && <LineAreaChart {...args} />}
+      </div>
+    );
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const seen = new Set<number>();
+    const look = () => {
+      const grid = canvasElement.querySelector('.recharts-cartesian-grid');
+      if (grid) seen.add(Math.round(grid.getBoundingClientRect().height));
+    };
+    const observer = new MutationObserver(look);
+    observer.observe(canvasElement, { attributes: true, childList: true, subtree: true });
+    try {
+      await userEvent.click(canvas.getByRole('button', { name: 'Draw' }));
+      await waitFor(() => expect(legendTexts(canvasElement)).toHaveLength(8));
+      await waitFor(() => expect(tickTexts(canvasElement, 'xAxis').length).toBeGreaterThan(1));
+      await new Promise((done) => setTimeout(done, 300));
+    } finally {
+      observer.disconnect();
+    }
+    await expect([...seen], 'the heights the plot was drawn at').toHaveLength(1);
+    // A series hidden from its legend, out of the chart now, still goes.
+    await userEvent.click(canvas.getByRole('button', { name: /GPU 0/ }));
+    await waitFor(() => expect(seriesStrokes(canvasElement)).toHaveLength(7));
   },
 };

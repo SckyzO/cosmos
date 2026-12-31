@@ -16,6 +16,7 @@ import { GRID_PROPS, TEXT_SIZE, useAxis, xAxisTitle, yAxisTitle } from './core/a
 import { categoryAxis } from './core/categoryAxis';
 import { TooltipCard } from './core/ChartTooltip';
 import { legendProps, useHiddenSeries } from './core/ChartLegend';
+import { useLegendRoom } from './core/legendRoom';
 import { BORDER, MUTED, PANEL, seriesColor } from './core/colors';
 import { hasNoData, safeId, seriesKey, toRows } from './core/data';
 import { ChartEmpty, ChartSkeleton, frameProps } from './core/frame';
@@ -25,6 +26,7 @@ import { referenceMarks, referenceRows } from './core/reference';
 import { isOuterInStack, roundedBarShape } from './core/roundedBar';
 import type {
   ChartAxisTitleProps,
+  ChartHeightProps,
   ChartLegendProps,
   ChartLoadingProps,
   ChartProps,
@@ -44,6 +46,7 @@ export type MixedChartSeries = {
 
 export type MixedChartProps = ChartProps &
   ChartLoadingProps &
+  ChartHeightProps &
   ChartLegendProps &
   ChartAxisTitleProps &
   ChartReferenceProps & {
@@ -101,6 +104,7 @@ export const MixedChart = ({
   referenceBands,
   showLegend,
   legendPosition = 'top',
+  heightOf = 'chart',
   stackedColumns = false,
   labels: ownLabels,
   loading,
@@ -112,6 +116,7 @@ export const MixedChart = ({
   const labels = useChartLabels('mixedChart', MIXED_CHART_LABELS, ownLabels);
   const uid = safeId(useId());
   const hidden = useHiddenSeries();
+  const { room, inRoom } = useLegendRoom({ heightOf, width, position: legendPosition });
   const [axis, fontLoads] = useAxis();
   const name = ariaLabel ?? labels.name(series.map((s) => s.name).join(', '));
   if (loading)
@@ -157,7 +162,7 @@ export const MixedChart = ({
         : []
     );
 
-  return (
+  return inRoom(
     <ComposedChart
       {...frameProps({ height, width, ariaLabel: name })}
       data={toRows(categories, series)}
@@ -198,7 +203,9 @@ export const MixedChart = ({
           {...(side === 'left' ? yAxisTitle(yTitle) : rightAxisTitle(yRightTitle))}
         />
       ))}
-      {(showLegend ?? series.length > 1) && <Legend {...legendProps(legendPosition, hidden)} />}
+      {(showLegend ?? series.length > 1) && room !== null && (
+        <Legend {...legendProps(legendPosition, hidden, undefined, room)} />
+      )}
       <Tooltip
         content={tooltip}
         cursor={{ fill: BORDER, fillOpacity: 0.35, radius: 8 }}

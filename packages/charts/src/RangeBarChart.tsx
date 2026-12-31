@@ -16,6 +16,7 @@ import { useAxis, xAxisTitle, yAxisTitle } from './core/axes';
 import { useCategoryKeys } from './core/categoryKeys';
 import { TooltipCard } from './core/ChartTooltip';
 import { ChartLegend, legendProps, useHiddenSeries } from './core/ChartLegend';
+import { useLegendRoom } from './core/legendRoom';
 import { BORDER, GRID, seriesColor } from './core/colors';
 import { hasNoData, seriesKey } from './core/data';
 import { ChartEmpty, ChartSkeleton, frameProps } from './core/frame';
@@ -28,6 +29,7 @@ import { useChartLabels } from './core/labelsContext';
 import { referenceMarks, referenceRows } from './core/reference';
 import type {
   ChartAxisTitleProps,
+  ChartHeightProps,
   ChartLegendProps,
   ChartLoadingProps,
   ChartProps,
@@ -43,6 +45,7 @@ export type RangeBarPoint = {
 
 export type RangeBarChartProps = ChartProps &
   ChartLoadingProps &
+  ChartHeightProps &
   ChartLegendProps &
   ChartAxisTitleProps &
   ChartReferenceProps & {
@@ -160,6 +163,7 @@ export const RangeBarChart = ({
   referenceBands,
   showLegend,
   legendPosition = 'top',
+  heightOf = 'chart',
   labels: ownLabels,
   loading,
   ariaLabel,
@@ -169,6 +173,7 @@ export const RangeBarChart = ({
 }: RangeBarChartProps) => {
   const labels = useChartLabels('rangeBarChart', RANGE_BAR_CHART_LABELS, ownLabels);
   const hidden = useHiddenSeries();
+  const { room, inRoom } = useLegendRoom({ heightOf, width, position: legendPosition });
   const [axis, fontLoads] = useAxis();
   // Recharts names the layout after the axis the categories sit on.
   const categoryKeys = useCategoryKeys('vertical');
@@ -232,7 +237,7 @@ export const RangeBarChart = ({
     );
   };
 
-  return (
+  return inRoom(
     <BarChart
       ref={categoryKeys}
       {...frameProps({ height, width, ariaLabel: name })}
@@ -261,9 +266,9 @@ export const RangeBarChart = ({
         {...axis}
         {...yAxisTitle(yTitle)}
       />
-      {(showLegend ?? series.length > 1) && (
+      {(showLegend ?? series.length > 1) && room !== null && (
         <Legend
-          {...legendProps(legendPosition, hidden)}
+          {...legendProps(legendPosition, hidden, undefined, room)}
           content={
             <SeriesLegend
               entries={series.map((s, index) => ({
