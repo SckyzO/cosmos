@@ -4,16 +4,19 @@
 //   node tests/e2e/checks/api-docs.mjs            writes the pages, and removes the ones left over
 //   node tests/e2e/checks/api-docs.mjs --check    exits 1 when they differ from the sources
 //
+// Both exit 1 on a prop with no description, and name it.
+//
 // It needs the dependencies installed and no build. api-docs.spec.ts makes the same comparison in
 // CI, `make check-quick` before a push. Node runs the .ts files as they are: it strips the types.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { repoApi } from './api-docs/read.ts';
+import { repoApi, undescribedProps } from './api-docs/read.ts';
 import { renderApi } from './api-docs/render.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const folder = `${root}docs/api/`;
-const pages = renderApi(repoApi(root));
+const components = repoApi(root);
+const pages = renderApi(components);
 
 const written = existsSync(folder) ? readdirSync(folder) : [];
 const extra = written.filter((name) => !(name in pages));
@@ -25,9 +28,8 @@ if (process.argv.includes('--check')) {
   if (extra.length + behind.length > 0) {
     console.error(`docs/api is behind the sources: ${[...behind, ...extra].join(', ')}`);
     console.error('Run `make api-docs` and commit the pages.');
-    process.exit(1);
-  }
-  console.log('docs/api is up to date.');
+    process.exitCode = 1;
+  } else console.log('docs/api is up to date.');
 } else {
   mkdirSync(folder, { recursive: true });
   for (const name of extra) rmSync(folder + name);
@@ -37,4 +39,12 @@ if (process.argv.includes('--check')) {
       ? `docs/api: ${behind.length} pages written, ${extra.length} removed.`
       : 'docs/api already up to date.'
   );
+}
+
+const undescribed = undescribedProps(components);
+if (undescribed.length > 0) {
+  console.error(
+    `Props with no description, write a comment above each:\n${undescribed.join('\n')}`
+  );
+  process.exitCode = 1;
 }

@@ -60,6 +60,9 @@ of their root (#884).
 - It fails on a component it can't place or whose props it can't read. Don't make it skip one.
 - It fails on a type the props name and the package does not export: an app that wraps the component
   can't import it. Export it from the index of its folder.
+- It fails on a prop of ours nothing describes (`undescribedProps`), with the file and the line to
+  write a comment above. A native prop declared again counts as ours; one that is only passed on is
+  documented where it comes from, and its row stays empty.
 - `api-docs.spec.ts` holds each rule on small sources compiled in memory, then compares the pages.
 
 ## Captures

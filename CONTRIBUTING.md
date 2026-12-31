@@ -509,7 +509,8 @@ the pages with the change.** Otherwise CI fails and names the page that is behin
 says so before the push. `docs/api/` is the reference of the props, written from the TypeScript
 sources: never edit it by hand. The comment above a prop is its description there: say what happens
 when the prop is left out and which props it excludes. Two need no comment, since the script reads
-them in the code: a `className` that goes to the root element, and a key of the labels.
+them in the code: a `className` that goes to the root element, and a key of the labels. Any other
+prop with no comment fails `make api-docs` and CI, which name it.
 A default comes from the code; when the code does not show it, the comment gives it (marked `*` in
 the page), as "Default `md`.". After a merge conflict in `docs/api/`, run `make api-docs` again
 instead of resolving it.
