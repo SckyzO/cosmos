@@ -36,7 +36,7 @@ import { LabelsProvider } from '@sckyzo/cosmos-react';
 | --- | --- | --- | --- |
 | `labels` | `LabelsInput` | – | The texts the components write, translated: any key of any component (see `CosmosLabels`). What is left out stays as the outer provider has it, else English. Optional: a provider that gives only a `locale` leaves the text in English. |
 | `locale` | `string` | – | BCP 47 tag (`'fr-FR'`) of the language on show: the default of every component that writes a date, a time, a number or a size, and of the ones that format in English with no `locale` of their own. A component's own `locale` wins. What is left out stays as the outer provider has it, else the runtime's default. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The app, or the part of it that takes these labels and this locale. |
 
 Types: [`LabelsInput`](#labelsinput-type), [`AppearanceLabels`](#appearancelabels-type), [`CommentThreadLabels`](#commentthreadlabels-type), [`HealthStatusLabels`](#healthstatuslabels-type), [`CosmosThemeChoice`](#cosmosthemechoice-type).
 
@@ -50,7 +50,7 @@ a key left out keeps its English default.
 | `activeFiltersBar` | `ActiveFiltersBarLabels` | – | The texts of [`ActiveFiltersBar`](tables.md#activefiltersbar). |
 | `alertBanner` | `AlertBannerLabels` | – | The texts of [`AlertBanner`](feedback.md#alertbanner). |
 | `announcementBar` | `AnnouncementBarLabels` | – | The texts of [`AnnouncementBar`](feedback.md#announcementbar). |
-| `appearance` | `AppearanceLabels` | – | The texts of [`AppearanceSettings`](settings.md#appearancesettings) and [`Customizer`](settings.md#customizer). |
+| `appearance` | `AppearanceLabels` | – | The names of the choices `AppearanceSettings`, `AppearanceMenu` and `Customizer` offer: themes, accents, text sizes, densities, corners and motion. |
 | `appearanceMenu` | `AppearanceMenuLabels` | – | The texts of [`AppearanceMenu`](settings.md#appearancemenu). |
 | `appearanceSettings` | `AppearanceSettingsLabels` | – | The texts of [`AppearanceSettings`](settings.md#appearancesettings). |
 | `auditDiff` | `AuditDiffLabels` | – | The texts of [`AuditDiff`](data.md#auditdiff). |
@@ -146,7 +146,7 @@ a key left out keeps its English default.
 | `refreshButton` | `RefreshButtonLabels` | – | The texts of [`RefreshButton`](actions.md#refreshbutton). |
 | `repeater` | `RepeaterLabels` | – | The texts of [`Repeater`](forms.md#repeater). |
 | `resetPasswordForm` | `ResetPasswordFormLabels` | – | The texts of [`ResetPasswordForm`](examples.md#resetpasswordform). |
-| `richTextEditor` | `RichTextEditorLabels` | – | The texts of [`RichTextEditor`](forms.md#richtexteditor). |
+| `richTextEditor` | `RichTextEditorLabels` | – | The texts of `RichTextEditor`. Their English is `RICH_TEXT_EDITOR_LABELS`, from `@sckyzo/cosmos-react/editor`: `englishLabels` does not hold it. |
 | `rowActionButton` | `RowActionButtonLabels` | – | The texts of [`RowActionButton`](actions.md#rowactionbutton). |
 | `rowActionsMenu` | `RowActionsMenuLabels` | – | The texts of [`RowActionsMenu`](tables.md#rowactionsmenu). |
 | `searchInput` | `SearchInputLabels` | – | The texts of [`SearchInput`](forms.md#searchinput). |
