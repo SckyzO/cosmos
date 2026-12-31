@@ -21,16 +21,16 @@ make check-changed        # To reproduce a CI failure: the CI cut down to what y
 make ci                   # Full CI, one step after the other (check-changed runs its steps when a change needs them)
 ```
 
-`make check-quick` takes a few minutes: Prettier and ESLint on the files you changed, the
-typecheck, the unit tests, the stories that use what you changed (default pass), and the build
-when you add a file. The pull request's CI runs the rest on every push: the contrast and
+`make check-quick` takes a few minutes: Prettier and ESLint on the files you changed, the props
+reference against the sources, the typecheck, the unit tests, the stories that use what you
+changed (default pass), and the build when you add a file. The pull request's CI runs the rest on every push: the contrast and
 right-to-left passes, the Storybook build and the e2e specs.
 
 `make check-changed` runs the CI steps your change can break, locally, to reproduce a failure:
 
-- **Documentation only** (Markdown, `docs/`, pictures): Prettier on those files.
-- **Component sources and the stories of `apps/storybook/stories`**: Prettier, ESLint, the
-  typecheck, the unit tests and the story files that use what you changed, in the default,
+- **Documentation only** (Markdown, `docs/` but `docs/api/`, pictures): Prettier on those files.
+- **Component sources and the stories of `apps/storybook/stories`**: Prettier, ESLint, the props
+  reference, the typecheck, the unit tests and the story files that use what you changed, in the default,
   contrast and right-to-left passes.
 - **Anything else** (theme CSS, Storybook or Vitest config, dependencies, workflows, e2e specs,
   Docker, MDX): lint, format, typecheck, the builds and the tests, then the three contrast passes
@@ -504,9 +504,17 @@ A new component, or a removed one, changes the counts in the README: run `make c
 otherwise). A Storybook page that documents no component of its own (a guide, one feature of a
 component that has its page) takes the `not-a-component` tag, so it isn't counted.
 
+`docs/api/` is the reference of the props, written from the TypeScript sources: never edit it by
+hand. After a change to an exported component's props, their types, defaults or comments, run
+`make api-docs` and commit the pages with the change (CI fails otherwise). The comment above a prop
+is its description there: say what happens when the prop is left out and which props it excludes.
+A default comes from the code; when the code does not show it, the comment gives it (marked `*` in
+the page), as "Default `md`.". After a merge conflict in `docs/api/`, run `make api-docs` again
+instead of resolving it.
+
 - [ ] `make check-quick` passes locally, and the PR's CI is green
 - [ ] New components have a Storybook story
-- [ ] New or changed props follow the [Component API](#component-api) rules
+- [ ] New or changed props follow the [Component API](#component-api) rules, and `make api-docs` was run
 - [ ] New or changed pure logic has a unit test (see [Tests](#tests))
 - [ ] `a11y-todo.json` only lost lines: no story or rule added (see [Accessibility](#accessibility))
 - [ ] Visual changes : `make visual-diff STORIES=<component>` run on what you touched, every change in the report is intended (see [Visual review](#visual-review)), screenshot in PR description

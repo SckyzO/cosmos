@@ -3,8 +3,8 @@
 #
 # `make check-quick` runs before every push, in a few minutes, what fails most often: Prettier and
 # ESLint on the changed files, the typecheck, the unit tests, the story files that use what changed
-# in the default pass only, and the package build when the branch adds a file (a new module can
-# break it while every test passes). Outside the sources it runs lint, format, typecheck and the
+# in the default pass only, the props reference (docs/api/) against the sources, and the package
+# build when the branch adds a file (a new module can break it while every test passes). Outside the sources it runs lint, format, typecheck and the
 # build. The contrast and direction passes, the Storybook build and the e2e specs are left to the
 # PR's CI, which runs them all on every push and is the merge gate.
 #
@@ -16,9 +16,10 @@
 # - Documentation only (docs-only.sh: Markdown, docs/, pictures): Prettier on the changed files,
 #   nothing else.
 # - Sources of react and charts, and the stories of the Storybook app (apps/storybook/stories):
-#   Prettier and ESLint on the changed files, the typecheck and the unit tests, and the story
-#   files that use what changed (select-stories.mjs) in the default pass, in the contrast pass in
-#   light, sand and deep-blue and in the direction pass (right to left). The build, the Storybook
+#   Prettier and ESLint on the changed files, the props reference of docs/api/ against the
+#   sources, the typecheck and the unit tests, and the story files that use what changed
+#   (select-stories.mjs) in the default pass, in the contrast pass in light, sand and deep-blue
+#   and in the direction pass (right to left). The build, the Storybook
 #   build and the e2e specs are left out: what can break them is outside the sources.
 # - Anything else (theme CSS, Storybook or Vitest config, dependencies, workflows, e2e specs,
 #   Docker, MDX): the whole pipeline. Lint, format, typecheck, the builds and the default story
@@ -74,6 +75,9 @@ unscoped=()
 for f in "${changed[@]}"; do
   if [[ $f =~ ^(packages/(react|charts)/src|apps/storybook/stories)/.*\.tsx?$ ]]; then
     code+=("$f")
+  elif [[ $f == docs/api/* ]]; then
+    # Written from the sources: the props reference step compares them, whatever else changed.
+    continue
   elif ! echo "$f" | tests/e2e/checks/docs-only.sh; then
     unscoped+=("$f")
   fi
@@ -148,6 +152,7 @@ if [[ $quick == 1 && ${#unscoped[@]} -gt 0 ]]; then
   echo "Changed outside the react and charts sources and the Storybook stories: ${unscoped[*]}"
   echo "Lint, format, typecheck and build; the stories, the Storybook build and the e2e specs run in the PR's CI."
   step "lint, format, typecheck, build" sh -c "set -e; pnpm lint && pnpm format:check && pnpm typecheck && pnpm build"
+  step "props reference" node tests/e2e/checks/api-docs.mjs --check
   echo "── $name passed in ${SECONDS}s ──"
   exit 0
 fi
@@ -164,6 +169,7 @@ if [[ ${#unscoped[@]} -gt 0 ]]; then
 fi
 
 step "prettier: ${#changed[@]} files" pnpm exec prettier --check --ignore-unknown "${changed[@]}"
+step "props reference" node tests/e2e/checks/api-docs.mjs --check
 if [[ ${#code[@]} -gt 0 ]]; then
   step "eslint: ${#code[@]} files" pnpm exec eslint --max-warnings 0 "${code[@]}"
   step typecheck pnpm typecheck

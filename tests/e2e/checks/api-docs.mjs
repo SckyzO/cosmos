@@ -1,0 +1,40 @@
+// `make api-docs`: the reference of the props in docs/api/, one page per Storybook group, from the
+// TypeScript sources of cosmos-react and cosmos-charts (api-docs/read.ts, api-docs/render.ts).
+//
+//   node tests/e2e/checks/api-docs.mjs            writes the pages, and removes the ones left over
+//   node tests/e2e/checks/api-docs.mjs --check    exits 1 when they differ from the sources
+//
+// It needs the dependencies installed and no build. api-docs.spec.ts makes the same comparison in
+// CI, `make check-quick` before a push. Node runs the .ts files as they are: it strips the types.
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { repoApi } from './api-docs/read.ts';
+import { renderApi } from './api-docs/render.ts';
+
+const root = fileURLToPath(new URL('../../../', import.meta.url));
+const folder = `${root}docs/api/`;
+const pages = renderApi(repoApi(root));
+
+const written = existsSync(folder) ? readdirSync(folder) : [];
+const extra = written.filter((name) => !(name in pages));
+const behind = Object.keys(pages).filter(
+  (name) => !written.includes(name) || readFileSync(folder + name, 'utf8') !== pages[name]
+);
+
+if (process.argv.includes('--check')) {
+  if (extra.length + behind.length > 0) {
+    console.error(`docs/api is behind the sources: ${[...behind, ...extra].join(', ')}`);
+    console.error('Run `make api-docs` and commit the pages.');
+    process.exit(1);
+  }
+  console.log('docs/api is up to date.');
+} else {
+  mkdirSync(folder, { recursive: true });
+  for (const name of extra) rmSync(folder + name);
+  for (const name of behind) writeFileSync(folder + name, pages[name]);
+  console.log(
+    behind.length + extra.length > 0
+      ? `docs/api: ${behind.length} pages written, ${extra.length} removed.`
+      : 'docs/api already up to date.'
+  );
+}

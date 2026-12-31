@@ -1,0 +1,2207 @@
+# Forms: props
+
+<!-- Written by `make api-docs` from the TypeScript sources. Do not edit. -->
+
+The props of the components of the Forms group. [All the groups](README.md).
+
+A default is read in the code. One with a `*` is given by the comment of the prop alone.
+
+## ActionPanel
+
+```tsx
+import { ActionPanel } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Action Panel in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-action-panel--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `ReactNode` | **required** | Section title (rendered as `<h3>`). |
+| `description` | `ReactNode` | – | Body text shown under the title. |
+| `action` | `ReactNode` | – | Trailing action — button, link, toggle, etc. |
+| `layout` | `'stacked'`, `'inline'` | `'stacked'` | Layout. `stacked` (default): action sits below the description. `inline`: action floats at the top end (TUI "With button at top right"). |
+| `well` | `boolean` | `false` | Use a tinted gray surface instead of a white card (TUI "Simple well"). |
+| `ref` | `Ref<HTMLDivElement>` | – | |
+| `className` | `string` | – | |
+| `children` | `ReactNode` | – | |
+
+Also takes the other props of `<div>`.
+
+## AvatarUploader
+
+```tsx
+import { AvatarUploader } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Avatar Uploader in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-avatar-uploader--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `src` | `string \| null` | – | Current avatar URL (data URL or http). null/undefined → initials fallback. |
+| `name` | `string` | – | Used for the initials fallback when `src` is empty. |
+| `size` | `'md'`, `'lg'` | `'md'` | Visual size. `md` = 80px (default), `lg` = 96px. |
+| `onRemove` | `() => void \| Promise<void>` | – | Called when the user clicks Remove. Hidden when omitted. |
+| `loading` | `boolean` | – | Override the loading spinner externally (controlled). |
+| `error` | `string` | – | External error message. Overrides any internal validation error. |
+| `helperText` | `string` | – | Helper text below the actions. |
+| `maxSizeMB` | `number` | `5` | Max file size in megabytes. Default 5. |
+| `accept` | `string` | `'image/*'` | File picker accept attribute. Default `image/*`. |
+| `disabled` | `boolean` | `false` | |
+| `labels` | `Partial<AvatarUploaderLabels>` | – | The texts it writes, over `LabelsProvider`'s `avatarUploader` and the English defaults. |
+| `className` | `string` | – | |
+
+These sets of props exclude each other.
+
+With `onUpload`:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `onUpload` | `(file: File) => void \| Promise<void>` | **required** | Called with the picked file once type/size validation has passed. |
+
+With `cropTo` and `onCropped`:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `cropTo` | `number` | **required** | Crops the picked image to its centered square and redraws it at `cropTo` × `cropTo` pixels on a canvas, before `onCropped` gets it. `maxSizeMB` and the image type are checked first, on the picked file. An image the browser can't decode shows the `unreadable` error. |
+| `onCropped` | `(dataUrl: string, file: File) => void \| Promise<void>` | **required** | Called with the cropped image as a PNG data URL, and the file it was cut from. |
+
+Types: [`AvatarUploaderLabels`](#avataruploaderlabels-type).
+
+### AvatarUploaderLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `upload` | `string` | `'Upload photo'` | The upload button while there is no photo. Default `Upload photo`. |
+| `change` | `string` | `'Change photo'` | The upload button once there is a photo. Default `Change photo`. |
+| `remove` | `string` | `'Remove'` | The remove button, shown with `onRemove`. Default `Remove`. |
+| `helper` | `(maxSizeMB: number) => string` | `JPG, PNG or GIF — max 5 MB` | The line under the buttons when the host gives no `helperText`. Default `JPG, PNG or GIF — max 5 MB`. |
+| `notImage` | `string` | `'Please select an image file'` | The error for a file that is not an image. Default `Please select an image file`. |
+| `tooLarge` | `(maxSizeMB: number) => string` | `File too large — max 5 MB` | The error for a file over the limit. Default `File too large — max 5 MB`. |
+| `failed` | `string` | `'Upload failed'` | The error when `onUpload` fails with something that carries no message. Default `Upload failed`. |
+| `unreadable` | `string` | `'This image could not be read'` | The error when `cropTo` is set and the picked image can't be decoded. Default `This image could not be read`. |
+| `uploading` | `string` | `'Uploading'` | Name of the spinner shown while the file goes up. Default `Uploading`. |
+| `input` | `string` | `'Upload avatar'` | Name of the hidden file input. Default `Upload avatar`. |
+
+## Calendar
+
+Thin Cosmos wrapper around react-day-picker's `<DayPicker>`. All DayPicker
+props are accepted (see https://daypicker.dev). Cosmos applies its own
+Tailwind class names on top of the defaults so the calendar matches the
+rest of the design system.
+
+A day is named by the full date in the calendar's `locale`, prefixed with the
+number it shows when the date writes it as an ordinal ("1, Thursday, October
+1st, 2026"), so a voice user can say "click 1". Pass your own `components.Day`
+and `components.DayButton` to name the days yourself.
+
+The month slides when it changes, through react-day-picker's own `animate` option, over the
+theme's base duration and in-out easing; the reduced setting stops it (the durations are 0).
+Pass `animate={false}` to switch it off.
+
+react-day-picker's structural styles are not imported here (a CSS import in
+the bundle breaks `require` in Node): load `@sckyzo/cosmos-react/calendar.css`
+once in your app.
+
+```tsx
+import { Calendar } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Calendar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-calendar--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `className` | `string` | – | |
+| `labels` | `Partial<CalendarLabels>` | – | The texts it writes (the names of the month buttons and dropdowns, of a day), over `LabelsProvider`'s `calendar` and the English defaults. They reach react-day-picker as its `labels`. The month and weekday names come from `locale`, not from here. react-day-picker's own `labels` (`labelNext`, `labelDayButton`…) go in the same prop and win over these. |
+| `classNames` | `Partial<ClassNames>` | – | |
+| `style` | `React.CSSProperties` | – | |
+| `components` | `Partial<CustomComponents>` | – | |
+
+Also takes the other props of `DayPicker` from `react-day-picker`.
+
+Types: [`CalendarLabels`](#calendarlabels-type).
+
+### CalendarLabels (type)
+
+What a calendar writes: the names of its buttons, and of a day. The month and weekday names
+come from react-day-picker's `locale`, not from here. A key the app gives reaches
+react-day-picker as its `labels`; one it leaves out stays react-day-picker's, in the language
+of the `locale` when that has its own.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `navigation` | `string` | `'Navigation bar'` | Name of the navigation bar that holds the month buttons. Default `Navigation bar`. |
+| `previousMonth` | `string` | `'Go to the Previous Month'` | Name of the button to the month before. Default `Go to the Previous Month`. |
+| `nextMonth` | `string` | `'Go to the Next Month'` | Name of the button to the month after. Default `Go to the Next Month`. |
+| `monthDropdown` | `string` | `'Choose the Month'` | Name of the month dropdown, with `captionLayout="dropdown"`. Default `Choose the Month`. |
+| `yearDropdown` | `string` | `'Choose the Year'` | Name of the year dropdown, with `captionLayout="dropdown"`. Default `Choose the Year`. |
+| `day` | `(date: string, state: { today: boolean; selected: boolean; }) => string` | `Today, Thursday, May 7th, 2026, selected` | Name of a day: `date` is its full date, written by the calendar's `locale`, `state` says if it is today and if it is selected (a day with no `mode` is never). Default `Today, Thursday, May 7th, 2026, selected`. |
+| `weekNumber` | `(week: number) => string` | `Week 12` | Name of a week number, with `showWeekNumber`. Default `Week 12`. |
+| `weekNumberHeader` | `string` | `'Week Number'` | Name of the column of week numbers. Default `Week Number`. |
+
+## CardCvcInput
+
+The security code of a payment card (CVC, CVV, CID): digits only, 3 of them, or 4
+for an Amex. A code longer than its brand allows is cut when the brand turns up, and `onChange`
+is called with the shorter one. No `name` is set, so a plain form post never carries the code:
+pass one if you mean it.
+
+```tsx
+import { CardCvcInput } from '@sckyzo/cosmos-react';
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `required` | `boolean` | – | Marks the field required: an asterisk after the label, `required` and `aria-required` on the input. |
+| `label` | `string` | – | |
+| `description` | `string` | – | Helper text under the field. It stays when there is an error, above it. |
+| `error` | `string` | – | Error message, under `description`. The page decides when and with which words. |
+| `size` | `'sm'`, `'md'`, `'lg'` | `'md'`\* | Height and text size, aligned on Button's. Default `md`. |
+| `labelTrailing` | `ReactNode` | – | Slot rendered next to the label text (e.g. a TooltipHelp). |
+| `className` | `string` | – | Merged on the wrapper. |
+| `value` | `string` | – | The security code as digits, when controlled. `''` is none. |
+| `defaultValue` | `string` | `''` | Initial code, when uncontrolled. Empty when omitted. |
+| `onChange` | `(value: string) => void` | – | Called with the digits. It is not checked: the code is complete at `cardCvcLength(brand)` digits, the page compares them when it chooses to. |
+| `brand` | `'visa'`, `'mastercard'`, `'amex'`, `'discover'`, `'diners'`, `'jcb'`, `'unionpay'`, `null` | – | The brand the code belongs to: 4 digits for `'amex'`, 3 for any other brand and for `null`. Inside a CardFields group it follows the group's number, and a `brand` set here wins. |
+| `placeholder` | `string` | – | |
+
+Also takes the other props of `<input>`, except `type`, `inputMode`, `autoComplete` and `children`.
+
+## CardExpiryInput
+
+The expiry date of a payment card, shown as `MM / YY` while the value is
+`MMYY`. A first digit from 2 to 9 becomes the month 02 to 09, Backspace takes the separator and
+the digit before it together, and a pasted `12/2028` or `12 / 28` is accepted. No `name` is set,
+so a plain form post never carries the date: pass one if you mean it.
+
+```tsx
+import { CardExpiryInput } from '@sckyzo/cosmos-react';
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `required` | `boolean` | – | Marks the field required: an asterisk after the label, `required` and `aria-required` on the input. |
+| `label` | `string` | – | |
+| `description` | `string` | – | Helper text under the field. It stays when there is an error, above it. |
+| `error` | `string` | – | Error message, under `description`. The page decides when and with which words. |
+| `size` | `'sm'`, `'md'`, `'lg'` | `'md'`\* | Height and text size, aligned on Button's. Default `md`. |
+| `labelTrailing` | `ReactNode` | – | Slot rendered next to the label text (e.g. a TooltipHelp). |
+| `className` | `string` | – | Merged on the wrapper. |
+| `value` | `string` | – | The expiry as `MMYY` (`'1228'` for December 2028), when controlled. `''` is none. |
+| `defaultValue` | `string` | `''` | Initial expiry, when uncontrolled. Empty when omitted. |
+| `onChange` | `(value: string) => void` | – | Called with `MMYY`, a partial one while it is typed. It is not checked: a month that exists and is not over is `expiryValid`, the page calls it when it chooses to. |
+| `labels` | `Partial<CardExpiryInputLabels>` | – | The texts it writes, over `LabelsProvider`'s `cardExpiryInput` and the English defaults. |
+| `placeholder` | `string` | – | |
+
+Also takes the other props of `<input>`, except `type`, `inputMode`, `autoComplete` and `children`.
+
+Types: [`CardExpiryInputLabels`](#cardexpiryinputlabels-type).
+
+### CardExpiryInputLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `placeholder` | `string` | `'MM / YY'` | The placeholder when the host gives none. Default `MM / YY`. |
+
+## CardFields
+
+The three card fields as one group: a `<fieldset>` with a shared legend and error,
+the number on its own line and the expiry and the code in two equal columns (still two at 375px),
+and the brand handed from the number to the code through context, so an Amex asks four digits
+with nothing to wire. The fields keep their own `error`; the group adds the card's. Each field is
+also exported and works alone.
+
+```tsx
+import { CardFields } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Card Fields in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-card-fields--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `legend` | `string` | **required** | The group's name, drawn as its `<legend>` and read by a screen reader before each field. |
+| `value` | `CardValue` | – | The three values, when controlled. |
+| `defaultValue` | `CardValue` | `{ number: '', expiry: '', cvc: '' }` | Initial values, when uncontrolled. All empty when omitted. |
+| `onChange` | `(value: CardValue) => void` | – | Called with the three values whenever one of them changes. |
+| `errors` | `Partial<Record<CardFieldKey, string>>` | – | Error message under each field. The page decides when and with which words. |
+| `error` | `string` | – | An error for the whole card ("Your card was declined."), under the three fields and read as the group's description. It is announced when it appears. |
+| `labels` | `Partial<CardFieldsLabels>` | – | The texts it writes (the labels of the three fields), over `LabelsProvider`'s `cardFields` and the English defaults: `Card number`, `Expiry date` and `Security code`. |
+| `size` | `'sm'`, `'md'`, `'lg'` | `'md'`\* | Height and text size of the three fields, aligned on Button's. Default `md`. |
+| `required` | `boolean` | – | Marks the three fields required. |
+| `disabled` | `boolean` | – | Disables the group and its three fields. |
+| `onBrandChange` | `(brand: CardBrand \| null) => void` | – | Called when the brand the number points to changes, as `CardNumberInput`'s. |
+| `inputRefs` | `Partial<Record<CardFieldKey, Ref<HTMLInputElement>>>` | – | Refs to the three `<input>`s, where focus belongs on the field a validation error names. |
+| `className` | `string` | – | Merged on the `<fieldset>`. |
+
+Types: [`CardValue`](#cardvalue-type), [`CardFieldKey`](#cardfieldkey-type), [`CardFieldsLabels`](#cardfieldslabels-type), [`CardBrand`](#cardbrand-type).
+
+### CardValue (type)
+
+What a card group holds: the number as digits, the expiry as `MMYY`, the code as digits.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `number` | `string` | **required** | |
+| `expiry` | `string` | **required** | |
+| `cvc` | `string` | **required** | |
+
+### CardFieldKey (type)
+
+The package does not export this type.
+
+```ts
+type CardFieldKey = 'cvc' | 'expiry' | 'number';
+```
+
+### CardFieldsLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `number` | `string` | `'Card number'` | Label of the number field. Default `Card number`. |
+| `expiry` | `string` | `'Expiry date'` | Label of the expiry field. Default `Expiry date`. |
+| `cvc` | `string` | `'Security code'` | Label of the security code field. Default `Security code`. |
+
+### CardBrand (type)
+
+```ts
+type CardBrand = 'visa' | 'mastercard' | 'amex' | 'discover' | 'diners' | 'jcb' | 'unionpay';
+```
+
+## CardNumberInput
+
+The number of a payment card. Digits are grouped as they are typed (4-4-4-4,
+an Amex 4-6-5) with the caret kept where it was, a pasted number with spaces or dashes is
+accepted, and the brand the leading digits point to shows as text in a pill at the end of the
+field. No `name` is set, so a plain form post never carries the number: pass one if you mean it.
+Cosmos handles no real card data: a real checkout uses its payment provider's hosted fields.
+
+```tsx
+import { CardNumberInput } from '@sckyzo/cosmos-react';
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `required` | `boolean` | – | Marks the field required: an asterisk after the label, `required` and `aria-required` on the input. |
+| `label` | `string` | – | |
+| `description` | `string` | – | Helper text under the field. It stays when there is an error, above it. |
+| `error` | `string` | – | Error message, under `description`. The page decides when and with which words. |
+| `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size, aligned on Button's. Default `md`. |
+| `labelTrailing` | `ReactNode` | – | Slot rendered next to the label text (e.g. a TooltipHelp). |
+| `className` | `string` | – | Merged on the wrapper. |
+| `value` | `string` | – | The card number as digits only (`4111111111111111`), when controlled. `''` is none. |
+| `defaultValue` | `string` | `''` | Initial number, when uncontrolled. Empty when omitted. |
+| `onChange` | `(digits: string) => void` | – | Called with the digits only, however the number is grouped on screen. It is not checked: the length for the brand and the Luhn checksum are `cardNumberLengths` and `luhnValid`, the page calls them when it chooses to. |
+| `onBrandChange` | `(brand: CardBrand \| null) => void` | – | Called with the brand the leading digits point to (`'visa'`, `'amex'`…) and with `null` when they no longer do. Fires once on mount when the initial number has a brand. |
+| `placeholder` | `string` | `'1234 1234 1234 1234'` | |
+
+Also takes the other props of `<input>`, except `type`, `inputMode`, `autoComplete` and `children`.
+
+Types: [`CardBrand`](#cardbrand-type).
+
+## Checkbox
+
+```tsx
+import { Checkbox } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Checkbox in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-checkbox--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `ReactNode` | – | |
+| `description` | `string` | – | |
+| `onChange` | `(checked: boolean, e: ChangeEvent<HTMLInputElement>) => void` | – | Called with the next checked state. |
+| `indeterminate` | `boolean` | `false` | When true, renders the indeterminate (minus) icon. Overrides `checked` visually. |
+| `size` | `'sm'`, `'md'` | `'md'` | |
+| `className` | `string` | – | |
+| `defaultChecked` | `boolean` | – | |
+| `id` | `string` | – | |
+| `ref` | `Ref<HTMLInputElement>` | – | |
+| `disabled` | `boolean` | – | |
+| `checked` | `boolean` | – | |
+
+Also takes the other props of `<input>`, except `type` and `children`.
+
+## CheckboxGroup
+
+```tsx
+import { CheckboxGroup } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Checkbox in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-checkbox--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `legend` | `string` | – | |
+| `description` | `string` | – | |
+| `value` | `string[]` | – | |
+| `defaultValue` | `string[]` | `[]` | |
+| `onChange` | `(value: string[]) => void` | – | |
+| `options` | `CheckboxGroupOption[]` | **required** | |
+| `orientation` | `'vertical'`, `'horizontal'` | `'vertical'` | |
+| `error` | `string` | – | |
+| `name` | `string` | – | Shared `name` attribute for all checkboxes. |
+| `size` | `'sm'`, `'md'` | `'md'` | |
+| `className` | `string` | – | |
+
+Types: [`CheckboxGroupOption`](#checkboxgroupoption-type).
+
+### CheckboxGroupOption (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | **required** | |
+| `label` | `string` | **required** | |
+| `description` | `string` | – | |
+| `disabled` | `boolean` | – | |
+
+## ColorInput
+
+A colour as a row of named preset swatches (a radio group) and a hex field with a
+preview square. The field keeps a draft while typing: `#abc`, `abc` and `#aabbcc` all give
+`#aabbcc`, and only a valid hex reaches `onChange`. Leaving the field with an invalid draft shows
+an error and keeps the value. There is no native colour input: it can't be styled and differs
+per browser.
+
+```tsx
+import { ColorInput } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Color Input in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-color-input--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | – | |
+| `aria-label` | `string` | – | |
+| `aria-labelledby` | `string` | – | |
+| `aria-describedby` | `string` | – | |
+| `label` | `string` | – | |
+| `description` | `string` | – | Helper text under the field. It stays when there is an error, above it. |
+| `error` | `string` | – | Error message, under `description`. It wins over the one shown for an invalid hex draft. |
+| `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size of the hex field, aligned on Button's. Default `md`. |
+| `required` | `boolean` | – | Marks the field required: an asterisk after the label and `aria-required` on the hex field. |
+| `value` | `string` | – | The colour, as `#rrggbb`, when controlled. `''` is no colour. |
+| `defaultValue` | `string` | `''` | Initial colour, when uncontrolled. None when omitted. |
+| `onChange` | `(hex: string) => void` | – | Called with the lowercase `#rrggbb` when a preset is picked or a valid hex is typed. An invalid draft never reaches it. |
+| `presets` | `ColorPreset[]` | – | The swatches above the field. Default: the eight Tailwind 500 hues. `[]` for the hex field alone. |
+| `labels` | `Partial<ColorInputLabels>` | – | The texts it writes, over `LabelsProvider`'s `colorInput` and the English defaults. |
+| `disabled` | `boolean` | `false` | |
+| `className` | `string` | – | Merged on the wrapper. |
+| `ref` | `Ref<HTMLInputElement>` | – | Ref to the hex `<input>`. |
+
+Types: [`ColorPreset`](#colorpreset-type), [`ColorInputLabels`](#colorinputlabels-type).
+
+### ColorPreset (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | **required** | The colour as a hex: `#14b8a6`, `#1ba` or `14b8a6`. Stored lowercase as `#rrggbb`. |
+| `label` | `string` | **required** | The colour's name ("Teal"): what a screen reader announces, never the hex alone. |
+
+### ColorInputLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `presets` | `string` | `'Preset colours'` | Name of the group of swatches. Default `Preset colours`. |
+| `hex` | `string` | `'Hex value'` | Name of the hex field when it has no label of its own. Default `Hex value`. |
+| `invalid` | `string` | `'Enter a hex colour, such as #14b8a6.'` | The error under a hex field left with an invalid draft. Default `Enter a hex colour, such as #14b8a6.` |
+| `red` | `string` | `'Red'` | Name of the default red swatch. Default `Red`. |
+| `orange` | `string` | `'Orange'` | Name of the default orange swatch. Default `Orange`. |
+| `amber` | `string` | `'Amber'` | Name of the default amber swatch. Default `Amber`. |
+| `green` | `string` | `'Green'` | Name of the default green swatch. Default `Green`. |
+| `teal` | `string` | `'Teal'` | Name of the default teal swatch. Default `Teal`. |
+| `blue` | `string` | `'Blue'` | Name of the default blue swatch. Default `Blue`. |
+| `violet` | `string` | `'Violet'` | Name of the default violet swatch. Default `Violet`. |
+| `pink` | `string` | `'Pink'` | Name of the default pink swatch. Default `Pink`. |
+
+## Combobox
+
+```tsx
+import { Combobox } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Combobox in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-combobox--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `ReactNode` | – | |
+| `aria-label` | `string` | – | Names the input when there is no visible `label`, as for a field in a table row or a grid of lines. A `label` wins: the name is the one on screen. |
+| `value` | `string` | – | Selected option value, when controlled. With `allowCustomValue` it is also any text the host holds as the value. |
+| `defaultValue` | `string` | – | Initial option value, when uncontrolled. None selected when omitted. |
+| `onChange` | `(value: string) => void` | – | Called when the user picks an option, with its `value`. With `allowCustomValue` it is also called on every keystroke, with the text typed. |
+| `onSelect` | `(option: ComboboxOption) => void` | – | Called with the option the user picks (a click, or Enter on the active option). Typed text never fires it, which is how `allowCustomValue` tells a pick from typing. |
+| `allowCustomValue` | `boolean` | `false` | Accepts the text typed as the value, when no option is picked: a field that suggests a catalogue and lets the user write their own entry. The text is the value (`onChange` fires on every keystroke) and stays in the field when focus leaves. Nothing is active until an arrow key moves there, so Enter keeps the text and lets an enclosing form submit; the list closes when no option matches, unless `labels.emptyCustom` is set. Keep the `value` of the options out of what people type: a text equal to one names that option. Default `false`: the typed text is only a filter, and the field goes back to the selected option when focus leaves. |
+| `options` | `ComboboxOption[]` | **required** | |
+| `placeholder` | `string` | – | |
+| `labels` | `Partial<ComboboxLabels>` | – | The texts it writes, over `LabelsProvider`'s `combobox` and the English defaults. |
+| `disabled` | `boolean` | `false` | Disable the input + dropdown. |
+| `helperText` | `string` | – | Helper text under the input. |
+| `error` | `string` | – | Error message — replaces helperText when set. |
+| `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size, aligned on Button's. Default `md`. |
+| `required` | `boolean` | – | Marks the field required: an asterisk after the label and `aria-required` on the input. |
+| `className` | `string` | – | |
+| `ref` | `Ref<HTMLInputElement>` | – | Ref to the `<input role="combobox">`, not to the toggle button. |
+| `open` | `boolean` | – | Open state of the list, when controlled. |
+| `defaultOpen` | `boolean` | `false` | Initial open state, when uncontrolled. Default `false`. |
+| `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
+
+Types: [`ComboboxOption`](#comboboxoption-type), [`ComboboxLabels`](#comboboxlabels-type).
+
+### ComboboxOption (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | **required** | |
+| `label` | `string` | **required** | |
+| `secondary` | `ReactNode` | – | Optional secondary text shown to the right (mirrors TUI "With secondary text"). |
+| `leading` | `ReactNode` | – | Optional status dot/icon shown to the left (TUI "With status indicator"). |
+| `disabled` | `boolean` | – | |
+
+### ComboboxLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `empty` | `string` | `'No matches found.'` | The line the open list shows when no option matches the typed text. Default `No matches found.` |
+| `emptyCustom` | `string` | – | With `allowCustomValue`, the line the open list shows when nothing matches: the typed text is accepted, so the list stays closed unless this is set ("Press Enter to use this text."). None by default. |
+| `toggle` | `string` | `'Toggle options'` | Name of the button that opens and closes the list. Default `Toggle options`. |
+
+## DatePicker
+
+```tsx
+import { DatePicker } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Date Picker in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-date-picker--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | – | |
+| `description` | `string` | – | A hint under the field. It stays when there is an error, above it. |
+| `error` | `string` | – | The error, under the description: a red message, and `aria-invalid` on the field. |
+| `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size of the trigger(s), aligned on Button's. Default `md`. |
+| `required` | `boolean` | – | Marks the field required: an asterisk after the label. A button can't carry `aria-required`, so the label also tells assistive technology ("required"). |
+| `disabled` | `boolean` | `false` | |
+| `fromDate` | `Date` | – | Earliest selectable date (inclusive). |
+| `toDate` | `Date` | – | Latest selectable date (inclusive). |
+| `fromYear` | `number` | – | Year range for the year dropdown. Default: current year ±10. |
+| `toYear` | `number` | – | |
+| `captionLayout` | `'dropdown'`, `'dropdown-months'`, `'dropdown-years'`, `'label'` | `'dropdown'` | Caption style. `dropdown` (default) shows month + year as `<select>`s. |
+| `showTodayButton` | `boolean` | `true` | Single mode only — show a `labels.today` shortcut button below the calendar. Default `true`. |
+| `format` | `(date: Date) => string` | `DD MMM YYYY`\* | Custom formatter for displayed dates. Default `DD MMM YYYY` in `LabelsProvider`'s `locale` (the browser's without one). |
+| `calendarLocale` | `CalendarProps['locale']` | – | The calendar's locale, a date-fns `Locale` (`import { fr } from 'react-day-picker/locale'`): the names of the months and weekdays, and the first day of the week. Default English. |
+| `weekStartsOn` | `0`, `1`, `2`, `3`, `4`, `5`, `6` | – | The first day of the calendar's week, from 0 (Sunday) to 6 (Saturday): `1` starts it on Monday, as `EventCalendar` does. Wins over `calendarLocale`'s. Default: `calendarLocale`'s, Sunday in English. |
+| `calendarFooter` | `ReactNode` | – | Single mode only — fully replace the default footer (Today button) with custom JSX. |
+| `labels` | `Partial<DatePickerLabels>` | – | The texts it writes, over `LabelsProvider`'s `datePicker` and the English defaults. |
+| `fullWidth` | `boolean` | `false` | Stretch the trigger(s) to fill the parent. |
+| `aria-describedby` | `string` | – | Ids of more elements that describe the trigger(s), read after the field's own `error` or `description`. |
+| `className` | `string` | – | |
+| `open` | `boolean` | – | Open state of the calendar, when controlled. Opened this way, it anchors to the trigger the label points at, as a click on it does. |
+| `defaultOpen` | `boolean` | `false` | Initial open state of the calendar, when uncontrolled. Default `false`. |
+| `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
+| `ref` | `Ref<HTMLButtonElement>` | – | Ref to the trigger `<button>` the label points at: the only one in `single` mode, the start date's in `range` mode. |
+
+These sets of props exclude each other.
+
+With `mode` left out or set to `'single'`:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `mode` | `'single'` | – | |
+| `value` | `Date` | – | |
+| `defaultValue` | `Date` | – | |
+| `onChange` | `(date: Date \| undefined) => void` | – | |
+| `placeholder` | `string` | `labels.placeholder`\* | Placeholder for the (single) trigger. Default `labels.placeholder`. |
+
+With `mode` set to `'range'`:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `mode` | `'range'` | **required** | |
+| `value` | `DateRange` | – | |
+| `defaultValue` | `DateRange` | – | |
+| `onChange` | `(range: DateRange) => void` | – | Called with the range. After the first day picked in the calendar `to` is `undefined`. |
+| `fromPlaceholder` | `string` | `labels.fromPlaceholder`\* | Placeholder for the FROM trigger. Default `labels.fromPlaceholder`. |
+| `toPlaceholder` | `string` | `labels.toPlaceholder`\* | Placeholder for the TO trigger. Default `labels.toPlaceholder`. |
+| `presets` | `DateRangePreset[]` | – | Buttons beside the calendar that set the range in one click ("Last 7 days", "This month"). Picking one sets the range, as picking its two days would, and closes the calendar. The one whose days are the current range is marked `aria-current`, and one that falls outside `fromDate` or `toDate` is disabled. Below `sm` they sit under the calendar and wrap; from `sm` up they are a column at its end, after it in the tab order at every width. |
+| `today` | `Date` | – | The date `presets` count from, and the one the calendar marks as today. Default now. Pass a fixed date to test the dates a preset makes. A preset gets it at the start of its day. |
+
+Types: [`DatePickerLabels`](#datepickerlabels-type), [`DateRange`](#daterange-type), [`DateRangePreset`](#daterangepreset-type), [`Calendar`](#calendar).
+
+### DatePickerLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `placeholder` | `string` | `'Pick a date'` | The placeholder of the single date trigger when the host gives none. Default `Pick a date`. |
+| `fromPlaceholder` | `string` | `'Start date'` | The placeholder of the start date trigger of a range. Default `Start date`. |
+| `toPlaceholder` | `string` | `'End date'` | The placeholder of the end date trigger of a range. Default `End date`. |
+| `to` | `string` | `'to'` | The word between the two triggers of a range. Default `to`. |
+| `today` | `string` | `'Today'` | The footer button that picks today, in `single` mode. Default `Today`. |
+| `clear` | `string` | `'Clear'` | The footer button that empties a range. Default `Clear`. |
+| `done` | `string` | `'Done'` | The footer button that closes the calendar of a range. Default `Done`. |
+| `presets` | `string` | `'Date range presets'` | Name of the group of range presets. Default `Date range presets`. |
+| `calendar` | `string` | `'Calendar'` | Name of the calendar panel when the field has no label. Default `Calendar`. |
+| `calendarOf` | `(label: string) => string` | `Due date calendar` | Name of the calendar panel of a field labelled `label`. Default `Due date calendar`. |
+| `required` | `string` | `'(required)'` | Read after the label of a required field, for assistive technology only. Default `(required)`. |
+
+### DateRange (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `from` | `Date` | **required** | |
+| `to` | `Date` | **required** | |
+
+### DateRangePreset (type)
+
+A button of the range picker that sets the range in one click.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | **required** | The text of the button: "Last 7 days". |
+| `range` | `DateRange \| ((today: Date) => DateRange)` | **required** | The range it sets: fixed, or a function of today (see `today`) for one that moves with the date: `(today) => ({ from: subDays(today, 6), to: today })`. |
+
+## Dropzone
+
+```tsx
+import { Dropzone } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Dropzone in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-dropzone--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | – | |
+| `description` | `string` | – | |
+| `error` | `string` | – | |
+| `multiple` | `boolean` | `false` | |
+| `accept` | `string` | – | |
+| `disabled` | `boolean` | `false` | |
+| `onChange` | `(files: File[]) => void` | – | Called with the new list of accepted files. |
+| `value` | `File[]` | – | Controlled file list. |
+| `onFilesAdded` | `(files: File[]) => void` | – | Called with only the files just accepted, in the order they came, so the host can start uploading them. `onChange` and `value` are unchanged: they carry the whole list. Not called when nothing was accepted. |
+| `onReject` | `(rejections: DropzoneRejection[]) => void` | – | Switches the zone to per-file validation: the valid files of a drop are accepted, and the others come here one by one with their reason (type, size, or `maxFiles` once the list is full). The zone then draws no error line of its own, the host reports them (`error`, a toast, an `UploadQueue` row). Without it, one invalid file rejects the whole drop, as before. |
+| `maxFiles` | `number` | – | Cap on file count when `multiple` is true. |
+| `maxSize` | `number` | – | Max bytes per file. |
+| `children` | `ReactNode` | – | Custom content shown inside the drop area (overrides defaults). |
+| `hideFileList` | `boolean` | `false` | Hide the file list rendered below the drop area. Default `false`. |
+| `className` | `string` | – | |
+| `labels` | `Partial<DropzoneLabels>` | – | The texts it writes, over `LabelsProvider`'s `dropzone` and the English defaults. |
+| `ref` | `Ref<HTMLDivElement>` | – | Ref to the drop area (`<div role="button">`), the focusable element, not the hidden file input. |
+
+Types: [`DropzoneRejection`](#dropzonerejection-type), [`DropzoneLabels`](#dropzonelabels-type).
+
+### DropzoneRejection (type)
+
+A file `Dropzone` turned down, and why, in the words it would have shown.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `file` | `File` | **required** | |
+| `reason` | `string` | **required** | |
+
+### DropzoneLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `upload` | `string` | `'Click to upload'` | The link-coloured start of the prompt. Default `Click to upload`. |
+| `orDrop` | `string` | `'or drag and drop'` | The rest of the prompt, after a space. Default `or drag and drop`. |
+| `notAllowed` | `(name: string, accept: string) => string` | `"photo.gif" type not allowed (image/png).` | The error for a file of a type `accept` turns down. Default `"photo.gif" type not allowed (image/png).` |
+| `tooLarge` | `(name: string, size: string) => string` | `"photo.png" exceeds 2.0 MB.` | The error for a file over `maxSize`; `size` is `maxSize` written by `fileSize`. Default `"photo.png" exceeds 2.0 MB.` |
+| `tooMany` | `(max: number) => string` | `Too many files (max 3).` | The error when a drop goes over `maxFiles`. Default `Too many files (max 3).` |
+| `reasonNotAllowed` | `(accept: string) => string` | `Type not allowed (image/png).` | The `reason` of an `onReject` rejection for a type that is not allowed. Default `Type not allowed (image/png).` |
+| `reasonTooLarge` | `(size: string) => string` | `Exceeds 2.0 MB.` | The `reason` of an `onReject` rejection for a file over `maxSize`. Default `Exceeds 2.0 MB.` |
+| `reasonTooMany` | `(max: number) => string` | `Too many files (max 3).` | The `reason` of an `onReject` rejection once the list is full. Default `Too many files (max 3).` |
+| `remove` | `(name: string) => string` | `Remove photo.png` | Name of the button that removes a file from the list. Default `Remove photo.png`. |
+| `fileSize` | `(bytes: number) => string` | `2.0 MB` | A size in bytes, as shown next to a file and in the errors. Default `2.0 MB`. |
+
+## ErrorSummary
+
+`ErrorSummary` — the banner a form shows when it could not be submitted: how many fields need
+attention, and a link to each that moves the focus to it. Put it above the form, where it is
+seen, and draw each field's own message under the field.
+
+    \<ErrorSummary errors={[{ field: 'booking-url', label: 'Booking URL' }]} />
+
+It is an `AlertBanner` in `danger`, so a screen reader announces it as it appears.
+
+```tsx
+import { ErrorSummary } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Error Summary in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-error-summary--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `errors` | `ErrorSummaryItem[]` | **required** | One entry per field in error, in the order of the page. Nothing is drawn for an empty list. |
+| `title` | `string` | `labels.title`\* | Bold first line of the banner. Default `labels.title`, "There is a problem". |
+| `labels` | `Partial<ErrorSummaryLabels>` | – | The texts it writes, over `LabelsProvider`'s `errorSummary` and the English defaults. |
+| `className` | `string` | – | |
+
+Types: [`ErrorSummaryItem`](#errorsummaryitem-type), [`ErrorSummaryLabels`](#errorsummarylabels-type).
+
+### ErrorSummaryItem (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `field` | `string` | **required** | The `id` of the field, or of any box around it. The link focuses the field if that is the field, else the first enabled control inside it (input, select, textarea or button). |
+| `label` | `string` | **required** | What the link says: the name of the field ("Booking URL"). |
+
+### ErrorSummaryLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` | `'There is a problem'` | The bold first line of the banner when the host gives no `title`. Default `There is a problem`. |
+| `message` | `(count: number, links: ReactNode[]) => ReactNode` | `Fix 3 fields and try again: A, B and C need attention.` | The sentence under the title. It gets the number of fields and a link to each, in order, and returns what to draw around them. Default `Fix 3 fields and try again: A, B and C need attention.` (`Fix 1 field and try again: A needs attention.`). |
+
+## FileInput
+
+```tsx
+import { FileInput } from '@sckyzo/cosmos-react';
+```
+
+[Forms/File Input in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-file-input--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `placeholder` | `string` | `labels.placeholder`\* | Placeholder when no file is selected. Default `labels.placeholder`, "No file chosen". |
+| `label` | `string` | – | |
+| `description` | `string` | – | A hint under the field. It stays when there is an error, above it. |
+| `error` | `string` | – | The error, under the description: a red border and message, and `aria-invalid`. |
+| `onChange` | `(files: File[]) => void` | – | Called with the array of selected files. |
+| `showSize` | `boolean` | `true` | Show file size next to the name. Default true. |
+| `labels` | `Partial<FileInputLabels>` | – | The texts it writes, over `LabelsProvider`'s `fileInput` and the English defaults. |
+| `className` | `string` | – | |
+| `id` | `string` | – | |
+| `aria-describedby` | `string` | – | |
+| `ref` | `Ref<HTMLInputElement>` | – | |
+| `disabled` | `boolean` | – | |
+| `name` | `string` | – | |
+| `accept` | `string` | – | |
+| `multiple` | `boolean` | – | |
+
+Also takes the other props of `<input>`, except `type` and `value`.
+
+Types: [`FileInputLabels`](#fileinputlabels-type).
+
+### FileInputLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `browse` | `string` | `'Browse'` | The button that opens the file picker. Default `Browse`. |
+| `placeholder` | `string` | `'No file chosen'` | What the field says while no file is chosen, when the host gives no `placeholder`. Default `No file chosen`. |
+| `file` | `(name: string, size?: string) => string` | `report.pdf — 1.2 MB` | One file chosen; `size` is `undefined` with `showSize={false}`. Default `report.pdf — 1.2 MB`. |
+| `files` | `(count: number, total?: string) => string` | `3 files — 4.5 MB total` | Several files chosen; `total` is `undefined` with `showSize={false}`. Default `3 files — 4.5 MB total`. |
+| `fileSize` | `(bytes: number) => string` | `1.2 MB` | A size in bytes. Default `1.2 MB`. |
+
+## FormFooter
+
+```tsx
+import { FormFooter } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Form Footer in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-form-footer--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `onCancel` | `() => void` | – | Cancel button handler. Hidden when omitted. |
+| `submitting` | `boolean` | `false` | When true, the submit button shows a spinner and is disabled. |
+| `submitDisabled` | `boolean` | `false` | Disable the submit button (e.g. form invalid / not dirty). |
+| `submitVariant` | `'primary'`, `'secondary'`, `'ghost'`, `'soft'`, `'link'` | `'primary'` | Emphasis of the submit button. Default `primary`. |
+| `submitIntent` | `'brand'`, `'success'`, `'warning'`, `'danger'` | `'brand'` | Meaning of the submit button. `danger` for a destructive submit. Default `brand`. |
+| `formId` | `string` | – | Form name attribute (used by submit when the button is outside the form). |
+| `align` | `'end'`, `'between'` | `'end'` | Where to render the buttons: `end` is the end edge (the left one in right to left). Default `end`. |
+| `bordered` | `boolean` | `true` | Render a top border separator. Default `true`. |
+| `sticky` | `boolean` | `false` | A bar stuck to the bottom of its scroll container (the nearest scrollable ancestor, or the page): a raised surface, border, shadow and padding of its own, so `bordered` does not apply. While it is mounted it sets `scroll-padding-bottom` on that container to its own height plus its 16px offset, so a field that takes the focus is scrolled clear of the bar, and puts the previous value back when it goes: the one it read when it mounted, or the first footer's of the container. The container is found once, when the footer mounts (a footer moved to another scroll box mounts again), and the offset is the `bottom` the bar has at each measure. With two sticky footers in one container the last one mounted wins. Default `false`. |
+| `submitDescribedBy` | `string` | – | Id of the element that says why the submit button is disabled, for its `aria-describedby`. |
+| `extra` | `ReactNode` | – | Optional content shown opposite the buttons (helper text, last-saved indicator…). |
+| `children` | `ReactNode` | – | Replace the entire button row (still keeps padding + border). |
+| `labels` | `Partial<FormFooterLabels>` | – | The texts it writes, over `LabelsProvider`'s `formFooter` and the English defaults. |
+| `className` | `string` | – | |
+
+Types: [`FormFooterLabels`](#formfooterlabels-type).
+
+### FormFooterLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `cancel` | `string` | `'Cancel'` | The cancel button, shown with `onCancel`. Default `Cancel`. |
+| `submit` | `string` | `'Save changes'` | The submit button. Default `Save changes`. |
+
+## FormRow
+
+Horizontal setting row : label (+ optional description and help)
+at the start, control at the end. Below `sm` the label and its description stack
+above the control, which takes the row's width; a switch (`Toggle`) stays beside its
+label, as phones show a setting that turns on and off. Pair multiple FormRows inside a
+`divide-y` container to build settings panels. The Cosmos controls inside
+(Input, Textarea, Toggle, NumberInput, SearchInput, Select, SegmentedControl) take the
+label as their name and the description as their description, unless they have a name of their
+own (`aria-label`, or a `label` for Input, Textarea and Toggle). Any other control takes a
+function as `children` and puts the ids it is given on itself, or has its own `aria-label`.
+
+```tsx
+import { FormRow } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Form Row in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-form-row--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `ReactNode` | **required** | The setting's name. A node may carry a sign beside the words (a warning); its text names the control, so mark a decorative icon `aria-hidden` or give a meaningful one a name of its own. |
+| `description` | `string` | – | |
+| `tooltip` | `string` | – | Renders a `(?)` help icon next to the label. |
+| `children` | `ReactNode \| ((ids: FormRowIds) => ReactNode)` | **required** | The control. A function gets the ids of the label and the description, for a control that does not read the row by itself (a native `<select>`): `aria-labelledby={labelId}` and `aria-describedby={descriptionId}`. A wrapper component between the row and the control swallows what a `cloneElement` would hand it, so the ids come as arguments. |
+| `className` | `string` | – | |
+
+Types: [`FormRowIds`](#formrowids-type).
+
+### FormRowIds (type)
+
+What a FormRow hands to its control: the id of its label and, if it has one, of its description.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `labelId` | `string` | **required** | |
+| `descriptionId` | `string` | – | |
+
+## IconPicker
+
+A field that picks one icon from a list the app gives: a sidebar link's icon, a
+category's. The trigger is an icon button that shows the picked icon (a dashed circle for none,
+or for a name in no list). It is named by the field (a FormRow's label, the app's `aria-label`,
+else "Icon"), then by the picked icon's name: "Icon house".
+
+It opens a panel: a search field, focused, then a grid of the icons, each a button named by its
+icon's name, the picked one pressed. The search ignores case and reads a space as a hyphen
+("arrow down" finds `arrow-down`). The grid draws at most 240 icons and says how many match past
+that. With `loadMore`, an "All icons" button ends the grid: it loads the rest once and adds it
+after the short list, keeping the search; a failed load offers a retry.
+
+The grid is one tab stop: the arrow keys move by a cell and by a row (left and right follow the
+reading direction), Home and End go to the first and the last icon, Enter or Space picks it,
+closes the panel and gives the focus back to the trigger. Down from the search field enters the
+grid. Escape, a click outside or the focus leaving it closes the panel.
+
+```tsx
+import { IconPicker } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Icon Picker in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-icon-picker--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | – | |
+| `aria-label` | `string` | – | |
+| `aria-labelledby` | `string` | – | |
+| `aria-describedby` | `string` | – | |
+| `value` | `string` | – | The picked icon's name, as keyed in the maps, when controlled. `''` for none. |
+| `defaultValue` | `string` | `''` | The icon picked at first, when uncontrolled. Default none (`''`). |
+| `onChange` | `(name: string) => void` | – | Called with the name of the icon picked. |
+| `open` | `boolean` | – | Whether the panel is open, when controlled. |
+| `defaultOpen` | `boolean` | `false` | |
+| `onOpenChange` | `(open: boolean) => void` | – | |
+| `icons` | `IconMap` | **required** | The short list, 20 to 50 icons, in the order shown. |
+| `loadMore` | `() => Promise<IconMap>` | – | The rest, loaded on demand: once, from the "All icons" button at the end of the grid, or on mount when the value is in no icon of the short list. The app's function caches its own import. |
+| `labels` | `Partial<IconPickerLabels>` | – | |
+| `disabled` | `boolean` | `false` | |
+| `className` | `string` | – | |
+| `ref` | `Ref<HTMLButtonElement>` | – | Ref to the trigger button. |
+
+Types: [`IconMap`](#iconmap-type), [`IconPickerLabels`](#iconpickerlabels-type).
+
+### IconMap (type)
+
+Icons by name: the name is what the picker stores, the component what it draws.
+
+```ts
+type IconMap = Record<string, ComponentType<{ className?: string }>>;
+```
+
+### IconPickerLabels (type)
+
+What IconPicker writes: the name of its trigger, its search field and the lines of its grid.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | `'Icon'` | Name of the field when neither a FormRow nor the app names it. Default `Icon`. |
+| `value` | `(name: string) => string` | – | The picked icon in words, read after the field's name on the trigger, given its name (empty when none is picked). Default the name, and `none` with none. |
+| `search` | `string` | `'Search icons'` | Name and placeholder of the search field. Default `Search icons`. |
+| `noResults` | `string` | `'No icon matches.'` | The line the grid shows when no icon matches. Default `No icon matches.` |
+| `moreMatches` | `(count: number) => string` | `1,634 icons match. Type more to narrow them down.` | The line under a grid cut at its 240 icons, given how many match in all. Default `1,634 icons match. Type more to narrow them down.` |
+| `allIcons` | `string` | `'All icons'` | The button that loads the rest of the icons, at the end of the grid. Default `All icons`. |
+| `loading` | `string` | `'Loading icons…'` | Shown while the rest loads. Default `Loading icons…`. |
+| `loadError` | `string` | `'The icons could not be loaded.'` | Shown when the rest could not be loaded. Default `The icons could not be loaded.` |
+| `retry` | `string` | `'Retry'` | The button that loads them again. Default `Retry`. |
+
+## Input
+
+```tsx
+import { Input } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Input in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-input--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `prefix` | `ReactNode` | – | Attached prefix addon (e.g. `https://`, `€`, `@`). Renders as a bordered group. |
+| `readOnly` | `boolean` | – | Shows a value that can't be edited: a muted surface instead of the white one. Unlike `disabled`, the field stays focusable and is submitted. |
+| `required` | `boolean` | – | Marks the field required: an asterisk after the label, `required` and `aria-required` on the input. |
+| `label` | `ReactNode` | – | The field's name, above it. A node sets part of it apart ("Type **17** to confirm"); its text is the field's accessible name, so keep the spaces between its parts in the text. |
+| `description` | `string` | – | A hint under the field. It stays when there is an error or a success message, above it. |
+| `error` | `string` | – | The error, under the description: a red border and message, and `aria-invalid`. |
+| `success` | `string` | – | Message shown once the value is valid (a free username, an accepted code): a green border and message, and a check icon on the end edge, which `endSlot` replaces. The message is linked as the description, after the `description`, and announced politely when it appears. `error` wins when both are set. |
+| `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size, aligned on Button's. Default `md`. Replaces the native `size` attribute (a character count), which is omitted from the props. |
+| `icon` | `ElementType` | – | Optional icon at the start edge (lucide-react). Ignored when `prefix` is set. |
+| `errorIcon` | `boolean` | `false` | Draws an alert icon on the end edge while `error` is set, so the state doesn't rest on the border color alone. Default `false`. Ignored when `endSlot` is set. |
+| `endSlot` | `ReactNode` | – | Optional slot on the end edge — e.g. unit suffix, validation pill. Ignored when `suffix` is set. |
+| `labelTrailing` | `ReactNode` | – | Slot rendered next to the label text (e.g. a TooltipHelp). |
+| `suffix` | `ReactNode` | – | Attached suffix addon (e.g. `.com`, `kg`). Renders as a bordered group. |
+| `className` | `string` | – | |
+| `id` | `string` | – | |
+| `aria-describedby` | `string` | – | |
+| `aria-label` | `string` | – | |
+| `aria-labelledby` | `string` | – | |
+| `ref` | `Ref<HTMLInputElement>` | – | |
+
+Also takes the other props of `<input>`.
+
+## LineItemsEditor
+
+The lines of an invoice or an order: an item (free text, or picked from a
+catalogue), a quantity, a rate, and the amount worked out from them, with lines added and
+removed, and the subtotal under them. From 42rem of its own width the lines are a grid with
+the amounts aligned in a column; below, each line is a stacked card.
+
+Each amount is rounded to the minor unit of the currency, then the amounts shown are added up,
+so the subtotal is always what the rows say. Enter in a field does not add a line (it submits
+the form around, or picks the option of the list): "Add line" is one Tab after the last field.
+A removed line hands the focus to the remove button of the line that took its place, the one
+of the new last line when it was the last, or "Add line" when none is left. A polite status
+announces a line added or removed, and the subtotal once a cell is committed (focus leaves it,
+or Enter), never on each keystroke.
+
+```tsx
+import { LineItemsEditor } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Line Items Editor in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-line-items-editor--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `LineItem[]` | – | The lines, when controlled. An empty list is `[]`: only `undefined` means uncontrolled. |
+| `defaultValue` | `LineItem[]` | – | The lines to start from, when uncontrolled. Default none: the empty state. |
+| `onChange` | `(lines: LineItem[], summary: LineItemsSummary) => void` | – | Called with the lines after every edit (a keystroke, a pick, a line added or removed) and what they add up to, for a page that shows the total itself (`footer={false}`). |
+| `currency` | `string` | – | ISO 4217 code (`'EUR'`) of the rates and the amounts. Without it, they are plain numbers. |
+| `locale` | `string` | – | BCP 47 locale of the figures. Default: the user's. Pass it when the page is in one. |
+| `catalogue` | `LineItemsCatalogueEntry[]` | – | Entries the item field suggests: it becomes a `Combobox` that also takes what the user types, and picking an entry copies its `rate` to the line. Without a catalogue, a plain text field. |
+| `quantity` | `{ min?: number; step?: number; }` | – | Bounds of the quantity: `min` (default 1) and `step` (default 1). `{ min: 0.5, step: 0.5 }` for hours. |
+| `errors` | `Record<string, LineItemErrors>` | – | Messages of the cells, by line `id`. |
+| `error` | `string` | – | A message about the editor as a whole ("Add at least one line"), under the lines. |
+| `footer` | `false \| ((summary: LineItemsSummary) => ReactNode)` | – | Rows added to the totals block under the lines, after the subtotal: `Totals.Row` and `Totals.Total` for tax, a discount, the total due. They take the editor's currency and locale. `false` draws no block, for a page that shows the summary elsewhere and reads it from `onChange`. The block is hidden while there is no line. |
+| `readOnly` | `boolean` | `false` | Shows the lines as text, with no field, no "Add line" and no remove button. |
+| `labels` | `Partial<LineItemsLabels>` | – | The words of the editor, over `LabelsProvider`'s `lineItemsEditor` and the English defaults. |
+| `className` | `string` | – | |
+| `ref` | `Ref<HTMLDivElement>` | – | |
+
+Also takes the other props of `<div>`, except `children`.
+
+Types: [`LineItem`](#lineitem-type), [`LineItemsSummary`](#lineitemssummary-type), [`LineItemsCatalogueEntry`](#lineitemscatalogueentry-type), [`LineItemErrors`](#lineitemerrors-type), [`LineItemsLabels`](#lineitemslabels-type).
+
+### LineItem (type)
+
+One line of an invoice or an order. `quantity` and `rate` are numbers, `rate` in units.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | **required** | Identifies the line across edits and removals: the key of its row and of its `errors`. |
+| `item` | `string` | **required** | What is sold: free text, or the label of a catalogue entry. |
+| `quantity` | `number` | **required** | |
+| `rate` | `number` | **required** | Price of one unit, in units of the currency (`24.5`, not 2450 cents). |
+
+### LineItemsSummary (type)
+
+What the lines add up to: given to a page that draws the total itself.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `subtotal` | `number` | **required** | The sum of the amounts shown, each rounded to the minor unit of the currency. |
+
+### LineItemsCatalogueEntry (type)
+
+An entry of the catalogue the item field suggests.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | **required** | What the line says once picked, and what the field suggests. Keep the labels unique. |
+| `rate` | `number` | – | Unit price, in units of the currency: shown in the list, and copied to the line when picked. |
+
+### LineItemErrors (type)
+
+Error messages of one line, by cell. A cell with a message is marked invalid and describes it.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `item` | `string` | – | |
+| `quantity` | `string` | – | |
+| `rate` | `string` | – | |
+
+### LineItemsLabels (type)
+
+The words of the editor, for another language. Every one has an English default.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `item` | `string` | `'Item'` | Column titles, and the names of the fields ("Quantity, line 2"). |
+| `quantity` | `string` | `'Quantity'` | |
+| `rate` | `string` | `'Rate'` | |
+| `amount` | `string` | `'Amount'` | |
+| `itemPlaceholder` | `string` | – | Placeholder of the item field, whatever the editor holds: it wins over `selectItem` and `describeItem`. |
+| `selectItem` | `string` | `'Select or type an item'` | Placeholder of the item field when there is a catalogue. Default `Select or type an item`. |
+| `describeItem` | `string` | `'Describe the item'` | Placeholder of the item field when there is none. Default `Describe the item`. |
+| `add` | `string` | `'Add line'` | |
+| `subtotal` | `string` | `'Subtotal'` | The row of the default totals block. |
+| `emptyTitle` | `string` | `'No lines yet'` | |
+| `emptyDescription` | `string` | `'Add the first item to start the total.'` | |
+| `line` | `(n: number) => string` | – | The title of a line in the stacked layout. |
+| `fieldName` | `(column: string, n: number) => string` | – | The name of the field of `column` on line `n`. |
+| `remove` | `(n: number, item: string) => string` | – | The name of the remove button of line `n`, whose item is `item` (possibly empty). |
+| `added` | `(n: number, count: number) => string` | – | Announced once line `n` is added, with the number of lines now. |
+| `removed` | `(n: number, count: number) => string` | – | Announced once line `n` is removed, with the number of lines left. |
+| `subtotalAnnouncement` | `(amount: string) => string` | – | Announced when a cell is committed and the subtotal changed. `amount` is written. |
+
+## MarkStylePicker
+
+A field that shows how a NodeGrid mark looks (a color, a fill, a shape) and
+opens a panel to change it. Made for an app's settings page, one picker per state of a map: a
+picked style spreads into a state as it is, `{ id: 'mixed', label: 'Mixed', ...style }`.
+
+The trigger is drawn with the field recipe, so it lines up with the other fields of a FormRow.
+It holds the mark as NodeGrid draws it and the style in words ("Teal, half, square"), so the
+field reads without the color; its name is the field's label, then those words. The panel is a
+dialog with three radio groups, each one tab stop with the arrow keys inside: the colors (the
+meaning colors on a line, the category colors on the next), the fills drawn in the current color
+and shape, the shapes drawn in the current color and fill. A pick sets the value at once and the
+panel stays open; Escape, a click outside or the focus leaving it closes it.
+
+`intents`, `fills` and `shapes` restrict the options. A value outside them is still shown on
+the trigger, no option of that part is checked, and development builds warn once.
+
+```tsx
+import { MarkStylePicker } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Mark Style Picker in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-mark-style-picker--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | – | |
+| `aria-label` | `string` | – | |
+| `aria-labelledby` | `string` | – | |
+| `aria-describedby` | `string` | – | |
+| `value` | `MarkStyle` | – | |
+| `defaultValue` | `MarkStyle` | `{ intent: 'neutral', fill: 'solid', shape: 'square' }` | Default `{ intent: 'neutral', fill: 'solid', shape: 'square' }`. |
+| `onChange` | `(style: MarkStyle) => void` | – | Called with the whole style each time one of its parts is picked. |
+| `open` | `boolean` | – | Whether the panel is open, when controlled. |
+| `defaultOpen` | `boolean` | `false` | |
+| `onOpenChange` | `(open: boolean) => void` | – | |
+| `intents` | `readonly NodeGridIntent[]` | – | The colors offered. The meaning colors always come first, on a line of their own, then the category colors; each line keeps the order given here. Default: all ten. |
+| `fills` | `readonly NodeGridFill[]` | `['solid', 'hatched', 'half', 'hollow', 'dashed']` | The fills offered, in this order. Default: all five. |
+| `shapes` | `readonly NodeGridMark[]` | `['square', 'diamond', 'circle']` | The shapes offered, in this order. Default: all three. |
+| `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | As every field. Default `md`. |
+| `disabled` | `boolean` | `false` | |
+| `labels` | `Partial<MarkStylePickerLabels>` | – | |
+| `className` | `string` | – | |
+| `ref` | `Ref<HTMLButtonElement>` | – | Ref to the trigger button. |
+
+Types: [`MarkStyle`](#markstyle-type), [`NodeGridIntent`](#nodegridintent-type), [`NodeGridFill`](#nodegridfill-type), [`MarkStylePickerLabels`](#markstylepickerlabels-type), [`NodeGridMark`](monitoring.md#nodegridmark-type).
+
+### MarkStyle (type)
+
+How a mark looks: the part of a `NodeGridState` that is not its id or its label.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `intent` | `'neutral'`, `'info'`, `'success'`, `'warning'`, `'danger'`, `'teal'`, `'violet'`, `'orange'`, `'pink'`, `'indigo'` | **required** | |
+| `fill` | `'solid'`, `'hatched'`, `'half'`, `'hollow'`, `'dashed'` | **required** | |
+| `shape` | `'square'`, `'diamond'`, `'circle'` | **required** | |
+
+### NodeGridIntent (type)
+
+The color of a state or a marker: a meaning from `Intent`, or one of five category colors that
+carry none: `teal`, `violet`, `orange`, `pink`, `indigo`. `brand` is left out: the accent can be
+red, green or amber, and a state in it would pass for a status.
+
+```ts
+type NodeGridIntent = 'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'teal' | 'violet' | 'orange' | 'pink' | 'indigo';
+```
+
+### NodeGridFill (type)
+
+How a mark is filled: with its color, with stripes of it, its lower half, or not at all, inside a
+border of it, solid (`hollow`) or dashed (`dashed`). A dashed square and a dashed circle are
+smaller; a dashed diamond keeps the same 10px side, without its corners.
+
+```ts
+type NodeGridFill = 'solid' | 'hatched' | 'half' | 'hollow' | 'dashed';
+```
+
+### MarkStylePickerLabels (type)
+
+What MarkStylePicker writes: its name, the headings of its panel and the words of a style.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | `'Mark style'` | Name of the field when neither a FormRow nor the host names it. Default `Mark style`. |
+| `color` | `string` | `'Color'` | Heading of the colors. Default `Color`. |
+| `statusColors` | `string` | `'Status colors'` | Heading of the line of the meaning colors. Default `Status colors`. |
+| `categoryColors` | `string` | `'Categories'` | Heading of the line of the category colors. Default `Categories`. |
+| `fill` | `string` | `'Fill'` | Heading of the fills. Default `Fill`. |
+| `shape` | `string` | `'Shape'` | Heading of the shapes. Default `Shape`. |
+| `intents` | `Record<NodeGridIntent, string>` | `{ success: 'Green', warning: 'Amber', danger: 'Red', info: 'Blue', neutral: 'Gray', teal: 'Teal', violet: 'Violet', orange: 'Orange', pink: 'Pink', indigo: 'Indigo' }` | Each color, named by its hue and not by its meaning: a host gives Idle the green of `success`, and "Success" would mislead. Default `Green`, `Amber`, `Red`, `Blue`, `Gray`, `Teal`, `Violet`, `Orange`, `Pink`, `Indigo`. |
+| `fills` | `Record<NodeGridFill, string>` | `{ solid: 'Solid', hatched: 'Hatched', half: 'Half', hollow: 'Hollow', dashed: 'Dashed' }` | Each fill. Default `Solid`, `Hatched`, `Half`, `Hollow`, `Dashed`. |
+| `shapes` | `Record<NodeGridMark, string>` | `{ square: 'Square', diamond: 'Diamond', circle: 'Circle' }` | Each shape. Default `Square`, `Diamond`, `Circle`. |
+| `value` | `(color: string, fill: string, shape: string) => string` | `Teal, half, square` | The style in words, on the trigger and in its name, given the three words above. A part with no word (a color of a later version, a key the labels leave out) comes as its key. Default `Teal, half, square`. |
+
+## MultiSelect
+
+A `Combobox` that holds several values. The chosen ones are removable `Tag`s
+in the field, all visible, wrapping onto more lines as they come; the input after them filters
+the list. The list stays open after a pick, a checkbox marks the chosen options, and Backspace
+in an empty input removes the last value.
+
+```tsx
+import { MultiSelect } from '@sckyzo/cosmos-react';
+```
+
+[Forms/MultiSelect in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-multiselect--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `ReactNode` | – | |
+| `labelHidden` | `boolean` | `false` | Keeps the label for assistive technology only: the label and the count row leave the layout, so the field's top edge is the component's, for a toolbar where it lines up with buttons. |
+| `value` | `string[]` | – | Chosen option values, when controlled. |
+| `defaultValue` | `string[]` | `[]` | Initial option values, when uncontrolled. None chosen when omitted. |
+| `onChange` | `(values: string[]) => void` | – | Called with the whole list of chosen values after a pick or a removal. |
+| `options` | `MultiSelectOption[]` | **required** | |
+| `placeholder` | `string` | – | |
+| `labels` | `Partial<MultiSelectLabels>` | – | The texts it writes, over `LabelsProvider`'s `multiSelect` and the English defaults. |
+| `maxItems` | `number` | – | The most values that can be chosen: the other options are then unavailable. No limit when omitted. |
+| `disabled` | `boolean` | `false` | Disable the field: the tags cannot be removed and the list does not open. |
+| `helperText` | `string` | – | Helper text under the field. |
+| `error` | `string` | – | Error message — replaces helperText when set. |
+| `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size, aligned on Button's. Default `md`. |
+| `required` | `boolean` | – | Marks the field required: an asterisk after the label and `aria-required` on the input. |
+| `className` | `string` | – | |
+| `ref` | `Ref<HTMLInputElement>` | – | Ref to the `<input role="combobox">`, not to the toggle button. |
+| `open` | `boolean` | – | Open state of the list, when controlled. |
+| `defaultOpen` | `boolean` | `false` | Initial open state, when uncontrolled. Default `false`. |
+| `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
+
+Types: [`MultiSelectOption`](#multiselectoption-type), [`MultiSelectLabels`](#multiselectlabels-type).
+
+### MultiSelectOption (type)
+
+An option of a `MultiSelect`: the shape of a `Combobox` option.
+
+```ts
+type MultiSelectOption = ComboboxOption;
+```
+
+### MultiSelectLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `empty` | `string` | `'No matches found.'` | The line the open list shows when no option matches the typed text. Default `No matches found.` |
+| `toggle` | `string` | `'Toggle options'` | Name of the button that opens and closes the list. Default `Toggle options`. |
+| `none` | `string` | `'None selected'` | The count while nothing is chosen. Default `None selected`. |
+| `selected` | `(count: number) => string` | `2 selected` | The count. Default `2 selected`. |
+| `selectedOfMax` | `(count: number, max: number) => string` | `2 of 5 selected` | The count with `maxItems`. Default `2 of 5 selected`. |
+| `added` | `(label: string, count: number) => string` | `Admin added, 2 selected` | Announced once an option is chosen, with the number chosen now. Default `Admin added, 2 selected`. |
+| `removed` | `(label: string, count: number) => string` | `Admin removed, 1 selected` | Announced once an option is removed, with the number chosen now. Default `Admin removed, 1 selected`. |
+
+## NumberInput
+
+Number field with step buttons. Replaces native
+`<input type="number">` spinners for cross-browser consistency. `controls`
+picks the layout: `−` / `+` on the outside edges (`sides`, the default) or
+stacked ↑ / ↓ arrows embedded inside the right edge (`stacked`).
+
+Typing can pass through an empty field or a value outside `min`…`max`;
+only valid values reach `onChange`, and leaving the field, or Enter, clamps.
+
+```tsx
+import { NumberInput } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Number Input in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-number-input--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | – | |
+| `aria-label` | `string` | – | |
+| `aria-labelledby` | `string` | – | |
+| `aria-describedby` | `string` | – | |
+| `name` | `string` | – | |
+| `value` | `number` | – | Value, when controlled. |
+| `defaultValue` | `number` | `0`\* | Initial value, when uncontrolled. Default `0`, brought within `min`…`max`. |
+| `onChange` | `(v: number) => void` | – | |
+| `min` | `number` | `-Infinity` | |
+| `max` | `number` | `Infinity` | |
+| `step` | `number` | `1` | |
+| `integer` | `boolean` | `false` | A whole-number field. Only a whole number reaches `onChange` while typing ("1.5" does not); leaving the field or pressing Enter rounds a decimal to the nearest whole number, then clamps it to `min`…`max`. The input takes `inputMode="numeric"`. `step` stays yours: give a whole one. |
+| `unit` | `string` | – | Text after the value, inside the border: `s`, `ms`, `kg`. |
+| `prefix` | `ReactNode` | – | Text before the value, inside the border, as `unit` follows it: a currency sign (`$`, `€`), a protocol. It sits on the start edge, so it moves to the right in right to left. |
+| `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size, aligned on Button's. Default `md`. |
+| `required` | `boolean` | – | Sets `aria-required` on the input. It has no label of its own to carry an asterisk. |
+| `error` | `boolean` | `false` | Marks the field invalid: a red border and `aria-invalid`. It carries no message: write it under the field and point `aria-describedby` at it. |
+| `controls` | `'sides'`, `'stacked'`, `'none'` | `'sides'` | Where the step buttons sit. `sides` (default): `−` / `+` on the outer edges, centered text. `stacked`: ↑ / ↓ arrows stacked in a column inside the end edge, start-aligned text: the compact form for settings panels. `none`: no button, start-aligned text, for a price or an amount where a step of one means nothing; the arrow keys of the field still step. |
+| `width` | `string` | `'w-20'` | Tailwind width class for the inner input — default `w-20`. The buttons, the prefix and the unit come on top of it, so two fields with the same `width` and different units differ in width: use `controlWidth` to line fields up. |
+| `controlWidth` | `string` | – | Tailwind width class for the whole control, buttons, prefix and unit included (`w-40`): the input takes what they leave, and `width` is not read. Fields with the same `controlWidth` line up whatever their unit. Default none: the control sizes to its content. `fullWidth` wins over it. |
+| `fullWidth` | `boolean` | `false` | Stretch the whole control to fill its parent (`flex w-full`). Default `false` — the control sizes to its content (buttons + input width + unit). Use `fullWidth` for form grids where the column should be filled. |
+| `labels` | `Partial<NumberInputLabels>` | – | The texts it writes (the step buttons), over `LabelsProvider`'s `numberInput` and the English defaults. |
+| `disabled` | `boolean` | `false` | |
+| `className` | `string` | – | |
+| `ref` | `Ref<HTMLInputElement>` | – | Ref to the number `<input>`, not to the step buttons. |
+
+Types: [`NumberInputLabels`](#numberinputlabels-type).
+
+### NumberInputLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `increase` | `string` | `'Increase'` | Name of the button that adds a step. Default `Increase`. |
+| `decrease` | `string` | `'Decrease'` | Name of the button that takes a step off. Default `Decrease`. |
+
+## OtpInput
+
+```tsx
+import { OtpInput } from '@sckyzo/cosmos-react';
+```
+
+[Forms/OTP Input in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-otp-input--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `length` | `number` | `6` | Number of cells. Default 6. |
+| `value` | `string` | – | Current value, when controlled. Length should be ≤ `length`. |
+| `defaultValue` | `string` | `''` | Initial value, when uncontrolled. Default empty. |
+| `onChange` | `(value: string) => void` | – | |
+| `onComplete` | `(value: string) => void` | – | Fired when the user reaches `length` characters. |
+| `disabled` | `boolean` | `false` | |
+| `error` | `boolean` | `false` | Red border on every cell. Wins over `success`. |
+| `success` | `boolean` | `false` | Green border on every cell, once the code is accepted. No tint, as `error` has none. The component has no message of its own: write "Code verified" next to it. |
+| `alphanumeric` | `boolean` | `false` | Allow letters in addition to digits. Default `false` (digits only). |
+| `mask` | `boolean` | `false` | Render each filled cell as a `•` instead of the actual character. |
+| `autoFocus` | `boolean` | `false` | |
+| `name` | `string` | – | Hidden input `name` for native form submission. |
+| `className` | `string` | – | |
+| `ariaLabel` | `string` | `labels.code`\* | Name of the group of cells. Default `labels.code`, "Verification code". |
+| `labels` | `Partial<OtpInputLabels>` | – | The texts it writes, over `LabelsProvider`'s `otpInput` and the English defaults. |
+| `ref` | `Ref<HTMLInputElement>` | – | Ref to the first cell's `<input>`, where focus belongs on a validation error. The other cells are not exposed. |
+
+Types: [`OtpInputLabels`](#otpinputlabels-type).
+
+### OtpInputLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `code` | `string` | `'Verification code'` | Name of the group of cells when the host gives no `ariaLabel`. Default `Verification code`. |
+| `digit` | `(name: string, n: number) => string` | `Verification code digit 2` | Name of one cell, from the name of the group and its place (`n`, from 1). Default `Verification code digit 2`. |
+
+## PasswordInput
+
+```tsx
+import { PasswordInput } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Password Input in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-password-input--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `prefix` | `ReactNode` | – | Attached prefix addon (e.g. `https://`, `€`, `@`). Renders as a bordered group. |
+| `label` | `ReactNode` | – | The field's name, above it. A node sets part of it apart ("Type **17** to confirm"); its text is the field's accessible name, so keep the spaces between its parts in the text. |
+| `size` | `'sm'`, `'md'`, `'lg'` | `'md'`\* | Height and text size, aligned on Button's. Default `md`. Replaces the native `size` attribute (a character count), which is omitted from the props. |
+| `description` | `string` | – | A hint under the field. It stays when there is an error or a success message, above it. |
+| `success` | `string` | – | Message shown once the value is valid (a free username, an accepted code): a green border and message, and a check icon on the end edge, which `endSlot` replaces. The message is linked as the description, after the `description`, and announced politely when it appears. `error` wins when both are set. |
+| `error` | `string` | – | The error, under the description: a red border and message, and `aria-invalid`. |
+| `readOnly` | `boolean` | – | Shows a value that can't be edited: a muted surface instead of the white one. Unlike `disabled`, the field stays focusable and is submitted. |
+| `required` | `boolean` | – | Marks the field required: an asterisk after the label, `required` and `aria-required` on the input. |
+| `errorIcon` | `boolean` | `false`\* | Draws an alert icon on the end edge while `error` is set, so the state doesn't rest on the border color alone. Default `false`. Ignored when `endSlot` is set. |
+| `suffix` | `ReactNode` | – | Attached suffix addon (e.g. `.com`, `kg`). Renders as a bordered group. |
+| `helpText` | `string` | – | Tooltip text shown next to the label (uses TooltipHelp). |
+| `labels` | `Partial<PasswordInputLabels>` | – | The texts it writes, over `LabelsProvider`'s `passwordInput` and the English defaults. |
+| `ref` | `Ref<HTMLInputElement>` | – | |
+| `disabled` | `boolean` | – | |
+| `autoComplete` | `HTMLInputAutoCompleteAttribute` | `'current-password'` | |
+
+Also takes the other props of `<input>`, except `type`.
+
+Types: [`PasswordInputLabels`](#passwordinputlabels-type).
+
+### PasswordInputLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `show` | `string` | `'Show password'` | Name of the button that shows the password. Default `Show password`. |
+| `hide` | `string` | `'Hide password'` | Name of the button that hides it again. Default `Hide password`. |
+
+## PasswordPolicyChecker
+
+```tsx
+import { PasswordPolicyChecker } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Password Policy Checker in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-password-policy-checker--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `rules` | `PasswordRule[]` | **required** | |
+| `title` | `string \| null` | `labels.title`\* | Title shown above the rules list. Default `labels.title`. Pass `null` to hide it. |
+| `labels` | `Partial<PasswordPolicyLabels>` | – | The texts it writes, over `LabelsProvider`'s `passwordPolicyChecker` and the English defaults: the title, the line for no rule, and the words said after each rule's label for a screen reader only ("At least 12 characters, not met"), since the tick and the cross are drawn. |
+| `className` | `string` | – | |
+
+Types: [`PasswordRule`](#passwordrule-type), [`PasswordPolicyLabels`](#passwordpolicylabels-type).
+
+### PasswordRule (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | **required** | |
+| `ok` | `boolean` | **required** | |
+
+### PasswordPolicyLabels (type)
+
+What a screen reader hears after each rule, since the tick and the cross are drawn.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` | `'Password requirements'` | The title above the rules when the host gives no `title`. Default `Password requirements`. |
+| `empty` | `string` | `'No requirements defined.'` | The line shown when there is no rule. Default `No requirements defined.` |
+| `met` | `string` | `'met'` | Said after a rule that holds, for a screen reader only. Default `met`. |
+| `notMet` | `string` | `'not met'` | Said after a rule that does not hold, for a screen reader only. Default `not met`. |
+| `minLength` | `string` | `'At least 12 characters'` | The first rule of `defaultPasswordRules`. Default `At least 12 characters`. |
+| `uppercase` | `string` | `'One uppercase letter'` | The second rule of `defaultPasswordRules`. Default `One uppercase letter`. |
+| `lowercase` | `string` | `'One lowercase letter'` | The third rule of `defaultPasswordRules`. Default `One lowercase letter`. |
+| `number` | `string` | `'One number'` | The fourth rule of `defaultPasswordRules`. Default `One number`. |
+| `symbol` | `string` | `'One symbol'` | The fifth rule of `defaultPasswordRules`. Default `One symbol`. |
+
+## PasswordStrengthMeter
+
+A strength gauge for a password field: the level in words, and a bar of four slots with as many
+lit as the score. A slot fills from the start edge when the score reaches it and empties when it
+falls back, the colour fading as the level changes, in 300 ms; nothing moves with reduced motion.
+It draws what the page works out and bundles no estimator.
+
+The bar is decoration (`aria-hidden`); the text says the level. A polite status announces a new
+level once the score has held for 800 ms, so a screen reader is not read to on every key, and
+says nothing when the meter first shows.
+
+```tsx
+import { PasswordStrengthMeter } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Password Strength Meter in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-password-strength-meter--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `score` | `number` | **required** | How strong the password is, from 0 to 4 (zxcvbn's scale). Cosmos bundles no estimator: the page works the score out. A value outside the range is held to it and rounded. |
+| `id` | `string` | – | Id of the visible text ("Password strength: Fair"). Point the field's `aria-describedby` at it so the level is read when the field gets focus. Generated when omitted. |
+| `labels` | `Partial<PasswordStrengthLabels>` | – | The texts it writes, over `LabelsProvider`'s `passwordStrengthMeter` and the English defaults. |
+| `className` | `string` | – | |
+
+Types: [`PasswordStrengthLabels`](#passwordstrengthlabels-type), [`PasswordStrengthLevels`](#passwordstrengthlevels-type).
+
+### PasswordStrengthLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | `string` | `'Password strength'` | The words before the level, in the visible text and in the announcement. Default `Password strength`. |
+| `levels` | `PasswordStrengthLevels` | `['Very weak', 'Weak', 'Fair', 'Good', 'Strong']` | The level for each score, 0 to 4, from the weakest. Default `Very weak`, `Weak`, `Fair`, `Good`, `Strong`. |
+| `separator` | `string` | `': '` | What goes between the words and the level, in the text and the announcement. Default `: `. |
+
+### PasswordStrengthLevels (type)
+
+The five levels a score of 0 to 4 stands for, from the weakest.
+
+```ts
+type PasswordStrengthLevels = readonly [string, string, string, string, string];
+```
+
+## PermissionGrid
+
+Permissions grouped by area down the side, actions or roles across the top, a
+checkbox in each cell: the editor of a role, or the matrix of roles against permissions.
+
+There is a box per row (first column), per column (header), per group (its header row) and one
+for the whole grid (the corner). Each shows `indeterminate` when it covers some granted cells
+and not all, and a click on a mixed box grants everything, then clears. Cells that do not apply
+to a row, and cells that are read-only, are left out of every box and of the counts.
+
+It is a `role="grid"`, not a table of checkboxes: one Tab stop, then arrows, Home and End,
+Ctrl+Home and Ctrl+End move between cells (and Space toggles the box in focus). After a box
+that selects several cells, a polite status says how many permissions are granted; a single
+cell says nothing. The header row and the first column stay in view while the grid scrolls,
+also at 375px, where it scrolls inside its own frame.
+
+```tsx
+import { PermissionGrid } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Permission Grid in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-permission-grid--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `groups` | `PermissionGridGroup[]` | **required** | The permissions, grouped by area: a header row per group, then one row per permission. Row ids are unique across the whole grid, group ids among the groups. |
+| `columns` | `PermissionGridColumn[]` | **required** | What the permissions are granted for: actions (view, edit, delete) or roles. |
+| `value` | `string[]` | – | The granted cells, as `cellKey(rowId, columnId)` keys: the row id, a colon and the column id (a colon or a backslash in a column id is escaped: build the keys with `cellKey`). With `defaultValue` and `onChange(value)`, as for every control. Keys the grid does not own (a read-only column's grants, a cell that does not apply) are kept as they are. |
+| `defaultValue` | `string[]` | – | |
+| `onChange` | `(value: string[]) => void` | – | |
+| `readOnly` | `boolean` | `false` | Nobody can change anything: every cell shows what is granted as an icon, with a text for the screen reader, and no box is drawn. A single column is read-only with `column.readOnly`. |
+| `error` | `string` | – | What is wrong ("Grant at least one permission"), written under the grid and read with it. |
+| `labels` | `Partial<PermissionGridLabels>` | – | Replaces the texts the grid writes itself, e.g. for another language. |
+| `ariaLabel` | `string` | **required** | Accessible name of the grid. |
+| `maxHeight` | `number \| string` | – | Height past which the grid scrolls vertically, its header row staying in view. The grid always scrolls sideways in its own box when the columns do not fit, its first column staying in view. |
+| `className` | `string` | – | |
+
+Types: [`PermissionGridGroup`](#permissiongridgroup-type), [`PermissionGridColumn`](#permissiongridcolumn-type), [`PermissionGridLabels`](#permissiongridlabels-type), [`PermissionGridRow`](#permissiongridrow-type).
+
+### PermissionGridGroup (type)
+
+An area of permissions: a header row over its permissions.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | **required** | Unique among the groups: two groups with one id share their box and their count. |
+| `label` | `string` | **required** | |
+| `rows` | `PermissionGridRow[]` | **required** | |
+
+### PermissionGridColumn (type)
+
+A column: an action (view, edit…) or a role.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | **required** | Unique among the columns. |
+| `label` | `string` | **required** | Names the column, and is read as part of the name of each of its cells. |
+| `readOnly` | `boolean` | – | A column nobody can edit, such as a built-in role. Its cells show what is granted as an icon and a text for the screen reader, and its box in the header is left out. |
+
+### PermissionGridLabels (type)
+
+Every text the grid writes itself, to translate or reword.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `rowHeader` | `string` | `'Permission'` | The header over the first column. Default `Permission`. |
+| `selectAll` | `string` | `'Select all'` | Name of the box in the corner, which selects every cell. Default `Select all`. |
+| `selectAllFor` | `(label: string) => string` | `Select all for <label>` | Name of the box of a row, a column or a group. Default `Select all for <label>`. |
+| `cell` | `(row: string, column: string) => string` | `<row>, <column>` | Name of the box of one cell. Default `<row>, <column>`, e.g. `Edit invoices, Admin`. |
+| `readOnlyCell` | `(cell: string, granted: boolean) => string` | `<cell>: granted, read-only` | What a read-only cell says, in place of a box. Default `<cell>: granted, read-only`. |
+| `notApplicable` | `(cell: string) => string` | `<cell>: not applicable` | What an empty cell, a column the row does not apply to, says. Default `<cell>: not applicable`. |
+| `readOnlyColumn` | `string` | `'Read-only'` | Read after the name of a read-only column. Default `Read-only`. |
+| `summary` | `(granted: number, total: number) => string` | `8 of 26 permissions granted` | Announced after a box that selects several cells. Default `8 of 26 permissions granted`. |
+
+### PermissionGridRow (type)
+
+A permission: one row of the grid.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | **required** | Unique in the whole grid, across every group: two rows with one id share their cells. |
+| `label` | `string` | **required** | Names the row, and is read as part of the name of each of its cells. |
+| `columns` | `string[]` | – | The ids of the columns this permission applies to. A column that is not listed has an empty cell that no one can grant, and that no count includes. Omitted: every column. |
+
+## PhoneInput
+
+A country picker joined to the number field, in one border with one focus ring. The
+country shows its flag (decorative: the ISO code carries the meaning), ISO code and calling
+code; its list searches by name, ISO code or calling code. Typing a number that starts with `+`
+and a known calling code switches the country; picking a country keeps the digits typed. The
+value is the E.164 number. The check is light (digits only, 4 to 15): `format` and `validate`
+let a host plug real per-country rules in.
+
+```tsx
+import { PhoneInput } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Phone Input in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-phone-input--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | – | |
+| `aria-label` | `string` | – | |
+| `aria-labelledby` | `string` | – | |
+| `aria-describedby` | `string` | – | |
+| `label` | `string` | – | |
+| `description` | `string` | – | Helper text under the field. It stays when there is an error, above it. |
+| `error` | `string` | – | Error message, under `description`. It wins over the one shown for an invalid number. |
+| `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size, aligned on Button's. Default `md`. |
+| `required` | `boolean` | – | Marks the field required: an asterisk after the label, `required` and `aria-required` on the number. |
+| `value` | `string` | – | The number in E.164 (`+33612345678`), or `''` for none, when controlled. A number that is not valid yet is reported as `''`. |
+| `defaultValue` | `string` | `''` | Initial number, when uncontrolled. |
+| `onChange` | `(value: string) => void` | – | Called with the E.164 number once it is valid, and with `''` while it is empty or not valid. |
+| `defaultCountry` | `string` | `'US'` | ISO 3166-1 alpha-2 code of the country selected until a number or the user says otherwise. Default `US` (the first of `countries` when it is not in that list). |
+| `countries` | `string[]` | – | The countries the list offers, as ISO 3166-1 alpha-2 codes. Every country when omitted. |
+| `format` | `(country: string, national: string) => string` | – | Formats the national digits as the user types (`libphonenumber-js`'s `AsYouType`, say). The field then shows what it returns for the digits typed; the caret is the host's concern. |
+| `validate` | `(value: string) => string \| undefined` | – | Checks a number the light rule (4 or more digits, 15 at most with the country code) accepted: return the message to show when it is not valid, nothing when it is. A number it rejects is reported as `''`. |
+| `placeholder` | `string` | – | |
+| `labels` | `Partial<PhoneInputLabels>` | – | The texts it writes, over `LabelsProvider`'s `phoneInput` and the English defaults. |
+| `disabled` | `boolean` | `false` | |
+| `className` | `string` | – | Merged on the wrapper. |
+| `ref` | `Ref<HTMLInputElement>` | – | Ref to the number `<input>`. |
+
+Types: [`PhoneInputLabels`](#phoneinputlabels-type).
+
+### PhoneInputLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `country` | `(name: string) => string` | `Country: France,` | Name of the country button, before its visible text; `name` is the country. Default `Country: France,`. |
+| `searchCountries` | `string` | `'Search countries'` | Name of the search field of the list. Default `Search countries`. |
+| `search` | `string` | `'Search'` | Placeholder of that search field. Default `Search`. |
+| `countries` | `string` | `'Countries'` | Name of the list of countries. Default `Countries`. |
+| `noMatches` | `string` | `'No matches found.'` | The line shown when no country matches. Default `No matches found.` |
+| `invalid` | `string` | `'Enter a phone number with 4 to 15 digits.'` | The error under a number that is left with too few or too many digits. Default `Enter a phone number with 4 to 15 digits.` |
+
+## Radio
+
+```tsx
+import { Radio } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Radio in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-radio--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `ReactNode` | – | |
+| `description` | `string` | – | A line under the label. It is the radio's description (`aria-describedby`), not part of its name: a disabled choice's reason ("c301 is not in maintenance.") is read after the choice. |
+| `onChange` | `(checked: boolean, e: ChangeEvent<HTMLInputElement>) => void` | – | Called with the next checked state (true when this radio becomes selected). |
+| `size` | `'sm'`, `'md'` | `'md'` | |
+| `className` | `string` | – | |
+| `defaultChecked` | `boolean` | – | |
+| `id` | `string` | – | |
+| `aria-describedby` | `string` | – | |
+| `aria-label` | `string` | – | |
+| `aria-labelledby` | `string` | – | |
+| `ref` | `Ref<HTMLInputElement>` | – | |
+| `disabled` | `boolean` | – | |
+| `checked` | `boolean` | – | |
+
+Also takes the other props of `<input>`, except `type` and `children`.
+
+## RadioGroup
+
+```tsx
+import { RadioGroup } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Radio in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-radio--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `legend` | `string` | – | |
+| `description` | `string` | – | |
+| `value` | `string` | – | |
+| `defaultValue` | `string` | – | |
+| `onChange` | `(value: string) => void` | – | |
+| `options` | `RadioGroupOption[]` | **required** | |
+| `orientation` | `'vertical'`, `'horizontal'` | `'vertical'` | |
+| `error` | `string` | – | |
+| `name` | `string` | – | Shared `name` for the radios (auto-generated via useId if omitted). |
+| `size` | `'sm'`, `'md'` | `'md'` | |
+| `className` | `string` | – | |
+
+Types: [`RadioGroupOption`](#radiogroupoption-type).
+
+### RadioGroupOption (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | **required** | |
+| `label` | `string` | **required** | |
+| `description` | `string` | – | |
+| `disabled` | `boolean` | – | |
+
+## Repeater
+
+A list of rows of the host's fields, each with a remove button, and an "Add" button
+under them: links of a menu, headers of a request, environment variables.
+
+The rows are controlled (`value`, `onChange`) or not (`defaultValue`), of any item type. "Add"
+appends `create()` and moves the focus to the first field of the new row. A removed row hands
+the focus to the remove button of the row that took its place, or of the new last row, or to
+"Add" when none is left, so a keyboard user keeps their place. Both are said in a live region.
+
+The row's fields are the host's: name them with the row's `label` ("Name, Wiki") so two rows
+don't read the same.
+
+```tsx
+<Repeater
+  value={links}
+  onChange={setLinks}
+  create={() => ({ name: '', url: 'https://' })}
+  rowLabel={(link, i) => link.name || `Link ${i + 1}`}
+  labels={{ add: 'Add a link', empty: 'No custom link' }}
+>
+  {(link, { label, update }) => (
+    <div className="flex gap-2">
+      <Input aria-label={`Name, ${label}`} value={link.name}
+        onChange={(e) => update({ ...link, name: e.target.value })} />
+      <Input aria-label={`URL, ${label}`} value={link.url}
+        onChange={(e) => update({ ...link, url: e.target.value })} />
+    </div>
+  )}
+</Repeater>
+```
+
+```tsx
+import { Repeater } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Repeater in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-repeater--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `T[]` | – | The rows, when controlled. An empty list is `[]`: only `undefined` means uncontrolled. |
+| `defaultValue` | `T[]` | – | The rows to start from, when uncontrolled. Default none: the empty state. |
+| `onChange` | `(items: T[]) => void` | – | Called with the rows after every change: an edit, a row added or removed. |
+| `create` | `() => T` | **required** | The item of a new row, called each time "Add" is clicked. |
+| `children` | `(item: T, row: RepeaterRow<T>) => ReactNode` | **required** | The fields of a row, for its item. The repeater adds the remove button after them. |
+| `rowLabel` | `(item: T, index: number) => string` | `Row 2`\* | The name of a row (a link's name), said by its remove button and its group. Default `Row 2`. |
+| `max` | `number` | – | The most rows: "Add" is disabled once they are there. Default no limit. |
+| `disabled` | `boolean` | `false` | Disables "Add" and every remove button. The fields are the host's to disable. |
+| `labels` | `Partial<RepeaterLabels>` | – | The texts it writes, over `LabelsProvider`'s `repeater` and the English defaults. |
+| `className` | `string` | – | |
+
+Types: [`RepeaterRow`](#repeaterrow-type), [`RepeaterLabels`](#repeaterlabels-type).
+
+### RepeaterRow (type)
+
+What the render function of a row gets, next to the row's item.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `index` | `number` | **required** | Where the row is, from 0. |
+| `label` | `string` | **required** | The row's name: `rowLabel`, or `Row 2`. Put it in the names of the row's fields. |
+| `update` | `(next: T \| ((current: T) => T)) => void` | **required** | Replaces the row's item, or updates it from the current one. |
+| `remove` | `() => void` | **required** | Removes the row, as its remove button does. |
+
+### RepeaterLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `add` | `string` | `'Add'` | The button that adds a row. Default `Add`. |
+| `row` | `(n: number) => string` | `Row 2` | The name of a row, by its number, when the host gives no `rowLabel`. Default `Row 2`. |
+| `remove` | `(row: string) => string` | `Remove Row 2` | Name of the remove button of a row, from the row's name. Default `Remove Row 2`, `Remove Wiki`. |
+| `empty` | `string` | `'Nothing added yet'` | What is shown while there is no row. Default `Nothing added yet`. |
+| `added` | `(row: string) => string` | `Row 3 added` | Said when a row is added, from its name. Default `Row 3 added`. |
+| `removed` | `(row: string, remaining: number) => string` | `Wiki removed, 2 left` | Said when a row is removed, from its name and how many are left. Default `Wiki removed, 2 left`. |
+| `maxReached` | `(max: number) => string` | `Up to 5` | Next to the add button once `max` rows are there. Default `Up to 5`. |
+
+## RichTextEditor
+
+A formatted text field, built on Tiptap: bold, italic, underline, strike, headings, lists,
+quote, code and code blocks, alignment, links, images, undo and redo, behind a toolbar, a bubble
+over the selection, or only keyboard shortcuts. Part of the `@sckyzo/cosmos-react/editor` entry,
+which needs the optional peer dependencies (`@tiptap/react`, `@tiptap/starter-kit`,
+`@tiptap/extensions`, `@tiptap/extension-text-align`, `@tiptap/extension-image`,
+`@tiptap/core`, `@tiptap/pm`).
+
+The schema holds paragraphs, headings (1 to 3), bullet and numbered lists, quotes, code blocks,
+hard breaks, images and the marks above: nothing else survives a paste or `value`, and no image
+comes in by paste or drop (the toolbar's field and the host's `value` are its ways in). Links go
+through `isSafeLinkUrl` (http(s), mailto, relative) and an image's source through `isHttpUrl`
+(http(s) only); alignment is `center` or `end`, written as `style="text-align: …"`. That is the
+editor's guarantee, not the server's: the HTML a host stores has to be sanitised again where it
+is read back.
+
+```tsx
+import { RichTextEditor } from '@sckyzo/cosmos-react/editor';
+```
+
+[Forms/Rich Text Editor in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-rich-text-editor--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `format` | `F` | `'html'` | What `value`, `defaultValue` and `onChange` carry. Default `html`. |
+| `value` | `RichTextValue<F>` | – | The content, when the host owns it. HTML is `''` when empty. |
+| `defaultValue` | `RichTextValue<F>` | – | The starting content, when the editor owns it. |
+| `onChange` | `(value: RichTextValue<F>) => void` | – | Called with the new content after every edit, in `format`. An empty document is `''` in HTML. |
+| `variant` | `'toolbar'`, `'bubble'`, `'minimal'` | `'toolbar'` | Default `toolbar`. |
+| `toolbar` | `readonly RichTextAction[]` | – | The buttons, in order. Default: all of `RICH_TEXT_ACTIONS` for `toolbar`, the inline marks and the link for `bubble`. Ignored by `minimal`. |
+| `labels` | `RichTextLabels` | – | Replaces any text the editor draws itself: the buttons, their tooltips and menus, the link and image fields. |
+| `label` | `string` | – | |
+| `description` | `string` | – | A hint under the editor. It stays when there is an error, above it. |
+| `error` | `string` | – | Message under the description, in red. The editable text is `aria-invalid` and described by it, after the description. |
+| `required` | `boolean` | – | Marks the field required: an asterisk after the label and `aria-required` on the text. |
+| `labelTrailing` | `ReactNode` | – | Slot rendered next to the label text (e.g. a TooltipHelp). |
+| `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Text size and padding, aligned on the other fields. Default `md`. |
+| `placeholder` | `string` | – | |
+| `readOnly` | `boolean` | `false` | The text can be selected and its links followed, not changed. The toolbar is hidden. |
+| `disabled` | `boolean` | `false` | Greyed out: the text and the buttons do nothing and are skipped by Tab. |
+| `maxLength` | `number` | – | Most characters of text (markup not counted), with a `<used> / <max>` counter. Typing stops at the limit and a paste is cut there. A `defaultValue` or first `value` over it is kept and flagged as invalid (`aria-invalid`, red counter) until it is cut below; a later `value` that puts the text over the limit is not loaded. |
+| `rows` | `number` | `4` | Minimum height, in lines of text. Default `4`. |
+| `autoFocus` | `boolean` | `false` | Focus the text, caret at the end, on mount. Default `false`. |
+| `id` | `string` | – | Id of the editable text. Default: generated. |
+| `name` | `string` | – | Posts the content with a native form: a hidden input of this name holds it (JSON as text). |
+| `aria-label` | `string` | – | Accessible name when there is no `label`. |
+| `className` | `string` | – | |
+
+Types: [`RichTextValue`](#richtextvalue-type), [`RichTextAction`](#richtextaction-type), [`RichTextLabels`](#richtextlabels-type), [`RichTextEditorLabels`](#richtexteditorlabels-type).
+
+### RichTextValue (type)
+
+```ts
+type RichTextValue<F extends RichTextFormat> = F extends 'json' ? JSONContent : string;
+```
+
+### RichTextAction (type)
+
+The buttons a toolbar can hold, in the order `RICH_TEXT_ACTIONS` lists them.
+
+```ts
+type RichTextAction = 'bold' | 'italic' | 'underline' | 'strike' | 'heading' | 'bulletList' | 'orderedList' | 'blockquote' | 'code' | 'codeBlock' | 'align' | 'link' | 'image' | 'undo' | 'redo';
+```
+
+### RichTextLabels (type)
+
+What a host gives `RichTextEditor`'s `labels`: any of the texts.
+
+```ts
+type RichTextLabels = Partial<RichTextEditorLabels>;
+```
+
+### RichTextEditorLabels (type)
+
+Every text the editor draws itself, so a host can translate it. The buttons are named by their
+action (`bold`, `heading`, `align`, `image`…) and the items of the heading and alignment menus
+by their choice (`paragraph`, `heading1`, `alignCenter`…).
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `toolbar` | `string` | `'Text formatting'` | Accessible name of the toolbar. Default `Text formatting`. |
+| `linkUrl` | `string` | `'Link URL'` | Accessible name of the field where a link's URL is typed. Default `Link URL`. |
+| `linkPlaceholder` | `string` | `'https://'` | Placeholder of that field. Default `https://`. |
+| `linkDialog` | `string` | `'Edit link'` | Accessible name of the link popover. Default `Edit link`. |
+| `linkApply` | `string` | `'Apply'` | Default `Apply`. |
+| `linkRemove` | `string` | `'Remove link'` | Default `Remove link`. |
+| `linkInvalid` | `string` | `'Enter an http(s), mailto or relative link.'` | Shown when the URL is refused. Default `Enter an http(s), mailto or relative link.` |
+| `imageDialog` | `string` | `'Image details'` | Accessible name of the image popover. Default `Image details`. |
+| `imageUrl` | `string` | `'Image URL'` | Label of the field where an image's URL is typed. Default `Image URL`. |
+| `imagePlaceholder` | `string` | `'https://'` | Placeholder of that field. Default `https://`. |
+| `imageAlt` | `string` | `'Description (alt text)'` | Label of the description field, the image's `alt`. Default `Description (alt text)`. |
+| `imageDecorative` | `string` | `'Decorative image, no description'` | Label of the box that marks an image as decorative. Default `Decorative image, no description`. |
+| `imageApply` | `string` | `'Apply'` | Default `Apply`. |
+| `imageInvalid` | `string` | `'Enter an http(s) image address.'` | Shown when the URL is refused. Default `Enter an http(s) image address.` |
+| `imageAltRequired` | `string` | `'Describe the image, or mark it decorative.'` | Shown when an image has no description and is not marked decorative. Default `Describe the image, or mark it decorative.` |
+| `align` | `string` | `'Text alignment'` | |
+| `blockquote` | `string` | `'Quote'` | |
+| `code` | `string` | `'Code'` | |
+| `link` | `string` | `'Link'` | |
+| `image` | `string` | `'Image'` | |
+| `underline` | `string` | `'Underline'` | |
+| `heading` | `string` | `'Heading'` | |
+| `codeBlock` | `string` | `'Code block'` | |
+| `bold` | `string` | `'Bold'` | |
+| `italic` | `string` | `'Italic'` | |
+| `strike` | `string` | `'Strikethrough'` | |
+| `bulletList` | `string` | `'Bulleted list'` | |
+| `orderedList` | `string` | `'Numbered list'` | |
+| `undo` | `string` | `'Undo'` | |
+| `redo` | `string` | `'Redo'` | |
+| `paragraph` | `string` | `'Paragraph'` | |
+| `heading1` | `string` | `'Heading 1'` | |
+| `heading2` | `string` | `'Heading 2'` | |
+| `heading3` | `string` | `'Heading 3'` | |
+| `alignStart` | `string` | `'Align start'` | |
+| `alignCenter` | `string` | `'Align center'` | |
+| `alignEnd` | `string` | `'Align end'` | |
+
+## SearchInput
+
+```tsx
+import { SearchInput } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Search Input in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-search-input--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | – | |
+| `aria-label` | `string` | – | |
+| `aria-labelledby` | `string` | – | |
+| `aria-describedby` | `string` | – | |
+| `name` | `string` | – | |
+| `value` | `string` | – | Text, when controlled. |
+| `defaultValue` | `string` | `''` | Initial text, when uncontrolled. Default empty. |
+| `onChange` | `(v: string) => void` | – | |
+| `placeholder` | `string` | `labels.placeholder`\* | What the field asks for. Default `labels.placeholder`, "Search…". |
+| `labels` | `Partial<SearchInputLabels>` | – | The texts it writes, over `LabelsProvider`'s `searchInput` and the English defaults. |
+| `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size, aligned on Button's. Default `md`. |
+| `required` | `boolean` | – | Sets `aria-required` on the input. It has no label of its own to carry an asterisk. |
+| `className` | `string` | – | |
+| `ref` | `Ref<HTMLInputElement>` | – | Ref to the text `<input>`. `data-*` attributes land on the same element. |
+
+Also takes `data-*` attributes.
+
+Types: [`SearchInputLabels`](#searchinputlabels-type).
+
+### SearchInputLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `placeholder` | `string` | `'Search…'` | The placeholder when the host gives none. Default `Search…` |
+
+## SegmentedControl
+
+```tsx
+import { SegmentedControl } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Segmented Control in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-segmented-control--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | – | |
+| `aria-label` | `string` | – | |
+| `aria-labelledby` | `string` | – | |
+| `aria-describedby` | `string` | – | |
+| `options` | `SegmentOption<T>[]` | **required** | |
+| `value` | `T` | – | Selected value, when controlled. |
+| `defaultValue` | `T` | – | Initial value, when uncontrolled. None selected when omitted. |
+| `onChange` | `(v: T) => void` | – | |
+| `appearance` | `'segments'`, `'pills'` | `'segments'` | `segments` (default) is a bordered row of joined segments. `pills` is a rounded track holding separate pills, the selected one filled with the accent. |
+| `size` | `'sm'`, `'md'` | `'md'` | Height and text size: `md` (default) or the more compact `sm`. |
+| `iconOnly` | `boolean` | `false` | Draws each option as its `icon` alone, in a square segment: a grid / list switch. The `label` stays the radio's accessible name, and shows as a tooltip on hover and keyboard focus (a visual one: it is not read again as the description). An option with no `icon` keeps its text and its `badge`. Default `false`. |
+| `icon` | `ElementType` | – | Icon shown in a cell before the first option, for the whole group. |
+| `fullWidth` | `boolean` | `false` | Stretch the group to fill its parent (`flex w-full`). Default `false`: the group sizes to its options. |
+| `narrow` | `'row'`, `'select'` | `'row'` | What the control is below `sm` (640px). `row` (default) keeps the row of options. `select` puts a `Select` in its place, with the same options, value and `onChange`, for a row too wide for a phone. The `Select` lists each option's `narrowLabel`, or its `label`, without its icon or badge, the group's `icon` is not drawn, and it shows an empty field while no option is selected. The switch is a CSS one (`max-sm:`), so a server render and the first frame agree. `className` goes to both; `ref` follows the one that shows; `id` stays on the row, hidden below `sm`. |
+| `className` | `string` | – | |
+| `ref` | `RefObject<HTMLButtonElement \| HTMLSelectElement \| null> \| RefCallback<HTMLButtonElement> \| null` | – | Ref to the segment `<button>` that is the group's tab stop: the selected one, or the first when none is. It follows the selection. With `narrow="select"`, the `<select>` below `sm`, where the row is hidden: it follows the width too. Type its ref object `HTMLButtonElement \| HTMLSelectElement` then, and the parameter of a callback, which gets the `<select>` too. |
+
+Types: [`SegmentOption`](#segmentoption-type).
+
+### SegmentOption (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | **required** | |
+| `value` | `T` | **required** | |
+| `icon` | `ElementType` | – | |
+| `badge` | `ReactNode` | – | A count or short text in a small pill after the label. It is part of the radio's accessible name ("Active 4"). Not shown on an option that shows its icon alone (`iconOnly` and an `icon`). |
+| `narrowLabel` | `string` | – | What the option says in the `Select` of `narrow="select"`, which shows text alone: put there what the badge or the icon tells, "Terrain (warning)". Default: the `label`. |
+| `disabled` | `boolean` | – | Offered but not available: drawn greyed out, `aria-disabled`, and never checked, by a click or an arrow key. It stays focusable, so an arrow key lands on it and the keyboard reaches its `disabledReason`; the next arrow moves on. |
+| `disabledReason` | `string` | – | Why a `disabled` option is not available, short: shown in a tooltip on hover and keyboard focus and read as the radio's description. Under `narrow="select"`, the select's option is disabled and the reason is not shown. |
+
+## Select
+
+Styled native `<select>`. `onChange` receives the native change
+event and `ref` the `<select>`, like any native field. `className` goes to
+the `<select>` itself.
+
+The open list belongs to the browser. Where the browser can draw it from CSS
+(`appearance: base-select`, Chromium for now) it takes the look of the
+Combobox list, with rows as tall as its own and a check mark on the picked
+one; everywhere else it stays the native list, and on a phone the native
+picker. For a list that looks the same in every browser, use `Combobox`.
+
+`label`, `description` and `error` are rendered around it and wired through
+`htmlFor` and `aria-describedby`. Without a `label`, it takes its name and
+description from the enclosing FormRow instead, like the other bare controls;
+a row description or an `aria-describedby` you pass is read after the
+`description` and the `error`, never in place of them.
+
+```tsx
+import { Select } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Select in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-select--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `required` | `boolean` | – | Marks the field required: an asterisk after the label, `required` and `aria-required` on the select. |
+| `options` | `SelectOption[]` | **required** | |
+| `label` | `string` | – | |
+| `description` | `string` | – | A hint under the field. It stays when there is an error or a success message, above it. |
+| `error` | `string` | – | The error, under the description: a red border and message, and `aria-invalid`. |
+| `success` | `string` | – | Message shown once the choice is valid: a green border and message, and a check icon beside the chevron. The message is linked as the description, after the `description`, and announced politely when it appears. `error` wins when both are set. |
+| `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size, aligned on Button's. Default `md`. Replaces the native `size` attribute (the number of visible rows), which is omitted from the props. |
+| `icon` | `ElementType` | – | Icon at the start of the field (lucide-react), as on Input. An option's own `icon` takes its place while that option is picked. |
+| `placeholder` | `string` | – | Hint shown while nothing is picked: a disabled option with an empty value, listed first. A Select without `value` or `defaultValue` starts on it; a controlled one shows it while `value` is `''`. |
+| `fullWidth` | `boolean` | `true` | Fill the width of the parent. Default `true`. `false` makes the control as wide as its widest option, inline with its siblings (a Select in a FormRow or a toolbar). |
+| `className` | `string` | – | |
+| `id` | `string` | – | |
+| `aria-describedby` | `string` | – | |
+| `aria-label` | `string` | – | |
+| `aria-labelledby` | `string` | – | |
+| `onChange` | `ChangeEventHandler<HTMLSelectElement, HTMLSelectElement>` | – | |
+| `ref` | `Ref<HTMLSelectElement>` | – | |
+
+Also takes the other props of `<select>`, except `children`.
+
+Types: [`SelectOption`](#selectoption-type).
+
+### SelectOption (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | **required** | |
+| `label` | `string` | **required** | |
+| `disabled` | `boolean` | – | |
+| `icon` | `ElementType` | – | Icon of the option (lucide-react). The closed field shows it at its start while the option is picked, in place of the Select's `icon`. In the open list it is drawn before the label where the browser draws that list from CSS (`appearance: base-select`, Chromium); the native list of other browsers shows the label alone. |
+
+## Slider
+
+A position on a scale, or a range of it with two handles. One `value`, whose shape picks
+the handles: a number draws one, a pair draws two. The handles move with the pointer, with touch
+and with the keyboard (arrows by `step`, Page Up and Page Down by ten, Home and End to the ends),
+and the two handles of a range can meet but never cross.
+
+The header shows the `label`, its `tooltip` and the current value; the end labels under the
+track show `min` and `max`, and `reference` points out one more value between them.
+`formatValue` writes all of them.
+
+```tsx
+import { Slider } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Slider in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-slider--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `SliderValue` | – | Value, when controlled. A number is one handle, a pair is a range. |
+| `defaultValue` | `SliderValue` | `min`\* | Initial value, when uncontrolled: a number for one handle, a pair for a range. Default `min` (one handle). |
+| `onChange` | `(value: SliderValue) => void` | – | Called with the value to move to, in the shape of the current one: a number for one handle, a pair `[minimum, maximum]` for a range. |
+| `min` | `number` | `0` | Lowest value. Default `0`. |
+| `max` | `number` | `100` | Highest value. Default `100`. |
+| `step` | `number` | `1` | What the arrow keys and the pointer snap to. Default `1`. |
+| `label` | `string` | – | Names the slider, at the start of the header row. The handles take it as their accessible name; a range names them with `labels.minimum` and `labels.maximum` ("\<label> minimum" and "\<label> maximum"). |
+| `tooltip` | `string` | – | A help text, shown by a `?` after the label (`TooltipHelp`), as on `FormRow`. |
+| `aria-label` | `string` | – | Names the handles when there is no visible `label`. It wins over `label` as the name. |
+| `formatValue` | `(value: number) => string` | – | Writes one number: the current value in the header (a range reads `$200 – $800`), the two end labels under the track, and the value a screen reader announces. Default: the number as it is. |
+| `intent` | `'brand'`, `'success'`, `'warning'`, `'danger'` | `'brand'` | Color of the filled part and of the handle's border. Default `brand`. |
+| `marks` | `boolean` | `false` | Draws a tick under the track at every `step`. A fine step makes a dense row of ticks: use it with a coarse one. |
+| `reference` | `number` | – | A value to point out under the track, such as the default a reset returns to: its tick and its label (`formatValue`) take the value's color, between the two end labels. A value off the scale is not drawn. |
+| `labels` | `Partial<SliderLabels>` | – | The texts it writes (the names of a range's two handles), over `LabelsProvider`'s `slider` and the English defaults. |
+| `disabled` | `boolean` | `false` | |
+| `className` | `string` | – | |
+
+Types: [`SliderValue`](#slidervalue-type), [`SliderLabels`](#sliderlabels-type).
+
+### SliderValue (type)
+
+A number draws one handle, a pair `[minimum, maximum]` draws two.
+
+```ts
+type SliderValue = number | [number, number];
+```
+
+### SliderLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `minimum` | `(name: string) => string` | `Price minimum` | Name of the first handle of a range slider, from the name of the slider. Default `Price minimum`. |
+| `maximum` | `(name: string) => string` | `Price maximum` | Name of the second handle of a range slider. Default `Price maximum`. |
+
+## TagInput
+
+Free-text tags. Each tag is a removable `Tag` in the field, wrapping onto more lines
+as they come, with a borderless input after them. Enter and comma (`separators`) turn the typed
+text into a tag, a pasted list adds each of its items, a text already added is skipped, and
+Backspace in an empty input removes the last tag. `suggestions` offer ready texts in a list,
+`validate` rejects the others, and a live region announces every addition and removal.
+
+```tsx
+import { TagInput } from '@sckyzo/cosmos-react';
+```
+
+[Forms/TagInput in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-taginput--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `ReactNode` | – | |
+| `value` | `string[]` | – | The tags, when controlled. |
+| `defaultValue` | `string[]` | `[]` | Initial tags, when uncontrolled. None when omitted. |
+| `onChange` | `(values: string[]) => void` | – | Called with the whole list of tags after one is added or removed. |
+| `onInputChange` | `(text: string) => void` | – | Called with the text being typed each time it changes, `''` when it becomes a tag or is cleared. For an app that must know a text was typed and not entered, such as a form about to be sent without it. |
+| `placeholder` | `string` | – | |
+| `suggestions` | `string[]` | – | Texts offered in a list under the field while typing; the ones already added are left out. |
+| `validate` | `(text: string) => boolean` | – | Called with the trimmed text of a tag about to be added. Return `false` to reject it: the field shows `invalidMessage`. A typed text stays in the input, and the message with it until the text changes. A pasted list stops there and is not kept in the input, nor is a suggestion: the message goes when the tags or the typed text change. |
+| `invalidMessage` | `string` | `labels.invalid`\* | Shown when `validate` rejects a text. Default `labels.invalid`, `"<text>" is not a valid tag.` |
+| `separators` | `string[]` | `['Enter', ',']` | The keys that add the typed text as a tag: `KeyboardEvent.key` values, so `Enter`, `Tab`, or a character such as `,`, `;` or a space. Default `['Enter', ',']`. A pasted text is split on the characters among them (and on line breaks when `Enter` is one). |
+| `maxTags` | `number` | – | The most tags the field holds. No limit when omitted. The count shows at the end of the helper line (`labels.count`, `3 / 5`), and `labels.limit` replaces it once the limit is reached. |
+| `disabled` | `boolean` | `false` | Disable the field: the tags cannot be removed. |
+| `helperText` | `string` | `labels.helper`\* | Helper text under the field. Default `labels.helper`, which names the `separators` ("Press Enter or comma to add a tag."). |
+| `labels` | `Partial<TagInputLabels>` | – | The texts it writes, over `LabelsProvider`'s `tagInput` and the English defaults. |
+| `error` | `string` | – | Error message, shown in place of the helper text and of `invalidMessage`. |
+| `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size, aligned on Button's. Default `md`. |
+| `required` | `boolean` | – | Marks the field required: an asterisk after the label and `aria-required` on the input. |
+| `className` | `string` | – | |
+| `ref` | `Ref<HTMLInputElement>` | – | Ref to the `<input>`. |
+| `open` | `boolean` | – | Open state of the suggestions, when controlled. |
+| `defaultOpen` | `boolean` | `false` | Initial open state of the suggestions, when uncontrolled. Default `false`. |
+| `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
+
+Types: [`TagInputLabels`](#taginputlabels-type).
+
+### TagInputLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `suggestions` | `string` | `'Suggestions'` | Name of the list of suggestions. Default `Suggestions`. |
+| `helper` | `(keys: string[]) => string` | `Press Enter or comma to add a tag.` | The helper line when the host gives no `helperText`: `keys` are the names of the `separators`, in order (`Enter`, `comma`…). Default `Press Enter or comma to add a tag.` |
+| `comma` | `string` | `'comma'` | The name of the comma key, in the helper line. Default `comma`. |
+| `semicolon` | `string` | `'semicolon'` | The name of the semicolon key, in the helper line. Default `semicolon`. |
+| `space` | `string` | `'space'` | The name of the space key, in the helper line. Default `space`. |
+| `invalid` | `(tag: string) => string` | `"abc" is not a valid tag.` | The error under the field when `validate` turns `tag` down and the host gives no `invalidMessage`. Default `"abc" is not a valid tag.` |
+| `count` | `(count: number, max: number) => string` | `3 / 5` | The count shown with `maxTags`. Default `3 / 5`. |
+| `limit` | `string` | `'Limit reached'` | Shown in place of the count once `maxTags` is reached. Default `Limit reached`. |
+| `tagCount` | `(count: number) => string` | `1 tag` | The count read with the field, without `maxTags`. Default `1 tag`, `3 tags`. |
+| `tagCountOfMax` | `(count: number, max: number) => string` | `3 of 5 tags` | The count read with the field, with `maxTags`. Default `3 of 5 tags`. |
+| `added` | `(tags: string[], count: number) => string` | `a, b added, 3 tags` | Announced once tags are added, with the number held now. Default `a, b added, 3 tags`. |
+| `removed` | `(tag: string, count: number) => string` | `a removed, 2 tags` | Announced once a tag is removed, with the number held now. Default `a removed, 2 tags`. |
+| `alreadyAdded` | `(tag: string) => string` | `design is already added` | Announced when the text typed is a tag already there. Default `design is already added`. |
+| `maxReached` | `(max: number) => string` | `Maximum of 5 tags reached` | Announced when `maxTags` is reached. Default `Maximum of 5 tags reached`. |
+
+## Textarea
+
+```tsx
+import { Textarea } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Textarea in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-textarea--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `readOnly` | `boolean` | – | Shows a text that can't be edited: a muted surface instead of the white one, as on `Input`. Unlike `disabled`, the field stays focusable and is submitted. |
+| `required` | `boolean` | – | Marks the field required: an asterisk after the label, `required` and `aria-required` on the textarea. |
+| `label` | `string` | – | |
+| `description` | `string` | – | A hint under the field. It stays when there is an error or a success message, above it. |
+| `error` | `string` | – | The error, under the description: a red border and message, and `aria-invalid`. |
+| `success` | `string` | – | Message shown once the text is valid: a green border and message, no icon. The message is linked as the description, after the `description`, and announced politely when it appears. `error` wins when both are set, and so does going over `maxLength`. |
+| `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Text size and padding, aligned on Button's. Default `md`. The height follows `rows`. |
+| `labelTrailing` | `ReactNode` | – | Slot rendered next to the label text (e.g. a TooltipHelp). |
+| `resize` | `'none'`, `'vertical'`, `'horizontal'`, `'both'` | `'vertical'` | Resize behaviour. Default `vertical`; with `autoResize` the handle goes and this is ignored. |
+| `autoResize` | `boolean` | `false` | Grow with the content: `rows` becomes the minimum height, and the field scrolls past `maxRows` (never, by default). Default `false`. |
+| `maxRows` | `number` | – | With `autoResize`, the number of rows the field grows to before it scrolls. |
+| `showCount` | `boolean` | – | Show a `<used> / <max>` counter below the field. Default: auto when `maxLength` is set. |
+| `ref` | `Ref<HTMLTextAreaElement>` | – | |
+| `maxLength` | `number` | – | |
+| `rows` | `number` | `4` | |
+| `value` | `string \| readonly string[] \| number` | – | |
+| `onChange` | `ChangeEventHandler<HTMLTextAreaElement, HTMLTextAreaElement>` | – | |
+| `defaultValue` | `string \| number \| readonly string[]` | – | |
+| `className` | `string` | – | |
+| `id` | `string` | – | |
+| `aria-describedby` | `string` | – | |
+| `aria-label` | `string` | – | |
+| `aria-labelledby` | `string` | – | |
+
+Also takes the other props of `<textarea>`.
+
+## TimePicker
+
+A time field that writes its own text, on the clock of `hourCycle` whatever the browser's
+language, and reads what is typed (`830`, `8:30`, `20h30`, `8:30 pm`). A click, or the Up and
+Down arrows, open the list of the times of the day (every `step`, from `min` to `max`); the focus
+stays in the field, the arrows move in the list, Enter picks, Escape closes. The value is HH:MM on
+24 hours, and with `name` a form gets it as that.
+
+```tsx
+import { TimePicker } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Time Picker in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-time-picker--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `defaultValue` | `string` | – | |
+| `max` | `string` | – | Latest time the list offers (HH:MM). Before `min`, the list runs over midnight. |
+| `min` | `string` | – | Earliest time the list offers (HH:MM). Its steps count from it. |
+| `required` | `boolean` | – | Marks the field required: an asterisk after the label, `required` and `aria-required` on the input. |
+| `step` | `number` | `1`\* | Minute granularity of the list: every `step` minutes from 15 up, every 30 minutes below (the first multiple of `step` from 30). Default 1, which lists every 30 minutes. A typed time is taken to the minute. |
+| `label` | `string` | – | |
+| `description` | `string` | – | A hint under the field. It stays when there is an error, above it. |
+| `error` | `string` | – | The error, under the description: a red message, and `aria-invalid` on the field. |
+| `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size, aligned on Button's. Default `md`. Replaces the native `size` attribute, which is omitted from the props. |
+| `value` | `string` | – | HH:MM (24h) string. `''` for no time. |
+| `onChange` | `(time: string, e: ChangeEvent<HTMLInputElement>) => void` | – | Called with the new HH:MM time (`''` once the field is emptied) and the input's change event: when what is typed reads as a time, when a time of the list is picked, and when the field is left on a bare hour (`8` becomes 08:00). |
+| `hourCycle` | `'h12'`, `'h23'` | – | The clock the field writes on: `h23` (`08:30`, `20:30`) or `h12` (`8:30 AM`, `8:30 PM`), the same in every browser. Default: the clock of `LabelsProvider`'s `locale`, else the browser's. The value stays HH:MM on 24 hours, and a day period is read in either (`8:30 pm`). |
+| `labelSpace` | `boolean` | `false` | Keeps the room of a label above a field that has none, so that it lines up with a labelled field beside it (a time next to its date). Name the field with `aria-label`. |
+| `fullWidth` | `boolean` | `false` | Stretch the input to fill its parent (`w-full`). Default `false` — the input sizes itself with a sensible `min-w-[140px]`. Use `fullWidth` in form grids that should fill the column. |
+| `className` | `string` | – | |
+| `id` | `string` | – | |
+| `aria-describedby` | `string` | – | |
+| `aria-label` | `string` | – | |
+| `onBlur` | `FocusEventHandler<HTMLInputElement>` | – | |
+| `onKeyDown` | `KeyboardEventHandler<HTMLInputElement>` | – | |
+| `onClick` | `MouseEventHandler<HTMLInputElement>` | – | |
+| `ref` | `Ref<HTMLInputElement>` | – | |
+| `disabled` | `boolean` | – | |
+| `name` | `string` | – | |
+
+Also takes the other props of `<input>`, except `type`.
+
+## TimeRangeSelect
+
+The window of a chart or a page: a select of relative ranges ("Last 6
+hours") and, optionally, a Pause button for the data behind it. The range and the pause are
+each a controlled or uncontrolled pair. The range can change while paused. The two wrap on a
+narrow screen. `TIME_RANGES` is exported, so a host finds the `ms` of a value it got from a URL.
+
+```tsx
+import { TimeRangeSelect } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Time Range Select in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-time-range-select--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ranges` | `readonly TimeRangeOption[]` | `TIME_RANGES` | Default `TIME_RANGES`: 5 and 15 and 30 minutes, 1 and 6 and 24 hours, 7 days. |
+| `value` | `string` | – | The picked range's `value`, when controlled. It must be one of `ranges`. |
+| `defaultValue` | `string` | – | Default: the first range. It must be one of `ranges`. |
+| `onChange` | `(value: string) => void` | – | |
+| `paused` | `boolean` | – | Whether the data is paused, when controlled. The Pause button shows when `paused`, `defaultPaused` or `onPausedChange` is given. |
+| `defaultPaused` | `boolean` | – | |
+| `onPausedChange` | `(paused: boolean) => void` | – | |
+| `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | As every field. Default `md`. |
+| `labels` | `Partial<TimeRangeSelectLabels>` | – | |
+| `className` | `string` | – | |
+
+Types: [`TimeRangeOption`](#timerangeoption-type), [`TimeRangeSelectLabels`](#timerangeselectlabels-type), [`TimeRangeUnit`](#timerangeunit-type).
+
+### TimeRangeOption (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | **required** | What `value` holds, and what a URL can carry: `'15m'`. |
+| `ms` | `number` | **required** | Its length, in ms. |
+| `label` | `string` | `labels.last(count, unit)` | The text of the option. Default `labels.last(count, unit)`, from `ms`: "Last 15 minutes". |
+
+### TimeRangeSelectLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `range` | `string` | `'Time range'` | Name of the select. Default `Time range`. |
+| `pause` | `string` | `'Pause'` | The button that pauses the data. Default `Pause`. |
+| `resume` | `string` | `'Resume'` | The button once paused. Default `Resume`. |
+| `last` | `(count: number, unit: TimeRangeUnit) => string` | `Last 15 minutes` | The text of a range that has no `label`: `count` of `unit`, so plurals and word order stay with the language. Default `Last 15 minutes`, `Last hour`, `Last 7 days`. |
+
+### TimeRangeUnit (type)
+
+```ts
+type TimeRangeUnit = 'second' | 'minute' | 'hour' | 'day';
+```
+
+## Toggle
+
+```tsx
+import { Toggle } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Toggle in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-toggle--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | – | |
+| `aria-label` | `string` | – | |
+| `aria-labelledby` | `string` | – | |
+| `aria-describedby` | `string` | – | |
+| `checked` | `boolean` | – | Checked state, when controlled. |
+| `defaultChecked` | `boolean` | `false` | Initial checked state, when uncontrolled. Default `false`. |
+| `onChange` | `(checked: boolean) => void` | – | Called with the state to move to. |
+| `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | `md` (default) is a 44×24 track; `sm` a 36×20 one, `lg` a 52×28 one for a settings page. The label stays in the same `<label>`. |
+| `intent` | `'brand'`, `'success'`, `'warning'`, `'danger'` | `'brand'` | The colour of the track while on. Default `brand`. The track is gray while off, whatever it is. |
+| `labelPosition` | `'start'`, `'end'` | `'end'` | Which side of the switch the label sits on. `start` puts it before the switch, which then rests on the end edge of the row: the layout of a settings list. Follows the reading direction. Default `end`. |
+| `name` | `string` | `on`\* | With `name`, the field a native form posts: `value` while the switch is on, nothing while it is off or disabled, as a checkbox does. Default `on`. |
+| `value` | `string` | `'on'` | |
+| `disabled` | `boolean` | `false` | |
+| `label` | `string` | – | The text beside the switch, and its name unless `aria-label` or `aria-labelledby` says otherwise. Without it the switch takes the label of the FormRow it sits in. |
+| `description` | `string` | – | A line under the label. It describes the switch (`aria-describedby`, with the FormRow's description and the host's) and is not part of its name. A click on it flips the switch. |
+| `ref` | `Ref<HTMLButtonElement>` | – | Ref to the switch `<button role="switch">`, the element to focus on a validation error. |
+
+## UploadQueue
+
+The uploads in progress, failed and done, as one card. The app owns the transfer, as it owns the
+messages of a chat: it keeps `items` up to date and answers `onRetry` and `onRemove`. Pair it with
+a `Dropzone` (`hideFileList`, `onFilesAdded`) so the zone and the queue do not both list the files.
+
+```tsx
+import { UploadQueue } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Upload Queue in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-upload-queue--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `UploadQueueItem[]` | **required** | |
+| `onRetry` | `(id: string) => void` | – | Adds a Retry button to the failed rows. |
+| `onRemove` | `(id: string) => void` | – | Adds a button to every row: "Cancel {name}" while queued or uploading, "Dismiss {name}" once done, "Remove {name}" when failed. The host stops the transfer and drops the item. |
+| `label` | `string` | `labels.title`\* | Title of the card and name of the region. Default `labels.title`, `Uploads`. |
+| `labels` | `Partial<UploadQueueLabels>` | – | The texts it writes, over `LabelsProvider`'s `uploadQueue` and the English defaults. |
+| `className` | `string` | – | |
+| `ref` | `Ref<HTMLElement>` | – | Ref to the card (`<section>`). |
+
+Types: [`UploadQueueItem`](#uploadqueueitem-type), [`UploadQueueLabels`](#uploadqueuelabels-type).
+
+### UploadQueueItem (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | **required** | Stable key of the upload: what `onRetry` and `onRemove` get back. |
+| `name` | `string` | **required** | |
+| `size` | `number` | – | Bytes. Without it the row shows no size and the progress is a bare percentage. |
+| `status` | `'queued'`, `'uploading'`, `'done'`, `'failed'` | **required** | |
+| `progress` | `number` | – | 0 to 100, while `uploading`. Without it the bar is indeterminate. |
+| `error` | `string` | – | Why it failed, shown in place of the progress while `failed`. |
+| `kind` | `'folder'`, `'image'`, `'video'`, `'audio'`, `'pdf'`, `'document'`, `'spreadsheet'`, `'archive'`, `'code'`, `'other'` | – | Icon and tint. Default: read from the extension of `name`. |
+
+### UploadQueueLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` | `'Uploads'` | The title of the card and the name of the region when the host gives no `label`. Default `Uploads`. |
+| `progress` | `(done: number, total: number) => string` | `2 of 5 done` | How many uploads are done. Default `2 of 5 done`. |
+| `uploaded` | `(sent: string, total: string, percent: number) => string` | `1.2 MB of 4.5 MB · 27%` | The size line of a file on its way: what went up, the whole size, and the percentage. Default `1.2 MB of 4.5 MB · 27%`. |
+| `uploadProgress` | `(name: string) => string` | `Upload progress of report.pdf` | Name of the progress bar of a file. Default `Upload progress of report.pdf`. |
+| `failed` | `string` | `'Upload failed.'` | The line of a failed upload that carries no `error`. Default `Upload failed.` |
+| `done` | `string` | `'Done'` | The line of a finished upload. Default `Done`. |
+| `waiting` | `string` | `'Waiting'` | The line of an upload that has not started. Default `Waiting`. |
+| `retry` | `string` | `'Retry'` | The visible text of the retry button. Default `Retry`. |
+| `retryFile` | `(name: string) => string` | `Retry report.pdf` | Name of the retry button of a file. Default `Retry report.pdf`. |
+| `cancel` | `(name: string) => string` | `Cancel report.pdf` | Name of the button of a queued or running upload, shown with `onRemove`. Default `Cancel report.pdf`. |
+| `dismiss` | `(name: string) => string` | `Dismiss report.pdf` | Name of the button of a finished upload. Default `Dismiss report.pdf`. |
+| `remove` | `(name: string) => string` | `Remove report.pdf` | Name of the button of a failed upload. Default `Remove report.pdf`. |
+| `announceDone` | `(name: string) => string` | `report.pdf: upload complete` | Announced when an upload finishes. Default `report.pdf: upload complete`. |
+| `announceFailed` | `(name: string) => string` | `report.pdf: upload failed` | Announced when an upload fails. Default `report.pdf: upload failed`. |
+| `fileSize` | `(bytes: number) => string` | `1.2 MB` | A size in bytes. Default `1.2 MB`. |
+
+## ZoomBar
+
+Inline zoom control group: [−] [xx%] [+] [fit] [reset].
+Use for canvas, map, and visualization views.
+
+```tsx
+import { ZoomBar } from '@sckyzo/cosmos-react';
+```
+
+[Forms/Zoom Bar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-zoom-bar--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `zoom` | `number` | **required** | |
+| `onZoomOut` | `() => void` | **required** | |
+| `onZoomIn` | `() => void` | **required** | |
+| `onFit` | `() => void` | – | |
+| `onReset` | `() => void` | – | |
+| `fullWidth` | `boolean` | `false` | Stretch the zoom group to fill its parent (`flex w-full`). Default `false` — the group sizes to its content. Zoom bars are usually floated over a canvas, so the compact default is the right one. |
+| `labels` | `Partial<ZoomBarLabels>` | – | The texts it writes (the buttons' names and tooltips), over `LabelsProvider`'s `zoomBar` and the English defaults. |
+| `className` | `string` | – | |
+
+Types: [`ZoomBarLabels`](#zoombarlabels-type).
+
+### ZoomBarLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `zoomOut` | `string` | `'Zoom out'` | Tooltip and name of the zoom out button. Default `Zoom out`. |
+| `zoomIn` | `string` | `'Zoom in'` | Tooltip and name of the zoom in button. Default `Zoom in`. |
+| `fit` | `string` | `'Fit to canvas'` | Tooltip and name of the fit button, shown with `onFit`. Default `Fit to canvas`. |
+| `reset` | `string` | `'Reset to 100%'` | Tooltip and name of the reset button, shown with `onReset`. Default `Reset to 100%`. |

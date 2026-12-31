@@ -26,6 +26,7 @@ make ci              # full local pipeline, sequential (check-changed runs its s
 make test            # pnpm -r test
 make test-e2e        # Playwright against the storybook compose service
 make build           # tsdown dists for react + charts
+make api-docs        # docs/api/, the props reference, after a change to a prop, its type, default or comment
 make lint / lint-fix / format / format-check / typecheck
 ./devctl shell       # interactive shell in cosmos-dev
 ```
@@ -268,6 +269,10 @@ Welcome → Examples → Foundations → Typography → Atoms → Actions → Fo
 
 Adding a top-level group means updating `storySort`; the Welcome page builds its counts, its group
 cards and its component search from `index.json` (`stories/welcome/catalog.ts`), which follows it.
+
+**Props reference.** `docs/api/` is written by `make api-docs` from the TypeScript sources
+(`tests/e2e/checks/api-docs/`, described in `tests/e2e/CLAUDE.md`), one page per Storybook group:
+never edit it by hand. `api-docs.spec.ts` and `make check-quick` fail when it is behind.
 
 **Counts.** A new or removed component changes the component counts of the README: run
 `make counts` (CONTRIBUTING's PR checklist). How they are counted: `apps/storybook/CLAUDE.md`.

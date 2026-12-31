@@ -1,0 +1,419 @@
+# Media: props
+
+<!-- Written by `make api-docs` from the TypeScript sources. Do not edit. -->
+
+The props of the components of the Media group. [All the groups](README.md).
+
+A default is read in the code. One with a `*` is given by the comment of the prop alone.
+
+## Carousel
+
+```tsx
+import { Carousel } from '@sckyzo/cosmos-react';
+```
+
+[Media/Carousel in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/media-carousel--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `options` | `CarouselOptions` | – | Embla options forwarded to the hook (loop, align, slidesToScroll, …). |
+| `autoplay` | `boolean \| number` | `false` | Auto-advance. Pass `true` for default 4 s, or a number (ms). |
+| `stopOnInteraction` | `boolean` | `true` | Pause autoplay on user interaction. Default `true`. |
+| `labels` | `Partial<CarouselLabels>` | – | The texts its controls, dots and thumbnails write, over `LabelsProvider`'s `carousel` and the English defaults. |
+| `className` | `string` | – | |
+| `children` | `ReactNode` | **required** | |
+
+Types: [`CarouselOptions`](#carouseloptions-type), [`CarouselLabels`](#carousellabels-type).
+
+### Carousel.Viewport
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | **required** | |
+| `className` | `string` | – | |
+
+### Carousel.Slide
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `basis` | `string` | `'basis-full'` | Slide width as a Tailwind class. Default `basis-full` (one per view). |
+| `className` | `string` | – | |
+| `children` | `ReactNode` | **required** | |
+
+### Carousel.Controls
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `position` | `'inside'`, `'outside'` | `'inside'` | Place buttons. `inside` overlays them on the viewport edges; `outside` puts them above the indicators. Default `inside`. |
+| `className` | `string` | – | |
+
+### Carousel.Indicators
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `position` | `'inside'`, `'outside'` | `'outside'` | Place the dots. `outside` puts them under the slide (default); `inside` sets them at the bottom center of the carousel, 12px from the edge, on a dark pill that keeps them readable over any image. `inside` is measured from the bottom of the carousel, so keep `outside` when `Carousel.Controls` is `outside` too: its row sits under the slide, and the dots would land on it. |
+| `className` | `string` | – | |
+
+### Carousel.Thumbnails
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | **required** | One node per slide, usually a small `<img>`, matched to the slides by index. The button carries the name ("Go to slide N"), so an image takes `alt=""` unless it says more. |
+| `className` | `string` | – | |
+
+### CarouselOptions (type)
+
+```ts
+type CarouselOptions = Parameters<typeof useEmblaCarousel>[0];
+```
+
+### CarouselLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `previous` | `string` | `'Previous slide'` | Name of the previous arrow. Default `Previous slide`. |
+| `next` | `string` | `'Next slide'` | Name of the next arrow. Default `Next slide`. |
+| `goTo` | `(position: number) => string` | `Go to slide 3` | Name of the dot or thumbnail of the 1-based `position`. Default `Go to slide 3`. |
+| `thumbnails` | `string` | `'Slide thumbnails'` | Name of the strip of thumbnails. Default `Slide thumbnails`. |
+
+## CarouselRoot
+
+```tsx
+import { CarouselRoot } from '@sckyzo/cosmos-react';
+```
+
+[Media/Carousel in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/media-carousel--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `options` | `CarouselOptions` | – | Embla options forwarded to the hook (loop, align, slidesToScroll, …). |
+| `autoplay` | `boolean \| number` | `false` | Auto-advance. Pass `true` for default 4 s, or a number (ms). |
+| `stopOnInteraction` | `boolean` | `true` | Pause autoplay on user interaction. Default `true`. |
+| `labels` | `Partial<CarouselLabels>` | – | The texts its controls, dots and thumbnails write, over `LabelsProvider`'s `carousel` and the English defaults. |
+| `className` | `string` | – | |
+| `children` | `ReactNode` | **required** | |
+
+Types: [`CarouselOptions`](#carouseloptions-type), [`CarouselLabels`](#carousellabels-type).
+
+## CodeBlock
+
+```tsx
+import { CodeBlock } from '@sckyzo/cosmos-react';
+```
+
+[Media/CodeBlock in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/media-codeblock--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `code` | `string` | **required** | |
+| `language` | `string` | – | |
+| `highlight` | `(code: string, language?: string) => ReactNode` | – | Turns `code` into highlighted nodes, rendered inside the block's `<code>`. Without it the code is plain text; `@sckyzo/cosmos-react/code` exports a `CodeBlock` with a Shiki highlighter plugged in, and any other highlighter can be given here. A highlighter that renders its tokens as elements keeps working with `lineNumbers`, `highlightLines`, `diff` and `variant="terminal"`. The copy button always copies the code, not the highlighted nodes. |
+| `showCopy` | `boolean` | `true` | Show the copy button (top corner at the end of the line, hover-revealed). Default `true`. |
+| `lineNumbers` | `boolean` | `false` | A line-number gutter. It is not selected and not copied. Default `false`. |
+| `highlightLines` | `ReadonlyArray<number \| string>` | – | Lines to emphasise, 1-based: `[3, '5-7']`. |
+| `filename` | `string` | – | A header with the file name (and the language), next to the copy button. The file name also names the scrolling region of `maxHeight`. |
+| `wrap` | `boolean` | `false` | Wrap long lines instead of scrolling sideways. Default `false`. |
+| `maxHeight` | `number \| string` | – | Scroll inside the block past this height (a number is pixels, a string any CSS length). The block then takes the focus (Tab) and scrolls with the arrow keys, so a keyboard user can read it all; it is a labelled region. |
+| `diff` | `boolean` | `false` | Show `code` as a diff, written as a unified diff is: the first column of each line is its sign, `+` added, `-` removed, a space unchanged. Added and removed lines are tinted and marked in a gutter with `+` and `−`; the sign column is not part of the copy. |
+| `variant` | `'default'`, `'terminal'` | `'default'` | `terminal` shows a shell session: a line starting with `$ ` is a command (the prompt is drawn apart, a trailing `\` continues it onto the next line), any other line is its output. Only the commands are highlighted (as `bash`) and copied. Default `default`. |
+| `labels` | `Partial<CodeBlockLabels>` | – | The texts it writes (the name of the scrolling region), over `LabelsProvider`'s `codeBlock` and the English defaults. |
+| `className` | `string` | – | |
+
+Types: [`CodeBlockLabels`](#codeblocklabels-type).
+
+### CodeBlockLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `untitled` | `string` | `'Code'` | What a block with no file name and no language is called. Default `Code`. |
+| `region` | `(name: string) => string` | `app.ts, code` | Name of the scrolling code region, from the file name, the language or `untitled`. Default `app.ts, code`. |
+
+## CodeBlock (@sckyzo/cosmos-react/code)
+
+`CodeBlock` with the Shiki highlighter plugged in: `<CodeBlock language="yaml" code={…} />` is
+coloured with no setup. The language loads on demand; until it has, and for a language with no
+grammar, the block shows plain text. A `highlight` prop still overrides the built-in one.
+
+```tsx
+import { CodeBlock } from '@sckyzo/cosmos-react/code';
+```
+
+[Media/CodeBlock in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/media-codeblock--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `code` | `string` | **required** | |
+| `language` | `string` | – | |
+| `highlight` | `(code: string, language?: string) => ReactNode` | – | Turns `code` into highlighted nodes, rendered inside the block's `<code>`. Without it the code is plain text; `@sckyzo/cosmos-react/code` exports a `CodeBlock` with a Shiki highlighter plugged in, and any other highlighter can be given here. A highlighter that renders its tokens as elements keeps working with `lineNumbers`, `highlightLines`, `diff` and `variant="terminal"`. The copy button always copies the code, not the highlighted nodes. |
+| `showCopy` | `boolean` | `true`\* | Show the copy button (top corner at the end of the line, hover-revealed). Default `true`. |
+| `lineNumbers` | `boolean` | `false`\* | A line-number gutter. It is not selected and not copied. Default `false`. |
+| `highlightLines` | `ReadonlyArray<number \| string>` | – | Lines to emphasise, 1-based: `[3, '5-7']`. |
+| `filename` | `string` | – | A header with the file name (and the language), next to the copy button. The file name also names the scrolling region of `maxHeight`. |
+| `wrap` | `boolean` | `false`\* | Wrap long lines instead of scrolling sideways. Default `false`. |
+| `maxHeight` | `number \| string` | – | Scroll inside the block past this height (a number is pixels, a string any CSS length). The block then takes the focus (Tab) and scrolls with the arrow keys, so a keyboard user can read it all; it is a labelled region. |
+| `diff` | `boolean` | – | Show `code` as a diff, written as a unified diff is: the first column of each line is its sign, `+` added, `-` removed, a space unchanged. Added and removed lines are tinted and marked in a gutter with `+` and `−`; the sign column is not part of the copy. |
+| `variant` | `'default'`, `'terminal'` | `'default'`\* | `terminal` shows a shell session: a line starting with `$ ` is a command (the prompt is drawn apart, a trailing `\` continues it onto the next line), any other line is its output. Only the commands are highlighted (as `bash`) and copied. Default `default`. |
+| `labels` | `Partial<CodeBlockLabels>` | – | The texts it writes (the name of the scrolling region), over `LabelsProvider`'s `codeBlock` and the English defaults. |
+| `className` | `string` | – | |
+
+Types: [`CodeBlockLabels`](#codeblocklabels-type).
+
+## ImageGrid
+
+```tsx
+import { ImageGrid } from '@sckyzo/cosmos-react';
+```
+
+[Media/Image Grid in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/media-image-grid--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `layout` | `'grid'`, `'masonry'` | `'grid'` | `grid` (default) is rows of cells that share one shape. `masonry` keeps each picture's own aspect in CSS columns: the items flow down the first column, then the next, so DOM, tab and reading order agree. Give the images `width` and `height` so the columns don't rebalance as they load. |
+| `columns` | `ImageGridColumns` | `3` | Number of columns (static) or per-breakpoint object. Default 3. |
+| `gap` | `'sm'`, `'md'`, `'lg'` | `'md'` | |
+| `aspectRatio` | `string` | `'aspect-square'` | Tailwind aspect-* class applied to each cell. Default `aspect-square`. Ignored by `masonry`. |
+| `rounded` | `boolean` | `true` | Round each cell. Default `true`. |
+| `className` | `string` | – | |
+| `children` | `ReactNode` | **required** | |
+
+Types: [`ImageGridColumns`](#imagegridcolumns-type).
+
+### ImageGrid.Item
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | **required** | The picture, usually an `<img>`. |
+| `caption` | `ReactNode` | – | Text over the bottom edge, always visible; under the picture in `masonry`. |
+| `overlay` | `ReactNode` | – | Content over the whole tile, shown on hover and keyboard focus (an action, a count…). |
+| `href` | `string` | – | Makes the tile a link. Wins over `onClick` for the element, which is still called. |
+| `onClick` | `(event: MouseEvent<HTMLElement>) => void` | – | Makes the tile a button. |
+| `className` | `string` | – | |
+| `ref` | `Ref<HTMLElement>` | – | The tile's element: the `<a>`, the `<button>` or the `<div>`. |
+
+### ImageGridColumns (type)
+
+```ts
+type ImageGridColumns =
+  1 | 2 | 3 | 4 | { sm?: 1 | 2 | 3 | 4; md?: 1 | 2 | 3 | 4; lg?: 1 | 2 | 3 | 4 };
+```
+
+## Lightbox
+
+Lightbox: a fullscreen picture viewer, dark in every theme. A counter and the close button
+on top, arrows on the sides (under the picture below `sm`), the caption at the bottom, and an
+optional strip of thumbnails. The page opens it, usually from an `ImageGrid.Item` or a
+`Carousel` slide (`onClick` sets `index` and `open`).
+
+It is a modal dialog: focus moves in and comes back to what opened it, Escape closes the top
+overlay only (a viewer opened from a modal leaves the modal open), and the page behind stops
+scrolling. The arrow keys, a swipe and the arrows move between pictures, never in a loop, and
+follow the reading direction in right to left. The picture shown and its neighbours are loaded.
+
+Every text is a label with an English default.
+
+```tsx
+import { Lightbox } from '@sckyzo/cosmos-react';
+```
+
+[Media/Lightbox in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/media-lightbox--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `LightboxItem[]` | **required** | The pictures, in order. |
+| `open` | `boolean` | **required** | Whether the viewer is open. The page owns it: it opens the viewer, and closes it on `onOpenChange(false)`. |
+| `onOpenChange` | `(open: boolean) => void` | **required** | Called with `false` from the close button, Escape and a click on the dark around the picture. |
+| `index` | `number` | – | The picture shown (controlled). |
+| `defaultIndex` | `number` | `0` | The picture shown first, while uncontrolled. Default 0. |
+| `onIndexChange` | `(index: number) => void` | – | Called with the picture moved to, by the arrows, the keys, the thumbnails and a swipe. |
+| `thumbnails` | `boolean` | `false` | Draws a strip of thumbnails under the picture, from `sm` up. Default `false`. |
+| `ariaLabel` | `string` | `labels.viewer`\* | Accessible name of the viewer. Default `labels.viewer`, "Picture viewer". |
+| `labels` | `Partial<LightboxLabels>` | – | The texts it writes (the names of the viewer and its controls, what is read out when the picture changes, the error), over `LabelsProvider`'s `lightbox` and the English defaults. |
+
+Types: [`LightboxItem`](#lightboxitem-type), [`LightboxLabels`](#lightboxlabels-type).
+
+### LightboxItem (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `src` | `string` | **required** | The large picture. The page's own grid or carousel keeps its small one. |
+| `alt` | `string` | **required** | What the picture shows: its accessible name, and read out when the viewer reaches it. |
+| `caption` | `ReactNode` | – | Under the picture, two lines at most (the whole text is still read out). |
+| `thumbSrc` | `string` | `src` | The picture of the strip when `thumbnails` is set. Default `src`: the large picture, downloaded for it too. |
+
+### LightboxLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `viewer` | `string` | `'Picture viewer'` | Name of the viewer. Default `Picture viewer`. |
+| `previous` | `string` | `'Previous picture'` | Name of the previous arrow. Default `Previous picture`. |
+| `next` | `string` | `'Next picture'` | Name of the next arrow. Default `Next picture`. |
+| `close` | `string` | `'Close'` | Name of the close button. Default `Close`. |
+| `counter` | `(position: number, total: number) => string` | `Picture 3 of 12` | What is read out when the picture changes, from the 1-based `position`. Default `Picture 3 of 12`. |
+| `thumbnails` | `string` | `'Picture thumbnails'` | Name of the strip of thumbnails. Default `Picture thumbnails`. |
+| `thumbnail` | `(position: number, total: number) => string` | `Go to picture 3` | Name of the thumbnail of the 1-based `position`. Default `Go to picture 3`. |
+| `error` | `string` | `'This picture could not be loaded.'` | Shown when a picture can't be loaded. Default `This picture could not be loaded.` |
+| `retry` | `string` | `'Try again'` | The button that loads the picture again. Default `Try again`. |
+
+## MapMarkerList
+
+The markers as a list of buttons, next to the map. A map alone cannot be used with a screen
+reader or a keyboard beyond panning, so the list is the way to reach each place: choosing a row
+opens its popup on the map.
+
+```tsx
+import { MapMarkerList } from '@sckyzo/cosmos-react/map';
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `markers` | `readonly MapMarker[]` | **required** | The same array as the map's `markers`. |
+| `selectedId` | `string \| null` | `null` | The marker that is open on the map. Pass the map's `selectedId`. |
+| `onSelect` | `(id: string) => void` | – | A row was chosen: set the map's `selectedId` to it. |
+| `ariaLabel` | `string` | `labels.places`\* | Names the list. Default `labels.places`, `Places`. |
+| `labels` | `Partial<MapMarkerListLabels>` | – | The texts it writes, over `LabelsProvider`'s `mapMarkerList` and the English defaults. |
+| `className` | `string` | – | |
+
+Types: [`MapMarker`](#mapmarker-type), [`MapMarkerListLabels`](#mapmarkerlistlabels-type).
+
+### MapMarker (type)
+
+A place on the map. The same array feeds `MapView` and `MapMarkerList`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | **required** | Identifies the marker in `selectedId` and in the list. Unique in the array. |
+| `position` | `readonly [ lng: number, lat: number ]` | **required** | `[longitude, latitude]`, in degrees (the GeoJSON order). A marker outside the range is not drawn. |
+| `label` | `string` | **required** | The name: the accessible name of the pin, the title of the popup and the text of the list row. |
+| `description` | `ReactNode` | – | Shown under the title in the popup and in the list. Plain React: markup in data is text. |
+| `intent` | `'neutral'`, `'brand'`, `'info'`, `'success'`, `'warning'`, `'danger'` | `'brand'` | The pin's colour. Default `brand`. |
+| `icon` | `ReactNode` | – | An icon, or a short text such as a number, drawn in the pin. |
+
+### MapMarkerListLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `places` | `string` | `'Places'` | Name of the list when the host gives no `ariaLabel`. Default `Places`. |
+
+## MapView
+
+An interactive map of places, drawn with MapLibre GL JS (the optional peer `maplibre-gl`): pins
+in Cosmos colours with an icon or a number, a popup per pin, clusters, zoom buttons and a fit to
+the markers. Load MapLibre's stylesheet once in the app: `import 'maplibre-gl/dist/maplibre-gl.css'`.
+
+The pins, popups and buttons are React and HTML, so a title or description with markup shows as
+text and the theme repaints them on its own. Only the base map (`style` / `darkStyle`) comes from
+the host.
+
+```tsx
+import { MapView } from '@sckyzo/cosmos-react/map';
+```
+
+[Media/Map View in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/media-map-view--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `markers` | `readonly MapMarker[]` | **required** | The places to show. Define it once (state, memo or a constant): a new array redraws the pins. |
+| `style` | `string \| StyleSpecification` | **required** | The light map style: a MapLibre style URL or object. Cosmos ships none, since a tile server has its own terms and sees every visitor. Pass a constant, not a new object on each render. |
+| `darkStyle` | `string \| StyleSpecification` | – | The style under the dark themes (`.dark`, `.deep-blue`). Without it the light one is kept. |
+| `variant` | `'interactive'`, `'static'` | `'interactive'` | `interactive` pans and zooms, takes the focus and shows the zoom buttons. `static` is a fixed view for a card or a detail page: no gesture, no focus stop, no popup, and the pins are pictures, so give the places to assistive technology with a `MapMarkerList`. |
+| `ariaLabel` | `string` | `labels.map`\* | Names the map for assistive technology. Default `labels.map`, `Map`. |
+| `height` | `number \| string` | `360` | Height of the map, in pixels or any CSS length. Default 360. |
+| `fit` | `boolean` | `true` | Frame the markers on the first draw, and again when the set of markers changes. Default `true`. |
+| `initialCenter` | `[ lng: number, lat: number ]` | – | The view when `fit` is off or there is no marker. Not controlled: the map owns it afterwards. |
+| `initialZoom` | `number` | – | |
+| `cluster` | `boolean` | `true` | Group the markers that are close at the current zoom into a counted circle. Default `true`. |
+| `selectedId` | `string \| null` | – | The marker whose popup is open, `null` for none. |
+| `defaultSelectedId` | `string \| null` | `null` | |
+| `onSelectedIdChange` | `(id: string \| null) => void` | – | |
+| `onViewChange` | `(view: MapViewState) => void` | – | The view after each pan or zoom, however it was triggered (pointer, keyboard, buttons). |
+| `labels` | `Partial<MapViewLabels>` | – | The texts it writes (the zoom buttons, the popup's close button…), over `LabelsProvider`'s `mapView` and the English defaults. |
+| `className` | `string` | – | |
+| `ref` | `Ref<HTMLDivElement>` | – | |
+
+Types: [`MapViewState`](#mapviewstate-type), [`MapViewLabels`](#mapviewlabels-type), [`MapMarker`](#mapmarker-type).
+
+### MapViewState (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `center` | `[ lng: number, lat: number ]` | **required** | `[longitude, latitude]` of the middle of the map. |
+| `zoom` | `number` | **required** | |
+
+### MapViewLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `map` | `string` | `'Map'` | Name of the map when the host gives no `ariaLabel`. Default `Map`. |
+| `unavailable` | `string` | `'The map could not be displayed.'` | Shown in place of the map when the browser cannot draw it, when the host gives no `unavailableMessage`. Default `The map could not be displayed.` |
+| `zoomIn` | `string` | `'Zoom in'` | Name of the zoom in button. Default `Zoom in`. |
+| `zoomOut` | `string` | `'Zoom out'` | Name of the zoom out button. Default `Zoom out`. |
+| `close` | `string` | `'Close'` | Name of the button that closes a pin's popup. Default `Close`. |
+| `cluster` | `(count: number) => string` | `12 places, zoom in` | Name of a cluster of markers, from how many it groups. Default `12 places, zoom in`. |
+
+## QrCode
+
+A QR code drawn as one SVG path, from the `qr` package (an optional peer dependency of
+the `/qr` entry).
+
+The tile is white and the modules black in every theme, with the four-module quiet zone the
+standard asks for inside it. A dark theme keeps the light tile instead of flipping the colors:
+readers handle an inverted code unevenly. No semantic color variable fits (they all turn dark
+with the theme), so the tile takes the two ends of the palette, `white` and `black`: the sand
+theme tints the white slightly, and nothing else redefines either. Right to left does not
+mirror it.
+
+```tsx
+import { QrCode } from '@sckyzo/cosmos-react/qr';
+```
+
+[Media/QR Code in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/media-qr-code--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | **required** | The text to encode: a link, an `otpauth://` URI, a pairing code. A value too long for the level (about 2.3 KB at `medium`) throws an error that names the level. |
+| `label` | `string` | **required** | Accessible name: what the code is for ("Authenticator setup code"). A screen reader cannot read a code, so give the same data as text next to it. |
+| `size` | `number` | `192` | Side of the square in pixels, quiet zone included. It shrinks in a narrower parent. Default `192`. |
+| `ecc` | `'low'`, `'medium'`, `'quartile'`, `'high'` | `'medium'` | How much of the code can be lost and still scan: `low` 7%, `medium` 15%, `quartile` 25%, `high` 30%. A higher level draws more modules for the same text. Default `medium`. |
+| `className` | `string` | – | |
+| `ref` | `Ref<SVGSVGElement>` | – | Ref to the `<svg>`. |
+
+## VideoEmbed
+
+```tsx
+import { VideoEmbed } from '@sckyzo/cosmos-react';
+```
+
+[Media/Video Embed in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/media-video-embed--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `src` | `string` | **required** | |
+| `title` | `string` | **required** | Required for a11y — title of the embedded video. |
+| `aspectRatio` | `VideoEmbedAspect` | `'16:9'` | Aspect ratio. Either a preset (`16:9`, `4:3`, `1:1`, `21:9`) or any Tailwind aspect-* class. |
+| `rounded` | `boolean` | `true` | Render with rounded corners. Default `true`. |
+| `type` | `'iframe'`, `'video'` | `'iframe'` | Embed type. `iframe` (default — YouTube, Vimeo, …) or `video` (native HTML5 file). |
+| `allow` | `string` | `'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture'` | Pass-through to the underlying element (iframe `allow`, video `muted`/`autoPlay`/`loop`/`controls`/`poster`). |
+| `sandbox` | `string` | `'allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox'` | iframe `sandbox` tokens. The default lets the usual players run (scripts, their own origin, fullscreen presentation, popups) and nothing else: no top-level navigation, forms or downloads. Pass `''` for the strictest sandbox. Only applies to `type="iframe"`. |
+| `referrerPolicy` | `''`, `'no-referrer'`, `'no-referrer-when-downgrade'`, `'origin'`, `'origin-when-cross-origin'`, `'same-origin'`, `'strict-origin'`, `'strict-origin-when-cross-origin'`, `'unsafe-url'` | `'strict-origin-when-cross-origin'` | iframe `referrerpolicy`. The default sends the origin only, which YouTube and Vimeo need to accept the embed. Only applies to `type="iframe"`. |
+| `muted` | `boolean` | – | |
+| `autoPlay` | `boolean` | – | |
+| `loop` | `boolean` | – | |
+| `controls` | `boolean` | `true` | |
+| `poster` | `string` | – | Poster image: the native video's `poster`, and the backdrop of the `facade`. |
+| `facade` | `boolean` | `false` | Click-to-load: show the poster and a play button, and put the iframe in the page only once the button is pressed, so the page loads no third-party player (and sets none of its cookies) until the visitor asks for the video. The player then starts on its own. Default `false`: the iframe is there from the start. Only applies to `type="iframe"`. |
+| `labels` | `Partial<VideoEmbedLabels>` | – | The texts it writes (the play button's name), over `LabelsProvider`'s `videoEmbed` and the English defaults. |
+| `className` | `string` | – | |
+
+Types: [`VideoEmbedAspect`](#videoembedaspect-type), [`VideoEmbedLabels`](#videoembedlabels-type).
+
+### VideoEmbedAspect (type)
+
+```ts
+type VideoEmbedAspect = '16:9' | '4:3' | '1:1' | '21:9' | (string & {});
+```
+
+### VideoEmbedLabels (type)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `play` | `(title: string) => string` | `Play Intro video` | Name of the play button of a `facade`, from the video's `title`. Default `Play Intro video`. |

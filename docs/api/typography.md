@@ -1,0 +1,224 @@
+# Typography: props
+
+<!-- Written by `make api-docs` from the TypeScript sources. Do not edit. -->
+
+The props of the components of the Typography group. [All the groups](README.md).
+
+A default is read in the code. One with a `*` is given by the comment of the prop alone.
+
+## Blockquote
+
+```tsx
+import { Blockquote } from '@sckyzo/cosmos-react';
+```
+
+[Typography/Blockquote in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/typography-blockquote--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | **required** | |
+| `variant` | `'plain'`, `'solid'`, `'icon'`, `'testimonial'` | `'plain'` | Visual treatment:<br>- `plain` (default): bare italic quote<br>- `solid`: muted background + brand-coloured border on the start edge<br>- `icon`: large quote glyph above the text<br>- `testimonial`: solid background + author block in the footer |
+| `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | |
+| `align` | `'start'`, `'center'`, `'end'` | `'start'` | |
+| `author` | `ReactNode` | – | Author / source — required when `variant="testimonial"`. |
+| `role` | `ReactNode` | – | Author's role / company. Rendered below `author`. |
+| `authorAvatar` | `string` | – | Optional avatar URL. Replaced by initials of `author` if it fails. |
+| `className` | `string` | – | |
+
+## DescriptionList
+
+```tsx
+import { DescriptionList } from '@sckyzo/cosmos-react';
+```
+
+[Typography/Description List in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/typography-description-list--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `ReactNode` | – | Optional header title (rendered above the list). |
+| `children` | `ReactNode` | **required** | |
+| `description` | `ReactNode` | – | Optional header description (rendered below the title). |
+| `inCard` | `boolean` | `false` | When `true`, wraps the list in a card surface with border + rounded + shadow (TUI "Left-aligned in card" pattern). |
+| `striped` | `boolean` | `false` | When `true`, items get an alternating gray background (TUI "Left-aligned striped" pattern). Implementation uses `even:bg-gray-50`. |
+| `compact` | `boolean` | `false` | When `true`, items are flat label/value rows, the label at the start and the value at the end, for the metadata of a card (ID, template, last seen…). The default items are wide, with the label above the value on a phone. The same as `layout="compact"`. |
+| `layout` | `'wide'`, `'compact'`, `'columns'` | `'wide'`\* | How the items are laid out: `wide` (default), `compact` (as `compact`) or `columns`, the labels in a column of their own and each value right after its label, at every width, for the identity of a thing in a card (address, rack, groups). Wins over `compact`. |
+| `labelWidth` | `string` | – | The width of the label column of `layout="columns"`, as a CSS length or track size (`110px`, `8rem`). Default: as wide as the longest label, up to 40% of the list. Only read with `columns`. |
+| `divided` | `boolean` | `true` | A line between the rows. Default `true`. `false` takes the lines away; a `columns` list then keeps 6px between its rows. |
+| `ref` | `Ref<HTMLDListElement>` | – | |
+| `className` | `string` | – | |
+| `style` | `CSSProperties` | – | |
+
+Also takes the other props of `<dl>`.
+
+### DescriptionList.Item
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | **required** | Value (`<dd>`). A text or a number sits in a `<bdi>`, so a value that starts with a number keeps its order in a right-to-left page ("2 minutes ago", not "minutes ago 2"). |
+| `label` | `ReactNode` | **required** | Label (`<dt>`). |
+| `mono` | `boolean` | `false` | Render the value in a monospace font (IDs, hashes, paths…). |
+| `ref` | `Ref<HTMLDivElement>` | – | |
+| `className` | `string` | – | |
+
+Also takes the other props of `<div>`.
+
+## Divider
+
+```tsx
+import { Divider } from '@sckyzo/cosmos-react';
+```
+
+[Typography/Divider in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/typography-divider--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `inset` | `ReactNode` | – | Render an inset label/icon centered (or aligned) on top of the line. Mutually exclusive with `bordered` row helpers (use `Divider.Row` for those). |
+| `align` | `'start'`, `'center'`, `'end'` | `'center'` | Position of the inset element along the line. Default `center`. |
+| `emphasis` | `boolean` | `false` | When `true`, the inset slot uses larger text (`text-base font-semibold text-gray-900`) instead of the default `text-sm text-gray-500`. Maps to TUI "With title" / "With title on left". |
+| `insetBg` | `string` | `'bg-white dark:bg-gray-900'` | Background color of the inset slot — must match the surrounding surface so the line appears to pass behind. Default `bg-white dark:bg-gray-900`. |
+| `className` | `string` | – | |
+
+Also takes the other props of `<div>`.
+
+### Divider.Icon
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `align` | `'start'`, `'center'`, `'end'` | `'center'` | Position of the inset element along the line. Default `center`. |
+| `insetBg` | `string` | `'bg-white dark:bg-gray-900'` | Background color of the inset slot — must match the surrounding surface so the line appears to pass behind. Default `bg-white dark:bg-gray-900`. |
+| `icon` | `ElementType` | **required** | |
+| `iconClassName` | `string` | `'size-5 text-gray-400 dark:text-gray-500'` | Icon CSS class for sizing/color. Default `size-5 text-gray-400`. |
+| `className` | `string` | – | |
+
+Also takes the other props of `<div>`.
+
+### Divider.Row
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `ReactNode` | – | Title at the start of the line. Use `null` to render only actions. |
+| `actions` | `ReactNode` | – | Trailing content at the end of the line — button, button group, toolbar, etc. |
+| `emphasis` | `boolean` | `true` | Use a larger font size for the title (TUI "With title and button"). Default `true`. Set `false` to use plain text. |
+| `className` | `string` | – | |
+
+Also takes the other props of `<div>`.
+
+## Figure
+
+`Figure` — image + optional caption pair. Wraps the native `<figure>` /
+`<figcaption>` pattern so consumers get semantic HTML for free plus the
+common visual knobs (alignment, size, rounding, shadow) without re-doing
+the Tailwind tetris each time.
+
+```tsx
+import { Figure } from '@sckyzo/cosmos-react';
+```
+
+[Typography/Figure in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/typography-figure--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `alt` | `string` | **required** | |
+| `src` | `string` | **required** | |
+| `caption` | `ReactNode` | – | |
+| `align` | `'start'`, `'center'`, `'end'` | `'start'` | |
+| `size` | `'xs'`, `'sm'`, `'md'`, `'lg'`, `'xl'`, `'full'` | `'full'` | Constrain image width. `full` (default) → fills parent. |
+| `radius` | `'none'`, `'sm'`, `'md'`, `'lg'`, `'xl'`, `'full'` | `'lg'` | Image corner radius. |
+| `shadow` | `boolean` | `false` | Drop shadow under the image. |
+| `wrapperClassName` | `string` | – | Wrapper className (the `<figure>`). |
+| `className` | `string` | – | |
+
+Also takes the other props of `<img>`, except `children`.
+
+## Highlight
+
+`Highlight` — `text` with the words of `query` wrapped in `<mark>`, for a search result or a
+filtered list. It renders inline and takes the style of where it sits, so it goes inside a
+heading, a link or a table cell:
+
+    \<Highlight text="Disk alert on rack B4" query="alert" />
+
+Built from text nodes and `<mark>` elements only, never `dangerouslySetInnerHTML`.
+
+```tsx
+import { Highlight } from '@sckyzo/cosmos-react';
+```
+
+[Typography/Highlight in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/typography-highlight--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `string` | **required** | The text. It is drawn as text: markup in it shows as written. |
+| `query` | `string` | **required** | What was searched for. Each word (split on spaces) is marked wherever it occurs in `text`, whatever its case, and every character in it is plain text, never a pattern. Nothing is marked for an empty query. |
+| `ignoreAccents` | `boolean` | `false` | Match a letter whatever its accents, on both sides: `ete` marks `été` and `café` finds `cafe`. The text is drawn as written, accents included. Letters Unicode does not decompose (`ø`, `ß`) stay themselves. Default `false`. |
+
+## Kbd
+
+`Kbd` — represents a keyboard key. Use single instances for one-key shortcuts
+(`⌘`, `K`) or compose multiple `<Kbd>` together with a `+` between them for
+combos.
+
+    \<Kbd>⌘\</Kbd> \<Kbd>K\</Kbd>
+
+The component intentionally stays passive — no state, no overlay — so it can
+sit inside tooltips, help screens, paragraphs and badges without coupling.
+
+```tsx
+import { Kbd } from '@sckyzo/cosmos-react';
+```
+
+[Typography/Kbd in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/typography-kbd--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | **required** | |
+| `size` | `'sm'`, `'md'` | `'md'` | |
+| `className` | `string` | – | |
+
+## Link
+
+```tsx
+import { Link } from '@sckyzo/cosmos-react';
+```
+
+[Typography/Link in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/typography-link--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | – | |
+| `variant` | `'colored'`, `'underline'`, `'opacity'`, `'opacity-hover'`, `'subtle'` | `'colored'` | Look of the link. Default `colored`: the accent, for a link that stands out of the text. `underline` is dark text with an underline, the one for a link inside a sentence. `opacity` and `opacity-hover` are body text that fades on hover: `opacity` rests at 70% and brightens, `opacity-hover` rests full and dims. `subtle` is muted gray, for a secondary link; at rest it is close to `opacity`, they differ on hover (`subtle` darkens a step, `opacity` goes to full strength). |
+| `intent` | `'brand'`, `'success'`, `'warning'`, `'danger'` | `'brand'` | Color of a `colored` link: `brand` (default, the accent), `success`, `warning` or `danger`, for a link that carries a meaning ("Retry", "Delete account"). The other variants have no color of their own, so they ignore it. |
+| `external` | `boolean` | `false` | When true, opens in a new tab with `rel="noopener noreferrer"` and renders an external icon. A `rel` you pass is added to those tokens, never replaces them. |
+| `hideExternalIcon` | `boolean` | `false` | Hide the auto-added external icon when `external` is true. |
+| `ref` | `Ref<HTMLAnchorElement>` | – | |
+| `target` | `HTMLAttributeAnchorTarget` | – | |
+| `className` | `string` | – | |
+| `rel` | `string` | – | |
+
+Also takes the other props of `<a>`.
+
+## List
+
+```tsx
+import { List } from '@sckyzo/cosmos-react';
+```
+
+[Typography/List in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/typography-list--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `'unordered'`, `'ordered'`, `'plain'` | `'unordered'` | |
+| `marker` | `'disc'`, `'check'`, `'arrow'`, `'dot'`, `'none'` | `'disc'` | Marker style (only applies when `variant="unordered"`). Default `disc`. |
+| `spacing` | `'tight'`, `'normal'`, `'loose'` | `'normal'` | |
+| `orientation` | `'vertical'`, `'horizontal'` | `'vertical'` | |
+| `className` | `string` | – | |
+| `children` | `ReactNode` | **required** | |
+
+### List.Item
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `icon` | `ComponentType<{ className?: string; }>` | – | Override the parent marker for this single item. |
+| `iconColor` | `string` | – | Override the icon color (Tailwind class). Default depends on the marker. |
+| `className` | `string` | – | |
+| `children` | `ReactNode` | **required** | |
