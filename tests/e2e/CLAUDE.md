@@ -10,9 +10,11 @@ uncommitted and untracked files count) runs the steps of `make ci` the changed f
 them:
 
 - **Documentation only** (`docs-only.sh`: Markdown, `docs/`, pictures outside `packages/`, `apps/`
-  and `tests/`): Prettier on those files, nothing else.
+  and `tests/`): Prettier on those files, nothing else. `docs/api/` is not documentation there: a
+  page changed by hand has to meet `api-docs.spec.ts`.
 - **Sources of `packages/{react,charts}/src` and the stories of `apps/storybook/stories`**
-  (`*.ts`, `*.tsx`): Prettier and ESLint on those files, the typecheck, the unit tests, and the
+  (`*.ts`, `*.tsx`): Prettier and ESLint on those files, the props reference (below) against the
+  sources, the typecheck, the unit tests, and the
   story files that use what changed in the default pass, the three contrast passes and the
   direction pass. `select-stories.mjs` picks them: the names the changed files export, followed
   through every source file that names one (not after a dot: `Intl.DateTimeFormat` is no use of
@@ -32,6 +34,26 @@ them:
   `VITEST_CACHE_DIR` (`apps/storybook/vitest.config.ts`): two runs sharing a dependency cache
   re-optimise it under each other ("optimized dependencies changed. reloading"). Keep any new
   parallel run on its own folder.
+
+## Props reference
+
+`make api-docs` (`checks/api-docs.mjs`; `--check` compares and writes nothing) writes `docs/api/`,
+one page per Storybook group. `checks/api-docs/read.ts` reads the components with the type checker,
+in about 3 s and with no build, and `render.ts` writes the Markdown. It does not use the manifest of
+the Storybook build: that one has no props for `Drawer`, `Chatbot`, `WorldMap` and `ProgressBar`,
+misses the ones that come from another file, and gives the parts of a compound component the props
+of their root (#884).
+
+- It starts from the exports of the packages, so names and import lines are an app's. The stories
+  only give the group (`title`, `component`, `subcomponents`): a component with no story goes with
+  the ones of its file, else of its folder.
+- Type texts are the ones of the source, never the checker's, whose wording and order change with
+  TypeScript and with unrelated code. Only a native prop typed by a type parameter is printed by it.
+- A default is read from the code: the destructuring of the props, a constant, the components that
+  get `{...props}`; the comment ("Default `md`.") fills in when the code has none, with a `*`, so
+  that a default taken out of the code changes the page even when its comment stays.
+- It fails on a component it can't place or whose props it can't read. Don't make it skip one.
+- `api-docs.spec.ts` holds each rule on small sources compiled in memory, then compares the pages.
 
 ## Captures
 
