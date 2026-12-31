@@ -23,6 +23,9 @@ import type { ChartLoadingProps, ChartProps } from './types';
 
 export type RadialBarChartProps = ChartProps &
   ChartLoadingProps & {
+    /**
+     * The value of each ring, from 0 to 100, the outer ring first. The center writes their average.
+     */
     series: number[];
     /** The name of each ring, in the order of `series`. */
     names: string[];

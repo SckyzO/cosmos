@@ -3,8 +3,18 @@
 
 import type { BumpChartLabels } from './labels';
 
-export type BumpPoint = { x: string; rank: number };
-export type BumpSeries = { name: string; data: BumpPoint[] };
+export type BumpPoint = {
+  /** The period, as the axis writes it. */
+  x: string;
+  /** The rank in that period: 1 is the top. */
+  rank: number;
+};
+export type BumpSeries = {
+  /** What is ranked, in the tooltip and at the ends of its line. */
+  name: string;
+  /** Its rank in each period. A period with no point leaves a gap in the line. */
+  data: BumpPoint[];
+};
 
 /** A rank per period, `undefined` where the series is not in the ranking. */
 export type RanksByPeriod = (number | undefined)[];

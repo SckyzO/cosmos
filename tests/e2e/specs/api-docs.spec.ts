@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 import ts from 'typescript';
-import { readApi, repoApi } from '../checks/api-docs/read';
+import { readApi, repoApi, undescribedProps, type ApiComponent } from '../checks/api-docs/read';
 import { renderApi } from '../checks/api-docs/render';
 
 // docs/api/ is the reference of the props, written by `make api-docs` from the TypeScript sources of
@@ -11,8 +11,8 @@ import { renderApi } from '../checks/api-docs/render';
 
 const root = fileURLToPath(new URL('../../..', import.meta.url));
 
-/** The pages of a package made of `files`, their paths relative to `packages/react/src`. */
-const pagesOf = (files: Record<string, string>, entries: Record<string, string> = {}) => {
+/** The components of a package made of `files`, their paths relative to `packages/react/src`. */
+const componentsOf = (files: Record<string, string>, entries: Record<string, string> = {}) => {
   const src = `${root}packages/react/src/`;
   const sources = new Map(Object.entries(files).map(([name, text]) => [src + name, text]));
   const options: ts.CompilerOptions = {
@@ -36,13 +36,14 @@ const pagesOf = (files: Record<string, string>, entries: Record<string, string> 
   };
   const program = ts.createProgram([...sources.keys()], options, host);
   const all = Object.entries({ '@sckyzo/cosmos-react': 'entry.ts', ...entries });
-  return renderApi(
-    readApi(program, {
-      root,
-      entries: Object.fromEntries(all.map(([from, file]) => [from, src + file])),
-    })
-  );
+  return readApi(program, {
+    root,
+    entries: Object.fromEntries(all.map(([from, file]) => [from, src + file])),
+  });
 };
+
+/** Its pages. */
+const pagesOf = (...from: Parameters<typeof componentsOf>) => renderApi(componentsOf(...from));
 
 const story = (title: string, component: string, from: string, more = `tags: ['autodocs']`) =>
   `import { ${component} } from '${from}';
@@ -468,13 +469,42 @@ test.describe('the generator', () => {
     // reader looks for neither.
     expect(pagesOf(meter('export type'))['data.md']).toContain('### Level (type)');
   });
+
+  test('names the props of ours nothing describes, and where they are', () => {
+    const components = componentsOf({
+      'entry.ts': `export * from './Meter';`,
+      'Meter.tsx': `import type { ComponentPropsWithRef } from 'react';
+        export type Level = {
+          at: number;
+          /** What it is called. */
+          name: string;
+        };
+        export type MeterProps = ComponentPropsWithRef<'i'> & {
+          levels: Level[];
+          /** Its height. */
+          size?: 'sm' | 'md';
+          className?: string;
+        };
+        export const Meter = ({ levels, size, className, title }: MeterProps) => (
+          <i className={className} title={title}>{levels.length}{size}</i>
+        );`,
+      'Meter.stories.tsx': story('Data/Meter', 'Meter', './Meter'),
+    });
+    // Not `className`, which the code describes, nor the props of the `<i>`.
+    expect(undescribedProps(components)).toEqual([
+      'Meter.levels (packages/react/src/Meter.tsx:8)',
+      'Level.at (packages/react/src/Meter.tsx:3)',
+    ]);
+  });
 });
 
 test.describe('docs/api', () => {
   const folder = `${root}docs/api/`;
+  let components: ApiComponent[];
   let pages: Record<string, string>;
   test.beforeAll(() => {
-    pages = renderApi(repoApi(root));
+    components = repoApi(root);
+    pages = renderApi(components);
   });
 
   test('is what the sources give', () => {
@@ -482,6 +512,10 @@ test.describe('docs/api', () => {
     expect(written.sort(), 'run `make api-docs`').toEqual(Object.keys(pages).sort());
     const behind = written.filter((name) => readFileSync(folder + name, 'utf8') !== pages[name]);
     expect(behind, 'pages behind the sources: run `make api-docs`').toEqual([]);
+  });
+
+  test('describes every prop of ours', () => {
+    expect(undescribedProps(components), 'write a comment above each').toEqual([]);
   });
 
   test('holds the components the Storybook manifest gives no props for', () => {

@@ -2,8 +2,13 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type SVGP
 import { TEXT } from './colors';
 import { useFocusIn } from './useFocusIn';
 
-/** A bar: the rank of its series in `series` and of its category in `categories`. */
-export type BarSelection = { seriesIndex: number; categoryIndex: number };
+/** A bar of the chart. */
+export type BarSelection = {
+  /** The index of its series in `series`. */
+  seriesIndex: number;
+  /** The index of its category in `categories`. */
+  categoryIndex: number;
+};
 
 /** The values of each series, in the order of `series`: an empty list for a hidden one. */
 type Bars = readonly (readonly number[])[];

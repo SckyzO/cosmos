@@ -28,8 +28,8 @@ import { BarChart } from '@sckyzo/cosmos-charts';
 | `referenceLines` | `ChartReferenceLine[]` | – | Lines across the plot at a value of the value axis: the vertical axis, or the horizontal one on a chart of horizontal bars. A line outside the data makes the axis reach it. On `MixedChart` they read the left axis (the right one when no series is on the left). Drawn above the series. |
 | `referenceLinesInTooltip` | `boolean` | `false`\* | List the reference lines in the tooltip, under the values of the point: the name of each, its color and its value, written like the other values of the tooltip that are on its axis. Default off. |
 | `referenceBands` | `ChartReferenceBand[]` | – | Bands across the plot between two values of the value axis, behind the series. Same axis rules as `referenceLines`. |
-| `series` | `{ name: string; data: number[]; }[]` | **required** | |
-| `categories` | `(string \| number)[]` | **required** | |
+| `series` | `{ name: string; data: number[]; }[]` | **required** | The bars of each series: one value per category, in the order of `categories`. |
+| `categories` | `(string \| number)[]` | **required** | The names along the category axis, where a long one is cut; the tooltip has it in full. |
 | `orientation` | `'vertical'`, `'horizontal'` | `'vertical'` | `vertical` (default) draws bars upward; `horizontal` draws them rightward. |
 | `stacked` | `boolean` | `false` | Stack multi-series bars instead of grouping them side-by-side. |
 | `colors` | `string[]` | – | Override the default Cosmos palette. |
@@ -70,12 +70,12 @@ A band across the plot between two values of the value axis: a target range, a s
 
 ### BarSelection (type)
 
-A bar: the rank of its series in `series` and of its category in `categories`.
+A bar of the chart.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `seriesIndex` | `number` | **required** | |
-| `categoryIndex` | `number` | **required** | |
+| `seriesIndex` | `number` | **required** | The index of its series in `series`. |
+| `categoryIndex` | `number` | **required** | The index of its category in `categories`. |
 
 ### CommonChartLabels (type)
 
@@ -124,7 +124,7 @@ import { BoxPlotChart } from '@sckyzo/cosmos-charts';
 | `referenceLinesInTooltip` | `boolean` | `false`\* | List the reference lines in the tooltip, under the values of the point: the name of each, its color and its value, written like the other values of the tooltip that are on its axis. Default off. |
 | `referenceBands` | `ChartReferenceBand[]` | – | Bands across the plot between two values of the value axis, behind the series. Same axis rules as `referenceLines`. |
 | `series` | `{ name: string; data: BoxPlotSummary[]; }[]` | **required** | One summary per category, in the order of `categories`. |
-| `categories` | `string[]` | **required** | |
+| `categories` | `string[]` | **required** | The names along the category axis, where a long one is cut; the tooltip has it in full. |
 | `orientation` | `'vertical'`, `'horizontal'` | `'vertical'` | `vertical` (default) draws boxes upward; `horizontal` draws them rightward. |
 | `colors` | `string[]` | – | Override the default Cosmos palette, one color per series. |
 | `formatValue` | `(value: number) => string` | `String` | Format the value axis labels and the tooltip values. |
@@ -182,7 +182,7 @@ import { BubbleChart } from '@sckyzo/cosmos-charts';
 | `formatX` | `(value: number) => string` | – | Format the x-axis labels and the tooltip's x value (default: at most two decimals). |
 | `formatY` | `(value: number) => string` | – | Format the y-axis labels and the tooltip's y value (default: at most two decimals). |
 | `showLegend` | `boolean` | – | Show the legend (auto-true when 2+ series). |
-| `series` | `{ name: string; data: BubblePoint[]; }[]` | **required** | |
+| `series` | `{ name: string; data: BubblePoint[]; }[]` | **required** | The bubbles of each series, in a color of its own, named in the tooltip and the legend. |
 | `formatSize` | `(value: number) => string` | – | Format the size in the tooltip (default: at most two decimals). |
 | `labels` | `Partial<CommonChartLabels & BubbleChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `bubbleChart` and `chart` and the English defaults. |
 
@@ -192,8 +192,8 @@ Types: [`BubblePoint`](#bubblepoint-type), [`BubbleChartLabels`](#bubblechartlab
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `x` | `number` | **required** | |
-| `y` | `number` | **required** | |
+| `x` | `number` | **required** | Where the point sits on the x-axis. |
+| `y` | `number` | **required** | Where the point sits on the y-axis. |
 | `label` | `string` | – | Names the point in the tooltip title: a node, a host, a rack. |
 | `z` | `number` | **required** | Third measure, drawn as the bubble size. |
 
@@ -235,8 +235,8 @@ Types: [`BumpSeries`](#bumpseries-type), [`BumpChartLabels`](#bumpchartlabels-ty
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `name` | `string` | **required** | |
-| `data` | `BumpPoint[]` | **required** | |
+| `name` | `string` | **required** | What is ranked, in the tooltip and at the ends of its line. |
+| `data` | `BumpPoint[]` | **required** | Its rank in each period. A period with no point leaves a gap in the line. |
 
 ### BumpChartLabels (type)
 
@@ -255,8 +255,8 @@ Types: [`BumpSeries`](#bumpseries-type), [`BumpChartLabels`](#bumpchartlabels-ty
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `x` | `string` | **required** | |
-| `rank` | `number` | **required** | |
+| `x` | `string` | **required** | The period, as the axis writes it. |
+| `rank` | `number` | **required** | The rank in that period: 1 is the top. |
 
 ## CalendarChart
 
@@ -271,7 +271,7 @@ import { CalendarChart } from '@sckyzo/cosmos-charts';
 | `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `loading` | `boolean` | `false`\* | Draws a skeleton of the chart's height in place of the chart, while the data is on its way: a busy group named by `ariaLabel` and the word "loading", still under `prefers-reduced-motion`. It wins over the empty message and over any data given. Default off. |
-| `data` | `CalendarDay[]` | **required** | |
+| `data` | `CalendarDay[]` | **required** | The days that have a value, in any order. The others read 0. |
 | `from` | `string` | – | First day shown, `YYYY-MM-DD`. Default: the first day of the earliest year of `data` in the `calendar` layout, the earliest day in `range`. |
 | `to` | `string` | – | Last day shown, `YYYY-MM-DD`. Default: the end of the latest year, or the latest day in `range`. |
 | `layout` | `'calendar'`, `'range'` | `'calendar'` | `calendar` draws one block per year, with the months named above their first full week. `range` draws one continuous grid from `from` to `to`, with larger cells when the range is short. Default `calendar`. |
@@ -287,7 +287,7 @@ Types: [`CalendarDay`](#calendarday-type), [`CalendarChartLabels`](#calendarchar
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `day` | `string` | **required** | The date, `YYYY-MM-DD`. A day listed twice adds up; anything else is ignored. |
-| `value` | `number` | **required** | |
+| `value` | `number` | **required** | The value of the day: the higher, the deeper the color of its square, in four steps. Zero and less have none. |
 
 ### CalendarChartLabels (type)
 
@@ -564,7 +564,7 @@ import { DonutChart } from '@sckyzo/cosmos-charts';
 | `loading` | `boolean` | `false`\* | Draws a skeleton of the chart's height in place of the chart, while the data is on its way: a busy group named by `ariaLabel` and the word "loading", still under `prefers-reduced-motion`. It wins over the empty message and over any data given. Default off. |
 | `heightOf` | `'chart'`, `'plot'` | `'chart'` | What `height` measures. `chart` (default) is all of it: a legend on `top` or `bottom` that takes one more line takes it from the plot. `plot` is the plot with its axes: the chart is higher than `height` by what the legend takes, and the plot stays the same in a narrow card or with more series. `height` is then a length, not a percentage. No effect with the legend on `left` or `right`, or without one. |
 | `legendPosition` | `'top'`, `'right'`, `'bottom'`, `'left'` | `'bottom'` | The side of the plot the legend sits on. Default `top` (`bottom` on `DonutChart`, `right` on `SunburstChart`). The legend is a row on `top` and `bottom` and a column on `left` and `right`, and takes its room from the plot (`heightOf` says otherwise for `top` and `bottom`). |
-| `series` | `number[]` | **required** | |
+| `series` | `number[]` | **required** | The value of each slice, drawn as its share of their sum. |
 | `names` | `string[]` | **required** | The name of each slice, in the order of `series`. |
 | `colors` | `string[]` | – | Override the default Cosmos palette. |
 | `formatValue` | `(value: number) => string` | `String` | Format the slice values in the center and the tooltip, and the total. |
@@ -612,8 +612,8 @@ import { GradientRadial } from '@sckyzo/cosmos-charts';
 | `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `children` | `ReactNode` | – | [Recharts](https://recharts.github.io/) elements drawn inside the chart, after the ones the wrapper builds: a `ReferenceLine` for a threshold, a `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and axes, so a reference line takes a `y` in the units of the series.<br>Add `recharts` at the version this package depends on (`3.11.3`): two copies of it do not share a chart's context. Colors take CSS variables (`stroke="var(--color-status-warn)"`), which follow the theme. |
-| `value` | `number` | **required** | |
-| `label` | `string` | – | |
+| `value` | `number` | **required** | The value, written in the center, and drawn as an arc from `min` to `max`. |
+| `label` | `string` | `labels.label`\* | Text under the value, which also names the gauge. Default `labels.label`, "Score". |
 | `color` | `string` | – | Color the arc starts from, fading to the theme's success color. Default: the accent. |
 | `min` | `number` | `0` | Value at the start of the arc. Default 0. |
 | `max` | `number` | `100` | Value at the end of the arc, above `min`. Default 100. Out of range, the arc stops at an end. |
@@ -640,7 +640,7 @@ import { HeatmapChart } from '@sckyzo/cosmos-charts';
 | `xTitle` | `string` | – | Title under the horizontal axis, such as "Time (UTC)". Drawn as plain text. |
 | `yTitle` | `string` | – | Title beside the vertical axis, such as "Requests / s". Drawn as plain text. |
 | `series` | `{ name: string; data: number[]; }[]` | **required** | One row per series, drawn top to bottom; one value per category. |
-| `categories` | `(string \| number)[]` | **required** | |
+| `categories` | `(string \| number)[]` | **required** | The columns, from the start: the category of each value of a series, in the same order. |
 | `colors` | `string[]` | – | Color steps, low to high, spread over the data range in buckets with round bounds. Default: five steps of the current accent, mixed over the card. |
 | `ranges` | `HeatmapColorRange[]` | – | Explicit color ranges (thresholds such as OK / WARN / CRIT), which take precedence over `colors`. Cover every value: a cell outside all ranges falls back to a series color. |
 | `formatValue` | `(value: number) => string` | `String` | Format the values in the tooltip, the legend and the cells. |
@@ -656,7 +656,7 @@ Types: [`HeatmapColorRange`](#heatmapcolorrange-type), [`CommonChartLabels`](#co
 | --- | --- | --- | --- |
 | `from` | `number` | **required** | Lowest value of the range, inclusive. |
 | `to` | `number` | **required** | Highest value of the range, inclusive. A value on a shared bound takes the later range. |
-| `color` | `string` | **required** | |
+| `color` | `string` | **required** | A CSS color, for the cells of the range and its mark in the legend. |
 | `name` | `string` | `from – to` | Legend label. Default: `from – to`, formatted with `formatValue`. |
 
 ## LineAreaChart
@@ -738,7 +738,7 @@ import { MixedChart } from '@sckyzo/cosmos-charts';
 | `referenceLinesInTooltip` | `boolean` | `false`\* | List the reference lines in the tooltip, under the values of the point: the name of each, its color and its value, written like the other values of the tooltip that are on its axis. Default off. |
 | `referenceBands` | `ChartReferenceBand[]` | – | Bands across the plot between two values of the value axis, behind the series. Same axis rules as `referenceLines`. |
 | `series` | `MixedChartSeries[]` | **required** | Lines and columns on one category axis. |
-| `categories` | `(string \| number)[]` | **required** | |
+| `categories` | `(string \| number)[]` | **required** | The names along the horizontal axis, where a long one is cut; the tooltip has it in full. |
 | `colors` | `string[]` | – | Override the default Cosmos palette. |
 | `formatValue` | `(value: number) => string` | – | Format the left axis labels and the tooltip values of its series. |
 | `formatRightValue` | `(value: number) => string` | – | Format the right axis labels and the tooltip values of its series. |
@@ -753,9 +753,9 @@ Types: [`MixedChartSeries`](#mixedchartseries-type), [`ChartReferenceLine`](#cha
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `name` | `string` | **required** | |
+| `name` | `string` | **required** | Its name in the tooltip and the legend. |
 | `type` | `'line'`, `'column'`, `'area'` | **required** | `column` draws bars, `line` draws a line over them, `area` fills under a line, behind the bars. |
-| `data` | `number[]` | **required** | |
+| `data` | `number[]` | **required** | One value per category, in the order of `categories`. |
 | `axis` | `'left'`, `'right'` | `'left'` | The y axis the series is read on. Any `right` series adds a second axis. Default `left`. |
 
 ## RadarChart
@@ -801,7 +801,7 @@ import { RadialBarChart } from '@sckyzo/cosmos-charts';
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `children` | `ReactNode` | – | [Recharts](https://recharts.github.io/) elements drawn inside the chart, after the ones the wrapper builds: a `ReferenceLine` for a threshold, a `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and axes, so a reference line takes a `y` in the units of the series.<br>Add `recharts` at the version this package depends on (`3.11.3`): two copies of it do not share a chart's context. Colors take CSS variables (`stroke="var(--color-status-warn)"`), which follow the theme. |
 | `loading` | `boolean` | `false`\* | Draws a skeleton of the chart's height in place of the chart, while the data is on its way: a busy group named by `ariaLabel` and the word "loading", still under `prefers-reduced-motion`. It wins over the empty message and over any data given. Default off. |
-| `series` | `number[]` | **required** | |
+| `series` | `number[]` | **required** | The value of each ring, from 0 to 100, the outer ring first. The center writes their average. |
 | `names` | `string[]` | **required** | The name of each ring, in the order of `series`. |
 | `colors` | `string[]` | – | Override the default Cosmos palette. |
 | `formatValue` | `(value: number) => string` | `78%`\* | Format the ring values and their average, on the 0–100 scale of the rings. Default: `78%`. |
@@ -863,13 +863,13 @@ import { RealtimeChart } from '@sckyzo/cosmos-charts';
 | `children` | `ReactNode` | – | [Recharts](https://recharts.github.io/) elements drawn inside the chart, after the ones the wrapper builds: a `ReferenceLine` for a threshold, a `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and axes, so a reference line takes a `y` in the units of the series.<br>Add `recharts` at the version this package depends on (`3.11.3`): two copies of it do not share a chart's context. Colors take CSS variables (`stroke="var(--color-status-warn)"`), which follow the theme. |
 | `xTitle` | `string` | – | Title under the horizontal axis, such as "Time (UTC)". Drawn as plain text. |
 | `yTitle` | `string` | – | Title beside the vertical axis, such as "Requests / s". Drawn as plain text. |
-| `generator` | `() => number` | – | Sample generator — defaults to a noisy walk between 30 and 80. |
+| `generator` | `() => number` | – | Called at each interval for the next sample. Default: a random walk from 50, between 20 and 95. |
 | `intervalMs` | `number` | `2000` | Interval in ms — defaults to 2000. |
-| `windowSize` | `number` | `30` | |
+| `windowSize` | `number` | `30` | How many samples the chart shows: a new one pushes the oldest out. |
 | `min` | `number` | `0` | Bottom of the y axis. Default 0. |
 | `max` | `number` | `100` | Top of the y axis, above `min`. Default 100. |
-| `warnThreshold` | `number` | `70` | |
-| `critThreshold` | `number` | `85` | |
+| `warnThreshold` | `number` | `70` | Where the warning line sits, in the units of the y axis. `labels.warn` is written on it. |
+| `critThreshold` | `number` | `85` | Where the critical line sits, in the units of the y axis. `labels.crit` is written on it. |
 | `showTimeAxis` | `boolean` | `false` | Label the x axis with the time of each sample (`14:03:25`, in local time), and the tooltip with it, and `xTitle` has an axis to name. Default off: no x axis. |
 | `formatValue` | `(value: number) => string` | – | Format the y-axis labels and the tooltip values. |
 | `labels` | `Partial<CommonChartLabels & RealtimeChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `realtimeChart` and `chart` and the English defaults. |
@@ -904,7 +904,7 @@ import { ScatterChart } from '@sckyzo/cosmos-charts';
 | `formatX` | `(value: number) => string` | – | Format the x-axis labels and the tooltip's x value (default: at most two decimals). |
 | `formatY` | `(value: number) => string` | – | Format the y-axis labels and the tooltip's y value (default: at most two decimals). |
 | `showLegend` | `boolean` | – | Show the legend (auto-true when 2+ series). |
-| `series` | `{ name: string; data: ScatterPoint[]; }[]` | **required** | |
+| `series` | `{ name: string; data: ScatterPoint[]; }[]` | **required** | The points of each series, in a color of its own, named in the tooltip and the legend. |
 | `labels` | `Partial<CommonChartLabels & ScatterChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `scatterChart` and `chart` and the English defaults. |
 
 Types: [`ScatterPoint`](#scatterpoint-type), [`ChartReferenceLine`](#chartreferenceline-type), [`ChartReferenceBand`](#chartreferenceband-type), [`CommonChartLabels`](#commonchartlabels-type), [`ScatterChartLabels`](#scatterchartlabels-type).
@@ -913,8 +913,8 @@ Types: [`ScatterPoint`](#scatterpoint-type), [`ChartReferenceLine`](#chartrefere
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `x` | `number` | **required** | |
-| `y` | `number` | **required** | |
+| `x` | `number` | **required** | Where the point sits on the x-axis. |
+| `y` | `number` | **required** | Where the point sits on the y-axis. |
 | `label` | `string` | – | Names the point in the tooltip title: a node, a host, a rack. |
 
 ## SemiCircleGauge
@@ -930,8 +930,8 @@ import { SemiCircleGauge } from '@sckyzo/cosmos-charts';
 | `children` | `ReactNode` | – | [Recharts](https://recharts.github.io/) elements drawn inside the chart, after the ones the wrapper builds: a `ReferenceLine` for a threshold, a `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and axes, so a reference line takes a `y` in the units of the series.<br>Add `recharts` at the version this package depends on (`3.11.3`): two copies of it do not share a chart's context. Colors take CSS variables (`stroke="var(--color-status-warn)"`), which follow the theme. |
 | `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
-| `value` | `number` | **required** | |
-| `label` | `string` | `''` | |
+| `value` | `number` | **required** | The value, written in the gauge, and drawn as an arc from `min` to `max`. |
+| `label` | `string` | `''` | Text under the value, which also names the gauge. None when omitted. |
 | `color` | `string` | – | Color of the arc. Default: the accent, or the theme's status colors when `warnAt` or `critAt` is set. |
 | `min` | `number` | `0` | Value at the start of the arc. Default 0. |
 | `max` | `number` | `100` | Value at the end of the arc, above `min`. Default 100. Out of range, the arc stops at an end. |
@@ -1001,8 +1001,8 @@ import { StrokedGauge } from '@sckyzo/cosmos-charts';
 | `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `children` | `ReactNode` | – | [Recharts](https://recharts.github.io/) elements drawn inside the chart, after the ones the wrapper builds: a `ReferenceLine` for a threshold, a `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and axes, so a reference line takes a `y` in the units of the series.<br>Add `recharts` at the version this package depends on (`3.11.3`): two copies of it do not share a chart's context. Colors take CSS variables (`stroke="var(--color-status-warn)"`), which follow the theme. |
-| `value` | `number` | **required** | |
-| `label` | `string` | `''` | |
+| `value` | `number` | **required** | The value, written in the center, and drawn as an arc from `min` to `max`. |
+| `label` | `string` | `''` | Text under the value, which also names the gauge. None when omitted. |
 | `color` | `string` | – | Color of the arc. Default: the accent. |
 | `min` | `number` | `0` | Value at the start of the arc. Default 0. |
 | `max` | `number` | `100` | Value at the end of the arc, above `min`. Default 100. Out of range, the arc stops at an end. |
@@ -1044,9 +1044,9 @@ Types: [`SunburstNode`](#sunburstnode-type), [`CommonChartLabels`](#commonchartl
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `name` | `string` | **required** | |
+| `name` | `string` | **required** | The text of the arc, and its name in the tooltip. |
 | `value` | `number` | – | The value of a node with no children. A node with children takes the sum of theirs. |
-| `children` | `SunburstNode[]` | – | |
+| `children` | `SunburstNode[]` | – | The nodes of the next ring, which share the arc of this one. None: the node is the last of its branch. |
 
 ## TreemapChart
 
@@ -1063,7 +1063,7 @@ import { TreemapChart } from '@sckyzo/cosmos-charts';
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `children` | `ReactNode` | – | [Recharts](https://recharts.github.io/) elements drawn inside the chart, after the ones the wrapper builds: a `ReferenceLine` for a threshold, a `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and axes, so a reference line takes a `y` in the units of the series.<br>Add `recharts` at the version this package depends on (`3.11.3`): two copies of it do not share a chart's context. Colors take CSS variables (`stroke="var(--color-status-warn)"`), which follow the theme. |
 | `loading` | `boolean` | `false`\* | Draws a skeleton of the chart's height in place of the chart, while the data is on its way: a busy group named by `ariaLabel` and the word "loading", still under `prefers-reduced-motion`. It wins over the empty message and over any data given. Default off. |
-| `series` | `{ name?: string; data: TreemapDatum[]; }[]` | **required** | |
+| `series` | `{ name?: string; data: TreemapDatum[]; }[]` | **required** | The tiles. Several series are drawn as groups, each under its `name`. |
 | `colors` | `string[]` | – | Override the default Cosmos palette. Tiles are colored by name, in the order the names first appear: one name keeps its color in every group. |
 | `formatValue` | `(value: number) => string` | `String` | Format the values in the tooltip and on the tiles. |
 | `showValues` | `boolean` | `false` | Write each tile's value, formatted, under its name. Default off: the name alone, and the value in the tooltip. |
@@ -1075,8 +1075,8 @@ Types: [`TreemapDatum`](#treemapdatum-type), [`CommonChartLabels`](#commonchartl
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `x` | `string` | **required** | |
-| `y` | `number` | **required** | |
+| `x` | `string` | **required** | The name of the tile. Two tiles of one name share a color. |
+| `y` | `number` | **required** | Its value, which its area is in proportion to. Zero and less draw no tile. |
 
 ## WaterfallChart
 
@@ -1108,7 +1108,7 @@ Types: [`WaterfallDatum`](#waterfalldatum-type), [`CommonChartLabels`](#commonch
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` | **required** | |
+| `label` | `string` | **required** | The text of the bar on the category axis, cut there past 14 characters. |
 | `value` | `number` | – | A step: the signed change. A total: sets the running total to it (an opening balance). |
 | `kind` | `'step'`, `'subtotal'`, `'total'` | `'step'` | Default `step`. `subtotal` and `total` are drawn from 0 to the running total. |
 

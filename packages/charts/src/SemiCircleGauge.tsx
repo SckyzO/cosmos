@@ -39,7 +39,9 @@ import { useElementWidth } from './core/useElementWidth';
 import type { ChartProps } from './types';
 
 export type SemiCircleGaugeProps = Omit<ChartProps, 'height'> & {
+  /** The value, written in the gauge, and drawn as an arc from `min` to `max`. */
   value: number;
+  /** Text under the value, which also names the gauge. None when omitted. */
   label?: string;
   /**
    * Color of the arc. Default: the accent, or the theme's status colors when

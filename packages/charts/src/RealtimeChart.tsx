@@ -23,16 +23,19 @@ import type { ChartAxisTitleProps, ChartProps } from './types';
 
 export type RealtimeChartProps = ChartProps &
   ChartAxisTitleProps & {
-    /** Sample generator — defaults to a noisy walk between 30 and 80. */
+    /** Called at each interval for the next sample. Default: a random walk from 50, between 20 and 95. */
     generator?: () => number;
     /** Interval in ms — defaults to 2000. */
     intervalMs?: number;
+    /** How many samples the chart shows: a new one pushes the oldest out. */
     windowSize?: number;
     /** Bottom of the y axis. Default 0. */
     min?: number;
     /** Top of the y axis, above `min`. Default 100. */
     max?: number;
+    /** Where the warning line sits, in the units of the y axis. `labels.warn` is written on it. */
     warnThreshold?: number;
+    /** Where the critical line sits, in the units of the y axis. `labels.crit` is written on it. */
     critThreshold?: number;
     /**
      * Label the x axis with the time of each sample (`14:03:25`, in local time), and the

@@ -35,7 +35,9 @@ import type {
 } from './types';
 
 export type ScatterPoint = {
+  /** Where the point sits on the x-axis. */
   x: number;
+  /** Where the point sits on the y-axis. */
   y: number;
   /** Names the point in the tooltip title: a node, a host, a rack. */
   label?: string;
@@ -66,12 +68,14 @@ type XYChartProps = ChartProps &
   };
 
 export type ScatterChartProps = XYChartProps & {
+  /** The points of each series, in a color of its own, named in the tooltip and the legend. */
   series: { name: string; data: ScatterPoint[] }[];
   /** The texts it writes, over `ChartLabelsProvider`'s `scatterChart` and `chart` and the English defaults. */
   labels?: Partial<CommonChartLabels & ScatterChartLabels>;
 };
 
 export type BubbleChartProps = XYChartProps & {
+  /** The bubbles of each series, in a color of its own, named in the tooltip and the legend. */
   series: { name: string; data: BubblePoint[] }[];
   /** Format the size in the tooltip (default: at most two decimals). */
   formatSize?: (value: number) => string;
