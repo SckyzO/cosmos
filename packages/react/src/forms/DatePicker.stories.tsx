@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { createRef, useState } from 'react';
 import { fr } from 'react-day-picker/locale';
-import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, screen, spyOn, userEvent, waitFor, within } from 'storybook/test';
 import { LabelsProvider } from '../labels/LabelsProvider';
 import {
   bothDirections,
@@ -322,6 +322,62 @@ export const TodayAndClear: Story = {
 };
 
 // ── Interaction tests ────────────────────────────────────────────────────────
+
+/** A date held by the app and set back to `undefined` empties the field. */
+export const ControlledDateClears: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => {
+    const [date, setDate] = useState<Date | undefined>();
+    return <DatePicker label="Due" placeholder="No date" value={date} onChange={setDate} />;
+  },
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole('button', { name: /due/i });
+    const pickThe15th = async () => {
+      await userEvent.click(trigger);
+      const dialog = within(await screen.findByRole('dialog'));
+      await userEvent.click(dialog.getByRole('button', { name: /15th/ }));
+    };
+    const warn = spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      await pickThe15th();
+      await waitFor(() => expect(trigger).toHaveTextContent('15'));
+      // The picked day again: `onChange(undefined)`.
+      await pickThe15th();
+      await waitFor(() => expect(trigger).toHaveTextContent('No date'));
+      await expect(warn).not.toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+    }
+  },
+};
+
+/** `null` is an empty date the app holds: the field stays empty until the app gives another. */
+export const NullIsAnEmptyControlledDate: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { label: 'Due', placeholder: 'No date', value: null, onChange: fn() },
+  play: async ({ args, canvas }) => {
+    const trigger = canvas.getByRole('button', { name: /due/i });
+    await userEvent.click(trigger);
+    const dialog = within(await screen.findByRole('dialog'));
+    await userEvent.click(dialog.getByRole('button', { name: /15th/ }));
+    await expect(args.onChange).toHaveBeenCalledTimes(1);
+    await expect(trigger).toHaveTextContent('No date');
+  },
+};
+
+/** An app that ignores the `undefined` of a second click keeps its date. */
+export const AnIgnoredClearKeepsTheDate: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { label: 'Due', value: new Date(2026, 4, 7), onChange: fn() },
+  play: async ({ args, canvas }) => {
+    const trigger = canvas.getByRole('button', { name: /due/i });
+    await userEvent.click(trigger);
+    const dialog = within(await screen.findByRole('dialog'));
+    await userEvent.click(dialog.getByRole('button', { name: /May 7th/ }));
+    await expect(args.onChange).toHaveBeenLastCalledWith(undefined);
+    await expect(trigger).toHaveTextContent('May 07, 2026');
+  },
+};
 
 // The interaction tests below stay off the docs page (`!autodocs`): their play
 // functions take focus, which scrolls the docs page down to their iframe.

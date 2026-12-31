@@ -361,7 +361,9 @@ The same prop means the same thing on every component.
   fires in both modes; a controlled component shows the new value once the host passes it back. A
   component stays one or the other for its whole life, and logs a warning if the host switches.
   Build it on the internal `useControllableState` (`packages/react/src/hooks/`), never a
-  hand-written `isControlled` branch.
+  hand-written `isControlled` branch. One exception, for a callback that already gives `undefined`
+  for an empty value (`DatePicker`): with `undefinedAsEmpty`, an `undefined` after a value empties
+  the state and logs nothing.
 - **Who opens it picks the open-state props.** A dialog the host opens (Modal, Modal.Alert,
   Drawer, ConfirmationModal) takes `open` + `onClose`: the host owns the state, and the component
   calls `onClose` from its close button, the backdrop and Escape. A component that opens or closes

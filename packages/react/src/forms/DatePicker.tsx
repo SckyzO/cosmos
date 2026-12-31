@@ -47,8 +47,12 @@ export type DateRangePreset = {
 type SingleProps = {
   /** One date, picked from one trigger: what the picker does when `mode` is omitted. */
   mode?: 'single';
-  /** The date, when controlled. `undefined` counts as uncontrolled, not as an empty value. */
-  value?: Date;
+  /**
+   * The date, when controlled. `null` is an empty date the app holds. `undefined` after a date
+   * empties the field too, so the `undefined` of `onChange` can be passed back; a field that has
+   * only had `undefined` keeps its own date.
+   */
+  value?: Date | null;
   /** The date picked at first, when uncontrolled. None when omitted. */
   defaultValue?: Date;
   /**
@@ -238,11 +242,12 @@ export const DatePicker = (props: DatePickerProps) => {
   // One state per mode: each only reads the props of its own mode.
   const single = isRange ? undefined : (props as SingleProps);
   const range = isRange ? (props as RangeProps) : undefined;
-  const [singleState, setSingle] = useControllableState<Date | undefined>({
+  const [singleState, setSingle] = useControllableState<Date | null | undefined>({
     value: single?.value,
     defaultValue: single?.defaultValue,
-    onChange: single?.onChange,
+    onChange: (date) => single?.onChange?.(date ?? undefined),
     name: 'DatePicker.value',
+    undefinedAsEmpty: true,
   });
   const [rangeState, setRange] = useControllableState<DateRange>({
     value: range?.value,
@@ -251,7 +256,7 @@ export const DatePicker = (props: DatePickerProps) => {
     name: 'DatePicker.value',
   });
 
-  const selectedSingle = isRange ? undefined : singleState;
+  const selectedSingle = isRange ? undefined : (singleState ?? undefined);
   const selectedRange = isRange ? (rangeState ?? EMPTY_RANGE) : EMPTY_RANGE;
 
   // ── Calendar bounds ─────────────────────────────────────────────────────────
