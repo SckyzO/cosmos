@@ -348,10 +348,10 @@ import { NotificationRow } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `title` | `string` | **required** | |
+| `title` | `string` | **required** | What happened, cut to one line. |
 | `intent` | `'info'`, `'success'`, `'warning'`, `'danger'` | **required** | Color of the chip and the badge, and the icon unless `icon` replaces it. |
 | `icon` | `ComponentType<{ className?: string; }>` | – | Icon of the chip, in place of the one `intent` picks (a comment, an invoice, a deploy). The chip keeps the color of the intent. |
-| `subtitle` | `string` | – | |
+| `subtitle` | `string` | – | A muted line under the title, cut to one line. |
 | `caption` | `string` | – | Small mono caption shown below the subtitle (e.g. check id, error code). |
 | `time` | `ReactNode` | – | When the notification happened, as a line under the text (e.g. "2 min ago"). |
 | `unread` | `boolean` | `false` | Not read yet: a dot before the title and a tinted row. Default false. |

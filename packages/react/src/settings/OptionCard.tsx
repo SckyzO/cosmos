@@ -24,10 +24,19 @@ export type OptionCardProps = {
    * element that draws no box, `display: contents`, which keeps the radio when an action comes).
    */
   action?: ReactNode;
+  /** Whether the card is the picked one: an accent border, a tint and a check badge. */
   active?: boolean;
+  /**
+   * Called when the card is picked, by a click or an arrow key of the picker. A click on its
+   * `action` does not call it.
+   */
   onClick?: () => void;
   /** Roving tab stop, set by the picker's radio group. */
   tabIndex?: number;
+  /**
+   * Classes added to the card: the radio itself, or the frame that holds the radio and the
+   * `action`.
+   */
   className?: string;
   /** Ref to the `<button role="radio">`. */
   ref?: Ref<HTMLButtonElement>;

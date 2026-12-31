@@ -46,7 +46,9 @@ export type HelpOverlayProps = {
   backdrop?: BackdropVariant;
   /** The texts it writes, over `LabelsProvider`'s `helpOverlay` and the English defaults. */
   labels?: Partial<HelpOverlayLabels>;
+  /** Classes added to the panel of the dialog. */
   className?: string;
+  /** The `HelpOverlay.Section`s, in two columns from `sm` up. */
   children: ReactNode;
 };
 
@@ -141,8 +143,10 @@ const HelpOverlayRoot = ({
 // ── Section ──────────────────────────────────────────────────────────────────
 
 export type HelpOverlaySectionProps = {
+  /** What the shortcuts under it are about: "Navigation", "Editing". */
   title: ReactNode;
   className?: string;
+  /** The `HelpOverlay.Shortcut`s of the section, one per line. */
   children: ReactNode;
 };
 
@@ -166,6 +170,7 @@ export type HelpOverlayShortcutProps = {
    * capital), a letter after a modifier is a capital (`'shift+s'` shows "⇧ S").
    */
   keys: string | readonly string[];
+  /** What the shortcut does, at the start of the line; the keys are at its end. */
   description: ReactNode;
   className?: string;
 };

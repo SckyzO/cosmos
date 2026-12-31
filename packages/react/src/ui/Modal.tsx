@@ -145,6 +145,7 @@ export type ModalBodyProps = {
    */
   ariaLabel?: string;
   className?: string;
+  /** The content. It scrolls in a dialog taller than the screen. */
   children: ReactNode;
 };
 
@@ -198,7 +199,14 @@ const Body = ({ ariaLabel, className, children }: ModalBodyProps) => {
   );
 };
 
-const Footer = ({ children, className }: { children: ReactNode; className?: string }) => (
+const Footer = ({
+  children,
+  className,
+}: {
+  /** The actions, at the end of the line, under a body that scrolls without them. */
+  children: ReactNode;
+  className?: string;
+}) => (
   <div
     className={clsx(
       'flex shrink-0 items-center justify-end gap-2 border-t border-gray-200 bg-gray-50 px-5 py-3 dark:border-gray-800 dark:bg-gray-800/50',
@@ -238,10 +246,18 @@ const ALERT_BUTTON_INTENT: Record<ModalAlertIntent, ButtonIntent> = {
 export type ModalAlertLayout = 'centered' | 'horizontal';
 
 export type ModalAlertProps = {
+  /** Whether the alert is open. */
   open: boolean;
+  /**
+   * Called by Escape and the backdrop, and by the two buttons unless `onConfirm` and `onCancel` are
+   * given.
+   */
   onClose: () => void;
+  /** The icon and its color. `danger` also turns the primary button red. */
   intent?: ModalAlertIntent;
+  /** What happened, or the question asked. It names the dialog. */
   title: string;
+  /** The text under the title, read as the description of the dialog. None when omitted. */
   message?: ReactNode;
   /** Cancel action label. When omitted, no cancel button is rendered. */
   cancelLabel?: string;

@@ -515,7 +515,14 @@ const Header = ({
   );
 };
 
-const Body = ({ children, className }: { children: ReactNode; className?: string }) => {
+const Body = ({
+  children,
+  className,
+}: {
+  /** The content. It scrolls when it is taller than the panel leaves room for. */
+  children: ReactNode;
+  className?: string;
+}) => {
   // On a bottom sheet that swipes down, the panel takes every vertical drag (`touch-action: none`).
   // A body that scrolls keeps its own vertical pan, and one that fits takes the drag too: as a
   // scroll container it would otherwise claim the touch itself and cancel the swipe.
@@ -545,7 +552,14 @@ const Body = ({ children, className }: { children: ReactNode; className?: string
   );
 };
 
-const Footer = ({ children, className }: { children: ReactNode; className?: string }) => (
+const Footer = ({
+  children,
+  className,
+}: {
+  /** The actions, at the end of the line, under a body that scrolls without them. */
+  children: ReactNode;
+  className?: string;
+}) => (
   <div
     className={clsx(
       'flex shrink-0 items-center justify-end gap-2 border-t border-gray-200 bg-gray-50 px-5 py-3 dark:border-gray-800 dark:bg-gray-800/50',

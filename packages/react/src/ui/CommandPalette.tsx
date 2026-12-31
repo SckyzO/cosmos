@@ -327,6 +327,7 @@ export type CommandPaletteItemProps = Omit<
   ComponentPropsWithRef<typeof Command.Item>,
   'children'
 > & {
+  /** Icon before the label. */
   icon?: ElementType;
   /** Keyboard shortcut hint at the end of the item (e.g. "⌘D"). */
   shortcut?: ReactNode;
@@ -338,6 +339,7 @@ export type CommandPaletteItemProps = Omit<
   description?: ReactNode;
   /** Trailing text before the shortcut: a path, a count, a type. */
   meta?: ReactNode;
+  /** The label, cut to one line. */
   children: ReactNode;
 };
 
@@ -469,6 +471,10 @@ function CommandPaletteLoading({
 
 export type CommandPaletteFooterProps = {
   className?: string;
+  /**
+   * The hints of the line under the list, such as the keys to use. The first one sits at the start,
+   * the last one at the end.
+   */
   children: ReactNode;
 };
 

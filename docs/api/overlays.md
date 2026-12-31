@@ -64,11 +64,11 @@ Also takes the other props of `Command.Group` from `cmdk`.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `icon` | `ElementType` | – | |
+| `icon` | `ElementType` | – | Icon before the label. |
 | `shortcut` | `ReactNode` | – | Keyboard shortcut hint at the end of the item (e.g. "⌘D"). |
 | `description` | `ReactNode` | – | Second line under the label: what the command does, or why it is disabled. The item stays one line without it. The option stays named by its label alone, and the description is linked with `aria-describedby`. |
 | `meta` | `ReactNode` | – | Trailing text before the shortcut: a path, a count, a type. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The label, cut to one line. |
 | `className` | `string` | – | |
 | `ref` | `Ref<HTMLDivElement>` | – | |
 
@@ -107,7 +107,7 @@ Also takes the other props of `Command.Loading` from `cmdk`.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `className` | `string` | – | Classes added to the root element. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The hints of the line under the list, such as the keys to use. The first one sits at the start, the last one at the end. |
 
 ### CommandPaletteLabels (type)
 
@@ -171,13 +171,13 @@ import { ConfirmationModal } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `open` | `boolean` | **required** | |
+| `open` | `boolean` | **required** | Whether the dialog is open. The app owns it: no button closes the dialog by itself. |
 | `title` | `string` | `labels.title`\* | Default `labels.title`, 'Unsaved changes'. |
 | `message` | `string` | `labels.message`\* | Default `labels.message`, 'You have unsaved changes. What would you like to do?'. |
 | `onClose` | `() => void` | **required** | Called by the Stay button, the close icon, the backdrop and Escape. |
-| `onDiscard` | `() => void` | – | |
-| `onSave` | `() => void` | – | |
-| `saving` | `boolean` | – | |
+| `onDiscard` | `() => void` | – | Called by the discard button, which is only there when this is given. `onClose` is not called with it. |
+| `onSave` | `() => void` | – | Called by the Save button, which is only there when this is given. `onClose` is not called with it. |
+| `saving` | `boolean` | `false`\* | Shows a spinner in the Save button, which can't be pressed meanwhile. The others still can. Default `false`. |
 | `icon` | `ElementType \| null` | `Save`\* | Icon of the confirm button: a lucide-react component, or `null` for none. Default `Save`. |
 | `hideSave` | `boolean` | – | Hide the Save button — for simple confirm/cancel flows. |
 | `intent` | `'warning'`, `'danger'` | `'warning'`\* | What the dialog warns about. `warning` (default) is the amber triangle and a quiet discard button; `danger` is a red tile with a trash icon and a solid red discard button. |
@@ -245,14 +245,14 @@ Types: [`DrawerLabels`](#drawerlabels-type).
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The content. It scrolls when it is taller than the panel leaves room for. |
 | `className` | `string` | – | Classes added to the root element. |
 
 ### Drawer.Footer
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The actions, at the end of the line, under a body that scrolls without them. |
 | `className` | `string` | – | Classes added to the root element. |
 
 ### DrawerLabels (type)
@@ -271,15 +271,15 @@ import { Dropdown } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` | – | |
-| `icon` | `ElementType` | – | |
-| `options` | `DropdownItem[]` | **required** | |
+| `label` | `string` | – | Names the menu, and is the text of the trigger while nothing is selected, unless there is a `placeholder`. |
+| `icon` | `ElementType` | – | Icon at the start of the trigger, whatever the option picked. |
+| `options` | `DropdownItem[]` | **required** | The options, in the order shown, with a `{ divider: true }` between two groups. |
 | `value` | `string` | – | Selected value, when controlled. |
 | `defaultValue` | `string` | – | Initial value, when uncontrolled. None selected when omitted. |
-| `onChange` | `(value: string) => void` | – | |
+| `onChange` | `(value: string) => void` | – | Called with the `value` of the option picked, the selected one included. |
 | `placeholder` | `string` | `label`\* | What the trigger says while nothing is selected. Default `label`, else `labels.placeholder`. |
 | `align` | `'start'`, `'end'` | `'start'` | Edge of the trigger the menu lines up with: where the text starts or ends. Default `start`. |
-| `disabled` | `boolean` | `false` | |
+| `disabled` | `boolean` | `false` | Dims the trigger: the menu can't be opened from it. |
 | `className` | `string` | – | Classes added to the root element. |
 | `open` | `boolean` | – | Open state of the menu, when controlled. |
 | `defaultOpen` | `boolean` | `false` | Initial open state, when uncontrolled. Default `false`. |
@@ -304,16 +304,16 @@ type DropdownItem = DropdownOption | DropdownDivider;
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `string` | **required** | |
-| `label` | `string` | **required** | |
-| `icon` | `ElementType` | – | |
-| `disabled` | `boolean` | – | |
+| `value` | `string` | **required** | What `value` and `onChange` hold for this option. Unique in the menu. |
+| `label` | `string` | **required** | The text of the option, and of the trigger once it is picked. |
+| `icon` | `ElementType` | – | Icon before the label, in the menu only: the trigger keeps its own. |
+| `disabled` | `boolean` | – | Keeps the option in the menu, dimmed: it can't be picked. |
 
 ### DropdownDivider (type)
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `divider` | `true` | **required** | |
+| `divider` | `true` | **required** | Draws a line between two groups of options. |
 
 ## HelpOverlay
 
@@ -334,8 +334,8 @@ import { HelpOverlay } from '@sckyzo/cosmos-react';
 | `footer` | `ReactNode` | `Press Esc to close`\* | Footer hint text. Default `Press Esc to close`, from `labels`. |
 | `backdrop` | `'dim'`, `'blur'`, `'blur-dark'` | `'dim'`\* | The scrim behind the overlay, as `Modal`'s `backdrop`. Default `dim`. |
 | `labels` | `Partial<HelpOverlayLabels>` | – | The texts it writes, over `LabelsProvider`'s `helpOverlay` and the English defaults. |
-| `className` | `string` | – | |
-| `children` | `ReactNode` | **required** | |
+| `className` | `string` | – | Classes added to the panel of the dialog. |
+| `children` | `ReactNode` | **required** | The `HelpOverlay.Section`s, in two columns from `sm` up. |
 
 Types: [`HelpOverlayLabels`](#helpoverlaylabels-type).
 
@@ -343,16 +343,16 @@ Types: [`HelpOverlayLabels`](#helpoverlaylabels-type).
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `title` | `ReactNode` | **required** | |
+| `title` | `ReactNode` | **required** | What the shortcuts under it are about: "Navigation", "Editing". |
 | `className` | `string` | – | Classes added to the root element. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The `HelpOverlay.Shortcut`s of the section, one per line. |
 
 ### HelpOverlay.Shortcut
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `keys` | `string \| readonly string[]` | **required** | Either a single combo (`'mod+k'`) or a sequence of combos to press in order (`['g', 'h']`), the syntax `useShortcut` takes. For chord display, separate parts with `+` inside each string. A key is drawn as it is written: a lone letter keeps its case (`'s'` shows "s", write `'S'` for a capital), a letter after a modifier is a capital (`'shift+s'` shows "⇧ S"). |
-| `description` | `ReactNode` | **required** | |
+| `description` | `ReactNode` | **required** | What the shortcut does, at the start of the line; the keys are at its end. |
 | `className` | `string` | – | Classes added to the root element. |
 
 ### HelpOverlayLabels (type)
@@ -375,11 +375,11 @@ import { Menu } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `open` | `boolean` | – | |
-| `defaultOpen` | `boolean` | `false` | |
-| `onOpenChange` | `(open: boolean) => void` | – | |
+| `open` | `boolean` | – | Whether the menu is open, when controlled. |
+| `defaultOpen` | `boolean` | `false` | Whether the menu is open at first, when uncontrolled. |
+| `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
 | `align` | `'start'`, `'end'` | `'start'` | Edge of the trigger the menu lines up with: where the text starts or ends, so the right under `dir="rtl"` for `start`. Default `start`. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | A `Menu.Trigger` and a `Menu.Content`. |
 
 ### Menu.Trigger
 
@@ -406,8 +406,8 @@ Also takes the other props of `<button>`.
 | --- | --- | --- | --- |
 | `width` | `string` | `'w-56'` | Tailwind width class. Default `w-56` (224px). |
 | `aria-label` | `string` | – | Name of the menu. Default: the trigger's. |
-| `className` | `string` | – | |
-| `children` | `ReactNode` | **required** | |
+| `className` | `string` | – | Classes added to the panel of the menu. |
+| `children` | `ReactNode` | **required** | The items (`Menu.Item`, `Menu.CheckboxItem`, `Menu.RadioItem`), and the `Menu.Group` and `Menu.Separator` that arrange them. |
 
 ### Menu.Group
 
@@ -416,15 +416,15 @@ Also takes the other props of `<button>`.
 | `label` | `string` | – | Heading of the group. The group is named by it. |
 | `icon` | `ComponentType<{ className?: string; }>` | – | An icon drawn before the heading, in its colour. Decoration: the group stays named by `label`. |
 | `className` | `string` | – | Classes added to the root element. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The items of the group. |
 
 ### Menu.Item
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `rel` | `string` | – | With `href`: the link's `rel`. |
-| `children` | `ReactNode` | **required** | |
-| `icon` | `ComponentType<{ className?: string; }>` | – | |
+| `children` | `ReactNode` | **required** | The label of the item, and its name. |
+| `icon` | `ComponentType<{ className?: string; }>` | – | Icon before the label. |
 | `intent` | `'neutral'`, `'danger'` | `'neutral'` | `danger` colors a destructive item (delete, sign out) red. Default `neutral`. |
 | `shortcut` | `ReactNode` | – | Keyboard shortcut hint, shown at the end (e.g. "⌘D"). It is a hint, not a binding. |
 | `badge` | `ReactNode` | – | Trailing badge, before the shortcut: a `<Badge size="sm">` with a count or a tag. |
@@ -444,9 +444,9 @@ Also takes the other props of `<button>`, except `type`.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The label of the item, and its name. The box is drawn before it. |
 | `checked` | `boolean` | – | Controlled state. Only `undefined` means uncontrolled. |
-| `defaultChecked` | `boolean` | `false` | |
+| `defaultChecked` | `boolean` | `false` | Whether the item is on at first, when uncontrolled. |
 | `onCheckedChange` | `(checked: boolean) => void` | – | Called with the state to move to, on click, Enter or Space. |
 | `closeOnSelect` | `boolean` | `false` | Closes the menu once the item is toggled. Default false: a list of options stays open. |
 | `className` | `string` | – | |
@@ -460,7 +460,7 @@ Also takes the other props of `<button>`, except `onSelect`, `type` and `role`.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The label of the item, and its name. The dot is drawn before it. |
 | `checked` | `boolean` | **required** | Whether this is the picked item of its group. The host owns it: the item never flips itself. |
 | `onSelect` | `() => void` | – | Runs when the item is chosen, by click, Enter or Space (also when it is already checked). |
 | `closeOnSelect` | `boolean` | `true` | Closes the menu once the item is chosen. Default true: picking an option is a choice made. |
@@ -515,24 +515,24 @@ Types: [`ModalLabels`](#modallabels-type).
 | --- | --- | --- | --- |
 | `ariaLabel` | `string` | – | The name a screen reader gives the body while it scrolls and is a Tab stop. Without it, the body takes the name of the dialog: the `ariaLabel` of `Modal`, or the title of `Modal.Header`. Give it in a dialog that has neither, or to tell two bodies of one dialog apart. |
 | `className` | `string` | – | Classes added to the root element. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The content. It scrolls in a dialog taller than the screen. |
 
 ### Modal.Footer
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The actions, at the end of the line, under a body that scrolls without them. |
 | `className` | `string` | – | Classes added to the root element. |
 
 ### Modal.Alert
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `open` | `boolean` | **required** | |
-| `onClose` | `() => void` | **required** | |
-| `intent` | `'info'`, `'success'`, `'warning'`, `'danger'` | `'info'` | |
-| `title` | `string` | **required** | |
-| `message` | `ReactNode` | – | |
+| `open` | `boolean` | **required** | Whether the alert is open. |
+| `onClose` | `() => void` | **required** | Called by Escape and the backdrop, and by the two buttons unless `onConfirm` and `onCancel` are given. |
+| `intent` | `'info'`, `'success'`, `'warning'`, `'danger'` | `'info'` | The icon and its color. `danger` also turns the primary button red. |
+| `title` | `string` | **required** | What happened, or the question asked. It names the dialog. |
+| `message` | `ReactNode` | – | The text under the title, read as the description of the dialog. None when omitted. |
 | `cancelLabel` | `string` | – | Cancel action label. When omitted, no cancel button is rendered. |
 | `onConfirm` | `() => void` | `onClose`\* | Called when the primary action is clicked. Defaults to `onClose`. |
 | `onCancel` | `() => void` | `onClose`\* | Called when Cancel is clicked. Defaults to `onClose`. |
@@ -561,11 +561,11 @@ import { NotificationsPanel } from '@sckyzo/cosmos-react';
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `open` | `boolean` | – | Controlled open state. If omitted, the panel manages its own state. |
-| `defaultOpen` | `boolean` | `false` | |
-| `onOpenChange` | `(open: boolean) => void` | – | |
+| `defaultOpen` | `boolean` | `false` | Whether the panel is open at first, when uncontrolled. |
+| `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
 | `align` | `'start'`, `'end'` | `'end'` | Edge of the trigger the panel lines up with: where the text starts or ends. Default `end`. |
 | `labels` | `Partial<NotificationsPanelLabels>` | – | The texts its parts write (the trigger's name, "Mark all as read", the empty state), over `LabelsProvider`'s `notificationsPanel` and the English defaults. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | A `NotificationsPanel.Trigger` and a `NotificationsPanel.Content`. |
 
 Types: [`NotificationsPanelLabels`](#notificationspanellabels-type), [`NotificationRowLabels`](lists.md#notificationrowlabels-type).
 
@@ -586,14 +586,14 @@ Also takes the other props of `<button>`, except `onClick` and `children`.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `width` | `string` | `'w-96'` | Tailwind width class. Default `w-96` (384px). |
-| `className` | `string` | – | |
-| `children` | `ReactNode` | **required** | |
+| `className` | `string` | – | Classes added to the panel. |
+| `children` | `ReactNode` | **required** | What the panel shows: a `NotificationsPanel.Header`, a `NotificationsPanel.List` or `NotificationsPanel.Empty`, a `NotificationsPanel.Footer`. |
 
 ### NotificationsPanel.Header
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `title` | `string` | **required** | |
+| `title` | `string` | **required** | The heading of the panel. |
 | `onMarkAllRead` | `() => void` | – | Shows a "Mark all as read" button in the header, which calls this. The button is not rendered without it, and the panel stays open: the host clears its `unread` items. |
 | `children` | `ReactNode` | – | Slot at the end of the line — pills, action buttons, etc. |
 | `className` | `string` | – | Classes added to the root element. |
@@ -602,16 +602,16 @@ Also takes the other props of `<button>`, except `onClick` and `children`.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `crit` | `number` | – | |
-| `warn` | `number` | – | |
-| `info` | `number` | – | |
+| `crit` | `number` | – | Critical alerts, in a red badge. No badge at 0 or when omitted. |
+| `warn` | `number` | – | Warnings, in an amber badge. No badge at 0 or when omitted. |
+| `info` | `number` | – | Notices, in a blue badge. No badge at 0 or when omitted. |
 
 ### NotificationsPanel.HeaderAction
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `icon` | `ComponentType<{ className?: string; }>` | **required** | |
-| `active` | `boolean` | – | |
+| `icon` | `ComponentType<{ className?: string; }>` | **required** | The icon. The button shows nothing else: name it with `aria-label`. |
+| `active` | `boolean` | `false`\* | Fills the button in gray, for a setting that is on, such as a muted panel. It is only a look: pass `aria-pressed` too. Default `false`. |
 | `ref` | `Ref<HTMLButtonElement>` | – | |
 | `className` | `string` | – | |
 
@@ -623,16 +623,16 @@ Also takes the other props of `<button>`.
 | --- | --- | --- | --- |
 | `maxHeight` | `string` | `'max-h-96'` | Optional max height. Default `max-h-96`. |
 | `className` | `string` | – | Classes added to the root element. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The `NotificationsPanel.Item`s, with a line between them. |
 
 ### NotificationsPanel.Item
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `title` | `string` | **required** | |
+| `title` | `string` | **required** | What happened, cut to one line. |
 | `intent` | `'info'`, `'success'`, `'warning'`, `'danger'` | **required** | Color of the chip and the badge, and the icon unless `icon` replaces it. |
 | `icon` | `ComponentType<{ className?: string; }>` | – | Icon of the chip, in place of the one `intent` picks (a comment, an invoice, a deploy). The chip keeps the color of the intent. |
-| `subtitle` | `string` | – | |
+| `subtitle` | `string` | – | A muted line under the title, cut to one line. |
 | `caption` | `string` | – | Small mono caption shown below the subtitle (e.g. check id, error code). |
 | `time` | `ReactNode` | – | When the notification happened, as a line under the text (e.g. "2 min ago"). |
 | `unread` | `boolean` | – | Not read yet: a dot before the title and a tinted row. Default false. |
@@ -650,13 +650,13 @@ Also takes the other props of `<button>`.
 | --- | --- | --- | --- |
 | `title` | `string` | `labels.emptyTitle`\* | Default `labels.emptyTitle`, 'No active alerts'. |
 | `subtitle` | `string` | `labels.emptySubtitle`\* | Default `labels.emptySubtitle`, 'All systems nominal.'. |
-| `icon` | `ComponentType<{ className?: string; }>` | `Bell` | |
+| `icon` | `ComponentType<{ className?: string; }>` | `Bell` | Icon above the title. |
 
 ### NotificationsPanel.Footer
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The text of the button, which takes the width of the panel. |
 | `closeOnClick` | `boolean` | `true` | When true, the panel auto-closes after the footer is clicked. Default true. |
 | `className` | `string` | – | |
 | `onClick` | `MouseEventHandler<HTMLButtonElement>` | – | |
@@ -724,12 +724,12 @@ import { UserMenu } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `open` | `boolean` | – | |
-| `defaultOpen` | `boolean` | – | |
-| `onOpenChange` | `(open: boolean) => void` | – | |
+| `open` | `boolean` | – | Whether the menu is open, when controlled. |
+| `defaultOpen` | `boolean` | `false`\* | Whether the menu is open at first, when uncontrolled. Default `false`. |
+| `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
 | `align` | `'start'`, `'end'` | `'end'` | Edge of the trigger the menu lines up with: where the text starts or ends. Default `end`. |
 | `labels` | `Partial<UserMenuLabels>` | – | The texts its parts write (the trigger's and the menu's names), over `LabelsProvider`'s `userMenu` and the English defaults. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | A `UserMenu.Trigger` and a `UserMenu.Content`. |
 
 Types: [`UserMenuLabels`](#usermenulabels-type).
 
@@ -749,16 +749,16 @@ Also takes the other props of `<button>`, except `onClick` and `children`.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `width` | `string` | `'w-56'` | Tailwind width class. Default `w-56` (224px). |
-| `className` | `string` | – | |
-| `children` | `ReactNode` | **required** | |
+| `className` | `string` | – | Classes added to the panel of the menu. |
+| `children` | `ReactNode` | **required** | What the menu shows: a `UserMenu.Header`, then `UserMenu.Items` with a `UserMenu.Separator` between them. |
 
 ### UserMenu.Header
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `name` | `string` | **required** | |
-| `email` | `string` | – | |
-| `avatarSrc` | `string` | – | |
+| `name` | `string` | **required** | The user's name, and the initials of the avatar when it has no picture. |
+| `email` | `string` | – | The line under the name. None when omitted. |
+| `avatarSrc` | `string` | – | URL of the picture. The initials of `name` take its place when it is omitted or fails to load. |
 | `badge` | `ReactNode` | – | Shown after the name on the same line, for what the user is here: a `Badge` with their role or plan. The name gives way to it (it truncates), the badge never shrinks. |
 | `className` | `string` | – | Classes added to the root element. |
 
@@ -766,14 +766,14 @@ Also takes the other props of `<button>`, except `onClick` and `children`.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The `UserMenu.Item`s of one group. |
 
 ### UserMenu.Item
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
-| `icon` | `ComponentType<{ className?: string; }>` | – | |
+| `children` | `ReactNode` | **required** | The label of the item, and its name. |
+| `icon` | `ComponentType<{ className?: string; }>` | – | Icon before the label. |
 | `intent` | `'neutral'`, `'danger'` | `'neutral'`\* | `danger` colors a destructive item (sign out, delete) red. Default `neutral`. |
 | `closeOnClick` | `boolean` | `true` | Auto-close the menu after click. Default true. |
 

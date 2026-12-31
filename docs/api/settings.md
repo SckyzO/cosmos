@@ -26,7 +26,7 @@ import { AccentPicker } from '@sckyzo/cosmos-react';
 | `colors` | `AccentColor[]` | **required** | Available accent colours. |
 | `value` | `string` | – | Selected colour id, when controlled. |
 | `defaultValue` | `string` | – | First selected colour id, when uncontrolled. None when omitted. |
-| `onChange` | `(id: string) => void` | – | |
+| `onChange` | `(id: string) => void` | – | Called with the `id` of the color picked, by a click or an arrow key. |
 | `cols` | `number` | `5` | Number of columns on small screens (default 5). |
 | `smCols` | `number` | – | Number of columns from the `sm:` breakpoint (640px) up (default: the value of `cols`). |
 | `className` | `string` | – | Classes added to the root element. |
@@ -61,8 +61,8 @@ import { AppearanceMenu } from '@sckyzo/cosmos-react';
 | `accent` | `'blue'`, `'indigo'`, `'violet'`, `'purple'`, `'rose'`, `'teal'`, `'cyan'`, `'graphite'`, `'red'`, `'orange'`, `'amber'`, `'green'` | **required** | Selected accent. |
 | `density` | `'compact'`, `'default'`, `'comfortable'` | `'default'`\* | Selected density. Default `'default'`. |
 | `onDensityChange` | `(density: CosmosDensity) => void` | – | Shows the density group. |
-| `onThemeChange` | `(theme: T) => void` | **required** | |
-| `onAccentChange` | `(accent: CosmosAccent) => void` | **required** | |
+| `onThemeChange` | `(theme: T) => void` | **required** | Called with the theme picked. The page only changes once the app applies it (`applyAppearance`). |
+| `onAccentChange` | `(accent: CosmosAccent) => void` | **required** | Called with the accent picked. The page only changes once the app applies it (`applyAppearance`). |
 | `themes` | `(CosmosThemeMeta \| CosmosSystemThemeMeta)[]` | – | Themes to offer. Default: all of `COSMOS_THEMES`. Add `COSMOS_SYSTEM_THEME` to offer "System", then resolve it with `applyAppearance`. |
 | `systemSwitch` | `boolean` | `false`\* | Shows System as a switch at the end of the Theme heading's row, as the Customizer's `sliders` variant does, instead of a card; needs `COSMOS_SYSTEM_THEME` in `themes`. On, it sets `'system'`, and the theme cards are dimmed and read only, the one the system resolves to marked; off, it sets that theme, so the page does not change. Only the theme follows the switch: the other groups stay as they are. Default `false`: System is a card. |
 | `systemThemes` | `CosmosSystemThemes` | `{ light: 'light', dark: 'dark' }`\* | The themes `'system'` resolves to, as given to `applyAppearance`, so the switch marks and sets the right card. Default `{ light: 'light', dark: 'dark' }`. |
@@ -80,7 +80,7 @@ import { AppearanceMenu } from '@sckyzo/cosmos-react';
 | `motions` | `CosmosMotionMeta[]` | – | Motion settings to offer. Default: all of `COSMOS_MOTIONS`. |
 | `labels` | `Partial<AppearanceMenuLabels>` | – | The texts it writes (its name, the reset button), over `LabelsProvider`'s `appearanceMenu` and the English defaults. |
 | `size` | `'sm'`, `'md'` | `'md'` | Trigger size, as `ThemeToggle`. `md` (default) = 40px, `sm` = 32px. |
-| `onReset` | `() => void` | – | Adds a "Reset" button under the groups, always in view. Called with no argument: put the theme, accent, font, text size and density back to the app's defaults. The panel stays open. |
+| `onReset` | `() => void` | – | Adds a "Reset" button under the groups, always in view. Called with no argument: put the settings the menu shows back to the app's defaults. The panel stays open. |
 | `className` | `string` | – | Class for the trigger button. |
 
 Types: [`CosmosDensity`](#cosmosdensity-type), [`CosmosAccent`](#cosmosaccent-type), [`CosmosThemeMeta`](#cosmosthememeta-type), [`CosmosSystemThemeMeta`](#cosmossystemthememeta-type), [`CosmosSystemThemes`](#cosmossystemthemes-type), [`CosmosAccentMeta`](#cosmosaccentmeta-type), [`CosmosFont`](#cosmosfont-type), [`CosmosTextSize`](#cosmostextsize-type), [`CosmosMotion`](#cosmosmotion-type), [`CosmosFontMeta`](#cosmosfontmeta-type), [`CosmosTextSizeMeta`](#cosmostextsizemeta-type), [`CosmosDensityMeta`](#cosmosdensitymeta-type), [`CosmosMotionMeta`](#cosmosmotionmeta-type), [`AppearanceMenuLabels`](#appearancemenulabels-type).
@@ -109,7 +109,7 @@ type CosmosAccent = 'blue' | 'indigo' | 'violet' | 'purple' | 'rose' | 'teal' | 
 | `label` | `string` | **required** | Display name (e.g. "Pure Light"). |
 | `desc` | `string` | – | Short description (e.g. "white surfaces"). |
 | `preview` | `PalettePreview` | **required** | Three colours used to render a mini mockup. |
-| `dark` | `boolean` | **required** | |
+| `dark` | `boolean` | **required** | Whether it is a dark theme, one that turns the `dark:` classes on. |
 
 ### CosmosSystemThemeMeta (type)
 
@@ -128,8 +128,8 @@ The themes `system` resolves to.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `light` | `'light'`, `'sand'`, `'dark'`, `'deep-blue'` | **required** | |
-| `dark` | `'light'`, `'sand'`, `'dark'`, `'deep-blue'` | **required** | |
+| `light` | `'light'`, `'sand'`, `'dark'`, `'deep-blue'` | **required** | The theme while the device asks for a light one. |
+| `dark` | `'light'`, `'sand'`, `'dark'`, `'deep-blue'` | **required** | The theme while the device asks for a dark one. |
 
 ### CosmosAccentMeta (type)
 
@@ -167,37 +167,41 @@ type CosmosMotion = 'full' | 'reduced';
 
 ### CosmosFontMeta (type)
 
-`family` is the CSS font stack the theme sets for this font.
+A font as the pickers offer it.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `'outfit'`, `'inter'`, `'plex'`, `'montserrat'`, `'open-sans'`, `'system'` | **required** | |
-| `label` | `string` | **required** | |
-| `family` | `string` | **required** | |
+| `id` | `'outfit'`, `'inter'`, `'plex'`, `'montserrat'`, `'open-sans'`, `'system'` | **required** | The font it sets: `font` in `CosmosAppearance`. |
+| `label` | `string` | **required** | The name shown. The `appearance` labels of `LabelsProvider` translate the Cosmos one. |
+| `family` | `string` | **required** | The CSS font stack the theme sets for this font. |
 
 ### CosmosTextSizeMeta (type)
 
-`scale` is the factor the theme applies to every text size.
+A text size as the pickers offer it.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `'sm'`, `'md'`, `'lg'`, `'xl'` | **required** | |
-| `label` | `string` | **required** | |
-| `scale` | `number` | **required** | |
+| `id` | `'sm'`, `'md'`, `'lg'`, `'xl'` | **required** | The text size it sets: `textSize` in `CosmosAppearance`. |
+| `label` | `string` | **required** | The name shown. The `appearance` labels of `LabelsProvider` translate the Cosmos one. |
+| `scale` | `number` | **required** | The factor the theme applies to every text size. |
 
 ### CosmosDensityMeta (type)
 
+A density as the pickers offer it.
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `'compact'`, `'default'`, `'comfortable'` | **required** | |
-| `label` | `string` | **required** | |
+| `id` | `'compact'`, `'default'`, `'comfortable'` | **required** | The density it sets: `density` in `CosmosAppearance`. |
+| `label` | `string` | **required** | The name shown. The `appearance` labels of `LabelsProvider` translate the Cosmos one. |
 
 ### CosmosMotionMeta (type)
 
+A motion setting as the pickers offer it.
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `'full'`, `'reduced'` | **required** | |
-| `label` | `string` | **required** | |
+| `id` | `'full'`, `'reduced'` | **required** | The setting it sets: `motion` in `CosmosAppearance`. |
+| `label` | `string` | **required** | The name shown. The `appearance` labels of `LabelsProvider` translate the Cosmos one. |
 
 ### AppearanceMenuLabels (type)
 
@@ -223,8 +227,8 @@ import { AppearanceSettings } from '@sckyzo/cosmos-react';
 | --- | --- | --- | --- |
 | `theme` | `T` | **required** | Selected theme (`'system'` when `themes` offers it: then type the state as `CosmosThemeChoice`). |
 | `accent` | `'blue'`, `'indigo'`, `'violet'`, `'purple'`, `'rose'`, `'teal'`, `'cyan'`, `'graphite'`, `'red'`, `'orange'`, `'amber'`, `'green'` | **required** | Selected accent. |
-| `onThemeChange` | `(theme: T) => void` | **required** | |
-| `onAccentChange` | `(accent: CosmosAccent) => void` | **required** | |
+| `onThemeChange` | `(theme: T) => void` | **required** | Called with the theme picked. The page only changes once the app applies it (`applyAppearance`). |
+| `onAccentChange` | `(accent: CosmosAccent) => void` | **required** | Called with the accent picked. The page only changes once the app applies it (`applyAppearance`). |
 | `themes` | `(CosmosThemeMeta \| CosmosSystemThemeMeta)[]` | – | Themes to offer. Default: all of `COSMOS_THEMES`. Add `COSMOS_SYSTEM_THEME` to offer "System", then resolve it with `applyAppearance`. |
 | `systemSwitch` | `boolean` | `false` | Shows System as a switch at the end of the Theme heading's row, as the Customizer's `sliders` variant does, instead of a card; needs `COSMOS_SYSTEM_THEME` in `themes`. On, it sets `'system'`, and the theme cards are dimmed and read only, the one the system resolves to marked; off, it sets that theme, so the page does not change. Only the theme follows the switch: the other groups stay as they are. Default `false`: System is a card. |
 | `systemThemes` | `CosmosSystemThemes` | `{ light: 'light', dark: 'dark' }`\* | The themes `'system'` resolves to, as given to `applyAppearance`, so the switch marks and sets the right card. Default `{ light: 'light', dark: 'dark' }`. |
@@ -274,7 +278,7 @@ import { ColorSwatch } from '@sckyzo/cosmos-react';
 | `hex` | `string` | **required** | Color hex (e.g. `#465fff`). |
 | `label` | `string` | **required** | Visible label below the swatch. |
 | `active` | `boolean` | `false` | Whether this swatch is currently selected. |
-| `onClick` | `() => void` | – | |
+| `onClick` | `() => void` | – | Called when the swatch is picked, by a click or an arrow key of the picker. |
 | `tabIndex` | `number` | – | Roving tab stop, set by the picker's radio group. |
 | `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLButtonElement>` | – | Ref to the `<button role="radio">`. |
@@ -342,16 +346,16 @@ shows as its Cosmos default.
 | --- | --- | --- | --- |
 | `theme` | `'light'`, `'sand'`, `'dark'`, `'deep-blue'`, `'system'` | **required** | `system` follows `prefers-color-scheme`: see `systemThemes`. |
 | `systemThemes` | `CosmosSystemThemes` | `{ light: 'light', dark: 'dark' }` | The themes `system` resolves to. Default `{ light: 'light', dark: 'dark' }`. |
-| `accent` | `'blue'`, `'indigo'`, `'violet'`, `'purple'`, `'rose'`, `'teal'`, `'cyan'`, `'graphite'`, `'red'`, `'orange'`, `'amber'`, `'green'` | **required** | |
-| `font` | `'outfit'`, `'inter'`, `'plex'`, `'montserrat'`, `'open-sans'`, `'system'` | – | |
-| `textSize` | `'sm'`, `'md'`, `'lg'`, `'xl'` | – | |
-| `density` | `'compact'`, `'default'`, `'comfortable'` | – | |
-| `radius` | `'none'`, `'sm'`, `'default'`, `'lg'` | – | |
+| `accent` | `'blue'`, `'indigo'`, `'violet'`, `'purple'`, `'rose'`, `'teal'`, `'cyan'`, `'graphite'`, `'red'`, `'orange'`, `'amber'`, `'green'` | **required** | The accent color: the `data-accent` attribute on `<html>`, none for `blue`. |
+| `font` | `'outfit'`, `'inter'`, `'plex'`, `'montserrat'`, `'open-sans'`, `'system'` | – | The font: the `data-font` attribute on `<html>`, none for `outfit`. |
+| `textSize` | `'sm'`, `'md'`, `'lg'`, `'xl'` | – | The size of every text: the `data-text-size` attribute on `<html>`, none for `md`. |
+| `density` | `'compact'`, `'default'`, `'comfortable'` | – | The height of controls and rows: the `data-density` attribute on `<html>`, none for `default`. |
+| `radius` | `'none'`, `'sm'`, `'default'`, `'lg'` | – | How round the corners are: the `data-radius` attribute on `<html>`, none for `default`. |
 | `motion` | `'full'`, `'reduced'` | – | Whether animations play: the `data-motion` attribute on `<html>`, none for `full`. |
 | `direction` | `'ltr'`, `'rtl'` | – | The reading direction: the `dir` attribute on `<html>`, none for `ltr`. |
-| `layout` | `'vertical'`, `'horizontal'` | – | |
-| `sidebar` | `'expanded'`, `'collapsed'`, `'hover'`, `'compact'` | – | |
-| `container` | `'fluid'`, `'boxed'` | – | |
+| `layout` | `'vertical'`, `'horizontal'` | – | Where the navigation is. `applyAppearance` does not read it: the app draws its shell from it. |
+| `sidebar` | `'expanded'`, `'collapsed'`, `'hover'`, `'compact'` | – | The sidebar's mode, which the app hands to `Shell` and `Sidebar`; `applyAppearance` does not read it. |
+| `container` | `'fluid'`, `'boxed'` | – | The width of the page, for the `container` of `Shell`: `fluid` fills the window, `boxed` stops at a maximum. `applyAppearance` does not read it. |
 
 ### CustomizerPreset (type)
 
@@ -359,8 +363,8 @@ A named value the host offers as a one-click starting point.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | **required** | |
-| `label` | `string` | **required** | |
+| `id` | `string` | **required** | Unique among the presets. |
+| `label` | `string` | **required** | The name of its card. |
 | `value` | `Partial<CustomizerValue>` | **required** | The fields it sets; the others keep the current value. |
 
 ### CustomizerSection (type)
@@ -373,10 +377,12 @@ type CustomizerSection = 'presets' | 'theme' | 'accent' | 'font' | 'textSize' | 
 
 ### CosmosRadiusMeta (type)
 
+A corner radius as the pickers offer it.
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `'none'`, `'sm'`, `'default'`, `'lg'` | **required** | |
-| `label` | `string` | **required** | |
+| `id` | `'none'`, `'sm'`, `'default'`, `'lg'` | **required** | The radius it sets: `radius` in `CosmosAppearance`. |
+| `label` | `string` | **required** | The name shown. The `appearance` labels of `LabelsProvider` translate the Cosmos one. |
 
 ### CustomizerLabels (type)
 
@@ -488,10 +494,10 @@ import { OptionCard } from '@sckyzo/cosmos-react';
 | `desc` | `string` | – | Optional small description below the label, read as the description of the radio. |
 | `preview` | `ReactNode` | – | Visual content rendered above the text — typically an icon, mockup, or preview. It sits in a space 40px high and at least 40px wide, which grows with it up to the width of the card. Give an image or an SVG a width of its own, not a percentage. |
 | `action` | `ReactNode` | – | Content under the card, outside its radio: a line of state and a button that acts on the option ("Edited: 3 states", "Reset all"). It is not part of the radio's name, a click on it does not pick the option, and it is a Tab stop of its own after the radio. With an action the card is a frame holding the radio and the action; without, the card is the radio itself (in an element that draws no box, `display: contents`, which keeps the radio when an action comes). |
-| `active` | `boolean` | `false` | |
-| `onClick` | `() => void` | – | |
+| `active` | `boolean` | `false` | Whether the card is the picked one: an accent border, a tint and a check badge. |
+| `onClick` | `() => void` | – | Called when the card is picked, by a click or an arrow key of the picker. A click on its `action` does not call it. |
 | `tabIndex` | `number` | – | Roving tab stop, set by the picker's radio group. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the card: the radio itself, or the frame that holds the radio and the `action`. |
 | `ref` | `Ref<HTMLButtonElement>` | – | Ref to the `<button role="radio">`. |
 
 ## OptionPicker
@@ -511,10 +517,10 @@ import { OptionPicker } from '@sckyzo/cosmos-react';
 | `aria-label` | `string` | – | Names the control when no visible text does. It wins over the label of a `FormRow`. |
 | `aria-labelledby` | `string` | – | Ids of the elements that name the control, ahead of `aria-label`. Without either, nor a `label` of its own, the control takes the label of the `FormRow` it sits in. |
 | `aria-describedby` | `string` | – | Ids of the elements that describe the control. Without it, the description of the `FormRow` it sits in. |
-| `options` | `OptionItem[]` | **required** | |
+| `options` | `OptionItem[]` | **required** | The cards, in the order shown. |
 | `value` | `string` | – | Selected option id, when controlled. |
 | `defaultValue` | `string` | – | First selected option id, when uncontrolled. None when omitted. |
-| `onChange` | `(id: string) => void` | – | |
+| `onChange` | `(id: string) => void` | – | Called with the `id` of the card picked, by a click or an arrow key. |
 | `cols` | `number` | `5` | Number of grid columns. Default 5. |
 | `className` | `string` | – | Classes added to the root element. |
 
@@ -538,10 +544,10 @@ import { PaletteCard } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `meta` | `PaletteMeta` | **required** | |
-| `active` | `boolean` | `false` | |
+| `meta` | `PaletteMeta` | **required** | The palette it shows: its colors, its name and its description. |
+| `active` | `boolean` | `false` | Whether the card is the picked one: an accent border and a check badge. |
 | `disabled` | `boolean` | `false` | Dims the card and takes it out of the tab order: it can't be picked. Default `false`. |
-| `onClick` | `() => void` | – | |
+| `onClick` | `() => void` | – | Called when the card is picked, by a click or an arrow key of the picker. |
 | `tabIndex` | `number` | – | Roving tab stop, set by the picker's radio group. |
 | `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLButtonElement>` | – | Ref to the `<button role="radio">`. |
@@ -585,10 +591,10 @@ import { PalettePicker } from '@sckyzo/cosmos-react';
 | `aria-label` | `string` | – | Names the control when no visible text does. It wins over the label of a `FormRow`. |
 | `aria-labelledby` | `string` | – | Ids of the elements that name the control, ahead of `aria-label`. Without either, nor a `label` of its own, the control takes the label of the `FormRow` it sits in. |
 | `aria-describedby` | `string` | – | Ids of the elements that describe the control. Without it, the description of the `FormRow` it sits in. |
-| `palettes` | `PaletteMeta[]` | **required** | |
+| `palettes` | `PaletteMeta[]` | **required** | The cards, in the order shown: `COSMOS_THEMES`, or palettes of your own. |
 | `value` | `string` | – | Selected palette id, when controlled. |
 | `defaultValue` | `string` | – | First selected palette id, when uncontrolled. None when omitted. |
-| `onChange` | `(id: string) => void` | – | |
+| `onChange` | `(id: string) => void` | – | Called with the `id` of the palette picked, by a click or an arrow key. |
 | `disabled` | `boolean` | `false` | Dims every card and leaves the group read only: the selected card stays marked. Default `false`. |
 | `cols` | `number` | `4` | Number of columns from the `sm:` breakpoint (640px) up. Default 4; below it the grid has 2 (1 if `cols` is 1). |
 | `className` | `string` | – | Classes added to the root element. |

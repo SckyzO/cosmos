@@ -6,11 +6,13 @@ import { PaletteCard, type PaletteMeta } from './PaletteCard';
 import { useControllableState } from '../hooks/useControllableState';
 
 export type PalettePickerProps = FieldA11yProps & {
+  /** The cards, in the order shown: `COSMOS_THEMES`, or palettes of your own. */
   palettes: PaletteMeta[];
   /** Selected palette id, when controlled. */
   value?: string;
   /** First selected palette id, when uncontrolled. None when omitted. */
   defaultValue?: string;
+  /** Called with the `id` of the palette picked, by a click or an arrow key. */
   onChange?: (id: string) => void;
   /**
    * Dims every card and leaves the group read only: the selected card stays marked. Default

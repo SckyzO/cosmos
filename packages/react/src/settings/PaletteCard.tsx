@@ -31,10 +31,13 @@ export type PaletteMeta = {
 };
 
 export type PaletteCardProps = {
+  /** The palette it shows: its colors, its name and its description. */
   meta: PaletteMeta;
+  /** Whether the card is the picked one: an accent border and a check badge. */
   active?: boolean;
   /** Dims the card and takes it out of the tab order: it can't be picked. Default `false`. */
   disabled?: boolean;
+  /** Called when the card is picked, by a click or an arrow key of the picker. */
   onClick?: () => void;
   /** Roving tab stop, set by the picker's radio group. */
   tabIndex?: number;

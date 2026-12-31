@@ -19,13 +19,17 @@ const DecorativeAvatar = (props: AvatarProps) => (
 // ── Root ─────────────────────────────────────────────────────────────────────
 
 export type UserMenuProps = {
+  /** Whether the menu is open, when controlled. */
   open?: boolean;
+  /** Whether the menu is open at first, when uncontrolled. Default `false`. */
   defaultOpen?: boolean;
+  /** Called with the open state to move to. */
   onOpenChange?: (open: boolean) => void;
   /** Edge of the trigger the menu lines up with: where the text starts or ends. Default `end`. */
   align?: 'start' | 'end';
   /** The texts its parts write (the trigger's and the menu's names), over `LabelsProvider`'s `userMenu` and the English defaults. */
   labels?: Partial<UserMenuLabels>;
+  /** A `UserMenu.Trigger` and a `UserMenu.Content`. */
   children: ReactNode;
 };
 
@@ -89,7 +93,12 @@ function UserMenuTrigger({
 export type UserMenuContentProps = {
   /** Tailwind width class. Default `w-56` (224px). */
   width?: string;
+  /** Classes added to the panel of the menu. */
   className?: string;
+  /**
+   * What the menu shows: a `UserMenu.Header`, then `UserMenu.Items` with a `UserMenu.Separator`
+   * between them.
+   */
   children: ReactNode;
 };
 
@@ -101,8 +110,13 @@ const UserMenuContent = (props: UserMenuContentProps) => {
 // ── Header (avatar + name + email) ───────────────────────────────────────────
 
 export type UserMenuHeaderProps = {
+  /** The user's name, and the initials of the avatar when it has no picture. */
   name: string;
+  /** The line under the name. None when omitted. */
   email?: string;
+  /**
+   * URL of the picture. The initials of `name` take its place when it is omitted or fails to load.
+   */
   avatarSrc?: string;
   /**
    * Shown after the name on the same line, for what the user is here: a `Badge` with their role
@@ -138,16 +152,21 @@ const UserMenuHeader = ({ name, email, avatarSrc, badge, className }: UserMenuHe
 
 // ── Items (vertical group wrapper) ───────────────────────────────────────────
 
-const UserMenuItems = ({ children }: { children: ReactNode }) => (
-  <Menu.Group className="py-1">{children}</Menu.Group>
-);
+const UserMenuItems = ({
+  children,
+}: {
+  /** The `UserMenu.Item`s of one group. */
+  children: ReactNode;
+}) => <Menu.Group className="py-1">{children}</Menu.Group>;
 
 // ── Item ─────────────────────────────────────────────────────────────────────
 
 export type UserMenuItemIntent = MenuItemIntent;
 
 export type UserMenuItemProps = Omit<ComponentPropsWithRef<'button'>, 'children' | 'onSelect'> & {
+  /** The label of the item, and its name. */
   children: ReactNode;
+  /** Icon before the label. */
   icon?: ComponentType<{ className?: string }>;
   /** `danger` colors a destructive item (sign out, delete) red. Default `neutral`. */
   intent?: UserMenuItemIntent;
