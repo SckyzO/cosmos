@@ -222,7 +222,7 @@ function Thumbnails({ items, index, onSelect, label, thumbnailLabel }: Thumbnail
               onClick={() => onSelect(i)}
               className={clsx(
                 'focus-visible:focus-indicator-on-accent h-10.5 w-15 shrink-0 overflow-hidden rounded-md transition-opacity',
-                active ? 'ring-brand-500 ring-2' : 'opacity-60 hover:opacity-100'
+                active ? 'ring-brand-500 not-focus-visible:ring-2' : 'opacity-60 hover:opacity-100'
               )}
             >
               <img
