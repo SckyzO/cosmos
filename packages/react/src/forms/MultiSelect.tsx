@@ -38,6 +38,10 @@ import {
 export type MultiSelectOption = ComboboxOption;
 
 export type MultiSelectProps = {
+  /**
+   * The field's name, above it, and the only one its input takes: use `labelHidden` rather than
+   * leave it out.
+   */
   label?: ReactNode;
   /**
    * Keeps the label for assistive technology only: the label and the count row leave the layout,
@@ -50,7 +54,12 @@ export type MultiSelectProps = {
   defaultValue?: string[];
   /** Called with the whole list of chosen values after a pick or a removal. */
   onChange?: (values: string[]) => void;
+  /**
+   * The options, in the order listed. Typing keeps the ones whose `label` contains the text,
+   * whatever the case.
+   */
   options: MultiSelectOption[];
+  /** Shown in the field while no value is chosen. None when omitted. */
   placeholder?: string;
   /** The texts it writes, over `LabelsProvider`'s `multiSelect` and the English defaults. */
   labels?: Partial<MultiSelectLabels>;

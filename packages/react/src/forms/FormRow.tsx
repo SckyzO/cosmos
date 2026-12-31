@@ -9,6 +9,7 @@ export type FormRowProps = {
    * control, so mark a decorative icon `aria-hidden` or give a meaningful one a name of its own.
    */
   label: ReactNode;
+  /** A muted line under the label, read as the description of the control. */
   description?: string;
   /** Renders a `(?)` help icon next to the label. */
   tooltip?: string;
@@ -27,11 +28,12 @@ export type FormRowProps = {
  * at the start, control at the end. Below `sm` the label and its description stack
  * above the control, which takes the row's width; a switch (`Toggle`) stays beside its
  * label, as phones show a setting that turns on and off. Pair multiple FormRows inside a
- * `divide-y` container to build settings panels. The Cosmos controls inside
- * (Input, Textarea, Toggle, NumberInput, SearchInput, Select, SegmentedControl) take the
- * label as their name and the description as their description, unless they have a name of their
- * own (`aria-label`, or a `label` for Input, Textarea and Toggle). Any other control takes a
- * function as `children` and puts the ids it is given on itself, or has its own `aria-label`.
+ * `divide-y` container to build settings panels. The Cosmos controls inside (Input, Textarea,
+ * Select, Toggle, NumberInput, PhoneInput, SearchInput, SegmentedControl, ColorInput, IconPicker,
+ * MarkStylePicker, the card fields, AccentPicker, OptionPicker, PalettePicker) take the label as
+ * their name and the description as their description, unless they have a name of their own
+ * (`aria-label`, or their `label` when they have one). Any other control takes a function as
+ * `children` and puts the ids it is given on itself, or has its own `aria-label`.
  */
 export const FormRow = ({ label, description, tooltip, children, className }: FormRowProps) => {
   const id = useId();

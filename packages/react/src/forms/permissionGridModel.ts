@@ -34,7 +34,9 @@ export type PermissionGridRow = {
 export type PermissionGridGroup = {
   /** Unique among the groups: two groups with one id share their box and their count. */
   id: string;
+  /** Names the group in its header row, and in its box that grants every permission under it. */
   label: string;
+  /** The permissions of the group, in the order shown. */
   rows: PermissionGridRow[];
 };
 

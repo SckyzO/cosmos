@@ -20,11 +20,13 @@ import { SEARCH_INPUT_LABELS, type SearchInputLabels } from './labels';
 
 export type SearchInputProps = FieldA11yProps &
   DataAttributes & {
+    /** Name of the input in the form it is submitted with. Not submitted when omitted. */
     name?: string;
     /** Text, when controlled. */
     value?: string;
     /** Initial text, when uncontrolled. Default empty. */
     defaultValue?: string;
+    /** Called with the text each time it changes. */
     onChange?: (v: string) => void;
     /** What the field asks for. Default `labels.placeholder`, "Search…". */
     placeholder?: string;

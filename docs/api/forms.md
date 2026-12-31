@@ -46,7 +46,7 @@ import { AvatarUploader } from '@sckyzo/cosmos-react';
 | `helperText` | `string` | – | Helper text below the actions. |
 | `maxSizeMB` | `number` | `5` | Max file size in megabytes. Default 5. |
 | `accept` | `string` | `'image/*'` | File picker accept attribute. Default `image/*`. |
-| `disabled` | `boolean` | `false` | |
+| `disabled` | `boolean` | `false` | Disables the buttons that pick and remove the image, as `loading` does. |
 | `labels` | `Partial<AvatarUploaderLabels>` | – | The texts it writes, over `LabelsProvider`'s `avatarUploader` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
 
@@ -110,7 +110,7 @@ import { Calendar } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the root of the calendar, after its padding and text size. |
 | `labels` | `Partial<CalendarLabels>` | – | The texts it writes (the names of the month buttons and dropdowns, of a day), over `LabelsProvider`'s `calendar` and the English defaults. They reach react-day-picker as its `labels`. The month and weekday names come from `locale`, not from here. react-day-picker's own `labels` (`labelNext`, `labelDayButton`…) go in the same prop and win over these. |
 | `classNames` | `Partial<ClassNames>` | – | |
 | `style` | `React.CSSProperties` | – | |
@@ -152,7 +152,7 @@ import { CardCvcInput } from '@sckyzo/cosmos-react';
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `required` | `boolean` | – | Marks the field required: an asterisk after the label, `required` and `aria-required` on the input. |
-| `label` | `string` | – | |
+| `label` | `string` | – | The field's name, above it. Without it, give `aria-label`, or put the field in a `FormRow`, whose label it takes. |
 | `description` | `string` | – | Helper text under the field. It stays when there is an error, above it. |
 | `error` | `string` | – | Error message, under `description`. The page decides when and with which words. |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'`\* | Height and text size, aligned on Button's. Default `md`. |
@@ -180,7 +180,7 @@ import { CardExpiryInput } from '@sckyzo/cosmos-react';
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `required` | `boolean` | – | Marks the field required: an asterisk after the label, `required` and `aria-required` on the input. |
-| `label` | `string` | – | |
+| `label` | `string` | – | The field's name, above it. Without it, give `aria-label`, or put the field in a `FormRow`, whose label it takes. |
 | `description` | `string` | – | Helper text under the field. It stays when there is an error, above it. |
 | `error` | `string` | – | Error message, under `description`. The page decides when and with which words. |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'`\* | Height and text size, aligned on Button's. Default `md`. |
@@ -240,9 +240,9 @@ What a card group holds: the number as digits, the expiry as `MMYY`, the code as
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `number` | `string` | **required** | |
-| `expiry` | `string` | **required** | |
-| `cvc` | `string` | **required** | |
+| `number` | `string` | **required** | The card number, digits only. |
+| `expiry` | `string` | **required** | The expiry date as `MMYY`, without the slash the field draws. |
+| `cvc` | `string` | **required** | The security code, digits only. |
 
 ### CardFieldKey (type)
 
@@ -281,7 +281,7 @@ import { CardNumberInput } from '@sckyzo/cosmos-react';
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `required` | `boolean` | – | Marks the field required: an asterisk after the label, `required` and `aria-required` on the input. |
-| `label` | `string` | – | |
+| `label` | `string` | – | The field's name, above it. Without it, give `aria-label`, or put the field in a `FormRow`, whose label it takes. |
 | `description` | `string` | – | Helper text under the field. It stays when there is an error, above it. |
 | `error` | `string` | – | Error message, under `description`. The page decides when and with which words. |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size, aligned on Button's. Default `md`. |
@@ -331,16 +331,16 @@ import { CheckboxGroup } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `legend` | `string` | – | |
-| `description` | `string` | – | |
-| `value` | `string[]` | – | |
-| `defaultValue` | `string[]` | `[]` | |
-| `onChange` | `(value: string[]) => void` | – | |
-| `options` | `CheckboxGroupOption[]` | **required** | |
-| `orientation` | `'vertical'`, `'horizontal'` | `'vertical'` | |
-| `error` | `string` | – | |
+| `legend` | `string` | – | The question the boxes answer, above them: the `<legend>` that names the group. |
+| `description` | `string` | – | A muted line under the legend, above the boxes. |
+| `value` | `string[]` | – | The `value` of each checked option, when controlled. |
+| `defaultValue` | `string[]` | `[]` | The options checked at first, when uncontrolled. None when omitted. |
+| `onChange` | `(value: string[]) => void` | – | Called with the whole list after a box is checked or unchecked. An option just checked comes last, whatever its place in `options`. |
+| `options` | `CheckboxGroupOption[]` | **required** | The boxes, in the order shown. |
+| `orientation` | `'vertical'`, `'horizontal'` | `'vertical'` | `vertical` puts one option per line, `horizontal` puts them in a row that wraps. |
+| `error` | `string` | – | Error message in red, under the options. It changes nothing on the boxes themselves. |
 | `name` | `string` | – | Shared `name` attribute for all checkboxes. |
-| `size` | `'sm'`, `'md'` | `'md'` | |
+| `size` | `'sm'`, `'md'` | `'md'` | Size of every box and of its label, as `Checkbox`'s. |
 | `className` | `string` | – | Classes added to the root element. |
 
 Types: [`CheckboxGroupOption`](#checkboxgroupoption-type).
@@ -349,10 +349,10 @@ Types: [`CheckboxGroupOption`](#checkboxgroupoption-type).
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `string` | **required** | |
-| `label` | `string` | **required** | |
-| `description` | `string` | – | |
-| `disabled` | `boolean` | – | |
+| `value` | `string` | **required** | What `value` and `onChange` hold for this option. Unique in the group. |
+| `label` | `string` | **required** | The text beside the box, and its name. |
+| `description` | `string` | – | A muted line under the option's label. |
+| `disabled` | `boolean` | – | Dims this option alone: it can't be checked or unchecked, and stays in the value if it was there. |
 
 ## ColorInput
 
@@ -370,11 +370,11 @@ import { ColorInput } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | – | |
-| `aria-label` | `string` | – | |
-| `aria-labelledby` | `string` | – | |
-| `aria-describedby` | `string` | – | |
-| `label` | `string` | – | |
+| `id` | `string` | – | The `id` of the control itself: its input, its button, or its group of radios. |
+| `aria-label` | `string` | – | Names the control when no visible text does. It wins over the label of a `FormRow`. |
+| `aria-labelledby` | `string` | – | Ids of the elements that name the control, ahead of `aria-label`. Without either, nor a `label` of its own, the control takes the label of the `FormRow` it sits in. |
+| `aria-describedby` | `string` | – | Ids of the elements that describe the control. Without it, the description of the `FormRow` it sits in. |
+| `label` | `string` | – | The field's name, above the swatches. Without it, the hex field takes `aria-label`, the label of the `FormRow` it sits in, or `labels.hex`. |
 | `description` | `string` | – | Helper text under the field. It stays when there is an error, above it. |
 | `error` | `string` | – | Error message, under `description`. It wins over the one shown for an invalid hex draft. |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size of the hex field, aligned on Button's. Default `md`. |
@@ -384,7 +384,7 @@ import { ColorInput } from '@sckyzo/cosmos-react';
 | `onChange` | `(hex: string) => void` | – | Called with the lowercase `#rrggbb` when a preset is picked or a valid hex is typed. An invalid draft never reaches it. |
 | `presets` | `ColorPreset[]` | – | The swatches above the field. Default: the eight Tailwind 500 hues. `[]` for the hex field alone. |
 | `labels` | `Partial<ColorInputLabels>` | – | The texts it writes, over `LabelsProvider`'s `colorInput` and the English defaults. |
-| `disabled` | `boolean` | `false` | |
+| `disabled` | `boolean` | `false` | Dims the swatches and the hex field: no color can be picked or typed. |
 | `className` | `string` | – | Merged on the wrapper. |
 | `ref` | `Ref<HTMLInputElement>` | – | Ref to the hex `<input>`. |
 
@@ -423,15 +423,15 @@ import { Combobox } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `ReactNode` | – | |
+| `label` | `ReactNode` | – | The field's name, above it. Without it, give `aria-label`. |
 | `aria-label` | `string` | – | Names the input when there is no visible `label`, as for a field in a table row or a grid of lines. A `label` wins: the name is the one on screen. |
 | `value` | `string` | – | Selected option value, when controlled. With `allowCustomValue` it is also any text the host holds as the value. |
 | `defaultValue` | `string` | – | Initial option value, when uncontrolled. None selected when omitted. |
 | `onChange` | `(value: string) => void` | – | Called when the user picks an option, with its `value`. With `allowCustomValue` it is also called on every keystroke, with the text typed. |
 | `onSelect` | `(option: ComboboxOption) => void` | – | Called with the option the user picks (a click, or Enter on the active option). Typed text never fires it, which is how `allowCustomValue` tells a pick from typing. |
 | `allowCustomValue` | `boolean` | `false` | Accepts the text typed as the value, when no option is picked: a field that suggests a catalogue and lets the user write their own entry. The text is the value (`onChange` fires on every keystroke) and stays in the field when focus leaves. Nothing is active until an arrow key moves there, so Enter keeps the text and lets an enclosing form submit; the list closes when no option matches, unless `labels.emptyCustom` is set. Keep the `value` of the options out of what people type: a text equal to one names that option. Default `false`: the typed text is only a filter, and the field goes back to the selected option when focus leaves. |
-| `options` | `ComboboxOption[]` | **required** | |
-| `placeholder` | `string` | – | |
+| `options` | `ComboboxOption[]` | **required** | The options, in the order listed. Typing keeps the ones whose `label` contains the text, whatever the case. |
+| `placeholder` | `string` | – | Shown in the field while it is empty. None when omitted. |
 | `labels` | `Partial<ComboboxLabels>` | – | The texts it writes, over `LabelsProvider`'s `combobox` and the English defaults. |
 | `disabled` | `boolean` | `false` | Disable the input + dropdown. |
 | `helperText` | `string` | – | Helper text under the input. |
@@ -450,11 +450,11 @@ Types: [`ComboboxOption`](#comboboxoption-type), [`ComboboxLabels`](#comboboxlab
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `string` | **required** | |
-| `label` | `string` | **required** | |
+| `value` | `string` | **required** | What `value` and `onChange` hold for this option. Unique in the list. |
+| `label` | `string` | **required** | The text of the option: what the list shows, what the typed text is searched in, and what the field shows once it is picked. |
 | `secondary` | `ReactNode` | – | Optional secondary text shown to the right. |
 | `leading` | `ReactNode` | – | Optional status dot/icon shown to the left. |
-| `disabled` | `boolean` | – | |
+| `disabled` | `boolean` | – | Keeps the option in the list, dimmed: it can't be picked. |
 
 ### ComboboxLabels (type)
 
@@ -474,16 +474,16 @@ import { DatePicker } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` | – | |
+| `label` | `string` | – | The field's name, above it. In a range it points at the start trigger. |
 | `description` | `string` | – | A hint under the field. It stays when there is an error, above it. |
 | `error` | `string` | – | The error, under the description: a red message, and `aria-invalid` on the field. |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size of the trigger(s), aligned on Button's. Default `md`. |
 | `required` | `boolean` | – | Marks the field required: an asterisk after the label. A button can't carry `aria-required`, so the label also tells assistive technology ("required"). |
-| `disabled` | `boolean` | `false` | |
+| `disabled` | `boolean` | `false` | Dims the trigger, both of them in a range: the calendar can't be opened. |
 | `fromDate` | `Date` | – | Earliest selectable date (inclusive). |
 | `toDate` | `Date` | – | Latest selectable date (inclusive). |
-| `fromYear` | `number` | – | Year range for the year dropdown. Default: current year ±10. |
-| `toYear` | `number` | – | |
+| `fromYear` | `number` | – | First year the calendar goes to, from January. Not read when `fromDate` is set. Default: ten years before this one. |
+| `toYear` | `number` | – | Last year the calendar goes to, through December. Not read when `toDate` is set. Default: ten years after this one. |
 | `captionLayout` | `'dropdown'`, `'dropdown-months'`, `'dropdown-years'`, `'label'` | `'dropdown'` | Caption style. `dropdown` (default) shows month + year as `<select>`s. |
 | `showTodayButton` | `boolean` | `true` | Single mode only — show a `labels.today` shortcut button below the calendar. Default `true`. |
 | `format` | `(date: Date) => string` | `DD MMM YYYY`\* | Custom formatter for displayed dates. Default `DD MMM YYYY` in `LabelsProvider`'s `locale` (the browser's without one). |
@@ -505,19 +505,19 @@ With `mode` left out or set to `'single'`:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `mode` | `'single'` | – | |
-| `value` | `Date` | – | |
-| `defaultValue` | `Date` | – | |
-| `onChange` | `(date: Date \| undefined) => void` | – | |
+| `mode` | `'single'` | – | One date, picked from one trigger: what the picker does when `mode` is omitted. |
+| `value` | `Date` | – | The date, when controlled. `undefined` counts as uncontrolled, not as an empty value. |
+| `defaultValue` | `Date` | – | The date picked at first, when uncontrolled. None when omitted. |
+| `onChange` | `(date: Date \| undefined) => void` | – | Called with the date picked, and with `undefined` when the picked day is clicked again, which clears it. |
 | `placeholder` | `string` | `labels.placeholder`\* | Placeholder for the (single) trigger. Default `labels.placeholder`. |
 
 With `mode` set to `'range'`:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `mode` | `'range'` | **required** | |
-| `value` | `DateRange` | – | |
-| `defaultValue` | `DateRange` | – | |
+| `mode` | `'range'` | **required** | A start and an end, each with its trigger, picked in the same calendar. |
+| `value` | `DateRange` | – | The range, when controlled. `{ from: undefined, to: undefined }` is the empty one. |
+| `defaultValue` | `DateRange` | – | The range at first, when uncontrolled. Empty when omitted. |
 | `onChange` | `(range: DateRange) => void` | – | Called with the range. After the first day picked in the calendar `to` is `undefined`. |
 | `fromPlaceholder` | `string` | `labels.fromPlaceholder`\* | Placeholder for the FROM trigger. Default `labels.fromPlaceholder`. |
 | `toPlaceholder` | `string` | `labels.toPlaceholder`\* | Placeholder for the TO trigger. Default `labels.toPlaceholder`. |
@@ -546,8 +546,8 @@ Types: [`DatePickerLabels`](#datepickerlabels-type), [`DateRange`](#daterange-ty
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `from` | `Date` | **required** | |
-| `to` | `Date` | **required** | |
+| `from` | `Date` | **required** | The first day, included. `undefined` while none is picked. |
+| `to` | `Date` | **required** | The last day, included. `undefined` until it is picked. |
 
 ### DateRangePreset (type)
 
@@ -568,12 +568,12 @@ import { Dropzone } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` | – | |
-| `description` | `string` | – | |
-| `error` | `string` | – | |
-| `multiple` | `boolean` | `false` | |
-| `accept` | `string` | – | |
-| `disabled` | `boolean` | `false` | |
+| `label` | `string` | – | The name of the zone, above it, read before the text inside. Without it that text is the name. |
+| `description` | `string` | – | A line inside the zone, such as the types and the size accepted. Not drawn when `children` replaces the content. |
+| `error` | `string` | – | Error message under the zone, with a red border. It takes the place of the zone's own message about a file it turned down. |
+| `multiple` | `boolean` | `false` | Accepts several files, and adds the new ones to the list. Without it the zone keeps one file, and a new one replaces it. |
+| `accept` | `string` | – | The types accepted, as in a file input: MIME types and extensions separated by commas (`image/*,.pdf`). Checked on a drop too. Any file when omitted. |
+| `disabled` | `boolean` | `false` | Dims the zone, which then opens no file dialog, takes no drop and leaves the tab order. |
 | `onChange` | `(files: File[]) => void` | – | Called with the new list of accepted files. |
 | `value` | `File[]` | – | Controlled file list. |
 | `onFilesAdded` | `(files: File[]) => void` | – | Called with only the files just accepted, in the order they came, so the host can start uploading them. `onChange` and `value` are unchanged: they carry the whole list. Not called when nothing was accepted. |
@@ -594,8 +594,8 @@ A file `Dropzone` turned down, and why, in the words it would have shown.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `file` | `File` | **required** | |
-| `reason` | `string` | **required** | |
+| `file` | `File` | **required** | The file turned down. |
+| `reason` | `string` | **required** | Why, in the words of `labels`: its type, its size, or a list already full. |
 
 ### DropzoneLabels (type)
 
@@ -662,7 +662,7 @@ import { FileInput } from '@sckyzo/cosmos-react';
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `placeholder` | `string` | `labels.placeholder`\* | Placeholder when no file is selected. Default `labels.placeholder`, "No file chosen". |
-| `label` | `string` | – | |
+| `label` | `string` | – | The field's name, above it. Without it, give `aria-label`. |
 | `description` | `string` | – | A hint under the field. It stays when there is an error, above it. |
 | `error` | `string` | – | The error, under the description: a red border and message, and `aria-invalid`. |
 | `onChange` | `(files: File[]) => void` | – | Called with the array of selected files. |
@@ -731,11 +731,12 @@ Horizontal setting row : label (+ optional description and help)
 at the start, control at the end. Below `sm` the label and its description stack
 above the control, which takes the row's width; a switch (`Toggle`) stays beside its
 label, as phones show a setting that turns on and off. Pair multiple FormRows inside a
-`divide-y` container to build settings panels. The Cosmos controls inside
-(Input, Textarea, Toggle, NumberInput, SearchInput, Select, SegmentedControl) take the
-label as their name and the description as their description, unless they have a name of their
-own (`aria-label`, or a `label` for Input, Textarea and Toggle). Any other control takes a
-function as `children` and puts the ids it is given on itself, or has its own `aria-label`.
+`divide-y` container to build settings panels. The Cosmos controls inside (Input, Textarea,
+Select, Toggle, NumberInput, PhoneInput, SearchInput, SegmentedControl, ColorInput, IconPicker,
+MarkStylePicker, the card fields, AccentPicker, OptionPicker, PalettePicker) take the label as
+their name and the description as their description, unless they have a name of their own
+(`aria-label`, or their `label` when they have one). Any other control takes a function as
+`children` and puts the ids it is given on itself, or has its own `aria-label`.
 
 ```tsx
 import { FormRow } from '@sckyzo/cosmos-react';
@@ -746,7 +747,7 @@ import { FormRow } from '@sckyzo/cosmos-react';
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `label` | `ReactNode` | **required** | The setting's name. A node may carry a sign beside the words (a warning); its text names the control, so mark a decorative icon `aria-hidden` or give a meaningful one a name of its own. |
-| `description` | `string` | – | |
+| `description` | `string` | – | A muted line under the label, read as the description of the control. |
 | `tooltip` | `string` | – | Renders a `(?)` help icon next to the label. |
 | `children` | `ReactNode \| ((ids: FormRowIds) => ReactNode)` | **required** | The control. A function gets the ids of the label and the description, for a control that does not read the row by itself (a native `<select>`): `aria-labelledby={labelId}` and `aria-describedby={descriptionId}`. A wrapper component between the row and the control swallows what a `cloneElement` would hand it, so the ids come as arguments. |
 | `className` | `string` | – | Classes added to the root element. |
@@ -759,8 +760,8 @@ What a FormRow hands to its control: the id of its label and, if it has one, of 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `labelId` | `string` | **required** | |
-| `descriptionId` | `string` | – | |
+| `labelId` | `string` | **required** | The `id` of the row's label, for the control's `aria-labelledby`. |
+| `descriptionId` | `string` | – | The `id` of the row's description, for `aria-describedby`. `undefined` when the row has none. |
 
 ## IconPicker
 
@@ -788,21 +789,21 @@ import { IconPicker } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | – | |
-| `aria-label` | `string` | – | |
-| `aria-labelledby` | `string` | – | |
-| `aria-describedby` | `string` | – | |
+| `id` | `string` | – | The `id` of the control itself: its input, its button, or its group of radios. |
+| `aria-label` | `string` | – | Names the control when no visible text does. It wins over the label of a `FormRow`. |
+| `aria-labelledby` | `string` | – | Ids of the elements that name the control, ahead of `aria-label`. Without either, nor a `label` of its own, the control takes the label of the `FormRow` it sits in. |
+| `aria-describedby` | `string` | – | Ids of the elements that describe the control. Without it, the description of the `FormRow` it sits in. |
 | `value` | `string` | – | The picked icon's name, as keyed in the maps, when controlled. `''` for none. |
 | `defaultValue` | `string` | `''` | The icon picked at first, when uncontrolled. Default none (`''`). |
 | `onChange` | `(name: string) => void` | – | Called with the name of the icon picked. |
 | `open` | `boolean` | – | Whether the panel is open, when controlled. |
-| `defaultOpen` | `boolean` | `false` | |
-| `onOpenChange` | `(open: boolean) => void` | – | |
+| `defaultOpen` | `boolean` | `false` | Whether the panel is open at first, when uncontrolled. |
+| `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
 | `icons` | `IconMap` | **required** | The short list, 20 to 50 icons, in the order shown. |
 | `loadMore` | `() => Promise<IconMap>` | – | The rest, loaded on demand: once, from the "All icons" button at the end of the grid, or on mount when the value is in no icon of the short list. The app's function caches its own import. |
-| `labels` | `Partial<IconPickerLabels>` | – | |
-| `disabled` | `boolean` | `false` | |
-| `className` | `string` | – | |
+| `labels` | `Partial<IconPickerLabels>` | – | The texts it writes, over `LabelsProvider`'s `iconPicker` and the English defaults. |
+| `disabled` | `boolean` | `false` | Dims the trigger: the panel can't be opened. |
+| `className` | `string` | – | Classes added to the trigger button, not to the panel. |
 | `ref` | `Ref<HTMLButtonElement>` | – | Ref to the trigger button. |
 
 Types: [`IconMap`](#iconmap-type), [`IconPickerLabels`](#iconpickerlabels-type).
@@ -913,7 +914,7 @@ One line of an invoice or an order. `quantity` and `rate` are numbers, `rate` in
 | --- | --- | --- | --- |
 | `id` | `string` | **required** | Identifies the line across edits and removals: the key of its row and of its `errors`. |
 | `item` | `string` | **required** | What is sold: free text, or the label of a catalogue entry. |
-| `quantity` | `number` | **required** | |
+| `quantity` | `number` | **required** | How many units. The amount of the line is `quantity` × `rate`, rounded as the currency is. |
 | `rate` | `number` | **required** | Price of one unit, in units of the currency (`24.5`, not 2450 cents). |
 
 ### LineItemsSummary (type)
@@ -939,9 +940,9 @@ Error messages of one line, by cell. A cell with a message is marked invalid and
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `item` | `string` | – | |
-| `quantity` | `string` | – | |
-| `rate` | `string` | – | |
+| `item` | `string` | – | Shown under the item field. |
+| `quantity` | `string` | – | Shown under the quantity field. |
+| `rate` | `string` | – | Shown under the rate field. |
 
 ### LineItemsLabels (type)
 
@@ -950,16 +951,16 @@ The words of the editor, for another language. Every one has an English default.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `item` | `string` | `'Item'` | Column titles, and the names of the fields ("Quantity, line 2"). |
-| `quantity` | `string` | `'Quantity'` | |
-| `rate` | `string` | `'Rate'` | |
-| `amount` | `string` | `'Amount'` | |
+| `quantity` | `string` | `'Quantity'` | As `item`, for the quantity. |
+| `rate` | `string` | `'Rate'` | As `item`, for the price of one unit. |
+| `amount` | `string` | `'Amount'` | Title of the amount column, and what is read before an amount ("Amount, line 2"). |
 | `itemPlaceholder` | `string` | – | Placeholder of the item field, whatever the editor holds: it wins over `selectItem` and `describeItem`. |
 | `selectItem` | `string` | `'Select or type an item'` | Placeholder of the item field when there is a catalogue. Default `Select or type an item`. |
 | `describeItem` | `string` | `'Describe the item'` | Placeholder of the item field when there is none. Default `Describe the item`. |
-| `add` | `string` | `'Add line'` | |
+| `add` | `string` | `'Add line'` | The button that adds a line. |
 | `subtotal` | `string` | `'Subtotal'` | The row of the default totals block. |
-| `emptyTitle` | `string` | `'No lines yet'` | |
-| `emptyDescription` | `string` | `'Add the first item to start the total.'` | |
+| `emptyTitle` | `string` | `'No lines yet'` | Title shown when there is no line. |
+| `emptyDescription` | `string` | `'Add the first item to start the total.'` | The text under that title, left out when the editor is `readOnly`. |
 | `line` | `(n: number) => string` | – | The title of a line in the stacked layout. |
 | `fieldName` | `(column: string, n: number) => string` | – | The name of the field of `column` on line `n`. |
 | `remove` | `(n: number, item: string) => string` | – | The name of the remove button of line `n`, whose item is `item` (possibly empty). |
@@ -992,23 +993,23 @@ import { MarkStylePicker } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | – | |
-| `aria-label` | `string` | – | |
-| `aria-labelledby` | `string` | – | |
-| `aria-describedby` | `string` | – | |
-| `value` | `MarkStyle` | – | |
+| `id` | `string` | – | The `id` of the control itself: its input, its button, or its group of radios. |
+| `aria-label` | `string` | – | Names the control when no visible text does. It wins over the label of a `FormRow`. |
+| `aria-labelledby` | `string` | – | Ids of the elements that name the control, ahead of `aria-label`. Without either, nor a `label` of its own, the control takes the label of the `FormRow` it sits in. |
+| `aria-describedby` | `string` | – | Ids of the elements that describe the control. Without it, the description of the `FormRow` it sits in. |
+| `value` | `MarkStyle` | – | The style, when controlled. |
 | `defaultValue` | `MarkStyle` | `{ intent: 'neutral', fill: 'solid', shape: 'square' }` | Default `{ intent: 'neutral', fill: 'solid', shape: 'square' }`. |
 | `onChange` | `(style: MarkStyle) => void` | – | Called with the whole style each time one of its parts is picked. |
 | `open` | `boolean` | – | Whether the panel is open, when controlled. |
-| `defaultOpen` | `boolean` | `false` | |
-| `onOpenChange` | `(open: boolean) => void` | – | |
+| `defaultOpen` | `boolean` | `false` | Whether the panel is open at first, when uncontrolled. |
+| `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
 | `intents` | `readonly NodeGridIntent[]` | – | The colors offered. The meaning colors always come first, on a line of their own, then the category colors; each line keeps the order given here. Default: all ten. |
 | `fills` | `readonly NodeGridFill[]` | `['solid', 'hatched', 'half', 'hollow', 'dashed']` | The fills offered, in this order. Default: all five. |
 | `shapes` | `readonly NodeGridMark[]` | `['square', 'diamond', 'circle']` | The shapes offered, in this order. Default: all three. |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | As every field. Default `md`. |
-| `disabled` | `boolean` | `false` | |
-| `labels` | `Partial<MarkStylePickerLabels>` | – | |
-| `className` | `string` | – | |
+| `disabled` | `boolean` | `false` | Dims the trigger: the panel can't be opened. |
+| `labels` | `Partial<MarkStylePickerLabels>` | – | The texts it writes, over `LabelsProvider`'s `markStylePicker` and the English defaults. |
+| `className` | `string` | – | Classes added to the trigger button, not to the panel. |
 | `ref` | `Ref<HTMLButtonElement>` | – | Ref to the trigger button. |
 
 Types: [`MarkStyle`](#markstyle-type), [`NodeGridIntent`](#nodegridintent-type), [`NodeGridFill`](#nodegridfill-type), [`MarkStylePickerLabels`](#markstylepickerlabels-type), [`NodeGridMark`](monitoring.md#nodegridmark-type).
@@ -1019,9 +1020,9 @@ How a mark looks: the part of a `NodeGridState` that is not its id or its label.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `intent` | `'neutral'`, `'info'`, `'success'`, `'warning'`, `'danger'`, `'teal'`, `'violet'`, `'orange'`, `'pink'`, `'indigo'` | **required** | |
-| `fill` | `'solid'`, `'hatched'`, `'half'`, `'hollow'`, `'dashed'` | **required** | |
-| `shape` | `'square'`, `'diamond'`, `'circle'` | **required** | |
+| `intent` | `'neutral'`, `'info'`, `'success'`, `'warning'`, `'danger'`, `'teal'`, `'violet'`, `'orange'`, `'pink'`, `'indigo'` | **required** | The color. In a style read back without one it is `neutral`; a color the picker doesn't know is kept and drawn gray. |
+| `fill` | `'solid'`, `'hatched'`, `'half'`, `'hollow'`, `'dashed'` | **required** | How the shape is filled. One missing or unknown is read as `solid`. |
+| `shape` | `'square'`, `'diamond'`, `'circle'` | **required** | The shape of the mark. One missing or unknown is read as `square`. |
 
 ### NodeGridIntent (type)
 
@@ -1075,13 +1076,13 @@ import { MultiSelect } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `ReactNode` | – | |
+| `label` | `ReactNode` | – | The field's name, above it, and the only one its input takes: use `labelHidden` rather than leave it out. |
 | `labelHidden` | `boolean` | `false` | Keeps the label for assistive technology only: the label and the count row leave the layout, so the field's top edge is the component's, for a toolbar where it lines up with buttons. |
 | `value` | `string[]` | – | Chosen option values, when controlled. |
 | `defaultValue` | `string[]` | `[]` | Initial option values, when uncontrolled. None chosen when omitted. |
 | `onChange` | `(values: string[]) => void` | – | Called with the whole list of chosen values after a pick or a removal. |
-| `options` | `MultiSelectOption[]` | **required** | |
-| `placeholder` | `string` | – | |
+| `options` | `MultiSelectOption[]` | **required** | The options, in the order listed. Typing keeps the ones whose `label` contains the text, whatever the case. |
+| `placeholder` | `string` | – | Shown in the field while no value is chosen. None when omitted. |
 | `labels` | `Partial<MultiSelectLabels>` | – | The texts it writes, over `LabelsProvider`'s `multiSelect` and the English defaults. |
 | `maxItems` | `number` | – | The most values that can be chosen: the other options are then unavailable. No limit when omitted. |
 | `disabled` | `boolean` | `false` | Disable the field: the tags cannot be removed and the list does not open. |
@@ -1135,17 +1136,17 @@ import { NumberInput } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | – | |
-| `aria-label` | `string` | – | |
-| `aria-labelledby` | `string` | – | |
-| `aria-describedby` | `string` | – | |
-| `name` | `string` | – | |
+| `id` | `string` | – | The `id` of the control itself: its input, its button, or its group of radios. |
+| `aria-label` | `string` | – | Names the control when no visible text does. It wins over the label of a `FormRow`. |
+| `aria-labelledby` | `string` | – | Ids of the elements that name the control, ahead of `aria-label`. Without either, nor a `label` of its own, the control takes the label of the `FormRow` it sits in. |
+| `aria-describedby` | `string` | – | Ids of the elements that describe the control. Without it, the description of the `FormRow` it sits in. |
+| `name` | `string` | – | Name of the input in the form it is submitted with. Not submitted when omitted. |
 | `value` | `number` | – | Value, when controlled. |
 | `defaultValue` | `number` | `0`\* | Initial value, when uncontrolled. Default `0`, brought within `min`…`max`. |
-| `onChange` | `(v: number) => void` | – | |
-| `min` | `number` | `-Infinity` | |
-| `max` | `number` | `Infinity` | |
-| `step` | `number` | `1` | |
+| `onChange` | `(v: number) => void` | – | Called with the number while it is typed, if it is within `min` and `max`, and by the step buttons. Leaving the field or pressing Enter brings a number out of bounds back to the nearest one, and calls it then. |
+| `min` | `number` | `-Infinity` | Lowest value. The button that lowers it is disabled there. No limit when omitted. |
+| `max` | `number` | `Infinity` | Highest value. The button that raises it is disabled there. No limit when omitted. |
+| `step` | `number` | `1` | What the buttons and the arrow keys add or take away. |
 | `integer` | `boolean` | `false` | A whole-number field. Only a whole number reaches `onChange` while typing ("1.5" does not); leaving the field or pressing Enter rounds a decimal to the nearest whole number, then clamps it to `min`…`max`. The input takes `inputMode="numeric"`. `step` stays yours: give a whole one. |
 | `unit` | `string` | – | Text after the value, inside the border: `s`, `ms`, `kg`. |
 | `prefix` | `ReactNode` | – | Text before the value, inside the border, as `unit` follows it: a currency sign (`$`, `€`), a protocol. It sits on the start edge, so it moves to the right in right to left. |
@@ -1157,7 +1158,7 @@ import { NumberInput } from '@sckyzo/cosmos-react';
 | `controlWidth` | `string` | – | Tailwind width class for the whole control, buttons, prefix and unit included (`w-40`): the input takes what they leave, and `width` is not read. Fields with the same `controlWidth` line up whatever their unit. Default none: the control sizes to its content. `fullWidth` wins over it. |
 | `fullWidth` | `boolean` | `false` | Stretch the whole control to fill its parent (`flex w-full`). Default `false` — the control sizes to its content (buttons + input width + unit). Use `fullWidth` for form grids where the column should be filled. |
 | `labels` | `Partial<NumberInputLabels>` | – | The texts it writes (the step buttons), over `LabelsProvider`'s `numberInput` and the English defaults. |
-| `disabled` | `boolean` | `false` | |
+| `disabled` | `boolean` | `false` | Dims the field and its buttons: the value can't be changed. |
 | `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLInputElement>` | – | Ref to the number `<input>`, not to the step buttons. |
 
@@ -1183,14 +1184,14 @@ import { OtpInput } from '@sckyzo/cosmos-react';
 | `length` | `number` | `6` | Number of cells. Default 6. |
 | `value` | `string` | – | Current value, when controlled. Length should be ≤ `length`. |
 | `defaultValue` | `string` | `''` | Initial value, when uncontrolled. Default empty. |
-| `onChange` | `(value: string) => void` | – | |
+| `onChange` | `(value: string) => void` | – | Called with the characters typed so far, as one string, each time a cell changes. |
 | `onComplete` | `(value: string) => void` | – | Fired when the user reaches `length` characters. |
-| `disabled` | `boolean` | `false` | |
+| `disabled` | `boolean` | `false` | Disables every cell. |
 | `error` | `boolean` | `false` | Red border on every cell. Wins over `success`. |
 | `success` | `boolean` | `false` | Green border on every cell, once the code is accepted. No tint, as `error` has none. The component has no message of its own: write "Code verified" next to it. |
 | `alphanumeric` | `boolean` | `false` | Allow letters in addition to digits. Default `false` (digits only). |
 | `mask` | `boolean` | `false` | Render each filled cell as a `•` instead of the actual character. |
-| `autoFocus` | `boolean` | `false` | |
+| `autoFocus` | `boolean` | `false` | Focuses the first cell on mount, without scrolling the page to it. |
 | `name` | `string` | – | Hidden input `name` for native form submission. |
 | `className` | `string` | – | Classes added to the root element. |
 | `ariaLabel` | `string` | `labels.code`\* | Name of the group of cells. Default `labels.code`, "Verification code". |
@@ -1253,7 +1254,7 @@ import { PasswordPolicyChecker } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `rules` | `PasswordRule[]` | **required** | |
+| `rules` | `PasswordRule[]` | **required** | The rules, in the order shown, each already checked against the password: `defaultPasswordRules(password)`, or your own. An empty list shows `labels.empty`. |
 | `title` | `string \| null` | `labels.title`\* | Title shown above the rules list. Default `labels.title`. Pass `null` to hide it. |
 | `labels` | `Partial<PasswordPolicyLabels>` | – | The texts it writes, over `LabelsProvider`'s `passwordPolicyChecker` and the English defaults: the title, the line for no rule, and the words said after each rule's label for a screen reader only ("At least 12 characters, not met"), since the tick and the cross are drawn. |
 | `className` | `string` | – | Classes added to the root element. |
@@ -1264,8 +1265,8 @@ Types: [`PasswordRule`](#passwordrule-type), [`PasswordPolicyLabels`](#passwordp
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` | **required** | |
-| `ok` | `boolean` | **required** | |
+| `label` | `string` | **required** | The requirement, in words: "At least 12 characters". |
+| `ok` | `boolean` | **required** | Whether the password meets it: a check mark, or a cross. |
 
 ### PasswordPolicyLabels (type)
 
@@ -1352,8 +1353,8 @@ import { PermissionGrid } from '@sckyzo/cosmos-react';
 | `groups` | `PermissionGridGroup[]` | **required** | The permissions, grouped by area: a header row per group, then one row per permission. Row ids are unique across the whole grid, group ids among the groups. |
 | `columns` | `PermissionGridColumn[]` | **required** | What the permissions are granted for: actions (view, edit, delete) or roles. |
 | `value` | `string[]` | – | The granted cells, as `cellKey(rowId, columnId)` keys: the row id, a colon and the column id (a colon or a backslash in a column id is escaped: build the keys with `cellKey`). With `defaultValue` and `onChange(value)`, as for every control. Keys the grid does not own (a read-only column's grants, a cell that does not apply) are kept as they are. |
-| `defaultValue` | `string[]` | – | |
-| `onChange` | `(value: string[]) => void` | – | |
+| `defaultValue` | `string[]` | – | The cells granted at first, when uncontrolled, as the same keys. None when omitted. |
+| `onChange` | `(value: string[]) => void` | – | Called with every granted key after a click on a cell, or on a box that covers several. |
 | `readOnly` | `boolean` | `false` | Nobody can change anything: every cell shows what is granted as an icon, with a text for the screen reader, and no box is drawn. A single column is read-only with `column.readOnly`. |
 | `error` | `string` | – | What is wrong ("Grant at least one permission"), written under the grid and read with it. |
 | `labels` | `Partial<PermissionGridLabels>` | – | Replaces the texts the grid writes itself, e.g. for another language. |
@@ -1370,8 +1371,8 @@ An area of permissions: a header row over its permissions.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `id` | `string` | **required** | Unique among the groups: two groups with one id share their box and their count. |
-| `label` | `string` | **required** | |
-| `rows` | `PermissionGridRow[]` | **required** | |
+| `label` | `string` | **required** | Names the group in its header row, and in its box that grants every permission under it. |
+| `rows` | `PermissionGridRow[]` | **required** | The permissions of the group, in the order shown. |
 
 ### PermissionGridColumn (type)
 
@@ -1425,11 +1426,11 @@ import { PhoneInput } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | – | |
-| `aria-label` | `string` | – | |
-| `aria-labelledby` | `string` | – | |
-| `aria-describedby` | `string` | – | |
-| `label` | `string` | – | |
+| `id` | `string` | – | The `id` of the control itself: its input, its button, or its group of radios. |
+| `aria-label` | `string` | – | Names the control when no visible text does. It wins over the label of a `FormRow`. |
+| `aria-labelledby` | `string` | – | Ids of the elements that name the control, ahead of `aria-label`. Without either, nor a `label` of its own, the control takes the label of the `FormRow` it sits in. |
+| `aria-describedby` | `string` | – | Ids of the elements that describe the control. Without it, the description of the `FormRow` it sits in. |
+| `label` | `string` | – | The field's name, above it. Without it, give `aria-label`, or put the field in a `FormRow`, whose label it takes. |
 | `description` | `string` | – | Helper text under the field. It stays when there is an error, above it. |
 | `error` | `string` | – | Error message, under `description`. It wins over the one shown for an invalid number. |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size, aligned on Button's. Default `md`. |
@@ -1441,9 +1442,9 @@ import { PhoneInput } from '@sckyzo/cosmos-react';
 | `countries` | `string[]` | – | The countries the list offers, as ISO 3166-1 alpha-2 codes. Every country when omitted. |
 | `format` | `(country: string, national: string) => string` | – | Formats the national digits as the user types (`libphonenumber-js`'s `AsYouType`, say). The field then shows what it returns for the digits typed; the caret is the host's concern. |
 | `validate` | `(value: string) => string \| undefined` | – | Checks a number the light rule (4 or more digits, 15 at most with the country code) accepted: return the message to show when it is not valid, nothing when it is. A number it rejects is reported as `''`. |
-| `placeholder` | `string` | – | |
+| `placeholder` | `string` | – | Shown in the number field while it is empty. None when omitted. |
 | `labels` | `Partial<PhoneInputLabels>` | – | The texts it writes, over `LabelsProvider`'s `phoneInput` and the English defaults. |
-| `disabled` | `boolean` | `false` | |
+| `disabled` | `boolean` | `false` | Dims the field: the number can't be edited nor the country changed. |
 | `className` | `string` | – | Merged on the wrapper. |
 | `ref` | `Ref<HTMLInputElement>` | – | Ref to the number `<input>`. |
 
@@ -1470,10 +1471,10 @@ import { Radio } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `ReactNode` | – | |
+| `label` | `ReactNode` | – | The text beside the dot, and its name. Without it, name the radio with `aria-label` or `aria-labelledby`. |
 | `description` | `string` | – | A line under the label. It is the radio's description (`aria-describedby`), not part of its name: a disabled choice's reason ("c301 is not in maintenance.") is read after the choice. |
 | `onChange` | `(checked: boolean, e: ChangeEvent<HTMLInputElement>) => void` | – | Called with the next checked state (true when this radio becomes selected). |
-| `size` | `'sm'`, `'md'` | `'md'` | |
+| `size` | `'sm'`, `'md'` | `'md'` | `md` is an 18px dot with `text-sm`, `sm` a 16px one with `text-xs`. |
 | `className` | `string` | – | |
 | `defaultChecked` | `boolean` | – | |
 | `id` | `string` | – | |
@@ -1496,16 +1497,16 @@ import { RadioGroup } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `legend` | `string` | – | |
-| `description` | `string` | – | |
-| `value` | `string` | – | |
-| `defaultValue` | `string` | – | |
-| `onChange` | `(value: string) => void` | – | |
-| `options` | `RadioGroupOption[]` | **required** | |
-| `orientation` | `'vertical'`, `'horizontal'` | `'vertical'` | |
-| `error` | `string` | – | |
+| `legend` | `string` | – | The question the options answer, above them: the `<legend>` that names the group. |
+| `description` | `string` | – | A muted line under the legend, above the options. |
+| `value` | `string` | – | The `value` of the option picked, when controlled. One that matches no option (`''`) picks none. |
+| `defaultValue` | `string` | – | The option picked at first, when uncontrolled. None when omitted. |
+| `onChange` | `(value: string) => void` | – | Called with the `value` of the option just picked. |
+| `options` | `RadioGroupOption[]` | **required** | The choices, in the order shown. |
+| `orientation` | `'vertical'`, `'horizontal'` | `'vertical'` | `vertical` puts one option per line, `horizontal` puts them in a row that wraps. |
+| `error` | `string` | – | Error message in red, under the options. It changes nothing on the radios themselves. |
 | `name` | `string` | – | Shared `name` for the radios (auto-generated via useId if omitted). |
-| `size` | `'sm'`, `'md'` | `'md'` | |
+| `size` | `'sm'`, `'md'` | `'md'` | Size of every dot and of its label, as `Radio`'s. |
 | `className` | `string` | – | Classes added to the root element. |
 
 Types: [`RadioGroupOption`](#radiogroupoption-type).
@@ -1514,10 +1515,10 @@ Types: [`RadioGroupOption`](#radiogroupoption-type).
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `string` | **required** | |
-| `label` | `string` | **required** | |
-| `description` | `string` | – | |
-| `disabled` | `boolean` | – | |
+| `value` | `string` | **required** | What `value` and `onChange` hold for this option. Unique in the group. |
+| `label` | `string` | **required** | The text beside the dot, and its name. |
+| `description` | `string` | – | A line under the option's label, read as its description. |
+| `disabled` | `boolean` | – | Dims this option alone: it can't be picked. |
 
 ## Repeater
 
@@ -1627,13 +1628,13 @@ import { RichTextEditor } from '@sckyzo/cosmos-react/editor';
 | `variant` | `'toolbar'`, `'bubble'`, `'minimal'` | `'toolbar'` | Default `toolbar`. |
 | `toolbar` | `readonly RichTextAction[]` | – | The buttons, in order. Default: all of `RICH_TEXT_ACTIONS` for `toolbar`, the inline marks and the link for `bubble`. Ignored by `minimal`. |
 | `labels` | `RichTextLabels` | – | Replaces any text the editor draws itself: the buttons, their tooltips and menus, the link and image fields. |
-| `label` | `string` | – | |
+| `label` | `string` | – | The field's name, above it; a click on it focuses the text. Without it, give `aria-label`. |
 | `description` | `string` | – | A hint under the editor. It stays when there is an error, above it. |
 | `error` | `string` | – | Message under the description, in red. The editable text is `aria-invalid` and described by it, after the description. |
 | `required` | `boolean` | – | Marks the field required: an asterisk after the label and `aria-required` on the text. |
 | `labelTrailing` | `ReactNode` | – | Slot rendered next to the label text (e.g. a TooltipHelp). |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Text size and padding, aligned on the other fields. Default `md`. |
-| `placeholder` | `string` | – | |
+| `placeholder` | `string` | – | Shown while the document is empty. None when omitted. |
 | `readOnly` | `boolean` | `false` | The text can be selected and its links followed, not changed. The toolbar is hidden. |
 | `disabled` | `boolean` | `false` | Greyed out: the text and the buttons do nothing and are skipped by Tab. |
 | `maxLength` | `number` | – | Most characters of text (markup not counted), with a `<used> / <max>` counter. Typing stops at the limit and a paste is cut there. A `defaultValue` or first `value` over it is kept and flagged as invalid (`aria-invalid`, red counter) until it is cut below; a later `value` that puts the text over the limit is not loaded. |
@@ -1724,14 +1725,14 @@ import { SearchInput } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | – | |
-| `aria-label` | `string` | – | |
-| `aria-labelledby` | `string` | – | |
-| `aria-describedby` | `string` | – | |
-| `name` | `string` | – | |
+| `id` | `string` | – | The `id` of the control itself: its input, its button, or its group of radios. |
+| `aria-label` | `string` | – | Names the control when no visible text does. It wins over the label of a `FormRow`. |
+| `aria-labelledby` | `string` | – | Ids of the elements that name the control, ahead of `aria-label`. Without either, nor a `label` of its own, the control takes the label of the `FormRow` it sits in. |
+| `aria-describedby` | `string` | – | Ids of the elements that describe the control. Without it, the description of the `FormRow` it sits in. |
+| `name` | `string` | – | Name of the input in the form it is submitted with. Not submitted when omitted. |
 | `value` | `string` | – | Text, when controlled. |
 | `defaultValue` | `string` | `''` | Initial text, when uncontrolled. Default empty. |
-| `onChange` | `(v: string) => void` | – | |
+| `onChange` | `(v: string) => void` | – | Called with the text each time it changes. |
 | `placeholder` | `string` | `labels.placeholder`\* | What the field asks for. Default `labels.placeholder`, "Search…". |
 | `labels` | `Partial<SearchInputLabels>` | – | The texts it writes, over `LabelsProvider`'s `searchInput` and the English defaults. |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size, aligned on Button's. Default `md`. |
@@ -1759,21 +1760,21 @@ import { SegmentedControl } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | – | |
-| `aria-label` | `string` | – | |
-| `aria-labelledby` | `string` | – | |
-| `aria-describedby` | `string` | – | |
-| `options` | `SegmentOption<T>[]` | **required** | |
+| `id` | `string` | – | The `id` of the control itself: its input, its button, or its group of radios. |
+| `aria-label` | `string` | – | Names the control when no visible text does. It wins over the label of a `FormRow`. |
+| `aria-labelledby` | `string` | – | Ids of the elements that name the control, ahead of `aria-label`. Without either, nor a `label` of its own, the control takes the label of the `FormRow` it sits in. |
+| `aria-describedby` | `string` | – | Ids of the elements that describe the control. Without it, the description of the `FormRow` it sits in. |
+| `options` | `SegmentOption<T>[]` | **required** | The options, in the order shown. |
 | `value` | `T` | – | Selected value, when controlled. |
 | `defaultValue` | `T` | – | Initial value, when uncontrolled. None selected when omitted. |
-| `onChange` | `(v: T) => void` | – | |
+| `onChange` | `(v: T) => void` | – | Called with the `value` of the option clicked, or reached with an arrow key. A click on the selected one calls it again. |
 | `appearance` | `'segments'`, `'pills'` | `'segments'` | `segments` (default) is a bordered row of joined segments. `pills` is a rounded track holding separate pills, the selected one filled with the accent. |
 | `size` | `'sm'`, `'md'` | `'md'` | Height and text size: `md` (default) or the more compact `sm`. |
 | `iconOnly` | `boolean` | `false` | Draws each option as its `icon` alone, in a square segment: a grid / list switch. The `label` stays the radio's accessible name, and shows as a tooltip on hover and keyboard focus (a visual one: it is not read again as the description). An option with no `icon` keeps its text and its `badge`. Default `false`. |
 | `icon` | `ElementType` | – | Icon shown in a cell before the first option, for the whole group. |
 | `fullWidth` | `boolean` | `false` | Stretch the group to fill its parent (`flex w-full`). Default `false`: the group sizes to its options. |
 | `narrow` | `'row'`, `'select'` | `'row'` | What the control is below `sm` (640px). `row` (default) keeps the row of options. `select` puts a `Select` in its place, with the same options, value and `onChange`, for a row too wide for a phone. The `Select` lists each option's `narrowLabel`, or its `label`, without its icon or badge, the group's `icon` is not drawn, and it shows an empty field while no option is selected. The switch is a CSS one (`max-sm:`), so a server render and the first frame agree. `className` goes to both; `ref` follows the one that shows; `id` stays on the row, hidden below `sm`. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the row of options, and to the box of the `Select` that `narrow="select"` puts in its place. |
 | `ref` | `RefObject<HTMLButtonElement \| HTMLSelectElement \| null> \| RefCallback<HTMLButtonElement> \| null` | – | Ref to the segment `<button>` that is the group's tab stop: the selected one, or the first when none is. It follows the selection. With `narrow="select"`, the `<select>` below `sm`, where the row is hidden: it follows the width too. Type its ref object `HTMLButtonElement \| HTMLSelectElement` then, and the parameter of a callback, which gets the `<select>` too. |
 
 Types: [`SegmentOption`](#segmentoption-type).
@@ -1782,9 +1783,9 @@ Types: [`SegmentOption`](#segmentoption-type).
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` | **required** | |
-| `value` | `T` | **required** | |
-| `icon` | `ElementType` | – | |
+| `label` | `string` | **required** | The text of the option, and its name. |
+| `value` | `T` | **required** | What `value` and `onChange` hold for this option. Unique in the group. |
+| `icon` | `ElementType` | – | Icon before the label, or in its place with `iconOnly`. |
 | `badge` | `ReactNode` | – | A count or short text in a small pill after the label. It is part of the radio's accessible name ("Active 4"). Not shown on an option that shows its icon alone (`iconOnly` and an `icon`). |
 | `narrowLabel` | `string` | – | What the option says in the `Select` of `narrow="select"`, which shows text alone: put there what the badge or the icon tells, "Terrain (warning)". Default: the `label`. |
 | `disabled` | `boolean` | – | Offered but not available: drawn greyed out, `aria-disabled`, and never checked, by a click or an arrow key. It stays focusable, so an arrow key lands on it and the keyboard reaches its `disabledReason`; the next arrow moves on. |
@@ -1817,8 +1818,8 @@ import { Select } from '@sckyzo/cosmos-react';
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `required` | `boolean` | – | Marks the field required: an asterisk after the label, `required` and `aria-required` on the select. |
-| `options` | `SelectOption[]` | **required** | |
-| `label` | `string` | – | |
+| `options` | `SelectOption[]` | **required** | The options, in the order listed, after the `placeholder`. |
+| `label` | `string` | – | The field's name, above it. Without it, give `aria-label`, or put the field in a `FormRow`, whose label it takes. |
 | `description` | `string` | – | A hint under the field. It stays when there is an error or a success message, above it. |
 | `error` | `string` | – | The error, under the description: a red border and message, and `aria-invalid`. |
 | `success` | `string` | – | Message shown once the choice is valid: a green border and message, and a check icon beside the chevron. The message is linked as the description, after the `description`, and announced politely when it appears. `error` wins when both are set. |
@@ -1842,9 +1843,9 @@ Types: [`SelectOption`](#selectoption-type).
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `string` | **required** | |
-| `label` | `string` | **required** | |
-| `disabled` | `boolean` | – | |
+| `value` | `string` | **required** | What the `<select>` holds once the option is picked: `event.target.value` in `onChange`. Unique in the list. |
+| `label` | `string` | **required** | The text of the option. |
+| `disabled` | `boolean` | – | Keeps the option in the list: it can't be picked. |
 | `icon` | `ElementType` | – | Icon of the option (lucide-react). The closed field shows it at its start while the option is picked, in place of the Select's `icon`. In the open list it is drawn before the label where the browser draws that list from CSS (`appearance: base-select`, Chromium); the native list of other browsers shows the label alone. |
 
 ## Slider
@@ -1880,7 +1881,7 @@ import { Slider } from '@sckyzo/cosmos-react';
 | `marks` | `boolean` | `false` | Draws a tick under the track at every `step`. A fine step makes a dense row of ticks: use it with a coarse one. |
 | `reference` | `number` | – | A value to point out under the track, such as the default a reset returns to: its tick and its label (`formatValue`) take the value's color, between the two end labels. A value off the scale is not drawn. |
 | `labels` | `Partial<SliderLabels>` | – | The texts it writes (the names of a range's two handles), over `LabelsProvider`'s `slider` and the English defaults. |
-| `disabled` | `boolean` | `false` | |
+| `disabled` | `boolean` | `false` | Dims the slider and its texts: the handles don't move and leave the tab order. |
 | `className` | `string` | – | Classes added to the root element. |
 
 Types: [`SliderValue`](#slidervalue-type), [`SliderLabels`](#sliderlabels-type).
@@ -1916,12 +1917,12 @@ import { TagInput } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `ReactNode` | – | |
+| `label` | `ReactNode` | – | The field's name, above it, and the only one its input takes. |
 | `value` | `string[]` | – | The tags, when controlled. |
 | `defaultValue` | `string[]` | `[]` | Initial tags, when uncontrolled. None when omitted. |
 | `onChange` | `(values: string[]) => void` | – | Called with the whole list of tags after one is added or removed. |
 | `onInputChange` | `(text: string) => void` | – | Called with the text being typed each time it changes, `''` when it becomes a tag or is cleared. For an app that must know a text was typed and not entered, such as a form about to be sent without it. |
-| `placeholder` | `string` | – | |
+| `placeholder` | `string` | – | Shown in the field while it holds no tag. None when omitted. |
 | `suggestions` | `string[]` | – | Texts offered in a list under the field while typing; the ones already added are left out. |
 | `validate` | `(text: string) => boolean` | – | Called with the trimmed text of a tag about to be added. Return `false` to reject it: the field shows `invalidMessage`. A typed text stays in the input, and the message with it until the text changes. A pasted list stops there and is not kept in the input, nor is a suggestion: the message goes when the tags or the typed text change. |
 | `invalidMessage` | `string` | `labels.invalid`\* | Shown when `validate` rejects a text. Default `labels.invalid`, `"<text>" is not a valid tag.` |
@@ -1972,7 +1973,7 @@ import { Textarea } from '@sckyzo/cosmos-react';
 | --- | --- | --- | --- |
 | `readOnly` | `boolean` | – | Shows a text that can't be edited: a muted surface instead of the white one, as on `Input`. Unlike `disabled`, the field stays focusable and is submitted. |
 | `required` | `boolean` | – | Marks the field required: an asterisk after the label, `required` and `aria-required` on the textarea. |
-| `label` | `string` | – | |
+| `label` | `string` | – | The field's name, above it. Without it, give `aria-label`, or put the field in a `FormRow`, whose label it takes. |
 | `description` | `string` | – | A hint under the field. It stays when there is an error or a success message, above it. |
 | `error` | `string` | – | The error, under the description: a red border and message, and `aria-invalid`. |
 | `success` | `string` | – | Message shown once the text is valid: a green border and message, no icon. The message is linked as the description, after the `description`, and announced politely when it appears. `error` wins when both are set, and so does going over `maxLength`. |
@@ -2012,12 +2013,12 @@ import { TimePicker } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `defaultValue` | `string` | – | |
+| `defaultValue` | `string` | – | The time at first, when uncontrolled, as HH:MM (24h). None when omitted. |
 | `max` | `string` | – | Latest time the list offers (HH:MM). Before `min`, the list runs over midnight. |
 | `min` | `string` | – | Earliest time the list offers (HH:MM). Its steps count from it. |
 | `required` | `boolean` | – | Marks the field required: an asterisk after the label, `required` and `aria-required` on the input. |
 | `step` | `number` | `1`\* | Minute granularity of the list: every `step` minutes from 15 up, every 30 minutes below (the first multiple of `step` from 30). Default 1, which lists every 30 minutes. A typed time is taken to the minute. |
-| `label` | `string` | – | |
+| `label` | `string` | – | The field's name, above it. Without it, give `aria-label`. |
 | `description` | `string` | – | A hint under the field. It stays when there is an error, above it. |
 | `error` | `string` | – | The error, under the description: a red message, and `aria-invalid` on the field. |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size, aligned on Button's. Default `md`. Replaces the native `size` attribute, which is omitted from the props. |
@@ -2057,12 +2058,12 @@ import { TimeRangeSelect } from '@sckyzo/cosmos-react';
 | `ranges` | `readonly TimeRangeOption[]` | `TIME_RANGES` | Default `TIME_RANGES`: 5 and 15 and 30 minutes, 1 and 6 and 24 hours, 7 days. |
 | `value` | `string` | – | The picked range's `value`, when controlled. It must be one of `ranges`. |
 | `defaultValue` | `string` | – | Default: the first range. It must be one of `ranges`. |
-| `onChange` | `(value: string) => void` | – | |
+| `onChange` | `(value: string) => void` | – | Called with the `value` of the range picked. |
 | `paused` | `boolean` | – | Whether the data is paused, when controlled. The Pause button shows when `paused`, `defaultPaused` or `onPausedChange` is given. |
-| `defaultPaused` | `boolean` | – | |
-| `onPausedChange` | `(paused: boolean) => void` | – | |
+| `defaultPaused` | `boolean` | `false`\* | Whether the data is paused at first, when uncontrolled. Default `false`. |
+| `onPausedChange` | `(paused: boolean) => void` | – | Called with the state to move to when the Pause button is pressed. |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | As every field. Default `md`. |
-| `labels` | `Partial<TimeRangeSelectLabels>` | – | |
+| `labels` | `Partial<TimeRangeSelectLabels>` | – | The texts it writes, over `LabelsProvider`'s `timeRangeSelect` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
 
 Types: [`TimeRangeOption`](#timerangeoption-type), [`TimeRangeSelectLabels`](#timerangeselectlabels-type), [`TimeRangeUnit`](#timerangeunit-type).
@@ -2100,10 +2101,10 @@ import { Toggle } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | – | |
-| `aria-label` | `string` | – | |
-| `aria-labelledby` | `string` | – | |
-| `aria-describedby` | `string` | – | |
+| `id` | `string` | – | The `id` of the control itself: its input, its button, or its group of radios. |
+| `aria-label` | `string` | – | Names the control when no visible text does. It wins over the label of a `FormRow`. |
+| `aria-labelledby` | `string` | – | Ids of the elements that name the control, ahead of `aria-label`. Without either, nor a `label` of its own, the control takes the label of the `FormRow` it sits in. |
+| `aria-describedby` | `string` | – | Ids of the elements that describe the control. Without it, the description of the `FormRow` it sits in. |
 | `checked` | `boolean` | – | Checked state, when controlled. |
 | `defaultChecked` | `boolean` | `false` | Initial checked state, when uncontrolled. Default `false`. |
 | `onChange` | `(checked: boolean) => void` | – | Called with the state to move to. |
@@ -2131,7 +2132,7 @@ import { UploadQueue } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `items` | `UploadQueueItem[]` | **required** | |
+| `items` | `UploadQueueItem[]` | **required** | The uploads, in the order shown. Nothing is drawn while the list is empty. |
 | `onRetry` | `(id: string) => void` | – | Adds a Retry button to the failed rows. |
 | `onRemove` | `(id: string) => void` | – | Adds a button to every row: "Cancel {name}" while queued or uploading, "Dismiss {name}" once done, "Remove {name}" when failed. The host stops the transfer and drops the item. |
 | `label` | `string` | `labels.title`\* | Title of the card and name of the region. Default `labels.title`, `Uploads`. |
@@ -2146,9 +2147,9 @@ Types: [`UploadQueueItem`](#uploadqueueitem-type), [`UploadQueueLabels`](#upload
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `id` | `string` | **required** | Stable key of the upload: what `onRetry` and `onRemove` get back. |
-| `name` | `string` | **required** | |
+| `name` | `string` | **required** | The file's name, shown in the row and said in the names of its buttons. |
 | `size` | `number` | – | Bytes. Without it the row shows no size and the progress is a bare percentage. |
-| `status` | `'queued'`, `'uploading'`, `'done'`, `'failed'` | **required** | |
+| `status` | `'queued'`, `'uploading'`, `'done'`, `'failed'` | **required** | Where the upload is: `queued` waits, `uploading` draws the progress bar, `done` a check mark, `failed` the `error`. |
 | `progress` | `number` | – | 0 to 100, while `uploading`. Without it the bar is indeterminate. |
 | `error` | `string` | – | Why it failed, shown in place of the progress while `failed`. |
 | `kind` | `'folder'`, `'image'`, `'video'`, `'audio'`, `'pdf'`, `'document'`, `'spreadsheet'`, `'archive'`, `'code'`, `'other'` | – | Icon and tint. Default: read from the extension of `name`. |
@@ -2186,11 +2187,11 @@ import { ZoomBar } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `zoom` | `number` | **required** | |
-| `onZoomOut` | `() => void` | **required** | |
-| `onZoomIn` | `() => void` | **required** | |
-| `onFit` | `() => void` | – | |
-| `onReset` | `() => void` | – | |
+| `zoom` | `number` | **required** | The zoom as a factor, shown as a whole percentage: `1` reads 100%. |
+| `onZoomOut` | `() => void` | **required** | Called by the − button. It is never disabled: stop at your own lowest zoom. |
+| `onZoomIn` | `() => void` | **required** | Called by the + button. It is never disabled: stop at your own highest zoom. |
+| `onFit` | `() => void` | – | Called by the button that fits the content to the view, drawn only when it is given. |
+| `onReset` | `() => void` | – | Called by the reset button, drawn only when it is given. |
 | `fullWidth` | `boolean` | `false` | Stretch the zoom group to fill its parent (`flex w-full`). Default `false` — the group sizes to its content. Zoom bars are usually floated over a canvas, so the compact default is the right one. |
 | `labels` | `Partial<ZoomBarLabels>` | – | The texts it writes (the buttons' names and tooltips), over `LabelsProvider`'s `zoomBar` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |

@@ -8,6 +8,7 @@ import { fieldHelp } from './fieldHelpModel';
 import { FILE_INPUT_LABELS, type FileInputLabels } from './labels';
 
 export type FileInputProps = Omit<ComponentPropsWithRef<'input'>, 'type' | 'onChange' | 'value'> & {
+  /** The field's name, above it. Without it, give `aria-label`. */
   label?: string;
   /** A hint under the field. It stays when there is an error, above it. */
   description?: string;

@@ -46,7 +46,9 @@ export type PermissionGridProps = {
    * read-only column's grants, a cell that does not apply) are kept as they are.
    */
   value?: string[];
+  /** The cells granted at first, when uncontrolled, as the same keys. None when omitted. */
   defaultValue?: string[];
+  /** Called with every granted key after a click on a cell, or on a box that covers several. */
   onChange?: (value: string[]) => void;
   /**
    * Nobody can change anything: every cell shows what is granted as an icon, with a text for the

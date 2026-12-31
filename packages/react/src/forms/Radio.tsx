@@ -13,6 +13,10 @@ export type RadioProps = Omit<
   ComponentPropsWithRef<'input'>,
   'size' | 'type' | 'onChange' | 'children'
 > & {
+  /**
+   * The text beside the dot, and its name. Without it, name the radio with `aria-label` or
+   * `aria-labelledby`.
+   */
   label?: ReactNode;
   /**
    * A line under the label. It is the radio's description (`aria-describedby`), not part of its
@@ -21,6 +25,7 @@ export type RadioProps = Omit<
   description?: string;
   /** Called with the next checked state (true when this radio becomes selected). */
   onChange?: (checked: boolean, e: ChangeEvent<HTMLInputElement>) => void;
+  /** `md` is an 18px dot with `text-sm`, `sm` a 16px one with `text-xs`. */
   size?: RadioSize;
 };
 
@@ -136,23 +141,39 @@ export function Radio({
 // ── RadioGroup ───────────────────────────────────────────────────────────────
 
 export type RadioGroupOption = {
+  /** What `value` and `onChange` hold for this option. Unique in the group. */
   value: string;
+  /** The text beside the dot, and its name. */
   label: string;
+  /** A line under the option's label, read as its description. */
   description?: string;
+  /** Dims this option alone: it can't be picked. */
   disabled?: boolean;
 };
 
 export type RadioGroupProps = {
+  /** The question the options answer, above them: the `<legend>` that names the group. */
   legend?: string;
+  /** A muted line under the legend, above the options. */
   description?: string;
+  /**
+   * The `value` of the option picked, when controlled. One that matches no option (`''`) picks
+   * none.
+   */
   value?: string;
+  /** The option picked at first, when uncontrolled. None when omitted. */
   defaultValue?: string;
+  /** Called with the `value` of the option just picked. */
   onChange?: (value: string) => void;
+  /** The choices, in the order shown. */
   options: RadioGroupOption[];
+  /** `vertical` puts one option per line, `horizontal` puts them in a row that wraps. */
   orientation?: 'vertical' | 'horizontal';
+  /** Error message in red, under the options. It changes nothing on the radios themselves. */
   error?: string;
   /** Shared `name` for the radios (auto-generated via useId if omitted). */
   name?: string;
+  /** Size of every dot and of its label, as `Radio`'s. */
   size?: RadioSize;
   className?: string;
 };

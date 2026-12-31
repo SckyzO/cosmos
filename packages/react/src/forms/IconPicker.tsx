@@ -42,7 +42,9 @@ export type IconPickerProps = FieldA11yProps & {
   onChange?: (name: string) => void;
   /** Whether the panel is open, when controlled. */
   open?: boolean;
+  /** Whether the panel is open at first, when uncontrolled. */
   defaultOpen?: boolean;
+  /** Called with the open state to move to. */
   onOpenChange?: (open: boolean) => void;
   /** The short list, 20 to 50 icons, in the order shown. */
   icons: IconMap;
@@ -52,8 +54,11 @@ export type IconPickerProps = FieldA11yProps & {
    * import.
    */
   loadMore?: () => Promise<IconMap>;
+  /** The texts it writes, over `LabelsProvider`'s `iconPicker` and the English defaults. */
   labels?: Partial<IconPickerLabels>;
+  /** Dims the trigger: the panel can't be opened. */
   disabled?: boolean;
+  /** Classes added to the trigger button, not to the panel. */
   className?: string;
   /** Ref to the trigger button. */
   ref?: Ref<HTMLButtonElement>;

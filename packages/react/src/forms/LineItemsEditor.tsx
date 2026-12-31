@@ -37,7 +37,14 @@ export { summarizeLineItems } from './lineItems';
 export type { LineItem, LineItemsSummary } from './lineItems';
 
 /** Error messages of one line, by cell. A cell with a message is marked invalid and describes it. */
-export type LineItemErrors = { item?: string; quantity?: string; rate?: string };
+export type LineItemErrors = {
+  /** Shown under the item field. */
+  item?: string;
+  /** Shown under the quantity field. */
+  quantity?: string;
+  /** Shown under the rate field. */
+  rate?: string;
+};
 
 /** An entry of the catalogue the item field suggests. */
 export type LineItemsCatalogueEntry = {

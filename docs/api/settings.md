@@ -19,10 +19,10 @@ import { AccentPicker } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | – | |
-| `aria-label` | `string` | – | |
-| `aria-labelledby` | `string` | – | |
-| `aria-describedby` | `string` | – | |
+| `id` | `string` | – | The `id` of the control itself: its input, its button, or its group of radios. |
+| `aria-label` | `string` | – | Names the control when no visible text does. It wins over the label of a `FormRow`. |
+| `aria-labelledby` | `string` | – | Ids of the elements that name the control, ahead of `aria-label`. Without either, nor a `label` of its own, the control takes the label of the `FormRow` it sits in. |
+| `aria-describedby` | `string` | – | Ids of the elements that describe the control. Without it, the description of the `FormRow` it sits in. |
 | `colors` | `AccentColor[]` | **required** | Available accent colours. |
 | `value` | `string` | – | Selected colour id, when controlled. |
 | `defaultValue` | `string` | – | First selected colour id, when uncontrolled. None when omitted. |
@@ -507,10 +507,10 @@ import { OptionPicker } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | – | |
-| `aria-label` | `string` | – | |
-| `aria-labelledby` | `string` | – | |
-| `aria-describedby` | `string` | – | |
+| `id` | `string` | – | The `id` of the control itself: its input, its button, or its group of radios. |
+| `aria-label` | `string` | – | Names the control when no visible text does. It wins over the label of a `FormRow`. |
+| `aria-labelledby` | `string` | – | Ids of the elements that name the control, ahead of `aria-label`. Without either, nor a `label` of its own, the control takes the label of the `FormRow` it sits in. |
+| `aria-describedby` | `string` | – | Ids of the elements that describe the control. Without it, the description of the `FormRow` it sits in. |
 | `options` | `OptionItem[]` | **required** | |
 | `value` | `string` | – | Selected option id, when controlled. |
 | `defaultValue` | `string` | – | First selected option id, when uncontrolled. None when omitted. |
@@ -581,10 +581,10 @@ import { PalettePicker } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | – | |
-| `aria-label` | `string` | – | |
-| `aria-labelledby` | `string` | – | |
-| `aria-describedby` | `string` | – | |
+| `id` | `string` | – | The `id` of the control itself: its input, its button, or its group of radios. |
+| `aria-label` | `string` | – | Names the control when no visible text does. It wins over the label of a `FormRow`. |
+| `aria-labelledby` | `string` | – | Ids of the elements that name the control, ahead of `aria-label`. Without either, nor a `label` of its own, the control takes the label of the `FormRow` it sits in. |
+| `aria-describedby` | `string` | – | Ids of the elements that describe the control. Without it, the description of the `FormRow` it sits in. |
 | `palettes` | `PaletteMeta[]` | **required** | |
 | `value` | `string` | – | Selected palette id, when controlled. |
 | `defaultValue` | `string` | – | First selected palette id, when uncontrolled. None when omitted. |
