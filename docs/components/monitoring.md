@@ -352,6 +352,8 @@ list, a table or a legend of your own that names the states of a map.
 - A small box leaves few pixels to a diamond. Use `md` or more when two diamonds differ by their fill
   alone, and `lg` or more when a dashed diamond stands next to a dashed circle: below it, Firefox
   draws both round.
+- In a dark `Tooltip`, or in the `detail` of a node, which shows in the grid's own tooltip, the colors
+  that would be too dark there take a lighter step on their own: every mark keeps 3:1.
 - The mark is hidden from assistive technology, so write the state's label beside it. It keeps its
   colors in forced colors, as the grid's marks do.
 
