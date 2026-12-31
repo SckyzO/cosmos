@@ -15,6 +15,7 @@ import { useLabels } from '../labels/labelsContext';
 import { dataAttributesOf } from '../ui/dataAttributes';
 import { FloatingPanel } from '../ui/FloatingPanel';
 import { SectionLabel } from '../ui/SectionLabel';
+import { MARKS_ON_DARK_TIP } from '../ui/tipMarks';
 import {
   HEALTH_STATUS_LABELS,
   NODE_GRID_LABELS,
@@ -581,7 +582,10 @@ export const NodeGrid = ({
         moveFocus={false}
         placement={{ side: 'top', align: 'center', offset: 8 }}
         role="tooltip"
-        className="pointer-events-none w-max max-w-xs rounded-lg bg-gray-900 px-3 py-2 text-xs leading-relaxed text-white shadow-[0_0_20px_rgba(0,0,0,0.35)] dark:bg-gray-700"
+        className={clsx(
+          'pointer-events-none w-max max-w-xs rounded-lg bg-gray-900 px-3 py-2 text-xs leading-relaxed text-white shadow-[0_0_20px_rgba(0,0,0,0.35)] dark:bg-gray-700',
+          MARKS_ON_DARK_TIP
+        )}
       >
         {shownEntry && (
           <>
