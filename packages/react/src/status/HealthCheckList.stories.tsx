@@ -1180,3 +1180,51 @@ export const TheTabStopFollowsTheCut: Story = {
     await expect(within(box).getByText(SHORT_TARGET)).toBeVisible();
   },
 };
+
+// jsdom, which the tests of many apps run in, has neither `document.fonts` nor `ResizeObserver`.
+const asInJsdom = async (run: () => Promise<void>) => {
+  const { ResizeObserver } = window;
+  Object.defineProperty(document, 'fonts', { configurable: true, value: undefined });
+  Reflect.set(window, 'ResizeObserver', undefined);
+  try {
+    await run();
+  } finally {
+    // The browser's own `fonts` is a getter of the prototype, which this one hid.
+    Reflect.deleteProperty(document, 'fonts');
+    Reflect.set(window, 'ResizeObserver', ResizeObserver);
+  }
+};
+
+/** In jsdom's conditions, a list with a target mounts, finds its cut and unmounts. */
+export const TargetsMountAsInJsdom: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => {
+    const [shown, setShown] = useState(false);
+    return (
+      <>
+        <button type="button" onClick={() => setShown(!shown)}>
+          Toggle
+        </button>
+        <div data-testid="box" style={{ width: '60rem' }}>
+          {shown && <HealthCheckList checks={TARGET_CHECKS} />}
+        </div>
+      </>
+    );
+  },
+  play: async ({ canvas }) => {
+    const toggle = () => userEvent.click(canvas.getByRole('button', { name: 'Toggle' }));
+    await asInJsdom(async () => {
+      await expect(document.fonts).toBeUndefined();
+      await expect(typeof ResizeObserver).toBe('undefined');
+      await toggle();
+      await waitFor(() =>
+        expect(focusableTargets(canvas.getByTestId('box'))).toEqual([LONG_TARGET, OTHER_TARGET])
+      );
+      await toggle();
+      // An error thrown while unmounting would take the box away too.
+      await waitFor(() => expect(canvas.getByTestId('box')).toBeEmptyDOMElement());
+    });
+    await expect(document.fonts).toBeDefined();
+    await expect(typeof ResizeObserver).toBe('function');
+  },
+};

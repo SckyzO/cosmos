@@ -265,8 +265,8 @@ const markers: NodeGridMarker[] = [
   - `half`: the lower half in the color, inside a 2px border of it. The line stays horizontal on
     a diamond and does not mirror in right to left. It reads between `hollow` and `solid`.
   - `hollow`: a 2px border of the color around nothing, the quiet one.
-  - `dashed`: a 1.5px dashed border around nothing, on a mark about three quarters of the size
-    (12px square, 11px circle, 9px diamond) in its 16px box: the quietest look, for a node that is
+  - `dashed`: a 1.5px dashed border around nothing, on a smaller mark (12px square and circle,
+    10px diamond without its corners) in its 16px box: the quietest look, for a node that is
     not part of the layer.
 - `intent` is a color from a closed list of ten. `success`, `warning`, `danger`, `info` and `neutral`
   mean what they mean on every component. `teal`, `violet`, `orange`, `pink` and `indigo` are
@@ -358,8 +358,8 @@ list, a table or a legend of your own that names the states of a map.
   component of yours as its `icon`, declared once outside the render,
   `const DrainedIcon = () => <StateMark state={drained} />`.
 - A small box leaves few pixels to a diamond. Use `md` or more when two diamonds differ by their fill
-  alone, and `lg` or more when a dashed diamond stands next to a dashed circle: below it, Firefox
-  draws both round.
+  alone, and `lg` or more when a dashed diamond stands next to a dashed circle: below it, their
+  dashes are too short to tell one from the other at a glance.
 - In a dark `Tooltip`, or in the `detail` of a node, which shows in the grid's own tooltip, the colors
   that would be too dark there take a lighter step on their own: a mark drawn on the tooltip itself
   keeps 3:1.

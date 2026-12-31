@@ -2223,6 +2223,29 @@ export const PageSizeOptionsMobileChecks: Story = {
   },
 };
 
+/** 7,680 rows in a 448px drawer of a wide window: the footer keeps its last arrow in reach (#876). */
+export const PagerFitsANarrowBox: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () =>
+    bothDirections(() => (
+      <div style={{ width: 448 }}>
+        <DataTable rows={makeHosts(7680)} columns={columns} rowKey={(r) => r.host} pageSize={10} />
+      </div>
+    )),
+  // The two directions repeat the names of their landmarks: only their sizes matter here.
+  parameters: { a11y: { config: { rules: [{ id: 'landmark-unique', enabled: false }] } } },
+  play: async ({ canvas }) => {
+    for (const nav of canvas.getAllByRole('navigation', { name: 'Pagination' })) {
+      const box = nav.getBoundingClientRect();
+      for (const button of within(nav).getAllByRole('button')) {
+        const { left, right } = button.getBoundingClientRect();
+        await expect(left).toBeGreaterThanOrEqual(box.left);
+        await expect(right).toBeLessThanOrEqual(box.right);
+      }
+    }
+  },
+};
+
 // ── Right to left ───────────────────────────────────────────────────────────
 
 // The alignment checks need one column of each `align` and a cell that says which: a model of their

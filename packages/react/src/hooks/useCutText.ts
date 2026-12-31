@@ -17,12 +17,13 @@ export const useCutText = (text: string) => {
     if (!node) return;
     const measure = () => setCut(node.clientWidth > 0 && node.scrollWidth > node.clientWidth);
     measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    document.fonts.addEventListener('loadingdone', measure);
+    // Some test environments have neither `ResizeObserver` nor `document.fonts`.
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(node);
+    document.fonts?.addEventListener('loadingdone', measure);
     return () => {
-      observer.disconnect();
-      document.fonts.removeEventListener('loadingdone', measure);
+      observer?.disconnect();
+      document.fonts?.removeEventListener('loadingdone', measure);
     };
   }, [node, text]);
   return [setNode, cut] as const;

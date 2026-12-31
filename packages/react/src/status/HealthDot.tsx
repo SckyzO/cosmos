@@ -28,6 +28,15 @@ const SIZE: Record<HealthDotSize, string> = {
   lg: 'size-3',
 };
 
+// The red and the blue read a variable first, as the marks of `NodeGrid` do: a dark tooltip sets it
+// to a lighter step (`ui/tipMarks.ts`), and nothing sets it elsewhere. Here and not in `STATUS_DOT`:
+// `HealthMatrix` draws a white sign on those colors, which needs them as they are.
+const FILL: Record<HealthStatus, string> = {
+  ...STATUS_DOT,
+  CRIT: 'bg-[var(--node-grid-danger,var(--color-red-500))]',
+  INFO: 'bg-[var(--node-grid-info,var(--color-blue-500))]',
+};
+
 /**
  * HealthDot — small colored circle indicator (10px by default, 6 to 12px with `size`).
  *
@@ -53,7 +62,7 @@ export const HealthDot = ({
         <span
           className={clsx(
             'absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 forced-color-adjust-none motion-reduce:animate-none',
-            STATUS_DOT[status]
+            FILL[status]
           )}
         />
       )}
@@ -61,7 +70,7 @@ export const HealthDot = ({
       <span
         className={clsx(
           'relative inline-flex size-full rounded-full forced-color-adjust-none',
-          STATUS_DOT[status]
+          FILL[status]
         )}
       />
       {!label && <span className="sr-only">{labels[status]}</span>}
