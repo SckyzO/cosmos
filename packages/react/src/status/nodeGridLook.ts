@@ -22,7 +22,8 @@ const INTENT_FILL: Record<NodeGridIntent, string> = {
   indigo: 'bg-category-indigo',
 };
 
-const INTENT_BORDER: Record<NodeGridIntent, string> = {
+/** Internal to the package: `NodeGridMarkGlyph` draws the dashes of a mark itself. */
+export const INTENT_BORDER: Record<NodeGridIntent, string> = {
   success: 'border-green-600 dark:border-green-500',
   warning: 'border-amber-600 dark:border-amber-500',
   danger: 'border-[var(--node-grid-danger,var(--color-red-500))]',

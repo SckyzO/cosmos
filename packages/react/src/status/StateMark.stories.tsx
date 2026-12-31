@@ -239,25 +239,28 @@ export const DrawnAsTheGridDrawsIt: Story = {
   },
 };
 
-// The side of each shape in its box. The dashed ones are what Firefox still draws in the shape.
+// The side of each shape in its box.
 const SIDES: Record<StateMarkSize, Record<'plain' | 'dashed', Record<NodeGridMark, number>>> = {
   sm: {
     plain: { square: 10, circle: 8, diamond: 7 },
-    dashed: { square: 8, circle: 8, diamond: 7 },
+    dashed: { square: 8, circle: 8, diamond: 8 },
   },
   md: {
     plain: { square: 12, circle: 10, diamond: 8 },
-    dashed: { square: 10, circle: 11, diamond: 8 },
+    dashed: { square: 10, circle: 10, diamond: 8 },
   },
   lg: {
     plain: { square: 14, circle: 12, diamond: 9 },
-    dashed: { square: 10, circle: 11, diamond: 9 },
+    dashed: { square: 10, circle: 12, diamond: 10 },
   },
   xl: {
     plain: { square: 16, circle: 14, diamond: 10 },
-    dashed: { square: 12, circle: 11, diamond: 9 },
+    dashed: { square: 12, circle: 12, diamond: 10 },
   },
 };
+
+// How far the drawing of a dashed diamond stops short of each of its four corners.
+const CUT_CORNER = 2 * Math.SQRT1_2;
 
 /** The box is the size asked for, whatever the look, and the mark fills it without leaving it. */
 export const SizesChecks: Story = {
@@ -275,9 +278,38 @@ export const SizesChecks: Story = {
         await expect([width, height], `${size} ${label}`).toEqual([`${side}px`, `${side}px`]);
         // A diamond is measured across its corners.
         const mark = boxes[i].firstElementChild!.getBoundingClientRect();
-        await expect(mark.width, `${size} ${label}`).toBeLessThanOrEqual(px);
-        await expect(mark.x + mark.width / 2, `${size} ${label}`).toBeCloseTo(box.x + px / 2, 0);
-        await expect(mark.y + mark.height / 2, `${size} ${label}`).toBeCloseTo(box.y + px / 2, 0);
+        const cut = fill === 'dashed' && shape === 'diamond' ? 2 * CUT_CORNER : 0;
+        await expect(mark.width - cut, `${size} ${label}`).toBeLessThanOrEqual(px);
+      }
+    }
+  },
+};
+
+/**
+ * Every mark is centered to the pixel. A browser paints a mark from a whole pixel, so the space
+ * left on each side is a whole number, or the mark lands half a pixel off, which its rectangle does
+ * not tell.
+ */
+export const CenteredToThePixel: Story = {
+  ...EveryLook,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    for (const { size, px } of SIZES) {
+      const boxes = canvas.getByTestId(size).children;
+      for (const [i, { label }] of LOOKS.entries()) {
+        const box = boxes[i].getBoundingClientRect();
+        const mark = boxes[i].firstElementChild!;
+        const { width, height, marginLeft, marginRight, marginTop, marginBottom } =
+          getComputedStyle(mark);
+        const across = [width, marginLeft, marginRight].map(parseFloat);
+        const down = [height, marginTop, marginBottom].map(parseFloat);
+        for (const lengths of [across, down]) {
+          const room = px - lengths.reduce((sum, length) => sum + length, 0);
+          await expect(room % 2, `${size} ${label}`).toBe(0);
+        }
+        const drawn = mark.getBoundingClientRect();
+        await expect(drawn.x + drawn.width / 2, `${size} ${label}`).toBeCloseTo(box.x + px / 2, 2);
+        await expect(drawn.y + drawn.height / 2, `${size} ${label}`).toBeCloseTo(box.y + px / 2, 2);
       }
     }
   },
