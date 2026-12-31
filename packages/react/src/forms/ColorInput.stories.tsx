@@ -1,12 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { createRef, useState } from 'react';
-import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import { LabelsProvider } from '../labels/LabelsProvider';
 import {
   expectFocusBorder,
   expectFocusRing,
   expectNoHorizontalOverflow,
   expectRefFocuses,
+  expectSelectedRing,
   inEachTheme,
   keyToEnd,
   keyToStart,
@@ -305,17 +306,16 @@ export const UnselectedSwatchFocusRing: Story = {
   },
 };
 
-/** The selected swatch keeps its ring set off by a gap and thickens it under keyboard focus. */
+/** A ring in the text color marks the picked swatch; focus shows the accent ring in its place. */
 export const SelectedSwatchFocusRing: Story = {
   tags: ['!dev', '!autodocs'],
   args: { defaultValue: '#14b8a6' },
   play: async ({ canvas }) => {
     const teal = swatch(canvas, 'Teal');
-    await expect(getComputedStyle(teal).boxShadow).toContain('4px');
-    await expect(getComputedStyle(teal).boxShadow).not.toContain('6px');
-    await userEvent.tab();
-    await expect(teal).toHaveFocus();
-    await waitFor(() => expect(getComputedStyle(teal).boxShadow).toContain('6px'));
+    await expectSelectedRing(teal);
+    // Focus takes the ring away, not the rest: the check and the state still say it is picked.
+    await expect(teal.querySelector('svg')).toBeVisible();
+    await expect(teal).toBeChecked();
   },
 };
 
@@ -327,7 +327,7 @@ export const SelectedSwatchReadsInEveryTheme: Story = {
     inEachTheme(() => {
       const pale = swatch(canvas, 'Cream');
       const dark = swatch(canvas, 'Ink');
-      // Cream is pale: its check is the dark ink. The ring is the accent, 2px past a 2px gap.
+      // Cream is pale: its check is the dark ink. The ring sits 2px past a 2px gap.
       expect(pale.querySelector('svg')).not.toBeNull();
       expect(getComputedStyle(pale.querySelector('svg')!).color).toBe('rgb(16, 24, 40)');
       expect(getComputedStyle(pale).boxShadow).toContain('4px');

@@ -6,6 +6,7 @@ import {
   bothDirections,
   directionBox,
   expectFocusRing,
+  expectSelectedRing,
   endOffset,
   expectNoHorizontalOverflow,
   mobileViewport,
@@ -465,9 +466,9 @@ export const ThumbnailClickJumps: Story = {
     await userEvent.click(thumbs[3]!);
     await waitFor(() => expect(thumbs[3]).toHaveAttribute('aria-current', 'true'));
     await expect(thumbs[0]).toHaveAttribute('aria-current', 'false');
-    // The thumbnail is dimmed until current: the current one carries the accent ring.
-    await expect(thumbs[3]).toHaveClass('ring-brand-500');
-    await expect(thumbs[0]).not.toHaveClass('ring-brand-500');
+    // The thumbnail is dimmed until current.
+    await waitFor(() => expect(getComputedStyle(thumbs[3]!).opacity).toBe('1'));
+    await waitFor(() => expect(getComputedStyle(thumbs[0]!).opacity).toBe('0.7'));
     // The arrows move the thumbnails' selection too.
     await userEvent.click(canvas.getByRole('button', { name: /next slide/i }));
     await waitFor(() => expect(thumbs[4]).toHaveAttribute('aria-current', 'true'));
@@ -499,6 +500,20 @@ export const ThumbnailFocusRing: Story = {
   play: async ({ canvas }) => {
     const strip = await canvas.findByRole('group', { name: 'Slide thumbnails' });
     await expectFocusRing(within(strip).getAllByRole('button')[1]!);
+  },
+};
+
+/** A ring in the text color marks the current thumbnail; focus shows the accent ring in its place. */
+export const CurrentThumbnailFocusRing: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <Gallery count={4} />,
+  play: async ({ canvas }) => {
+    const strip = await canvas.findByRole('group', { name: 'Slide thumbnails' });
+    const current = within(strip).getAllByRole('button')[0]!;
+    await expectSelectedRing(current);
+    // Focus takes the ring away, not the rest: it is the one thumbnail at full strength.
+    await expect(current).toHaveAttribute('aria-current', 'true');
+    await expect(getComputedStyle(current).opacity).toBe('1');
   },
 };
 

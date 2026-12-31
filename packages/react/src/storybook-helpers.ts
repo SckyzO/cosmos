@@ -894,3 +894,26 @@ export const expectPickerSelected = (group: HTMLElement) => {
   }
   expect(radios.filter((r) => r.getAttribute('aria-checked') === 'true')).toHaveLength(1);
 };
+
+/**
+ * Play-function assertion for a picked control that a ring marks at rest (a color swatch, a
+ * thumbnail): in every theme the ring is the text color, 2px past a 2px gap, and reads at 3:1 on
+ * the panel. Keyboard focus puts the accent ring of every other control in its place.
+ */
+export const expectSelectedRing = async (target: HTMLElement) => {
+  const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name);
+  (document.activeElement as HTMLElement | null)?.blur();
+  inEachTheme(() => {
+    const mark = spreadLayer(target, 4);
+    expect(mark, 'the picked control has no ring at rest').toBeDefined();
+    expect(closeTo(mark!.rgb, tokenRgb('--color-text-primary'))).toBe(true);
+    expectColorContrast(token('--color-text-primary'), token('--color-bg-panel'));
+    expect(focusOutline(target), 'the focus ring shows at rest').toBeUndefined();
+  });
+  await expectFocusRing(target);
+  inEachTheme(() => {
+    const outline = focusOutline(target);
+    expect(closeTo(outline!.rgba.slice(0, 3), tokenRgb('--color-brand-500'))).toBe(true);
+    expect(spreadLayer(target, 4), 'the ring at rest stays under focus').toBeUndefined();
+  });
+};
