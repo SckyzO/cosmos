@@ -6,6 +6,69 @@ Storybook group: Tables. `DataTable` and the table primitives.
 
 Storybook: [DataTable](https://sckyzo.github.io/cosmos/?path=/docs/tables-datatable--docs), [Table](https://sckyzo.github.io/cosmos/?path=/docs/tables-table--docs), [Cards on phones](https://sckyzo.github.io/cosmos/?path=/docs/tables-datatable-cards-on-phones--docs), [Columns menu](https://sckyzo.github.io/cosmos/?path=/docs/tables-datatable-columns-menu--docs), [Expandable rows and pinned columns](https://sckyzo.github.io/cosmos/?path=/docs/tables-datatable-expandable-rows-and-pinned-columns--docs), [Export](https://sckyzo.github.io/cosmos/?path=/docs/tables-datatable-export--docs), [Inline editing](https://sckyzo.github.io/cosmos/?path=/docs/tables-datatable-inline-editing--docs), [Saved views](https://sckyzo.github.io/cosmos/?path=/docs/tables-datatable-saved-views--docs), [Selection and filters](https://sckyzo.github.io/cosmos/?path=/docs/tables-datatable-selection-and-filters--docs), [Server](https://sckyzo.github.io/cosmos/?path=/docs/tables-datatable-server--docs), [Virtualised](https://sckyzo.github.io/cosmos/?path=/docs/tables-datatable-virtualised--docs).
 
+A column says what to draw (`render`) and, for each thing the table can do with it, what to read:
+`sortValue` to sort, `filterValue` to filter and to search, `searchValue` to search on another text.
+
+```tsx
+import { Badge, DataTable, type ColumnDef } from '@sckyzo/cosmos-react';
+
+type Host = { id: string; name: string; status: 'up' | 'down'; cpu: number };
+
+const columns: ColumnDef<Host>[] = [
+  {
+    key: 'name',
+    label: 'Name',
+    render: (host) => host.name,
+    sortable: true,
+    sortValue: (host) => host.name,
+    searchValue: (host) => host.name,
+  },
+  {
+    key: 'status',
+    label: 'Status',
+    render: (host) => (
+      <Badge intent={host.status === 'up' ? 'success' : 'danger'}>{host.status}</Badge>
+    ),
+    filterable: true,
+    filterValue: (host) => host.status,
+  },
+  {
+    key: 'cpu',
+    label: 'CPU',
+    align: 'end',
+    render: (host) => `${host.cpu}%`,
+    sortable: true,
+    sortValue: (host) => host.cpu,
+  },
+];
+
+export function Hosts({ hosts, loading }: { hosts: Host[]; loading: boolean }) {
+  return (
+    <DataTable
+      aria-label="Hosts"
+      rows={hosts}
+      columns={columns}
+      rowKey={(host) => host.id}
+      loading={loading}
+      defaultSearchValue=""
+      defaultSort={{ key: 'cpu', direction: 'desc' }}
+      defaultPageSize={50}
+      selectable
+      bulkActionItems={[
+        { key: 'restart', label: 'Restart', onClick: (selected) => console.log(selected) },
+      ]}
+    />
+  );
+}
+```
+
+- The search input shows once `defaultSearchValue`, `searchValue` or `onSearchChange` is set.
+- Each state is the table's (`defaultSort`) or yours (`sort` with `onSortChange`), one by one: the
+  sort, the page, the page size, the search, the filters, the selection, the open rows.
+- When a server sorts and pages, add `manual` and `rowCount`: `rows` is then the current page.
+
+Every prop is in the [reference](../api/tables.md#datatable), with the keys of `labels`.
+
 `DataTable` sorts, filters, searches and paginates its rows. Give it a height
 (`className="max-h-96"`) and the rows scroll under the header, in an area the
 keyboard can focus and scroll while it overflows; `aria-label` or
@@ -475,3 +538,70 @@ empty state in a block that sticks to the start of the part in view:
 `100cqw` is the width of the wrapper: the block is that wide less the 2rem of padding of the cell,
 sticks 1rem from the start of the part in view, and `px-6` clears the fade. It adds nothing to the
 width of the table.
+
+## Filter bar
+
+Storybook: [ActiveFiltersBar](https://sckyzo.github.io/cosmos/?path=/docs/tables-activefiltersbar--docs), [Search Input](https://sckyzo.github.io/cosmos/?path=/docs/forms-search-input--docs), [Select](https://sckyzo.github.io/cosmos/?path=/docs/forms-select--docs).
+
+`DataTable` filters from its column headers. For filters that stay in view, above a table or a list of
+cards, there is no component to learn: lay a `SearchInput` and one `Select` per filter in a row that
+wraps, and put `ActiveFiltersBar` under it. It draws nothing while no filter is set.
+
+```tsx
+import { useState } from 'react';
+import { ActiveFiltersBar, SearchInput, Select } from '@sckyzo/cosmos-react';
+
+const FILTERS = {
+  status: { label: 'Status', values: ['Up', 'Down', 'Maintenance'] },
+  site: { label: 'Site', values: ['Paris', 'Lyon'] },
+};
+type FilterKey = keyof typeof FILTERS;
+const KEYS = Object.keys(FILTERS) as FilterKey[];
+const NONE: Record<FilterKey, string> = { status: '', site: '' };
+
+export function HostFilters() {
+  const [search, setSearch] = useState('');
+  const [picked, setPicked] = useState(NONE);
+  return (
+    <div className="space-y-3">
+      <div
+        role="search"
+        aria-label="Hosts"
+        className="flex flex-col gap-3 sm:flex-row sm:flex-wrap"
+      >
+        <SearchInput
+          aria-label="Search hosts"
+          value={search}
+          onChange={setSearch}
+          className="sm:min-w-64 sm:flex-1"
+        />
+        {KEYS.map((key) => (
+          <Select
+            key={key}
+            aria-label={FILTERS[key].label}
+            fullWidth={false}
+            value={picked[key]}
+            onChange={(event) => setPicked({ ...picked, [key]: event.target.value })}
+            options={[
+              { value: '', label: `${FILTERS[key].label}: all` },
+              ...FILTERS[key].values.map((value) => ({ value, label: value })),
+            ]}
+          />
+        ))}
+      </div>
+      <ActiveFiltersBar
+        filters={KEYS.filter((key) => picked[key]).map((key) => ({
+          key,
+          label: FILTERS[key].label,
+          value: picked[key],
+        }))}
+        onClearOne={(key) => setPicked({ ...picked, [key]: '' })}
+        onClearAll={() => setPicked(NONE)}
+      />
+    </div>
+  );
+}
+```
+
+Below `sm` the fields stack. To filter a `DataTable` with them, pass the picks as its `filters`
+(a `Set` of values per column `key`) and the text as its `searchValue`.

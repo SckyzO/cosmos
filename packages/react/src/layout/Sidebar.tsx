@@ -1054,6 +1054,7 @@ const SidebarItem = ({
 export type SidebarSubMenuProps = {
   /** Icon component. Drawn at the top level only, like `Sidebar.Item`'s. */
   icon?: ComponentType<{ className?: string }>;
+  /** The text of the row. The collapsed sidebar hides it and keeps it as the name of the row. */
   label: string;
   /**
    * The sub-menu's own page. The label then opens it, and unfolds the list, while a separate
@@ -1343,6 +1344,7 @@ const SidebarSubMenu = ({
 // mode, the header is hidden and children render flat.
 
 export type SidebarGroupProps = {
+  /** The text of the header, a button that folds the rows. The collapsed sidebar hides it. */
   label: string;
   /** Open state of the group, when controlled. */
   open?: boolean;
@@ -1350,7 +1352,9 @@ export type SidebarGroupProps = {
   defaultOpen?: boolean;
   /** Called with the open state to move to. */
   onOpenChange?: (open: boolean) => void;
+  /** Override the inherited collapsed state. */
   collapsed?: boolean;
+  /** The rows: `Sidebar.Item` and `Sidebar.SubMenu`. */
   children: ReactNode;
 };
 
@@ -1415,6 +1419,9 @@ const SidebarGroup = ({
 // divided section leaves its line out: two lines 8px apart would sit there otherwise.
 
 export type SidebarSectionProps = {
+  /**
+   * The title above the rows. Without it, only the space (or the `divider`) sets the section apart.
+   */
   label?: string;
   /**
    * Optional badge (a count, "new"…) at the end of the title's line. Shown only with the title: not
@@ -1426,7 +1433,9 @@ export type SidebarSectionProps = {
    * `false`: space sets the section apart, and a "···" mark when collapsed.
    */
   divider?: boolean;
+  /** Override the inherited collapsed state. */
   collapsed?: boolean;
+  /** The rows: `Sidebar.Item` and `Sidebar.SubMenu`. */
   children: ReactNode;
 };
 

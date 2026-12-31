@@ -20,13 +20,13 @@ import { AlertBanner } from '@sckyzo/cosmos-react';
 | `appearance` | `'tinted'`, `'accent'` | `'tinted'` | Surface. `tinted` (default) = a full border and the tinted background. `accent` = the same background with a 4px edge at the start of the line in the intent color and no other border. |
 | `title` | `ReactNode` | – | Bold first line. The icon aligns with it instead of centering on the whole banner. |
 | `bodyTone` | `'intent'`, `'neutral'` | `'intent'` | Color of the body under the `title`. `intent` (default) = the intent color, as the title. `neutral` = gray, while the title keeps the intent color: for a long body. Without a `title` the body is the only line and keeps the intent color. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The message, under the `title` when there is one. |
 | `bodyAs` | `'p'`, `'div'` | `'p'` | Element around `children`. `p` (default) holds text and inline elements only. `div` holds anything: a paragraph of its own, a list, a live line with its button. It looks the same. |
 | `action` | `ReactNode` | – | Slot at the end of the line: a Link or a Button. |
 | `onDismiss` | `() => void` | – | Shows a close button that calls this. The host removes the banner. |
 | `role` | `'alert'`, `'status'`, `'none'` | `'alert'` | How assistive technology announces the banner. `alert` (default) interrupts what is being read, for a problem the user has to deal with. `status` waits until the reader is idle, for a state the page reports (a backup done, a maintenance window). `none` announces nothing: for a notice read with what it sits in (a dialog), whose text may change, or a body that holds a live region of its own. |
 | `labels` | `Partial<AlertBannerLabels>` | – | The texts it writes (the close button), over `LabelsProvider`'s `alertBanner` and the English defaults. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the banner. |
 
 Types: [`AlertBannerLabels`](#alertbannerlabels-type).
 
@@ -212,7 +212,7 @@ import { NotificationCard } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `title` | `ReactNode` | **required** | Primary text (TUI: text-sm font-medium text-gray-900). |
+| `title` | `ReactNode` | **required** | Primary text. |
 | `description` | `ReactNode` | – | Secondary text under the title. |
 | `intent` | `'info'`, `'success'`, `'warning'`, `'danger'` | `'success'` | Visual intent for the leading icon. Default `success`. |
 | `icon` | `LucideIcon` | – | Override the icon entirely (replaces the intent-derived one). |
@@ -226,7 +226,7 @@ Types: [`NotificationCardLabels`](#notificationcardlabels-type).
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `title` | `ReactNode` | **required** | Primary text (TUI: text-sm font-medium text-gray-900). |
+| `title` | `ReactNode` | **required** | Primary text. |
 | `description` | `ReactNode` | – | Secondary text under the title. |
 | `intent` | `'info'`, `'success'`, `'warning'`, `'danger'` | `'success'` | Visual intent for the leading icon. Default `success`. |
 | `icon` | `LucideIcon` | – | Override the icon entirely (replaces the intent-derived one). |
@@ -509,9 +509,9 @@ import { Tooltip } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `content` | `ReactNode` | **required** | |
-| `children` | `ReactNode` | **required** | |
-| `position` | `'top'`, `'bottom'`, `'start'`, `'end'` | `'top'` | |
+| `content` | `ReactNode` | **required** | What the tooltip says. Text, or inline elements: a tooltip takes no focus, so a link or a button in it is out of reach (use a `Popover`). |
+| `children` | `ReactNode` | **required** | The trigger. Give it one focusable element, a button or a link, so that the keyboard shows the tooltip too. |
+| `position` | `'top'`, `'bottom'`, `'start'`, `'end'` | `'top'` | The side of the trigger it opens on; it goes to the other side when there is no room. `start` and `end` follow the reading direction. Default `top`. |
 | `variant` | `'dark'`, `'white'` | `'dark'` | Surface: `dark` (default) or `white`. Ignored while `intent` is set. |
 | `intent` | `'brand'`, `'success'`, `'warning'`, `'danger'` | – | Colors the tooltip by meaning, over `variant`. Unset (default) keeps the plain surface. |
 | `maxWidth` | `string` | `'max-w-xs'` | Tailwind max-width class — default `max-w-xs` (320px) |

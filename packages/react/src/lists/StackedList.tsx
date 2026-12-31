@@ -248,13 +248,12 @@ export type StackedListItemProps = Omit<ComponentPropsWithRef<'li'>, 'title' | '
   title: ReactNode;
   /** Secondary text below the title (truncated by default). */
   subtitle?: ReactNode;
-  /** End-aligned meta column, hidden on mobile (mirrors TUI `hidden sm:flex`). */
+  /** End-aligned meta column, hidden below `sm`. */
   meta?: ReactNode;
   /** Trailing slot rendered after `meta` (icon, actions menu, badge…). */
   trailing?: ReactNode;
   /**
-   * If set, the entire row becomes a navigable link via a full-row overlay
-   * (TUI pattern: `<a><span class="absolute inset-x-0 -top-px bottom-0"></span></a>`).
+   * If set, the entire row becomes a navigable link via a full-row overlay.
    * `trailing` is lifted above the overlay so its actions stay clickable; give
    * any other interactive element (in `subtitle`, `details` or `meta`)
    * `position: relative`.

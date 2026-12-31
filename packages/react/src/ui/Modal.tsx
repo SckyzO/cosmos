@@ -20,14 +20,27 @@ import { dialogDescriptionId, useDialogName, useDialogTitleId } from './overlayA
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
 
 export type ModalProps = {
+  /**
+   * Whether the dialog is open. Always controlled: `onClose` asks, and the host sets it to `false`.
+   * Keep the `Modal` rendered while closed, so that it can fade out.
+   */
   open: boolean;
+  /**
+   * Called when the user asks to close it: Escape or a click on the backdrop. The close button of
+   * `Modal.Header` calls the `onClose` of the header.
+   */
   onClose: () => void;
+  /**
+   * The width: `sm` 384px, `md` 448px, `lg` 512px, `xl` 672px, or `full` for the whole screen.
+   * Default `md`.
+   */
   size?: ModalSize;
   /**
    * The scrim behind the dialog: `dim` (default) is the colour alone, `blur` blurs the page by
    * 8px under a light veil, `blur-dark` under a dark one. See `Backdrop`.
    */
   backdrop?: BackdropVariant;
+  /** Classes added to the dialog. */
   className?: string;
   /**
    * Accessible name for the dialog when it has no `Modal.Header` title to point
@@ -55,6 +68,7 @@ export type ModalProps = {
   returnFocus?: RefObject<HTMLElement | null>;
   /** The texts it writes (the close button of `Modal.Header`), over `LabelsProvider`'s `modal` and the English defaults. */
   labels?: Partial<ModalLabels>;
+  /** `Modal.Header`, `Modal.Body` and `Modal.Footer`, or any content. */
   children: ReactNode;
 };
 
@@ -68,10 +82,18 @@ const Root = ({ labels, ...props }: ModalProps) => (
 );
 
 export type ModalHeaderProps = {
+  /** The title, a heading. It names the dialog. */
   title?: ReactNode;
+  /** A line under the title. It describes the dialog for a screen reader. */
   description?: ReactNode;
+  /**
+   * Shows the close button, which calls it: pass the `onClose` of the `Modal`. Without it the
+   * header has no close button.
+   */
   onClose?: () => void;
+  /** Classes added to the header. */
   className?: string;
+  /** Anything else, under the title and the description. */
   children?: ReactNode;
 };
 
@@ -231,14 +253,14 @@ export type ModalAlertProps = {
   loading?: boolean;
   /**
    * Visual layout. `centered` (default): icon + title + buttons stacked
-   * vertically and centered (TUI "Centered with single action").
+   * vertically and centered.
    * `horizontal`: icon before the title/message, with buttons in
-   * a separate gray footer aligned to the end (TUI "Simple with gray footer").
+   * a separate gray footer aligned to the end.
    */
   layout?: ModalAlertLayout;
   /**
    * In `centered` layout, render the primary action as a single
-   * full-width button (TUI "Centered with single action" pattern).
+   * full-width button.
    * Has no effect in `horizontal` layout.
    */
   fullWidthAction?: boolean;

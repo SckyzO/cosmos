@@ -16,8 +16,8 @@ import { BarChart } from '@sckyzo/cosmos-charts';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `height` | `number \| string` | `320` | |
-| `width` | `number \| string` | – | |
+| `height` | `number \| string` | `320` | In pixels, or a CSS length. A percentage needs a parent with a height of its own. |
+| `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `children` | `ReactNode` | – | [Recharts](https://recharts.github.io/) elements drawn inside the chart, after the ones the wrapper builds: a `ReferenceLine` for a threshold, a `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and axes, so a reference line takes a `y` in the units of the series.<br>Add `recharts` at the version this package depends on (`3.11.3`): two copies of it do not share a chart's context. Colors take CSS variables (`stroke="var(--color-status-warn)"`), which follow the theme. |
 | `loading` | `boolean` | `false`\* | Draws a skeleton of the chart's height in place of the chart, while the data is on its way: a busy group named by `ariaLabel` and the word "loading", still under `prefers-reduced-motion`. It wins over the empty message and over any data given. Default off. |
@@ -110,8 +110,8 @@ import { BoxPlotChart } from '@sckyzo/cosmos-charts';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `height` | `number \| string` | `320` | |
-| `width` | `number \| string` | – | |
+| `height` | `number \| string` | `320` | In pixels, or a CSS length. A percentage needs a parent with a height of its own. |
+| `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `children` | `ReactNode` | – | [Recharts](https://recharts.github.io/) elements drawn inside the chart, after the ones the wrapper builds: a `ReferenceLine` for a threshold, a `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and axes, so a reference line takes a `y` in the units of the series.<br>Add `recharts` at the version this package depends on (`3.11.3`): two copies of it do not share a chart's context. Colors take CSS variables (`stroke="var(--color-status-warn)"`), which follow the theme. |
 | `loading` | `boolean` | `false`\* | Draws a skeleton of the chart's height in place of the chart, while the data is on its way: a busy group named by `ariaLabel` and the word "loading", still under `prefers-reduced-motion`. It wins over the empty message and over any data given. Default off. |
@@ -164,8 +164,8 @@ import { BubbleChart } from '@sckyzo/cosmos-charts';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `height` | `number \| string` | – | |
-| `width` | `number \| string` | – | |
+| `height` | `number \| string` | – | In pixels, or a CSS length. A percentage needs a parent with a height of its own. |
+| `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `children` | `ReactNode` | – | [Recharts](https://recharts.github.io/) elements drawn inside the chart, after the ones the wrapper builds: a `ReferenceLine` for a threshold, a `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and axes, so a reference line takes a `y` in the units of the series.<br>Add `recharts` at the version this package depends on (`3.11.3`): two copies of it do not share a chart's context. Colors take CSS variables (`stroke="var(--color-status-warn)"`), which follow the theme. |
 | `loading` | `boolean` | `false`\* | Draws a skeleton of the chart's height in place of the chart, while the data is on its way: a busy group named by `ariaLabel` and the word "loading", still under `prefers-reduced-motion`. It wins over the empty message and over any data given. Default off. |
@@ -215,8 +215,8 @@ import { BumpChart } from '@sckyzo/cosmos-charts';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `height` | `number \| string` | `320` | |
-| `width` | `number \| string` | – | |
+| `height` | `number \| string` | `320` | In pixels, or a CSS length. A percentage needs a parent with a height of its own. |
+| `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `children` | `ReactNode` | – | [Recharts](https://recharts.github.io/) elements drawn inside the chart, after the ones the wrapper builds: a `ReferenceLine` for a threshold, a `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and axes, so a reference line takes a `y` in the units of the series.<br>Add `recharts` at the version this package depends on (`3.11.3`): two copies of it do not share a chart's context. Colors take CSS variables (`stroke="var(--color-status-warn)"`), which follow the theme. |
 | `loading` | `boolean` | `false`\* | Draws a skeleton of the chart's height in place of the chart, while the data is on its way: a busy group named by `ariaLabel` and the word "loading", still under `prefers-reduced-motion`. It wins over the empty message and over any data given. Default off. |
@@ -265,7 +265,7 @@ import { CalendarChart } from '@sckyzo/cosmos-charts';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `width` | `number \| string` | – | |
+| `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `loading` | `boolean` | `false`\* | Draws a skeleton of the chart's height in place of the chart, while the data is on its way: a busy group named by `ariaLabel` and the word "loading", still under `prefers-reduced-motion`. It wins over the empty message and over any data given. Default off. |
 | `data` | `CalendarDay[]` | **required** | |
@@ -554,8 +554,8 @@ import { DonutChart } from '@sckyzo/cosmos-charts';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `height` | `number \| string` | `280` | |
-| `width` | `number \| string` | – | |
+| `height` | `number \| string` | `280` | In pixels, or a CSS length. A percentage needs a parent with a height of its own. |
+| `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `children` | `ReactNode` | – | [Recharts](https://recharts.github.io/) elements drawn inside the chart, after the ones the wrapper builds: a `ReferenceLine` for a threshold, a `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and axes, so a reference line takes a `y` in the units of the series.<br>Add `recharts` at the version this package depends on (`3.11.3`): two copies of it do not share a chart's context. Colors take CSS variables (`stroke="var(--color-status-warn)"`), which follow the theme. |
 | `loading` | `boolean` | `false`\* | Draws a skeleton of the chart's height in place of the chart, while the data is on its way: a busy group named by `ariaLabel` and the word "loading", still under `prefers-reduced-motion`. It wins over the empty message and over any data given. Default off. |
@@ -582,8 +582,8 @@ import { FunnelChart } from '@sckyzo/cosmos-charts';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `width` | `number \| string` | – | |
-| `height` | `number \| string` | – | |
+| `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
+| `height` | `number \| string` | – | In pixels, or a CSS length. A percentage needs a parent with a height of its own. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `loading` | `boolean` | `false`\* | Draws a skeleton of the chart's height in place of the chart, while the data is on its way: a busy group named by `ariaLabel` and the word "loading", still under `prefers-reduced-motion`. It wins over the empty message and over any data given. Default off. |
 | `stages` | `{ label: string; value: number; }[]` | **required** | The stages, drawn top to bottom in the order given: the wrapper does not sort them. Each bar is as wide as its value against the largest stage, which is the first one unless a stage grows. |
@@ -604,8 +604,8 @@ import { GradientRadial } from '@sckyzo/cosmos-charts';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `height` | `number \| string` | `280` | |
-| `width` | `number \| string` | – | |
+| `height` | `number \| string` | `280` | In pixels, or a CSS length. A percentage needs a parent with a height of its own. |
+| `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `children` | `ReactNode` | – | [Recharts](https://recharts.github.io/) elements drawn inside the chart, after the ones the wrapper builds: a `ReferenceLine` for a threshold, a `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and axes, so a reference line takes a `y` in the units of the series.<br>Add `recharts` at the version this package depends on (`3.11.3`): two copies of it do not share a chart's context. Colors take CSS variables (`stroke="var(--color-status-warn)"`), which follow the theme. |
 | `value` | `number` | **required** | |
@@ -628,8 +628,8 @@ import { HeatmapChart } from '@sckyzo/cosmos-charts';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `width` | `number \| string` | – | |
-| `height` | `number \| string` | `320` | |
+| `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
+| `height` | `number \| string` | `320` | In pixels, or a CSS length. A percentage needs a parent with a height of its own. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `loading` | `boolean` | `false`\* | Draws a skeleton of the chart's height in place of the chart, while the data is on its way: a busy group named by `ariaLabel` and the word "loading", still under `prefers-reduced-motion`. It wins over the empty message and over any data given. Default off. |
 | `legendPosition` | `'top'`, `'right'`, `'bottom'`, `'left'` | `'top'` | The side of the plot the legend sits on. Default `top` (`bottom` on `DonutChart`, `right` on `SunburstChart`). The legend is a row on `top` and `bottom` and a column on `left` and `right`, and takes its room from the plot. |
@@ -665,8 +665,8 @@ import { LineAreaChart } from '@sckyzo/cosmos-charts';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `height` | `number \| string` | `280` | |
-| `width` | `number \| string` | – | |
+| `height` | `number \| string` | `280` | In pixels, or a CSS length. A percentage needs a parent with a height of its own. |
+| `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `children` | `ReactNode` | – | [Recharts](https://recharts.github.io/) elements drawn inside the chart, after the ones the wrapper builds: a `ReferenceLine` for a threshold, a `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and axes, so a reference line takes a `y` in the units of the series.<br>Add `recharts` at the version this package depends on (`3.11.3`): two copies of it do not share a chart's context. Colors take CSS variables (`stroke="var(--color-status-warn)"`), which follow the theme. |
 | `loading` | `boolean` | `false`\* | Draws a skeleton of the chart's height in place of the chart, while the data is on its way: a busy group named by `ariaLabel` and the word "loading", still under `prefers-reduced-motion`. It wins over the empty message and over any data given. Default off. |
@@ -676,8 +676,8 @@ import { LineAreaChart } from '@sckyzo/cosmos-charts';
 | `referenceLines` | `ChartReferenceLine[]` | – | Lines across the plot at a value of the value axis: the vertical axis, or the horizontal one on a chart of horizontal bars. A line outside the data makes the axis reach it. On `MixedChart` they read the left axis (the right one when no series is on the left). Drawn above the series. |
 | `referenceLinesInTooltip` | `boolean` | `false`\* | List the reference lines in the tooltip, under the values of the point: the name of each, its color and its value, written like the other values of the tooltip that are on its axis. Default off. |
 | `referenceBands` | `ChartReferenceBand[]` | – | Bands across the plot between two values of the value axis, behind the series. Same axis rules as `referenceLines`. |
-| `series` | `LineAreaChartSeries[]` | **required** | |
-| `categories` | `(string \| number)[]` | **required** | |
+| `series` | `LineAreaChartSeries[]` | **required** | The lines, each with its `name` and its `data`. |
+| `categories` | `(string \| number)[]` | **required** | The labels of the horizontal axis, one per value of each series. |
 | `xTicks` | `(string \| number)[]` | – | The categories the horizontal axis labels, such as every round 5 minutes of a time series. Default: the axis labels the ones that fit. Either way, a label that would overlap the one after it is left out. |
 | `formatXTick` | `(category: string \| number) => string` | – | Write the horizontal axis labels, such as a time without its seconds. The tooltip keeps the category as it is. |
 | `colors` | `string[]` | – | Override the default Cosmos palette. |
@@ -697,8 +697,8 @@ Types: [`LineAreaChartSeries`](#lineareachartseries-type), [`ChartLegendValue`](
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `name` | `string` | **required** | |
-| `data` | `number[]` | **required** | |
+| `name` | `string` | **required** | The name of the series, in the legend and the tooltip. |
+| `data` | `number[]` | **required** | One value per category, in the order of `categories`. |
 | `style` | `'solid'`, `'dashed'`, `'step'` | `'solid'` | `solid` (default), `dashed` or `step`: a line that jumps from one value to the next, such as a quota or a replica count. |
 
 ### ChartLegendValue (type)
@@ -720,8 +720,8 @@ import { MixedChart } from '@sckyzo/cosmos-charts';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `height` | `number \| string` | `320` | |
-| `width` | `number \| string` | – | |
+| `height` | `number \| string` | `320` | In pixels, or a CSS length. A percentage needs a parent with a height of its own. |
+| `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `children` | `ReactNode` | – | [Recharts](https://recharts.github.io/) elements drawn inside the chart, after the ones the wrapper builds: a `ReferenceLine` for a threshold, a `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and axes, so a reference line takes a `y` in the units of the series.<br>Add `recharts` at the version this package depends on (`3.11.3`): two copies of it do not share a chart's context. Colors take CSS variables (`stroke="var(--color-status-warn)"`), which follow the theme. |
 | `loading` | `boolean` | `false`\* | Draws a skeleton of the chart's height in place of the chart, while the data is on its way: a busy group named by `ariaLabel` and the word "loading", still under `prefers-reduced-motion`. It wins over the empty message and over any data given. Default off. |
@@ -762,8 +762,8 @@ import { RadarChart } from '@sckyzo/cosmos-charts';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `height` | `number \| string` | `340` | |
-| `width` | `number \| string` | – | |
+| `height` | `number \| string` | `340` | In pixels, or a CSS length. A percentage needs a parent with a height of its own. |
+| `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `children` | `ReactNode` | – | [Recharts](https://recharts.github.io/) elements drawn inside the chart, after the ones the wrapper builds: a `ReferenceLine` for a threshold, a `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and axes, so a reference line takes a `y` in the units of the series.<br>Add `recharts` at the version this package depends on (`3.11.3`): two copies of it do not share a chart's context. Colors take CSS variables (`stroke="var(--color-status-warn)"`), which follow the theme. |
 | `loading` | `boolean` | `false`\* | Draws a skeleton of the chart's height in place of the chart, while the data is on its way: a busy group named by `ariaLabel` and the word "loading", still under `prefers-reduced-motion`. It wins over the empty message and over any data given. Default off. |
@@ -789,8 +789,8 @@ import { RadialBarChart } from '@sckyzo/cosmos-charts';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `height` | `number \| string` | `320` | |
-| `width` | `number \| string` | – | |
+| `height` | `number \| string` | `320` | In pixels, or a CSS length. A percentage needs a parent with a height of its own. |
+| `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `children` | `ReactNode` | – | [Recharts](https://recharts.github.io/) elements drawn inside the chart, after the ones the wrapper builds: a `ReferenceLine` for a threshold, a `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and axes, so a reference line takes a `y` in the units of the series.<br>Add `recharts` at the version this package depends on (`3.11.3`): two copies of it do not share a chart's context. Colors take CSS variables (`stroke="var(--color-status-warn)"`), which follow the theme. |
 | `loading` | `boolean` | `false`\* | Draws a skeleton of the chart's height in place of the chart, while the data is on its way: a busy group named by `ariaLabel` and the word "loading", still under `prefers-reduced-motion`. It wins over the empty message and over any data given. Default off. |
@@ -812,8 +812,8 @@ import { RangeBarChart } from '@sckyzo/cosmos-charts';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `height` | `number \| string` | `320` | |
-| `width` | `number \| string` | – | |
+| `height` | `number \| string` | `320` | In pixels, or a CSS length. A percentage needs a parent with a height of its own. |
+| `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `children` | `ReactNode` | – | [Recharts](https://recharts.github.io/) elements drawn inside the chart, after the ones the wrapper builds: a `ReferenceLine` for a threshold, a `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and axes, so a reference line takes a `y` in the units of the series.<br>Add `recharts` at the version this package depends on (`3.11.3`): two copies of it do not share a chart's context. Colors take CSS variables (`stroke="var(--color-status-warn)"`), which follow the theme. |
 | `loading` | `boolean` | `false`\* | Draws a skeleton of the chart's height in place of the chart, while the data is on its way: a busy group named by `ariaLabel` and the word "loading", still under `prefers-reduced-motion`. It wins over the empty message and over any data given. Default off. |
@@ -849,8 +849,8 @@ import { RealtimeChart } from '@sckyzo/cosmos-charts';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `height` | `number \| string` | `240` | |
-| `width` | `number \| string` | – | |
+| `height` | `number \| string` | `240` | In pixels, or a CSS length. A percentage needs a parent with a height of its own. |
+| `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `children` | `ReactNode` | – | [Recharts](https://recharts.github.io/) elements drawn inside the chart, after the ones the wrapper builds: a `ReferenceLine` for a threshold, a `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and axes, so a reference line takes a `y` in the units of the series.<br>Add `recharts` at the version this package depends on (`3.11.3`): two copies of it do not share a chart's context. Colors take CSS variables (`stroke="var(--color-status-warn)"`), which follow the theme. |
 | `xTitle` | `string` | – | Title under the horizontal axis, such as "Time (UTC)". Drawn as plain text. |
@@ -880,8 +880,8 @@ import { ScatterChart } from '@sckyzo/cosmos-charts';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `height` | `number \| string` | – | |
-| `width` | `number \| string` | – | |
+| `height` | `number \| string` | – | In pixels, or a CSS length. A percentage needs a parent with a height of its own. |
+| `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `children` | `ReactNode` | – | [Recharts](https://recharts.github.io/) elements drawn inside the chart, after the ones the wrapper builds: a `ReferenceLine` for a threshold, a `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and axes, so a reference line takes a `y` in the units of the series.<br>Add `recharts` at the version this package depends on (`3.11.3`): two copies of it do not share a chart's context. Colors take CSS variables (`stroke="var(--color-status-warn)"`), which follow the theme. |
 | `loading` | `boolean` | `false`\* | Draws a skeleton of the chart's height in place of the chart, while the data is on its way: a busy group named by `ariaLabel` and the word "loading", still under `prefers-reduced-motion`. It wins over the empty message and over any data given. Default off. |
@@ -919,7 +919,7 @@ import { SemiCircleGauge } from '@sckyzo/cosmos-charts';
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | – | [Recharts](https://recharts.github.io/) elements drawn inside the chart, after the ones the wrapper builds: a `ReferenceLine` for a threshold, a `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and axes, so a reference line takes a `y` in the units of the series.<br>Add `recharts` at the version this package depends on (`3.11.3`): two copies of it do not share a chart's context. Colors take CSS variables (`stroke="var(--color-status-warn)"`), which follow the theme. |
-| `width` | `number \| string` | – | |
+| `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `value` | `number` | **required** | |
 | `label` | `string` | `''` | |
@@ -948,12 +948,12 @@ import { Sparkline } from '@sckyzo/cosmos-charts';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `height` | `number \| string` | `60` | |
-| `width` | `number \| string` | – | |
+| `height` | `number \| string` | `60` | In pixels, or a CSS length. A percentage needs a parent with a height of its own. |
+| `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `children` | `ReactNode` | – | [Recharts](https://recharts.github.io/) elements drawn inside the chart, after the ones the wrapper builds: a `ReferenceLine` for a threshold, a `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and axes, so a reference line takes a `y` in the units of the series.<br>Add `recharts` at the version this package depends on (`3.11.3`): two copies of it do not share a chart's context. Colors take CSS variables (`stroke="var(--color-status-warn)"`), which follow the theme. |
 | `loading` | `boolean` | `false`\* | Draws a skeleton of the chart's height in place of the chart, while the data is on its way: a busy group named by `ariaLabel` and the word "loading", still under `prefers-reduced-motion`. It wins over the empty message and over any data given. Default off. |
-| `data` | `number[]` | **required** | |
+| `data` | `number[]` | **required** | The values, oldest first, spread evenly over the width. |
 | `color` | `string` | – | A CSS color. Default: the accent. |
 | `variant` | `'line'`, `'area'`, `'bar'` | `'area'` | `area` (default), `line`, or `bar`: narrow columns in `color`, the ones below zero in the danger color under a dashed zero line. |
 | `buckets` | `number` | – | Averages a long series into at most this many points, so it reads as a trend and not as noise: 360 samples in a small tile with `buckets={30}` draw 30 points of 12 samples each. The scale and the tooltip follow the averages, so the last point is not the newest sample, and `formatValue` should round. A series of `buckets` points or fewer is drawn as it is. Default: every point. |
@@ -988,8 +988,8 @@ import { StrokedGauge } from '@sckyzo/cosmos-charts';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `height` | `number \| string` | `280` | |
-| `width` | `number \| string` | – | |
+| `height` | `number \| string` | `280` | In pixels, or a CSS length. A percentage needs a parent with a height of its own. |
+| `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `children` | `ReactNode` | – | [Recharts](https://recharts.github.io/) elements drawn inside the chart, after the ones the wrapper builds: a `ReferenceLine` for a threshold, a `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and axes, so a reference line takes a `y` in the units of the series.<br>Add `recharts` at the version this package depends on (`3.11.3`): two copies of it do not share a chart's context. Colors take CSS variables (`stroke="var(--color-status-warn)"`), which follow the theme. |
 | `value` | `number` | **required** | |
@@ -1012,8 +1012,8 @@ import { SunburstChart } from '@sckyzo/cosmos-charts';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `width` | `number \| string` | – | |
-| `height` | `number \| string` | – | |
+| `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
+| `height` | `number \| string` | – | In pixels, or a CSS length. A percentage needs a parent with a height of its own. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `loading` | `boolean` | `false`\* | Draws a skeleton of the chart's height in place of the chart, while the data is on its way: a busy group named by `ariaLabel` and the word "loading", still under `prefers-reduced-motion`. It wins over the empty message and over any data given. Default off. |
 | `legendPosition` | `'top'`, `'right'`, `'bottom'`, `'left'` | `'right'` | The side of the plot the legend sits on. Default `top` (`bottom` on `DonutChart`, `right` on `SunburstChart`). The legend is a row on `top` and `bottom` and a column on `left` and `right`, and takes its room from the plot. |
@@ -1048,8 +1048,8 @@ import { TreemapChart } from '@sckyzo/cosmos-charts';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `height` | `number \| string` | `320` | |
-| `width` | `number \| string` | `'100%'` | |
+| `height` | `number \| string` | `320` | In pixels, or a CSS length. A percentage needs a parent with a height of its own. |
+| `width` | `number \| string` | `'100%'` | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `children` | `ReactNode` | – | [Recharts](https://recharts.github.io/) elements drawn inside the chart, after the ones the wrapper builds: a `ReferenceLine` for a threshold, a `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and axes, so a reference line takes a `y` in the units of the series.<br>Add `recharts` at the version this package depends on (`3.11.3`): two copies of it do not share a chart's context. Colors take CSS variables (`stroke="var(--color-status-warn)"`), which follow the theme. |
 | `loading` | `boolean` | `false`\* | Draws a skeleton of the chart's height in place of the chart, while the data is on its way: a busy group named by `ariaLabel` and the word "loading", still under `prefers-reduced-motion`. It wins over the empty message and over any data given. Default off. |
@@ -1078,8 +1078,8 @@ import { WaterfallChart } from '@sckyzo/cosmos-charts';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `height` | `number \| string` | `320` | |
-| `width` | `number \| string` | – | |
+| `height` | `number \| string` | `320` | In pixels, or a CSS length. A percentage needs a parent with a height of its own. |
+| `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `children` | `ReactNode` | – | [Recharts](https://recharts.github.io/) elements drawn inside the chart, after the ones the wrapper builds: a `ReferenceLine` for a threshold, a `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and axes, so a reference line takes a `y` in the units of the series.<br>Add `recharts` at the version this package depends on (`3.11.3`): two copies of it do not share a chart's context. Colors take CSS variables (`stroke="var(--color-status-warn)"`), which follow the theme. |
 | `loading` | `boolean` | `false`\* | Draws a skeleton of the chart's height in place of the chart, while the data is on its way: a busy group named by `ariaLabel` and the word "loading", still under `prefers-reduced-motion`. It wins over the empty message and over any data given. Default off. |
@@ -1112,8 +1112,8 @@ import { WorldMap } from '@sckyzo/cosmos-charts';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `width` | `number \| string` | – | |
-| `height` | `number \| string` | – | |
+| `width` | `number \| string` | `100%`\* | In pixels, or a CSS length, never wider than the parent. Default `100%`. |
+| `height` | `number \| string` | – | In pixels, or a CSS length. A percentage needs a parent with a height of its own. |
 | `ariaLabel` | `string` | – | Name screen readers read for the chart, such as "CPU usage per hour". Without it, the chart is named from its type and its series. |
 | `data` | `Record<string, number>` | **required** | The value of each country, keyed by ISO 3166-1 alpha-2 code in upper case (`FR`, `US`). A code the `geography` does not hold is not drawn, and a value that is not a finite number counts as none. |
 | `geography` | `Topology` | **required** | The map: a TopoJSON `Topology` with a `countries` object, such as `world-atlas/countries-110m.json` or `countries-50m.json`. The package ships no map data. A country is a feature whose `id` is its ISO 3166-1 numeric code and whose `properties.name` is the name the tooltip and the reading table give; a feature without an id (Kosovo) is drawn and never takes a value. Antarctica is left out. |

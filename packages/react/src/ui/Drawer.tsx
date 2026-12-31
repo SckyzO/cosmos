@@ -100,7 +100,16 @@ type Swipe = {
 const SheetSwipeContext = createContext(false);
 
 export type DrawerProps = {
+  /**
+   * Whether the drawer is open. Always controlled: `onClose` asks, and the host sets it to `false`.
+   * Keep the `Drawer` rendered while closed, so that it can slide out.
+   */
   open: boolean;
+  /**
+   * Called when the user asks to close it: Escape, a click on the backdrop, the outside close
+   * button (`closeOutside`) or a swipe (`swipeToClose`). The close button of `Drawer.Header` calls
+   * the `onClose` of the header.
+   */
   onClose: () => void;
   /**
    * The edge the panel slides in from. `start` and `end` give a full-height panel, on the edge
@@ -127,8 +136,7 @@ export type DrawerProps = {
   /**
    * Render a translucent overlay behind the panel that closes on click.
    * Default `true`, which makes the drawer a modal dialog (`aria-modal`).
-   * Set `false` for the TUI "Empty" slide-over pattern where the page stays
-   * interactive behind the panel; the drawer is then a non-modal dialog: the focus
+   * Set `false` to keep the page usable behind the panel; the drawer is then a non-modal dialog: the focus
    * still moves in as it opens and back as it closes, but Tab leaves it at either end.
    */
   withBackdrop?: boolean;
@@ -139,9 +147,8 @@ export type DrawerProps = {
   backdrop?: BackdropVariant;
   /**
    * Render the close button on the backdrop (outside the panel), opposite
-   * the chosen `side`. Mirrors the TUI "With close button on outside"
-   * pattern. When `true`, no close button is rendered inside `Drawer.Header`
-   * — handle the X via this overlay button instead.
+   * the chosen `side`. Leave `onClose` out of `Drawer.Header` then, or the
+   * drawer has two close buttons. Default `false`.
    * Has no effect when `withBackdrop` is `false`.
    */
   closeOutside?: boolean;
@@ -178,7 +185,9 @@ export type DrawerProps = {
   returnFocus?: RefObject<HTMLElement | null>;
   /** The texts it writes (the close buttons), over `LabelsProvider`'s `drawer` and the English defaults. */
   labels?: Partial<DrawerLabels>;
+  /** Classes added to the panel. */
   className?: string;
+  /** `Drawer.Header`, `Drawer.Body` and `Drawer.Footer`, or any content. */
   children: ReactNode;
 };
 
@@ -414,6 +423,7 @@ const Root = ({
 };
 
 export type DrawerHeaderProps = {
+  /** The title, a heading of level 2. It names the drawer. */
   title: ReactNode;
   /**
    * Ref to the title's heading, for a drawer that stays open while its content moves to another
@@ -421,10 +431,18 @@ export type DrawerHeaderProps = {
    * it the title can take the focus, without being a Tab stop.
    */
   titleRef?: Ref<HTMLHeadingElement>;
+  /** An icon component that takes a `className`, in a gray tile before the title. Default: none. */
   icon?: ElementType;
+  /** A line under the title. It describes the drawer for a screen reader. */
   description?: ReactNode;
+  /**
+   * Shows the close button, which calls it: pass the `onClose` of the `Drawer`. Without it the
+   * header has no close button.
+   */
   onClose?: () => void;
+  /** Classes added to the header. */
   className?: string;
+  /** Controls at the end of the header, before the close button. */
   children?: ReactNode;
 };
 

@@ -40,7 +40,6 @@ export type DividerProps = HTMLAttributes<HTMLDivElement> & {
   /**
    * When `true`, the inset slot uses larger text (`text-base font-semibold
    * text-gray-900`) instead of the default `text-sm text-gray-500`.
-   * Maps to TUI "With title" / "With title on left".
    */
   emphasis?: boolean;
   /**
@@ -97,7 +96,7 @@ const Root = ({
 
 export type DividerIconProps = Omit<DividerProps, 'inset' | 'emphasis'> & {
   icon: ElementType;
-  /** Icon CSS class for sizing/color. Default `size-5 text-gray-400`. */
+  /** Icon CSS class for sizing/color. Default `size-5 text-gray-400 dark:text-gray-500`. */
   iconClassName?: string;
 };
 
@@ -133,7 +132,7 @@ export type DividerRowProps = HTMLAttributes<HTMLDivElement> & {
   /** Trailing content at the end of the line — button, button group, toolbar, etc. */
   actions?: ReactNode;
   /**
-   * Use a larger font size for the title (TUI "With title and button").
+   * Use a larger font size for the title.
    * Default `true`. Set `false` to use plain text.
    */
   emphasis?: boolean;

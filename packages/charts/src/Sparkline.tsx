@@ -14,6 +14,7 @@ import type { ChartLoadingProps, ChartProps, ChartReferenceProps } from './types
 
 export type SparklineProps = ChartProps &
   ChartLoadingProps & {
+    /** The values, oldest first, spread evenly over the width. */
     data: number[];
     /** A CSS color. Default: the accent. */
     color?: string;

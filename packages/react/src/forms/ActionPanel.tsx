@@ -29,11 +29,11 @@ export type ActionPanelProps = ComponentPropsWithRef<'div'> & {
   action?: ReactNode;
   /**
    * Layout. `stacked` (default): action sits below the description.
-   * `inline`: action floats at the top end (TUI "With button at top right").
+   * `inline`: action floats at the top end.
    */
   layout?: ActionPanelLayout;
   /**
-   * Use a tinted gray surface instead of a white card (TUI "Simple well").
+   * Use a tinted gray surface instead of a white card.
    */
   well?: boolean;
 };

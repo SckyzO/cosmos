@@ -9,7 +9,7 @@ A default is read in the code. One with a `*` is given by the comment of the pro
 ## AccentPicker
 
 Grid of `<ColorSwatch>` buttons. Use to let the user
-pick the primary brand colour. Inspired by rackscope's appearance settings.
+pick the primary brand colour.
 
 ```tsx
 import { AccentPicker } from '@sckyzo/cosmos-react';

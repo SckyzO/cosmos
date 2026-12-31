@@ -122,7 +122,7 @@ const Section = ({ label, children, className, ...rest }: VerticalNavigationSect
 // ── Root ─────────────────────────────────────────────────────────────────────
 
 export type VerticalNavigationProps = ComponentPropsWithRef<'nav'> & {
-  /** Tighter padding (TUI "On gray" pattern), useful inside a gray-bg surface. */
+  /** `on-gray` draws the list on a gray surface of its own, with rounded corners and a padding. Default `default`. */
   variant?: 'default' | 'on-gray';
   /** The texts it writes (the landmark's name), over `LabelsProvider`'s `verticalNavigation` and the English defaults. */
   labels?: Partial<VerticalNavigationLabels>;

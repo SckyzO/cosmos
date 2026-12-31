@@ -14,10 +14,10 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'soft' | 'link';
 export type ButtonIntent = Extract<Intent, 'brand' | 'success' | 'warning' | 'danger'>;
 export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
 /**
- * Corner radius shape. Default `rounded` (TUI default `rounded-md`).
- * Use `pill` for fully-rounded (TUI "Rounded primary/secondary"), and
- * `circle` (round) or `square` (`rounded-lg`) for an icon-only button as wide as it is tall
- * (TUI "Circular"). An icon-only button needs an `aria-label`. `variant="link"` has no box,
+ * Corner radius shape. Default `rounded` (`rounded-md`).
+ * Use `pill` for fully rounded ends, and
+ * `circle` (round) or `square` (`rounded-lg`) for an icon-only button as wide as it is tall.
+ * An icon-only button needs an `aria-label`. `variant="link"` has no box,
  * so it ignores the shape.
  */
 export type ButtonShape = 'rounded' | 'pill' | 'circle' | 'square';
@@ -39,11 +39,30 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
    * `data-density`: 4px less in `compact`, 4px more in `comfortable`.
    */
   size?: ButtonSize;
+  /**
+   * The corners, and the width of an icon-only button. `rounded` (default) and `pill` are as wide
+   * as their content; `circle` and `square` are as wide as they are tall, for an icon with no text,
+   * and need an `aria-label`. Ignored by `variant="link"`.
+   */
   shape?: ButtonShape;
+  /**
+   * An icon component that takes a `className` (a lucide-react icon, not an element):
+   * `icon={Plus}`. Drawn at the size that goes with `size`, on the side of `iconPosition`. Default:
+   * none.
+   */
   icon?: ElementType;
   /** `start` leads the label, `end` follows it. Both follow the reading direction. Default `start`. */
   iconPosition?: 'start' | 'end';
+  /**
+   * The action is running: a spinner takes the place of the `icon`, at the start of the label, and
+   * the button is `disabled`. Keep the label, or change it to say what is running ("Saving…"): the
+   * spinner is not read aloud. Default `false`.
+   */
   loading?: boolean;
+  /**
+   * The label. Leave it out for an icon alone, with `shape="square"` or `"circle"` and an
+   * `aria-label`.
+   */
   children?: ReactNode;
   /** Ref to the `<button>`. */
   ref?: Ref<HTMLButtonElement>;

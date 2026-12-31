@@ -55,9 +55,8 @@ export type ShellProps = {
   /** Main content area. */
   children: ReactNode;
   /**
-   * Optional end-aligned secondary panel — mirrors the TUI Plus "Multi-
-   * column" application shell pattern (sidebar + main + secondary). Renders
-   * after `children` inside a flex row below the topbar; below `lg` it stacks under `children`.
+   * Optional panel at the end of the line, for a page in three columns (sidebar, main,
+   * secondary). It sits beside `children`, below the topbar; below `lg` it stacks under them.
    */
   secondary?: ReactNode;
   /** Width class for the secondary panel. Default `w-80` (320px). */

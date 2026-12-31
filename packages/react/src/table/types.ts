@@ -70,6 +70,7 @@ export type ColumnEdit<T> = {
 export type ColumnDef<T> = {
   /** Stable key — used for sort/filter identity. */
   key: string;
+  /** The header of the column. */
   label: ReactNode;
   /** Optional fixed width (CSS value, e.g. `'20%'` or `'180px'`). */
   width?: string;
@@ -96,7 +97,15 @@ export type ColumnDef<T> = {
    * cell too.
    */
   exportValue?: (row: T) => string | number | null;
+  /**
+   * The header sorts the rows on a click: ascending, descending, then not at all. Needs `sortValue`
+   * (without it the rows keep their order), or `manual`. Default `false`.
+   */
   sortable?: boolean;
+  /**
+   * Adds a filter to the header, with the values of the column to tick. Needs `filterValue`, or
+   * `filterOptions` with `manual`; with no value to offer the filter is not shown. Default `false`.
+   */
   filterable?: boolean;
   /**
    * The values this column's filter dropdown offers, in this order, in place of the distinct
@@ -147,6 +156,7 @@ export type DataTableExportQuery = {
   search: string;
   /** Column `key` → the selected filter values. */
   filters: Record<string, string[]>;
+  /** The sort, or `null` for the order of `rows`. */
   sort: DataTableSort;
   /** The keys of the visible data columns, in the order they are drawn. */
   columns: string[];
@@ -171,6 +181,7 @@ export type DataTableBulkAction<T> = {
   icon?: ComponentType<{ className?: string }>;
   /** `danger` colors a destructive action red. Default `neutral`. */
   intent?: Extract<Intent, 'neutral' | 'danger'>;
+  /** The action shows but cannot be used. Default `false`. */
   disabled?: boolean;
   /** Called with the selected rows. */
   onClick: (selectedRows: T[]) => void;
@@ -183,15 +194,18 @@ export type DataTableBulkAction<T> = {
 export type DataTableView = {
   /** Identifies the view; `activeView` holds it. Unique among the views of a table. */
   id: string;
+  /** The name shown in the views menu. */
   name: string;
   /** The search text. */
   search: string;
   /** Column `key` → the selected filter values. */
   filters: Record<string, string[]>;
+  /** The sort, or `null` for the order of `rows`. */
   sort: DataTableSort;
   /** Column `key` → shown. */
   columnVisibility: ColumnVisibility;
   /** Rows per page; `'all'` is "Show all". */
   pageSize: number | 'all';
+  /** The row height. */
   density: DataTableDensity;
 };

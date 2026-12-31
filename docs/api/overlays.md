@@ -210,22 +210,22 @@ import { Drawer } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `open` | `boolean` | **required** | |
-| `onClose` | `() => void` | **required** | |
+| `open` | `boolean` | **required** | Whether the drawer is open. Always controlled: `onClose` asks, and the host sets it to `false`. Keep the `Drawer` rendered while closed, so that it can slide out. |
+| `onClose` | `() => void` | **required** | Called when the user asks to close it: Escape, a click on the backdrop, the outside close button (`closeOutside`) or a swipe (`swipeToClose`). The close button of `Drawer.Header` calls the `onClose` of the header. |
 | `side` | `'start'`, `'end'`, `'bottom'` | `'end'` | The edge the panel slides in from. `start` and `end` give a full-height panel, on the edge the text starts at and ends at: left and right, swapped under `dir="rtl"`. `bottom` gives a sheet: full width, as tall as its content up to 85% of the viewport (`Drawer.Body` scrolls past that), rounded on top, with a grab `handle`, and the scrim stays visible above it. All three are the same dialog, with the same focus trap, Escape and `Drawer.Header`, `Body` and `Footer`. Default `end`. |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | The width of a `start` or `end` drawer. Ignored on `bottom`, where the content sets the height. Default `md`. |
 | `width` | `string` | – | A Tailwind width class for a `start` or `end` drawer, in place of the width of `size`: a panel past `lg` (28rem), such as `w-[45rem]`. The screen still caps it. Ignored on `bottom`. |
 | `handle` | `boolean` | `true` | Show a grab handle at the top of a bottom sheet: a visual cue that the sheet can be dragged away, not a control (`aria-hidden`). Set `false` to remove it. Only `side="bottom"` has one. Default `true`. |
-| `withBackdrop` | `boolean` | `true` | Render a translucent overlay behind the panel that closes on click. Default `true`, which makes the drawer a modal dialog (`aria-modal`). Set `false` for the TUI "Empty" slide-over pattern where the page stays interactive behind the panel; the drawer is then a non-modal dialog: the focus still moves in as it opens and back as it closes, but Tab leaves it at either end. |
+| `withBackdrop` | `boolean` | `true` | Render a translucent overlay behind the panel that closes on click. Default `true`, which makes the drawer a modal dialog (`aria-modal`). Set `false` to keep the page usable behind the panel; the drawer is then a non-modal dialog: the focus still moves in as it opens and back as it closes, but Tab leaves it at either end. |
 | `backdrop` | `'dim'`, `'blur'`, `'blur-dark'` | `'dim'` | The scrim behind the panel, when there is one: `dim` (default) is the colour alone, `blur` blurs the page by 8px under a light veil, `blur-dark` under a dark one. See `Backdrop`. |
-| `closeOutside` | `boolean` | `false` | Render the close button on the backdrop (outside the panel), opposite the chosen `side`. Mirrors the TUI "With close button on outside" pattern. When `true`, no close button is rendered inside `Drawer.Header` — handle the X via this overlay button instead. Has no effect when `withBackdrop` is `false`. |
+| `closeOutside` | `boolean` | `false` | Render the close button on the backdrop (outside the panel), opposite the chosen `side`. Leave `onClose` out of `Drawer.Header` then, or the drawer has two close buttons. Default `false`. Has no effect when `withBackdrop` is `false`. |
 | `swipeToClose` | `boolean` | `false` | Let a touch or pen swipe on the panel, toward its edge (toward the start of the line for `side="start"`, the end for `side="end"`, down for `side="bottom"`), close the drawer. The panel follows the finger and never goes past its open position; released past a third of its width (its height for `bottom`), or as a fast flick, it calls `onClose`, otherwise it springs back (without the animation under `prefers-reduced-motion`). A mouse does not swipe. Scrolling inside the panel is left to the browser: vertical on `start` and `end`; on `bottom`, a `Drawer.Body` that scrolls keeps the vertical drag, so the sheet is dragged by its handle, header, footer or a body that fits. Default `false`. |
 | `ariaLabel` | `string` | – | Accessible name for the drawer when it has no `Drawer.Header` title to point at. With a `Drawer.Header title=…` present the drawer is labelled by it automatically and this is unnecessary. |
 | `initialFocus` | `RefObject<HTMLElement \| null> \| 'title'` | – | The element that takes the focus when it opens. Focus goes in, first match wins: this, an element inside that already has the focus (`autoFocus`), the first focusable element, the panel itself. `'title'` names the title of `Drawer.Header`, which then takes the focus without being a Tab stop (`tabindex="-1"`): a screen reader starts on what the panel is about. |
 | `returnFocus` | `RefObject<HTMLElement \| null>` | – | The element that takes the focus back when it closes. Focus goes out, first match wins: this, what had the focus when it opened, then, when that is gone or inert (a menu item whose menu closed), what had the focus when the overlay it sat in opened, and so on. Without any of them the focus is left where the browser puts it. |
 | `labels` | `Partial<DrawerLabels>` | – | The texts it writes (the close buttons), over `LabelsProvider`'s `drawer` and the English defaults. |
-| `className` | `string` | – | |
-| `children` | `ReactNode` | **required** | |
+| `className` | `string` | – | Classes added to the panel. |
+| `children` | `ReactNode` | **required** | `Drawer.Header`, `Drawer.Body` and `Drawer.Footer`, or any content. |
 
 Types: [`DrawerLabels`](#drawerlabels-type).
 
@@ -233,13 +233,13 @@ Types: [`DrawerLabels`](#drawerlabels-type).
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `title` | `ReactNode` | **required** | |
+| `title` | `ReactNode` | **required** | The title, a heading of level 2. It names the drawer. |
 | `titleRef` | `Ref<HTMLHeadingElement>` | – | Ref to the title's heading, for a drawer that stays open while its content moves to another item: `titleRef.current?.focus()`, once the new title is drawn, starts the reader on it. With it the title can take the focus, without being a Tab stop. |
-| `icon` | `ElementType` | – | |
-| `description` | `ReactNode` | – | |
-| `onClose` | `() => void` | – | |
-| `className` | `string` | – | |
-| `children` | `ReactNode` | – | |
+| `icon` | `ElementType` | – | An icon component that takes a `className`, in a gray tile before the title. Default: none. |
+| `description` | `ReactNode` | – | A line under the title. It describes the drawer for a screen reader. |
+| `onClose` | `() => void` | – | Shows the close button, which calls it: pass the `onClose` of the `Drawer`. Without it the header has no close button. |
+| `className` | `string` | – | Classes added to the header. |
+| `children` | `ReactNode` | – | Controls at the end of the header, before the close button. |
 
 ### Drawer.Body
 
@@ -485,17 +485,17 @@ import { Modal } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `open` | `boolean` | **required** | |
-| `onClose` | `() => void` | **required** | |
-| `size` | `'sm'`, `'md'`, `'lg'`, `'xl'`, `'full'` | – | |
+| `open` | `boolean` | **required** | Whether the dialog is open. Always controlled: `onClose` asks, and the host sets it to `false`. Keep the `Modal` rendered while closed, so that it can fade out. |
+| `onClose` | `() => void` | **required** | Called when the user asks to close it: Escape or a click on the backdrop. The close button of `Modal.Header` calls the `onClose` of the header. |
+| `size` | `'sm'`, `'md'`, `'lg'`, `'xl'`, `'full'` | `'md'`\* | The width: `sm` 384px, `md` 448px, `lg` 512px, `xl` 672px, or `full` for the whole screen. Default `md`. |
 | `backdrop` | `'dim'`, `'blur'`, `'blur-dark'` | `'dim'`\* | The scrim behind the dialog: `dim` (default) is the colour alone, `blur` blurs the page by 8px under a light veil, `blur-dark` under a dark one. See `Backdrop`. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the dialog. |
 | `ariaLabel` | `string` | – | Accessible name for the dialog when it has no `Modal.Header` title to point at. When a `Modal.Header title=…` is present, the dialog is labelled by it automatically and this is unnecessary. |
 | `ariaDescribedBy` | `string` | – | The id of the element that describes the dialog, for `aria-describedby`: what it asks, the list of what it changes. Without it, the description of `Modal.Header` describes the dialog. |
 | `initialFocus` | `RefObject<HTMLElement \| null>` | – | The element that takes the focus when it opens. Focus goes in, first match wins: this, an element inside that already has the focus (`autoFocus`), the first focusable element, the dialog itself. |
 | `returnFocus` | `RefObject<HTMLElement \| null>` | – | The element that takes the focus back when it closes. Focus goes out, first match wins: this, what had the focus when it opened, then, when that is gone or inert (a menu item whose menu closed), what had the focus when the overlay it sat in opened, and so on. Without any of them the focus is left where the browser puts it. |
 | `labels` | `Partial<ModalLabels>` | – | The texts it writes (the close button of `Modal.Header`), over `LabelsProvider`'s `modal` and the English defaults. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | `Modal.Header`, `Modal.Body` and `Modal.Footer`, or any content. |
 
 Types: [`ModalLabels`](#modallabels-type).
 
@@ -503,11 +503,11 @@ Types: [`ModalLabels`](#modallabels-type).
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `title` | `ReactNode` | – | |
-| `description` | `ReactNode` | – | |
-| `onClose` | `() => void` | – | |
-| `className` | `string` | – | |
-| `children` | `ReactNode` | – | |
+| `title` | `ReactNode` | – | The title, a heading. It names the dialog. |
+| `description` | `ReactNode` | – | A line under the title. It describes the dialog for a screen reader. |
+| `onClose` | `() => void` | – | Shows the close button, which calls it: pass the `onClose` of the `Modal`. Without it the header has no close button. |
+| `className` | `string` | – | Classes added to the header. |
+| `children` | `ReactNode` | – | Anything else, under the title and the description. |
 
 ### Modal.Body
 
@@ -537,8 +537,8 @@ Types: [`ModalLabels`](#modallabels-type).
 | `onConfirm` | `() => void` | `onClose`\* | Called when the primary action is clicked. Defaults to `onClose`. |
 | `onCancel` | `() => void` | `onClose`\* | Called when Cancel is clicked. Defaults to `onClose`. |
 | `loading` | `boolean` | `false` | When true, the primary button shows a spinner and both buttons are disabled. |
-| `layout` | `'centered'`, `'horizontal'` | `'centered'` | Visual layout. `centered` (default): icon + title + buttons stacked vertically and centered (TUI "Centered with single action"). `horizontal`: icon before the title/message, with buttons in a separate gray footer aligned to the end (TUI "Simple with gray footer"). |
-| `fullWidthAction` | `boolean` | `false` | In `centered` layout, render the primary action as a single full-width button (TUI "Centered with single action" pattern). Has no effect in `horizontal` layout. |
+| `layout` | `'centered'`, `'horizontal'` | `'centered'` | Visual layout. `centered` (default): icon + title + buttons stacked vertically and centered. `horizontal`: icon before the title/message, with buttons in a separate gray footer aligned to the end. |
+| `fullWidthAction` | `boolean` | `false` | In `centered` layout, render the primary action as a single full-width button. Has no effect in `horizontal` layout. |
 | `backdrop` | `'dim'`, `'blur'`, `'blur-dark'` | `'dim'`\* | The scrim behind the alert, as `Modal`'s `backdrop`. Default `dim`. |
 | `returnFocus` | `RefObject<HTMLElement \| null>` | – | The element that takes the focus back when it closes, as `Modal`'s `returnFocus`: this, then what had the focus when it opened, then the opener of the overlay that sat in, and so on. |
 | `labels` | `Partial<ModalLabels>` | – | The texts it writes (the primary button), over `LabelsProvider`'s `modal` and the English defaults. |
@@ -683,10 +683,10 @@ import { Popover } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `open` | `boolean` | – | |
-| `defaultOpen` | `boolean` | `false` | |
-| `onOpenChange` | `(open: boolean) => void` | – | |
-| `children` | `ReactNode` | **required** | |
+| `open` | `boolean` | – | Open state, when controlled. |
+| `defaultOpen` | `boolean` | `false` | Initial open state, when uncontrolled. Default `false`. |
+| `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to: a click on the trigger, Escape, or a click outside. |
+| `children` | `ReactNode` | **required** | One `Popover.Trigger` and one `Popover.Content`. |
 
 ### Popover.Trigger
 
@@ -711,8 +711,8 @@ Also takes the other props of `<button>`.
 | `arrow` | `boolean` | `false` | Show a small arrow pointing to the trigger. Default false. |
 | `width` | `string` | `'w-64'` | Tailwind width class. Default `w-64`. |
 | `padding` | `string` | `'p-4'` | Tailwind padding class. Default `p-4`. |
-| `className` | `string` | – | |
-| `children` | `ReactNode` | **required** | |
+| `className` | `string` | – | Classes added to the panel. |
+| `children` | `ReactNode` | **required** | What the panel shows. It can hold controls, unlike a `Tooltip`. |
 
 ## UserMenu
 

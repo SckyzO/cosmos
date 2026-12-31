@@ -34,9 +34,9 @@ import { RequiredMark } from './RequiredMark';
 export type ComboboxOption = {
   value: string;
   label: string;
-  /** Optional secondary text shown to the right (mirrors TUI "With secondary text"). */
+  /** Optional secondary text shown to the right. */
   secondary?: ReactNode;
-  /** Optional status dot/icon shown to the left (TUI "With status indicator"). */
+  /** Optional status dot/icon shown to the left. */
   leading?: ReactNode;
   disabled?: boolean;
 };

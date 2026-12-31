@@ -21,8 +21,7 @@ export type PageHeaderProps = {
   breadcrumb?: ReactNode;
   /**
    * Optional meta row shown below the title — typically a `flex gap-x-6` of
-   * `<PageHeader.MetaItem icon=...>` children, mirroring the TUI "With meta
-   * and actions" pattern. Renders below the title and the `description`.
+   * `<PageHeader.MetaItem icon=...>` children. Renders below the title and the `description`.
    */
   meta?: ReactNode;
   /**
@@ -139,7 +138,6 @@ export type PageHeaderMetaItemProps = {
 
 /**
  * MetaItem — single icon+text item for the PageHeader `meta` slot.
- * Mirrors TUI: `<div class="flex items-center text-sm"><Icon class="mr-1.5 size-5" />Text</div>`.
  */
 const MetaItem = ({ icon: Icon, children }: PageHeaderMetaItemProps) => (
   <div className="flex items-center">

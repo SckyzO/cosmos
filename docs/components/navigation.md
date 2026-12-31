@@ -2,6 +2,53 @@
 
 Storybook group: Navigation. For the links of the components and your router, see [Links and your router](../guides/refs-and-routing.md#links-and-your-router).
 
+## Pagination
+
+Storybook: [Pagination](https://sckyzo.github.io/cosmos/?path=/docs/navigation-pagination--docs). Props: [Pagination](../api/navigation.md#pagination).
+
+Pages count from 1. `totalPages` is yours to compute; `pageSize` and `total` only feed the text of
+`showInfo` ("Showing 26 to 50 of 340").
+
+```tsx
+import { useState } from 'react';
+import { Pagination } from '@sckyzo/cosmos-react';
+
+export function HostsPager({ total }: { total: number }) {
+  const [page, setPage] = useState(1);
+  const pageSize = 25;
+  return (
+    <Pagination
+      page={page}
+      onPageChange={setPage}
+      totalPages={Math.ceil(total / pageSize)}
+      pageSize={pageSize}
+      total={total}
+      showInfo
+    />
+  );
+}
+```
+
+`DataTable` has a pager of its own.
+
+## Breadcrumb
+
+Storybook: [Breadcrumb](https://sckyzo.github.io/cosmos/?path=/docs/navigation-breadcrumb--docs). Props: [Breadcrumb](../api/navigation.md#breadcrumb).
+
+```tsx
+import { Breadcrumb } from '@sckyzo/cosmos-react';
+
+<Breadcrumb
+  items={[
+    { label: 'Hosts', href: '/hosts' },
+    { label: 'Rack B12', href: '/hosts/b12' },
+    { label: 'web-01' },
+  ]}
+/>;
+```
+
+The last item is the current page, drawn as text even with an `href`.
+
 ## Record pager
 
 Storybook: [Record Pager](https://sckyzo.github.io/cosmos/?path=/docs/navigation-record-pager--docs).

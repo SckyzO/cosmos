@@ -31,7 +31,7 @@ export type AccentPickerProps = FieldA11yProps & {
 
 /**
  * AccentPicker — grid of `<ColorSwatch>` buttons. Use to let the user
- * pick the primary brand colour. Inspired by rackscope's appearance settings.
+ * pick the primary brand colour.
  */
 export const AccentPicker = ({
   colors,

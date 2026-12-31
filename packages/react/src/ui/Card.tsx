@@ -21,8 +21,7 @@ export type CardProps = {
   /**
    * When `true`, the card is flush with the viewport edges on mobile
    * (no rounded corners, no horizontal margins) and switches to rounded
-   * + bordered at the `sm` breakpoint and above. Mirrors the TUI Plus
-   * "Card, edge-to-edge on mobile" pattern.
+   * + bordered at the `sm` breakpoint and above.
    */
   edgeToEdgeMobile?: boolean;
   /**

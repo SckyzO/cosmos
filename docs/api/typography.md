@@ -38,8 +38,8 @@ import { DescriptionList } from '@sckyzo/cosmos-react';
 | `title` | `ReactNode` | – | Optional header title (rendered above the list). |
 | `children` | `ReactNode` | **required** | |
 | `description` | `ReactNode` | – | Optional header description (rendered below the title). |
-| `inCard` | `boolean` | `false` | When `true`, wraps the list in a card surface with border + rounded + shadow (TUI "Left-aligned in card" pattern). |
-| `striped` | `boolean` | `false` | When `true`, items get an alternating gray background (TUI "Left-aligned striped" pattern). Implementation uses `even:bg-gray-50`. |
+| `inCard` | `boolean` | `false` | When `true`, wraps the list in a card surface with border + rounded + shadow. |
+| `striped` | `boolean` | `false` | When `true`, every other item gets a gray background. |
 | `compact` | `boolean` | `false` | When `true`, items are flat label/value rows, the label at the start and the value at the end, for the metadata of a card (ID, template, last seen…). The default items are wide, with the label above the value on a phone. The same as `layout="compact"`. |
 | `layout` | `'wide'`, `'compact'`, `'columns'` | `'wide'`\* | How the items are laid out: `wide` (default), `compact` (as `compact`) or `columns`, the labels in a column of their own and each value right after its label, at every width, for the identity of a thing in a card (address, rack, groups). Wins over `compact`. |
 | `labelWidth` | `string` | – | The width of the label column of `layout="columns"`, as a CSS length or track size (`110px`, `8rem`). Default: as wide as the longest label, up to 40% of the list. Only read with `columns`. |
@@ -74,7 +74,7 @@ import { Divider } from '@sckyzo/cosmos-react';
 | --- | --- | --- | --- |
 | `inset` | `ReactNode` | – | Render an inset label/icon centered (or aligned) on top of the line. Mutually exclusive with `bordered` row helpers (use `Divider.Row` for those). |
 | `align` | `'start'`, `'center'`, `'end'` | `'center'` | Position of the inset element along the line. Default `center`. |
-| `emphasis` | `boolean` | `false` | When `true`, the inset slot uses larger text (`text-base font-semibold text-gray-900`) instead of the default `text-sm text-gray-500`. Maps to TUI "With title" / "With title on left". |
+| `emphasis` | `boolean` | `false` | When `true`, the inset slot uses larger text (`text-base font-semibold text-gray-900`) instead of the default `text-sm text-gray-500`. |
 | `insetBg` | `string` | `'bg-white dark:bg-gray-900'` | Background color of the inset slot — must match the surrounding surface so the line appears to pass behind. Default `bg-white dark:bg-gray-900`. |
 | `className` | `string` | – | |
 
@@ -87,7 +87,7 @@ Also takes the other props of `<div>`.
 | `align` | `'start'`, `'center'`, `'end'` | `'center'` | Position of the inset element along the line. Default `center`. |
 | `insetBg` | `string` | `'bg-white dark:bg-gray-900'` | Background color of the inset slot — must match the surrounding surface so the line appears to pass behind. Default `bg-white dark:bg-gray-900`. |
 | `icon` | `ElementType` | **required** | |
-| `iconClassName` | `string` | `'size-5 text-gray-400 dark:text-gray-500'` | Icon CSS class for sizing/color. Default `size-5 text-gray-400`. |
+| `iconClassName` | `string` | `'size-5 text-gray-400 dark:text-gray-500'` | Icon CSS class for sizing/color. Default `size-5 text-gray-400 dark:text-gray-500`. |
 | `className` | `string` | – | |
 
 Also takes the other props of `<div>`.
@@ -98,7 +98,7 @@ Also takes the other props of `<div>`.
 | --- | --- | --- | --- |
 | `title` | `ReactNode` | – | Title at the start of the line. Use `null` to render only actions. |
 | `actions` | `ReactNode` | – | Trailing content at the end of the line — button, button group, toolbar, etc. |
-| `emphasis` | `boolean` | `true` | Use a larger font size for the title (TUI "With title and button"). Default `true`. Set `false` to use plain text. |
+| `emphasis` | `boolean` | `true` | Use a larger font size for the title. Default `true`. Set `false` to use plain text. |
 | `className` | `string` | – | |
 
 Also takes the other props of `<div>`.

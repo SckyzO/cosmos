@@ -321,7 +321,9 @@ export type TabsProps = {
   variant?: TabsVariant;
   /** The texts the tabs write, over `LabelsProvider`'s `tabs` and the English defaults. */
   labels?: Partial<TabsLabels>;
+  /** One `Tabs.List` of `Tabs.Trigger`s, then one `Tabs.Panel` per trigger. */
   children: ReactNode;
+  /** Classes added to the box around the list and the panels. */
   className?: string;
 };
 
@@ -406,7 +408,9 @@ const Root = ({
 };
 
 export type TabsListProps = {
+  /** The `Tabs.Trigger`s, in order. */
   children: ReactNode;
+  /** Classes added to the list. */
   className?: string;
   /**
    * The name of the list. A list of links is a `nav`, named by default by `labels.navigation`
@@ -538,7 +542,9 @@ const ScrollStrip = ({ children }: { children: ReactNode }) => {
 };
 
 export type TabProps = {
+  /** Identifies the tab. The `Tabs.Panel` of the same `value` shows while it is active. */
   value: string;
+  /** The text of the tab. */
   children: ReactNode;
   /**
    * Makes the trigger a link to this address, for tabs that are pages of their own (routes): it
@@ -548,14 +554,18 @@ export type TabProps = {
    * `value`; there are no `Tabs.Panel`s, the page is the panel.
    */
   href?: string;
+  /** An icon component that takes a `className`, before the text. Default: none. */
   icon?: ElementType;
+  /** A count or a short text in a pill after the tab's text, read as part of its name. */
   badge?: ReactNode;
   /**
    * Marks the tab as holding unsaved changes: a small dot in the warning colour after its text,
    * and the `dirty` label (`Unsaved changes`) added to its name for assistive technology.
    */
   dirty?: boolean;
+  /** The tab cannot be picked, and the arrow keys skip it. Default `false`. */
   disabled?: boolean;
+  /** Classes added to the tab. */
   className?: string;
 };
 
@@ -678,8 +688,11 @@ const Panel = ({
   children,
   className,
 }: {
+  /** The `value` of its `Tabs.Trigger`. */
   value: string;
+  /** What the tab shows. Mounted only while the tab is active: state kept inside is lost on a switch. */
   children: ReactNode;
+  /** Classes added to the panel. */
   className?: string;
 }) => {
   const { value: active, orientation, variant, baseId, registerPanel, tabs } = useTabs();

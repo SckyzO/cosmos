@@ -24,12 +24,18 @@ export type CheckboxProps = Omit<
   ComponentPropsWithRef<'input'>,
   'size' | 'type' | 'onChange' | 'children'
 > & {
+  /**
+   * The text beside the box, and its name. Without it, name the box with `aria-label` or
+   * `aria-labelledby`.
+   */
   label?: ReactNode;
+  /** A muted line under the label. */
   description?: string;
   /** Called with the next checked state. */
   onChange?: (checked: boolean, e: ChangeEvent<HTMLInputElement>) => void;
   /** When true, renders the indeterminate (minus) icon. Overrides `checked` visually. */
   indeterminate?: boolean;
+  /** `md` (default) is an 18px box with `text-sm`, `sm` a 16px one with `text-xs`. */
   size?: CheckboxSize;
 };
 
