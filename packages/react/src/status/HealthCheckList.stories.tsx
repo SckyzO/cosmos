@@ -1180,3 +1180,46 @@ export const TheTabStopFollowsTheCut: Story = {
     await expect(within(box).getByText(SHORT_TARGET)).toBeVisible();
   },
 };
+
+// jsdom, which the tests of many apps run in, has no `document.fonts`.
+const withoutDocumentFonts = async (run: () => Promise<void>) => {
+  Object.defineProperty(document, 'fonts', { configurable: true, value: undefined });
+  try {
+    await run();
+  } finally {
+    // The browser's own is a getter of the prototype, which this one hid.
+    Reflect.deleteProperty(document, 'fonts');
+  }
+};
+
+/** Where `document.fonts` is missing, a list with a target mounts, finds its cut and unmounts. */
+export const TargetsWithoutDocumentFonts: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => {
+    const [shown, setShown] = useState(false);
+    return (
+      <>
+        <button type="button" onClick={() => setShown(!shown)}>
+          Toggle
+        </button>
+        <div data-testid="box" style={{ width: '60rem' }}>
+          {shown && <HealthCheckList checks={TARGET_CHECKS} />}
+        </div>
+      </>
+    );
+  },
+  play: async ({ canvas }) => {
+    const toggle = () => userEvent.click(canvas.getByRole('button', { name: 'Toggle' }));
+    await withoutDocumentFonts(async () => {
+      await expect(document.fonts).toBeUndefined();
+      await toggle();
+      await waitFor(() =>
+        expect(focusableTargets(canvas.getByTestId('box'))).toEqual([LONG_TARGET, OTHER_TARGET])
+      );
+      await toggle();
+      // An error thrown while unmounting would take the box away too.
+      await waitFor(() => expect(canvas.getByTestId('box')).toBeEmptyDOMElement());
+    });
+    await expect(document.fonts).toBeDefined();
+  },
+};
