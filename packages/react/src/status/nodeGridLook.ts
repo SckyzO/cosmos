@@ -7,11 +7,13 @@ import type { NodeGridIntent, NodeGridState } from './nodeGridModel';
 // `warning` those of OK and WARN: the five meaning colors keep the status colors' Tailwind steps.
 // `teal`, `violet`, `orange`, `pink` and `indigo` are category colors and read the theme's
 // `--color-category-*`. Whole class names, so the app's `@source` finds them.
+// The red and the blue read a variable first: a dark tooltip sets it to a lighter step for the
+// marks in it (`ui/tipMarks.ts`), and nothing sets it elsewhere.
 const INTENT_FILL: Record<NodeGridIntent, string> = {
   success: 'bg-green-600 dark:bg-green-500',
   warning: 'bg-amber-600 dark:bg-amber-500',
-  danger: 'bg-red-500',
-  info: 'bg-blue-500',
+  danger: 'bg-[var(--node-grid-danger,var(--color-red-500))]',
+  info: 'bg-[var(--node-grid-info,var(--color-blue-500))]',
   neutral: 'bg-gray-500 dark:bg-gray-400',
   teal: 'bg-category-teal',
   violet: 'bg-category-violet',
@@ -23,8 +25,8 @@ const INTENT_FILL: Record<NodeGridIntent, string> = {
 const INTENT_BORDER: Record<NodeGridIntent, string> = {
   success: 'border-green-600 dark:border-green-500',
   warning: 'border-amber-600 dark:border-amber-500',
-  danger: 'border-red-500',
-  info: 'border-blue-500',
+  danger: 'border-[var(--node-grid-danger,var(--color-red-500))]',
+  info: 'border-[var(--node-grid-info,var(--color-blue-500))]',
   neutral: 'border-gray-500 dark:border-gray-400',
   teal: 'border-category-teal',
   violet: 'border-category-violet',
@@ -41,8 +43,8 @@ const INTENT_COLOR: Record<NodeGridIntent, string> = {
     '[--node-grid-color:var(--color-green-600)] dark:[--node-grid-color:var(--color-green-500)]',
   warning:
     '[--node-grid-color:var(--color-amber-600)] dark:[--node-grid-color:var(--color-amber-500)]',
-  danger: '[--node-grid-color:var(--color-red-500)]',
-  info: '[--node-grid-color:var(--color-blue-500)]',
+  danger: '[--node-grid-color:var(--node-grid-danger,var(--color-red-500))]',
+  info: '[--node-grid-color:var(--node-grid-info,var(--color-blue-500))]',
   neutral:
     '[--node-grid-color:var(--color-gray-500)] dark:[--node-grid-color:var(--color-gray-400)]',
   teal: '[--node-grid-color:var(--color-category-teal)]',

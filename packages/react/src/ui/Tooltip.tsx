@@ -21,6 +21,7 @@ import type { Intent } from './intent';
 import { TOOLTIP_HELP_LABELS, type TooltipHelpLabels } from './labels';
 import { onOverlayOpen, useOverlayLayer, usePortalContainer } from './overlayA11y';
 import { modalAbove } from './overlayStack';
+import { MARKS_ON_DARK_TIP } from './tipMarks';
 import { useAnchorPosition, type AnchorSide } from '../hooks/useAnchorPosition';
 import { useControllableState } from '../hooks/useControllableState';
 import { useExitTransition } from '../hooks/useExitTransition';
@@ -92,7 +93,7 @@ const startingToward = (side: AnchorSide): string => {
 };
 
 const VARIANT_BOX: Record<TooltipVariant, string> = {
-  dark: 'bg-gray-900 text-white shadow-[0_0_20px_rgba(0,0,0,0.35)] dark:bg-gray-700',
+  dark: `bg-gray-900 text-white shadow-[0_0_20px_rgba(0,0,0,0.35)] dark:bg-gray-700 ${MARKS_ON_DARK_TIP}`,
   white:
     'bg-white text-gray-700 border border-gray-200 shadow-[0_0_20px_rgba(0,0,0,0.15)] dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700',
 };

@@ -7,6 +7,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 // cannot emulate a media feature; this spec can. In CI it runs against the static build.
 const EVERY_STATUS = 'monitoring-node-grid--every-status';
 const FILLS = 'monitoring-node-grid--fills';
+const TOOLTIP_OF_A_GRID = 'monitoring-state-mark--in-the-tooltip-of-a-grid';
 const HEALTH_DOT = 'status-health-dot--labelled';
 const MATRIX_DOTS = 'monitoring-health-matrix--every-status';
 const MATRIX_SQUARES = 'monitoring-health-matrix--every-status-squares';
@@ -172,6 +173,29 @@ for (const forcedColors of ['none', 'active'] as const) {
         distance(at[0]!, card),
         `the ${status} dot differs from what is around it`
       ).toBeGreaterThan(48);
+    }
+  });
+}
+
+for (const forcedColors of ['none', 'active'] as const) {
+  // The marks of a dark tooltip take a lighter step, for its gray-700. In forced colors the system
+  // paints the tooltip, in white under some themes: the marks keep the colors they have on a card.
+  test(`the marks in a dark tooltip, forced colors ${forcedColors}`, async ({ page }) => {
+    await page.emulateMedia({ forcedColors });
+    await open(page, `${TOOLTIP_OF_A_GRID}&globals=theme:dark`);
+    const tooltip = page.getByRole('tooltip');
+    await expect(tooltip).toBeVisible();
+    for (const intent of ['danger', 'info', 'violet', 'pink']) {
+      const colorOf = (mark: Locator) =>
+        mark.evaluate((element) => getComputedStyle(element).backgroundColor);
+      const onCard = await colorOf(
+        page.locator(`[data-node][aria-label="node-${intent}, ${intent}"] > span`).first()
+      );
+      const inTooltip = await colorOf(
+        tooltip.locator(`[data-intent="${intent}"] > [aria-hidden="true"] > span`).first()
+      );
+      if (forcedColors === 'active') expect(inTooltip, intent).toBe(onCard);
+      else expect(inTooltip, intent).not.toBe(onCard);
     }
   });
 }
