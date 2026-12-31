@@ -1,6 +1,7 @@
 import { clsx } from 'clsx';
 import { CheckCircle } from 'lucide-react';
 import {
+  Children,
   useEffect,
   useId,
   useMemo,
@@ -171,6 +172,9 @@ const MarkerDot = ({ intent }: { intent: NodeGridIntent }) => (
   />
 );
 
+// A `detail` that draws nothing cannot stand in for the status line: the tooltip would lose it.
+const draws = (detail: ReactNode) => Children.toArray(detail).some((part) => part !== '');
+
 // The mark of a legend entry: what the nodes of that entry look like, a marker's dot alone.
 const Swatch = ({ entry, marks }: { entry: NodeGridEntry; marks: NodeGridProps['marks'] }) => {
   if (entry.kind === 'marker') {
@@ -219,7 +223,7 @@ const NODE_BOX =
  * other way round in right to left), up and down by the visual column, which is read from where
  * the marks are drawn, since the wrapping depends on the width; Home and End go to the first and
  * last node. Hovering or focusing a node shows a tooltip with its name, its status and its
- * `detail`; Escape hides it. Each node is named in words ("node-07, Critical"), so no status
+ * `detail` (which may stand in for the status, `detailReplacesStatus`); Escape hides it. Each node is named in words ("node-07, Critical"), so no status
  * rests on its color.
  *
  * An app with states of its own (maintenance, drained, powered off) declares them in `states`,
@@ -321,7 +325,13 @@ export const NodeGrid = ({
   // What a node is said to be: its state's label, or its status in full.
   const stateText = (node: NodeGridNode) => stateOf(node, catalog)?.label ?? word(node.status);
   const nameOf = (node: NodeGridNode) =>
-    labels.node(node.label ?? node.id, stateText(node), markerOf(node, catalog)?.label);
+    labels.node(
+      node.label ?? node.id,
+      stateText(node),
+      markerOf(node, catalog)?.label,
+      // An empty string would end the name on a comma.
+      node.nameDetail || undefined
+    );
   const entryText = (entry: NodeGridEntry) =>
     entry.kind === 'state'
       ? entry.state.label
@@ -592,9 +602,11 @@ export const NodeGrid = ({
             <span className="block font-semibold">
               <bdi>{shownEntry.node.label ?? shownEntry.node.id}</bdi>
             </span>
-            <span className="block text-gray-300">
-              {shownState ? <bdi>{shownState.label}</bdi> : word(shownEntry.node.status)}
-            </span>
+            {!(shownEntry.node.detailReplacesStatus && draws(shownEntry.node.detail)) && (
+              <span className="block text-gray-300">
+                {shownState ? <bdi>{shownState.label}</bdi> : word(shownEntry.node.status)}
+              </span>
+            )}
             {shownMarker && (
               <span className="block text-gray-300">
                 <bdi>{shownMarker.label}</bdi>

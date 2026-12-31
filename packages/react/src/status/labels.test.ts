@@ -16,6 +16,17 @@ describe('nodeGrid.node', () => {
       'c017, Maintenance, erreur en maintenance'
     );
   });
+
+  it("says a node's extra words last, with or without a marker", () => {
+    for (const { node } of [{ node: NODE_GRID_LABELS.node }, frenchLabels.nodeGrid]) {
+      expect(node('web-01', 'Critical', undefined, 'last reading 2 h ago')).toBe(
+        'web-01, Critical, last reading 2 h ago'
+      );
+      expect(node('c017', 'Maintenance', 'flagged', 'last reading 2 h ago')).toBe(
+        'c017, Maintenance, flagged, last reading 2 h ago'
+      );
+    }
+  });
 });
 
 describe('nodeGrid.groupSize', () => {
