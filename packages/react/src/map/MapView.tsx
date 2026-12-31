@@ -21,6 +21,7 @@ type MapLibre = typeof import('maplibre-gl');
 export type MapViewState = {
   /** `[longitude, latitude]` of the middle of the map. */
   center: [lng: number, lat: number];
+  /** MapLibre's zoom level: 0 shows the whole world, and each step up doubles the scale. */
   zoom: number;
 };
 
@@ -48,19 +49,26 @@ export type MapViewProps = {
   fit?: boolean;
   /** The view when `fit` is off or there is no marker. Not controlled: the map owns it afterwards. */
   initialCenter?: [lng: number, lat: number];
+  /** The zoom that goes with `initialCenter`. Default: the one of the map style, else 0. */
   initialZoom?: number;
   /** Group the markers that are close at the current zoom into a counted circle. Default `true`. */
   cluster?: boolean;
   /** The marker whose popup is open, `null` for none. */
   selectedId?: string | null;
+  /** The marker whose popup is open at first, when uncontrolled. None when omitted. */
   defaultSelectedId?: string | null;
+  /** Called with the `id` of the marker picked, or `null` when its popup closes. */
   onSelectedIdChange?: (id: string | null) => void;
   /** The view after each pan or zoom, however it was triggered (pointer, keyboard, buttons). */
   onViewChange?: (view: MapViewState) => void;
-  /** What is shown in place of the map when the browser cannot draw it (no WebGL) is `labels.unavailable`. */
-  /** The texts it writes (the zoom buttons, the popup's close button…), over `LabelsProvider`'s `mapView` and the English defaults. */
+  /**
+   * The texts it writes (the zoom buttons, the popup's close button…), over `LabelsProvider`'s
+   * `mapView` and the English defaults. `unavailable` is shown in place of the map when the browser
+   * cannot draw it (no WebGL).
+   */
   labels?: Partial<MapViewLabels>;
   className?: string;
+  /** Ref to the root element, not to the MapLibre map. */
   ref?: Ref<HTMLDivElement>;
 };
 

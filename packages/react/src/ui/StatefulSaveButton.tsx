@@ -27,10 +27,16 @@ const STATE_CONFIG: Record<SaveState, StateConfig> = {
 };
 
 export type StatefulSaveButtonProps = {
+  /**
+   * Where the save is: the text, the icon and the color. The button ignores a click in `saving` and
+   * `saved`.
+   */
   state: SaveState;
+  /** Called on a click, to save, or to save again after an `error`. */
   onClick: () => void;
   /** The texts it writes, over `LabelsProvider`'s `statefulSaveButton` and the English defaults. */
   labels?: Partial<StatefulSaveButtonLabels>;
+  /** Classes added to the button. */
   className?: string;
   /**
    * The native button type. Default `'button'`. With `'submit'`, Enter in a field of the form

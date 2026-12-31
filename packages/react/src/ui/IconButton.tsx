@@ -5,8 +5,16 @@ import { Tooltip } from './Tooltip';
 
 // A button has a name: its text, or here its `aria-label` or the elements `aria-labelledby` points at.
 type Named =
-  | { 'aria-label': string; 'aria-labelledby'?: undefined }
-  | { 'aria-label'?: undefined; 'aria-labelledby': string };
+  | {
+      /** What the button does, since its icon does not say it. This or `aria-labelledby` is required. */
+      'aria-label': string;
+      'aria-labelledby'?: undefined;
+    }
+  | {
+      'aria-label'?: undefined;
+      /** Id of the element whose text names the button, in place of `aria-label`. */
+      'aria-labelledby': string;
+    };
 
 export type IconButtonProps = Omit<
   ComponentPropsWithRef<'button'>,

@@ -91,6 +91,10 @@ export type NavbarProps = ComponentPropsWithRef<'nav'> & {
   heightClassName?: string;
   /** The texts its parts write ("More", the mobile button's name), over `LabelsProvider`'s `navbar` and the English defaults. */
   labels?: Partial<NavbarLabels>;
+  /**
+   * The parts of the bar: `Navbar.Brand`, `Navbar.Items`, `Navbar.Actions`,
+   * `Navbar.MobileMenuButton`.
+   */
   children: ReactNode;
 };
 
@@ -188,6 +192,7 @@ export type NavbarMenuProps = {
   align?: 'start' | 'end';
   /** Tailwind width class of the panel. Default `w-56` (224px). */
   width?: string;
+  /** Classes added to the trigger, not to the panel. */
   className?: string;
   /** The links: `Menu.Item` with an `href`, `Menu.Group`, `Menu.Separator`. */
   children: ReactNode;
@@ -389,6 +394,7 @@ function OverflowEntry({ entry }: { entry: Movable }) {
 // ── Item (anchor or button) ─────────────────────────────────────────────────
 
 export type NavbarItemProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
+  /** Marks the link of the current page: the active look, and `aria-current="page"`. */
   active?: boolean;
   /** Defaults to the theme of the parent `<Navbar>`. */
   theme?: NavbarTheme;

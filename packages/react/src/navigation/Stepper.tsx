@@ -354,16 +354,25 @@ export type StepperProps = {
   current?: number;
   /** First current step, when uncontrolled. Default `0`. A click on a step moves to it. */
   defaultCurrent?: number;
+  /**
+   * Which way the steps run. Only `indicators` reads it: `bars` and `panels` are always horizontal.
+   */
   orientation?: StepperOrientation;
+  /** Size of the circles: `sm` 28px, `md` 36px. Only `indicators` reads it. */
   size?: StepperSize;
+  /**
+   * `indicators` is numbered circles on a line, `bars` a colored bar over each step, `panels` a
+   * framed row with a chevron between two steps.
+   */
   variant?: StepperVariant;
-  /** Make steps clickable for back-navigation. */
+  /** Makes every step a button that moves to it, the ones ahead included. A `disabled` step stays out. */
   clickable?: boolean;
   /** Called with the index of the step clicked, the step to move to. */
   onStepClick?: (index: number) => void;
   /** The texts it writes, over `LabelsProvider`'s `stepper` and the English defaults. */
   labels?: Partial<StepperLabels>;
   className?: string;
+  /** The steps: `Stepper.Step`. */
   children: ReactNode;
 };
 

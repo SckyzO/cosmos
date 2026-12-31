@@ -21,6 +21,7 @@ export type BarListItem = DataAttributes & {
   id: string;
   /** What is ranked: a page, a product, a country. A string label also reads in full on hover. */
   label: ReactNode;
+  /** The figure of the row, which its bar draws as a share of `max`. */
   value: number;
   /** Before the label: an icon, or a flag. Decorative, the label names the row. */
   icon?: ReactNode;
@@ -35,6 +36,7 @@ export type BarListItem = DataAttributes & {
 };
 
 export type BarListProps = {
+  /** The rows, in the order shown unless `sort` changes it. */
   items: BarListItem[];
   /**
    * What a full bar stands for. Default: the largest value of `items`. Give two lists the same

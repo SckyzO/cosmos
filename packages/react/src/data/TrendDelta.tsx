@@ -25,6 +25,7 @@ export type TrendDeltaProps = {
   goodDirection?: 'up' | 'down';
   /** What the change is measured against, as muted text after the pill: "vs last month". */
   label?: ReactNode;
+  /** `sm` is 11px text, for a table or a list, `md` 12px. */
   size?: TrendDeltaSize;
   /** The texts it writes, over `LabelsProvider`'s `trendDelta` and the English defaults. */
   labels?: Partial<TrendDeltaLabels>;

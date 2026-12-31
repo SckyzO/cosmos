@@ -14,6 +14,7 @@ export type SectionLabelSize = 'sm' | 'md' | 'lg';
 export type SectionLabelIntent = Intent | 'teal' | 'violet' | 'orange' | 'pink' | 'indigo';
 
 export type SectionLabelProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
+  /** The text of the label. */
   children: ReactNode;
   /**
    * The element. Default `p`. A label that titles a group of controls or a block of the page keeps

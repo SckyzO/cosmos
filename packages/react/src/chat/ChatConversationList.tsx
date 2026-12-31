@@ -7,6 +7,7 @@ import { CHAT_CONVERSATION_LIST_LABELS, type ChatConversationListLabels } from '
 export type ChatPresence = 'online' | 'away' | 'offline';
 
 export type ChatConversation = {
+  /** Unique in the list. What `selectedId` and `onSelect` hold. */
   id: string;
   /** Contact or group name. */
   name: string;
@@ -16,7 +17,12 @@ export type ChatConversation = {
   time?: string;
   /** Unread messages. Hidden when `0` or unset. */
   unread?: number;
+  /**
+   * A dot on the picture, green, amber or gray, and a word after the name for a screen reader. None
+   * when omitted.
+   */
   presence?: ChatPresence;
+  /** URL of the picture. The initials of `name` when omitted, or when it fails to load. */
   avatarSrc?: string;
   /**
    * Drawn in place of the `Avatar` that `name` and `avatarSrc` make: an `AvatarGroup` or an
@@ -29,9 +35,11 @@ export type ChatConversation = {
 };
 
 export type ChatConversationListProps = {
+  /** The conversations, in the order shown. */
   conversations: ChatConversation[];
   /** Id of the open conversation. */
   selectedId?: string;
+  /** Called with the `id` of the conversation clicked, the open one included. */
   onSelect: (id: string) => void;
   /** Accessible name of the list. Default `labels.label`, `Conversations`. */
   label?: string;

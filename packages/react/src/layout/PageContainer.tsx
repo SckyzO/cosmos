@@ -4,6 +4,7 @@ import { clsx } from 'clsx';
 export type PageContainerWidth = 'narrow' | 'default' | 'full';
 
 export type PageContainerProps = {
+  /** The content of the page. */
   children: ReactNode;
   /**
    * Width of the page column: `narrow` (768px, a form or a profile), `default` (960px, a

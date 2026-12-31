@@ -38,7 +38,7 @@ Also takes the other props of `Accordion.Item` from `@radix-ui/react-accordion`.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The title of the item. |
 | `hideChevron` | `boolean` | `false` | Hide the chevron indicator. Default `false`. |
 | `icon` | `ElementType` | – | Icon drawn before the title, any component taking `className` (a lucide icon). 16px, in the muted gray. The item's content lines up under the title on its own. Default none. |
 | `className` | `string` | – | |
@@ -149,7 +149,7 @@ import { BarList } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `items` | `BarListItem[]` | **required** | |
+| `items` | `BarListItem[]` | **required** | The rows, in the order shown unless `sort` changes it. |
 | `max` | `number` | – | What a full bar stands for. Default: the largest value of `items`. Give two lists the same `max` to put them on one scale. |
 | `formatValue` | `(value: number) => string` | – | Writes a value. Default: grouped digits, `12,480`, in `locale`. |
 | `locale` | `string` | – | BCP 47 locale of the default digits (`'fr-FR'`: `12 480`). Default `LabelsProvider`'s `locale`, else `en-US`, so the figures read the same on every machine. `formatValue` wins. |
@@ -173,7 +173,7 @@ neither).
 | --- | --- | --- | --- |
 | `id` | `string` | **required** | Stable key of the row. |
 | `label` | `ReactNode` | **required** | What is ranked: a page, a product, a country. A string label also reads in full on hover. |
-| `value` | `number` | **required** | |
+| `value` | `number` | **required** | The figure of the row, which its bar draws as a share of `max`. |
 | `icon` | `ReactNode` | – | Before the label: an icon, or a flag. Decorative, the label names the row. |
 | `href` | `string` | – | Makes the whole row one link. |
 | `delta` | `ReactNode` | – | After the value: normally a `<TrendDelta size="sm" />`. |
@@ -296,7 +296,7 @@ import { DateTime } from '@sckyzo/cosmos-react';
 | `variant` | `'inline'`, `'stacked'`, `'badge'` | `'inline'` | `inline` (default) is plain text in the line. `stacked` writes the date, and the time under it in a smaller muted line (a format with only one of them stays one line); for a table cell or a list row. `badge` is a neutral pill, a `Badge`. |
 | `icon` | `ElementType` | – | Lucide icon before the text (a calendar, a clock). |
 | `tooltip` | `boolean` | `false` | Shows the full date and zone in a tooltip. The `<time>` then takes a tab stop, so a keyboard reaches the tooltip: leave it off in a long list. Default `false`. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the `<time>`, or to the box around it with an `icon` or another `variant` than `inline`. |
 
 Types: [`DateTimeFormat`](#datetimeformat-type), [`DateTimeValue`](#datetimevalue-type).
 
@@ -337,7 +337,7 @@ import { EventCalendar } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `events` | `CalendarEvent[]` | **required** | |
+| `events` | `CalendarEvent[]` | **required** | The events, in any order: the calendar sorts them by start. |
 | `view` | `'month'`, `'week'`, `'day'` | `'month'`\* | What is shown: `month` (default), `week` or `day`. Set it with `onViewChange` to control it. |
 | `defaultView` | `'month'`, `'week'`, `'day'` | `'month'`\* | The view shown first when `view` is not set. Defaults to `month`, or to the first of `views` when they leave the month out. |
 | `views` | `CalendarView[]` | – | The views the switch offers, always in the order month, week, day. With one view there is no switch: `['week']` shows the week only. Defaults to the three; an empty list counts as the three. It limits the switch only: a `view` or a `defaultView` outside it is still shown. |
@@ -361,8 +361,8 @@ Types: [`CalendarEvent`](#calendarevent-type), [`CalendarView`](#calendarview-ty
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | **required** | |
-| `title` | `string` | **required** | |
+| `id` | `string` | **required** | Unique among the events. |
+| `title` | `string` | **required** | The text of the event, in full in its tooltip. |
 | `start` | `Date` | **required** | When the event starts. The month view uses its date and writes its time on the chip, unless the event is all-day; the week and day views put it at its time in the hour grid. |
 | `end` | `Date` | – | An all-day event: the last day, inclusive. A timed one: the moment it ends. Omit for an event that lasts no longer than its day (in the hour grid, one with no end is drawn at the minimum height). |
 | `allDay` | `boolean` | – | An all-day event has a date and no time: it goes in the row above the hour grid and shows no time. Left unset, it is true when `start` is at 00:00 and `end` is missing or at 00:00, so an event made of dates alone stays all-day. Set it to force the answer either way (a timed event that starts at midnight is `allDay: false`). |
@@ -414,18 +414,18 @@ import { IntegrationCard } from '@sckyzo/cosmos-react';
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `logo` | `ReactNode` | **required** | SVG element or `<img>` for the provider logo. Rendered inside a 48 px square. |
-| `name` | `string` | **required** | |
-| `description` | `string` | – | |
-| `status` | `'connected'`, `'available'`, `'error'`, `'pending'` | – | |
+| `name` | `string` | **required** | The name of the service, as the heading of the card. Cut on one line. |
+| `description` | `string` | – | What the service does, cut after two lines. None when omitted. |
+| `status` | `'connected'`, `'available'`, `'error'`, `'pending'` | – | The badge at the end of the top row, worded by `labels`. None when omitted. |
 | `category` | `string` | – | Optional small label rendered above the name (e.g. "Communication"). |
 | `meta` | `ReactNode` | – | Extra line under the description (e.g. "Last synced 2 min ago", a version, a count). |
 | `actionLabel` | `string` | – | Primary action button label. |
 | `actionVariant` | `'primary'`, `'secondary'`, `'ghost'`, `'soft'`, `'link'` | `'primary'` | Emphasis of the primary action button. Default `primary`. |
 | `actionIntent` | `'brand'`, `'success'`, `'warning'`, `'danger'` | `'brand'` | Meaning of the primary action button: `danger` for a disconnect. Default `brand`. |
-| `onAction` | `() => void` | – | |
+| `onAction` | `() => void` | – | Called by the primary button, which `actionLabel` adds. |
 | `secondaryLabel` | `string` | – | Secondary action button label. |
-| `onSecondary` | `() => void` | – | |
-| `loading` | `boolean` | `false` | |
+| `onSecondary` | `() => void` | – | Called by the secondary button, which `secondaryLabel` adds. |
+| `loading` | `boolean` | `false` | Shows a spinner in the primary button and disables both buttons. |
 | `labels` | `Partial<IntegrationCardLabels>` | – | The texts it writes (the status badge), over `LabelsProvider`'s `integrationCard` and English. |
 | `className` | `string` | – | Classes added to the root element. |
 
@@ -480,8 +480,8 @@ Types: [`KanbanColumn`](#kanbancolumn-type), [`KanbanMove`](#kanbanmove-type), [
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `id` | `string` | **required** | Stable key of the column, unique across the whole board. |
-| `title` | `string` | **required** | |
-| `cards` | `KanbanCard[]` | **required** | |
+| `title` | `string` | **required** | The heading of the column, read out as a card moves into it. |
+| `cards` | `KanbanCard[]` | **required** | The cards, from the top. |
 | `intent` | `'neutral'`, `'brand'`, `'info'`, `'success'`, `'warning'`, `'danger'` | `'neutral'` | Color of the dot before the title. Default `neutral`. |
 | `empty` | `ReactNode` | `labels.empty` | Shown in place of the cards when there are none. Default `labels.empty`, `No cards`. |
 
@@ -489,9 +489,9 @@ Types: [`KanbanColumn`](#kanbancolumn-type), [`KanbanMove`](#kanbanmove-type), [
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `cardId` | `string` | **required** | |
-| `fromColumnId` | `string` | **required** | |
-| `toColumnId` | `string` | **required** | |
+| `cardId` | `string` | **required** | The `id` of the card that moved. |
+| `fromColumnId` | `string` | **required** | The `id` of the column it left. |
+| `toColumnId` | `string` | **required** | The `id` of the column it is in now: the same as `fromColumnId` for a card moved within its column. |
 | `index` | `number` | **required** | Position in the column the card lands in, from 0. |
 
 ### KanbanCard (type)
@@ -499,8 +499,8 @@ Types: [`KanbanColumn`](#kanbancolumn-type), [`KanbanMove`](#kanbanmove-type), [
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `id` | `string` | **required** | Stable key of the card, unique across the whole board. |
-| `title` | `string` | **required** | |
-| `description` | `ReactNode` | – | |
+| `title` | `string` | **required** | What the card is, read out as it moves. A button with `onCardOpen`. |
+| `description` | `ReactNode` | – | A few words under the title. None when omitted. |
 | `badges` | `ReactNode` | – | Under the description: normally a few `<Tag>`s. |
 | `footer` | `ReactNode` | – | At the foot of the card: normally an `<AvatarGroup>` and a due date. |
 
@@ -618,7 +618,7 @@ import { MiniCalendar } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `today` | `Date` | – | |
+| `today` | `Date` | – | The day marked as today, whose month a click on the title goes back to. Defaults to now. |
 | `selected` | `Date` | – | Selected day, when controlled. |
 | `defaultSelected` | `Date` | – | First selected day, when uncontrolled. None when omitted. |
 | `onSelect` | `(date: Date) => void` | – | Called with the day the user picks. |
@@ -669,7 +669,7 @@ With `clearable` left out or set to `false`:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `clearable` | `false` | `false` | |
+| `clearable` | `false` | `false` | Leave it out, and picking the picked stage again changes nothing. |
 | `selectedId` | `string` | – | The picked stage, when controlled. |
 | `onSelectedChange` | `(id: string) => void` | – | Called with the id of the stage the user picks. |
 
@@ -689,7 +689,7 @@ Types: [`PipelineStage`](#pipelinestage-type), [`PipelineStagesLabels`](#pipelin
 | --- | --- | --- | --- |
 | `id` | `string` | **required** | Stable key of the stage. |
 | `label` | `ReactNode` | **required** | Name of the stage ("Qualified"). A string also names it in the conversion read aloud. |
-| `count` | `number` | **required** | |
+| `count` | `number` | **required** | How many are in the stage. The conversion rates are worked out from the counts. |
 | `amount` | `ReactNode` | – | Value of the stage, written by the host ("$842k"). |
 | `intent` | `'brand'`, `'info'`, `'success'`, `'warning'`, `'danger'` | – | A colored dot before the label. None by default. |
 
@@ -779,7 +779,7 @@ import { RelativeTime } from '@sckyzo/cosmos-react';
 | `timeZone` | `string` | – | IANA zone of the tooltip's full date. Default: the browser's zone. |
 | `tooltip` | `boolean` | `false` | Shows the full date and zone in a tooltip. Takes a tab stop, see `DateTime`. Default `false`. |
 | `now` | `Date \| number` | – | Freezes the component at this moment: it reads "5 minutes ago" against it and sets no timer. For stories and tests; leave it unset in an app. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the `<time>`. |
 
 Types: [`DateTimeValue`](#datetimevalue-type).
 
@@ -793,8 +793,8 @@ import { Timeline } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `items` | `TimelineItem[]` | **required** | |
-| `variant` | `'dot'`, `'avatar'`, `'stepper'`, `'card'`, `'alternating'` | `'dot'` | |
+| `items` | `TimelineItem[]` | **required** | The entries, in the order shown. |
+| `variant` | `'dot'`, `'avatar'`, `'stepper'`, `'card'`, `'alternating'` | `'dot'` | How an entry is drawn: `dot`, `avatar`, `stepper` (a 40px icon circle), `card` (no line) or `alternating` (cards on both sides of a centered line). |
 | `className` | `string` | – | Classes added to the root element. |
 
 Types: [`TimelineItem`](#timelineitem-type).
@@ -803,7 +803,7 @@ Types: [`TimelineItem`](#timelineitem-type).
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | **required** | |
+| `id` | `string` | **required** | Unique in the timeline. |
 | `title` | `ReactNode` | **required** | Label or rendered title for the entry. |
 | `description` | `ReactNode` | – | Optional secondary line under the title. |
 | `time` | `ReactNode` | – | Time label — e.g. "5m ago", "2026-05-07 14:32". |
@@ -895,7 +895,7 @@ import { TrendDelta } from '@sckyzo/cosmos-react';
 | `locale` | `string` | – | BCP 47 locale of the default digits (`'fr-FR'`: `+12,4%`). Default `LabelsProvider`'s `locale`, else `en-US`, so the figures read the same on every machine. `format` wins. |
 | `goodDirection` | `'up'`, `'down'` | `'up'` | Which way is good news. `up` (default) turns a rise green and a drop red; `down` is for a metric that should shrink (churn, latency, cost): a drop is green, with a downward arrow. |
 | `label` | `ReactNode` | – | What the change is measured against, as muted text after the pill: "vs last month". |
-| `size` | `'sm'`, `'md'` | `'md'` | |
+| `size` | `'sm'`, `'md'` | `'md'` | `sm` is 11px text, for a table or a list, `md` 12px. |
 | `labels` | `Partial<TrendDeltaLabels>` | – | The texts it writes, over `LabelsProvider`'s `trendDelta` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
 

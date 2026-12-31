@@ -21,7 +21,7 @@ import { Carousel } from '@sckyzo/cosmos-react';
 | `stopOnInteraction` | `boolean` | `true` | Pause autoplay on user interaction. Default `true`. |
 | `labels` | `Partial<CarouselLabels>` | – | The texts its controls, dots and thumbnails write, over `LabelsProvider`'s `carousel` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The parts: `Carousel.Viewport`, then `Carousel.Controls`, `Carousel.Indicators` and `Carousel.Thumbnails` as needed. |
 
 Types: [`CarouselOptions`](#carouseloptions-type), [`CarouselLabels`](#carousellabels-type).
 
@@ -29,7 +29,7 @@ Types: [`CarouselOptions`](#carouseloptions-type), [`CarouselLabels`](#carousell
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The slides: `Carousel.Slide`. |
 | `className` | `string` | – | Classes added to the root element. |
 
 ### Carousel.Slide
@@ -38,14 +38,14 @@ Types: [`CarouselOptions`](#carouseloptions-type), [`CarouselLabels`](#carousell
 | --- | --- | --- | --- |
 | `basis` | `string` | `'basis-full'` | Slide width as a Tailwind class. Default `basis-full` (one per view). |
 | `className` | `string` | – | Classes added to the root element. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The content of the slide: an image, a card. |
 
 ### Carousel.Controls
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `position` | `'inside'`, `'outside'` | `'inside'` | Place buttons. `inside` overlays them on the viewport edges; `outside` puts them above the indicators. Default `inside`. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the row of the buttons, or to each button when they are `inside`. |
 
 ### Carousel.Indicators
 
@@ -91,7 +91,7 @@ import { CarouselRoot } from '@sckyzo/cosmos-react';
 | `stopOnInteraction` | `boolean` | `true` | Pause autoplay on user interaction. Default `true`. |
 | `labels` | `Partial<CarouselLabels>` | – | The texts its controls, dots and thumbnails write, over `LabelsProvider`'s `carousel` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The parts: `Carousel.Viewport`, then `Carousel.Controls`, `Carousel.Indicators` and `Carousel.Thumbnails` as needed. |
 
 Types: [`CarouselOptions`](#carouseloptions-type), [`CarouselLabels`](#carousellabels-type).
 
@@ -105,8 +105,8 @@ import { CodeBlock } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `code` | `string` | **required** | |
-| `language` | `string` | – | |
+| `code` | `string` | **required** | The code, as text. The copy button copies it. |
+| `language` | `string` | – | The language of the code (`yaml`, `tsx`), written in the header and handed to `highlight`. |
 | `highlight` | `(code: string, language?: string) => ReactNode` | – | Turns `code` into highlighted nodes, rendered inside the block's `<code>`. Without it the code is plain text; `@sckyzo/cosmos-react/code` exports a `CodeBlock` with a Shiki highlighter plugged in, and any other highlighter can be given here. A highlighter that renders its tokens as elements keeps working with `lineNumbers`, `highlightLines`, `diff` and `variant="terminal"`. The copy button always copies the code, not the highlighted nodes. |
 | `showCopy` | `boolean` | `true` | Show the copy button (top corner at the end of the line, hover-revealed). Default `true`. |
 | `lineNumbers` | `boolean` | `false` | A line-number gutter. It is not selected and not copied. Default `false`. |
@@ -142,8 +142,8 @@ import { CodeBlock } from '@sckyzo/cosmos-react/code';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `code` | `string` | **required** | |
-| `language` | `string` | – | |
+| `code` | `string` | **required** | The code, as text. The copy button copies it. |
+| `language` | `string` | – | The language of the code (`yaml`, `tsx`), written in the header and handed to `highlight`. |
 | `highlight` | `(code: string, language?: string) => ReactNode` | – | Turns `code` into highlighted nodes, rendered inside the block's `<code>`. Without it the code is plain text; `@sckyzo/cosmos-react/code` exports a `CodeBlock` with a Shiki highlighter plugged in, and any other highlighter can be given here. A highlighter that renders its tokens as elements keeps working with `lineNumbers`, `highlightLines`, `diff` and `variant="terminal"`. The copy button always copies the code, not the highlighted nodes. |
 | `showCopy` | `boolean` | `true`\* | Show the copy button (top corner at the end of the line, hover-revealed). Default `true`. |
 | `lineNumbers` | `boolean` | `false`\* | A line-number gutter. It is not selected and not copied. Default `false`. |
@@ -170,11 +170,11 @@ import { ImageGrid } from '@sckyzo/cosmos-react';
 | --- | --- | --- | --- |
 | `layout` | `'grid'`, `'masonry'` | `'grid'` | `grid` (default) is rows of cells that share one shape. `masonry` keeps each picture's own aspect in CSS columns: the items flow down the first column, then the next, so DOM, tab and reading order agree. Give the images `width` and `height` so the columns don't rebalance as they load. |
 | `columns` | `ImageGridColumns` | `3` | Number of columns (static) or per-breakpoint object. Default 3. |
-| `gap` | `'sm'`, `'md'`, `'lg'` | `'md'` | |
+| `gap` | `'sm'`, `'md'`, `'lg'` | `'md'` | Space between the pictures: `sm` 8px, `md` 16px, `lg` 24px. |
 | `aspectRatio` | `string` | `'aspect-square'` | Tailwind aspect-* class applied to each cell. Default `aspect-square`. Ignored by `masonry`. |
 | `rounded` | `boolean` | `true` | Round each cell. Default `true`. |
 | `className` | `string` | – | Classes added to the root element. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The pictures: `ImageGrid.Item`, or anything else (an `<img>`), which gets a cell of its own. |
 
 Types: [`ImageGridColumns`](#imagegridcolumns-type).
 
@@ -187,7 +187,7 @@ Types: [`ImageGridColumns`](#imagegridcolumns-type).
 | `overlay` | `ReactNode` | – | Content over the whole tile, shown on hover and keyboard focus (an action, a count…). |
 | `href` | `string` | – | Makes the tile a link. Wins over `onClick` for the element, which is still called. |
 | `onClick` | `(event: MouseEvent<HTMLElement>) => void` | – | Makes the tile a button. |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the tile; in `masonry`, to the item that holds the tile and its caption. |
 | `ref` | `Ref<HTMLElement>` | – | The tile's element: the `<a>`, the `<button>` or the `<div>`. |
 
 ### ImageGridColumns (type)
@@ -320,15 +320,15 @@ import { MapView } from '@sckyzo/cosmos-react/map';
 | `height` | `number \| string` | `360` | Height of the map, in pixels or any CSS length. Default 360. |
 | `fit` | `boolean` | `true` | Frame the markers on the first draw, and again when the set of markers changes. Default `true`. |
 | `initialCenter` | `[ lng: number, lat: number ]` | – | The view when `fit` is off or there is no marker. Not controlled: the map owns it afterwards. |
-| `initialZoom` | `number` | – | |
+| `initialZoom` | `number` | – | The zoom that goes with `initialCenter`. Default: the one of the map style, else 0. |
 | `cluster` | `boolean` | `true` | Group the markers that are close at the current zoom into a counted circle. Default `true`. |
 | `selectedId` | `string \| null` | – | The marker whose popup is open, `null` for none. |
-| `defaultSelectedId` | `string \| null` | `null` | |
-| `onSelectedIdChange` | `(id: string \| null) => void` | – | |
+| `defaultSelectedId` | `string \| null` | `null` | The marker whose popup is open at first, when uncontrolled. None when omitted. |
+| `onSelectedIdChange` | `(id: string \| null) => void` | – | Called with the `id` of the marker picked, or `null` when its popup closes. |
 | `onViewChange` | `(view: MapViewState) => void` | – | The view after each pan or zoom, however it was triggered (pointer, keyboard, buttons). |
-| `labels` | `Partial<MapViewLabels>` | – | The texts it writes (the zoom buttons, the popup's close button…), over `LabelsProvider`'s `mapView` and the English defaults. |
+| `labels` | `Partial<MapViewLabels>` | – | The texts it writes (the zoom buttons, the popup's close button…), over `LabelsProvider`'s `mapView` and the English defaults. `unavailable` is shown in place of the map when the browser cannot draw it (no WebGL). |
 | `className` | `string` | – | Classes added to the root element. |
-| `ref` | `Ref<HTMLDivElement>` | – | |
+| `ref` | `Ref<HTMLDivElement>` | – | Ref to the root element, not to the MapLibre map. |
 
 Types: [`MapViewState`](#mapviewstate-type), [`MapViewLabels`](#mapviewlabels-type), [`MapMarker`](#mapmarker-type).
 
@@ -337,7 +337,7 @@ Types: [`MapViewState`](#mapviewstate-type), [`MapViewLabels`](#mapviewlabels-ty
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `center` | `[ lng: number, lat: number ]` | **required** | `[longitude, latitude]` of the middle of the map. |
-| `zoom` | `number` | **required** | |
+| `zoom` | `number` | **required** | MapLibre's zoom level: 0 shows the whole world, and each step up doubles the scale. |
 
 ### MapViewLabels (type)
 
@@ -387,18 +387,18 @@ import { VideoEmbed } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `src` | `string` | **required** | |
+| `src` | `string` | **required** | URL of the player's embed page, or of the file with `type="video"`. |
 | `title` | `string` | **required** | Required for a11y — title of the embedded video. |
 | `aspectRatio` | `VideoEmbedAspect` | `'16:9'` | Aspect ratio. Either a preset (`16:9`, `4:3`, `1:1`, `21:9`) or any Tailwind aspect-* class. |
 | `rounded` | `boolean` | `true` | Render with rounded corners. Default `true`. |
 | `type` | `'iframe'`, `'video'` | `'iframe'` | Embed type. `iframe` (default — YouTube, Vimeo, …) or `video` (native HTML5 file). |
-| `allow` | `string` | `'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture'` | Pass-through to the underlying element (iframe `allow`, video `muted`/`autoPlay`/`loop`/`controls`/`poster`). |
+| `allow` | `string` | `'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture'` | iframe `allow`: what the player may ask the browser for. The default lets it start on its own, play encrypted media and go picture-in-picture, among others. Only applies to `type="iframe"`. |
 | `sandbox` | `string` | `'allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox'` | iframe `sandbox` tokens. The default lets the usual players run (scripts, their own origin, fullscreen presentation, popups) and nothing else: no top-level navigation, forms or downloads. Pass `''` for the strictest sandbox. Only applies to `type="iframe"`. |
 | `referrerPolicy` | `''`, `'no-referrer'`, `'no-referrer-when-downgrade'`, `'origin'`, `'origin-when-cross-origin'`, `'same-origin'`, `'strict-origin'`, `'strict-origin-when-cross-origin'`, `'unsafe-url'` | `'strict-origin-when-cross-origin'` | iframe `referrerpolicy`. The default sends the origin only, which YouTube and Vimeo need to accept the embed. Only applies to `type="iframe"`. |
-| `muted` | `boolean` | – | |
-| `autoPlay` | `boolean` | – | |
-| `loop` | `boolean` | – | |
-| `controls` | `boolean` | `true` | |
+| `muted` | `boolean` | – | Starts without sound. Only applies to `type="video"`. |
+| `autoPlay` | `boolean` | – | Starts on its own, which browsers mostly allow for a `muted` video only. Only applies to `type="video"`. |
+| `loop` | `boolean` | – | Starts again at the end. Only applies to `type="video"`. |
+| `controls` | `boolean` | `true` | Shows the browser's controls. Only applies to `type="video"`. |
 | `poster` | `string` | – | Poster image: the native video's `poster`, and the backdrop of the `facade`. |
 | `facade` | `boolean` | `false` | Click-to-load: show the poster and a play button, and put the iframe in the page only once the button is pressed, so the page loads no third-party player (and sets none of its cookies) until the visitor asks for the video. The player then starts on its own. Default `false`: the iframe is there from the start. Only applies to `type="iframe"`. |
 | `labels` | `Partial<VideoEmbedLabels>` | – | The texts it writes (the play button's name), over `LabelsProvider`'s `videoEmbed` and the English defaults. |

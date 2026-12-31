@@ -16,10 +16,10 @@ import { Avatar } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `src` | `string` | – | |
-| `alt` | `string` | – | |
+| `src` | `string` | – | URL of the picture. The initials of `name` when omitted, or when it fails to load. |
+| `alt` | `string` | – | The accessible name, in place of `name`. |
 | `name` | `string` | – | Used to compute initials if `src` not provided or fails to load. |
-| `size` | `'2xs'`, `'xs'`, `'sm'`, `'md'`, `'lg'`, `'xl'`, `'2xl'`, `'3xl'` | `'md'` | |
+| `size` | `'2xs'`, `'xs'`, `'sm'`, `'md'`, `'lg'`, `'xl'`, `'2xl'`, `'3xl'` | `'md'` | Eight steps, `2xs` (20px) to `3xl` (96px). |
 | `shape` | `'circle'`, `'rounded'`, `'square'` | `'circle'` | The outline of the box and of the image. `circle` (default), `rounded` (8px radius) or `square` (6px radius: the corners are softened, not sharp). |
 | `ring` | `'brand'`, `'success'`, `'warning'`, `'danger'` | – | A colored ring around the avatar, set off from it by a gap in the surface color. It works over a photo as well as over initials. No ring by default. |
 | `intent` | `'neutral'`, `'brand'`, `'info'`, `'success'`, `'warning'`, `'danger'` | `'brand'` | The meaning the initials carry, as a color. `brand` (default) is the accent tint. It has no effect over an image. |
@@ -82,7 +82,7 @@ import { BackToTopFab } from '@sckyzo/cosmos-react';
 | `intent` | `'neutral'`, `'brand'` | `'brand'` | Visual intent. Default `brand` (filled brand-500). `neutral` is gray. |
 | `onActivate` | `() => void` | – | Override the click handler — defaults to `window.scrollTo({ top: 0 })`. |
 | `offset` | `number` | `24` | Distance from the viewport edges in px. Default `24`. |
-| `ariaLabel` | `string` | – | |
+| `ariaLabel` | `string` | `labels.label`\* | The name of the button. Default `labels.label`, "Back to top". |
 | `labels` | `Partial<BackToTopFabLabels>` | – | The texts it writes (the button's name), over `LabelsProvider`'s `backToTopFab` and the English defaults. |
 | `ref` | `Ref<HTMLButtonElement>` | – | Ref to the `<button>`. It is in the DOM even while faded out. |
 | `className` | `string` | – | |
@@ -112,12 +112,12 @@ import { Backdrop } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `onClick` | `() => void` | – | |
-| `zIndex` | `number` | `30` | |
+| `onClick` | `() => void` | – | Called on a click on the veil, to close what is above it. Not called once `open` is `false`. |
+| `zIndex` | `number` | `30` | Its `z-index`: give the window above it a higher one. |
 | `variant` | `'dim'`, `'blur'`, `'blur-dark'` | `'dim'` | The veil. `dim` (default) is the colour alone, with no blur, the cheapest on a large page; `blur` blurs the page by 8px under a light veil, so it stays recognisable; `blur-dark` blurs it under a dark one. The colours come from the theme, one set per theme. |
 | `open` | `boolean` | `true` | Shown while true. It fades in when it mounts, and fades out when this turns false: it stays mounted and stops taking clicks, and the component that owns it unmounts it once the fade has played. Default `true`. |
 | `className` | `string` | – | Classes added to the root element. |
-| `ref` | `Ref<HTMLDivElement>` | – | |
+| `ref` | `Ref<HTMLDivElement>` | – | Ref to the root element. |
 
 ## Badge
 
@@ -129,7 +129,7 @@ import { Badge } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The text of the badge. |
 | `intent` | `'neutral'`, `'brand'`, `'info'`, `'success'`, `'warning'`, `'danger'`, `'violet'` | `'neutral'` | Color of the badge: one of the six intents, or `violet`, a category color with no meaning of its own. Default `neutral`. |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | `sm`, `md` (default) or `lg`, the largest, for a badge that has to carry weight next to a heading. |
 | `shape` | `'pill'`, `'rounded'` | `'pill'` | Corners. `pill` (default) is fully rounded; `rounded` is a rounded rectangle (`rounded-md`), for a tag-like badge. |
@@ -191,7 +191,7 @@ import { ButtonGroup } from '@sckyzo/cosmos-react';
 | `attached` | `boolean` | `true` | Render as attached (shared border, rounded only on outer edges). Default `true`. |
 | `gap` | `string` | `'gap-2'` | Gap between buttons when `attached={false}`. Tailwind size token. Default `gap-2`. |
 | `className` | `string` | – | Classes added to the root element. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The buttons. |
 
 ## Clipboard
 
@@ -244,7 +244,7 @@ import { IconBox } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `icon` | `ElementType` | **required** | |
+| `icon` | `ElementType` | **required** | The icon: any component taking `className` (a lucide icon). |
 | `size` | `'xs'`, `'sm'`, `'md'`, `'lg'`, `'xl'`, `'2xl'`, `'3xl'` | `'md'` | Seven steps, `xs` (24px) to `3xl` (64px), `md` (32px) by default. |
 | `bg` | `string` | `'bg-gray-100 dark:bg-gray-800'` | Tailwind background classes — default neutral gray. |
 | `color` | `string` | `'text-gray-500 dark:text-gray-400'` | Tailwind text color classes — default neutral gray. |
@@ -261,9 +261,9 @@ import { Ribbon } from '@sckyzo/cosmos-react';
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `position` | `'top-start'`, `'top-end'`, `'bottom-start'`, `'bottom-end'` | `'top-end'` | Corner of the parent to anchor to. Parent must be `position: relative` (and `overflow-hidden` for `angled`). `start` and `end` follow the reading direction: under `dir="rtl"` a `top-end` ribbon sits in the top-left corner. |
-| `intent` | `'neutral'`, `'brand'`, `'success'`, `'warning'`, `'danger'` | `'brand'` | |
+| `intent` | `'neutral'`, `'brand'`, `'success'`, `'warning'`, `'danger'` | `'brand'` | Color of the ribbon, a solid fill. |
 | `shape` | `'flat'`, `'angled'`, `'pill'` | `'flat'` | `flat` = rectangle hugging the corner. `angled` = 45° diagonal banner across the corner. `pill` = fully rounded label set inside the card, 12px from the corner of its `position`. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The text of the ribbon. Short: an `angled` one is 160px long. |
 | `className` | `string` | – | Classes added to the root element. |
 
 ## SecretValue
@@ -318,7 +318,7 @@ import { SectionLabel } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The text of the label. |
 | `as` | `'p'`, `'span'`, `'h2'`, `'h3'`, `'h4'`, `'div'`, `'legend'` | `'p'` | The element. Default `p`. A label that titles a group of controls or a block of the page keeps its meaning: a heading (`h2`, `h3`, `h4`), a `legend` as the first child of a `fieldset`. |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'sm'` | The text size: `sm` 10px (default), `md` 11px or `lg` 12px. |
 | `intent` | `'neutral'`, `'brand'`, `'info'`, `'success'`, `'warning'`, `'danger'`, `'teal'`, `'violet'`, `'orange'`, `'pink'`, `'indigo'` | `'neutral'` | The color of the text: `neutral` (default) is the quiet gray of a divider. Another one marks the kind of an entry at the start of its row, a log's source or an event's type, with `as="span"`. |
@@ -367,7 +367,7 @@ import { Tag } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The text of the tag. |
 | `intent` | `'neutral'`, `'brand'`, `'info'`, `'success'`, `'warning'`, `'danger'` | `'neutral'` | Color of the tag. Default `neutral`. |
 | `size` | `'xs'`, `'sm'`, `'md'`, `'lg'`, `'xl'`, `'2xl'`, `'3xl'` | `'md'` | Seven steps, `xs` (18px high) to `3xl` (48px), `md` (26px) by default. |
 | `icon` | `ElementType` | – | Optional leading Lucide icon. |

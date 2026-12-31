@@ -16,7 +16,7 @@ import { Card } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The content: anything, or `Card.Image`, `Card.Header`, `Card.Body` and `Card.Footer`. |
 | `className` | `string` | – | Classes added to the root element. |
 | `padding` | `'none'`, `'sm'`, `'md'`, `'lg'` | `'md'` | Inner padding: `none`, `sm` (12px), `md` (16px, default) or `lg` (24px). `Card.Header`, `Card.Body` and `Card.Footer` pad themselves, so pair them with `none`. |
 | `interactive` | `boolean` | `false` | The card rises 2px with a soft shadow under the pointer, and on keyboard focus when it holds a link or a button, and shows the pointer cursor. Wrap it in your router's Link, or put one in it. |
@@ -28,21 +28,21 @@ import { Card } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The title at the start of the line, and what goes at its end. |
 | `className` | `string` | – | Classes added to the root element. |
 
 ### Card.Body
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The content of the card. |
 | `className` | `string` | – | Classes added to the root element. |
 
 ### Card.Footer
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | What goes at the end of the last line, usually the buttons. |
 | `className` | `string` | – | Classes added to the root element. |
 
 ### Card.Image
@@ -92,7 +92,7 @@ import { ContentNarrow } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The content of the column. |
 | `maxWidth` | `number` | `680` | Max width in px. Default: 680 |
 | `className` | `string` | – | Classes added to the root element. |
 
@@ -142,7 +142,7 @@ outline, put your own heading in `MediaObject.Body` instead.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | – | |
+| `children` | `ReactNode` | – | The text of the title. |
 | `className` | `string` | – | |
 
 Also takes the other props of `<h2>`.
@@ -151,7 +151,7 @@ Also takes the other props of `<h2>`.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | – | |
+| `children` | `ReactNode` | – | The text under the title. |
 | `className` | `string` | – | |
 
 Also takes the other props of `<p>`.
@@ -173,7 +173,7 @@ import { PageContainer } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The content of the page. |
 | `width` | `'narrow'`, `'default'`, `'full'` | `'default'` | Width of the page column: `narrow` (768px, a form or a profile), `default` (960px, a settings screen) or `full` (the whole content area, a dashboard). Default: `default`. |
 | `className` | `string` | – | Classes added to the root element. |
 
@@ -212,7 +212,7 @@ MetaItem — single icon+text item for the PageHeader `meta` slot.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `icon` | `React.ComponentType<{ className?: string; 'aria-hidden'?: boolean; }>` | – | Lucide icon (or any component accepting `className`). |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The text of the item. |
 
 ## ProfileHeader
 
@@ -249,8 +249,8 @@ Types: [`ProfileHeaderStat`](#profileheaderstat-type).
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` | **required** | |
-| `value` | `ReactNode` | **required** | |
+| `label` | `string` | **required** | What is counted, under the value. Unique among the `stats`. |
+| `value` | `ReactNode` | **required** | The figure, already written ("1,204"). |
 
 ## SectionCard
 
@@ -661,8 +661,8 @@ Also takes the other props of `<div>`.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `ReactNode` | **required** | |
-| `href` | `string` | **required** | |
+| `label` | `ReactNode` | **required** | The text of the link. |
+| `href` | `string` | **required** | Where the link goes. |
 
 Also takes the other props of `<a>`, except `children`.
 
@@ -704,9 +704,9 @@ import { SplitView } from '@sckyzo/cosmos-react';
 | `id` | `string` | **required** | Pane id, the value of `activePane`. Unique in the view. |
 | `label` | `string` | **required** | Accessible name of the pane (the `aria-label` of its `<section>`). |
 | `width` | `string` | – | A Tailwind width class (`w-56`, `w-80`, `w-1/3`). Without it the pane takes the remaining space. Below the breakpoint the active pane is full width whatever this says. |
-| `children` | `ReactNode` | – | |
+| `children` | `ReactNode` | – | The content of the pane. |
 | `className` | `string` | – | Classes added to the root element. |
-| `ref` | `Ref<HTMLElement>` | – | |
+| `ref` | `Ref<HTMLElement>` | – | Ref to the `<section>`. |
 
 ## Topbar
 

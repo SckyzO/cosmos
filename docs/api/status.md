@@ -21,7 +21,7 @@ import { HealthDot } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `status` | `'OK'`, `'WARN'`, `'CRIT'`, `'UNKNOWN'`, `'INFO'` | **required** | |
+| `status` | `'OK'`, `'WARN'`, `'CRIT'`, `'UNKNOWN'`, `'INFO'` | **required** | Picks the color, and the word read when there is no `label`. |
 | `size` | `'xs'`, `'sm'`, `'md'`, `'lg'` | `'md'` | `xs` 6px, `sm` 8px, `md` 10px or `lg` 12px. Default `md`. |
 | `pulse` | `boolean` | `false` | Show a pulsing animation around the dot |
 | `label` | `string` | – | Accessible name. Set, the dot is an `img` with this name (say what it stands for: "Database: critical"). Omitted, the status text is read. |
@@ -89,8 +89,8 @@ import { StatusBadge } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `status` | `'OK'`, `'WARN'`, `'CRIT'`, `'UNKNOWN'`, `'INFO'` | **required** | |
-| `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | |
+| `status` | `'OK'`, `'WARN'`, `'CRIT'`, `'UNKNOWN'`, `'INFO'` | **required** | Picks the color, the `icon` and the text. |
+| `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Size of the text: `sm` 10px, `md` 12px, `lg` 14px. |
 | `shape` | `'pill'`, `'rounded'` | `'pill'` | Corners. `pill` (default) is fully rounded; `rounded` is a rounded rectangle, as on `Badge`. |
 | `appearance` | `'light'`, `'outline'` | `'light'` | `light` (default) is the filled pill. `outline` is a lighter tint with a border of the same hue: the badge for a status that is the subject of a page or a card. |
 | `icon` | `boolean` | `false` | Draws the icon of the status before the label (a check, a warning triangle, a cross, a question mark, an info mark), so the status is not carried by color alone. The icon is decorative: the label says the status. |

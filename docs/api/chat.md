@@ -22,7 +22,7 @@ import { ChatComposer } from '@sckyzo/cosmos-react';
 | --- | --- | --- | --- |
 | `onSend` | `(text: string) => void` | **required** | Called with the trimmed text when the user sends a non-empty message. |
 | `label` | `string` | `labels.field`\* | Accessible label of the textarea. Default `labels.field`, `Message`. |
-| `disabled` | `boolean` | `false` | |
+| `disabled` | `boolean` | `false` | Disables the field and the send button. Stop still works while a reply is `generating`. |
 | `attachment` | `ReactNode` | – | Slot before the textarea, e.g. an attach-file button. |
 | `footer` | `ReactNode` | – | A line under the field and the send button, inside the same panel: an attach button, a model picker (a `Select`), a hint. Without it the composer is the single row it always was. |
 | `generating` | `boolean` | `false` | A reply is being generated: the send button becomes a Stop button (same place, size and color, a filled square), and Enter does not send. The field stays editable, so the next message can be typed meanwhile. When it turns `false` while Stop holds the focus, the focus moves to the field. |
@@ -58,9 +58,9 @@ import { ChatConversationList } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `conversations` | `ChatConversation[]` | **required** | |
+| `conversations` | `ChatConversation[]` | **required** | The conversations, in the order shown. |
 | `selectedId` | `string` | – | Id of the open conversation. |
-| `onSelect` | `(id: string) => void` | **required** | |
+| `onSelect` | `(id: string) => void` | **required** | Called with the `id` of the conversation clicked, the open one included. |
 | `label` | `string` | `labels.label`\* | Accessible name of the list. Default `labels.label`, `Conversations`. |
 | `labels` | `Partial<ChatConversationListLabels>` | – | The texts it writes, over `LabelsProvider`'s `chatConversationList` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
@@ -71,13 +71,13 @@ Types: [`ChatConversation`](#chatconversation-type), [`ChatConversationListLabel
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | **required** | |
+| `id` | `string` | **required** | Unique in the list. What `selectedId` and `onSelect` hold. |
 | `name` | `string` | **required** | Contact or group name. |
 | `lastMessage` | `string` | – | Preview of the last message, shown as plain text on one line. |
 | `time` | `string` | – | Time of the last message, e.g. `10:42` or `Mon`. |
 | `unread` | `number` | – | Unread messages. Hidden when `0` or unset. |
-| `presence` | `'online'`, `'away'`, `'offline'` | – | |
-| `avatarSrc` | `string` | – | |
+| `presence` | `'online'`, `'away'`, `'offline'` | – | A dot on the picture, green, amber or gray, and a word after the name for a screen reader. None when omitted. |
+| `avatarSrc` | `string` | – | URL of the picture. The initials of `name` when omitted, or when it fails to load. |
 | `avatar` | `ReactNode` | – | Drawn in place of the `Avatar` that `name` and `avatarSrc` make: an `AvatarGroup` or an `IconBox` for a group conversation. It sits in a 40px-high slot, centered, and a node wider than 40px pushes the text along. The `presence` dot still marks its end corner. Hidden from assistive technology, as the picture of the conversation: the row is named by `name`, so a stack of members does not turn into a long list of names to read. |
 
 ### ChatConversationListLabels (type)
@@ -215,7 +215,7 @@ import { ChatSources } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `sources` | `ChatSource[]` | **required** | |
+| `sources` | `ChatSource[]` | **required** | The sources, in the order of their numbers. With none, nothing is drawn. |
 | `label` | `string` | `labels.label`\* | Visible caption of the list, and its accessible name. Default `labels.label`, `Sources`. |
 | `labels` | `Partial<ChatSourcesLabels>` | – | The texts it writes, over `LabelsProvider`'s `chatSources` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
@@ -315,7 +315,7 @@ import { ChatToolCall } from '@sckyzo/cosmos-react';
 | `output` | `ReactNode` | – | What the tool returned: shown under "Output" when open. |
 | `open` | `boolean` | – | Open state, when controlled. |
 | `defaultOpen` | `boolean` | `false` | Initial open state, when uncontrolled. Default `false`. |
-| `onOpenChange` | `(open: boolean) => void` | – | |
+| `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
 | `labels` | `Partial<ChatToolCallLabels>` | – | The texts it writes, over `LabelsProvider`'s `chatToolCall` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
 
@@ -379,14 +379,14 @@ import { Chatbot } from '@sckyzo/cosmos-react';
 | `onSend` | `(text: string) => void` | **required** | Called with the text the user sends, or the suggested reply they pick. |
 | `open` | `boolean` | – | Open state, when controlled. |
 | `defaultOpen` | `boolean` | `false` | Initial open state, when uncontrolled. Default `false`. |
-| `onOpenChange` | `(open: boolean) => void` | – | |
+| `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
 | `title` | `string` | `labels.title`\* | Name of the bot, shown in the panel header. Default `labels.title`, `Assistant`. |
 | `subtitle` | `string` | – | Line under the title, e.g. `Replies in a few seconds`. |
 | `userName` | `string` | `labels.you`\* | Name read before the user's messages. Default `labels.you`, `You`. |
 | `typing` | `boolean` | `false` | The bot is composing a reply: shows the typing indicator. |
 | `suggestions` | `string[]` | – | Suggested replies shown as chips above the composer. |
 | `error` | `string` | – | Error shown above the composer, with a Retry button when `onRetry` is set. |
-| `onRetry` | `() => void` | – | |
+| `onRetry` | `() => void` | – | Called by the Retry button next to `error`, which is only there when this is given. |
 | `unreadCount` | `number` | `0` | Unread messages, shown as a badge on the launcher while the panel is closed. |
 | `labels` | `Partial<ChatbotLabels>` | – | The texts the panel writes itself (the launcher, the close and retry buttons, the name of the log), over `LabelsProvider`'s `chatbot` and the English defaults. The composer, the suggestions and the thread inside it read their own keys (`chatComposer`, `chatSuggestions`, `chatThread`). |
 
@@ -396,10 +396,10 @@ Types: [`ChatbotMessage`](#chatbotmessage-type), [`ChatbotLabels`](#chatbotlabel
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | **required** | |
+| `id` | `string` | **required** | Unique in the conversation. |
 | `role` | `'user'`, `'bot'` | **required** | `user` messages sit on the right, `bot` ones on the left. |
 | `text` | `string` | **required** | Rendered as text, never HTML. |
-| `time` | `string` | – | |
+| `time` | `string` | – | When it was sent, already written ("10:42"), next to the message. None when omitted. |
 | `status` | `'sending'`, `'sent'`, `'delivered'`, `'read'`, `'failed'` | – | Delivery state of a user message. |
 | `streaming` | `boolean` | – | The bot reply is still arriving in chunks: shows a caret. |
 

@@ -14,6 +14,7 @@ export type OutcomeListItem = {
   id: string;
   /** What the action ran on: a server, a user, a file. */
   name: ReactNode;
+  /** Where the item is: its mark, and the word a screen reader hears. */
   status: OutcomeStatus;
   /** The state a screen reader hears, in place of the status's own word: "Skipped" on a `done` row. */
   statusLabel?: string;

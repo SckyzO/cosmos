@@ -6,7 +6,10 @@ import { createContext, type ComponentPropsWithRef, type ComponentType } from 'r
  * `data-*` attributes, and `onClick`, `id`, `title`, `tabIndex`, `rel`, `target`… when the
  * component sets them. Pass them on to the element you render.
  */
-export type LinkComponentProps = ComponentPropsWithRef<'a'> & { href: string };
+export type LinkComponentProps = ComponentPropsWithRef<'a'> & {
+  /** Where the link goes, as the app gave it. */
+  href: string;
+};
 
 /** A component that renders an internal link: your router's `Link`, or a thin adapter around it. */
 export type LinkComponent = ComponentType<LinkComponentProps>;

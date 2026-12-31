@@ -95,6 +95,9 @@ const Root = ({
 // ── Icon variant: same shape as Root with inset, but inset is an icon chip ──
 
 export type DividerIconProps = Omit<DividerProps, 'inset' | 'emphasis'> & {
+  /**
+   * The icon on the line, where `align` puts it: any component taking `className` (a lucide icon).
+   */
   icon: ElementType;
   /** Icon CSS class for sizing/color. Default `size-5 text-gray-400 dark:text-gray-500`. */
   iconClassName?: string;

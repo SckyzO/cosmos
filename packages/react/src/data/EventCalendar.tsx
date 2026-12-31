@@ -46,7 +46,9 @@ export type EventCalendarIntent =
   Extract<Intent, 'brand' | 'success' | 'warning' | 'danger' | 'info'> | 'violet';
 
 export type CalendarEvent = {
+  /** Unique among the events. */
   id: string;
+  /** The text of the event, in full in its tooltip. */
   title: string;
   /**
    * When the event starts. The month view uses its date and writes its time on the chip, unless
@@ -71,6 +73,7 @@ export type CalendarEvent = {
 };
 
 export type EventCalendarProps = {
+  /** The events, in any order: the calendar sorts them by start. */
   events: CalendarEvent[];
   /** What is shown: `month` (default), `week` or `day`. Set it with `onViewChange` to control it. */
   view?: CalendarView;

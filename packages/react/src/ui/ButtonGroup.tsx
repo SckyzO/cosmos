@@ -11,6 +11,7 @@ export type ButtonGroupProps = {
   /** Gap between buttons when `attached={false}`. Tailwind size token. Default `gap-2`. */
   gap?: string;
   className?: string;
+  /** The buttons. */
   children: ReactNode;
 };
 

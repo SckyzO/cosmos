@@ -27,12 +27,16 @@ export type ImageGridProps = {
   layout?: ImageGridLayout;
   /** Number of columns (static) or per-breakpoint object. Default 3. */
   columns?: ImageGridColumns;
+  /** Space between the pictures: `sm` 8px, `md` 16px, `lg` 24px. */
   gap?: ImageGridGap;
   /** Tailwind aspect-* class applied to each cell. Default `aspect-square`. Ignored by `masonry`. */
   aspectRatio?: string;
   /** Round each cell. Default `true`. */
   rounded?: boolean;
   className?: string;
+  /**
+   * The pictures: `ImageGrid.Item`, or anything else (an `<img>`), which gets a cell of its own.
+   */
   children: ReactNode;
 };
 
@@ -133,6 +137,7 @@ export type ImageGridItemProps = {
   href?: string;
   /** Makes the tile a button. */
   onClick?: (event: MouseEvent<HTMLElement>) => void;
+  /** Classes added to the tile; in `masonry`, to the item that holds the tile and its caption. */
   className?: string;
   /** The tile's element: the `<a>`, the `<button>` or the `<div>`. */
   ref?: Ref<HTMLElement>;

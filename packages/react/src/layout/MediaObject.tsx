@@ -112,7 +112,10 @@ const Title = ({
   className,
   children,
   ...rest
-}: HTMLAttributes<HTMLHeadingElement> & { children?: ReactNode }) => (
+}: HTMLAttributes<HTMLHeadingElement> & {
+  /** The text of the title. */
+  children?: ReactNode;
+}) => (
   <h4 className={clsx('text-lg font-bold text-gray-900 dark:text-white', className)} {...rest}>
     {children}
   </h4>
@@ -122,7 +125,10 @@ const Description = ({
   className,
   children,
   ...rest
-}: HTMLAttributes<HTMLParagraphElement> & { children?: ReactNode }) => (
+}: HTMLAttributes<HTMLParagraphElement> & {
+  /** The text under the title. */
+  children?: ReactNode;
+}) => (
   <p className={clsx('mt-1 text-sm text-gray-600 dark:text-gray-400', className)} {...rest}>
     {children}
   </p>

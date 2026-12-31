@@ -171,6 +171,7 @@ export type DescriptionListProps = ComponentPropsWithRef<'dl'> & {
    * keeps 6px between its rows.
    */
   divided?: boolean;
+  /** The rows: `DescriptionList.Item`. */
   children: ReactNode;
 };
 

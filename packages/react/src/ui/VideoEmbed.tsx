@@ -7,6 +7,7 @@ import { VIDEO_EMBED_LABELS, type VideoEmbedLabels } from './labels';
 export type VideoEmbedAspect = '16:9' | '4:3' | '1:1' | '21:9' | (string & {});
 
 export type VideoEmbedProps = {
+  /** URL of the player's embed page, or of the file with `type="video"`. */
   src: string;
   /** Required for a11y — title of the embedded video. */
   title: string;
@@ -16,7 +17,10 @@ export type VideoEmbedProps = {
   rounded?: boolean;
   /** Embed type. `iframe` (default — YouTube, Vimeo, …) or `video` (native HTML5 file). */
   type?: 'iframe' | 'video';
-  /** Pass-through to the underlying element (iframe `allow`, video `muted`/`autoPlay`/`loop`/`controls`/`poster`). */
+  /**
+   * iframe `allow`: what the player may ask the browser for. The default lets it start on its own,
+   * play encrypted media and go picture-in-picture, among others. Only applies to `type="iframe"`.
+   */
   allow?: string;
   /**
    * iframe `sandbox` tokens. The default lets the usual players run (scripts, their own origin,
@@ -29,9 +33,16 @@ export type VideoEmbedProps = {
    * accept the embed. Only applies to `type="iframe"`.
    */
   referrerPolicy?: HTMLAttributeReferrerPolicy;
+  /** Starts without sound. Only applies to `type="video"`. */
   muted?: boolean;
+  /**
+   * Starts on its own, which browsers mostly allow for a `muted` video only. Only applies to
+   * `type="video"`.
+   */
   autoPlay?: boolean;
+  /** Starts again at the end. Only applies to `type="video"`. */
   loop?: boolean;
+  /** Shows the browser's controls. Only applies to `type="video"`. */
   controls?: boolean;
   /** Poster image: the native video's `poster`, and the backdrop of the `facade`. */
   poster?: string;

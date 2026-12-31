@@ -18,6 +18,7 @@ export type ChatSource = {
 };
 
 export type ChatSourcesProps = {
+  /** The sources, in the order of their numbers. With none, nothing is drawn. */
   sources: ChatSource[];
   /** Visible caption of the list, and its accessible name. Default `labels.label`, `Sources`. */
   label?: string;

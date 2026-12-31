@@ -6,6 +6,7 @@ import type { Intent } from './intent';
 import { INTENT_BORDER, INTENT_TINT } from './intentSurface';
 
 export type CardProps = {
+  /** The content: anything, or `Card.Image`, `Card.Header`, `Card.Body` and `Card.Footer`. */
   children: ReactNode;
   className?: string;
   /**
@@ -95,7 +96,14 @@ const Root = ({
   </OrientationContext>
 );
 
-const Header = ({ children, className }: { children: ReactNode; className?: string }) => (
+const Header = ({
+  children,
+  className,
+}: {
+  /** The title at the start of the line, and what goes at its end. */
+  children: ReactNode;
+  className?: string;
+}) => (
   <div
     className={clsx(
       'flex items-center justify-between border-b px-4 py-3',
@@ -107,11 +115,23 @@ const Header = ({ children, className }: { children: ReactNode; className?: stri
   </div>
 );
 
-const Body = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <div className={clsx('p-4', className)}>{children}</div>
-);
+const Body = ({
+  children,
+  className,
+}: {
+  /** The content of the card. */
+  children: ReactNode;
+  className?: string;
+}) => <div className={clsx('p-4', className)}>{children}</div>;
 
-const Footer = ({ children, className }: { children: ReactNode; className?: string }) => (
+const Footer = ({
+  children,
+  className,
+}: {
+  /** What goes at the end of the last line, usually the buttons. */
+  children: ReactNode;
+  className?: string;
+}) => (
   <div
     className={clsx(
       'flex items-center justify-end gap-2 border-t px-4 py-3',

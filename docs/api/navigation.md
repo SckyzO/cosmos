@@ -25,7 +25,7 @@ import { Breadcrumb } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `items` | `BreadcrumbItem[]` | **required** | |
+| `items` | `BreadcrumbItem[]` | **required** | The trail, from the top of the site to the current page, which is the last one. |
 | `separator` | `BreadcrumbSeparator` | `'chevron'` | Visual separator between items. Default `'chevron'`. Pass any ReactNode for full custom. |
 | `homeIcon` | `boolean` | `false` | Put a Home icon on the first item (the usual page-header path). It is named "Home" for assistive technology, so a first item labelled "Home" reads twice: label it otherwise (a site name). An `icon` set on that item wins. |
 | `aria-label` | `string` | `labels.landmark`\* | Name of the navigation landmark. Default `labels.landmark`, `'Breadcrumb'`. A page that holds several breadcrumbs gives each its own, or a screen reader cannot tell them apart. |
@@ -39,7 +39,7 @@ Types: [`BreadcrumbItem`](#breadcrumbitem-type), [`BreadcrumbSeparator`](#breadc
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` | **required** | |
+| `label` | `string` | **required** | The text of the crumb. |
 | `icon` | `ComponentType<{ className?: string; }>` | – | Optional icon (lucide-react component) |
 | `href` | `string` | – | Link target — last item is rendered as plain text (no link) regardless |
 | `onClick` | `() => void` | – | Or click handler |
@@ -97,7 +97,7 @@ import { LinkProvider } from '@sckyzo/cosmos-react';
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `component` | `LinkComponent` | **required** | The component every internal link renders through, instead of `<a>`. It gets the props the `<a>` would have had (see `LinkComponentProps`), `ref` included: pass them all on. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The app, or the part of it whose links go through `component`. |
 
 Types: [`LinkComponent`](#linkcomponent-type), [`LinkComponentProps`](#linkcomponentprops-type).
 
@@ -118,7 +118,7 @@ component sets them. Pass them on to the element you render.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `href` | `string` | **required** | |
+| `href` | `string` | **required** | Where the link goes, as the app gave it. |
 
 Also takes the other props of `<a>`.
 
@@ -132,7 +132,7 @@ import { Navbar } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The parts of the bar: `Navbar.Brand`, `Navbar.Items`, `Navbar.Actions`, `Navbar.MobileMenuButton`. |
 | `theme` | `'light'`, `'dark'` | `'light'` | `light` follows the page theme (white, gray-800 in the dark themes); `dark` stays dark in every theme. Also the default theme of the parts. Default `light`. |
 | `maxWidth` | `'none'`, `'7xl'` | `'7xl'` | Constrain inner content to a max width container. Default `7xl`. |
 | `heightClassName` | `string` | `'h-16'` | Override the inner row height. Default `h-16` (64px). |
@@ -166,7 +166,7 @@ Also takes the other props of `<div>`.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `active` | `boolean` | `false` | |
+| `active` | `boolean` | `false` | Marks the link of the current page: the active look, and `aria-current="page"`. |
 | `theme` | `'light'`, `'dark'` | – | Defaults to the theme of the parent `<Navbar>`. |
 | `className` | `string` | – | |
 | `children` | `ReactNode` | – | |
@@ -189,7 +189,7 @@ Escape closes it and gives the focus back to the trigger, Tab leaves it).
 | `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
 | `align` | `'start'`, `'end'` | `'start'` | Edge of the trigger the panel lines up with. Default `start`. |
 | `width` | `string` | `w-56`\* | Tailwind width class of the panel. Default `w-56` (224px). |
-| `className` | `string` | – | |
+| `className` | `string` | – | Classes added to the trigger, not to the panel. |
 | `children` | `ReactNode` | **required** | The links: `Menu.Item` with an `href`, `Menu.Group`, `Menu.Separator`. |
 
 ### Navbar.Actions
@@ -309,7 +309,7 @@ Types: [`RecordPagerLabels`](#recordpagerlabels-type), [`RecordPagerHotkeys`](#r
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `previous` | `string` | – | A hotkey in the syntax of `HelpOverlay`'s: `'['`, `'k'`, `'mod+arrowleft'`. |
-| `next` | `string` | – | |
+| `next` | `string` | – | Same as `previous`, for Next. |
 
 ## StepMark
 
@@ -347,14 +347,14 @@ import { Stepper } from '@sckyzo/cosmos-react';
 | --- | --- | --- | --- |
 | `current` | `number` | – | Current step (0-indexed), when controlled. Steps before are `done`, equal is `active`, after are `pending`. |
 | `defaultCurrent` | `number` | `0` | First current step, when uncontrolled. Default `0`. A click on a step moves to it. |
-| `orientation` | `'horizontal'`, `'vertical'` | `'horizontal'` | |
-| `size` | `'sm'`, `'md'` | `'md'` | |
-| `variant` | `'indicators'`, `'bars'`, `'panels'` | `'indicators'` | |
-| `clickable` | `boolean` | `false` | Make steps clickable for back-navigation. |
+| `orientation` | `'horizontal'`, `'vertical'` | `'horizontal'` | Which way the steps run. Only `indicators` reads it: `bars` and `panels` are always horizontal. |
+| `size` | `'sm'`, `'md'` | `'md'` | Size of the circles: `sm` 28px, `md` 36px. Only `indicators` reads it. |
+| `variant` | `'indicators'`, `'bars'`, `'panels'` | `'indicators'` | `indicators` is numbered circles on a line, `bars` a colored bar over each step, `panels` a framed row with a chevron between two steps. |
+| `clickable` | `boolean` | `false` | Makes every step a button that moves to it, the ones ahead included. A `disabled` step stays out. |
 | `onStepClick` | `(index: number) => void` | – | Called with the index of the step clicked, the step to move to. |
 | `labels` | `Partial<StepperLabels>` | – | The texts it writes, over `LabelsProvider`'s `stepper` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The steps: `Stepper.Step`. |
 
 Types: [`StepperLabels`](#stepperlabels-type).
 
@@ -386,14 +386,14 @@ import { StepperRoot } from '@sckyzo/cosmos-react';
 | --- | --- | --- | --- |
 | `current` | `number` | – | Current step (0-indexed), when controlled. Steps before are `done`, equal is `active`, after are `pending`. |
 | `defaultCurrent` | `number` | `0` | First current step, when uncontrolled. Default `0`. A click on a step moves to it. |
-| `orientation` | `'horizontal'`, `'vertical'` | `'horizontal'` | |
-| `size` | `'sm'`, `'md'` | `'md'` | |
-| `variant` | `'indicators'`, `'bars'`, `'panels'` | `'indicators'` | |
-| `clickable` | `boolean` | `false` | Make steps clickable for back-navigation. |
+| `orientation` | `'horizontal'`, `'vertical'` | `'horizontal'` | Which way the steps run. Only `indicators` reads it: `bars` and `panels` are always horizontal. |
+| `size` | `'sm'`, `'md'` | `'md'` | Size of the circles: `sm` 28px, `md` 36px. Only `indicators` reads it. |
+| `variant` | `'indicators'`, `'bars'`, `'panels'` | `'indicators'` | `indicators` is numbered circles on a line, `bars` a colored bar over each step, `panels` a framed row with a chevron between two steps. |
+| `clickable` | `boolean` | `false` | Makes every step a button that moves to it, the ones ahead included. A `disabled` step stays out. |
 | `onStepClick` | `(index: number) => void` | – | Called with the index of the step clicked, the step to move to. |
 | `labels` | `Partial<StepperLabels>` | – | The texts it writes, over `LabelsProvider`'s `stepper` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The steps: `Stepper.Step`. |
 
 Types: [`StepperLabels`](#stepperlabels-type).
 
@@ -420,7 +420,7 @@ import { StickyScrollNav } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `sections` | `StickyScrollNavSection[]` | **required** | |
+| `sections` | `StickyScrollNavSection[]` | **required** | The sections, in the order of the page. |
 | `orientation` | `'horizontal'`, `'vertical'` | `'horizontal'` | `horizontal` (default): a row of buttons. `vertical`: a list down the side of the page, one item per line, its label wrapping. The vertical nav draws its list and nothing around it: put it in a two-column grid of your own, beside the sections. Below `lg` it is the jump select, as the row is below `sm`. |
 | `onNavigate` | `(id: string) => void` | – | Custom scroll behavior. Replaces the default, a smooth scroll that puts the top of the section just below the nav (on the nav's own top when the vertical list is beside the sections) and, from a button, the focus on the section. With it the host moves both. |
 | `topOffset` | `number` | `0` | CSS top offset (px) of the sticky nav — pass the height of any fixed header above. A jump lands the section below the nav, so below that header too. |
@@ -433,8 +433,8 @@ Types: [`StickyScrollNavSection`](#stickyscrollnavsection-type), [`StickyScrollN
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | **required** | |
-| `label` | `string` | **required** | |
+| `id` | `string` | **required** | The `id` of the section's element in the page. |
+| `label` | `string` | **required** | The name of the section in the nav. |
 
 ### StickyScrollNavLabels (type)
 
@@ -510,7 +510,7 @@ import { VerticalNavigation } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The links: `VerticalNavigation.Item`, in a `VerticalNavigation.Section` for a group with a title. |
 | `variant` | `'default'`, `'on-gray'` | `'default'` | `on-gray` draws the list on a gray surface of its own, with rounded corners and a padding. Default `default`. |
 | `labels` | `Partial<VerticalNavigationLabels>` | – | The texts it writes (the landmark's name), over `LabelsProvider`'s `verticalNavigation` and the English defaults. |
 | `ref` | `Ref<HTMLElement>` | – | |
@@ -526,7 +526,7 @@ Types: [`VerticalNavigationLabels`](#verticalnavigationlabels-type).
 | --- | --- | --- | --- |
 | `icon` | `ComponentType<{ className?: string; 'aria-hidden'?: boolean; }>` | – | Leading icon (lucide-react component). |
 | `badge` | `ReactNode` | – | Trailing badge content (count, "new", etc.). |
-| `active` | `boolean` | `false` | |
+| `active` | `boolean` | `false` | Marks the link of the current page: the active look, and `aria-current="page"`. |
 | `ref` | `Ref<HTMLAnchorElement>` | – | |
 | `className` | `string` | – | |
 | `children` | `ReactNode` | – | |
@@ -537,7 +537,7 @@ Also takes the other props of `<a>`.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `ReactNode` | **required** | Section label, rendered as a small uppercase header. |
+| `label` | `ReactNode` | **required** | The title of the group, small and gray above its links. |
 | `className` | `string` | – | |
 | `children` | `ReactNode` | – | |
 

@@ -34,6 +34,7 @@ const DensityContext = createContext<StackedListDensity>('default');
 export type StackedListDensity = 'default' | 'compact';
 
 export type StackedListProps = Omit<ComponentPropsWithRef<'ul'>, 'children' | 'title'> & {
+  /** The rows: `StackedList.Item`, and `StackedList.Header` above a group of them. */
   children: ReactNode;
   /**
    * `ol` for rows whose order counts (steps, a ranking), so that a screen reader says the list is
@@ -236,6 +237,7 @@ export type StackedListAction = {
   icon: ComponentType<{ className?: string }>;
   /** `danger` colors a destructive action (delete). Default `neutral`. */
   intent?: MenuItemIntent;
+  /** Greys the action out: it stays in view and does nothing. */
   disabled?: boolean;
   /** Runs when the action is chosen. */
   onSelect: () => void;
@@ -299,11 +301,13 @@ export type StackedListItemProps = Omit<ComponentPropsWithRef<'li'>, 'title' | '
   selected?: boolean;
   /** Controlled state of the row's checkbox. Setting it, `defaultChecked` or `onCheckedChange` adds the checkbox. */
   checked?: boolean;
+  /** Whether the checkbox is checked at first, when uncontrolled. */
   defaultChecked?: boolean;
   /** Called with the state the checkbox moves to. */
   onCheckedChange?: (checked: boolean) => void;
   /** Controlled state of the star. Setting it, `defaultStarred` or `onStarredChange` adds the star toggle. */
   starred?: boolean;
+  /** Whether the star is on at first, when uncontrolled. */
   defaultStarred?: boolean;
   /** Called with the state the star moves to. */
   onStarredChange?: (starred: boolean) => void;

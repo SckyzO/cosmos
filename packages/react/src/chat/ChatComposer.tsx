@@ -11,6 +11,7 @@ export type ChatComposerProps = {
   onSend: (text: string) => void;
   /** Accessible label of the textarea. Default `labels.field`, `Message`. */
   label?: string;
+  /** Disables the field and the send button. Stop still works while a reply is `generating`. */
   disabled?: boolean;
   /** Slot before the textarea, e.g. an attach-file button. */
   attachment?: ReactNode;

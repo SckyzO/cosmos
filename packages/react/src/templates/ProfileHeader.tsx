@@ -3,7 +3,9 @@ import type { ReactNode } from 'react';
 import { Avatar } from '../ui/Avatar';
 
 export type ProfileHeaderStat = {
+  /** What is counted, under the value. Unique among the `stats`. */
   label: string;
+  /** The figure, already written ("1,204"). */
   value: ReactNode;
 };
 

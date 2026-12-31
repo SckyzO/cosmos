@@ -3,6 +3,7 @@ import { useLabels } from '../labels/labelsContext';
 import { UNSAVED_INDICATOR_LABELS, type UnsavedIndicatorLabels } from './labels';
 
 export type UnsavedIndicatorProps = {
+  /** Whether there are changes to save. Nothing is drawn while `false`. */
   visible: boolean;
   /** The texts it writes, over `LabelsProvider`'s `unsavedIndicator` and the English defaults. */
   labels?: Partial<UnsavedIndicatorLabels>;

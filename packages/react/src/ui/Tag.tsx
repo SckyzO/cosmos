@@ -10,6 +10,7 @@ import { TAG_LABELS, type TagLabels } from './labels';
 export type TagSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
 
 export type TagProps = {
+  /** The text of the tag. */
   children: ReactNode;
   /** Color of the tag. Default `neutral`. */
   intent?: Intent;

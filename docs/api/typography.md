@@ -16,13 +16,13 @@ import { Blockquote } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
-| `variant` | `'plain'`, `'solid'`, `'icon'`, `'testimonial'` | `'plain'` | Visual treatment:<br>- `plain` (default): bare italic quote<br>- `solid`: muted background + brand-coloured border on the start edge<br>- `icon`: large quote glyph above the text<br>- `testimonial`: solid background + author block in the footer |
-| `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | |
-| `align` | `'start'`, `'center'`, `'end'` | `'start'` | |
-| `author` | `ReactNode` | – | Author / source — required when `variant="testimonial"`. |
-| `role` | `ReactNode` | – | Author's role / company. Rendered below `author`. |
-| `authorAvatar` | `string` | – | Optional avatar URL. Replaced by initials of `author` if it fails. |
+| `children` | `ReactNode` | **required** | The words quoted. No quotation mark is added. |
+| `variant` | `'plain'`, `'solid'`, `'icon'`, `'testimonial'` | `'plain'` | Visual treatment:<br>- `plain` (default): a gray border on the start edge<br>- `solid`: muted background + brand-coloured border on the start edge<br>- `icon`: large quote glyph above the text<br>- `testimonial`: solid background + author block in the footer |
+| `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Size of the text: `sm` 16px, `md` 18px, `lg` 24px. |
+| `align` | `'start'`, `'center'`, `'end'` | `'start'` | Alignment of the text, and of what the `variant` adds: the icon, the author. |
+| `author` | `ReactNode` | – | The author or the source, under the quote. Only drawn by `testimonial`. |
+| `role` | `ReactNode` | – | The author's role or company, under `author`. Only drawn by `testimonial`. |
+| `authorAvatar` | `string` | – | URL of the author's picture. Only drawn by `testimonial`; nothing takes its place if it fails. |
 | `className` | `string` | – | Classes added to the root element. |
 
 ## DescriptionList
@@ -36,7 +36,7 @@ import { DescriptionList } from '@sckyzo/cosmos-react';
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `title` | `ReactNode` | – | Optional header title (rendered above the list). |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The rows: `DescriptionList.Item`. |
 | `description` | `ReactNode` | – | Optional header description (rendered below the title). |
 | `inCard` | `boolean` | `false` | When `true`, wraps the list in a card surface with border + rounded + shadow. |
 | `striped` | `boolean` | `false` | When `true`, every other item gets a gray background. |
@@ -86,7 +86,7 @@ Also takes the other props of `<div>`.
 | --- | --- | --- | --- |
 | `align` | `'start'`, `'center'`, `'end'` | `'center'` | Position of the inset element along the line. Default `center`. |
 | `insetBg` | `string` | `'bg-white dark:bg-gray-900'` | Background color of the inset slot — must match the surrounding surface so the line appears to pass behind. Default `bg-white dark:bg-gray-900`. |
-| `icon` | `ElementType` | **required** | |
+| `icon` | `ElementType` | **required** | The icon on the line, where `align` puts it: any component taking `className` (a lucide icon). |
 | `iconClassName` | `string` | `'size-5 text-gray-400 dark:text-gray-500'` | Icon CSS class for sizing/color. Default `size-5 text-gray-400 dark:text-gray-500`. |
 | `className` | `string` | – | |
 
@@ -118,10 +118,10 @@ import { Figure } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `alt` | `string` | **required** | |
-| `src` | `string` | **required** | |
-| `caption` | `ReactNode` | – | |
-| `align` | `'start'`, `'center'`, `'end'` | `'start'` | |
+| `alt` | `string` | **required** | What the image shows, for someone who cannot see it. Empty for a decorative one. |
+| `src` | `string` | **required** | URL of the image. |
+| `caption` | `ReactNode` | – | Text under the image, centered. None when omitted. |
+| `align` | `'start'`, `'center'`, `'end'` | `'start'` | Where the figure sits in its container, once `size` makes it narrower. |
 | `size` | `'xs'`, `'sm'`, `'md'`, `'lg'`, `'xl'`, `'full'` | `'full'` | Constrain image width. `full` (default) → fills parent. |
 | `radius` | `'none'`, `'sm'`, `'md'`, `'lg'`, `'xl'`, `'full'` | `'lg'` | Image corner radius. |
 | `shadow` | `boolean` | `false` | Drop shadow under the image. |
@@ -171,8 +171,8 @@ import { Kbd } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | **required** | |
-| `size` | `'sm'`, `'md'` | `'md'` | |
+| `children` | `ReactNode` | **required** | The key as its cap reads: `K`, `Ctrl`, `⌘`. |
+| `size` | `'sm'`, `'md'` | `'md'` | Height of the key: `sm` 20px, `md` 24px. |
 | `className` | `string` | – | Classes added to the root element. |
 
 ## Link
@@ -185,7 +185,7 @@ import { Link } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | – | |
+| `children` | `ReactNode` | – | The text of the link. |
 | `variant` | `'colored'`, `'underline'`, `'opacity'`, `'opacity-hover'`, `'subtle'` | `'colored'` | Look of the link. Default `colored`: the accent, for a link that stands out of the text. `underline` is dark text with an underline, the one for a link inside a sentence. `opacity` and `opacity-hover` are body text that fades on hover: `opacity` rests at 70% and brightens, `opacity-hover` rests full and dims. `subtle` is muted gray, for a secondary link; at rest it is close to `opacity`, they differ on hover (`subtle` darkens a step, `opacity` goes to full strength). |
 | `intent` | `'brand'`, `'success'`, `'warning'`, `'danger'` | `'brand'` | Color of a `colored` link: `brand` (default, the accent), `success`, `warning` or `danger`, for a link that carries a meaning ("Retry", "Delete account"). The other variants have no color of their own, so they ignore it. |
 | `external` | `boolean` | `false` | When true, opens in a new tab with `rel="noopener noreferrer"` and renders an external icon. A `rel` you pass is added to those tokens, never replaces them. |
@@ -207,12 +207,12 @@ import { List } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `'unordered'`, `'ordered'`, `'plain'` | `'unordered'` | |
+| `variant` | `'unordered'`, `'ordered'`, `'plain'` | `'unordered'` | `unordered` draws a `marker` before each item, `ordered` its number, `plain` nothing. |
 | `marker` | `'disc'`, `'check'`, `'arrow'`, `'dot'`, `'none'` | `'disc'` | Marker style (only applies when `variant="unordered"`). Default `disc`. |
-| `spacing` | `'tight'`, `'normal'`, `'loose'` | `'normal'` | |
-| `orientation` | `'vertical'`, `'horizontal'` | `'vertical'` | |
+| `spacing` | `'tight'`, `'normal'`, `'loose'` | `'normal'` | Space between the items: 4, 8 or 12px, and 8, 16 or 24px in a `horizontal` list. |
+| `orientation` | `'vertical'`, `'horizontal'` | `'vertical'` | `horizontal` puts the items side by side, on more lines when they do not fit. |
 | `className` | `string` | – | Classes added to the root element. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The items: `List.Item`. |
 
 ### List.Item
 
@@ -221,4 +221,4 @@ import { List } from '@sckyzo/cosmos-react';
 | `icon` | `ComponentType<{ className?: string; }>` | – | Override the parent marker for this single item. |
 | `iconColor` | `string` | – | Override the icon color (Tailwind class). Default depends on the marker. |
 | `className` | `string` | – | Classes added to the root element. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The content of the item. |

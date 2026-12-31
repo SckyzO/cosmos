@@ -6,6 +6,7 @@ import type { Intent } from '../ui/intent';
 import { TIMESTAMP_CLASS } from '../ui/timestamp';
 
 export type TimelineItem = {
+  /** Unique in the timeline. */
   id: string;
   /** Label or rendered title for the entry. */
   title: ReactNode;
@@ -62,7 +63,12 @@ export type TimelineVariant =
   | 'alternating';
 
 export type TimelineProps = {
+  /** The entries, in the order shown. */
   items: TimelineItem[];
+  /**
+   * How an entry is drawn: `dot`, `avatar`, `stepper` (a 40px icon circle), `card` (no line) or
+   * `alternating` (cards on both sides of a centered line).
+   */
   variant?: TimelineVariant;
   className?: string;
 };

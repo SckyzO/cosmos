@@ -6,9 +6,13 @@ export type FigureSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full';
 export type FigureRadius = 'none' | 'sm' | 'md' | 'lg' | 'xl' | 'full';
 
 export type FigureProps = Omit<ImgHTMLAttributes<HTMLImageElement>, 'children'> & {
+  /** URL of the image. */
   src: string;
+  /** What the image shows, for someone who cannot see it. Empty for a decorative one. */
   alt: string;
+  /** Text under the image, centered. None when omitted. */
   caption?: ReactNode;
+  /** Where the figure sits in its container, once `size` makes it narrower. */
   align?: FigureAlign;
   /** Constrain image width. `full` (default) → fills parent. */
   size?: FigureSize;

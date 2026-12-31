@@ -49,6 +49,7 @@ export type GridListProps = Omit<ComponentPropsWithRef<'ul'>, 'children'> & {
   cols?: GridListCols;
   /** Gap class (Tailwind). Default `gap-6` (24px). */
   gapClassName?: string;
+  /** The cards: `GridList.Card`. */
   children: ReactNode;
 };
 

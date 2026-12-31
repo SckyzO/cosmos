@@ -33,6 +33,7 @@ export type BackToTopFabProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'o
   onActivate?: () => void;
   /** Distance from the viewport edges in px. Default `24`. */
   offset?: number;
+  /** The name of the button. Default `labels.label`, "Back to top". */
   ariaLabel?: string;
   /** The texts it writes (the button's name), over `LabelsProvider`'s `backToTopFab` and the English defaults. */
   labels?: Partial<BackToTopFabLabels>;

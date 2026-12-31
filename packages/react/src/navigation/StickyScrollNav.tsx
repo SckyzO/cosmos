@@ -8,13 +8,16 @@ import { SlidingIndicator } from '../ui/SlidingIndicator';
 import { STICKY_SCROLL_NAV_LABELS, type StickyScrollNavLabels } from './labels';
 
 export type StickyScrollNavSection = {
+  /** The `id` of the section's element in the page. */
   id: string;
+  /** The name of the section in the nav. */
   label: string;
 };
 
 export type StickyScrollNavOrientation = 'horizontal' | 'vertical';
 
 export type StickyScrollNavProps = {
+  /** The sections, in the order of the page. */
   sections: StickyScrollNavSection[];
   /**
    * `horizontal` (default): a row of buttons. `vertical`: a list down the side of the page, one

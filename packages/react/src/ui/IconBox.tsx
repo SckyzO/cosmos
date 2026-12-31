@@ -25,6 +25,7 @@ const ICON_SIZE: Record<IconBoxSize, string> = {
 };
 
 export type IconBoxProps = {
+  /** The icon: any component taking `className` (a lucide icon). */
   icon: ElementType;
   /** Seven steps, `xs` (24px) to `3xl` (64px), `md` (32px) by default. */
   size?: IconBoxSize;
