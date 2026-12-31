@@ -1,0 +1,16 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Cosmos",
+  "description": "React 19 and Tailwind 4 design system for dashboards and monitoring tools: @sckyzo/cosmos-theme (CSS tokens, themes, accents), @sckyzo/cosmos-react (components) and @sckyzo/cosmos-charts (charts drawn with Recharts).",
+  "folders": ["docs", "packages", "apps/storybook/stories"],
+  "excludeFolders": ["docs/specs"],
+  "excludeFiles": ["CHANGELOG.md", "CLAUDE.md", "THIRD_PARTY_NOTICES.md"],
+  "rules": [
+    "Point Tailwind's @source at node_modules/@sckyzo/cosmos-react/dist, relative to the CSS file: Tailwind 4 does not scan node_modules, and without that line every component renders unstyled.",
+    "Import tailwindcss first, then @sckyzo/cosmos-theme/tailwind, then @sckyzo/cosmos-theme/vars: the order is part of the setup.",
+    "Install the same version of @sckyzo/cosmos-theme, @sckyzo/cosmos-react and @sckyzo/cosmos-charts.",
+    "Set the theme with one class on <html> (sand, dark or deep-blue, none for light) and the accent with data-accent. Do not write per-theme classes on the components.",
+    "intent is the meaning, variant the structure: a destructive button is variant=\"primary\" intent=\"danger\".",
+    "Highlighted code, RichTextEditor, MapView and QrCode come from @sckyzo/cosmos-react/code, /editor, /map and /qr, each with its own optional peer dependency to install."
+  ]
+}
