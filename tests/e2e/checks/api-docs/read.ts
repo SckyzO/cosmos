@@ -10,7 +10,8 @@ import ts from 'typescript';
 // another file; the manifest of the Storybook build does not (#884). Type texts are the ones of the
 // source, not the checker's: a TypeScript update must not rewrite the pages.
 //
-// A component it can't place in a group or whose props it can't read is an error, never left out.
+// A component it can't place in a group or whose props it can't read is an error, never left out. So
+// is a type the props name and the package does not export: an app can't import it.
 
 /** The type of a prop: the values it takes, or the text of its type. */
 export type ApiTypeText = { values: string[] } | { code: string };
@@ -43,7 +44,6 @@ export type ApiProps = {
 export type ApiType = {
   name: string;
   description: string;
-  exported: boolean;
   members?: ApiProps;
   code?: string;
 };
@@ -736,7 +736,7 @@ export const readApi = (
     const declaration = symbol.declarations!.find(
       (d) => ts.isTypeAliasDeclaration(d) || ts.isInterfaceDeclaration(d)
     ) as ts.TypeAliasDeclaration | ts.InterfaceDeclaration;
-    const base = { name: symbol.name, description: docOf(symbol), exported: exported.has(symbol) };
+    const base = { name: symbol.name, description: docOf(symbol) };
     const type = checker.getDeclaredTypeOfSymbol(symbol);
     const node = ts.isTypeAliasDeclaration(declaration) ? declaration.type : undefined;
     const values = node && valuesOf([node]);
@@ -789,6 +789,12 @@ export const readApi = (
       reach([component.main, ...component.parts].flatMap((part) => part.cited)),
     ])
   );
+  const internal = [...types.keys()].filter((symbol) => !exported.has(symbol));
+  if (internal.length)
+    throw new Error(
+      `docs/api: ${internal.map(({ name }) => name).join(', ')}: named by a public prop and not ` +
+        'exported. Export it from the index of its folder, or write the type in its place.'
+    );
   /** Where a type is described: with the component of its file, else of its folder, else the first. */
   const homes = new Map<ts.Symbol, (typeof components)[number]>();
   for (const symbol of types.keys()) {

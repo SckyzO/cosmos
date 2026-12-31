@@ -126,7 +126,6 @@ const partBlocks = (part: ApiPart) => [
 const typeBlocks = (type: ApiType) => [
   `### ${typeHeading(type.name)}`,
   ...(type.description ? [prose(type.description)] : []),
-  ...(type.exported ? [] : ['The package does not export this type.']),
   ...(type.members ? propsBlocks(type.members, false) : [`\`\`\`ts\n${type.code}\n\`\`\``]),
 ];
 
