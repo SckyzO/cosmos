@@ -270,9 +270,11 @@ Welcome → Examples → Foundations → Typography → Atoms → Actions → Fo
 Adding a top-level group means updating `storySort`; the Welcome page builds its counts, its group
 cards and its component search from `index.json` (`stories/welcome/catalog.ts`), which follows it.
 
-**Props reference.** `docs/api/` is written by `make api-docs` from the TypeScript sources
-(`tests/e2e/checks/api-docs/`, described in `tests/e2e/CLAUDE.md`), one page per Storybook group:
-never edit it by hand. `api-docs.spec.ts` and `make check-quick` fail when it is behind.
+**Props reference.** After a change to a prop (its type, its default or its comment), run
+`make api-docs` and commit the pages of `docs/api/` with the change. Otherwise `make check-quick`,
+then CI (`api-docs.spec.ts`), fail and name the page that is behind. The pages are written from the
+TypeScript sources (`tests/e2e/checks/api-docs/`, described in `tests/e2e/CLAUDE.md`), one per
+Storybook group: never edit them by hand, and after a merge conflict run it again.
 
 **Counts.** A new or removed component changes the component counts of the README: run
 `make counts` (CONTRIBUTING's PR checklist). How they are counted: `apps/storybook/CLAUDE.md`.
