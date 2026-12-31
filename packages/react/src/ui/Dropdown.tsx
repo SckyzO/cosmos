@@ -8,13 +8,20 @@ import { useLabels } from '../labels/labelsContext';
 import { DROPDOWN_LABELS, type DropdownLabels } from './labels';
 
 export type DropdownOption = {
+  /** What `value` and `onChange` hold for this option. Unique in the menu. */
   value: string;
+  /** The text of the option, and of the trigger once it is picked. */
   label: string;
+  /** Icon before the label, in the menu only: the trigger keeps its own. */
   icon?: ElementType;
+  /** Keeps the option in the menu, dimmed: it can't be picked. */
   disabled?: boolean;
 };
 
-export type DropdownDivider = { divider: true };
+export type DropdownDivider = {
+  /** Draws a line between two groups of options. */
+  divider: true;
+};
 
 export type DropdownItem = DropdownOption | DropdownDivider;
 
@@ -22,18 +29,26 @@ const isDivider = (item: DropdownItem): item is DropdownDivider =>
   (item as DropdownDivider).divider === true;
 
 export type DropdownProps = {
+  /**
+   * Names the menu, and is the text of the trigger while nothing is selected, unless there is a
+   * `placeholder`.
+   */
   label?: string;
+  /** Icon at the start of the trigger, whatever the option picked. */
   icon?: ElementType;
+  /** The options, in the order shown, with a `{ divider: true }` between two groups. */
   options: DropdownItem[];
   /** Selected value, when controlled. */
   value?: string;
   /** Initial value, when uncontrolled. None selected when omitted. */
   defaultValue?: string;
+  /** Called with the `value` of the option picked, the selected one included. */
   onChange?: (value: string) => void;
   /** What the trigger says while nothing is selected. Default `label`, else `labels.placeholder`. */
   placeholder?: string;
   /** Edge of the trigger the menu lines up with: where the text starts or ends. Default `start`. */
   align?: 'start' | 'end';
+  /** Dims the trigger: the menu can't be opened from it. */
   disabled?: boolean;
   className?: string;
   /** Open state of the menu, when controlled. */

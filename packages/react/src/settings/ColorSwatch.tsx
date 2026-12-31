@@ -9,6 +9,7 @@ export type ColorSwatchProps = {
   label: string;
   /** Whether this swatch is currently selected. */
   active?: boolean;
+  /** Called when the swatch is picked, by a click or an arrow key of the picker. */
   onClick?: () => void;
   /** Roving tab stop, set by the picker's radio group. */
   tabIndex?: number;

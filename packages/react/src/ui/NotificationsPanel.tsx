@@ -53,7 +53,9 @@ const useCtx = (): Ctx => {
 export type NotificationsPanelProps = {
   /** Controlled open state. If omitted, the panel manages its own state. */
   open?: boolean;
+  /** Whether the panel is open at first, when uncontrolled. */
   defaultOpen?: boolean;
+  /** Called with the open state to move to. */
   onOpenChange?: (open: boolean) => void;
   /** Edge of the trigger the panel lines up with: where the text starts or ends. Default `end`. */
   align?: 'start' | 'end';
@@ -62,6 +64,7 @@ export type NotificationsPanelProps = {
    * `LabelsProvider`'s `notificationsPanel` and the English defaults.
    */
   labels?: Partial<NotificationsPanelLabels>;
+  /** A `NotificationsPanel.Trigger` and a `NotificationsPanel.Content`. */
   children: ReactNode;
 };
 
@@ -171,7 +174,12 @@ function NotificationsPanelTrigger({
 export type NotificationsPanelContentProps = {
   /** Tailwind width class. Default `w-96` (384px). */
   width?: string;
+  /** Classes added to the panel. */
   className?: string;
+  /**
+   * What the panel shows: a `NotificationsPanel.Header`, a `NotificationsPanel.List` or
+   * `NotificationsPanel.Empty`, a `NotificationsPanel.Footer`.
+   */
   children: ReactNode;
 };
 
@@ -205,6 +213,7 @@ const NotificationsPanelContent = ({
 // ── Header ───────────────────────────────────────────────────────────────────
 
 export type NotificationsPanelHeaderProps = {
+  /** The heading of the panel. */
   title: string;
   /**
    * Shows a "Mark all as read" button in the header, which calls this. The button is not
@@ -254,8 +263,11 @@ const NotificationsPanelHeader = ({
 // ── Counters (CRIT/WARN/INFO pills) ──────────────────────────────────────────
 
 export type NotificationsPanelCountersProps = {
+  /** Critical alerts, in a red badge. No badge at 0 or when omitted. */
   crit?: number;
+  /** Warnings, in an amber badge. No badge at 0 or when omitted. */
   warn?: number;
+  /** Notices, in a blue badge. No badge at 0 or when omitted. */
   info?: number;
 };
 
@@ -282,7 +294,12 @@ const NotificationsPanelCounters = ({ crit, warn, info }: NotificationsPanelCoun
 // ── HeaderAction (mute / settings shortcut) ──────────────────────────────────
 
 export type NotificationsPanelHeaderActionProps = ComponentPropsWithRef<'button'> & {
+  /** The icon. The button shows nothing else: name it with `aria-label`. */
   icon: ComponentType<{ className?: string }>;
+  /**
+   * Fills the button in gray, for a setting that is on, such as a muted panel. It is only a look:
+   * pass `aria-pressed` too. Default `false`.
+   */
   active?: boolean;
 };
 
@@ -317,6 +334,7 @@ export type NotificationsPanelListProps = {
   /** Optional max height. Default `max-h-96`. */
   maxHeight?: string;
   className?: string;
+  /** The `NotificationsPanel.Item`s, with a line between them. */
   children: ReactNode;
 };
 
@@ -371,6 +389,7 @@ export type NotificationsPanelEmptyProps = {
   title?: string;
   /** Default `labels.emptySubtitle`, 'All systems nominal.'. */
   subtitle?: string;
+  /** Icon above the title. */
   icon?: ComponentType<{ className?: string }>;
 };
 
@@ -396,6 +415,7 @@ const NotificationsPanelEmpty = ({
 // ── Footer ───────────────────────────────────────────────────────────────────
 
 export type NotificationsPanelFooterProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  /** The text of the button, which takes the width of the panel. */
   children: ReactNode;
   /** When true, the panel auto-closes after the footer is clicked. Default true. */
   closeOnClick?: boolean;

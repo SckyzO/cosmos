@@ -65,8 +65,19 @@ export type CustomizerSidebar = 'expanded' | 'collapsed' | 'hover' | 'compact';
  * shows as its Cosmos default.
  */
 export type CustomizerValue = CosmosAppearance & {
+  /**
+   * Where the navigation is. `applyAppearance` does not read it: the app draws its shell from it.
+   */
   layout?: CustomizerLayout;
+  /**
+   * The sidebar's mode, which the app hands to `Shell` and `Sidebar`; `applyAppearance` does not
+   * read it.
+   */
   sidebar?: CustomizerSidebar;
+  /**
+   * The width of the page, for the `container` of `Shell`: `fluid` fills the window, `boxed` stops
+   * at a maximum. `applyAppearance` does not read it.
+   */
   container?: ShellContainer;
 };
 
@@ -93,7 +104,9 @@ export type CustomizerVariant = 'segments' | 'sliders';
 
 /** A named value the host offers as a one-click starting point. */
 export type CustomizerPreset = {
+  /** Unique among the presets. */
   id: string;
+  /** The name of its card. */
   label: string;
   /** The fields it sets; the others keep the current value. */
   value: Partial<CustomizerValue>;
