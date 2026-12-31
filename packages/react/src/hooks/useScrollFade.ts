@@ -1,7 +1,9 @@
 import type { CSSProperties, RefObject } from 'react';
 import { useScrollEdges } from './useScrollEdges';
 
-const EDGE = '1.5rem';
+/** How far in from an edge the fade reaches, for what has to stay clear of it. */
+export const FADE_REM = 1.5;
+const EDGE = `${FADE_REM}rem`;
 
 /**
  * The style that fades the edges of a horizontally scrolling element, on the side that has more
