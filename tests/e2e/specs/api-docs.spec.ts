@@ -321,6 +321,9 @@ test.describe('the generator', () => {
           return <Open.Provider value><div className={root}><i /></div></Open.Provider>;
         };
         export const Wrapper = (props: PanelProps) => <Panel {...props} />;
+        export const Rest = ({ empty, ...rest }: PanelProps) => <div {...rest}>{empty}</div>;
+        export const Dropped = ({ className, ...rest }: PanelProps) =>
+          <div {...rest}><i className={className} /></div>;
         export const Joined = ({ className }: { className?: string }) =>
           <div className={\`p-4 \${className ?? ''}\`} />;
         export const Replaced = ({ className }: { className?: string }) =>
@@ -346,10 +349,10 @@ test.describe('the generator', () => {
     })['layout.md'];
     const said = (name: string) =>
       row(page?.split(`## ${name}\n`)[1].split('\n## ')[0], 'className')?.[2];
-    for (const name of ['Panel', 'Wrapper', 'Joined', 'Named'])
+    for (const name of ['Panel', 'Wrapper', 'Rest', 'Joined', 'Named'])
       expect(said(name), name).toBe('Classes added to the root element.');
     // Not on the root, or not always: a comment has to say it.
-    for (const name of ['Inner', 'Partly', 'Sometimes', 'Replaced', 'Native'])
+    for (const name of ['Inner', 'Dropped', 'Partly', 'Sometimes', 'Replaced', 'Native'])
       expect(said(name), name).toBe('');
     expect(said('Told')).toBe('Classes of the frame.');
   });

@@ -341,6 +341,8 @@ export const readApi = (
         (ts.isVariableDeclaration(parent) && isProps(parent.initializer));
       return ofProps ? declaration : undefined;
     };
+    const propNameOf = ({ propertyName, name }: ts.BindingElement) =>
+      (propertyName ?? name).getText();
     const localOf = (node: ts.Identifier) => {
       const declaration = symbolAt(node)?.valueDeclaration;
       return declaration && ts.isVariableDeclaration(declaration)
@@ -352,7 +354,7 @@ export const readApi = (
       const node = unwrap(expression);
       if (ts.isIdentifier(node)) {
         const binding = bindingOf(node);
-        if (binding) return (binding.propertyName ?? binding.name).getText() === 'className';
+        if (binding) return propNameOf(binding) === 'className';
         const local = localOf(node);
         return !!local && holdsClass(local);
       }
@@ -375,7 +377,7 @@ export const readApi = (
       const rest = ts.isIdentifier(node) ? bindingOf(node) : undefined;
       return (
         !!rest?.dotDotDotToken &&
-        !rest.parent.elements.some((e) => (e.propertyName ?? e.name).getText() === 'className')
+        !rest.parent.elements.some((e) => ts.isBindingElement(e) && propNameOf(e) === 'className')
       );
     };
     const takesClass = ({ tagName, attributes }: ts.JsxOpeningLikeElement) => {
