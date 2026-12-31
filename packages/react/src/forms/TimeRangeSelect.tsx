@@ -16,16 +16,20 @@ export type TimeRangeSelectProps = {
   value?: string;
   /** Default: the first range. It must be one of `ranges`. */
   defaultValue?: string;
+  /** Called with the `value` of the range picked. */
   onChange?: (value: string) => void;
   /**
    * Whether the data is paused, when controlled. The Pause button shows when `paused`,
    * `defaultPaused` or `onPausedChange` is given.
    */
   paused?: boolean;
+  /** Whether the data is paused at first, when uncontrolled. Default `false`. */
   defaultPaused?: boolean;
+  /** Called with the state to move to when the Pause button is pressed. */
   onPausedChange?: (paused: boolean) => void;
   /** As every field. Default `md`. */
   size?: FieldSize;
+  /** The texts it writes, over `LabelsProvider`'s `timeRangeSelect` and the English defaults. */
   labels?: Partial<TimeRangeSelectLabels>;
   className?: string;
 };

@@ -20,9 +20,11 @@ export type OtpInputProps = {
   value?: string;
   /** Initial value, when uncontrolled. Default empty. */
   defaultValue?: string;
+  /** Called with the characters typed so far, as one string, each time a cell changes. */
   onChange?: (value: string) => void;
   /** Fired when the user reaches `length` characters. */
   onComplete?: (value: string) => void;
+  /** Disables every cell. */
   disabled?: boolean;
   /** Red border on every cell. Wins over `success`. */
   error?: boolean;
@@ -35,6 +37,7 @@ export type OtpInputProps = {
   alphanumeric?: boolean;
   /** Render each filled cell as a `•` instead of the actual character. */
   mask?: boolean;
+  /** Focuses the first cell on mount, without scrolling the page to it. */
   autoFocus?: boolean;
   /** Hidden input `name` for native form submission. */
   name?: string;

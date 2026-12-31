@@ -5,10 +5,15 @@ import { useLabels } from '../labels/labelsContext';
 import { ZOOM_BAR_LABELS, type ZoomBarLabels } from './labels';
 
 export type ZoomBarProps = {
+  /** The zoom as a factor, shown as a whole percentage: `1` reads 100%. */
   zoom: number;
+  /** Called by the − button. It is never disabled: stop at your own lowest zoom. */
   onZoomOut: () => void;
+  /** Called by the + button. It is never disabled: stop at your own highest zoom. */
   onZoomIn: () => void;
+  /** Called by the button that fits the content to the view, drawn only when it is given. */
   onFit?: () => void;
+  /** Called by the reset button, drawn only when it is given. */
   onReset?: () => void;
   /**
    * Stretch the zoom group to fill its parent (`flex w-full`). Default

@@ -3,9 +3,18 @@ import { Check, X } from 'lucide-react';
 import { useLabels } from '../labels/labelsContext';
 import { PASSWORD_POLICY_LABELS, type PasswordPolicyLabels } from './labels';
 
-export type PasswordRule = { label: string; ok: boolean };
+export type PasswordRule = {
+  /** The requirement, in words: "At least 12 characters". */
+  label: string;
+  /** Whether the password meets it: a check mark, or a cross. */
+  ok: boolean;
+};
 
 export type PasswordPolicyCheckerProps = {
+  /**
+   * The rules, in the order shown, each already checked against the password:
+   * `defaultPasswordRules(password)`, or your own. An empty list shows `labels.empty`.
+   */
   rules: PasswordRule[];
   /** Title shown above the rules list. Default `labels.title`. Pass `null` to hide it. */
   title?: string | null;

@@ -7,16 +7,38 @@ import { DROPZONE_LABELS, type DropzoneLabels } from './labels';
 
 /** A file `Dropzone` turned down, and why, in the words it would have shown. */
 export type DropzoneRejection = {
+  /** The file turned down. */
   file: File;
+  /** Why, in the words of `labels`: its type, its size, or a list already full. */
   reason: string;
 };
 
 export type DropzoneProps = {
+  /**
+   * The name of the zone, above it, read before the text inside. Without it that text is the name.
+   */
   label?: string;
+  /**
+   * A line inside the zone, such as the types and the size accepted. Not drawn when `children`
+   * replaces the content.
+   */
   description?: string;
+  /**
+   * Error message under the zone, with a red border. It takes the place of the zone's own message
+   * about a file it turned down.
+   */
   error?: string;
+  /**
+   * Accepts several files, and adds the new ones to the list. Without it the zone keeps one file,
+   * and a new one replaces it.
+   */
   multiple?: boolean;
+  /**
+   * The types accepted, as in a file input: MIME types and extensions separated by commas
+   * (`image/*,.pdf`). Checked on a drop too. Any file when omitted.
+   */
   accept?: string;
+  /** Dims the zone, which then opens no file dialog, takes no drop and leaves the tab order. */
   disabled?: boolean;
   /** Called with the new list of accepted files. */
   onChange?: (files: File[]) => void;

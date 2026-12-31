@@ -63,6 +63,7 @@ export type SliderProps = {
   reference?: number;
   /** The texts it writes (the names of a range's two handles), over `LabelsProvider`'s `slider` and the English defaults. */
   labels?: Partial<SliderLabels>;
+  /** Dims the slider and its texts: the handles don't move and leave the tab order. */
   disabled?: boolean;
   className?: string;
 };
