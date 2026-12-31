@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, screen, userEvent } from 'storybook/test';
+import { expect, screen, userEvent, within } from 'storybook/test';
 import { expectGraphicContrast, inEachTheme, portalDocsParams } from '../storybook-helpers';
 import { Badge } from '../ui/Badge';
 import { Tooltip } from '../ui/Tooltip';
@@ -342,23 +342,41 @@ export const InATooltipChecks: Story = {
   },
 };
 
+// The palette color of each intent that a dark tooltip lightens.
+const ON_A_CARD = {
+  danger: '--color-red-500',
+  info: '--color-blue-500',
+  violet: '--color-category-violet',
+  pink: '--color-category-pink',
+  indigo: '--color-category-indigo',
+};
+
 /** The marks of the tooltip read on it, and those of the grid and its legend keep their colors. */
 export const InTheTooltipOfAGridChecks: Story = {
   ...InTheTooltipOfAGrid,
   tags: ['!dev', '!autodocs'],
   play: async ({ canvas, canvasElement }) => {
-    const paints = () => {
-      const marks = canvasElement.querySelectorAll('.forced-color-adjust-none');
-      return [...marks]
-        .filter((mark) => !mark.closest('[role="tooltip"]'))
-        .map((mark) => getComputedStyle(mark).backgroundColor);
-    };
-    const before = paints();
-    // Ten nodes and ten entries of the legend.
-    await expect(before).toHaveLength(20);
     await userEvent.hover(canvas.getByRole('img', { name: 'node-info, info' }));
     await expectMarksToReadOn(await screen.findByRole('tooltip'));
-    await expect(paints()).toEqual(before);
+
+    const legend = canvas.getByRole('list', { name: 'Legend' });
+    const probe = document.createElement('span');
+    canvasElement.append(probe);
+    try {
+      inEachTheme(() => {
+        for (const [intent, variable] of Object.entries(ON_A_CARD)) {
+          probe.style.backgroundColor = `var(${variable})`;
+          const color = getComputedStyle(probe).backgroundColor;
+          const node = canvas.getByRole('img', { name: `node-${intent}, ${intent}` });
+          const entry = within(legend).getByText(intent).closest('li')!;
+          for (const mark of [node.firstElementChild!, entry.firstElementChild!]) {
+            expect(getComputedStyle(mark).backgroundColor, intent).toBe(color);
+          }
+        }
+      });
+    } finally {
+      probe.remove();
+    }
   },
 };
 
