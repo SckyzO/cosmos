@@ -1,6 +1,7 @@
 // Pure helpers behind DateTime, RelativeTime, Clock and Countdown: no DOM, no timer, so
 // the formats, the relative unit and the refresh delays are tested in Node.
 
+/** A moment: a `Date`, milliseconds since the epoch, or a string `Date.parse` reads (ISO 8601). */
 export type DateTimeValue = Date | number | string;
 
 /** Presets of `DateTime`'s `format`, each a set of `Intl.DateTimeFormat` options. */

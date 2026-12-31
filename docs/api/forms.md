@@ -246,7 +246,7 @@ What a card group holds: the number as digits, the expiry as `MMYY`, the code as
 
 ### CardFieldKey (type)
 
-The package does not export this type.
+A field of the card, by its key in `CardValue`.
 
 ```ts
 type CardFieldKey = 'cvc' | 'expiry' | 'number';

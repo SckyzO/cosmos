@@ -13,7 +13,8 @@ import { CARD_FIELDS_LABELS, type CardFieldsLabels } from './labels';
 /** What a card group holds: the number as digits, the expiry as `MMYY`, the code as digits. */
 export type CardValue = { number: string; expiry: string; cvc: string };
 
-type CardFieldKey = keyof CardValue;
+/** A field of the card, by its key in `CardValue`. */
+export type CardFieldKey = keyof CardValue;
 
 const EMPTY_CARD: CardValue = { number: '', expiry: '', cvc: '' };
 

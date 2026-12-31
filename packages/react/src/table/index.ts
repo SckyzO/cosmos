@@ -1,4 +1,5 @@
 export * from './types';
+export type { ColumnVisibility } from './columnVisibility';
 export * from './DataTable';
 export { toCsv } from './csv';
 export type { DataTableFilterTabsConfig, DataTableFilterTabOption } from './DataTableFilterTabs';
