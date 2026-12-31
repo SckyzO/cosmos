@@ -7,12 +7,17 @@ export type ProgressRingSize = 'sm' | 'md' | 'lg';
 export type ProgressRingIntent = ProgressBarIntent;
 
 export type ProgressRingProps = {
+  /** How far it got, from 0 to `max`; beyond, it is held there. Not read with `indeterminate`. */
   value?: number;
+  /** What a full ring stands for. */
   max?: number;
   /** `sm` 32px, `md` 56px, `lg` 96px, or a side in pixels. Default `md`. */
   size?: ProgressRingSize | number;
   /** Stroke width in pixels. Default: about a tenth of the size. */
   thickness?: number;
+  /**
+   * Color of the arc, as `ProgressBar`'s. The one that spins with `indeterminate` is always gray.
+   */
   intent?: ProgressRingIntent;
   /**
    * The centre: a value, an icon, a label. It sits inside the progressbar, so

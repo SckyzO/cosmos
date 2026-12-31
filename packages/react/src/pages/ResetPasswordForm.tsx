@@ -10,7 +10,12 @@ import { RESET_PASSWORD_FORM_LABELS, type ResetPasswordFormLabels } from './labe
 import { ResendButton } from './ResendButton';
 
 export type ResetPasswordFormProps = {
+  /**
+   * Called with the e-mail typed when the form is sent. The confirmation shows once the app sets
+   * `sent`.
+   */
   onSubmit: (email: string) => void | Promise<void>;
+  /** Where the "Back to sign in" link goes, in both views. No link when omitted. */
   signInHref?: string;
   /**
    * Switch to the post-submit confirmation view. Default `false`. When it changes, the focus goes
@@ -20,7 +25,12 @@ export type ResetPasswordFormProps = {
   sent?: boolean;
   /** Email displayed in the `sent` view. Falls back to the form's last value. */
   sentEmail?: string;
+  /**
+   * Shows a spinner in the button and disables the field, while the request runs. In the `sent`
+   * view, the resend button.
+   */
   loading?: boolean;
+  /** What went wrong, in a banner above the field. The `sent` view does not show it. */
   error?: string;
   /** The title. Default `labels.title`. */
   title?: string;
@@ -33,7 +43,7 @@ export type ResetPasswordFormProps = {
    * view shows (the e-mail was just sent) and from each press. Default `0`: no wait. While it
    * waits the button is `aria-disabled` and keeps focus, the countdown is its description, and a
    * polite status says when a new link went out and when the wait is over. The server stays the
-   * authority: show its refusal (a 429) through `error`.
+   * authority: this view does not show `error`, so say its refusal (a 429) beside the form.
    */
   resendCooldown?: number;
   /** The texts it writes, over `LabelsProvider`'s `resetPasswordForm` and the English defaults. */

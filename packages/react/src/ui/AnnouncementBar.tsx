@@ -13,9 +13,13 @@ export type AnnouncementBarIntent = Extract<
 >;
 
 export type AnnouncementBarProps = {
+  /**
+   * The color of the bar and its icon. `brand` is a solid fill of the accent, the others a tint.
+   */
   intent?: AnnouncementBarIntent;
   /** Override the default icon for the intent. Pass `null` to hide. */
   icon?: ElementType | null;
+  /** The text of the bar. */
   message: ReactNode;
   /** Slot at the end of the line — a Link, Button, etc. */
   action?: ReactNode;
@@ -27,6 +31,7 @@ export type AnnouncementBarProps = {
   sticky?: boolean;
   /** The texts it writes (the close button), over `LabelsProvider`'s `announcementBar` and the English defaults. */
   labels?: Partial<AnnouncementBarLabels>;
+  /** Classes added to the bar itself, inside the box that `sticky` pins. */
   className?: string;
 };
 

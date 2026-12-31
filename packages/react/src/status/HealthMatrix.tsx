@@ -15,6 +15,7 @@ import { STATUS_DOT, type HealthStatus } from './types';
 
 /** What one cell of the matrix says: the status of a service in an environment, a node, a region. */
 export type HealthMatrixCell = {
+  /** The mark of the cell, and the word said with it. */
   status: HealthStatus;
   /** Why the status is what it is, shown in the cell's popover. */
   message?: string;
@@ -27,15 +28,20 @@ export type HealthMatrixCell = {
 };
 
 /** A column: an environment, a node, a region. */
-export type HealthMatrixColumn = { id: string; label: string };
-
-/**
- * A row: a service. `cells` is keyed by column id; a column with no entry is a service that does
- * not run there, drawn as an empty cell.
- */
-export type HealthMatrixRow = {
+export type HealthMatrixColumn = {
+  /** Unique among the columns: the key of its cells in each row. */
   id: string;
+  /** The header of the column, and the end of the name of its cells. */
   label: string;
+};
+
+/** A row: a service. A column with no entry in `cells` is a service that does not run there. */
+export type HealthMatrixRow = {
+  /** Unique among the rows. */
+  id: string;
+  /** The name of the row: its first cell, and the start of the name of the others. */
+  label: string;
+  /** The cells of the row, by column `id`. No entry, or `undefined`: an empty cell. */
   cells: Record<string, HealthMatrixCell | undefined>;
 };
 
@@ -43,7 +49,9 @@ export type HealthMatrixRow = {
 export type HealthMatrixMarks = 'shapes' | 'squares';
 
 export type HealthMatrixProps = {
+  /** The columns, in the order shown. */
   columns: HealthMatrixColumn[];
+  /** The rows, in the order shown. */
   rows: HealthMatrixRow[];
   /**
    * `dots` is the dense variant: one mark per cell, which carries a shape as well as a colour

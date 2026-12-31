@@ -13,7 +13,9 @@ export type ProgressBarIntent = Extract<
 export type ProgressBarLabel = 'none' | 'inside' | 'outside';
 
 type ProgressBarBaseProps = {
+  /** What a full bar stands for. */
   max?: number;
+  /** Height of the bar: `xs` 4px, `sm` 8px, `md` 12px, `lg` 20px. */
   size?: ProgressBarSize;
   /** Replace the auto-computed label (the %, or the count of `steps`) with custom content. */
   labelContent?: ReactNode;
@@ -48,6 +50,7 @@ export type ProgressBarSegment = {
 
 /** One value in one colour. */
 export type SingleProgressBarProps = ProgressBarBaseProps & {
+  /** How far it got, from 0 to `max`; beyond, it is held there. Not read with `indeterminate`. */
   value?: number;
   /**
    * Color of the fill. `brand` (default) is the accent; `info`, `success`, `warning` and `danger`

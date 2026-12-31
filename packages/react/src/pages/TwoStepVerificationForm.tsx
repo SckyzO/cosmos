@@ -19,6 +19,7 @@ export type TwoStepVerificationFormProps = {
    * trimmed: no length or format is checked, the host's server says if it is good.
    */
   onSubmit: (code: string, method: TwoStepMethod) => void | Promise<void>;
+  /** Called by the resend button of the code entry, which is only there when this is given. */
   onResend?: () => void;
   /**
    * Seconds the resend button waits before it can be pressed again, from the moment the form
@@ -37,6 +38,7 @@ export type TwoStepVerificationFormProps = {
   method?: TwoStepMethod;
   /** The entry shown first, while uncontrolled. Default `code`. */
   defaultMethod?: TwoStepMethod;
+  /** Called with the entry to move to, when the link of `backupCode` is pressed. */
   onMethodChange?: (method: TwoStepMethod) => void;
   /**
    * The texts it writes (the backup entry, the resend wait, the lines of the form), over
@@ -45,7 +47,9 @@ export type TwoStepVerificationFormProps = {
   labels?: Partial<TwoStepVerificationLabels>;
   /** Email/phone where the code was sent — shown in the description. */
   sentTo?: string;
+  /** How many characters the verification code has, one cell each. */
   length?: number;
+  /** Shows a spinner in the button and disables the entry, while the code is being checked. */
   loading?: boolean;
   /**
    * What went wrong: a banner above the cells, or under the field on the backup entry, where it
@@ -54,6 +58,7 @@ export type TwoStepVerificationFormProps = {
   error?: string;
   /** `code` only: trigger onSubmit automatically when the user fills the last cell. Default `true`. */
   autoSubmit?: boolean;
+  /** Where the "Back to sign in" link goes. No link when omitted. */
   cancelHref?: string;
   /** The title of the code entry. Default `labels.title`. */
   title?: string;

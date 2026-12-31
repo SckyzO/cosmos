@@ -44,20 +44,16 @@ Types: [`HealthCheck`](#healthcheck-type), [`HealthCheckGroup`](#healthcheckgrou
 
 One health check: a named probe and its last result.
 
-`latency` is in milliseconds. `checkedAt` is a `Date`, a timestamp in milliseconds or an
-ISO 8601 string. `output` is the raw text of the probe, shown in a code block when a row is
-expanded.
-
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | **required** | |
-| `name` | `string` | **required** | |
-| `status` | `'OK'`, `'WARN'`, `'CRIT'`, `'UNKNOWN'`, `'INFO'` | **required** | |
-| `message` | `string` | – | |
+| `id` | `string` | **required** | Unique in its group. `highlightedChecks` names a check by it. |
+| `name` | `string` | **required** | What the check is called. |
+| `status` | `'OK'`, `'WARN'`, `'CRIT'`, `'UNKNOWN'`, `'INFO'` | **required** | Its last result: its badge, and what the status of its groups is worked out from. |
+| `message` | `string` | – | What the probe answered, or why it failed, after the name. |
 | `target` | `string` | – | What the check probes: a URL, a DSN, a host. |
-| `latency` | `number` | – | |
-| `checkedAt` | `DateTimeValue` | – | |
-| `output` | `string` | – | |
+| `latency` | `number` | – | How long the probe took, in milliseconds. |
+| `checkedAt` | `DateTimeValue` | – | When it last ran: a `Date`, a timestamp in milliseconds or an ISO 8601 string. Shown as a relative time. |
+| `output` | `string` | – | The raw text of the probe, in a code block that a click on the name unfolds. Without it the name is plain text. |
 
 ### HealthCheckGroup (type)
 
@@ -67,10 +63,10 @@ of everything under it (`groupWorst`).
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | **required** | |
-| `name` | `string` | **required** | |
-| `checks` | `HealthCheck[]` | – | |
-| `groups` | `HealthCheckGroup[]` | – | |
+| `id` | `string` | **required** | Unique among the groups: two groups with one id fold together. |
+| `name` | `string` | **required** | The heading of the group. |
+| `checks` | `HealthCheck[]` | – | The checks of the group itself, above its `groups`. |
+| `groups` | `HealthCheckGroup[]` | – | The groups inside this one, one level deeper. |
 
 ### HealthCheckListLabels (type)
 
@@ -95,8 +91,8 @@ import { HealthMatrix } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `columns` | `HealthMatrixColumn[]` | **required** | |
-| `rows` | `HealthMatrixRow[]` | **required** | |
+| `columns` | `HealthMatrixColumn[]` | **required** | The columns, in the order shown. |
+| `rows` | `HealthMatrixRow[]` | **required** | The rows, in the order shown. |
 | `variant` | `'dots'`, `'pills'` | `'dots'` | `dots` is the dense variant: one mark per cell, which carries a shape as well as a colour (OK a filled circle, warning a diamond, critical a square, unknown a hollow ring, info a triangle). `pills` writes the status in each cell. Default `dots`. |
 | `marks` | `'shapes'`, `'squares'` | `'shapes'` | The marks of `dots` and of the legend. `shapes` (default) gives each status a shape of its own. `squares` draws every status as a square: OK plain, and warning, critical, unknown and info with a sign in it (–, !, ?, i), so a status still reads without its colour. |
 | `ariaLabel` | `string` | **required** | Accessible name of the grid. |
@@ -118,19 +114,18 @@ A column: an environment, a node, a region.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | **required** | |
-| `label` | `string` | **required** | |
+| `id` | `string` | **required** | Unique among the columns: the key of its cells in each row. |
+| `label` | `string` | **required** | The header of the column, and the end of the name of its cells. |
 
 ### HealthMatrixRow (type)
 
-A row: a service. `cells` is keyed by column id; a column with no entry is a service that does
-not run there, drawn as an empty cell.
+A row: a service. A column with no entry in `cells` is a service that does not run there.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | **required** | |
-| `label` | `string` | **required** | |
-| `cells` | `Record<string, HealthMatrixCell \| undefined>` | **required** | |
+| `id` | `string` | **required** | Unique among the rows. |
+| `label` | `string` | **required** | The name of the row: its first cell, and the start of the name of the others. |
+| `cells` | `Record<string, HealthMatrixCell \| undefined>` | **required** | The cells of the row, by column `id`. No entry, or `undefined`: an empty cell. |
 
 ### HealthMatrixLabels (type)
 
@@ -150,7 +145,7 @@ What one cell of the matrix says: the status of a service in an environment, a n
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `status` | `'OK'`, `'WARN'`, `'CRIT'`, `'UNKNOWN'`, `'INFO'` | **required** | |
+| `status` | `'OK'`, `'WARN'`, `'CRIT'`, `'UNKNOWN'`, `'INFO'` | **required** | The mark of the cell, and the word said with it. |
 | `message` | `string` | – | Why the status is what it is, shown in the cell's popover. |
 | `latency` | `number` | – | Milliseconds. |
 | `checkedAt` | `Date \| number \| string` | – | When the cell was last checked. |
@@ -234,16 +229,14 @@ Types: [`Beat`](#beat-type), [`UptimeLabels`](#uptimelabels-type).
 
 ### Beat (type)
 
-One check of a monitor: when it ran and what it found. `latency` is in milliseconds.
-`time` is a `Date`, a timestamp in milliseconds or an ISO 8601 string. `message` says why
-(a timeout, an HTTP status), and shows in the beat's tooltip.
+One check of a monitor: when it ran and what it found.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `time` | `DateTimeValue` | **required** | |
-| `status` | `'up'`, `'down'`, `'degraded'`, `'maintenance'`, `'pending'` | **required** | |
-| `latency` | `number` | – | |
-| `message` | `string` | – | |
+| `time` | `DateTimeValue` | **required** | When the check ran: a `Date`, a timestamp in milliseconds or an ISO 8601 string. |
+| `status` | `'up'`, `'down'`, `'degraded'`, `'maintenance'`, `'pending'` | **required** | What it found: the color and the shape of its mark. |
+| `latency` | `number` | – | How long the answer took, in milliseconds. |
+| `message` | `string` | – | Why, in the tooltip of the beat: a timeout, an HTTP status. |
 
 ### UptimeLabels (type)
 
@@ -373,7 +366,7 @@ One step of a job, as a CI tool shows it.
 | --- | --- | --- | --- |
 | `id` | `string` | **required** | Stable and unique among the steps: it keys the step and builds the links of its lines. |
 | `name` | `string` | **required** | The name of the step. Text, never HTML. |
-| `status` | `'queued'`, `'running'`, `'passed'`, `'failed'`, `'skipped'` | **required** | |
+| `status` | `'queued'`, `'running'`, `'passed'`, `'failed'`, `'skipped'` | **required** | Where the step stands: the icon before its name, which a screen reader reads as a word. |
 | `duration` | `number` | – | How long the step took, in milliseconds. The host measures it, and updates it while the step runs. |
 | `startedAt` | `DateTimeValue` | – | When the step started: the origin of the `elapsed` timestamps. Defaults to the first timestamp of the step. |
 | `lines` | `readonly (string \| JobLogLine)[]` | **required** | The output of the step, oldest first: a string is a line without a timestamp. |
@@ -388,12 +381,12 @@ type JobLogControl = 'search' | 'timestamps' | 'wrap' | 'expand' | 'download';
 
 ### JobLogLineRef (type)
 
-A line of a step: `line` counts from 1 in each step.
+A line of a step.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `step` | `string` | **required** | |
-| `line` | `number` | **required** | |
+| `step` | `string` | **required** | The `id` of the step. |
+| `line` | `number` | **required** | The number of the line, counted from 1 in each step. |
 
 ### JobLogLabels (type)
 
@@ -766,14 +759,12 @@ Types: [`UptimeThresholds`](#uptimethresholds-type), [`Beat`](#beat-type), [`Dat
 
 ### UptimeThresholds (type)
 
-The limits that colour an uptime, as shares from 0 to 1. An uptime of `good` or more is
-green, one from `warning` up to `good` is amber, one below `warning` is red. Defaults: 0.999
-(99.9 %) and 0.99 (99 %).
+The limits that colour an uptime, as shares from 0 to 1.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `good` | `number` | **required** | |
-| `warning` | `number` | **required** | |
+| `good` | `number` | **required** | The lowest uptime drawn in green. Default `0.999` (99.9%). |
+| `warning` | `number` | **required** | The lowest uptime drawn in amber: below it, red. Held to `good` at most. Default `0.99` (99%). |
 
 ## NodeGrid
 
@@ -832,9 +823,9 @@ A group of nodes with a label above it: a room, a rack, a cluster.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | **required** | |
-| `label` | `string` | **required** | |
-| `nodes` | `NodeGridNode[]` | **required** | |
+| `id` | `string` | **required** | Unique among the groups. |
+| `label` | `string` | **required** | The heading above the nodes, which names their list. |
+| `nodes` | `NodeGridNode[]` | **required** | The nodes, in the order drawn. |
 | `wide` | `boolean` | – | With `groupLayout="wrap"`, the group takes a line of its own, across the whole width: the big groups of a fleet, which the small ones should not share a line with. Without it, the group shares its line with the next ones at an equal width. No effect with `stack`. |
 
 ### HealthStatus (type)
@@ -861,9 +852,9 @@ decides the counts, `show` and the status legend.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | **required** | |
+| `id` | `string` | **required** | What the `state` of a node names. |
 | `label` | `string` | **required** | Said in a node's name and tooltip, written in the legend and the group counts. |
-| `intent` | `'neutral'`, `'info'`, `'success'`, `'warning'`, `'danger'`, `'teal'`, `'violet'`, `'orange'`, `'pink'`, `'indigo'` | **required** | |
+| `intent` | `'neutral'`, `'info'`, `'success'`, `'warning'`, `'danger'`, `'teal'`, `'violet'`, `'orange'`, `'pink'`, `'indigo'` | **required** | The color of its mark. |
 | `fill` | `'solid'`, `'hatched'`, `'half'`, `'hollow'`, `'dashed'` | `'solid'` | Default `solid`. |
 | `shape` | `'square'`, `'diamond'`, `'circle'` | `'square'` | Default `square`. `marks` does not apply to a node with a state: the state is its whole look. |
 
@@ -873,9 +864,9 @@ A dot at the centre of a node's mark, on top of its state: an error under a main
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | **required** | |
+| `id` | `string` | **required** | What the `marker` of a node names. |
 | `label` | `string` | **required** | Said after the state in a node's name: "c017, Maintenance, error under maintenance". |
-| `intent` | `'neutral'`, `'info'`, `'success'`, `'warning'`, `'danger'`, `'teal'`, `'violet'`, `'orange'`, `'pink'`, `'indigo'` | **required** | |
+| `intent` | `'neutral'`, `'info'`, `'success'`, `'warning'`, `'danger'`, `'teal'`, `'violet'`, `'orange'`, `'pink'`, `'indigo'` | **required** | The color of the dot. |
 
 ### NodeGridLabels (type)
 
@@ -895,7 +886,7 @@ the button with `onNodeSelect`.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | **required** | |
+| `id` | `string` | **required** | Unique in its group. It is what the node is called without a `label`. |
 | `status` | `'OK'`, `'WARN'`, `'CRIT'`, `'UNKNOWN'`, `'INFO'` | **required** | Decides the header counts, what `show` draws and the status legend, with or without a `state`. |
 | `label` | `string` | – | What the node is called. Default: its `id`. |
 | `detail` | `ReactNode` | – | More for the tooltip, under the status: a reason, a metric. Plain text, the tooltip is not interactive. |
@@ -999,16 +990,13 @@ Types: [`UptimeDay`](#uptimeday-type), [`UptimeThresholds`](#uptimethresholds-ty
 
 ### UptimeDay (type)
 
-One day of history. `uptime` is a share from 0 to 1 (0.9995 is 99.95 %), or `null` for a day
-with no data (the monitor did not exist yet, or was paused). `date` is a `Date`, a timestamp or
-an ISO string; a bare `YYYY-MM-DD` names that calendar day whatever the time zone of the
-reader. `incidents` is how many incidents the day had.
+One day of history.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `date` | `DateTimeValue` | **required** | |
-| `uptime` | `number \| null` | **required** | |
-| `incidents` | `number` | – | |
+| `date` | `DateTimeValue` | **required** | The day: a `Date`, a timestamp or an ISO string. A bare `YYYY-MM-DD` names that calendar day whatever the time zone of the reader. |
+| `uptime` | `number \| null` | **required** | A share from 0 to 1 (0.9995 is 99.95%), or `null` for a day with no data: the monitor did not exist yet, or was paused. |
+| `incidents` | `number` | – | How many incidents the day had, written in its tooltip. |
 
 ## UptimeStat
 

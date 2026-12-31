@@ -70,8 +70,8 @@ import { ErrorPage } from '@sckyzo/cosmos-react';
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `code` | `ReactNode` | **required** | Big numeric code displayed prominently — e.g. `404`, `500`, `503`. A string or a number is drawn by CSS, a decoration outside the accessibility tree; the heading reads it once to assistive technology. |
-| `title` | `ReactNode` | **required** | |
-| `description` | `ReactNode` | – | |
+| `title` | `ReactNode` | **required** | What happened: the `h1` of the page. |
+| `description` | `ReactNode` | – | A few words under the title. None when omitted. |
 | `illustration` | `ReactNode` | – | Optional illustration (image, SVG, or animated component) shown above the code. |
 | `actions` | `ReactNode` | – | Action buttons (typically two: primary + secondary). |
 | `className` | `string` | – | Classes added to the root element. |
@@ -98,8 +98,8 @@ import { NewPasswordForm } from '@sckyzo/cosmos-react';
 | `signInHref` | `string` | – | `form` and `expired`: where "Back to sign in" goes; `done`: where "Continue to sign in" goes. |
 | `rules` | `(password: string) => PasswordRule[]` | `defaultPasswordRules`\* | The password policy: what the rules say of a password, listed live under the field. Default `defaultPasswordRules`. The form stays closed until they all hold; a list that comes back empty shows none and asks for a non-empty password only. |
 | `strength` | `(password: string) => number` | – | Scores a password from 0 to 4 (zxcvbn's scale). Given, a `PasswordStrengthMeter` shows under the field once something is typed. Cosmos bundles no estimator: see the docs. |
-| `loading` | `boolean` | `false` | |
-| `error` | `string` | – | |
+| `loading` | `boolean` | `false` | Shows a spinner in the button and disables the fields, while the password is being saved. |
+| `error` | `string` | – | What went wrong, in a banner above the fields. The `form` view alone shows it. |
 | `title` | `string` | `labels.title`\* | The title of the form. Default `labels.title`. |
 | `description` | `string` | `labels.description`\* | The line under the title. Default `labels.description`. |
 | `labels` | `Partial<NewPasswordFormLabels>` | – | The texts it writes, over `LabelsProvider`'s `newPasswordForm` and the English defaults. |
@@ -137,16 +137,16 @@ import { ResetPasswordForm } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `onSubmit` | `(email: string) => void \| Promise<void>` | **required** | |
-| `signInHref` | `string` | – | |
+| `onSubmit` | `(email: string) => void \| Promise<void>` | **required** | Called with the e-mail typed when the form is sent. The confirmation shows once the app sets `sent`. |
+| `signInHref` | `string` | – | Where the "Back to sign in" link goes, in both views. No link when omitted. |
 | `sent` | `boolean` | `false` | Switch to the post-submit confirmation view. Default `false`. When it changes, the focus goes to the heading of the new view, since the button that was pressed is gone with the old one; focus the person had moved elsewhere on the page stays there. |
 | `sentEmail` | `string` | – | Email displayed in the `sent` view. Falls back to the form's last value. |
-| `loading` | `boolean` | `false` | |
-| `error` | `string` | – | |
+| `loading` | `boolean` | `false` | Shows a spinner in the button and disables the field, while the request runs. In the `sent` view, the resend button. |
+| `error` | `string` | – | What went wrong, in a banner above the field. The `sent` view does not show it. |
 | `title` | `string` | `labels.title`\* | The title. Default `labels.title`. |
 | `description` | `string` | `labels.description`\* | The line under the title. Default `labels.description`. |
 | `onResend` | `() => void` | – | Resend handler in the `sent` view. Hidden if not provided. |
-| `resendCooldown` | `number` | `0` | Seconds the resend button waits before it can be pressed again, from the moment the `sent` view shows (the e-mail was just sent) and from each press. Default `0`: no wait. While it waits the button is `aria-disabled` and keeps focus, the countdown is its description, and a polite status says when a new link went out and when the wait is over. The server stays the authority: show its refusal (a 429) through `error`. |
+| `resendCooldown` | `number` | `0` | Seconds the resend button waits before it can be pressed again, from the moment the `sent` view shows (the e-mail was just sent) and from each press. Default `0`: no wait. While it waits the button is `aria-disabled` and keeps focus, the countdown is its description, and a polite status says when a new link went out and when the wait is over. The server stays the authority: this view does not show `error`, so say its refusal (a 429) beside the form. |
 | `labels` | `Partial<ResetPasswordFormLabels>` | – | The texts it writes, over `LabelsProvider`'s `resetPasswordForm` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
 
@@ -181,16 +181,16 @@ import { SignInForm } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `onSubmit` | `(values: SignInFormValues) => void \| Promise<void>` | **required** | |
-| `onForgotPassword` | `() => void` | – | |
+| `onSubmit` | `(values: SignInFormValues) => void \| Promise<void>` | **required** | Called with the values when the form is sent. The browser checks them first: no field left empty, an e-mail that looks like one. |
+| `onForgotPassword` | `() => void` | – | Called by the "Forgot password?" button, which is only there when this is given. |
 | `signUpHref` | `string` | – | Sign-up CTA target (router link href). Hidden if not provided. |
 | `showEmail` | `boolean` | `true` | Show the e-mail field. Default `true`. Without it, `onSubmit` gets an empty `email`. |
 | `showRemember` | `boolean` | `true` | Show the "Keep me signed in" box. Default `true`. Without it, `remember` is `false`. |
 | `title` | `string` | `labels.title`\* | The title. Default `labels.title`. |
 | `description` | `string` | `labels.description`\* | The line under the title. Default `labels.description`. |
 | `labels` | `Partial<SignInFormLabels>` | – | The texts it writes, over `LabelsProvider`'s `signInForm` and the English defaults. |
-| `loading` | `boolean` | `false` | |
-| `error` | `string` | – | |
+| `loading` | `boolean` | `false` | Shows a spinner in the button and disables the fields, while the request runs. |
+| `error` | `string` | – | What went wrong, in a banner above the fields. |
 | `extraTop` | `ReactNode` | – | Slot rendered above the form (e.g. social provider buttons). |
 | `className` | `string` | – | Classes added to the root element. |
 
@@ -200,9 +200,9 @@ Types: [`SignInFormValues`](#signinformvalues-type), [`SignInFormLabels`](#signi
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `email` | `string` | **required** | |
-| `password` | `string` | **required** | |
-| `remember` | `boolean` | **required** | |
+| `email` | `string` | **required** | The e-mail typed, `''` with `showEmail={false}`. |
+| `password` | `string` | **required** | The password typed. |
+| `remember` | `boolean` | **required** | Whether "Keep me signed in" is checked, `false` with `showRemember={false}`. |
 
 ### SignInFormLabels (type)
 
@@ -229,15 +229,15 @@ import { SignUpForm } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `onSubmit` | `(values: SignUpFormValues) => void \| Promise<void>` | **required** | |
-| `signInHref` | `string` | – | |
-| `termsHref` | `string` | `'#'` | |
-| `privacyHref` | `string` | `'#'` | |
+| `onSubmit` | `(values: SignUpFormValues) => void \| Promise<void>` | **required** | Called with the values when the form is sent: every field filled, the terms accepted and the `rules` met. |
+| `signInHref` | `string` | – | Where the "Sign in" link under the form goes. No link when omitted. |
+| `termsHref` | `string` | `'#'` | Where the link to the terms goes. Give it: the default leads nowhere. |
+| `privacyHref` | `string` | `'#'` | Where the link to the privacy policy goes. Give it: the default leads nowhere. |
 | `showPolicy` | `boolean` | `true` | Show PasswordPolicyChecker live below the password field. Default `true`. |
 | `rules` | `(password: string) => PasswordRule[]` | `defaultPasswordRules`\* | The password policy: what the rules say of a password. Default `defaultPasswordRules`. They are listed once something is typed and keep the form closed until they all hold, unless `showPolicy` is `false`. |
 | `strength` | `(password: string) => number` | – | Scores a password from 0 to 4 (zxcvbn's scale). Given, a `PasswordStrengthMeter` shows under the field once something is typed. Cosmos bundles no estimator: see the docs. |
-| `loading` | `boolean` | `false` | |
-| `error` | `string` | – | |
+| `loading` | `boolean` | `false` | Shows a spinner in the button and disables the fields, while the request runs. |
+| `error` | `string` | – | What went wrong, in a banner above the fields. |
 | `title` | `string` | `labels.title`\* | The title. Default `labels.title`. |
 | `description` | `string` | `labels.description`\* | The line under the title. Default `labels.description`. |
 | `labels` | `Partial<SignUpFormLabels>` | – | The texts it writes, over `LabelsProvider`'s `signUpForm` and the English defaults. |
@@ -250,11 +250,11 @@ Types: [`SignUpFormValues`](#signupformvalues-type), [`SignUpFormLabels`](#signu
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `firstName` | `string` | **required** | |
-| `lastName` | `string` | **required** | |
-| `email` | `string` | **required** | |
-| `password` | `string` | **required** | |
-| `agreedToTerms` | `boolean` | **required** | |
+| `firstName` | `string` | **required** | The first name typed. |
+| `lastName` | `string` | **required** | The last name typed. |
+| `email` | `string` | **required** | The e-mail typed. |
+| `password` | `string` | **required** | The password typed. |
+| `agreedToTerms` | `boolean` | **required** | Whether the terms are accepted. Always `true`: the form is not sent without it. |
 
 ### SignUpFormLabels (type)
 
@@ -286,13 +286,13 @@ import { SocialAuthButtons } from '@sckyzo/cosmos-react';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `providers` | `SocialProvider[]` | **required** | |
-| `onProviderClick` | `(provider: SocialProvider) => void` | **required** | |
+| `providers` | `SocialProvider[]` | **required** | The providers offered, one button each, in this order. Nothing is drawn for an empty list. |
+| `onProviderClick` | `(provider: SocialProvider) => void` | **required** | Called with the provider of the button clicked, to start its sign-in. |
 | `loading` | `'google'`, `'github'`, `'x'`, `'facebook'`, `'apple'`, `'microsoft'`, `null` | – | Provider currently loading (shows spinner + disables all buttons). |
-| `divider` | `boolean` | `true` | Render a "OR continue with" divider below the buttons. Default `true`. |
+| `divider` | `boolean` | `true` | Draws a divider between the buttons and the form: `labels.divider`. Default `true`. |
 | `layout` | `'stacked'`, `'grid'` | `'stacked'` | `stacked` (1 per row) or `grid` (2 cols). Default `stacked`. |
 | `labels` | `Partial<SocialAuthButtonsLabels>` | – | The texts it writes, over `LabelsProvider`'s `socialAuthButtons` and the English defaults. |
-| `position` | `'above'`, `'below'` | `'above'` | Render at the top (above divider) or below (between form & nothing). |
+| `position` | `'above'`, `'below'` | `'above'` | Where the buttons are around the form, for the side of the divider: `above` puts it under them, `below` over them. Put the component itself above or below the form. |
 | `className` | `string` | – | Classes added to the root element. |
 
 Types: [`SocialProvider`](#socialprovider-type), [`SocialAuthButtonsLabels`](#socialauthbuttonslabels-type).
@@ -321,19 +321,19 @@ import { TwoStepVerificationForm } from '@sckyzo/cosmos-react';
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `onSubmit` | `(code: string, method: TwoStepMethod) => void \| Promise<void>` | **required** | Called with the code and the method it was typed for. The `backup` code is passed as typed, trimmed: no length or format is checked, the host's server says if it is good. |
-| `onResend` | `() => void` | – | |
+| `onResend` | `() => void` | – | Called by the resend button of the code entry, which is only there when this is given. |
 | `resendCooldown` | `number` | `0` | Seconds the resend button waits before it can be pressed again, from the moment the form shows (a code was just sent) and from each press. Default `0`: no wait. While it waits the button is `aria-disabled` and keeps focus, the countdown is its description, and a polite status says when a new code went out and when the wait is over. The server stays the authority: show its refusal (a 429) through `error`. |
 | `backupCode` | `boolean` | `false` | Offer the link that switches to the backup-code entry, and back. Default `false`. |
 | `method` | `'code'`, `'backup'` | `'code'`\* | The entry shown: the verification `code` (default) or a `backup` code. Set it, with `onMethodChange`, to own it; the link asks, the host answers. |
 | `defaultMethod` | `'code'`, `'backup'` | `'code'` | The entry shown first, while uncontrolled. Default `code`. |
-| `onMethodChange` | `(method: TwoStepMethod) => void` | – | |
+| `onMethodChange` | `(method: TwoStepMethod) => void` | – | Called with the entry to move to, when the link of `backupCode` is pressed. |
 | `labels` | `Partial<TwoStepVerificationLabels>` | – | The texts it writes (the backup entry, the resend wait, the lines of the form), over `LabelsProvider`'s `twoStepVerificationForm` and the English defaults. |
 | `sentTo` | `string` | – | Email/phone where the code was sent — shown in the description. |
-| `length` | `number` | `6` | |
-| `loading` | `boolean` | `false` | |
+| `length` | `number` | `6` | How many characters the verification code has, one cell each. |
+| `loading` | `boolean` | `false` | Shows a spinner in the button and disables the entry, while the code is being checked. |
 | `error` | `string` | – | What went wrong: a banner above the cells, or under the field on the backup entry, where it should not say if the code was already used. |
 | `autoSubmit` | `boolean` | `true` | `code` only: trigger onSubmit automatically when the user fills the last cell. Default `true`. |
-| `cancelHref` | `string` | – | |
+| `cancelHref` | `string` | – | Where the "Back to sign in" link goes. No link when omitted. |
 | `title` | `string` | `labels.title`\* | The title of the code entry. Default `labels.title`. |
 | `className` | `string` | – | Classes added to the root element. |
 

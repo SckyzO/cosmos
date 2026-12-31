@@ -9,17 +9,22 @@ export type SocialProvider = 'google' | 'github' | 'x' | 'facebook' | 'apple' | 
 export type SocialAuthButtonsLayout = 'stacked' | 'grid';
 
 export type SocialAuthButtonsProps = {
+  /** The providers offered, one button each, in this order. Nothing is drawn for an empty list. */
   providers: SocialProvider[];
+  /** Called with the provider of the button clicked, to start its sign-in. */
   onProviderClick: (provider: SocialProvider) => void;
   /** Provider currently loading (shows spinner + disables all buttons). */
   loading?: SocialProvider | null;
-  /** Render a "OR continue with" divider below the buttons. Default `true`. */
+  /** Draws a divider between the buttons and the form: `labels.divider`. Default `true`. */
   divider?: boolean;
   /** `stacked` (1 per row) or `grid` (2 cols). Default `stacked`. */
   layout?: SocialAuthButtonsLayout;
   /** The texts it writes, over `LabelsProvider`'s `socialAuthButtons` and the English defaults. */
   labels?: Partial<SocialAuthButtonsLabels>;
-  /** Render at the top (above divider) or below (between form & nothing). */
+  /**
+   * Where the buttons are around the form, for the side of the divider: `above` puts it under them,
+   * `below` over them. Put the component itself above or below the form.
+   */
   position?: 'above' | 'below';
   className?: string;
 };

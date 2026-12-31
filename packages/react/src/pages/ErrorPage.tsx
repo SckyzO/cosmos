@@ -8,7 +8,9 @@ export type ErrorPageProps = {
    * the heading reads it once to assistive technology.
    */
   code: ReactNode;
+  /** What happened: the `h1` of the page. */
   title: ReactNode;
+  /** A few words under the title. None when omitted. */
   description?: ReactNode;
   /** Optional illustration (image, SVG, or animated component) shown above the code. */
   illustration?: ReactNode;

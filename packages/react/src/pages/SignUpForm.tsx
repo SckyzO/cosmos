@@ -12,17 +12,29 @@ import { SIGN_UP_FORM_LABELS, type SignUpFormLabels } from './labels';
 import { NewPasswordField } from './NewPasswordField';
 
 export type SignUpFormValues = {
+  /** The first name typed. */
   firstName: string;
+  /** The last name typed. */
   lastName: string;
+  /** The e-mail typed. */
   email: string;
+  /** The password typed. */
   password: string;
+  /** Whether the terms are accepted. Always `true`: the form is not sent without it. */
   agreedToTerms: boolean;
 };
 
 export type SignUpFormProps = {
+  /**
+   * Called with the values when the form is sent: every field filled, the terms accepted and the
+   * `rules` met.
+   */
   onSubmit: (values: SignUpFormValues) => void | Promise<void>;
+  /** Where the "Sign in" link under the form goes. No link when omitted. */
   signInHref?: string;
+  /** Where the link to the terms goes. Give it: the default leads nowhere. */
   termsHref?: string;
+  /** Where the link to the privacy policy goes. Give it: the default leads nowhere. */
   privacyHref?: string;
   /** Show PasswordPolicyChecker live below the password field. Default `true`. */
   showPolicy?: boolean;
@@ -37,7 +49,9 @@ export type SignUpFormProps = {
    * the field once something is typed. Cosmos bundles no estimator: see the docs.
    */
   strength?: (password: string) => number;
+  /** Shows a spinner in the button and disables the fields, while the request runs. */
   loading?: boolean;
+  /** What went wrong, in a banner above the fields. */
   error?: string;
   /** The title. Default `labels.title`. */
   title?: string;

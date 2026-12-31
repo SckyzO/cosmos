@@ -33,7 +33,8 @@ Types: [`StatusBadgeLabels`](#statusbadgelabels-type).
 ### StatusBadgeLabels (type)
 
 The status as a code, keyed by status code, for the text of a badge and the name of a dot:
-`OK`, `WARN`, `CRIT`, `UNKNOWN`, `INFO`. Read by `StatusBadge` and `HealthDot`.
+`OK`, `WARN`, `CRIT`, `UNKNOWN`, `INFO`. Read by `StatusBadge`, `HealthDot` and the counts of
+`NodeGrid`.
 
 ```ts
 type StatusBadgeLabels = Record<HealthStatus, string>;
