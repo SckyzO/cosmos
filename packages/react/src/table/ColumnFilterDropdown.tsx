@@ -4,10 +4,18 @@ import { useLabels } from '../labels/labelsContext';
 import { COLUMN_FILTER_DROPDOWN_LABELS, type ColumnFilterDropdownLabels } from './labels';
 
 export type ColumnFilterDropdownProps = {
+  /** The values offered, one checkbox each, in this order. */
   values: string[];
+  /** The values checked. The app holds them. */
   selected: Set<string>;
+  /**
+   * A search field above the list, which narrows it to the values that contain the text. It takes
+   * the focus.
+   */
   searchable?: boolean;
+  /** Called with the value to check or uncheck. */
   onToggle: (value: string) => void;
+  /** Called by the button that unchecks every value. It is there once one is checked. */
   onClear: () => void;
   /** The texts it writes, over `LabelsProvider`'s `columnFilterDropdown` and the English defaults. */
   labels?: Partial<ColumnFilterDropdownLabels>;

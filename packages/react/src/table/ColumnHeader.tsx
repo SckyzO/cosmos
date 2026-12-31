@@ -10,17 +10,31 @@ import { COLUMN_HEADER_LABELS, type ColumnHeaderLabels } from './labels';
 import type { DataTableDensity, SortDirection } from './types';
 
 export type ColumnHeaderProps = {
+  /** The text of the header. The filter button is named after it when it is a string. */
   label: ReactNode;
+  /** Alignment of the header: give it the one of the cells under it. */
   align?: 'start' | 'end' | 'center';
+  /** Makes the label a button that calls `onSortToggle`, with the arrow of `sortDir`. */
   sortable?: boolean;
+  /** Adds the filter button, once `filterValues` has a value. */
   filterable?: boolean;
   /** Current sort direction for this column, or null if not active. */
   sortDir?: SortDirection | null;
+  /**
+   * Called when the label of a `sortable` column is pressed. The app sorts, and gives the new
+   * `sortDir`.
+   */
   onSortToggle?: () => void;
   /** Filter popover state — values, selected set, callbacks. */
   filterValues?: string[];
+  /** The values checked, whose count is written next to the filter icon. None when omitted. */
   filterSelected?: Set<string>;
+  /**
+   * Called with the value to check or uncheck. The filter does not open without it and
+   * `onFilterClear`.
+   */
   onFilterToggle?: (v: string) => void;
+  /** Called by the button that unchecks every value. */
   onFilterClear?: () => void;
   /** Cell padding, matching the `density` of the table it heads. Default: the page's. */
   density?: DataTableDensity;
