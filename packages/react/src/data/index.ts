@@ -15,6 +15,7 @@ export * from './EventCalendar';
 export * from './IntegrationCard';
 export * from './KanbanBoard';
 export * from './DateTime';
+export type { DateTimeValue } from './time';
 export * from './RelativeTime';
 export * from './Clock';
 export * from './Countdown';

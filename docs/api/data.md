@@ -246,7 +246,7 @@ Types: [`DateTimeValue`](#datetimevalue-type), [`CountdownUnit`](#countdownunit-
 
 ### DateTimeValue (type)
 
-The package does not export this type.
+A moment: a `Date`, milliseconds since the epoch, or a string `Date.parse` reads (ISO 8601).
 
 ```ts
 type DateTimeValue = Date | number | string;
