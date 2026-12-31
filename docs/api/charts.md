@@ -327,7 +327,7 @@ import { ChartLabelsProvider } from '@sckyzo/cosmos-charts';
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `labels` | `ChartLabelsInput` | **required** | The texts the charts write, translated: `chart` for what every chart writes (the empty message, the loading name) and a key per chart for the rest (see `ChartLabels`). What is left out stays as the outer provider has it, else English. |
-| `children` | `ReactNode` | **required** | |
+| `children` | `ReactNode` | **required** | The app, or the part of it whose charts take these labels. |
 
 Types: [`ChartLabelsInput`](#chartlabelsinput-type), [`DonutChartLabels`](#donutchartlabels-type), [`FunnelChartLabels`](#funnelchartlabels-type), [`GradientRadialLabels`](#gradientradiallabels-type), [`HeatmapChartLabels`](#heatmapchartlabels-type), [`LineAreaChartLabels`](#lineareachartlabels-type), [`MixedChartLabels`](#mixedchartlabels-type), [`RadarChartLabels`](#radarchartlabels-type), [`RadialBarChartLabels`](#radialbarchartlabels-type), [`RangeBarChartLabels`](#rangebarchartlabels-type), [`RealtimeChartLabels`](#realtimechartlabels-type), [`ScatterChartLabels`](#scatterchartlabels-type), [`SemiCircleGaugeLabels`](#semicirclegaugelabels-type), [`SparklineLabels`](#sparklinelabels-type), [`SunburstChartLabels`](#sunburstchartlabels-type), [`TreemapChartLabels`](#treemapchartlabels-type), [`WaterfallChartLabels`](#waterfallchartlabels-type), [`WorldMapLabels`](#worldmaplabels-type).
 
@@ -338,7 +338,7 @@ A key or a wrapper left out keeps its English default.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `chart` | `CommonChartLabels` | – | The texts of [`BarChart`](charts.md#barchart), [`BoxPlotChart`](charts.md#boxplotchart), [`BubbleChart`](charts.md#bubblechart), [`BumpChart`](charts.md#bumpchart), [`CalendarChart`](charts.md#calendarchart), [`DonutChart`](charts.md#donutchart), [`FunnelChart`](charts.md#funnelchart), [`GradientRadial`](charts.md#gradientradial), [`HeatmapChart`](charts.md#heatmapchart), [`LineAreaChart`](charts.md#lineareachart), [`MixedChart`](charts.md#mixedchart), [`RadarChart`](charts.md#radarchart), [`RadialBarChart`](charts.md#radialbarchart), [`RangeBarChart`](charts.md#rangebarchart), [`RealtimeChart`](charts.md#realtimechart), [`ScatterChart`](charts.md#scatterchart), [`SemiCircleGauge`](charts.md#semicirclegauge), [`Sparkline`](charts.md#sparkline), [`StrokedGauge`](charts.md#strokedgauge), [`SunburstChart`](charts.md#sunburstchart), [`TreemapChart`](charts.md#treemapchart), [`WaterfallChart`](charts.md#waterfallchart) and [`WorldMap`](charts.md#worldmap). |
+| `chart` | `CommonChartLabels` | – | What every chart writes: its message with no data, its name while it loads, a gauge's name. |
 | `barChart` | `BarChartLabels` | – | The texts of [`BarChart`](charts.md#barchart). |
 | `boxPlotChart` | `BoxPlotChartLabels` | – | The texts of [`BoxPlotChart`](charts.md#boxplotchart). |
 | `bubbleChart` | `BubbleChartLabels` | – | The texts of [`BubbleChart`](charts.md#bubblechart). |
