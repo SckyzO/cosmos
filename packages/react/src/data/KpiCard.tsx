@@ -173,6 +173,29 @@ const Slot = ({
   </span>
 );
 
+// The border of a link or button card under the pointer: the color of its intent, one step stronger
+// than at rest, and the accent for a neutral card. An outline brand card already rests at that tone
+// and keeps it. A solid card is not here: it keeps its edge in its fill. For both, only the lift
+// says the card is under the pointer.
+const HOVER_BORDER: Record<Exclude<KpiCardVariant, 'solid'>, Record<KpiCardIntent, string>> = {
+  outline: {
+    neutral: 'hover:border-brand-300 dark:hover:border-brand-500/40',
+    brand: 'hover:border-brand-300 dark:hover:border-brand-500/40',
+    danger: 'hover:border-red-400 dark:hover:border-red-500/60',
+    warning: 'hover:border-amber-400 dark:hover:border-amber-500/60',
+    success: 'hover:border-green-400 dark:hover:border-green-500/60',
+    info: 'hover:border-blue-400 dark:hover:border-blue-500/60',
+  },
+  tinted: {
+    neutral: 'hover:border-brand-300 dark:hover:border-brand-500/40',
+    brand: 'hover:border-brand-300 dark:hover:border-brand-500/40',
+    danger: 'hover:border-red-300 dark:hover:border-red-500/40',
+    warning: 'hover:border-amber-300 dark:hover:border-amber-500/40',
+    success: 'hover:border-green-300 dark:hover:border-green-500/40',
+    info: 'hover:border-blue-300 dark:hover:border-blue-500/40',
+  },
+};
+
 /**
  * KpiCard — single key metric card : label, large value and, optionally, an icon, a delta
  * against a previous period and a chart. Use in dashboards as the top-row at-a-glance panel.
@@ -249,8 +272,7 @@ export const KpiCard = ({
         : ['bg-white dark:bg-gray-900', INTENT_STYLE[intent].border],
     interactive && [
       'focus-visible:focus-indicator relative cursor-pointer transition-[translate,box-shadow,border-color]',
-      // A solid card keeps its edge in its fill: only the lift says it is under the pointer.
-      !solid && 'hover:border-brand-300 dark:hover:border-brand-500/40',
+      variant !== 'solid' && HOVER_BORDER[variant][intent],
       CARD_LIFT,
     ],
     className
