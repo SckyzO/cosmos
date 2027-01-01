@@ -48,11 +48,26 @@ theme. The ring follows each avatar's `shape`, and the "+N" takes the shape of t
 it. The group is `role="group"`; the "+N" is an `img` named "N more people", or a button
 with `onOverflowClick`.
 
-```tsx
-import { AvatarGroup } from '@sckyzo/cosmos-react';
-```
+The people on a thing, the first ones shown and the rest counted in a button.
 
-Used in the example of [`Avatar`](#avatar).
+```tsx
+import { useState } from 'react';
+import { AvatarGroup } from '@sckyzo/cosmos-react';
+
+const PEOPLE = ['Ana Ruiz', 'Ben Okafor', 'Chloe Martin', 'Dan Weiss', 'Eva Lind', 'Finn Berg'];
+
+export function Assignees() {
+  const [all, setAll] = useState(false);
+  return (
+    <AvatarGroup
+      aria-label="Assignees"
+      avatars={PEOPLE.map((name) => ({ name }))}
+      max={all ? PEOPLE.length : 4}
+      onOverflowClick={() => setAll(true)}
+    />
+  );
+}
+```
 
 [Atoms/AvatarGroup in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/atoms-avatargroup--docs)
 
@@ -167,11 +182,32 @@ export function QuickPanel() {
 
 ## Badge
 
-```tsx
-import { Badge } from '@sckyzo/cosmos-react';
-```
+A short label on a thing: its state, its kind, a count. `intent` is the meaning, `appearance` how strongly it reads.
 
-Used in the example of [`ProfileHeader`](layout.md#profileheader), [`StackedList`](lists.md#stackedlist), [`Tabs`](navigation.md#tabs), [`VerticalNavigation`](navigation.md#verticalnavigation) and [`DataTable`](tables.md#datatable).
+```tsx
+import { Check } from 'lucide-react';
+import { Badge } from '@sckyzo/cosmos-react';
+
+export const HostBadges = () => (
+  <div className="flex flex-wrap items-center gap-2">
+    <Badge intent="success" icon={Check}>
+      Healthy
+    </Badge>
+    <Badge intent="warning" appearance="dot">
+      Maintenance
+    </Badge>
+    <Badge intent="danger" appearance="solid">
+      3
+    </Badge>
+    <Badge appearance="outline" shape="rounded">
+      v2.4
+    </Badge>
+    <Badge intent="brand" size="sm">
+      New
+    </Badge>
+  </div>
+);
+```
 
 [Atoms/Badge in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/atoms-badge--docs)
 
@@ -195,11 +231,41 @@ The action control. While pressed it sits 1px lower and comes back in
 push), stay still. Every component that renders a `Button` (`StatefulSaveButton`, the modals'
 actions, the forms) presses the same way.
 
-```tsx
-import { Button } from '@sckyzo/cosmos-react';
-```
+`variant` is the emphasis and `intent` the meaning: a destructive button is a danger `primary`. `icon` takes the component, not an element, and `loading` disables the button while it works.
 
-Used in the example of [`Backdrop`](#backdrop), [`ButtonGroup`](#buttongroup), [`PlanCard`](data.md#plancard), [`ErrorPage`](examples.md#errorpage), [`AlertBanner`](feedback.md#alertbanner), [`EmptyState`](feedback.md#emptystate), [`Toaster`](feedback.md#toaster), [`TooltipHelp`](feedback.md#tooltiphelp), [`ActionPanel`](forms.md#actionpanel), [`CardFields`](forms.md#cardfields), [`ProfileHeader`](layout.md#profileheader), [`Shell`](layout.md#shell), [`SplitView`](layout.md#splitview), [`Checklist`](lists.md#checklist), [`OutcomeList`](lists.md#outcomelist), [`Navbar`](navigation.md#navbar), [`Stepper`](navigation.md#stepper), [`ConfirmationModal`](overlays.md#confirmationmodal), [`Drawer`](overlays.md#drawer), [`Modal`](overlays.md#modal), [`Customizer`](settings.md#customizer) and [`Divider`](typography.md#divider).
+```tsx
+import { useState } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
+import { Button } from '@sckyzo/cosmos-react';
+
+export function HostActions({ save }: { save?: () => Promise<void> }) {
+  const [saving, setSaving] = useState(false);
+
+  const submit = async () => {
+    setSaving(true);
+    await save?.().finally(() => setSaving(false));
+  };
+
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button loading={saving} onClick={submit}>
+        Save
+      </Button>
+      <Button variant="secondary" icon={Plus}>
+        Add a host
+      </Button>
+      <Button variant="ghost">Cancel</Button>
+      <Button intent="danger" icon={Trash2}>
+        Delete
+      </Button>
+      <Button variant="secondary" shape="square" icon={Trash2} aria-label="Delete" />
+      <Button variant="soft" size="sm">
+        Small
+      </Button>
+    </div>
+  );
+}
+```
 
 [Atoms/Button in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/atoms-button--docs)
 
