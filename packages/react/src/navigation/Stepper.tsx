@@ -376,7 +376,7 @@ export type StepperProps = {
   children: ReactNode;
 };
 
-export const StepperRoot = ({
+const StepperRoot = ({
   current: currentProp,
   defaultCurrent = 0,
   orientation = 'horizontal',
