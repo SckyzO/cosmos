@@ -1073,11 +1073,14 @@ export const DataTable = <T,>({
     [rows, rowKey, selection]
   );
 
-  const activeFilters: ActiveFilter[] = Object.entries(filters).map(([key, vals]) => ({
-    key,
-    label: allColumns.find((c) => c.key === key)?.label?.toString() ?? key,
-    value: Array.from(vals).join(', '),
-  }));
+  // A filter with no value left filters nothing: it has no chip.
+  const activeFilters: ActiveFilter[] = Object.entries(filters)
+    .filter(([, vals]) => vals.size > 0)
+    .map(([key, vals]) => ({
+      key,
+      label: allColumns.find((c) => c.key === key)?.label?.toString() ?? key,
+      value: Array.from(vals).join(', '),
+    }));
 
   // The filters sheet of the cards: it closes by itself when the window grows to the table.
   const activeFilterCount = Object.values(filters).reduce((n, values) => n + values.size, 0);

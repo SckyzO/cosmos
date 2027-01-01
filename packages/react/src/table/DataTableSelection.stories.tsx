@@ -722,6 +722,26 @@ export const ClearFiltersGivesTheRowsBack: Story = {
   },
 };
 
+/** A filter with no value left filters nothing: no chip for it, and no bar when it is alone. */
+export const AnEmptyFilterHasNoChip: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: laptop,
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <Orders
+        aria-label="One empty filter"
+        filters={{ status: new Set(['Packed']), payment: new Set<string>() }}
+      />
+      <Orders aria-label="Only empty filters" filters={{ payment: new Set<string>() }} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByText('Active filters:')).toHaveLength(1);
+    await expect(canvas.getByRole('button', { name: 'Clear Status filter' })).toBeVisible();
+    await expect(canvas.queryByRole('button', { name: 'Clear Payment filter' })).toBeNull();
+  },
+};
+
 /** Rows exist and nothing hides them, or the table is empty to start with: no "Clear filters". */
 export const ClearFiltersOnlyWhenTheyHideRows: Story = {
   tags: ['!dev', '!autodocs'],
