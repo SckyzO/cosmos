@@ -5,6 +5,7 @@ import {
   CalendarChart,
   FunnelChart,
   HeatmapChart,
+  LineAreaChart,
   SunburstChart,
   TreemapChart,
   WorldMap,
@@ -136,6 +137,21 @@ export const Bar: Story = {
           onBarSelect={open}
           categories={['Mon', 'Tue', 'Wed']}
           series={[{ name: 'Deploys', data: [4, 7 + revision, 3] }]}
+        />
+      )}
+    />
+  ),
+};
+
+export const Line: Story = {
+  render: () => (
+    <Host
+      chart={({ open }) => (
+        <LineAreaChart
+          height={240}
+          onPointSelect={open}
+          categories={['Mon', 'Tue', 'Wed']}
+          series={[{ name: 'Deploys', data: [4, 7, 3] }]}
         />
       )}
     />

@@ -121,6 +121,8 @@ export type HeatmapChartLabels = {
 export type LineAreaChartLabels = {
   /** The chart's name when `ariaLabel` is not set. Default `Area chart: ${series}`. */
   name: (series: string) => string;
+  /** The name of a point, with `onPointSelect`, from its series, its category and its formatted value. Default `${series}, ${category}: ${value}`. */
+  pointName: (series: string, category: string, value: string) => string;
 };
 
 /** `MixedChart`. `series` in the name is the series names, joined with `, `. */
@@ -393,6 +395,7 @@ export const HEATMAP_CHART_LABELS: HeatmapChartLabels = {
 
 export const LINE_AREA_CHART_LABELS: LineAreaChartLabels = {
   name: (series) => `Area chart: ${series}`,
+  pointName: (series, category, value) => `${series}, ${category}: ${value}`,
 };
 
 export const MIXED_CHART_LABELS: MixedChartLabels = {

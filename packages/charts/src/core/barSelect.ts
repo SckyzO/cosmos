@@ -86,8 +86,10 @@ export const useKeptRows = <Row>(rows: Row[], keep: boolean): Row[] => {
 const same = (a: BarSelection | undefined, b: BarSelection) =>
   a?.seriesIndex === b.seriesIndex && a.categoryIndex === b.categoryIndex;
 
-type BarSelectOptions = {
-  onBarSelect: ((bar: BarSelection) => void) | undefined;
+type MarkSelectOptions = {
+  onSelect: ((bar: BarSelection) => void) | undefined;
+  /** The attribute that names a mark `series:category`: `data-bar` or `data-point`. */
+  attribute: `data-${string}`;
   bars: Bars;
   categories: number;
   /** Bars drawn rightward, their categories on the vertical axis. */
@@ -96,17 +98,18 @@ type BarSelectOptions = {
 };
 
 /**
- * Bars as buttons, when the host asks to hear about them: one Tab stop (a roving tab index),
- * arrows, Home and End between the bars, Enter, Space or a click to choose one. Without
- * `onBarSelect` it adds nothing.
+ * The marks of a chart, its bars or its points, as buttons, when the host asks to hear about them:
+ * one Tab stop (a roving tab index), arrows, Home and End between the marks, Enter, Space or a
+ * click to choose one. Without `onSelect` it adds nothing.
  */
-export const useBarSelect = ({
-  onBarSelect,
+export const useMarkSelect = ({
+  onSelect,
+  attribute,
   bars,
   categories,
   horizontal,
   nameOf,
-}: BarSelectOptions) => {
+}: MarkSelectOptions) => {
   const [roving, setRoving] = useState<BarSelection>();
   const [ringed, setRinged] = useState<BarSelection>();
   // The bar that has the focus, and whether a click gave it: new data draws it again as a new
@@ -125,7 +128,7 @@ export const useBarSelect = ({
   });
   if (ringed && !has(bars, ringed)) setRinged(undefined);
   const listen = useFocusIn<HTMLElement>((node) => {
-    const at = node.getAttribute('data-bar');
+    const at = node.getAttribute(attribute);
     if (at === null) return;
     const [seriesIndex, categoryIndex] = at.split(':').map(Number);
     const bar = { seriesIndex, categoryIndex };
@@ -144,18 +147,20 @@ export const useBarSelect = ({
     (svg: SVGSVGElement | null) => listen(svg?.parentElement ?? null),
     [listen]
   );
-  if (!onBarSelect) return { ref: undefined, propsFor: undefined, tooltip: {} };
+  if (!onSelect) {
+    return { ref: undefined, propsFor: undefined, choose: undefined, tooltip: {} };
+  }
 
   // The last bar focused while it is still drawn: a series can be hidden, the data can change.
   const tabbable = roving && has(bars, roving) ? roving : firstBar(bars, categories);
   const id = ({ seriesIndex, categoryIndex }: BarSelection) => `${seriesIndex}:${categoryIndex}`;
 
-  const keyDown = (event: KeyboardEvent<SVGPathElement>, bar: BarSelection) => {
+  const keyDown = (event: KeyboardEvent<SVGElement>, bar: BarSelection) => {
     // Alt+ArrowLeft is the browser's Back, Ctrl+Home the page's: not the chart's keys.
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      onBarSelect(bar);
+      onSelect(bar);
       return;
     }
     const move = (horizontal ? ROW_KEYS : COLUMN_KEYS)[event.key];
@@ -166,18 +171,30 @@ export const useBarSelect = ({
       : edgeBar(bars, categories, bar.seriesIndex, event.key === 'End');
     if (to) {
       event.currentTarget.ownerSVGElement
-        ?.querySelector<SVGPathElement>(`[data-bar="${id(to)}"]`)
+        ?.querySelector<SVGElement>(`[${attribute}="${id(to)}"]`)
         ?.focus();
     }
   };
 
-  const focus = (node: SVGPathElement, byPointer: boolean) => {
+  const focus = (node: SVGElement, byPointer: boolean) => {
     fromPointer.current = byPointer;
     node.focus({ preventScroll: true });
     fromPointer.current = false;
   };
 
-  const propsFor = (bar: BarSelection): SVGProps<SVGPathElement> & { 'data-bar': string } => ({
+  // A mark chosen with the pointer.
+  const choose = (node: SVGElement, bar: BarSelection) => {
+    // Before the call: a host that opens a drawer gives the focus back to the element that has it.
+    focus(node, true);
+    clicked.current = bar;
+    node.ownerDocument.addEventListener('keydown', () => (clicked.current = undefined), {
+      capture: true,
+      once: true,
+    });
+    onSelect(bar);
+  };
+
+  const propsFor = (bar: BarSelection): SVGProps<SVGElement> => ({
     // React fires no blur when it removes an element, so a removed bar is still `held`.
     ref: (node) => {
       const kept = held.current;
@@ -185,7 +202,7 @@ export const useBarSelect = ({
         focus(node, kept!.byPointer);
       }
     },
-    'data-bar': id(bar),
+    [attribute]: id(bar),
     role: 'button',
     'aria-label': nameOf(bar),
     tabIndex: tabbable && same(tabbable, bar) ? 0 : -1,
@@ -195,17 +212,7 @@ export const useBarSelect = ({
     // No focus on the press: it renders the chart, which can draw the bars again, and a bar
     // replaced before the release gets no click.
     onMouseDown: (event) => event.preventDefault(),
-    onClick: (event) => {
-      // Before the call: a host that opens a drawer gives the focus back to the element that has it.
-      focus(event.currentTarget, true);
-      clicked.current = bar;
-      event.currentTarget.ownerDocument.addEventListener(
-        'keydown',
-        () => (clicked.current = undefined),
-        { capture: true, once: true }
-      );
-      onBarSelect(bar);
-    },
+    onClick: (event) => choose(event.currentTarget, bar),
     onKeyDown: (event) => keyDown(event, bar),
     onBlur: () => {
       held.current = undefined;
@@ -216,6 +223,7 @@ export const useBarSelect = ({
   return {
     ref,
     propsFor,
+    choose,
     // The card of the category the keyboard is on.
     tooltip: ringed ? { active: true, defaultIndex: ringed.categoryIndex } : {},
   };

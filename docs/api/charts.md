@@ -412,6 +412,7 @@ A key or a wrapper left out keeps its English default.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `name` | `(series: string) => string` | `Area chart: ${series}` | The chart's name when `ariaLabel` is not set. Default `Area chart: ${series}`. |
+| `pointName` | `(series: string, category: string, value: string) => string` | `${series}, ${category}: ${value}` | The name of a point, with `onPointSelect`, from its series, its category and its formatted value. Default `${series}, ${category}: ${value}`. |
 
 ### MixedChartLabels (type)
 
@@ -694,9 +695,10 @@ import { LineAreaChart } from '@sckyzo/cosmos-charts';
 | `markers` | `boolean` | `false` | Mark every data point with a dot. Default off: a dot appears under the pointer only. |
 | `min` | `number` | `0`\* | Bottom of the y axis. Default 0. A value below it stretches the axis to show it. |
 | `max` | `number` | – | Top of the y axis. Default: from the data. A value above it stretches the axis to show it, so no point is drawn off the chart. |
+| `onPointSelect` | `(point: PointSelection) => void` | – | Makes each point a button, and is called with the one chosen by a click, Enter or Space: `seriesIndex` is its rank in `series`, also with a series hidden from the legend, and `categoryIndex` its rank in `categories`. A click anywhere in the plot chooses in the category nearest to it the series nearest in height, or with `stacked` the one whose band holds the click, so an element of `children` in the plot hears no click. The points are one Tab stop: Left and Right change the category, Up and Down the series, Home and End go to the ends of the series. A missing value has no point; a 0 has one. Each point is an element of its own, which shows with a lot of them: with 1000 categories and 3 series the chart takes about 4 times as long to draw, and a key or a click about 0.1 s. |
 | `labels` | `Partial<CommonChartLabels & LineAreaChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `lineAreaChart` and `chart` and the English defaults. |
 
-Types: [`LineAreaChartSeries`](#lineareachartseries-type), [`ChartLegendValue`](#chartlegendvalue-type), [`ChartReferenceLine`](#chartreferenceline-type), [`ChartReferenceBand`](#chartreferenceband-type), [`CommonChartLabels`](#commonchartlabels-type), [`LineAreaChartLabels`](#lineareachartlabels-type).
+Types: [`LineAreaChartSeries`](#lineareachartseries-type), [`ChartLegendValue`](#chartlegendvalue-type), [`PointSelection`](#pointselection-type), [`ChartReferenceLine`](#chartreferenceline-type), [`ChartReferenceBand`](#chartreferenceband-type), [`CommonChartLabels`](#commonchartlabels-type), [`LineAreaChartLabels`](#lineareachartlabels-type).
 
 ### LineAreaChartSeries (type)
 
@@ -714,6 +716,15 @@ A text written after a name in the legend, and what its color means.
 | --- | --- | --- | --- |
 | `text` | `string` | **required** | Plain text: markup in it shows as written. |
 | `intent` | `'neutral'`, `'warning'`, `'danger'`, `'success'` | `'neutral'` | Colors the text; `neutral` (default) is the text color. Not every reader sees a color: a text with an intent says it too, such as "91 °C, above 85 °C". |
+
+### PointSelection (type)
+
+A point of the chart.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `seriesIndex` | `number` | **required** | The index of its series in `series`. |
+| `categoryIndex` | `number` | **required** | The index of its category in `categories`. |
 
 ## MixedChart
 
