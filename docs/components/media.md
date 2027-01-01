@@ -40,6 +40,9 @@ arrows on the sides, the caption at the bottom. The page opens it, usually from 
 shown. `src` is the large picture; the grid keeps its own small one.
 
 ```tsx
+import { useState } from 'react';
+import { ImageGrid, Lightbox } from '@sckyzo/cosmos-react';
+
 const [open, setOpen] = useState(false);
 const [index, setIndex] = useState(0);
 

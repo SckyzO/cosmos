@@ -11,9 +11,11 @@ filtered list. It renders inline and takes the style of where it sits, so it goe
 a snippet or a table cell:
 
 ```tsx
+import { Highlight } from '@sckyzo/cosmos-react';
+
 <h3>
   <Highlight text={result.title} query={query} />
-</h3>
+</h3>;
 ```
 
 - The query is split on spaces and each word is marked wherever it occurs, whatever its case, with
@@ -47,10 +49,12 @@ label, up to 40% of the list. `divided={false}` takes the lines between the rows
 layout; a `columns` list then keeps 6px between its rows.
 
 ```tsx
+import { DescriptionList } from '@sckyzo/cosmos-react';
+
 <DescriptionList layout="columns" labelWidth="110px" divided={false}>
   <DescriptionList.Item label="Address" mono>
     10.10.3.42
   </DescriptionList.Item>
   <DescriptionList.Item label="Rack">C01, unit 12</DescriptionList.Item>
-</DescriptionList>
+</DescriptionList>;
 ```

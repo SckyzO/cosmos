@@ -117,9 +117,11 @@ mobile drawer. An app picks it window by window; there is no global switch. `Lig
 own near-black surface in every theme.
 
 ```tsx
+import { Modal } from '@sckyzo/cosmos-react';
+
 <Modal open={open} onClose={close} backdrop="blur">
   …
-</Modal>
+</Modal>;
 ```
 
 ## Variants

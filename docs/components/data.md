@@ -54,6 +54,8 @@ host saves the move. `onCardMove` carries just the move, after `onChange`, which
 needs.
 
 ```tsx
+import { KanbanBoard } from '@sckyzo/cosmos-react';
+
 <KanbanBoard
   ariaLabel="Sprint board"
   defaultValue={columns}
@@ -61,7 +63,7 @@ needs.
   onCardMove={({ cardId, fromColumnId, toColumnId, index }) => save(cardId, toColumnId, index)}
   onCardOpen={(card) => setOpen(card)}
   onAddCard={(columnId) => openForm(columnId)}
-/>
+/>;
 ```
 
 A card is dragged by its grip, with a pointer or a finger. From the keyboard, focus the grip, press
@@ -89,15 +91,8 @@ Storybook: [Event Calendar](https://sckyzo.github.io/cosmos/?path=/docs/data-eve
 is `{ id, title, start, end?, allDay?, intent? }`: `start` and `end` are `Date`s, and `intent`
 colours it (`brand` by default, `violet` as a category colour that carries no meaning).
 
-```tsx
-<EventCalendar
-  events={events}
-  defaultView="week"
-  className="h-[640px]"
-  onEventClick={(event) => open(event)}
-  onSlotClick={(start, { allDay }) => create(start, allDay)}
-/>
-```
+A calendar with its events, its clicks and its imports is in the props reference:
+[EventCalendar](../api/data.md#eventcalendar).
 
 - **Views.** `view` (`month`, `week` or `day`; `month` by default), `defaultView` and `onViewChange`
   follow the usual controlled/uncontrolled pair, and a segmented control in the toolbar picks one.
@@ -205,6 +200,8 @@ total that stands out, and an optional note. It adds nothing up, every amount is
 currency and the locale are set once, on the block.
 
 ```tsx
+import { Totals } from '@sckyzo/cosmos-react';
+
 <Totals currency="USD" locale="en-US" className="ms-auto max-w-sm">
   <Totals.Row label="Subtotal" value={120} />
   <Totals.Row label="Discount (SPRING10)" value={-12} />
@@ -212,7 +209,7 @@ currency and the locale are set once, on the block.
   <Totals.Row label="Tax (20%)" value={21.6} />
   <Totals.Total label="Total" value={129.6} />
   <Totals.Note>Tax included</Totals.Note>
-</Totals>
+</Totals>;
 ```
 
 - Amounts are in units (`24.5`, not 2450 cents). The figures sit at the end of the line, in tabular
@@ -236,6 +233,8 @@ the same text as a string, for a toast, an `aria-label` or an export. Both go th
 the place of the sign follow `locale`.
 
 ```tsx
+import { Amount, formatMoney } from '@sckyzo/cosmos-react';
+
 <Amount value={order.total} currency="EUR" locale="fr-FR" />;
 
 formatMoney(1234.5, { currency: 'USD', locale: 'en-US' }); // "$1,234.50"
@@ -269,6 +268,8 @@ the plan includes. Put the cards in a grid; they stack at 375px. The card comput
 yearly price, "Save 20%" and the billed total are yours to pass.
 
 ```tsx
+import { Button, PlanCard } from '@sckyzo/cosmos-react';
+
 <div className="grid gap-6 md:grid-cols-3">
   <PlanCard
     name="Pro"
@@ -288,7 +289,7 @@ yearly price, "Save 20%" and the billed total are yours to pass.
     ]}
   />
   {/* … */}
-</div>
+</div>;
 ```
 
 - `price` is a number or a node. A number is written by `formatMoney`, in units and in tabular
@@ -327,6 +328,8 @@ Storybook: [Date Time](https://sckyzo.github.io/cosmos/?path=/docs/data-date-tim
 the locale nor the zone, and keep the room of their text until then.
 
 ```tsx
+import { Clock, Countdown, DateTime, RelativeTime } from '@sckyzo/cosmos-react';
+
 <DateTime value={order.createdAt} format="datetime" timeZone="Europe/Paris" />
 <RelativeTime value={event.at} tooltip />
 <Clock variant="card" timeZone="Asia/Tokyo" label="Tokyo" showDate />
@@ -394,6 +397,9 @@ comparison) takes a darker shade in the light themes. Give the card a wider colu
 (`lg:col-span-2`) when it leads a grid of your own (inside a `KpiGrid` it has no effect):
 
 ```tsx
+import { CreditCard } from 'lucide-react';
+import { KpiCard, ProgressRing, TrendDelta } from '@sckyzo/cosmos-react';
+
 <KpiCard
   variant="tinted"
   label="Monthly goal"
@@ -403,7 +409,7 @@ comparison) takes a darker shade in the light themes. Give the card a wider colu
   delta={<TrendDelta value={9.6} label="vs last month" />}
   chart={<ProgressRing aria-label="Monthly goal reached" value={77} size="lg" />}
   chartPosition="end"
-/>
+/>;
 ```
 
 `variant="solid"` fills the card with its intent and writes in white on it, the 600 or 700 shade of
@@ -415,7 +421,9 @@ its fill and only rises. It is for a figure and its words: a colored `delta` or 
 on the fill.
 
 ```tsx
-<KpiCard variant="solid" intent="danger" label="Critical" value="4" sub="+1 in the last hour" />
+import { KpiCard } from '@sckyzo/cosmos-react';
+
+<KpiCard variant="solid" intent="danger" label="Critical" value="4" sub="+1 in the last hour" />;
 ```
 
 `featured` became `variant="tinted"` in 0.9.0.
@@ -431,6 +439,8 @@ left and wraps before it does. `labelTrailingPosition="end-wrap"` sets it there 
 and under the label in a card too narrow for both, so a short label is not broken in two.
 
 ```tsx
+import { Badge, KpiCard, TooltipHelp } from '@sckyzo/cosmos-react';
+
 <KpiCard
   label="Cluster load"
   value="72%"
@@ -442,7 +452,7 @@ and under the label in a card too narrow for both, so a short label is not broke
       </Badge>
     </>
   }
-/>
+/>;
 ```
 
 ### KPI grid
@@ -484,19 +494,23 @@ under it, and the rows stay full: five cards with `maxColumns={3}` make a row of
 two.
 
 ```tsx
+import { KpiCard, KpiGrid } from '@sckyzo/cosmos-react';
+
 <KpiGrid minCardWidth="10rem">
   <KpiCard label="Supervision" value="OK" />
   <KpiCard label="Slurm" value="Idle" />
   <KpiCard label="Power" value="On" />
   <KpiCard label="Alerts" value="0" />
-</KpiGrid>
+</KpiGrid>;
 ```
 
 ```tsx
+import { KpiCard, KpiGrid } from '@sckyzo/cosmos-react';
+
 <KpiGrid>
   <KpiCard label="Nodes up" value="468" />
   <KpiCard label="CPU load" value="72%" />
   <KpiCard label="Disk used" value="61%" />
   {hasGpu && <KpiCard label="GPU load" value="38%" />}
-</KpiGrid>
+</KpiGrid>;
 ```

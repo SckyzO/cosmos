@@ -17,6 +17,9 @@ conversation that needs another picture, a stack of members or an icon for a cha
 `avatar`, which replaces the `Avatar`:
 
 ```tsx
+import { Siren } from 'lucide-react';
+import { Avatar, AvatarGroup, IconBox } from '@sckyzo/cosmos-react';
+
 const conversations = [
   {
     id: 'design',
@@ -41,6 +44,8 @@ opens a panel (full-screen under 480px). It has no network code, the app owns
 the messages and answers `onSend`:
 
 ```tsx
+import { Chatbot } from '@sckyzo/cosmos-react';
+
 <Chatbot
   messages={messages}
   onSend={(text) => ask(text)}
@@ -48,7 +53,7 @@ the messages and answers `onSend`:
   suggestions={['Show my alerts']}
   error={failed ? 'The assistant could not be reached.' : undefined}
   onRetry={retry}
-/>
+/>;
 ```
 
 A bot message with `streaming: true` shows a caret while its text grows.

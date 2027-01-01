@@ -58,6 +58,8 @@ and an optional "Back to list". `Pagination` stays for pages of a list; the orde
 list are the host's to keep (URL or state).
 
 ```tsx
+import { RecordPager } from '@sckyzo/cosmos-react';
+
 <RecordPager
   position={12}
   total={340}
@@ -66,7 +68,7 @@ list are the host's to keep (URL or state).
   nextHref="/orders/20432"
   backHref="/orders"
   hotkeys={{ previous: '[', next: ']' }}
-/>
+/>;
 ```
 
 - Links when `previousHref` / `nextHref` are given (through `LinkProvider`), buttons with
@@ -107,7 +109,9 @@ in order; the mark is for steps done in any order. It is hidden from assistive t
 the state in the text beside it, as [`Checklist`](lists.md#checklist) does.
 
 ```tsx
-<StepMark status="active">2</StepMark>
+import { StepMark } from '@sckyzo/cosmos-react';
+
+<StepMark status="active">2</StepMark>;
 ```
 
 ## Sticky scroll nav
@@ -143,13 +147,17 @@ scrolls inside the nav when there are more sections than fit. Under the reduced 
 the sections, and a section lands under it.
 
 ```tsx
+import { StickyScrollNav } from '@sckyzo/cosmos-react';
+
 <div className="grid gap-6 lg:grid-cols-[14rem_1fr]">
   <StickyScrollNav orientation="vertical" sections={sections} topOffset={16} />
   <div>{/* the sections, each with its id */}</div>
-</div>
+</div>;
 ```
 
 ```tsx
+import { StickyScrollNav } from '@sckyzo/cosmos-react';
+
 <StickyScrollNav
   topOffset={8}
   sections={[
@@ -185,6 +193,8 @@ triggers in the list directly, in a fragment or from a `map`: the list reads the
 it holds links.
 
 ```tsx
+import { Tabs } from '@sckyzo/cosmos-react';
+
 <Tabs value={section}>
   <Tabs.List aria-label="Host sections">
     {SECTIONS.map((s) => (
@@ -193,7 +203,7 @@ it holds links.
       </Tabs.Trigger>
     ))}
   </Tabs.List>
-</Tabs>
+</Tabs>;
 ```
 
 An app that shows its list only when there is more than one tab can keep its `Tabs.Panel`: while no

@@ -196,6 +196,9 @@ the attributes in its root layout instead, as the
   controlled: `onChange` gets the next theme, and you apply it.
 
 ```tsx
+import { useEffect, useState } from 'react';
+import { applyAppearance, ThemeToggle, type CosmosThemeChoice } from '@sckyzo/cosmos-react';
+
 const [theme, setTheme] = useState<CosmosThemeChoice>('light');
 useEffect(() => applyAppearance({ theme, accent: 'blue' }), [theme]);
 
@@ -244,6 +247,16 @@ To offer a **System** choice that follows the device's `prefers-color-scheme`, a
 opt in (`ThemeToggle` offers the same choice when its `themes` list `'system'`):
 
 ```tsx
+import { useEffect, useState } from 'react';
+import {
+  AppearanceSettings,
+  applyAppearance,
+  COSMOS_SYSTEM_THEME,
+  COSMOS_THEMES,
+  watchSystemTheme,
+  type CosmosAppearance,
+} from '@sckyzo/cosmos-react';
+
 const [appearance, setAppearance] = useState<CosmosAppearance>({ theme: 'system', accent: 'blue' });
 useEffect(() => {
   applyAppearance(appearance);
@@ -263,6 +276,8 @@ switch: the accent, font, text size, density and animations groups stay usable. 
 `systemThemes` you give `applyAppearance` so the switch marks and sets the right card:
 
 ```tsx
+import { AppearanceSettings, COSMOS_SYSTEM_THEME, COSMOS_THEMES } from '@sckyzo/cosmos-react';
+
 <AppearanceSettings
   {...appearance}
   themes={[COSMOS_SYSTEM_THEME, ...COSMOS_THEMES]}
@@ -281,6 +296,18 @@ whole new value on each click) and applies nothing itself: the host applies the 
 change:
 
 ```tsx
+import { useEffect, useState } from 'react';
+import {
+  applyAppearance,
+  Customizer,
+  CUSTOMIZER_DEFAULT_VALUE,
+  Navbar,
+  Shell,
+  Sidebar,
+  Topbar,
+  type CustomizerValue,
+} from '@sckyzo/cosmos-react';
+
 const [value, setValue] = useState<CustomizerValue>(CUSTOMIZER_DEFAULT_VALUE);
 const [open, setOpen] = useState(false);
 useEffect(() => applyAppearance(value), [value]);
@@ -338,6 +365,8 @@ resolves to (`systemThemes`, light and dark by default) shows as selected and fo
 picking a card, that one included, turns the switch off.
 
 ```tsx
+import { COSMOS_SYSTEM_THEME, COSMOS_THEMES, Customizer } from '@sckyzo/cosmos-react';
+
 <Customizer
   open={open}
   onClose={() => setOpen(false)}
@@ -346,7 +375,7 @@ picking a card, that one included, turns the switch off.
   themes={[COSMOS_SYSTEM_THEME, ...COSMOS_THEMES]}
   variant="sliders"
   help
-/>
+/>;
 ```
 
 | `segments` (default)                                                                                           | `sliders`                                                                                                                                                   |

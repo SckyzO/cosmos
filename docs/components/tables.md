@@ -224,6 +224,8 @@ a click on the rest of the row follows it from a handler. The cards of
 `mobileLayout="cards"` ignore `pin`.
 
 ```tsx
+import { DataTable, StatusBadge } from '@sckyzo/cosmos-react';
+
 <DataTable
   rows={hosts}
   rowKey={(r) => r.host}
@@ -240,7 +242,7 @@ a click on the rest of the row follows it from a handler. The cards of
       render: (r) => <StatusBadge status={r.status} />,
     },
   ]}
-/>
+/>;
 ```
 
 Inline editing: `edit` on a column is `{ initialValue(row), render(editor) }`,
@@ -275,6 +277,8 @@ time, and nothing opens while a save is pending. The table never changes
 `mobileLayout="cards"`.
 
 ```tsx
+import { DataTable, Input } from '@sckyzo/cosmos-react';
+
 <DataTable
   rows={hosts}
   rowKey={(r) => r.host}
@@ -302,7 +306,7 @@ time, and nothing opens while a save is pending. The table never changes
       },
     },
   ]}
-/>
+/>;
 ```
 
 `DataTable`'s `density` is controllable like the rest: `density`, `defaultDensity`
@@ -330,23 +334,8 @@ selected keys, while rows are selected) and builds no file.
 `toCsv(rows, columns)` gives the same text, without the byte order mark, for an
 export outside a table (prepend U+FEFF for a file meant for spreadsheets).
 
-```tsx
-<DataTable
-  rows={rows}
-  columns={[
-    { key: 'name', label: 'Name', render: (r) => r.name, sortValue: (r) => r.name },
-    {
-      key: 'cpu',
-      label: 'CPU %',
-      render: (r) => <Gauge value={r.cpu} />,
-      exportValue: (r) => r.cpu,
-    },
-  ]}
-  rowKey={(r) => r.id}
-  exportable
-  exportFileName="nodes.csv"
-/>
-```
+A table with an Export button, its columns and its data is in the props reference:
+[DataTable](../api/tables.md#datatable).
 
 On paper a `DataTable` drops its toolbar, bulk-action bar, filter tabs, pager
 and the selection and action columns, prints every row of the page instead of
@@ -371,6 +360,9 @@ longer matches it. The `DataTableView`, `DataTableSort` and `DataTableExportQuer
 types are exported.
 
 ```tsx
+import { useState } from 'react';
+import { DataTable, type DataTableView } from '@sckyzo/cosmos-react';
+
 const [views, setViews] = useState<DataTableView[]>(() => load());
 <DataTable
   rows={rows}
@@ -398,7 +390,9 @@ no control to ask for another page (drive `page` yourself, or pass the whole
 list).
 
 ```tsx
-<DataTable rows={partitions} columns={columns} rowKey={(r) => r.name} pagination="auto" />
+import { DataTable } from '@sckyzo/cosmos-react';
+
+<DataTable rows={partitions} columns={columns} rowKey={(r) => r.name} pagination="auto" />;
 ```
 
 Server mode: `manual` turns the in-memory search, filters, sort and pagination
@@ -457,6 +451,9 @@ ends, the rows (or the cards, on a phone) fade in over 200ms where the placehold
 drawn from the first render fade in nothing.
 
 ```tsx
+import { useState } from 'react';
+import { DataTable, type DataTableSort } from '@sckyzo/cosmos-react';
+
 const [sort, setSort] = useState<DataTableSort>(null);
 const [page, setPage] = useState(1);
 const { data, isFetching } = useOrders({ sort, page });
@@ -494,6 +491,8 @@ scrolling. Its limits:
 - On paper only the drawn rows print.
 
 ```tsx
+import { DataTable } from '@sckyzo/cosmos-react';
+
 <DataTable
   rows={tenThousandRows}
   columns={columns}
@@ -501,7 +500,7 @@ scrolling. Its limits:
   pageSize={10_000}
   virtualize
   className="max-h-96"
-/>
+/>;
 ```
 
 `Table` takes `density` (`compact`, `default` or `comfortable`, as on `DataTable`; the
@@ -522,6 +521,8 @@ sit under the fade of the end edge. Put `containerClassName="@container"` on the
 empty state in a block that sticks to the start of the part in view:
 
 ```tsx
+import { EmptyState, Table, TableBody, TableCell, TableRow } from '@sckyzo/cosmos-react';
+
 <Table containerClassName="@container">
   <TableBody>
     <TableRow>
@@ -532,7 +533,7 @@ empty state in a block that sticks to the start of the part in view:
       </TableCell>
     </TableRow>
   </TableBody>
-</Table>
+</Table>;
 ```
 
 `100cqw` is the width of the wrapper: the block is that wide less the 2rem of padding of the cell,

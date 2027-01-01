@@ -44,6 +44,7 @@ Every chart is drawn with Recharts, except `HeatmapChart`, `CalendarChart` and `
 
 ```tsx
 import { ReferenceLine } from 'recharts';
+import { LineAreaChart } from '@sckyzo/cosmos-charts';
 
 <LineAreaChart series={series} categories={hours} yTitle="CPU usage (%)">
   <ReferenceLine y={80} stroke="var(--color-status-warn)" strokeDasharray="6 4" />
@@ -78,6 +79,8 @@ The charts with a horizontal and a vertical axis (`LineAreaChart`, `BarChart`, `
 `LineAreaChart` draws an area under each line; `variant="line"` draws the lines alone, `stacked` piles the series on each other, `markers` puts a dot on every point, and a series can take `style: 'dashed'` or `'step'` (a line that jumps from one value to the next) in place of the smooth curve. `min` and `max` fix the ends of the y axis (a percentage chart from 0 to 100); a value outside them stretches the axis to show it. `xTicks` picks the categories the horizontal axis labels (every round 5 minutes of a series sampled every 5 seconds), and `formatXTick` writes those labels (the time without its seconds); the tooltip still names a point by its full category. A label that would overlap the next one is left out, with or without `xTicks`. `legendValue` writes a text after each name in the legend, such as the last value of the series: it is given the series and its index, and returns the text, or `{ text, intent }` to color it (`neutral`, `success`, `warning` or `danger`). A color is not read by everyone, so say it in the text too. The text is part of the button that hides the series, so it is read with its name.
 
 ```tsx
+import { LineAreaChart } from '@sckyzo/cosmos-charts';
+
 <LineAreaChart
   series={gpus}
   categories={hours}
@@ -86,7 +89,7 @@ The charts with a horizontal and a vertical axis (`LineAreaChart`, `BarChart`, `
     if (last === undefined) return 'no sample';
     return last > 85 ? { text: `${last} °C, above 85 °C`, intent: 'warning' } : `${last} °C`;
   }}
-/>
+/>;
 ```
 
 `BarChart` colors each bar from its value with `colorByValue(value, index)` (a threshold, a ranking; `undefined` keeps the series color), gives each category a color of the palette with `distributed`, and draws the bars below zero in `negativeColor`; that is the order of precedence, and the tooltip chip of a bar follows the bar.
@@ -168,6 +171,8 @@ The scale has five steps of the accent, cut by quantiles of the values so that e
 `markers` puts points on the map and `routes` joins them. A marker is `{ id, coordinates: [longitude, latitude], label, value?, intent? }`: a bubble drawn above the countries whose area follows `value` (a marker with no value is a dot of the smallest size), and whose `label` titles its card and names it for a screen reader. Bubbles and lines are in the second series color unless a marker has an `intent` (`success`, `warning`, `danger` or `neutral`), which takes the status colors of the theme: every accent skips the hues that look like it, so the color is never one of the five steps of the countries, and an edge in the color of the card keeps each bubble and line apart from the country under it. Sizes are in screen pixels, not in units of the drawing: the largest bubble is a sixtieth of the width of the map, from 6px to 16px, so a map in a narrow box keeps bubbles you can see, and the smallest is 3px. Each marker has a touch target of 24px at least. Markers are not clustered: where two overlap, the smaller is drawn on top. `onMarkerSelect(marker)` is called by a click, or by Enter or Space on the marker in focus, and it is the only click a marker or a route has.
 
 ```tsx
+import { WorldMap } from '@sckyzo/cosmos-charts';
+
 <WorldMap
   data={{ NL: 6200, CN: 9800, US: 11800 }}
   geography={world as unknown as Topology}
@@ -182,7 +187,7 @@ The scale has five steps of the accent, cut by quantiles of the values so that e
     { from: 'sha', to: 'lax', value: 860 },
   ]}
   onMarkerSelect={(marker) => openPort(marker.id)}
-/>
+/>;
 ```
 
 A route is `{ from, to, value?, label? }`, where `from` and `to` are a marker `id` or a `[longitude, latitude]` position, so coordinates are not written twice. It is drawn as the great circle between its ends, the shortest way on the globe, which the projection draws as a curve and cuts at the antimeridian: Shanghai to Los Angeles leaves by the right edge of the map and comes in by the left one, where a line straight across the map would run over the whole of Eurasia. Its width follows `value`, from 1.2px to 3.6px, and a route with no value is the thinnest. It is drawn under the markers, has no arrow (a route has no direction), and cannot be clicked: the pointer or the keyboard on a route shows its card, with its `label` or `Rotterdam → New York` from the markers at its ends (the coordinates, for an end that is a position), and fades the other routes. A marker with a position off the globe, a route that names a marker `markers` does not hold, has an end off the globe or starts where it ends, is not drawn; of two markers with the same `id` the first is kept.
@@ -374,6 +379,7 @@ The French of every chart ships with the package, as an entry of its own that an
 shows French (`import()` makes it a file only a French page downloads):
 
 ```tsx
+import { ChartLabelsProvider } from '@sckyzo/cosmos-charts';
 import { frenchChartLabels } from '@sckyzo/cosmos-charts/locales/fr';
 
 <ChartLabelsProvider labels={frenchChartLabels}>{app}</ChartLabelsProvider>;
