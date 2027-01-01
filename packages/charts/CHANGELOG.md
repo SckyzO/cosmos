@@ -5,6 +5,20 @@ All notable changes to `@sckyzo/cosmos-charts` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.24.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-charts@0.23.0...@sckyzo/cosmos-charts@0.24.0) (2027-01-01)
+
+
+### Features
+
+* **charts:** add heightOf to keep the height of the plot ([3e589e3](https://github.com/SckyzO/cosmos/commit/3e589e3aa4e9263ef704ca5115154534c2568892))
+* **charts:** let LineAreaChart report the point chosen with `onPointSelect` ([1d702ad](https://github.com/SckyzO/cosmos/commit/1d702ad4debbad3c0eb589fc2af7e12e85f3555b))
+
+
+### Bug Fixes
+
+* **charts:** keep the focus ring of a legend entry in view ([a6be0a6](https://github.com/SckyzO/cosmos/commit/a6be0a6104d26c493d8ff8546349ac2c9aec6565))
+* **charts:** keep the ring of a point in a corner of the plot whole ([48bc556](https://github.com/SckyzO/cosmos/commit/48bc55627f4bc74b2e9143a0879c3ad5618c627b))
+
 ## [0.23.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-charts@0.22.0...@sckyzo/cosmos-charts@0.23.0) (2026-12-31)
 
 

@@ -5,6 +5,41 @@ All notable changes to `@sckyzo/cosmos-react` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.24.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.23.0...@sckyzo/cosmos-react@0.24.0) (2027-01-01)
+
+
+### Features
+
+* **react:** export the types the public props name ([20265b2](https://github.com/SckyzO/cosmos/commit/20265b2185018ada7db4088033933fe1fb092c1d))
+* **react:** give the labelled Clipboard the looks of Button ([1920bd9](https://github.com/SckyzO/cosmos/commit/1920bd9459bd154c9742a1794380a6ecda418ad4))
+* **react:** let a NotificationRow say it has nothing to open ([9142b06](https://github.com/SckyzO/cosmos/commit/9142b066d51270f8443c47b583f7e2ef02e651f2))
+* **react:** show a KanbanBoard whose cards do not move ([ebf5efb](https://github.com/SckyzO/cosmos/commit/ebf5efbc2dc16621a1e537a35c6e5a364799199c))
+
+
+### Bug Fixes
+
+* **react:** center NodeGrid's dashed marks to the pixel ([0718991](https://github.com/SckyzO/cosmos/commit/07189912de2545e3fd04f05fa6708645a49496af)), refs [#855](https://github.com/SckyzO/cosmos/issues/855)
+* **react:** darken the Carousel arrows over a light slide ([d503312](https://github.com/SckyzO/cosmos/commit/d503312b9b42878a1191e907fa76e68d1c1badf1))
+* **react:** draw the focus rings of days, cards and carousels apart ([96db98e](https://github.com/SckyzO/cosmos/commit/96db98ee9856464257c7c19e778815783db154dc))
+* **react:** empty a DatePicker whose app clears its date ([462dce8](https://github.com/SckyzO/cosmos/commit/462dce88cecd6ab779fe9b1a5919613659023d68))
+* **react:** fade the page header of DataTable with its rows ([c24ebcc](https://github.com/SckyzO/cosmos/commit/c24ebcc562884738afad9302e94808376989ca03))
+* **react:** fit Pagination to its container ([5d6dd01](https://github.com/SckyzO/cosmos/commit/5d6dd0138d5bef8e679df8f1be8a7318c711b698)), refs [#876](https://github.com/SckyzO/cosmos/issues/876)
+* **react:** keep a KpiCard's intent color on its border on hover ([dca360b](https://github.com/SckyzO/cosmos/commit/dca360bca97ac7252f63d10db5832e6cfe2768a1)), refs [#895](https://github.com/SckyzO/cosmos/issues/895)
+* **react:** keep ClipboardProps a plain object type ([0559340](https://github.com/SckyzO/cosmos/commit/05593407e7613a5be58451d265086cd8057cae58))
+* **react:** keep the files of a disabled Dropzone ([0e48ada](https://github.com/SckyzO/cosmos/commit/0e48adaecae876aac153b6f7e720473261873d98))
+* **react:** keep the focus ring of crumbs and events in view ([373b551](https://github.com/SckyzO/cosmos/commit/373b5518ff8b002216994776cc3455d664c3d944))
+* **react:** keep the ring of a picked swatch in forced colors ([8b937cd](https://github.com/SckyzO/cosmos/commit/8b937cd147f26c3b62e5193b87f315c052dd9acb))
+* **react:** lighten the red and blue HealthDot on dark tooltips ([81570a5](https://github.com/SckyzO/cosmos/commit/81570a53d23045e08d85a8ba7054531aa2493301)), refs [#875](https://github.com/SckyzO/cosmos/issues/875)
+* **react:** mark the current Carousel thumbnail in forced colors ([cad95a9](https://github.com/SckyzO/cosmos/commit/cad95a9f22d007149a834d320525a2325fac74be))
+* **react:** show initials when the photo of a Blockquote fails ([2b26417](https://github.com/SckyzO/cosmos/commit/2b2641791a0051603231da012825f2f846be2ae4))
+* **react:** show one ring on the current Lightbox thumbnail ([f28e87c](https://github.com/SckyzO/cosmos/commit/f28e87cb39e12e2e4edc30cb9b61f9ddd1e00470))
+* **react:** show the active tab when Tabs first appears ([55b4c41](https://github.com/SckyzO/cosmos/commit/55b4c417d4151a76b52505507645a44c828607c2))
+* **react:** show the chevron and the focus of a filled Sidebar row ([a5cf43b](https://github.com/SckyzO/cosmos/commit/a5cf43b8d6ada11ed4783cb023bb7dc1e8e7e81f))
+* **react:** show the colors of ColorInput in forced colors ([802f63d](https://github.com/SckyzO/cosmos/commit/802f63d81c1e6b165f022ab13df95ebbd6d7fc3a))
+* **react:** size the sheet behind the header as it is laid out ([3dbe1cd](https://github.com/SckyzO/cosmos/commit/3dbe1cde6d9a1226e978c84b0674e6747f47cd55))
+* **react:** tell the picked swatch and thumbnail from keyboard focus ([9d3440c](https://github.com/SckyzO/cosmos/commit/9d3440c89183923d436437c5382ab6cf1d087c30))
+* **react:** wrap the ConfirmationModal footer on narrow screens ([17bdb77](https://github.com/SckyzO/cosmos/commit/17bdb77838121f34c248595b43e841f9d631c609))
+
 ## [0.23.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.22.0...@sckyzo/cosmos-react@0.23.0) (2026-12-31)
 
 
