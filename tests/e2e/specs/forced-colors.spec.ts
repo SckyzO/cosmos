@@ -14,6 +14,7 @@ const MATRIX_DOTS = 'monitoring-health-matrix--every-status';
 const MATRIX_SQUARES = 'monitoring-health-matrix--every-status-squares';
 const AVATAR_STATUSES = 'atoms-avatar--statuses';
 const COLOR_SWATCHES = 'forms-color-input--default';
+const THUMBNAILS = 'media-carousel--with-thumbnails';
 
 const open = async (page: Page, id: string) => {
   await page.goto(`/iframe.html?viewMode=story&id=${id}`);
@@ -274,3 +275,30 @@ for (const colorScheme of ['light', 'dark'] as const) {
     expect(await outline(picked)).toBe(FOCUS_RING);
   });
 }
+
+// The ring of the current thumbnail is a box-shadow, which forced colors do not paint: a border in
+// the system's highlight marks it there.
+test('the current thumbnail of a Carousel keeps a mark, forced colors active', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await open(page, THUMBNAILS);
+  const thumbs = page.getByRole('group', { name: 'Slide thumbnails' }).getByRole('button');
+  const current = thumbs.nth(0);
+  await expect(current).toHaveAttribute('aria-current', 'true');
+  const border = (thumb: Locator) =>
+    thumb.evaluate((node) => {
+      const { borderTopWidth, borderTopStyle } = getComputedStyle(node);
+      return `${borderTopWidth} ${borderTopStyle}`;
+    });
+  expect(await border(current)).toBe('4px solid');
+  expect(await border(thumbs.nth(1))).toBe('0px solid');
+  const { card, at } = await sample(page, current, [[2, 28]]);
+  expect(distance(at[0]!, card), 'the mark differs from the page').toBeGreaterThan(48);
+  // Focus adds its own ring, 2px off: the two can be told apart.
+  expect(await outline(current)).not.toContain('solid');
+  await page.keyboard.press('Tab');
+  while (!(await current.evaluate((node) => node === document.activeElement))) {
+    await page.keyboard.press('Tab');
+  }
+  expect(await outline(current)).toBe(FOCUS_RING);
+  expect(await border(current)).toBe('4px solid');
+});

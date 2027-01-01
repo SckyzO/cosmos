@@ -354,9 +354,11 @@ const CarouselThumbnails = ({ children, className }: CarouselThumbnailsProps) =>
             onClick={() => scrollTo(i)}
             className={clsx(
               'focus-visible:focus-indicator h-14 w-19 shrink-0 overflow-hidden rounded-lg transition-opacity [&_img]:h-full [&_img]:w-full [&_img]:object-cover',
-              // The accent ring of keyboard focus takes the place of the current one's.
+              // The accent ring of keyboard focus takes the place of the current one's. Forced
+              // colors paint no shadow: there a thick border marks the current one, against the
+              // image, where the focus ring stands 2px off.
               active
-                ? 'ring-(color:--color-text-primary) ring-offset-2 ring-offset-[var(--color-bg-panel)] not-focus-visible:ring-2'
+                ? 'ring-(color:--color-text-primary) ring-offset-2 ring-offset-[var(--color-bg-panel)] not-focus-visible:ring-2 forced-colors:border-4 forced-colors:border-[Highlight]'
                 : 'opacity-70 hover:opacity-100'
             )}
           >
