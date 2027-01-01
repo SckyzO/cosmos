@@ -406,11 +406,41 @@ Types: [`CardBrand`](#cardbrand-type).
 
 ## Checkbox
 
-```tsx
-import { Checkbox } from '@sckyzo/cosmos-react';
-```
+A box that ticks all the others, half ticked when only some are. For a plain list of options, use `CheckboxGroup`.
 
-Used in the example of [`FormRow`](#formrow).
+```tsx
+import { useState } from 'react';
+import { Checkbox } from '@sckyzo/cosmos-react';
+
+const HOSTS = ['node-a01', 'node-a02', 'node-b01'];
+
+export function HostPicker() {
+  const [picked, setPicked] = useState(['node-a01']);
+  const all = picked.length === HOSTS.length;
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <Checkbox
+        label="All the hosts"
+        description={`${picked.length} of ${HOSTS.length} picked`}
+        checked={all}
+        indeterminate={picked.length > 0 && !all}
+        onChange={() => setPicked(all ? [] : HOSTS)}
+      />
+      {HOSTS.map((host) => (
+        <Checkbox
+          key={host}
+          className="ms-6"
+          label={host}
+          checked={picked.includes(host)}
+          onChange={(checked) =>
+            setPicked(checked ? [...picked, host] : picked.filter((name) => name !== host))
+          }
+        />
+      ))}
+    </div>
+  );
+}
+```
 
 [Forms/Checkbox in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-checkbox--docs)
 
@@ -584,6 +614,49 @@ export function HostField() {
       value={host}
       onChange={setHost}
       helperText={host ? `Picked: ${host}` : undefined}
+    />
+  );
+}
+```
+
+The options come from an API: the field waits for them, then searches them as you type. It searches the options it holds, so give it the whole list.
+
+```tsx
+import { useEffect, useState } from 'react';
+import { Combobox, type ComboboxOption } from '@sckyzo/cosmos-react';
+
+const fetchProjects = async (): Promise<ComboboxOption[]> => {
+  const response = await fetch('/api/projects');
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const projects: { id: string; name: string }[] = await response.json();
+  return projects.map(({ id, name }) => ({ value: id, label: name }));
+};
+
+export function ProjectField({ load = fetchProjects }: { load?: typeof fetchProjects }) {
+  const [options, setOptions] = useState<ComboboxOption[]>();
+  const [failed, setFailed] = useState(false);
+  const [project, setProject] = useState('');
+
+  useEffect(() => {
+    let current = true;
+    load().then(
+      (list) => current && setOptions(list),
+      () => current && setFailed(true)
+    );
+    return () => {
+      current = false;
+    };
+  }, [load]);
+
+  return (
+    <Combobox
+      label="Project"
+      placeholder={options ? 'Search a project' : 'Loading…'}
+      options={options ?? []}
+      disabled={!options}
+      error={failed ? 'The projects could not be loaded.' : undefined}
+      value={project}
+      onChange={setProject}
     />
   );
 }
@@ -1766,11 +1839,36 @@ Types: [`OtpInputLabels`](#otpinputlabels-type).
 
 ## PasswordInput
 
-```tsx
-import { PasswordInput } from '@sckyzo/cosmos-react';
-```
+A password field with its own button to show what was typed. `autoComplete` tells the password manager whether to fill a password or to make a new one.
 
-Used in the example of [`PasswordPolicyChecker`](#passwordpolicychecker) and [`PasswordStrengthMeter`](#passwordstrengthmeter).
+```tsx
+import { useState } from 'react';
+import { PasswordInput } from '@sckyzo/cosmos-react';
+
+export function PasswordFields() {
+  const [current, setCurrent] = useState('');
+  const [next, setNext] = useState('');
+  return (
+    <div className="max-w-sm space-y-4">
+      <PasswordInput
+        label="Current password"
+        required
+        value={current}
+        onChange={(event) => setCurrent(event.target.value)}
+      />
+      <PasswordInput
+        label="New password"
+        autoComplete="new-password"
+        required
+        description="Ten characters at least."
+        error={next && next.length < 10 ? 'Too short.' : undefined}
+        value={next}
+        onChange={(event) => setNext(event.target.value)}
+      />
+    </div>
+  );
+}
+```
 
 [Forms/Password Input in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-password-input--docs)
 
@@ -2990,11 +3088,27 @@ type TimeRangeUnit = 'second' | 'minute' | 'hour' | 'day';
 
 ## Toggle
 
-```tsx
-import { Toggle } from '@sckyzo/cosmos-react';
-```
+A switch for a setting that applies at once. In a form sent by a button, a `Checkbox` says better that nothing has changed yet.
 
-Used in the example of [`Input`](#input) and [`Popover`](overlays.md#popover).
+```tsx
+import { useState } from 'react';
+import { Toggle } from '@sckyzo/cosmos-react';
+
+export function AlertsToggle() {
+  const [alerts, setAlerts] = useState(true);
+  return (
+    <div className="space-y-4">
+      <Toggle
+        label="Alerts"
+        description="An email when a host stops answering."
+        checked={alerts}
+        onChange={setAlerts}
+      />
+      <Toggle label="At night too" size="sm" defaultChecked={false} disabled={!alerts} />
+    </div>
+  );
+}
+```
 
 [Forms/Toggle in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-toggle--docs)
 

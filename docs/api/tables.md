@@ -274,6 +274,117 @@ export function HostsTable({ onOpen }: { onOpen?: (host: Host) => void }) {
 }
 ```
 
+An Export button that downloads the rows as a CSV file: the ones the search and the filters keep, or the selected ones. `exportValue` gives the value of a cell that shows something else. To build the file on a server, use `onExport`.
+
+```tsx
+import { Badge, DataTable, type ColumnDef } from '@sckyzo/cosmos-react';
+
+type Job = { id: number; name: string; state: 'done' | 'failed'; seconds: number };
+
+const JOBS: Job[] = [
+  { id: 4821, name: 'train-gpt', state: 'done', seconds: 5400 },
+  { id: 4822, name: 'render-04', state: 'failed', seconds: 90 },
+];
+
+const COLUMNS: ColumnDef<Job>[] = [
+  { key: 'name', label: 'Job', render: (job) => job.name, searchValue: (job) => job.name },
+  {
+    key: 'state',
+    label: 'State',
+    render: (job) => (
+      <Badge intent={job.state === 'done' ? 'success' : 'danger'}>{job.state}</Badge>
+    ),
+    exportValue: (job) => job.state,
+  },
+  {
+    key: 'seconds',
+    label: 'Duration',
+    align: 'end',
+    render: (job) => `${Math.round(job.seconds / 60)} min`,
+    exportValue: (job) => job.seconds,
+  },
+];
+
+export const JobsToExport = () => (
+  <DataTable
+    aria-label="Jobs"
+    rows={JOBS}
+    columns={COLUMNS}
+    rowKey={(job) => job.id}
+    defaultSearchValue=""
+    selectable
+    exportable
+    exportFileName="jobs.csv"
+  />
+);
+```
+
+The search and the filters kept in the URL, so that a link opens the table as it was. With a router, take `params` and `setParams` from its `useSearchParams`, and drop `history`.
+
+```tsx
+import { useState } from 'react';
+import { DataTable, type ColumnDef } from '@sckyzo/cosmos-react';
+
+type Host = { id: string; name: string; site: string; state: string };
+
+const HOSTS: Host[] = [
+  { id: 'h1', name: 'node-a01', site: 'Paris', state: 'Up' },
+  { id: 'h2', name: 'node-a02', site: 'Paris', state: 'Down' },
+  { id: 'h3', name: 'node-b01', site: 'Lyon', state: 'Up' },
+];
+
+// `filterable` adds a filter to the header; `filterValue` gives the values it offers.
+const COLUMNS: ColumnDef<Host>[] = [
+  { key: 'name', label: 'Host', render: (host) => host.name, searchValue: (host) => host.name },
+  {
+    key: 'site',
+    label: 'Site',
+    render: (host) => host.site,
+    filterable: true,
+    filterValue: (host) => host.site,
+  },
+  {
+    key: 'state',
+    label: 'State',
+    render: (host) => host.state,
+    filterable: true,
+    filterValue: (host) => host.state,
+  },
+];
+
+const fromUrl = () =>
+  new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search);
+
+export function HostsWithFilters() {
+  const [params, setParams] = useState(fromUrl);
+
+  const change = (values: Record<string, string[]>) => {
+    const next = new URLSearchParams(params);
+    for (const [name, list] of Object.entries(values)) {
+      next.delete(name);
+      for (const value of list) next.append(name, value);
+    }
+    setParams(next);
+    window.history.replaceState(null, '', `?${next}`);
+  };
+
+  return (
+    <DataTable
+      aria-label="Hosts"
+      rows={HOSTS}
+      columns={COLUMNS}
+      rowKey={(host) => host.id}
+      searchValue={params.get('q') ?? ''}
+      onSearchChange={(text) => change({ q: text ? [text] : [] })}
+      filters={{ site: new Set(params.getAll('site')), state: new Set(params.getAll('state')) }}
+      onFiltersChange={({ site = [], state = [] }) =>
+        change({ site: [...site], state: [...state] })
+      }
+    />
+  );
+}
+```
+
 A table whose server sorts, searches, filters and pages. With `manual` the table draws `rows` as they come and reports each change; `rowCount` is the total, for the pager.
 
 ```tsx

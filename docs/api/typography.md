@@ -35,11 +35,24 @@ export const CustomerQuote = () => (
 
 ## DescriptionList
 
-```tsx
-import { DescriptionList } from '@sckyzo/cosmos-react';
-```
+The details of one thing, a name and a value per row. `mono` is for an id or a path.
 
-Used in the example of [`Drawer`](overlays.md#drawer).
+```tsx
+import { Badge, DescriptionList } from '@sckyzo/cosmos-react';
+
+export const HostDetails = () => (
+  <DescriptionList title="node-a01" description="Compute node" inCard>
+    <DescriptionList.Item label="State">
+      <Badge intent="success">Up</Badge>
+    </DescriptionList.Item>
+    <DescriptionList.Item label="Site">Paris, rack A</DescriptionList.Item>
+    <DescriptionList.Item label="Address" mono>
+      10.0.4.17
+    </DescriptionList.Item>
+    <DescriptionList.Item label="Memory">256 GB</DescriptionList.Item>
+  </DescriptionList>
+);
+```
 
 [Typography/Description List in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/typography-description-list--docs)
 
@@ -211,11 +224,17 @@ combos.
 The component intentionally stays passive — no state, no overlay — so it can
 sit inside tooltips, help screens, paragraphs and badges without coupling.
 
+The keys of a shortcut, in a sentence.
+
 ```tsx
 import { Kbd } from '@sckyzo/cosmos-react';
-```
 
-Used in the example of [`HelpOverlay`](overlays.md#helpoverlay).
+export const SearchHint = () => (
+  <p>
+    Press <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd> to search, and <Kbd>Esc</Kbd> to close.
+  </p>
+);
+```
 
 [Typography/Kbd in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/typography-kbd--docs)
 

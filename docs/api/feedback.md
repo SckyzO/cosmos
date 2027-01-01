@@ -708,11 +708,31 @@ Shows `content` next to its trigger on hover and on keyboard
 focus; Escape hides it. When the trigger is an element (a button, a link),
 it gets `aria-describedby` pointing at the tooltip.
 
-```tsx
-import { Tooltip } from '@sckyzo/cosmos-react';
-```
+A few words on a control, on hover and on keyboard focus. The trigger is a button or a link, and an icon button keeps its own name in `aria-label`.
 
-Used in the example of [`TooltipHelp`](#tooltiphelp).
+```tsx
+import { RefreshCw, Save } from 'lucide-react';
+import { Button, Tooltip } from '@sckyzo/cosmos-react';
+
+export const Toolbar = ({ reload, save }: { reload?: () => void; save?: () => void }) => (
+  <div className="flex gap-2">
+    <Tooltip content="Reads the hosts again" position="bottom">
+      <Button
+        variant="secondary"
+        shape="square"
+        icon={RefreshCw}
+        aria-label="Refresh"
+        onClick={reload}
+      />
+    </Tooltip>
+    <Tooltip content="Save the plan" shortcut={['Ctrl', 'S']} delay={300}>
+      <Button icon={Save} onClick={save}>
+        Save
+      </Button>
+    </Tooltip>
+  </div>
+);
+```
 
 [Feedback/Tooltip in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/feedback-tooltip--docs)
 

@@ -8,11 +8,58 @@ A default is read in the code. One with a `*` is given by the comment of the pro
 
 ## BarChart
 
+Two series side by side for each partition; `stacked` piles them instead. A click on a bar, or Enter on it, says which one it was.
+
 ```tsx
+import { useState } from 'react';
 import { BarChart } from '@sckyzo/cosmos-charts';
+
+const PARTITIONS = ['cpu', 'gpu', 'bigmem'];
+const SERIES = [
+  { name: 'Done', data: [284, 96, 32] },
+  { name: 'Failed', data: [12, 9, 1] },
+];
+
+export function JobsByPartition() {
+  const [picked, setPicked] = useState<string>();
+  return (
+    <>
+      <BarChart
+        ariaLabel="Jobs by partition"
+        categories={PARTITIONS}
+        series={SERIES}
+        height={280}
+        onBarSelect={({ seriesIndex, categoryIndex }) => {
+          const { name, data } = SERIES[seriesIndex];
+          setPicked(`${PARTITIONS[categoryIndex]}, ${name.toLowerCase()}: ${data[categoryIndex]}`);
+        }}
+      />
+      <p>{picked ?? 'Pick a bar.'}</p>
+    </>
+  );
+}
 ```
 
-Used in the example of [`ChartLabelsProvider`](#chartlabelsprovider) and [`KpiGrid`](data.md#kpigrid).
+The series piled in one bar per day, with the legend under the chart. `orientation="horizontal"` draws the bars rightward, for long names.
+
+```tsx
+import { BarChart } from '@sckyzo/cosmos-charts';
+
+export const JobsByState = () => (
+  <BarChart
+    ariaLabel="Jobs by state"
+    categories={['Mon', 'Tue', 'Wed', 'Thu', 'Fri']}
+    series={[
+      { name: 'Done', data: [212, 264, 241, 318, 287] },
+      { name: 'Running', data: [18, 22, 31, 27, 40] },
+      { name: 'Failed', data: [9, 4, 12, 7, 5] },
+    ]}
+    stacked
+    legendPosition="bottom"
+    yTitle="Jobs"
+  />
+);
+```
 
 [Charts/Bar & Column in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-bar-column--docs)
 
@@ -809,11 +856,56 @@ Types: [`HeatmapColorRange`](#heatmapcolorrange-type), [`CommonChartLabels`](#co
 
 ## LineAreaChart
 
+Two lines over the hours of a day, with a threshold. `series` holds one value per category, and the legend shows by itself from two series on.
+
 ```tsx
 import { LineAreaChart } from '@sckyzo/cosmos-charts';
+
+const HOURS = ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'];
+
+export const LoadByHour = () => (
+  <LineAreaChart
+    ariaLabel="Load by hour"
+    categories={HOURS}
+    series={[
+      { name: 'Rack A', data: [32, 38, 61, 74, 69, 45] },
+      { name: 'Rack B', data: [28, 30, 52, 88, 71, 40] },
+    ]}
+    height={280}
+    max={100}
+    formatValue={(value) => `${value}%`}
+    referenceLines={[{ value: 80, label: 'Alert', intent: 'danger', dashed: true }]}
+  />
+);
 ```
 
-Used in the example of [`KpiGrid`](data.md#kpigrid).
+One line alone, with no fill, and a skeleton while its data loads.
+
+```tsx
+import { LineAreaChart } from '@sckyzo/cosmos-charts';
+
+type Point = { day: string; jobs: number };
+
+const WEEK: Point[] = [
+  { day: 'Mon', jobs: 212 },
+  { day: 'Tue', jobs: 264 },
+  { day: 'Wed', jobs: 241 },
+  { day: 'Thu', jobs: 318 },
+  { day: 'Fri', jobs: 287 },
+];
+
+export const JobsByDay = ({ points = WEEK, loading }: { points?: Point[]; loading?: boolean }) => (
+  <LineAreaChart
+    ariaLabel="Jobs by day"
+    variant="line"
+    markers
+    categories={points.map(({ day }) => day)}
+    series={[{ name: 'Jobs', data: points.map(({ jobs }) => jobs) }]}
+    yTitle="Jobs"
+    loading={loading}
+  />
+);
+```
 
 [Charts/Line & Area in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-line-area--docs)
 

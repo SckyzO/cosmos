@@ -82,11 +82,28 @@ column, on one line. It sits in a `<bdi>`, so the sign and the digits keep their
 right-to-left page and a minus never jumps to the other side of the figure. It takes the colour
 and the weight of the text around it; tint it with `className`.
 
+A price in the language of the reader, in units and not in cents. `signDisplay` writes a plus in front of a gain.
+
 ```tsx
 import { Amount } from '@sckyzo/cosmos-react';
-```
 
-Used in the example of [`Totals`](#totals).
+export const Balance = () => (
+  <dl className="grid w-64 grid-cols-2 gap-y-2">
+    <dt>Plan</dt>
+    <dd className="text-end">
+      <Amount value={99} currency="EUR" trailingZeroDisplay="stripIfInteger" />
+    </dd>
+    <dt>GPU hours</dt>
+    <dd className="text-end">
+      <Amount value={1280.5} currency="EUR" />
+    </dd>
+    <dt>Refund</dt>
+    <dd className="text-end">
+      <Amount value={340} currency="EUR" signDisplay="exceptZero" />
+    </dd>
+  </dl>
+);
+```
 
 [Data/Amount in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/data-amount--docs)
 
@@ -1047,11 +1064,17 @@ Types: [`PlanFeature`](#planfeature-type), [`PlanCardLabels`](#plancardlabels-ty
 refreshes itself on one timer shared by every instance, and only when its text would change:
 every second in the first minute, every minute in the first hour, and ever less often after.
 
+How long ago something happened, kept up to date by itself. `tooltip` gives the full date.
+
 ```tsx
 import { RelativeTime } from '@sckyzo/cosmos-react';
-```
 
-Used in the example of [`ActivityFeed`](lists.md#activityfeed).
+export const LastSeen = ({ at = '2027-01-01T14:20:00Z' }: { at?: string }) => (
+  <p>
+    Last answer <RelativeTime value={at} tooltip />
+  </p>
+);
+```
 
 [Data/Relative Time in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/data-relative-time--docs)
 

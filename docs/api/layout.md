@@ -8,11 +8,26 @@ A default is read in the code. One with a `*` is given by the comment of the pro
 
 ## Card
 
-```tsx
-import { Card } from '@sckyzo/cosmos-react';
-```
+A card with its parts. `Card.Header`, `Card.Body` and `Card.Footer` pad themselves, so the card takes no padding of its own. For a block of a page with a title, use `SectionCard`.
 
-Used in the example of [`Backdrop`](atoms.md#backdrop), [`Ribbon`](atoms.md#ribbon), [`Sk`](feedback.md#sk), [`Input`](forms.md#input), [`Row`](lists.md#row) and [`Carousel`](media.md#carousel).
+```tsx
+import { Badge, Button, Card } from '@sckyzo/cosmos-react';
+
+export const ClusterCard = ({ open }: { open?: () => void }) => (
+  <Card padding="none">
+    <Card.Header>
+      <h2 className="font-semibold">atlas</h2>
+      <Badge intent="success">Up</Badge>
+    </Card.Header>
+    <Card.Body>128 hosts in Paris, four of them down.</Card.Body>
+    <Card.Footer>
+      <Button size="sm" variant="secondary" onClick={open}>
+        Open
+      </Button>
+    </Card.Footer>
+  </Card>
+);
+```
 
 [Layout/Card in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/layout-card--docs)
 
@@ -230,11 +245,35 @@ and meta line, and actions.
 Use at the top of every page. The breadcrumb sits above the title and the description under
 it; they can be passed together.
 
-```tsx
-import { PageHeader } from '@sckyzo/cosmos-react';
-```
+The top of a page: where it is, its title, what it is about and its actions.
 
-Used in the example of [`PageActionButton`](actions.md#pageactionbutton), [`KpiGrid`](data.md#kpigrid), [`PageContainer`](#pagecontainer) and [`Shell`](#shell).
+```tsx
+import { MapPin, Plus, Server } from 'lucide-react';
+import { Badge, Breadcrumb, Button, PageHeader } from '@sckyzo/cosmos-react';
+
+export const ClusterHeader = ({ addHost }: { addHost?: () => void }) => (
+  <PageHeader
+    as="h1"
+    breadcrumb={
+      <Breadcrumb items={[{ label: 'Clusters', href: '/clusters' }, { label: 'atlas' }]} />
+    }
+    title="atlas"
+    badge={<Badge intent="success">Up</Badge>}
+    description="The cluster of the research teams."
+    meta={
+      <div className="flex flex-wrap gap-x-6">
+        <PageHeader.MetaItem icon={MapPin}>Paris</PageHeader.MetaItem>
+        <PageHeader.MetaItem icon={Server}>128 hosts</PageHeader.MetaItem>
+      </div>
+    }
+    actions={
+      <Button icon={Plus} onClick={addHost}>
+        Add a host
+      </Button>
+    }
+  />
+);
+```
 
 [Layout/Page Header in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/layout-page-header--docs)
 
@@ -329,11 +368,48 @@ by the title, so a screen reader lists the cards of a page as regions.
 The surface is the plain card of a `Card`, and changes with `intent` and `variant`; `halo` and
 `accent` emphasise one card among the others.
 
-```tsx
-import { SectionCard } from '@sckyzo/cosmos-react';
-```
+A block of a page, with its title and its action. It draws its own skeleton, empty message and error with a retry, so the header stays while the data comes.
 
-Used in the example of [`KpiGrid`](data.md#kpigrid), [`PageContainer`](#pagecontainer) and [`AppearanceSettings`](settings.md#appearancesettings).
+```tsx
+import { RefreshCw, Server } from 'lucide-react';
+import { Button, SectionCard } from '@sckyzo/cosmos-react';
+
+type HostsCardProps = {
+  hosts?: string[];
+  loading?: boolean;
+  error?: boolean;
+  reload?: () => void;
+};
+
+export const HostsCard = ({
+  hosts = ['node-a01', 'node-a02'],
+  loading,
+  error,
+  reload,
+}: HostsCardProps) => (
+  <SectionCard
+    title="Hosts"
+    desc="The ones that answered in the last minute."
+    icon={Server}
+    action={
+      <Button size="sm" variant="secondary" icon={RefreshCw} onClick={reload}>
+        Refresh
+      </Button>
+    }
+    loading={loading}
+    error={error}
+    errorMessage="The hosts could not be loaded."
+    onRetry={reload}
+    empty={hosts.length === 0}
+  >
+    <ul className="space-y-1">
+      {hosts.map((host) => (
+        <li key={host}>{host}</li>
+      ))}
+    </ul>
+  </SectionCard>
+);
+```
 
 [Layout/Section Card in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/layout-section-card--docs)
 
@@ -527,11 +603,44 @@ in the Shell (the Topbar's, this footer's, a custom header's) moves it. Below `l
 shows the sidebar as a drawer: it then fills the panel, is always expanded, and `Sidebar.Brand`
 gets a close button.
 
-```tsx
-import { Sidebar } from '@sckyzo/cosmos-react';
-```
+The navigation of an application: the product, sections, a sub-menu, counts and the account at the bottom. `href` makes a row a link, and `active` marks the current one. Put it in the `sidebar` of a `Shell`, which folds it into a rail and turns it into a drawer on a phone.
 
-Used in the example of [`Shell`](#shell) and [`SidebarToggle`](#sidebartoggle).
+```tsx
+import { Bell, LayoutDashboard, Server, Settings } from 'lucide-react';
+import { Avatar, Badge, Sidebar } from '@sckyzo/cosmos-react';
+
+export const MainNavigation = ({ path = '/hosts' }: { path?: string }) => (
+  <Sidebar footer={<Avatar name="Ana Ruiz" size="sm" />}>
+    <Sidebar.Brand
+      title="Acme"
+      subtitle="Monitoring"
+      logo={<Server className="h-5 w-5" />}
+      href="/"
+    />
+    <Sidebar.Section label="Monitor">
+      <Sidebar.Item icon={LayoutDashboard} label="Overview" href="/" active={path === '/'} />
+      <Sidebar.Item icon={Server} label="Hosts" href="/hosts" active={path === '/hosts'} />
+      <Sidebar.Item
+        icon={Bell}
+        label="Alerts"
+        href="/alerts"
+        active={path === '/alerts'}
+        badge={
+          <Badge intent="danger" size="sm">
+            3
+          </Badge>
+        }
+      />
+    </Sidebar.Section>
+    <Sidebar.Section label="Manage">
+      <Sidebar.SubMenu icon={Settings} label="Settings" defaultOpen>
+        <Sidebar.Item label="Members" href="/members" active={path === '/members'} />
+        <Sidebar.Item label="Billing" href="/billing" active={path === '/billing'} />
+      </Sidebar.SubMenu>
+    </Sidebar.Section>
+  </Sidebar>
+);
+```
 
 [Layout/Sidebar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/layout-sidebar--docs)
 
@@ -930,11 +1039,37 @@ current page title, and contextual actions.
 Height: 72px. Background: `var(--color-bg-panel)` with a 500ms
 background-color transition (eases the dark/light toggle).
 
-```tsx
-import { Topbar } from '@sckyzo/cosmos-react';
-```
+The bar at the top of an application: the title of the page, a search in the middle, and the alerts and the account at the end. In the `topbar` of a `Shell` it draws the button of the sidebar itself.
 
-Used in the example of [`Shell`](#shell).
+```tsx
+import { useState } from 'react';
+import { Bell } from 'lucide-react';
+import { Button, SearchInput, Topbar, UserMenu } from '@sckyzo/cosmos-react';
+
+export function AppTopbar({ signOut }: { signOut?: () => void }) {
+  const [query, setQuery] = useState('');
+  return (
+    <Topbar
+      pageTitle="Hosts"
+      center={<SearchInput value={query} onChange={setQuery} placeholder="Search a host" />}
+      endActions={
+        <>
+          <Button variant="ghost" shape="square" icon={Bell} aria-label="Alerts" />
+          <UserMenu align="end">
+            <UserMenu.Trigger name="Ana Ruiz" />
+            <UserMenu.Content>
+              <UserMenu.Header name="Ana Ruiz" email="ana@example.com" />
+              <UserMenu.Items>
+                <UserMenu.Item onClick={signOut}>Sign out</UserMenu.Item>
+              </UserMenu.Items>
+            </UserMenu.Content>
+          </UserMenu>
+        </>
+      }
+    />
+  );
+}
+```
 
 [Layout/Topbar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/layout-topbar--docs)
 
