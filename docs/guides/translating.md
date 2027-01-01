@@ -30,6 +30,7 @@ when it shows French: `import()` makes it a file only a French page downloads, a
 stays built in.
 
 ```tsx
+import { LabelsProvider } from '@sckyzo/cosmos-react';
 import { frenchLabels } from '@sckyzo/cosmos-react/locales/fr';
 
 <LabelsProvider labels={frenchLabels} locale="fr-FR">
@@ -58,6 +59,9 @@ The provider holds one language. To switch languages, pass it the dictionary of 
 show, from your own i18n library or a plain object per locale, loaded when it is picked:
 
 ```tsx
+import { useState } from 'react';
+import { LabelsProvider, type LabelsInput } from '@sckyzo/cosmos-react';
+
 const dictionaries: Record<string, () => Promise<LabelsInput>> = {
   en: async () => ({}),
   fr: () => import('@sckyzo/cosmos-react/locales/fr').then((m) => m.frenchLabels),
@@ -79,6 +83,9 @@ the options of a `Select` or a `SegmentedControl` the same way. Like `ThemeToggl
 the `lang` of `<html>` (and `dir="rtl"` for a language written from right to left):
 
 ```tsx
+import { useEffect } from 'react';
+import { LanguageMenu, Topbar } from '@sckyzo/cosmos-react';
+
 <Topbar
   endActions={<LanguageMenu value={language.code} languages={['en', 'fr']} onChange={switchTo} />}
 />;

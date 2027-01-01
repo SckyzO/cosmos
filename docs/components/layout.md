@@ -81,12 +81,14 @@ reads the Shell's state, and every toggle stays in sync. Outside a Shell, pass i
 `collapsed` and `onCollapsedChange`.
 
 ```tsx
+import { Shell, Sidebar, SidebarToggle, Topbar } from '@sckyzo/cosmos-react';
+
 <Shell
   topbar={<Topbar pageTitle="Servers" />}
   sidebar={<Sidebar footer={<SidebarToggle variant="panel" />}>{/* items */}</Sidebar>}
 >
   {/* page */}
-</Shell>
+</Shell>;
 ```
 
 ### Search in the Topbar
@@ -104,6 +106,9 @@ registers no listener of its own. Open the palette from its `onClick`, and pass 
 as `shortcut` so the hint is the right one (`shortcut={null}` for a palette without a hotkey).
 
 ```tsx
+import { useState } from 'react';
+import { CommandPalette, CommandPaletteTrigger, Topbar } from '@sckyzo/cosmos-react';
+
 const [open, setOpen] = useState(false);
 
 <Topbar
@@ -144,6 +149,8 @@ the room the bar leaves, and anywhere else it needs a bounded width (`min-w-0 fl
 against. Below `md` the items leave the bar and `Navbar.MobileMenuButton` opens your own menu.
 
 ```tsx
+import { Menu, Navbar, Shell } from '@sckyzo/cosmos-react';
+
 <Shell
   container="boxed"
   topbar={
@@ -164,7 +171,7 @@ against. Below `md` the items leave the bar and `Navbar.MobileMenuButton` opens 
   }
 >
   {/* page */}
-</Shell>
+</Shell>;
 ```
 
 ## Section cards
@@ -192,6 +199,9 @@ the page is untouched. When several are set, `loading` wins over `error`, which 
 error.
 
 ```tsx
+import { Button, SectionCard } from '@sckyzo/cosmos-react';
+import { LineAreaChart } from '@sckyzo/cosmos-charts';
+
 <SectionCard
   title="Revenue over time"
   desc="Weekly, last 30 days"
@@ -233,6 +243,9 @@ All of these are options and none changes a card that does not use them. A `Sect
 them is the card it was.
 
 ```tsx
+import { Bell } from 'lucide-react';
+import { Button, SectionCard, StatusBadge, Table } from '@sckyzo/cosmos-react';
+
 <SectionCard
   title="Critical alerts"
   desc="+1 in the last hour"
@@ -252,7 +265,7 @@ them is the card it was.
   }
 >
   <Table aria-label="Critical alerts firing now">…</Table>
-</SectionCard>
+</SectionCard>;
 ```
 
 - `intent` is what the card means, `neutral` (default), `brand`, `info`, `success`, `warning` or
@@ -318,6 +331,8 @@ qualifies the whole page (Demo, Beta, Read only). It is read after the title, is
 heading's name, and wraps under the title when the line is too narrow.
 
 ```tsx
+import { Badge, PageHeader } from '@sckyzo/cosmos-react';
+
 <PageHeader title="Operations" badge={<Badge intent="info">Demo</Badge>} actions={…} />
 ```
 
@@ -333,11 +348,13 @@ single message is an `AlertBanner`. The tone says nothing to a screen reader: th
 says what it means. A card without `intent` is the plain card it was.
 
 ```tsx
+import { Badge, Card } from '@sckyzo/cosmos-react';
+
 <Card intent="warning" padding="none">
   <div className="flex flex-wrap items-center gap-3 px-3.5 py-2 text-sm">
     Next: 3. Drain the node <Badge>2 of 6 done</Badge>
   </div>
-</Card>
+</Card>;
 ```
 
 ## Site footer
@@ -364,6 +381,8 @@ instead of sitting inside it, built from parts:
   (`labels.legalLinks` renames it).
 
 ```tsx
+import { SiteFooter } from '@sckyzo/cosmos-react';
+
 <SiteFooter>
   <SiteFooter.Brand href="/" description="Slow-made ceramics and lighting.">
     <Logo /> Harbor &amp; Pine
@@ -388,7 +407,7 @@ instead of sitting inside it, built from parts:
   >
     &copy; 2026 Harbor &amp; Pine Studio
   </SiteFooter.Bottom>
-</SiteFooter>
+</SiteFooter>;
 ```
 
 The links go through `LinkProvider` like those of the other components, and `aria-current="page"`
@@ -434,6 +453,8 @@ and of the accessibility tree, until the slide has played. Side by side nothing 
 the reduced motion setting the panes change at once.
 
 ```tsx
+import { SplitView } from '@sckyzo/cosmos-react';
+
 <SplitView activePane={pane} onActivePaneChange={setPane}>
   <SplitView.Pane id="list" label="Messages" width="w-80">
     {/* list */}
@@ -441,7 +462,7 @@ the reduced motion setting the panes change at once.
   <SplitView.Pane id="detail" label="Message">
     {/* detail */}
   </SplitView.Pane>
-</SplitView>
+</SplitView>;
 ```
 
 ## Auth layouts
@@ -453,6 +474,9 @@ Storybook: [Auth Layout](https://sckyzo.github.io/cosmos/?path=/docs/examples-au
 centres the card over a full-bleed image.
 
 ```tsx
+import { Activity } from 'lucide-react';
+import { AuthLayout, SignInForm } from '@sckyzo/cosmos-react';
+
 <AuthLayout variant="split" logo={Activity} title="Cosmos Cloud" subtitle="Monitor every rack.">
   <SignInForm />
 </AuthLayout>
@@ -474,9 +498,12 @@ that needs more room than a sign-in form. `md` pads the card by 32px; `lg` and `
 below `sm` and 32px from there, so a phone keeps room for the form.
 
 ```tsx
+import { Activity } from 'lucide-react';
+import { AuthLayout } from '@sckyzo/cosmos-react';
+
 <AuthLayout size="xl" logo={Activity} title="Cosmos">
   <PlanStep />
-</AuthLayout>
+</AuthLayout>;
 ```
 
 ## Auth forms
@@ -488,6 +515,8 @@ address on the first one and shows its `sent` view. `NewPasswordForm` is the pag
 opens: a new password and its confirmation, with `view` choosing the screen.
 
 ```tsx
+import { NewPasswordForm, ResetPasswordForm } from '@sckyzo/cosmos-react';
+
 // /forgot-password
 <ResetPasswordForm onSubmit={sendLink} sent={sent} sentEmail={email} signInHref="/sign-in" />
 
@@ -522,6 +551,8 @@ without it nothing is drawn, and Cosmos bundles no estimator (see
 policy and one meter can serve both pages:
 
 ```tsx
+import { NewPasswordForm, SignUpForm } from '@sckyzo/cosmos-react';
+
 const policy = (password: string) => [
   { label: 'At least 14 characters', ok: password.length >= 14 },
   { label: 'One number', ok: /\d/.test(password) },
@@ -537,7 +568,9 @@ one shared password: `onSubmit` then gets `email: ''` and `remember: false`. The
 link comes with `onForgotPassword`, as before; alone on its line, it sits at the end.
 
 ```tsx
-<SignInForm showEmail={false} showRemember={false} onSubmit={({ password }) => unlock(password)} />
+import { SignInForm } from '@sckyzo/cosmos-react';
+
+<SignInForm showEmail={false} showRemember={false} onSubmit={({ password }) => unlock(password)} />;
 ```
 
 ### Waiting between two resends
@@ -554,13 +587,15 @@ through `error`. The form's `labels` take the words to translate: `resent`, `rea
 `availableIn(seconds)`.
 
 ```tsx
+import { ResetPasswordForm } from '@sckyzo/cosmos-react';
+
 <ResetPasswordForm
   sent
   sentEmail={email}
   onResend={resend}
   resendCooldown={30}
   onSubmit={sendLink}
-/>
+/>;
 ```
 
 ### Two-step verification
@@ -581,13 +616,15 @@ resends](#waiting-between-two-resends), from the moment the form shows (a code w
 hidden on the backup entry, which has nothing to resend.
 
 ```tsx
+import { TwoStepVerificationForm } from '@sckyzo/cosmos-react';
+
 <TwoStepVerificationForm
   backupCode
   sentTo="ada@example.com"
   onSubmit={(code, method) => (method === 'backup' ? useBackupCode(code) : verify(code))}
   onResend={resend}
   resendCooldown={30}
-/>
+/>;
 ```
 
 `labels` takes the words to translate: the title, description and field of the backup entry

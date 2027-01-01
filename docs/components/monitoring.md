@@ -23,6 +23,15 @@ A check is plain data. A group holds checks and, below them, other groups: one l
 reads as a tree. A group has no status of its own, it is the worst status under it.
 
 ```tsx
+import {
+  flattenChecks,
+  HealthCheckList,
+  HealthMatrix,
+  HealthSummary,
+  type HealthCheck,
+  type HealthCheckGroup,
+} from '@sckyzo/cosmos-react';
+
 const checks: HealthCheck[] = [
   {
     id: 'queue',
@@ -115,6 +124,8 @@ them: "Updated 12 seconds ago" (fresh), "Stale · 4 minutes ago" (amber) and "No
 never answered are neutral; only stale is amber.
 
 ```tsx
+import { StaleBadge } from '@sckyzo/cosmos-react';
+
 <StaleBadge since={lastSeen} staleAfter={3 * refreshMs} tooltip />
 <StaleBadge since={null} /> {/* "No data yet" */}
 ```
@@ -145,6 +156,8 @@ glance, for a few hundred nodes. The host brings the data, in the order it wants
 grid does not sort, since the position can mean a place in a room.
 
 ```tsx
+import { NodeGrid, type NodeGridGroup } from '@sckyzo/cosmos-react';
+
 const groups: NodeGridGroup[] = [
   {
     id: 'a',
@@ -235,6 +248,8 @@ once on the grid, each with a label, an `intent`, a `fill` and a `shape`, and a 
 `state`:
 
 ```tsx
+import { NodeGrid, type NodeGridMarker, type NodeGridState } from '@sckyzo/cosmos-react';
+
 const states: NodeGridState[] = [
   { id: 'idle', label: 'Idle', intent: 'success', fill: 'hollow' },
   { id: 'mixed', label: 'Mixed', intent: 'teal', fill: 'half' },
@@ -320,11 +335,13 @@ count per state id, and draws a segment per state that has nodes, as long as its
 of the state's marks.
 
 ```tsx
+import { NodeStateBar } from '@sckyzo/cosmos-react';
+
 <NodeStateBar
   states={states}
   counts={{ idle: 6, mixed: 4, allocated: 18, drained: 2 }}
   className="max-w-72"
-/>
+/>;
 ```
 
 - The segments follow the order of `states`. A state with no count, zero or less is left out; a
@@ -344,10 +361,12 @@ Storybook: [State Mark](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-s
 list, a table or a legend of your own that names the states of a map.
 
 ```tsx
+import { StateMark } from '@sckyzo/cosmos-react';
+
 <li className="inline-flex items-center gap-1.5">
   <StateMark state={drained} />
   Drained <b>2</b>
-</li>
+</li>;
 ```
 
 - `state` is a state you declare on the grid, as it is, or its look alone (`{ intent, fill, shape }`,
@@ -380,6 +399,15 @@ timestamp in milliseconds or an ISO 8601 string (a bare `YYYY-MM-DD` names that 
 reader, whatever their time zone).
 
 ```tsx
+import {
+  HeartbeatBar,
+  MonitorRow,
+  UptimeBars,
+  UptimeStat,
+  type Beat,
+  type UptimeDay,
+} from '@sckyzo/cosmos-react';
+
 const beats: Beat[] = [
   { time: '2026-01-15T06:41:10Z', status: 'up', latency: 182 },
   { time: '2026-01-15T06:42:10Z', status: 'down', latency: 5003, message: 'Timeout after 5 s' },
@@ -448,6 +476,15 @@ streams the new lines (SSE, WebSocket), trims the buffer and decides what "clear
 do. The components draw what they are given.
 
 ```tsx
+import { useState } from 'react';
+import {
+  countLogLevels,
+  LogToolbar,
+  LogViewer,
+  type LogLevelKey,
+  type LogLine,
+} from '@sckyzo/cosmos-react';
+
 const [lines, setLines] = useState<LogLine[]>([]); // oldest first, ids unique and stable
 const [follow, setFollow] = useState(true);
 const [levels, setLevels] = useState<readonly LogLevelKey[]>(['debug', 'info', 'warn', 'error']);
@@ -595,6 +632,8 @@ tail, hence a component of its own; it shares the tones, the clock format and th
 runs no timer) and the new lines as they come.
 
 ```tsx
+import { JobLog, type JobLogStep } from '@sckyzo/cosmos-react';
+
 const steps: JobLogStep[] = [
   { id: 'install', name: 'Install dependencies', status: 'passed', duration: 41_000, lines: [...] },
   {

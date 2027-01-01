@@ -529,6 +529,10 @@ comment that says what it shows, in a sentence or two. It is typechecked, linted
 tests, so an example that stops working fails CI. Every component needs one, its own or the one of a
 component that uses it: a small part (a table cell, a skeleton) is fine in the example of another.
 
+A code extract of `docs/components/` and `docs/guides/` starts with the imports of what it uses: a
+documentation tool serves it alone, without the page around it. When an example of the props
+reference already shows the same thing, link that example instead. No check covers this one.
+
 - [ ] `make check-quick` passes locally, and the PR's CI is green
 - [ ] New components have a Storybook story and an example in `apps/storybook/examples/` (CI checks it)
 - [ ] New or changed props follow the [Component API](#component-api) rules, and `make api-docs` was run

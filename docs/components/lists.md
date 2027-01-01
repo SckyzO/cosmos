@@ -16,6 +16,9 @@ a notifications page) it also takes the state of the row, and the host keeps all
 holds no selection, no read flags and no open row of its own.
 
 ```tsx
+import { Archive, Trash2 } from 'lucide-react';
+import { StackedList } from '@sckyzo/cosmos-react';
+
 <StackedList card>
   <StackedList.Header
     checked={picked.size === mails.length}
@@ -44,7 +47,7 @@ holds no selection, no read flags and no open row of its own.
       ]}
     />
   ))}
-</StackedList>
+</StackedList>;
 ```
 
 - `unread` has three values. `true` is a bold title, a dot in the start gutter and "Unread" for a
@@ -100,6 +103,8 @@ among all the steps. The host keeps the state and gives each step its `status`, 
 [`StepMark`](navigation.md#step-mark)'s.
 
 ```tsx
+import { Button, Checklist } from '@sckyzo/cosmos-react';
+
 <Checklist
   steps={[
     { id: 'drain', title: 'Drain', status: 'done', fact: 'Drained 2 h ago' },
@@ -112,7 +117,7 @@ among all the steps. The host keeps the state and gives each step its `status`, 
     },
     { id: 'resume', title: 'Resume', statusLabel: 'blocked', description: 'After the repair note' },
   ]}
-/>
+/>;
 ```
 
 - `fact` defaults to the step's `title`; `null`, `false` or an empty string leaves the step out of the
@@ -137,6 +142,8 @@ Storybook: [Outcome List](https://sckyzo.github.io/cosmos/?path=/docs/lists-outc
 that failed. The host keeps the state.
 
 ```tsx
+import { Button, OutcomeList, ProgressBar } from '@sckyzo/cosmos-react';
+
 <ProgressBar value={1} max={3} intent="success" size="sm" aria-label="Servers done" />
 <OutcomeList
   aria-label="Servers"
@@ -184,6 +191,8 @@ and `actions`, typically a `Menu`, are siblings of it. `shared` adds a "Shared" 
 draws the tile as picked.
 
 ```tsx
+import { FileTile, GridList } from '@sckyzo/cosmos-react';
+
 <GridList cols={4}>
   <FileTile
     name="Q3 report.pdf"
@@ -193,7 +202,7 @@ draws the tile as picked.
     onOpen={() => open(file)}
     actions={<FileMenu file={file} />}
   />
-</GridList>
+</GridList>;
 ```
 
 `UploadQueue` lists uploads in progress, failed and done in one card. It does no network I/O: the app
@@ -205,6 +214,8 @@ announces the rows that finish or fail. Pair it with a `Dropzone` set to `hideFi
 reason, where without it one invalid file rejects the whole drop.
 
 ```tsx
+import { Dropzone, UploadQueue } from '@sckyzo/cosmos-react';
+
 <Dropzone multiple hideFileList accept=".pdf,.png" maxSize={25 * 1024 * 1024}
   onFilesAdded={(files) => files.forEach(upload)}
   onReject={(rejections) => report(rejections)} />
@@ -221,6 +232,8 @@ replies are unfolded and which composer is open. Body text is rendered as text, 
 only http(s) URLs become links.
 
 ```tsx
+import { Comment, CommentComposer, CommentThread } from '@sckyzo/cosmos-react';
+
 <CommentThread composer={<CommentComposer onSubmit={(text) => add(text)} />}>
   {comments.map((c) => (
     <Comment
@@ -239,7 +252,7 @@ only http(s) URLs become links.
       ))}
     />
   ))}
-</CommentThread>
+</CommentThread>;
 ```
 
 - An action shows only when its callback is given, so a host lets people edit only their own
@@ -271,6 +284,8 @@ only http(s) URLs become links.
   invalid; the host clears it, from `onChange` for instance.
 
   ```tsx
+  import { CommentComposer } from '@sckyzo/cosmos-react';
+
   <CommentComposer
     maxLength={1000}
     error={error}
@@ -283,7 +298,7 @@ only http(s) URLs become links.
         throw e; // keeps the text
       }
     }}
-  />
+  />;
   ```
 
 - `singleLine` makes the comment one line: the field starts on one row and grows as the text
@@ -320,6 +335,9 @@ context. A page keeps its own list (a `<ul>` of `<li>`), and the filters, paging
 go with it.
 
 ```tsx
+import { MessageSquare } from 'lucide-react';
+import { NotificationRow } from '@sckyzo/cosmos-react';
+
 <NotificationRow
   intent="info"
   icon={MessageSquare}
@@ -328,7 +346,7 @@ go with it.
   time="5 min ago"
   unread
   onClick={() => open(notification)}
-/>
+/>;
 ```
 
 - `intent` (`danger`, `warning`, `info`, `success`) colors the chip and the badge, and picks the
@@ -363,6 +381,9 @@ Row` stories (`Page`, and `PageOnAPhone` at the `mobile` viewport) is a `Card` w
 the header, and the rows in a list:
 
 ```tsx
+import { CheckCheck, MailOpen, Trash2 } from 'lucide-react';
+import { Button, Card, NotificationRow, Tabs } from '@sckyzo/cosmos-react';
+
 <Card padding="none">
   <Card.Header>
     <h2>Notifications</h2>
@@ -421,7 +442,7 @@ the header, and the rows in a list:
       </li>
     ))}
   </ul>
-</Card>
+</Card>;
 ```
 
 - The filter is data: `shown` is `notices` or its unread ones, and the counts come from the

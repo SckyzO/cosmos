@@ -74,6 +74,8 @@ has the same color. Widths are in proportion, so one node down out of 9,856 is l
 parts give the room. It is off by default.
 
 ```tsx
+import { ProgressBar } from '@sckyzo/cosmos-react';
+
 <ProgressBar
   aria-label="Storage"
   legend
@@ -82,10 +84,12 @@ parts give the room. It is off by default.
     { label: 'Images', value: 25, intent: 'success', valueLabel: '25 GB' },
   ]}
   free={{ valueLabel: '35 GB' }}
-/>
+/>;
 ```
 
 ```tsx
+import { ProgressBar } from '@sckyzo/cosmos-react';
+
 <ProgressBar
   aria-label="Nodes by state"
   legend
@@ -95,7 +99,7 @@ parts give the room. It is off by default.
     { label: 'Up', value: 9855, intent: 'success' },
     { label: 'Down', value: 1, intent: 'danger' },
   ]}
-/>
+/>;
 ```
 
 `steps` makes it a run of equal steps, the first `value` of them filled, for a run short enough to
@@ -103,7 +107,9 @@ count (a dozen at most). It is a `progressbar` from 0 to `steps`, read "2 of 6" 
 `label="outside"` writes that count beside it.
 
 ```tsx
-<ProgressBar aria-label="Steps done" steps={6} value={2} intent="success" className="w-24" />
+import { ProgressBar } from '@sckyzo/cosmos-react';
+
+<ProgressBar aria-label="Steps done" steps={6} value={2} intent="success" className="w-24" />;
 ```
 
 `ProgressRing` is the same meter as an SVG ring (no dependency), drawn in the same colors as the
@@ -113,9 +119,11 @@ with `aria-label` or `aria-labelledby`; the center is not read a second time. `i
 spins a quarter arc, except under reduced motion.
 
 ```tsx
+import { ProgressRing } from '@sckyzo/cosmos-react';
+
 <ProgressRing aria-label="Course progress" value={68} intent="success">
   68%
-</ProgressRing>
+</ProgressRing>;
 ```
 
 ## Tooltip

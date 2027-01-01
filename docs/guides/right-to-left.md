@@ -28,9 +28,11 @@ as you pass it. A Latin value that starts with a number reorders in a right-to-l
 showing as "W 248": wrap it in `<bdi>` yourself.
 
 ```tsx
+import { TableCell } from '@sckyzo/cosmos-react';
+
 <TableCell>
   <bdi>248 W</bdi>
-</TableCell>
+</TableCell>;
 ```
 
 A text field (`Input`, `SearchInput`, `Textarea`, the inputs of `Combobox`, `MultiSelect` and
@@ -57,6 +59,7 @@ forward arrow, a back chevron, undo) turns around through its own class:
 ```tsx
 import { clsx } from 'clsx';
 import { ArrowRight, type LucideProps } from 'lucide-react';
+import { Button } from '@sckyzo/cosmos-react';
 
 const Forward = ({ className, ...props }: LucideProps) => (
   <ArrowRight {...props} className={clsx(className, 'rtl:-scale-x-100')} />

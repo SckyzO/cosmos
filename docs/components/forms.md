@@ -36,6 +36,8 @@ and its label (`formatValue`) take the color of the header's value, between the 
 an end, the end label takes it). A value off the scale is not drawn.
 
 ```tsx
+import { Slider } from '@sckyzo/cosmos-react';
+
 <Slider
   label="Text size"
   tooltip="Scales every text of the interface."
@@ -46,10 +48,12 @@ an end, the end label takes it). A value off the scale is not drawn.
   formatValue={(n) => ['Small', 'Default', 'Large', 'Extra large'][n]}
   value={stop}
   onChange={(n) => setStop(n as number)}
-/>
+/>;
 ```
 
 ```tsx
+import { Slider } from '@sckyzo/cosmos-react';
+
 <Slider
   label="Price"
   defaultValue={[200, 800]}
@@ -57,7 +61,7 @@ an end, the end label takes it). A value off the scale is not drawn.
   step={10}
   formatValue={(n) => `$${n}`}
   onChange={(range) => setPrice(range)}
-/>
+/>;
 ```
 
 ## Color and phone fields
@@ -82,6 +86,9 @@ current one if it has it, else takes the code's main country. The package carrie
 message for a number it rejects, so a host can plug `libphonenumber-js` in.
 
 ```tsx
+import { isValidPhoneNumber } from 'libphonenumber-js';
+import { ColorInput, PhoneInput } from '@sckyzo/cosmos-react';
+
 <ColorInput label="Event colour" value={colour} onChange={setColour} />
 
 <PhoneInput
@@ -111,6 +118,8 @@ field each keep their link. An empty list draws nothing, so the summary can stay
 `AlertBanner` in `danger`, so it is announced as it appears.
 
 ```tsx
+import { ErrorSummary, Input } from '@sckyzo/cosmos-react';
+
 <ErrorSummary
   title="We couldn’t save your changes"
   errors={[
@@ -129,6 +138,9 @@ the words that depend on the count ("field" and "fields", "needs" and "need") an
 joined.
 
 ```tsx
+import { Fragment } from 'react';
+import { ErrorSummary } from '@sckyzo/cosmos-react';
+
 <ErrorSummary
   title="Nous n’avons pas pu enregistrer"
   errors={errors}
@@ -146,7 +158,7 @@ joined.
       </>
     ),
   }}
-/>
+/>;
 ```
 
 ## Messages under a field
@@ -194,10 +206,12 @@ A time that sits next to its date with no label of its own takes `labelSpace`: i
 a label above the field, so the two fields line up. Name it with `aria-label`:
 
 ```tsx
+import { DatePicker, TimePicker } from '@sckyzo/cosmos-react';
+
 <div className="flex items-start gap-3">
   <DatePicker label="Start date" value={day} onChange={setDay} weekStartsOn={1} />
   <TimePicker aria-label="Start time" labelSpace hourCycle="h23" value={time} onChange={setTime} />
-</div>
+</div>;
 ```
 
 ## Date range presets
@@ -209,6 +223,9 @@ one click ("Last 7 days", "This month"). Each is a `label` and a `range`, which 
 `{ from, to }` or a function of today that makes the range when the picker draws:
 
 ```tsx
+import { endOfMonth, startOfMonth, subDays } from 'date-fns';
+import { DatePicker, type DateRangePreset } from '@sckyzo/cosmos-react';
+
 const presets: DateRangePreset[] = [
   { label: 'Last 7 days', range: (today) => ({ from: subDays(today, 6), to: today }) },
   { label: 'This month', range: (today) => ({ from: startOfMonth(today), to: endOfMonth(today) }) },
@@ -249,6 +266,8 @@ the field goes back to the option selected. `allowCustomValue` makes the text th
 a field that suggests (a catalogue, a list of tags) and lets the user write their own entry.
 
 ```tsx
+import { Combobox } from '@sckyzo/cosmos-react';
+
 <Combobox
   label="Item"
   allowCustomValue
@@ -257,7 +276,7 @@ a field that suggests (a catalogue, a list of tags) and lets the user write thei
   onSelect={(option) => setRate(RATES[option.value])}
   options={catalogue}
   placeholder="Select or type an item"
-/>
+/>;
 ```
 
 - `value` is an option's `value` or the text itself, and `onChange(value)` fires on every keystroke,
@@ -301,6 +320,9 @@ icon has it in its markup: in a test, `userEvent.selectOptions` picks it by its 
 matches a text against the option's `innerHTML`.
 
 ```tsx
+import { BookOpen, StickyNote, Tag } from 'lucide-react';
+import { Select } from '@sckyzo/cosmos-react';
+
 <Select
   label="Kind"
   icon={Tag}
@@ -308,7 +330,7 @@ matches a text against the option's `innerHTML`.
     { value: 'note', label: 'Note', icon: StickyNote },
     { value: 'logbook', label: 'Logbook entry', icon: BookOpen },
   ]}
-/>
+/>;
 ```
 
 ## Time range select
@@ -342,6 +364,8 @@ stacked arrows (`controls="stacked"`). `unit` follows the value, inside the bord
 comes before it: a currency sign, a protocol.
 
 ```tsx
+import { NumberInput } from '@sckyzo/cosmos-react';
+
 <NumberInput
   aria-label="Rate"
   controls="stacked"
@@ -350,7 +374,7 @@ comes before it: a currency sign, a protocol.
   value={rate}
   onChange={setRate}
   min={0}
-/>
+/>;
 ```
 
 - `prefix` takes text or a node. It sits on the start edge of the value (the right one in right to
@@ -397,6 +421,8 @@ the button's `aria-describedby`. It applies to the built-in submit button only, 
 pass as `children`.
 
 ```tsx
+import { FormFooter } from '@sckyzo/cosmos-react';
+
 <form id="settings">
   {/* fields */}
   <p id="why-disabled">Change a setting to save.</p>
@@ -407,7 +433,7 @@ pass as `children`.
     submitDescribedBy="why-disabled"
     onCancel={reset}
   />
-</form>
+</form>;
 ```
 
 ## Form row
@@ -426,13 +452,15 @@ control puts them where they belong. There is no `cloneElement`: a wrapper compo
 and the control would swallow what it clones.
 
 ```tsx
+import { FormRow } from '@sckyzo/cosmos-react';
+
 <FormRow label="Region" description="Where the cluster runs">
   {({ labelId, descriptionId }) => (
     <select aria-labelledby={labelId} aria-describedby={descriptionId}>
       …
     </select>
   )}
-</FormRow>
+</FormRow>;
 ```
 
 `descriptionId` is `undefined` when the row has no description. `FormRowIds` is the type of the
@@ -444,13 +472,15 @@ name, so a decorative icon in it takes `aria-hidden`, and the spaces between its
 text.
 
 ```tsx
+import { Input } from '@sckyzo/cosmos-react';
+
 <Input
   label={
     <>
       Type <strong>{count}</strong> to confirm
     </>
   }
-/>
+/>;
 ```
 
 ## Toggle
@@ -476,6 +506,9 @@ amount worked out from them, with lines added and removed and the subtotal under
 what the user types and nothing else: tax, discounts and shipping are the page's.
 
 ```tsx
+import { useState } from 'react';
+import { LineItemsEditor, Totals, type LineItem } from '@sckyzo/cosmos-react';
+
 const [lines, setLines] = useState<LineItem[]>([]);
 
 <LineItemsEditor
@@ -561,6 +594,9 @@ under them: the links of a menu, the headers of a request, environment variables
 function you give it returns, for an item of any type.
 
 ```tsx
+import { useState } from 'react';
+import { Input, Repeater } from '@sckyzo/cosmos-react';
+
 type Link = { name: string; url: string };
 const [links, setLinks] = useState<Link[]>([]);
 
@@ -625,6 +661,8 @@ For any other id, a row id with colons such as `invoices:edit` included, the key
 `row:column`.
 
 ```tsx
+import { cellKey, PermissionGrid } from '@sckyzo/cosmos-react';
+
 const columns = [
   { id: 'admin', label: 'Admin', readOnly: true }, // built in: shown, not editable
   { id: 'editor', label: 'Editor' },
@@ -700,10 +738,12 @@ score reaches it, and the colour fades from one level to the next, over 300 ms; 
 each level shows at once. `labels` takes the words to translate:
 
 ```tsx
+import { PasswordStrengthMeter } from '@sckyzo/cosmos-react';
+
 <PasswordStrengthMeter
   score={2}
   labels={{ name: 'Robustesse', levels: ['Très faible', 'Faible', 'Moyen', 'Bon', 'Fort'] }}
-/>
+/>;
 ```
 
 The bar is decoration (`aria-hidden`). The visible text is what a screen reader reads when the field
@@ -713,6 +753,9 @@ new level once the score has held for 800 ms, so nobody is read to on every key,
 when the meter first shows.
 
 ```tsx
+import { useId } from 'react';
+import { PasswordInput, PasswordStrengthMeter } from '@sckyzo/cosmos-react';
+
 const meterId = useId();
 
 <PasswordInput
@@ -746,6 +789,8 @@ keyboard patterns and dates. Its dictionaries are large, so load them with `impo
 password field appears, and keep a score of 0 until they are in:
 
 ```tsx
+import { useEffect, useState } from 'react';
+
 const [zxcvbn, setZxcvbn] = useState<ZxcvbnFactory | null>(null);
 useEffect(() => {
   void (async () => {
@@ -787,6 +832,8 @@ in two equal columns (still two at 375px), and the brand handed from the number 
 context.
 
 ```tsx
+import { CardCvcInput, CardExpiryInput, CardFields, CardNumberInput } from '@sckyzo/cosmos-react';
+
 <CardFields
   legend="Card details"
   value={card}
@@ -833,6 +880,8 @@ words to use, and passes the text as `error`. The checks come as pure helpers yo
 - `cardCvcLength(brand)` is 4 for `'amex'` and 3 otherwise.
 
 ```tsx
+import { cardBrand, CardNumberInput, cardNumberLengths, luhnValid } from '@sckyzo/cosmos-react';
+
 const numberError = () => {
   const brand = cardBrand(number);
   if (!cardNumberLengths(brand).includes(number.length)) return 'The card number is incomplete.';
@@ -919,13 +968,15 @@ description, linked with `aria-describedby`, and not part of its name: a disable
 "Until the maintenance ends, dimmed", then its reason. A click on it still picks the radio.
 
 ```tsx
+import { SegmentedControl } from '@sckyzo/cosmos-react';
+
 <SegmentedControl
   aria-label="Period"
   narrow="select"
   options={periods}
   value={period}
   onChange={setPeriod}
-/>
+/>;
 ```
 
 `Checkbox` and `Toggle` call `onChange` with the new state, not with the event (a `Checkbox` passes
@@ -963,6 +1014,15 @@ so the people who read the map pick how each state looks. Its value is a `MarkSt
 picked style spreads into a state as it is.
 
 ```tsx
+import { useState } from 'react';
+import {
+  FormRow,
+  MarkStylePicker,
+  NodeGrid,
+  type MarkStyle,
+  type NodeGridState,
+} from '@sckyzo/cosmos-react';
+
 const [styles, setStyles] = useState<Record<string, MarkStyle>>(saved);
 const states: NodeGridState[] = SLURM.map(({ id, label }) => ({ id, label, ...styles[id] }));
 
@@ -1022,6 +1082,9 @@ stores, in the order shown, and `loadMore`, if given, loads the rest when it is 
 value is the icon's name.
 
 ```tsx
+import { Database, House, Server } from 'lucide-react';
+import { FormRow, IconPicker, type IconMap } from '@sckyzo/cosmos-react';
+
 const SHORT_LIST: IconMap = { house: House, server: Server, database: Database /* … */ };
 
 // lucide's whole set, in a chunk of its own, imported once; `kebab` turns ArrowDown into arrow-down.
