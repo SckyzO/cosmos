@@ -21,7 +21,9 @@ const components = repoApi(root);
 const examples = repoExamples(root);
 const pages = renderApi(components, examples);
 
-const written = existsSync(folder) ? readdirSync(folder) : [];
+const written = existsSync(folder)
+  ? readdirSync(folder, { recursive: true }).filter((name) => name.endsWith('.md'))
+  : [];
 const extra = written.filter((name) => !(name in pages));
 const behind = Object.keys(pages).filter(
   (name) => !written.includes(name) || readFileSync(folder + name, 'utf8') !== pages[name]
@@ -34,7 +36,7 @@ if (process.argv.includes('--check')) {
     process.exitCode = 1;
   } else console.log('docs/api is up to date.');
 } else {
-  mkdirSync(folder, { recursive: true });
+  mkdirSync(`${folder}labels`, { recursive: true });
   for (const name of extra) rmSync(folder + name);
   for (const name of behind) writeFileSync(folder + name, pages[name]);
   console.log(

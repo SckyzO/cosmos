@@ -92,7 +92,7 @@ export const JobsByState = () => (
 | `onBarSelect` | `(bar: BarSelection) => void` | – | Makes each bar a button, and is called with the one chosen by a click, Enter or Space: `seriesIndex` is its rank in `series`, also with a series hidden from the legend, and `categoryIndex` its rank in `categories`. The bars are one Tab stop: the arrows along the category axis change the category, the ones across it the series, Home and End go to the ends of the series. A value of 0 draws no bar, so it cannot be chosen. |
 | `labels` | `Partial<CommonChartLabels & BarChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `barChart` and `chart` and the English defaults. |
 
-Types: [`ChartReferenceLine`](#chartreferenceline-type), [`ChartReferenceBand`](#chartreferenceband-type), [`BarSelection`](#barselection-type), [`CommonChartLabels`](#commonchartlabels-type), [`BarChartLabels`](#barchartlabels-type).
+Types: [`ChartReferenceLine`](#chartreferenceline-type), [`ChartReferenceBand`](#chartreferenceband-type), [`BarSelection`](#barselection-type), [`CommonChartLabels`](labels/charts.md#commonchartlabels-type), [`BarChartLabels`](labels/charts.md#barchartlabels-type).
 
 ### ChartReferenceLine (type)
 
@@ -125,28 +125,6 @@ A bar of the chart.
 | --- | --- | --- | --- |
 | `seriesIndex` | `number` | **required** | The index of its series in `series`. |
 | `categoryIndex` | `number` | **required** | The index of its category in `categories`. |
-
-### CommonChartLabels (type)
-
-The texts every wrapper's frame writes.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `empty` | `string` | `'No data'` | What a chart with nothing to draw says in place of its plot. Default `No data`; an empty string draws nothing. |
-| `loading` | `(name: string) => string` | `${name}, loading` | The name of the skeleton a chart draws while `loading`, from the chart's name. Default `${name}, loading`. |
-| `gauge` | `string` | `'Gauge'` | The name of a gauge that has no `label` nor `ariaLabel`. Default `Gauge`. |
-| `gaugeName` | `(name: string, value: string) => string` | `${name}: ${value}` | What a gauge is called, from its name and its formatted value. Default `${name}: ${value}`. |
-| `cellName` | `(row: string, title: string, value: string) => string` | `${row}, ${title}: ${value}` | What a screen reader reads for a cell of a heatmap or a calendar, from its row (an empty string for none), its column or day, and its formatted value. Default `${row}, ${title}: ${value}`. |
-| `referenceLine` | `string` | `'Reference line'` | The row of a reference line with no `name` nor `label`, in the tooltip (`referenceLinesInTooltip`). Default `Reference line`. |
-
-### BarChartLabels (type)
-
-`BarChart`. `series` in the names is the series names, joined with `, `.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `name` | `(series: string) => string` | `Bar chart: ${series}` | The chart's name when `ariaLabel` is not set. Default `Bar chart: ${series}`. |
-| `barName` | `(series: string, category: string, value: string) => string` | `${series}, ${category}: ${value}` | The name of a bar, with `onBarSelect`, from its series, its category and its formatted value. Default `${series}, ${category}: ${value}`. |
 
 ## BoxPlotChart
 
@@ -201,7 +179,7 @@ export const WaitByPartition = () => (
 | `showLegend` | `boolean` | – | Show the legend (auto-true when 2+ series). |
 | `labels` | `Partial<CommonChartLabels & BoxPlotChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `boxPlotChart` and `chart` and the English defaults. |
 
-Types: [`BoxPlotSummary`](#boxplotsummary-type), [`BoxPlotChartLabels`](#boxplotchartlabels-type), [`ChartReferenceLine`](#chartreferenceline-type), [`ChartReferenceBand`](#chartreferenceband-type), [`CommonChartLabels`](#commonchartlabels-type).
+Types: [`BoxPlotSummary`](#boxplotsummary-type), [`BoxPlotChartLabels`](labels/charts.md#boxplotchartlabels-type), [`ChartReferenceLine`](#chartreferenceline-type), [`ChartReferenceBand`](#chartreferenceband-type), [`CommonChartLabels`](labels/charts.md#commonchartlabels-type).
 
 ### BoxPlotSummary (type)
 
@@ -210,19 +188,6 @@ One box, the five-number summary of a distribution.
 ```ts
 type BoxPlotSummary = [min: number, q1: number, median: number, q3: number, max: number];
 ```
-
-### BoxPlotChartLabels (type)
-
-`BoxPlotChart`.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `name` | `(series: string) => string` | `Box plot: ${series}` | The chart's name when `ariaLabel` is not set. Default `Box plot: ${series}`. |
-| `max` | `string` | `'Max'` | The top whisker's row in the tooltip. Default `Max`. |
-| `q3` | `string` | `'Q3'` | The top of the box's row in the tooltip. Default `Q3`. |
-| `median` | `string` | `'Median'` | The line in the box's row in the tooltip. Default `Median`. |
-| `q1` | `string` | `'Q1'` | The bottom of the box's row in the tooltip. Default `Q1`. |
-| `min` | `string` | `'Min'` | The bottom whisker's row in the tooltip. Default `Min`. |
 
 ## BubbleChart
 
@@ -278,7 +243,7 @@ export const Projects = () => (
 | `formatSize` | `(value: number) => string` | – | Format the size in the tooltip (default: at most two decimals). |
 | `labels` | `Partial<CommonChartLabels & BubbleChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `bubbleChart` and `chart` and the English defaults. |
 
-Types: [`BubblePoint`](#bubblepoint-type), [`BubbleChartLabels`](#bubblechartlabels-type), [`ChartReferenceLine`](#chartreferenceline-type), [`ChartReferenceBand`](#chartreferenceband-type), [`CommonChartLabels`](#commonchartlabels-type).
+Types: [`BubblePoint`](#bubblepoint-type), [`BubbleChartLabels`](labels/charts.md#bubblechartlabels-type), [`ChartReferenceLine`](#chartreferenceline-type), [`ChartReferenceBand`](#chartreferenceband-type), [`CommonChartLabels`](labels/charts.md#commonchartlabels-type).
 
 ### BubblePoint (type)
 
@@ -288,17 +253,6 @@ Types: [`BubblePoint`](#bubblepoint-type), [`BubbleChartLabels`](#bubblechartlab
 | `y` | `number` | **required** | Where the point sits on the y-axis. |
 | `label` | `string` | – | Names the point in the tooltip title: a node, a host, a rack. |
 | `z` | `number` | **required** | Third measure, drawn as the bubble size. |
-
-### BubbleChartLabels (type)
-
-`BubbleChart`. `series` in the name is the series names, joined with `, `.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `name` | `(series: string) => string` | `Bubble chart: ${series}` | The chart's name when `ariaLabel` is not set. Default `Bubble chart: ${series}`. |
-| `x` | `string` | `'x'` | The x value's name in the tooltip, when `xTitle` is not set. Default `x`. |
-| `y` | `string` | `'y'` | The y value's name in the tooltip, when `yTitle` is not set. Default `y`. |
-| `size` | `string` | `'Size'` | The bubble size's name in the tooltip. Default `Size`. |
 
 ## BumpChart
 
@@ -348,7 +302,7 @@ export const ProjectRanking = () => (
 | `points` | `'rank'`, `'dot'` | `'rank'` | `rank` (default) draws a disc ringed with the series color with the rank written in it; `dot` draws a small filled dot. |
 | `labels` | `Partial<CommonChartLabels & BumpChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `bumpChart` and `chart` and the English defaults. |
 
-Types: [`BumpSeries`](#bumpseries-type), [`BumpChartLabels`](#bumpchartlabels-type), [`BumpPoint`](#bumppoint-type), [`CommonChartLabels`](#commonchartlabels-type).
+Types: [`BumpSeries`](#bumpseries-type), [`BumpChartLabels`](labels/charts.md#bumpchartlabels-type), [`BumpPoint`](#bumppoint-type), [`CommonChartLabels`](labels/charts.md#commonchartlabels-type).
 
 ### BumpSeries (type)
 
@@ -356,19 +310,6 @@ Types: [`BumpSeries`](#bumpseries-type), [`BumpChartLabels`](#bumpchartlabels-ty
 | --- | --- | --- | --- |
 | `name` | `string` | **required** | What is ranked, in the tooltip and at the ends of its line. |
 | `data` | `BumpPoint[]` | **required** | Its rank in each period. A period with no point leaves a gap in the line. |
-
-### BumpChartLabels (type)
-
-`BumpChart`.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `name` | `(series: string) => string` | `Bump chart: ${series}` | The chart's name when `ariaLabel` is not set. Default `Bump chart: ${series}`. |
-| `notRanked` | `string` | `'not ranked'` | The tooltip's value for a series with no rank in that period. Default `not ranked`. |
-| `unchanged` | `(versus: string) => string` | `unchanged vs ${versus}` | A rank that did not move, in the tooltip, from the period it is compared with. Default `unchanged vs ${versus}`. |
-| `newEntry` | `string` | `'new entry'` | A series that has a rank for the first time, in the tooltip. Default `new entry`. |
-| `up` | `(by: number, versus: string) => string` | `up ${by} vs ${versus}` | A rank that went up by `by` places, in the tooltip. Default `up ${by} vs ${versus}`. |
-| `down` | `(by: number, versus: string) => string` | `down ${by} vs ${versus}` | A rank that went down by `by` places, in the tooltip. Default `down ${by} vs ${versus}`. |
 
 ### BumpPoint (type)
 
@@ -415,7 +356,7 @@ export const JobsByDay = () => (
 | `locale` | `string` | `'en-US'` | The language of the month, weekday and date names (BCP 47). Default `en-US`. |
 | `labels` | `Partial<CommonChartLabels & CalendarChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `calendarChart` and `chart` and the English defaults. |
 
-Types: [`CalendarDay`](#calendarday-type), [`CalendarChartLabels`](#calendarchartlabels-type), [`CommonChartLabels`](#commonchartlabels-type).
+Types: [`CalendarDay`](#calendarday-type), [`CalendarChartLabels`](labels/charts.md#calendarchartlabels-type), [`CommonChartLabels`](labels/charts.md#commonchartlabels-type).
 
 ### CalendarDay (type)
 
@@ -423,17 +364,6 @@ Types: [`CalendarDay`](#calendarday-type), [`CalendarChartLabels`](#calendarchar
 | --- | --- | --- | --- |
 | `day` | `string` | **required** | The date, `YYYY-MM-DD`. A day listed twice adds up; anything else is ignored. |
 | `value` | `number` | **required** | The value of the day: the higher, the deeper the color of its square, in four steps. Zero and less have none. |
-
-### CalendarChartLabels (type)
-
-`CalendarChart`.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `name` | `string` | `'Calendar chart'` | The chart's name when `ariaLabel` is not set. Default `Calendar chart`. |
-| `yearName` | `(name: string, year: number) => string` | `${name}, ${year}` | The name of the block of one year, when there are several, from the chart's name. Default `${name}, ${year}`. |
-| `less` | `string` | `'Less'` | The low end of the scale under the grid. Default `Less`. |
-| `more` | `string` | `'More'` | The high end of the scale under the grid. Default `More`. |
 
 ## ChartLabelsProvider
 
@@ -480,7 +410,7 @@ export const App = () => (
 | `labels` | `ChartLabelsInput` | **required** | The texts the charts write, translated: `chart` for what every chart writes (the empty message, the loading name) and a key per chart for the rest (see `ChartLabels`). What is left out stays as the outer provider has it, else English. |
 | `children` | `ReactNode` | **required** | The app, or the part of it whose charts take these labels. |
 
-Types: [`ChartLabelsInput`](#chartlabelsinput-type), [`DonutChartLabels`](#donutchartlabels-type), [`FunnelChartLabels`](#funnelchartlabels-type), [`GradientRadialLabels`](#gradientradiallabels-type), [`HeatmapChartLabels`](#heatmapchartlabels-type), [`LineAreaChartLabels`](#lineareachartlabels-type), [`MixedChartLabels`](#mixedchartlabels-type), [`RadarChartLabels`](#radarchartlabels-type), [`RadialBarChartLabels`](#radialbarchartlabels-type), [`RangeBarChartLabels`](#rangebarchartlabels-type), [`RealtimeChartLabels`](#realtimechartlabels-type), [`ScatterChartLabels`](#scatterchartlabels-type), [`SemiCircleGaugeLabels`](#semicirclegaugelabels-type), [`SparklineLabels`](#sparklinelabels-type), [`SunburstChartLabels`](#sunburstchartlabels-type), [`TreemapChartLabels`](#treemapchartlabels-type), [`WaterfallChartLabels`](#waterfallchartlabels-type), [`WorldMapLabels`](#worldmaplabels-type).
+Types: [`ChartLabelsInput`](#chartlabelsinput-type), [`DonutChartLabels`](labels/charts.md#donutchartlabels-type), [`FunnelChartLabels`](labels/charts.md#funnelchartlabels-type), [`GradientRadialLabels`](labels/charts.md#gradientradiallabels-type), [`HeatmapChartLabels`](labels/charts.md#heatmapchartlabels-type), [`LineAreaChartLabels`](labels/charts.md#lineareachartlabels-type), [`MixedChartLabels`](labels/charts.md#mixedchartlabels-type), [`RadarChartLabels`](labels/charts.md#radarchartlabels-type), [`RadialBarChartLabels`](labels/charts.md#radialbarchartlabels-type), [`RangeBarChartLabels`](labels/charts.md#rangebarchartlabels-type), [`RealtimeChartLabels`](labels/charts.md#realtimechartlabels-type), [`ScatterChartLabels`](labels/charts.md#scatterchartlabels-type), [`SemiCircleGaugeLabels`](labels/charts.md#semicirclegaugelabels-type), [`SparklineLabels`](labels/charts.md#sparklinelabels-type), [`SunburstChartLabels`](labels/charts.md#sunburstchartlabels-type), [`TreemapChartLabels`](labels/charts.md#treemapchartlabels-type), [`WaterfallChartLabels`](labels/charts.md#waterfallchartlabels-type), [`WorldMapLabels`](labels/charts.md#worldmaplabels-type).
 
 ### ChartLabelsInput (type)
 
@@ -512,189 +442,6 @@ A key or a wrapper left out keeps its English default.
 | `treemapChart` | `TreemapChartLabels` | – | The texts of [`TreemapChart`](charts.md#treemapchart). |
 | `waterfallChart` | `WaterfallChartLabels` | – | The texts of [`WaterfallChart`](charts.md#waterfallchart). |
 | `worldMap` | `WorldMapLabels` | – | The texts of [`WorldMap`](charts.md#worldmap). |
-
-### DonutChartLabels (type)
-
-`DonutChart`, as a donut and as a pie. `slices` in the names is the slice names, joined with `, `.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `name` | `(slices: string) => string` | `Donut chart: ${slices}` | The donut's name when `ariaLabel` is not set. Default `Donut chart: ${slices}`. |
-| `pieName` | `(slices: string) => string` | `Pie chart: ${slices}` | The pie's name when `ariaLabel` is not set. Default `Pie chart: ${slices}`. |
-| `total` | `string` | `'Total'` | The small text under the center value, when `centerLabel` is not set. Default `Total`. |
-
-### FunnelChartLabels (type)
-
-`FunnelChart`. `stages` in the name is the stage names, joined with `, `.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `name` | `(stages: string) => string` | `Funnel: ${stages}` | The chart's name when `ariaLabel` is not set. Default `Funnel: ${stages}`. |
-| `value` | `string` | `'Value'` | The value's row in the tooltip. Default `Value`. |
-| `ofPrevious` | `string` | `'Of previous stage'` | The rate from the previous stage, in the tooltip. Default `Of previous stage`. |
-| `ofFirst` | `(first: string) => string` | `Of ${first}` | The rate from the first stage, in the tooltip, from that stage's name. Default `Of ${first}`. |
-| `rateOfFirst` | `(rate: string, first: string) => string` | `${rate} of ${first}` | The rate from the first stage next to a stage, and in its name. Default `${rate} of ${first}`. |
-| `rateOfPrevious` | `(rate: string) => string` | `${rate} of previous stage` | The rate from the previous stage, in the name of a stage. Default `${rate} of previous stage`. |
-| `stage` | `(label: string, value: string) => string` | `${label}: ${value}` | The start of a stage's name, from its label and its formatted value. Default `${label}: ${value}`. |
-
-### GradientRadialLabels (type)
-
-`GradientRadial`.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `label` | `string` | `'Score'` | The text under the value, when `label` is not set. Default `Score`. |
-
-### HeatmapChartLabels (type)
-
-`HeatmapChart`. `series` in the name is the series names, joined with `, `.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `name` | `(series: string) => string` | `Heatmap: ${series}` | The chart's name when `ariaLabel` is not set. Default `Heatmap: ${series}`. |
-
-### LineAreaChartLabels (type)
-
-`LineAreaChart`. `series` in the name is the series names, joined with `, `.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `name` | `(series: string) => string` | `Area chart: ${series}` | The chart's name when `ariaLabel` is not set. Default `Area chart: ${series}`. |
-| `pointName` | `(series: string, category: string, value: string) => string` | `${series}, ${category}: ${value}` | The name of a point, with `onPointSelect`, from its series, its category and its formatted value. Default `${series}, ${category}: ${value}`. |
-
-### MixedChartLabels (type)
-
-`MixedChart`. `series` in the name is the series names, joined with `, `.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `name` | `(series: string) => string` | `Mixed chart: ${series}` | The chart's name when `ariaLabel` is not set. Default `Mixed chart: ${series}`. |
-
-### RadarChartLabels (type)
-
-`RadarChart`. `series` in the name is the series names, joined with `, `.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `name` | `(series: string) => string` | `Radar chart: ${series}` | The chart's name when `ariaLabel` is not set. Default `Radar chart: ${series}`. |
-
-### RadialBarChartLabels (type)
-
-`RadialBarChart`. `rings` in the name is the ring names, joined with `, `.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `name` | `(rings: string) => string` | `Radial bar chart: ${rings}` | The chart's name when `ariaLabel` is not set. Default `Radial bar chart: ${rings}`. |
-| `average` | `string` | `'Avg'` | The small text under the center value, the average of the rings. Default `Avg`. |
-
-### RangeBarChartLabels (type)
-
-`RangeBarChart`. `series` in the name is the series names, joined with `, `.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `name` | `(series: string) => string` | `Range chart: ${series}` | The chart's name when `ariaLabel` is not set. Default `Range chart: ${series}`. |
-| `ranges` | `string` | `'Ranges'` | The name of the one series that draws every row, with `groupRows`. Default `Ranges`. |
-
-### RealtimeChartLabels (type)
-
-`RealtimeChart`.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `name` | `string` | `'Live values, newest on the right'` | The chart's name when `ariaLabel` is not set. Default `Live values, newest on the right`. |
-| `warn` | `string` | `'WARN'` | The label of the warning threshold; an empty string draws the line alone. Default `WARN`. |
-| `crit` | `string` | `'CRIT'` | The label of the critical threshold; an empty string draws the line alone. Default `CRIT`. |
-| `value` | `string` | `'value'` | The value's row in the tooltip. Default `value`. |
-
-### ScatterChartLabels (type)
-
-`ScatterChart`. `series` in the name is the series names, joined with `, `.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `name` | `(series: string) => string` | `Scatter chart: ${series}` | The chart's name when `ariaLabel` is not set. Default `Scatter chart: ${series}`. |
-| `x` | `string` | `'x'` | The x value's name in the tooltip, when `xTitle` is not set. Default `x`. |
-| `y` | `string` | `'y'` | The y value's name in the tooltip, when `yTitle` is not set. Default `y`. |
-
-### SemiCircleGaugeLabels (type)
-
-`SemiCircleGauge`: what its name adds after the value.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `target` | `(value: string) => string` | `target ${value}` | The goal drawn with `target`, from its formatted value. Default `target ${value}`. |
-| `warnFrom` | `(value: string) => string` | `warning from ${value}` | The threshold of the warning zone. Default `warning from ${value}`. |
-| `critFrom` | `(value: string) => string` | `critical from ${value}` | The threshold of the critical zone. Default `critical from ${value}`. |
-
-### SparklineLabels (type)
-
-`Sparkline`.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `name` | `(label: string) => string` | `Trend of ${label}` | The chart's name when `ariaLabel` is not set, from the name of the value. Default `Trend of ${label}`. |
-| `label` | `string` | `'value'` | The name of the value in the tooltip, when `label` is not set. Default `value`. |
-
-### SunburstChartLabels (type)
-
-`SunburstChart`. `branches` in the name is the names of the first ring, joined with `, `.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `name` | `(branches: string) => string` | `Sunburst chart: ${branches}` | The chart's name when `ariaLabel` is not set. Default `Sunburst chart: ${branches}`. |
-| `total` | `string` | `'Total'` | The small text under the center value, when `centerLabel` is not set. Default `Total`. |
-| `ofTotal` | `(share: string) => string` | `${share} of total` | A sector's share of the whole, under the center value. Default `${share} of total`. |
-| `ofParent` | `(share: string, parent: string) => string` | `${share} of ${parent}` | A sector's share of its parent, in its name. Default `${share} of ${parent}`. |
-| `shareOfTotal` | `string` | `'Share of total'` | The share's row in the tooltip. Default `Share of total`. |
-| `arcName` | `(path: string, value: string, share: string) => string` | `${path}: ${value}, ${share}` | What names a sector: its path, its formatted value and its share (`ofTotal` or `ofParent`). Default `${path}: ${value}, ${share}`. |
-| `outlineItem` | `(name: string, value: string) => string` | `${name}: ${value}` | A sector in the hidden outline of the whole hierarchy. Default `${name}: ${value}`. |
-
-### TreemapChartLabels (type)
-
-`TreemapChart`. `tiles` in the name is the tile names, joined with `, `.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `name` | `(tiles: string) => string` | `Treemap: ${tiles}` | The chart's name when `ariaLabel` is not set. Default `Treemap: ${tiles}`. |
-| `series` | `(n: number) => string` | `Series ${n}` | The name of a group when its series has no `name`, from its number (from 1). Default `Series ${n}`. |
-| `tile` | `(name: string, value: string, group: string \| undefined) => string` | `${group}, ${name}: ${value}` | What names a tile: its name, its formatted value and its group, when there are several. Default `${group}, ${name}: ${value}`. |
-
-### WaterfallChartLabels (type)
-
-`WaterfallChart`. `bars` in the name is the bar names, joined with `, `.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `name` | `(bars: string) => string` | `Waterfall chart: ${bars}` | The chart's name when `ariaLabel` is not set. Default `Waterfall chart: ${bars}`. |
-| `increase` | `string` | `'Increase'` | A step up, in the tooltip. Default `Increase`. |
-| `decrease` | `string` | `'Decrease'` | A step down, in the tooltip. Default `Decrease`. |
-| `subtotal` | `string` | `'Subtotal'` | A subtotal, in the tooltip. Default `Subtotal`. |
-| `total` | `string` | `'Total'` | A total, in the tooltip. Default `Total`. |
-| `runningTotal` | `string` | `'Running total'` | The running total after a step, in the tooltip. Default `Running total`. |
-| `series` | `string` | `'Waterfall'` | The name of the series that draws the bars. Default `Waterfall`. |
-
-### WorldMapLabels (type)
-
-`WorldMap`.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `name` | `string` | `'World map'` | The map's name when `ariaLabel` is not set, before what the data adds to it. Default `World map`. |
-| `measure` | `string` | `'value'` | The name of the value in the map's name, when `label` is not set. Default `value`. |
-| `byCountry` | `(label: string, from: string, to: string) => string` | `${label} by country, from ${from} to ${to}` | What the data adds to the name: the name of the value (the map's `label`, else `measure`), the largest and the smallest value. Default `${label} by country, from ${from} to ${to}`. |
-| `markerCount` | `(count: number) => string` | `${count} marker(s)` | What the markers add to the name, from their number. Default `${count} marker(s)`. |
-| `routeCount` | `(count: number) => string` | `${count} route(s)` | What the routes add to the name, from their number. Default `${count} route(s)`. |
-| `value` | `string` | `'Value'` | The name of the value, when `label` is not set: the tooltip row and the table column. Default `Value`. |
-| `countryColumn` | `string` | `'Country'` | The header of the country column of the hidden table. Default `Country`. |
-| `markersCaption` | `string` | `'Markers'` | The caption of the hidden table of the markers. Default `Markers`. |
-| `markerColumn` | `string` | `'Marker'` | The header of the name column of the hidden table of the markers. Default `Marker`. |
-| `routesCaption` | `string` | `'Routes'` | The caption of the hidden table of the routes. Default `Routes`. |
-| `routeColumn` | `string` | `'Route'` | The header of the name column of the hidden table of the routes. Default `Route`. |
-| `routeName` | `(from: string, to: string) => string` | `${from} to ${to}` | What names a route with no `label`, from the names of its two ends. Default `${from} to ${to}`. |
-| `announce` | `(title: string, label: string, value: string) => string` | `${title}, ${label}: ${value}` | What a screen reader hears for a country, a marker or a route: its name, the value's name and the value. Default `${title}, ${label}: ${value}`. |
-| `widthRange` | `(from: string, to: string) => string` | `${from} to ${to}` | The widths the routes span, in the legend. Default `${from} to ${to}`. |
-| `noData` | `string` | `'No data'` | The legend's swatch for the countries with no value. Default `No data`. |
 
 ## DonutChart
 
@@ -737,7 +484,7 @@ export const NodesByState = () => (
 | `legendValues` | `boolean` | `false` | Write each slice's value (through `formatValue`) and its share of the total in the legend, in whole percents that add up to 100. With the legend on the left or the right the figures sit in columns at the right edge of the legend. |
 | `labels` | `Partial<CommonChartLabels & DonutChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `donutChart` and `chart` and the English defaults. |
 
-Types: [`CommonChartLabels`](#commonchartlabels-type), [`DonutChartLabels`](#donutchartlabels-type).
+Types: [`CommonChartLabels`](labels/charts.md#commonchartlabels-type), [`DonutChartLabels`](labels/charts.md#donutchartlabels-type).
 
 ## FunnelChart
 
@@ -773,7 +520,7 @@ export const JobFunnel = () => (
 | `showConversion` | `boolean` | `true` | Show the conversion: a chip with the rate from the previous stage, the rate from the first stage beside it, and both in the tooltip. Off, only the values show. Default true. |
 | `labels` | `Partial<CommonChartLabels & FunnelChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `funnelChart` and `chart` and the English defaults. |
 
-Types: [`CommonChartLabels`](#commonchartlabels-type), [`FunnelChartLabels`](#funnelchartlabels-type).
+Types: [`CommonChartLabels`](labels/charts.md#commonchartlabels-type), [`FunnelChartLabels`](labels/charts.md#funnelchartlabels-type).
 
 ## GradientRadial
 
@@ -799,7 +546,7 @@ Used in the example of [`SemiCircleGauge`](#semicirclegauge).
 | `formatValue` | `(value: number) => string` | `84%`\* | Format the center value, from `value` itself (not its share of the range). Default: `84%`. |
 | `labels` | `Partial<CommonChartLabels & GradientRadialLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `gradientRadial` and `chart` and the English defaults. |
 
-Types: [`CommonChartLabels`](#commonchartlabels-type), [`GradientRadialLabels`](#gradientradiallabels-type).
+Types: [`CommonChartLabels`](labels/charts.md#commonchartlabels-type), [`GradientRadialLabels`](labels/charts.md#gradientradiallabels-type).
 
 ## HeatmapChart
 
@@ -843,7 +590,7 @@ export const LoadByHour = () => (
 | `showLegend` | `boolean` | `true` | Show the color legend. Default true. |
 | `labels` | `Partial<CommonChartLabels & HeatmapChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `heatmapChart` and `chart` and the English defaults. |
 
-Types: [`HeatmapColorRange`](#heatmapcolorrange-type), [`CommonChartLabels`](#commonchartlabels-type), [`HeatmapChartLabels`](#heatmapchartlabels-type).
+Types: [`HeatmapColorRange`](#heatmapcolorrange-type), [`CommonChartLabels`](labels/charts.md#commonchartlabels-type), [`HeatmapChartLabels`](labels/charts.md#heatmapchartlabels-type).
 
 ### HeatmapColorRange (type)
 
@@ -939,7 +686,7 @@ export const JobsByDay = ({ points = WEEK, loading }: { points?: Point[]; loadin
 | `onPointSelect` | `(point: PointSelection) => void` | – | Makes each point a button, and is called with the one chosen by a click, Enter or Space: `seriesIndex` is its rank in `series`, also with a series hidden from the legend, and `categoryIndex` its rank in `categories`. A click anywhere in the plot chooses in the category nearest to it the series nearest in height, or with `stacked` the one whose band holds the click, so an element of `children` in the plot hears no click. The points are one Tab stop: Left and Right change the category, Up and Down the series, Home and End go to the ends of the series. A missing value has no point; a 0 has one. Each point is an element of its own, which shows with a lot of them: with 1000 categories and 3 series the chart takes about 4 times as long to draw, and a key or a click about 0.1 s. |
 | `labels` | `Partial<CommonChartLabels & LineAreaChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `lineAreaChart` and `chart` and the English defaults. |
 
-Types: [`LineAreaChartSeries`](#lineareachartseries-type), [`ChartLegendValue`](#chartlegendvalue-type), [`PointSelection`](#pointselection-type), [`ChartReferenceLine`](#chartreferenceline-type), [`ChartReferenceBand`](#chartreferenceband-type), [`CommonChartLabels`](#commonchartlabels-type), [`LineAreaChartLabels`](#lineareachartlabels-type).
+Types: [`LineAreaChartSeries`](#lineareachartseries-type), [`ChartLegendValue`](#chartlegendvalue-type), [`PointSelection`](#pointselection-type), [`ChartReferenceLine`](#chartreferenceline-type), [`ChartReferenceBand`](#chartreferenceband-type), [`CommonChartLabels`](labels/charts.md#commonchartlabels-type), [`LineAreaChartLabels`](labels/charts.md#lineareachartlabels-type).
 
 ### LineAreaChartSeries (type)
 
@@ -1014,7 +761,7 @@ export const JobsAndWait = () => (
 | `stackedColumns` | `boolean` | `false` | Pile the `column` series on each other instead of grouping them side by side; the columns of each axis stack apart. |
 | `labels` | `Partial<CommonChartLabels & MixedChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `mixedChart` and `chart` and the English defaults. |
 
-Types: [`MixedChartSeries`](#mixedchartseries-type), [`ChartReferenceLine`](#chartreferenceline-type), [`ChartReferenceBand`](#chartreferenceband-type), [`CommonChartLabels`](#commonchartlabels-type), [`MixedChartLabels`](#mixedchartlabels-type).
+Types: [`MixedChartSeries`](#mixedchartseries-type), [`ChartReferenceLine`](#chartreferenceline-type), [`ChartReferenceBand`](#chartreferenceband-type), [`CommonChartLabels`](labels/charts.md#commonchartlabels-type), [`MixedChartLabels`](labels/charts.md#mixedchartlabels-type).
 
 ### MixedChartSeries (type)
 
@@ -1066,7 +813,7 @@ export const NodeProfiles = () => (
 | `showScale` | `boolean` | `false` | Write the scale on the polygons (0, 20 … 100). Default off: the labels sit on the polygons and the tooltip gives the values. `max` and `formatValue` still apply. |
 | `labels` | `Partial<CommonChartLabels & RadarChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `radarChart` and `chart` and the English defaults. |
 
-Types: [`CommonChartLabels`](#commonchartlabels-type), [`RadarChartLabels`](#radarchartlabels-type).
+Types: [`CommonChartLabels`](labels/charts.md#commonchartlabels-type), [`RadarChartLabels`](labels/charts.md#radarchartlabels-type).
 
 ## RadialBarChart
 
@@ -1101,7 +848,7 @@ export const Quotas = () => (
 | `formatValue` | `(value: number) => string` | `78%`\* | Format the ring values and their average, on the 0–100 scale of the rings. Default: `78%`. |
 | `labels` | `Partial<CommonChartLabels & RadialBarChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `radialBarChart` and `chart` and the English defaults. |
 
-Types: [`CommonChartLabels`](#commonchartlabels-type), [`RadialBarChartLabels`](#radialbarchartlabels-type).
+Types: [`CommonChartLabels`](labels/charts.md#commonchartlabels-type), [`RadialBarChartLabels`](labels/charts.md#radialbarchartlabels-type).
 
 ## RangeBarChart
 
@@ -1153,7 +900,7 @@ export const NodePlanning = () => (
 | `showLegend` | `boolean` | – | Show the legend (auto-true when 2+ series). |
 | `labels` | `Partial<CommonChartLabels & RangeBarChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `rangeBarChart` and `chart` and the English defaults. |
 
-Types: [`RangeBarPoint`](#rangebarpoint-type), [`ChartReferenceLine`](#chartreferenceline-type), [`ChartReferenceBand`](#chartreferenceband-type), [`CommonChartLabels`](#commonchartlabels-type), [`RangeBarChartLabels`](#rangebarchartlabels-type).
+Types: [`RangeBarPoint`](#rangebarpoint-type), [`ChartReferenceLine`](#chartreferenceline-type), [`ChartReferenceBand`](#chartreferenceband-type), [`CommonChartLabels`](labels/charts.md#commonchartlabels-type), [`RangeBarChartLabels`](labels/charts.md#rangebarchartlabels-type).
 
 ### RangeBarPoint (type)
 
@@ -1206,7 +953,7 @@ export const LiveLoad = ({ read = () => 50 + Math.random() * 30 }: { read?: () =
 | `formatValue` | `(value: number) => string` | – | Format the y-axis labels and the tooltip values. |
 | `labels` | `Partial<CommonChartLabels & RealtimeChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `realtimeChart` and `chart` and the English defaults. |
 
-Types: [`CommonChartLabels`](#commonchartlabels-type), [`RealtimeChartLabels`](#realtimechartlabels-type).
+Types: [`CommonChartLabels`](labels/charts.md#commonchartlabels-type), [`RealtimeChartLabels`](labels/charts.md#realtimechartlabels-type).
 
 ## ScatterChart
 
@@ -1260,7 +1007,7 @@ export const MemoryAndTime = () => (
 | `series` | `{ name: string; data: ScatterPoint[]; }[]` | **required** | The points of each series, in a color of its own, named in the tooltip and the legend. |
 | `labels` | `Partial<CommonChartLabels & ScatterChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `scatterChart` and `chart` and the English defaults. |
 
-Types: [`ScatterPoint`](#scatterpoint-type), [`ChartReferenceLine`](#chartreferenceline-type), [`ChartReferenceBand`](#chartreferenceband-type), [`CommonChartLabels`](#commonchartlabels-type), [`ScatterChartLabels`](#scatterchartlabels-type).
+Types: [`ScatterPoint`](#scatterpoint-type), [`ChartReferenceLine`](#chartreferenceline-type), [`ChartReferenceBand`](#chartreferenceband-type), [`CommonChartLabels`](labels/charts.md#commonchartlabels-type), [`ScatterChartLabels`](labels/charts.md#scatterchartlabels-type).
 
 ### ScatterPoint (type)
 
@@ -1318,7 +1065,7 @@ export const MemoryGauges = () => (
 | `height` | `number` | – | The most the gauge takes, in pixels (default 120, 180 with `showNeedle`). The arc is as wide as the box allows, up to this height: in a narrower box the gauge is shorter, never taller. |
 | `labels` | `Partial<CommonChartLabels & SemiCircleGaugeLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `semiCircleGauge` and `chart` and the English defaults. |
 
-Types: [`CommonChartLabels`](#commonchartlabels-type), [`SemiCircleGaugeLabels`](#semicirclegaugelabels-type).
+Types: [`CommonChartLabels`](labels/charts.md#commonchartlabels-type), [`SemiCircleGaugeLabels`](labels/charts.md#semicirclegaugelabels-type).
 
 ## Sparkline
 
@@ -1350,7 +1097,7 @@ Used in the example of [`KpiCard`](data.md#kpicard).
 | `referenceLinesInTooltip` | `ChartReferenceProps['referenceLinesInTooltip']` | – | List the reference lines in the tooltip, under the value: the name of each, its color and its value through `formatValue`. A line outside the scale is not drawn but is listed. Default off. |
 | `labels` | `Partial<CommonChartLabels & SparklineLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `sparkline` and `chart` and the English defaults. |
 
-Types: [`ChartReferenceProps`](#chartreferenceprops-type), [`CommonChartLabels`](#commonchartlabels-type), [`SparklineLabels`](#sparklinelabels-type).
+Types: [`ChartReferenceProps`](#chartreferenceprops-type), [`CommonChartLabels`](labels/charts.md#commonchartlabels-type), [`SparklineLabels`](labels/charts.md#sparklinelabels-type).
 
 ### ChartReferenceProps (type)
 
@@ -1386,7 +1133,7 @@ Used in the example of [`SemiCircleGauge`](#semicirclegauge).
 | `formatValue` | `(value: number) => string` | `92%`\* | Format the center value, from `value` itself (not its share of the range). Default: `92%`. |
 | `labels` | `Partial<CommonChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `chart` and the English defaults. |
 
-Types: [`CommonChartLabels`](#commonchartlabels-type).
+Types: [`CommonChartLabels`](labels/charts.md#commonchartlabels-type).
 
 ## SunburstChart
 
@@ -1444,7 +1191,7 @@ export function DiskTree() {
 | `defaultSelected` | `string[]` | – | The sector selected at first, while the chart holds its own selection. |
 | `labels` | `Partial<CommonChartLabels & SunburstChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `sunburstChart` and `chart` and the English defaults. |
 
-Types: [`SunburstNode`](#sunburstnode-type), [`CommonChartLabels`](#commonchartlabels-type), [`SunburstChartLabels`](#sunburstchartlabels-type).
+Types: [`SunburstNode`](#sunburstnode-type), [`CommonChartLabels`](labels/charts.md#commonchartlabels-type), [`SunburstChartLabels`](labels/charts.md#sunburstchartlabels-type).
 
 ### SunburstNode (type)
 
@@ -1496,7 +1243,7 @@ export const DiskTiles = () => (
 | `showValues` | `boolean` | `false` | Write each tile's value, formatted, under its name. Default off: the name alone, and the value in the tooltip. |
 | `labels` | `Partial<CommonChartLabels & TreemapChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `treemapChart` and `chart` and the English defaults. |
 
-Types: [`TreemapDatum`](#treemapdatum-type), [`CommonChartLabels`](#commonchartlabels-type), [`TreemapChartLabels`](#treemapchartlabels-type).
+Types: [`TreemapDatum`](#treemapdatum-type), [`CommonChartLabels`](labels/charts.md#commonchartlabels-type), [`TreemapChartLabels`](labels/charts.md#treemapchartlabels-type).
 
 ### TreemapDatum (type)
 
@@ -1545,7 +1292,7 @@ export const Budget = () => (
 | `colors` | `{ positive?: string; negative?: string; total?: string; }` | – | Override the colors: increases, decreases, totals and subtotals. Defaults: the theme's success, error and accent. |
 | `labels` | `Partial<CommonChartLabels & WaterfallChartLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `waterfallChart` and `chart` and the English defaults. |
 
-Types: [`WaterfallDatum`](#waterfalldatum-type), [`CommonChartLabels`](#commonchartlabels-type), [`WaterfallChartLabels`](#waterfallchartlabels-type).
+Types: [`WaterfallDatum`](#waterfalldatum-type), [`CommonChartLabels`](labels/charts.md#commonchartlabels-type), [`WaterfallChartLabels`](labels/charts.md#waterfallchartlabels-type).
 
 ### WaterfallDatum (type)
 
@@ -1607,7 +1354,7 @@ export function UsersByCountry() {
 | `onMarkerSelect` | `(marker: WorldMapMarker) => void` | – | Called with a marker when it is clicked, or when Enter or Space is pressed on the one the keyboard is on. Without it, the markers only show. |
 | `labels` | `Partial<CommonChartLabels & WorldMapLabels>` | – | The texts it writes, over `ChartLabelsProvider`'s `worldMap` and `chart` and the English defaults. |
 
-Types: [`WorldMapMarker`](#worldmapmarker-type), [`WorldMapRoute`](#worldmaproute-type), [`CommonChartLabels`](#commonchartlabels-type), [`WorldMapLabels`](#worldmaplabels-type).
+Types: [`WorldMapMarker`](#worldmapmarker-type), [`WorldMapRoute`](#worldmaproute-type), [`CommonChartLabels`](labels/charts.md#commonchartlabels-type), [`WorldMapLabels`](labels/charts.md#worldmaplabels-type).
 
 ### WorldMapMarker (type)
 

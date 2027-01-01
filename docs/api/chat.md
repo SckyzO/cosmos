@@ -34,16 +34,7 @@ Used in the example of [`ChatThread`](#chatthread).
 | `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLTextAreaElement>` | – | Ref to the `<textarea>`, to focus it for example. |
 
-Types: [`ChatComposerLabels`](#chatcomposerlabels-type).
-
-### ChatComposerLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `field` | `string` | `'Message'` | Accessible name of the textarea when the host passes no `label`. Default `Message`. |
-| `placeholder` | `string` | `'Write a message…'` | Placeholder of the textarea. Default `Write a message…`. |
-| `send` | `string` | `'Send message'` | Name of the send button. Default `Send message`. |
-| `stop` | `string` | `'Stop generating'` | Name of the Stop button, while a reply is `generating`. Default `Stop generating`. |
+Types: [`ChatComposerLabels`](labels/chat.md#chatcomposerlabels-type).
 
 ## ChatConversationList
 
@@ -93,7 +84,7 @@ export function Conversations() {
 | `labels` | `Partial<ChatConversationListLabels>` | – | The texts it writes, over `LabelsProvider`'s `chatConversationList` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
 
-Types: [`ChatConversation`](#chatconversation-type), [`ChatConversationListLabels`](#chatconversationlistlabels-type).
+Types: [`ChatConversation`](#chatconversation-type), [`ChatConversationListLabels`](labels/chat.md#chatconversationlistlabels-type).
 
 ### ChatConversation (type)
 
@@ -107,16 +98,6 @@ Types: [`ChatConversation`](#chatconversation-type), [`ChatConversationListLabel
 | `presence` | `'online'`, `'away'`, `'offline'` | – | A dot on the picture, green, amber or gray, and a word after the name for a screen reader. None when omitted. |
 | `avatarSrc` | `string` | – | URL of the picture. The initials of `name` when omitted, or when it fails to load. |
 | `avatar` | `ReactNode` | – | Drawn in place of the `Avatar` that `name` and `avatarSrc` make: an `AvatarGroup` or an `IconBox` for a group conversation. It sits in a 40px-high slot, centered, and a node wider than 40px pushes the text along. The `presence` dot still marks its end corner. Hidden from assistive technology, as the picture of the conversation: the row is named by `name`, so a stack of members does not turn into a long list of names to read. |
-
-### ChatConversationListLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `label` | `string` | `'Conversations'` | Accessible name of the list when the host passes no `label`. Default `Conversations`. |
-| `unread` | `(count: number) => string` | `3 unread` | Read in place of the unread count of a conversation, given the count. Default `3 unread`. |
-| `online` | `string` | `'online'` | Read after the name of a conversation whose contact is online. Default `online`. |
-| `away` | `string` | `'away'` | … away. Default `away`. |
-| `offline` | `string` | `'offline'` | … offline. Default `offline`. |
 
 ## ChatDaySeparator
 
@@ -178,17 +159,7 @@ With `children`:
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | Rich content in place of `text`: rendered nodes (a code block, a list, a table, an image grid). Markdown rendering stays in the app; it passes what it rendered. |
 
-Types: [`ChatMessageLabels`](#chatmessagelabels-type).
-
-### ChatMessageLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `sending` | `string` | `'Sending'` | Read after a message being sent. Default `Sending`. |
-| `sent` | `string` | `'Sent'` | … sent. Default `Sent`. |
-| `delivered` | `string` | `'Delivered'` | … delivered. Default `Delivered`. |
-| `read` | `string` | `'Read'` | … read. Default `Read`. |
-| `failed` | `string` | `'Not sent'` | … that could not be sent. Default `Not sent`. |
+Types: [`ChatMessageLabels`](labels/chat.md#chatmessagelabels-type).
 
 ## ChatMessageActions
 
@@ -213,24 +184,13 @@ Used in the example of [`ChatThread`](#chatthread).
 | `labels` | `Partial<ChatMessageActionsLabels>` | – | The texts it writes, over `LabelsProvider`'s `chatMessageActions` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
 
-Types: [`ChatFeedback`](#chatfeedback-type), [`ChatMessageActionsLabels`](#chatmessageactionslabels-type).
+Types: [`ChatFeedback`](#chatfeedback-type), [`ChatMessageActionsLabels`](labels/chat.md#chatmessageactionslabels-type).
 
 ### ChatFeedback (type)
 
 ```ts
 type ChatFeedback = 'up' | 'down';
 ```
-
-### ChatMessageActionsLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `actions` | `string` | `'Reply actions'` | Name of the row of actions. Default `Reply actions`. |
-| `copy` | `string` | `'Copy reply'` | Name of the copy button. Default `Copy reply`. |
-| `copied` | `string` | `'Copied'` | Name of the copy button once copied. Default `Copied`. |
-| `regenerate` | `string` | `'Regenerate'` | Name of the regenerate button. Default `Regenerate`. |
-| `goodResponse` | `string` | `'Good response'` | Name of the thumbs-up button. Default `Good response`. |
-| `badResponse` | `string` | `'Bad response'` | Name of the thumbs-down button. Default `Bad response`. |
 
 ## ChatSources
 
@@ -256,7 +216,7 @@ Used in the example of [`ChatThread`](#chatthread).
 | `labels` | `Partial<ChatSourcesLabels>` | – | The texts it writes, over `LabelsProvider`'s `chatSources` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
 
-Types: [`ChatSource`](#chatsource-type), [`ChatSourcesLabels`](#chatsourceslabels-type).
+Types: [`ChatSource`](#chatsource-type), [`ChatSourcesLabels`](labels/chat.md#chatsourceslabels-type).
 
 ### ChatSource (type)
 
@@ -265,13 +225,6 @@ Types: [`ChatSource`](#chatsource-type), [`ChatSourcesLabels`](#chatsourceslabel
 | `title` | `string` | **required** | Title of the page, shown on one line (the full title is its tooltip). |
 | `href` | `string` | **required** | Where it lives. Only an http(s) URL becomes a link; anything else (`javascript:`, `file:`, a relative path) shows as plain text. |
 | `domain` | `string` | – | Shown after the title. Defaults to the host of `href`, for an http(s) URL only. |
-
-### ChatSourcesLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `label` | `string` | `'Sources'` | Caption of the list when the host passes no `label`. Default `Sources`. |
-| `newTab` | `string` | `'(opens in a new tab)'` | Read after the title of a source that opens another site. Default `(opens in a new tab)`. |
 
 ## ChatSuggestions
 
@@ -292,13 +245,7 @@ Used in the example of [`ChatThread`](#chatthread).
 | `labels` | `Partial<ChatSuggestionsLabels>` | – | The texts it writes, over `LabelsProvider`'s `chatSuggestions` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
 
-Types: [`ChatSuggestionsLabels`](#chatsuggestionslabels-type).
-
-### ChatSuggestionsLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `label` | `string` | `'Suggested replies'` | Accessible name of the list when the host passes no `label`. Default `Suggested replies`. |
+Types: [`ChatSuggestionsLabels`](labels/chat.md#chatsuggestionslabels-type).
 
 ## ChatThread
 
@@ -416,13 +363,7 @@ export function Assistant({ ask }: { ask?: (question: string) => void }) {
 | `labels` | `Partial<ChatThreadLabels>` | – | The texts it writes, over `LabelsProvider`'s `chatThread` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
 
-Types: [`ChatThreadLabels`](#chatthreadlabels-type).
-
-### ChatThreadLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `label` | `string` | `'Conversation'` | Accessible name of the message log when the host passes no `label`. Default `Conversation`. |
+Types: [`ChatThreadLabels`](labels/chat.md#chatthreadlabels-type).
 
 ## ChatToolCall
 
@@ -454,18 +395,7 @@ Used in the example of [`ChatThread`](#chatthread).
 | `labels` | `Partial<ChatToolCallLabels>` | – | The texts it writes, over `LabelsProvider`'s `chatToolCall` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
 
-Types: [`ChatToolCallLabels`](#chattoolcalllabels-type).
-
-### ChatToolCallLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `running` | `string` | `'Running'` | The status of a running call. Default `Running`. |
-| `failed` | `string` | `'Failed'` | … a failed call. Default `Failed`. |
-| `done` | `string` | `'Done'` | … a finished call, with no duration. Default `Done`. |
-| `doneIn` | `(duration: string) => string` | `Done in 1.2s` | … a finished call, given how long it took (written by the app). Default `Done in 1.2s`. |
-| `input` | `string` | `'Input'` | Caption of the input when the call is open. Default `Input`. |
-| `output` | `string` | `'Output'` | Caption of the output. Default `Output`. |
+Types: [`ChatToolCallLabels`](labels/chat.md#chattoolcalllabels-type).
 
 ## ChatTypingIndicator
 
@@ -484,13 +414,7 @@ Used in the example of [`ChatThread`](#chatthread).
 | `name` | `string` | **required** | Who is typing, read by screen readers. |
 | `labels` | `Partial<ChatTypingIndicatorLabels>` | – | The texts it writes, over `LabelsProvider`'s `chatTypingIndicator` and the English defaults. |
 
-Types: [`ChatTypingIndicatorLabels`](#chattypingindicatorlabels-type).
-
-### ChatTypingIndicatorLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `typing` | `(name: string) => string` | `Assistant is typing` | What a screen reader hears, given the name. Default `Assistant is typing`. |
+Types: [`ChatTypingIndicatorLabels`](labels/chat.md#chattypingindicatorlabels-type).
 
 ## Chatbot
 
@@ -557,7 +481,7 @@ export function HelpBubble({
 | `unreadCount` | `number` | `0` | Unread messages, shown as a badge on the launcher while the panel is closed. |
 | `labels` | `Partial<ChatbotLabels>` | – | The texts the panel writes itself (the launcher, the close and retry buttons, the name of the log), over `LabelsProvider`'s `chatbot` and the English defaults. The composer, the suggestions and the thread inside it read their own keys (`chatComposer`, `chatSuggestions`, `chatThread`). |
 
-Types: [`ChatbotMessage`](#chatbotmessage-type), [`ChatbotLabels`](#chatbotlabels-type).
+Types: [`ChatbotMessage`](#chatbotmessage-type), [`ChatbotLabels`](labels/chat.md#chatbotlabels-type).
 
 ### ChatbotMessage (type)
 
@@ -569,15 +493,3 @@ Types: [`ChatbotMessage`](#chatbotmessage-type), [`ChatbotLabels`](#chatbotlabel
 | `time` | `string` | – | When it was sent, already written ("10:42"), next to the message. None when omitted. |
 | `status` | `'sending'`, `'sent'`, `'delivered'`, `'read'`, `'failed'` | – | Delivery state of a user message. |
 | `streaming` | `boolean` | – | The bot reply is still arriving in chunks: shows a caret. |
-
-### ChatbotLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `title` | `string` | `'Assistant'` | Name of the bot in the header, when the host passes no `title`. Default `Assistant`. |
-| `you` | `string` | `'You'` | Name read before the user's messages, when the host passes no `userName`. Default `You`. |
-| `launcher` | `string` | `'Open chat'` | Name of the launcher. Default `Open chat`. |
-| `launcherUnread` | `(launcher: string, count: number) => string` | `Open chat, 3 unread` | Name of the launcher while the panel is closed with unread messages, given `launcher` and the count. Default `Open chat, 3 unread`. |
-| `close` | `string` | `'Close chat'` | Name of the button that closes the panel. Default `Close chat`. |
-| `conversationWith` | `(title: string) => string` | `Conversation with Assistant` | Name of the message log, given the bot's name. Default `Conversation with Assistant`. |
-| `retry` | `string` | `'Retry'` | The button that retries after an `error`, shown with `onRetry`. Default `Retry`. |

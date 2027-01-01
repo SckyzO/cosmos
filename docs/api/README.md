@@ -79,3 +79,7 @@ Every component of `@sckyzo/cosmos-react` and `@sckyzo/cosmos-charts`, with its 
 ## Typography
 
 [`Blockquote`](typography.md#blockquote), [`DescriptionList`](typography.md#descriptionlist), [`Divider`](typography.md#divider), [`Figure`](typography.md#figure), [`Highlight`](typography.md#highlight), [`Kbd`](typography.md#kbd), [`Link`](typography.md#link) and [`List`](typography.md#list).
+
+## Labels
+
+The texts the components write, to translate or to reword: [Actions](labels/actions.md), [Atoms](labels/atoms.md), [Charts](labels/charts.md), [Chat](labels/chat.md), [Data](labels/data.md), [Examples](labels/examples.md), [Feedback](labels/feedback.md), [Forms](labels/forms.md), [Foundations](labels/foundations.md), [Layout](labels/layout.md), [Lists](labels/lists.md), [Media](labels/media.md), [Monitoring](labels/monitoring.md), [Navigation](labels/navigation.md), [Overlays](labels/overlays.md), [Settings](labels/settings.md), [Status](labels/status.md) and [Tables](labels/tables.md).

@@ -171,6 +171,8 @@ test('context7.json holds only what Context7 accepts', () => {
   for (const folder of [...config.folders, ...config.excludeFolders]) {
     expect(existsSync(new URL(`../../../${folder}/`, import.meta.url)), folder).toBe(true);
   }
+  // Over a million tokens, Context7 refuses to refresh a library: these tables go first.
+  expect(config.excludeFolders).toContain('docs/api/labels');
   // The list replaces Context7's own, which holds the changelogs. A name, never a path.
   expect(config.excludeFiles).toEqual(expect.arrayContaining(['CHANGELOG.md', 'CLAUDE.md']));
   for (const file of config.excludeFiles) expect(file).not.toMatch(/[/\\]/);
