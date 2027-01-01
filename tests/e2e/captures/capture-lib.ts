@@ -78,7 +78,8 @@ export const readIndex = async (page: Page) => {
 /** The values of the Theme toolbar of the preview, read from any story. */
 export const readThemes = async (page: Page, id: string) => {
   await page.goto(`/iframe.html?viewMode=story&id=${id}`);
-  await page.locator('body.sb-show-main, body.sb-show-errordisplay').waitFor();
+  // Attached, not visible: a story drawn in a portal only leaves `body` with no height.
+  await page.locator('body.sb-show-main, body.sb-show-errordisplay').waitFor({ state: 'attached' });
   const themes = await page.evaluate(() => {
     const preview = (window as unknown as { __STORYBOOK_PREVIEW__?: Preview })
       .__STORYBOOK_PREVIEW__;
