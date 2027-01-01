@@ -44,13 +44,7 @@ export const NodeDown = ({ onOpen }: { onOpen?: () => void }) => (
 | `labels` | `Partial<AlertBannerLabels>` | – | The texts it writes (the close button), over `LabelsProvider`'s `alertBanner` and the English defaults. |
 | `className` | `string` | – | Classes added to the banner. |
 
-Types: [`AlertBannerLabels`](#alertbannerlabels-type).
-
-### AlertBannerLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `dismiss` | `string` | `'Dismiss alert'` | Name of the close button, shown with `onDismiss`. Default `Dismiss alert`. |
+Types: [`AlertBannerLabels`](labels/feedback.md#alertbannerlabels-type).
 
 ## AnnouncementBar
 
@@ -89,13 +83,7 @@ export function MaintenanceNotice() {
 | `labels` | `Partial<AnnouncementBarLabels>` | – | The texts it writes (the close button), over `LabelsProvider`'s `announcementBar` and the English defaults. |
 | `className` | `string` | – | Classes added to the bar itself, inside the box that `sticky` pins. |
 
-Types: [`AnnouncementBarLabels`](#announcementbarlabels-type).
-
-### AnnouncementBarLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `dismiss` | `string` | `'Dismiss announcement'` | Name of the close button, shown with `dismissible`. Default `Dismiss announcement`. |
+Types: [`AnnouncementBarLabels`](labels/feedback.md#announcementbarlabels-type).
 
 ## CookieBanner
 
@@ -144,16 +132,7 @@ export function Consent({ onSettings }: { onSettings?: () => void }) {
 | `labels` | `Partial<CookieBannerLabels>` | – | The texts it writes, over `LabelsProvider`'s `cookieBanner` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
 
-Types: [`CookieBannerLabels`](#cookiebannerlabels-type).
-
-### CookieBannerLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `title` | `string` | `'We use cookies'` | The title when the host gives none. Default `We use cookies`. |
-| `settings` | `string` | `'Cookie settings'` | The settings button, shown with `onSettings`. Default `Cookie settings`. |
-| `deny` | `string` | `'Deny all'` | The deny button, shown with `onDeny`. Default `Deny all`. |
-| `accept` | `string` | `'Accept all'` | The accept button. Default `Accept all`. |
+Types: [`CookieBannerLabels`](labels/feedback.md#cookiebannerlabels-type).
 
 ## EmptyState
 
@@ -196,13 +175,7 @@ export const NoHost = ({ onAdd }: { onAdd?: () => void }) => (
 | `labels` | `Partial<EmptyStateLabels>` | – | The texts it writes, over `LabelsProvider`'s `emptyState` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
 
-Types: [`EmptyStateLabels`](#emptystatelabels-type).
-
-### EmptyStateLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `title` | `string` | `'No data'` | The title when the host gives none. Default `No data`. |
+Types: [`EmptyStateLabels`](labels/feedback.md#emptystatelabels-type).
 
 ## ErrorState
 
@@ -264,14 +237,7 @@ export function Hosts() {
 | `labels` | `Partial<ErrorStateLabels>` | – | The texts it writes (the retry button…), over `LabelsProvider`'s `errorState` and English. |
 | `className` | `string` | – | Classes added to the root element. |
 
-Types: [`ErrorStateLabels`](#errorstatelabels-type).
-
-### ErrorStateLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `title` | `string` | `'Something went wrong.'` | The title when the host gives none. Default `Something went wrong.` |
-| `retry` | `string` | `'Try again'` | The retry button, shown with `onRetry`. Default `Try again`. |
+Types: [`ErrorStateLabels`](labels/feedback.md#errorstatelabels-type).
 
 ## LoadingState
 
@@ -298,13 +264,7 @@ Used in the example of [`ErrorState`](#errorstate).
 | `labels` | `Partial<LoadingStateLabels>` | – | The texts it writes, over `LabelsProvider`'s `loadingState` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
 
-Types: [`LoadingStateLabels`](#loadingstatelabels-type).
-
-### LoadingStateLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `title` | `string` | `'Loading…'` | The line next to the spinner when the host gives none. Default `Loading…` |
+Types: [`LoadingStateLabels`](labels/feedback.md#loadingstatelabels-type).
 
 ## NotificationCard
 
@@ -340,7 +300,7 @@ export function UploadDone() {
 | `labels` | `Partial<NotificationCardLabels>` | – | The texts it writes (the close button), over `LabelsProvider`'s `notificationCard` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
 
-Types: [`NotificationCardLabels`](#notificationcardlabels-type).
+Types: [`NotificationCardLabels`](labels/feedback.md#notificationcardlabels-type).
 
 ### NotificationCard.Simple
 
@@ -364,12 +324,6 @@ Types: [`NotificationCardLabels`](#notificationcardlabels-type).
 | `onDismiss` | `() => void` | – | When provided, renders a trailing X button. |
 | `labels` | `Partial<NotificationCardLabels>` | – | The texts it writes (the close button), over `LabelsProvider`'s `notificationCard` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
-
-### NotificationCardLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `dismiss` | `string` | `'Dismiss notification'` | Name of the close button, shown with `onDismiss`. Default `Dismiss notification`. |
 
 ## ProgressBar
 
@@ -447,7 +401,7 @@ With `steps`:
 | `label` | `'none'`, `'outside'` | `'none'` | Where to write the count, "2 of 6". Default `none`. |
 | `labels` | `Partial<ProgressBarLabels>` | – | The texts it writes, over `LabelsProvider`'s `progressBar` and the English defaults. |
 
-Types: [`ProgressBarSegment`](#progressbarsegment-type), [`ProgressBarLabels`](#progressbarlabels-type).
+Types: [`ProgressBarSegment`](#progressbarsegment-type), [`ProgressBarLabels`](labels/feedback.md#progressbarlabels-type).
 
 ### ProgressBarSegment (type)
 
@@ -460,13 +414,6 @@ One part of a segmented bar.
 | `color` | `string` | – | A CSS color for a part that is no status, in place of `intent`: the color of its series in a chart, as `seriesColor(index)` of `@sckyzo/cosmos-charts` gives it. Its legend mark takes it too. Keep it 3:1 or more against the track. |
 | `label` | `string` | **required** | What the part is ("Documents"): the legend and the accessible text. |
 | `valueLabel` | `string` | – | The value as the legend and the accessible text say it ("40 GB"). Default: the number. |
-
-### ProgressBarLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `free` | `string` | `'Free'` | What is left on the track of a segmented bar, when `free.label` is not given. Default `Free`. |
-| `steps` | `(done: number, total: number) => string` | `2 of 6` | The value of a bar of `steps`, read and written beside it. Default `2 of 6`. |
 
 ## ProgressRing
 
@@ -537,16 +484,7 @@ export function Review() {
 | `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLSpanElement>` | – | Ref to the outer element. |
 
-Types: [`RatingLabels`](#ratinglabels-type).
-
-### RatingLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `group` | `string` | `'Rating'` | Name of the group of stars when the host gives no `label`. Default `Rating`. |
-| `rated` | `(value: number, max: number) => string` | `Rated 4.5 out of 5` | Name of a read-only rating with no `label`. Default `Rated 4.5 out of 5`. |
-| `ratedSubject` | `(subject: string, value: number, max: number) => string` | `Product: 4.5 out of 5` | Name of a read-only rating, from its `label`. Default `Product: 4.5 out of 5`. |
-| `star` | `(value: number) => string` | `1 star` | Name of the star (or half star) that picks `value`. Default `1 star`, `3.5 stars`. |
+Types: [`RatingLabels`](labels/feedback.md#ratinglabels-type).
 
 ## Sk
 
@@ -693,14 +631,7 @@ export function App({ save = async () => {} }: { save?: () => Promise<void> }) {
 
 Also takes the other props of `Toaster` from `sonner`.
 
-Types: [`ToasterLabels`](#toasterlabels-type).
-
-### ToasterLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `close` | `string` | `'Close toast'` | Name of the close button of a toast. Default `Close toast`. |
-| `region` | `string` | `'Notifications'` | Name of the region that holds the toasts, before the hotkey. Default `Notifications`. |
+Types: [`ToasterLabels`](labels/feedback.md#toasterlabels-type).
 
 ## Tooltip
 
@@ -783,11 +714,4 @@ export const LoadTitle = () => (
 | `icon` | `'help'`, `'info'` | `'help'` | `help` (default): a question mark, named `labels.label`. `info`: an "i", named `labels.info`. |
 | `labels` | `Partial<TooltipHelpLabels>` | – | The texts it writes (the button's name), over `LabelsProvider`'s `tooltipHelp` and the English defaults. |
 
-Types: [`TooltipHelpLabels`](#tooltiphelplabels-type).
-
-### TooltipHelpLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `label` | `string` | `'Help'` | Name of the help button. Default `Help`. |
-| `info` | `string` | `'More information'` | Name of the button when `icon="info"`. Default `More information`. |
+Types: [`TooltipHelpLabels`](labels/feedback.md#tooltiphelplabels-type).

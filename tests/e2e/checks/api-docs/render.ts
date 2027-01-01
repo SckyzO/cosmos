@@ -16,6 +16,9 @@ import type {
 } from './read';
 
 // Writes the pages of docs/api/ from what read.ts found: one per Storybook group, and the index.
+// The labels (`DatePickerLabels`, the texts a component writes) have pages of their own in labels/,
+// one per group too: long tables few people look for, which context7.json leaves out. Context7
+// refuses to refresh a library over a million tokens.
 
 const STORYBOOK = 'https://sckyzo.github.io/cosmos/';
 const NOTE =
@@ -35,6 +38,8 @@ const anchor = (heading: string) =>
     .replace(/[^\w\- ]/g, '')
     .replace(/ /g, '-');
 const typeHeading = (name: string) => `${name} (type)`;
+const isLabels = (name: string) => name.endsWith('Labels');
+const labelsPageOf = (group: string) => `labels/${pageOf(group)}`;
 
 /** `text` with `edit` applied outside its code, where a `<` shows as it is: between backticks, or
  * indented by four spaces after an empty line. */
@@ -146,8 +151,8 @@ const exampleBlocks = ({ about, code }: ApiExample) => [
   `\`\`\`tsx\n${code}\n\`\`\``,
 ];
 
-const typeBlocks = (type: ApiType) => [
-  `### ${typeHeading(type.name)}`,
+const typeBlocks = (type: ApiType, level = '###') => [
+  `${level} ${typeHeading(type.name)}`,
   ...(type.description ? [prose(type.description)] : []),
   ...(type.members ? propsBlocks(type.members, false) : [`\`\`\`ts\n${type.code}\n\`\`\``]),
 ];
@@ -164,9 +169,17 @@ const componentBlocks = (
       `[${code(user.heading)}](${user.group === group ? '' : pageOf(user.group)}#${anchor(user.heading)})`
   );
   const links = [
-    ...types.map((type) => `[${code(type.name)}](#${anchor(typeHeading(type.name))})`),
+    ...types.map(({ name }) => {
+      const page = isLabels(name) ? labelsPageOf(group) : '';
+      return `[${code(name)}](${page}#${anchor(typeHeading(name))})`;
+    }),
     ...cites.map((cited) => {
-      const page = cited.group === group ? '' : pageOf(cited.group);
+      const page =
+        !cited.component && isLabels(cited.name)
+          ? labelsPageOf(cited.group)
+          : cited.group === group
+            ? ''
+            : pageOf(cited.group);
       const target = cited.component ?? typeHeading(cited.name);
       return `[${code(cited.name)}](${page}#${anchor(target)})`;
     }),
@@ -187,7 +200,7 @@ const componentBlocks = (
       ...partBlocks(part),
       ...propsBlocks(part.props),
     ]),
-    ...types.flatMap(typeBlocks),
+    ...types.filter(({ name }) => !isLabels(name)).flatMap((type) => typeBlocks(type)),
   ];
 };
 
@@ -221,6 +234,23 @@ export const renderApi = (
       ),
     ]),
   ]);
+  const labels = [...groups].flatMap(([group, members]) => {
+    const types = members.flatMap((component) =>
+      component.types.filter(({ name }) => isLabels(name))
+    );
+    return types.length ? [{ group, types }] : [];
+  });
+  const labelsPages = labels.map(({ group, types }) => [
+    labelsPageOf(group),
+    page([
+      `# ${group}: labels`,
+      NOTICE,
+      `The texts the components of the ${group} group write, to translate or to reword: give them to ` +
+        `\`LabelsProvider\` (\`ChartLabelsProvider\` for a chart) or to the \`labels\` of a ` +
+        `component. [The props](../${pageOf(group)}).`,
+      ...types.flatMap((type) => typeBlocks(type, '##')),
+    ]),
+  ]);
   const index = page([
     '# Props reference',
     NOTICE,
@@ -234,6 +264,13 @@ export const renderApi = (
         members.map(({ heading }) => `[${code(heading)}](${pageOf(group)}#${anchor(heading)})`)
       ) + '.',
     ]),
+    ...(labels.length
+      ? [
+          '## Labels',
+          'The texts the components write, to translate or to reword: ' +
+            `${list(labels.map(({ group }) => `[${group}](${labelsPageOf(group)})`))}.`,
+        ]
+      : []),
   ]);
-  return Object.fromEntries([['README.md', index], ...pages]);
+  return Object.fromEntries([['README.md', index], ...pages, ...labelsPages]);
 };

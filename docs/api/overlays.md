@@ -62,7 +62,7 @@ export function Commands({ go }: { go?: (path: string) => void }) {
 
 Also takes the other props of `Command.Dialog` from `cmdk`.
 
-Types: [`CommandPaletteLabels`](#commandpalettelabels-type).
+Types: [`CommandPaletteLabels`](labels/overlays.md#commandpalettelabels-type).
 
 ### CommandPalette.Input
 
@@ -142,13 +142,6 @@ Also takes the other props of `Command.Loading` from `cmdk`.
 | `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | The hints of the line under the list, such as the keys to use. The first one sits at the start, the last one at the end. |
 
-### CommandPaletteLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `dialog` | `string` | `'Command palette'` | Name of the dialog when the host gives no `label`. Default `Command palette`. |
-| `close` | `string` | `'Close'` | Name of the close button of the input. Default `Close`. |
-
 ## CommandPaletteTrigger
 
 `CommandPaletteTrigger` — a button drawn like a search field, which opens a `CommandPalette`:
@@ -179,13 +172,7 @@ Used in the example of [`CommandPalette`](#commandpalette).
 
 Also takes the other props of `<button>`, except `children`.
 
-Types: [`CommandPaletteTriggerLabels`](#commandpalettetriggerlabels-type).
-
-### CommandPaletteTriggerLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `placeholder` | `string` | `'Search…'` | The text of the field-like button. Below `sm` it is read out only. Default `Search…`. |
+Types: [`CommandPaletteTriggerLabels`](labels/overlays.md#commandpalettetriggerlabels-type).
 
 ## ConfirmationModal
 
@@ -249,19 +236,7 @@ export function DeleteCluster({ remove }: { remove?: () => void }) {
 | `backdrop` | `'dim'`, `'blur'`, `'blur-dark'` | `'dim'`\* | The scrim behind the dialog: `dim` (default) is the colour alone, `blur` blurs the page by 8px under a light veil, `blur-dark` under a dark one. See `Backdrop`. |
 | `returnFocus` | `RefObject<HTMLElement \| null>` | – | The element that takes the focus back when it closes. Focus goes out, first match wins: this, what had the focus when it opened, then, when that is gone or inert (a menu item whose menu closed), what had the focus when the overlay it sat in opened, and so on. Without any of them the focus is left where the browser puts it. |
 
-Types: [`ConfirmationModalLabels`](#confirmationmodallabels-type).
-
-### ConfirmationModalLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `title` | `string` | `'Unsaved changes'` | The title when the host gives none. Default `Unsaved changes`. |
-| `message` | `string` | `'You have unsaved changes. What would you like to do?'` | The message when the host gives none. Default `You have unsaved changes. What would you like to do?` |
-| `stay` | `string` | `'Stay'` | The button that closes the dialog and changes nothing. Default `Stay`. |
-| `discard` | `string` | `'Discard'` | The button that calls `onDiscard`. Default `Discard`. |
-| `save` | `string` | `'Save & go'` | The button that calls `onSave`. Default `Save & go`. |
-| `requireText` | `(text: string) => string` | `Type "name" to confirm` | Label of the field that gates the discard button, from the `requireText`. Default `Type "name" to confirm`. |
-| `close` | `string` | `'Close'` | Name of the close icon. Default `Close`. |
+Types: [`ConfirmationModalLabels`](labels/overlays.md#confirmationmodallabels-type).
 
 ## Drawer
 
@@ -319,7 +294,7 @@ export function HostDetails() {
 | `className` | `string` | – | Classes added to the panel. |
 | `children` | `ReactNode` | **required** | `Drawer.Header`, `Drawer.Body` and `Drawer.Footer`, or any content. |
 
-Types: [`DrawerLabels`](#drawerlabels-type).
+Types: [`DrawerLabels`](labels/overlays.md#drawerlabels-type).
 
 ### Drawer.Header
 
@@ -346,12 +321,6 @@ Types: [`DrawerLabels`](#drawerlabels-type).
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | The actions, at the end of the line, under a body that scrolls without them. |
 | `className` | `string` | – | Classes added to the root element. |
-
-### DrawerLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `close` | `string` | `'Close drawer'` | Name of the close buttons (the header's and the one on the scrim). Default `Close drawer`. |
 
 ## Dropdown
 
@@ -397,19 +366,13 @@ export function SortMenu() {
 | `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
 | `labels` | `Partial<DropdownLabels>` | – | The texts it writes, over `LabelsProvider`'s `dropdown` and the English defaults. |
 
-Types: [`DropdownItem`](#dropdownitem-type), [`DropdownLabels`](#dropdownlabels-type), [`DropdownOption`](#dropdownoption-type), [`DropdownDivider`](#dropdowndivider-type).
+Types: [`DropdownItem`](#dropdownitem-type), [`DropdownLabels`](labels/overlays.md#dropdownlabels-type), [`DropdownOption`](#dropdownoption-type), [`DropdownDivider`](#dropdowndivider-type).
 
 ### DropdownItem (type)
 
 ```ts
 type DropdownItem = DropdownOption | DropdownDivider;
 ```
-
-### DropdownLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `placeholder` | `string` | `'Select…'` | The trigger's text when nothing is selected and the host gives no `placeholder` or `label`. Default `Select…`. |
 
 ### DropdownOption (type)
 
@@ -467,7 +430,7 @@ export const Shortcuts = () => (
 | `className` | `string` | – | Classes added to the panel of the dialog. |
 | `children` | `ReactNode` | **required** | The `HelpOverlay.Section`s, in two columns from `sm` up. |
 
-Types: [`HelpOverlayLabels`](#helpoverlaylabels-type).
+Types: [`HelpOverlayLabels`](labels/overlays.md#helpoverlaylabels-type).
 
 ### HelpOverlay.Section
 
@@ -484,16 +447,6 @@ Types: [`HelpOverlayLabels`](#helpoverlaylabels-type).
 | `keys` | `string \| readonly string[]` | **required** | Either a single combo (`'mod+k'`) or a sequence of combos to press in order (`['g', 'h']`), the syntax `useShortcut` takes. For chord display, separate parts with `+` inside each string. A key is drawn as it is written: a lone letter keeps its case (`'s'` shows "s", write `'S'` for a capital), a letter after a modifier is a capital (`'shift+s'` shows "⇧ S"). |
 | `description` | `ReactNode` | **required** | What the shortcut does, at the start of the line; the keys are at its end. |
 | `className` | `string` | – | Classes added to the root element. |
-
-### HelpOverlayLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `title` | `string` | `'Keyboard shortcuts'` | The title when the host gives none. Default `Keyboard shortcuts`. |
-| `close` | `string` | `'Close keyboard shortcuts'` | Name of the close button. Default `Close keyboard shortcuts`. |
-| `closeHintBefore` | `string` | `'Press'` | The words before the Esc key in the footer hint. Default `Press`. |
-| `closeHintAfter` | `string` | `'to close'` | The words after the Esc key in the footer hint. Default `to close`. |
-| `then` | `string` | `'then'` | Between the two combos of a sequence (`g` then `h`). Default `then`. |
 
 ## Menu
 
@@ -696,7 +649,7 @@ export function AddHost({ add }: { add?: (name: string) => void }) {
 | `labels` | `Partial<ModalLabels>` | – | The texts it writes (the close button of `Modal.Header`), over `LabelsProvider`'s `modal` and the English defaults. |
 | `children` | `ReactNode` | **required** | `Modal.Header`, `Modal.Body` and `Modal.Footer`, or any content. |
 
-Types: [`ModalLabels`](#modallabels-type).
+Types: [`ModalLabels`](labels/overlays.md#modallabels-type).
 
 ### Modal.Header
 
@@ -741,13 +694,6 @@ Types: [`ModalLabels`](#modallabels-type).
 | `backdrop` | `'dim'`, `'blur'`, `'blur-dark'` | `'dim'`\* | The scrim behind the alert, as `Modal`'s `backdrop`. Default `dim`. |
 | `returnFocus` | `RefObject<HTMLElement \| null>` | – | The element that takes the focus back when it closes, as `Modal`'s `returnFocus`: this, then what had the focus when it opened, then the opener of the overlay that sat in, and so on. |
 | `labels` | `Partial<ModalLabels>` | – | The texts it writes (the primary button), over `LabelsProvider`'s `modal` and the English defaults. |
-
-### ModalLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `close` | `string` | `'Close modal'` | Name of the close button of `Modal.Header`. Default `Close modal`. |
-| `confirm` | `string` | `'OK'` | The primary button of `Modal.Alert`. Default `OK`. |
 
 ## NotificationsPanel
 
@@ -806,7 +752,7 @@ export function AlertsBell({ open }: { open?: (id: number) => void }) {
 | `labels` | `Partial<NotificationsPanelLabels>` | – | The texts its parts write (the trigger's name, "Mark all as read", the empty state), over `LabelsProvider`'s `notificationsPanel` and the English defaults. |
 | `children` | `ReactNode` | **required** | A `NotificationsPanel.Trigger` and a `NotificationsPanel.Content`. |
 
-Types: [`NotificationsPanelLabels`](#notificationspanellabels-type), [`NotificationRowLabels`](lists.md#notificationrowlabels-type).
+Types: [`NotificationsPanelLabels`](labels/overlays.md#notificationspanellabels-type), [`NotificationRowLabels`](labels/lists.md#notificationrowlabels-type).
 
 ### NotificationsPanel.Trigger
 
@@ -902,16 +848,6 @@ Also takes the other props of `<button>`.
 | `onClick` | `MouseEventHandler<HTMLButtonElement>` | – | |
 
 Also takes the other props of `<button>`.
-
-### NotificationsPanelLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `trigger` | `(count: string, muted: boolean) => string` | `Notifications` | Name of the trigger. `count` is the number as the badge shows it (`9999+` past 9999) and '' when there is none. Default `Notifications`, `Notifications (muted), 12`. |
-| `panel` | `string` | `'Notifications'` | Name of the panel. Default `Notifications`. |
-| `markAllRead` | `string` | `'Mark all as read'` | The button of the header, shown with `onMarkAllRead`. Default `Mark all as read`. |
-| `emptyTitle` | `string` | `'No active alerts'` | The title of `Empty` when the host gives none. Default `No active alerts`. |
-| `emptySubtitle` | `string` | `'All systems nominal.'` | The line under it when the host gives none. Default `All systems nominal.` |
 
 ## Popover
 
@@ -1013,7 +949,7 @@ export const AccountMenu = ({
 | `labels` | `Partial<UserMenuLabels>` | – | The texts its parts write (the trigger's and the menu's names), over `LabelsProvider`'s `userMenu` and the English defaults. |
 | `children` | `ReactNode` | **required** | A `UserMenu.Trigger` and a `UserMenu.Content`. |
 
-Types: [`UserMenuLabels`](#usermenulabels-type).
+Types: [`UserMenuLabels`](labels/overlays.md#usermenulabels-type).
 
 ### UserMenu.Trigger
 
@@ -1064,10 +1000,3 @@ Also takes the other props of `<button>`, except `onSelect`.
 ### UserMenu.Separator
 
 Takes no props.
-
-### UserMenuLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `trigger` | `string` | `'User menu for'` | Read out before the user's name in the trigger's name. Default `User menu for`. |
-| `menu` | `string` | `'User menu'` | Name of the menu. Default `User menu`. |

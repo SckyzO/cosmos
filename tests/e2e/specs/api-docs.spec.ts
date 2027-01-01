@@ -176,7 +176,7 @@ test.describe('the generator', () => {
   });
 
   test('describes the types the props name, once', () => {
-    const page = pagesOf({
+    const pages = pagesOf({
       'entry.ts': `export * from './Grid'; export * from './types';`,
       'types.ts': `
         export type Align = 'start' | 'end';
@@ -208,16 +208,23 @@ test.describe('the generator', () => {
         export const Rows = ({ columns }: { columns: Column<string>[]; texts?: GridTexts }) =>
           <i>{columns.length}</i>;`,
       'Grid.stories.tsx': story('Tables/Grid', 'Grid', './Grid'),
-    })['tables.md'];
+    });
+    const page = pages['tables.md'];
+    const labels = pages['labels/tables.md'];
     expect(row(page, 'columns')?.[0]).toBe('`Column<T>[]`');
     expect(page?.match(/### Column \(type\)/g)).toHaveLength(1);
     expect(row(page, 'header')).toEqual(['`string`', '**required**', 'Its title.']);
     expect(row(page, 'align')?.[0]).toBe("`'start'`, `'end'`");
     // An app gives the labels it translates, and leaves the others in English.
-    expect(row(page, 'empty')).toEqual(['`string`', "`'No rows'`", 'The empty line.']);
-    expect(row(page, 'down')).toEqual(['`string`', "`'Down'`", '']);
-    expect(row(page, 'count')?.[1]).toBe('`3 rows`');
-    expect(page).not.toContain('Record');
+    expect(row(labels, 'empty')).toEqual(['`string`', "`'No rows'`", 'The empty line.']);
+    expect(row(labels, 'down')).toEqual(['`string`', "`'Down'`", '']);
+    expect(row(labels, 'count')?.[1]).toBe('`3 rows`');
+    expect(labels).not.toContain('Record');
+    // On a page of their own, which the props link: context7.json leaves these tables out.
+    expect(page).not.toContain('The empty line.');
+    expect(page).toContain('[`GridLabels`](labels/tables.md#gridlabels-type)');
+    expect(labels).toContain('## GridLabels (type)');
+    expect(labels).toContain('(../tables.md)');
     expect(page).toContain('type GridTexts = Partial<GridLabels>;');
     expect(page).toContain('type Cell = string | { text: string };');
     expect(page).toContain("type Align = 'start' | 'end';");
@@ -638,7 +645,11 @@ test.describe('docs/api', () => {
   });
 
   test('is what the sources give', () => {
-    const written = existsSync(folder) ? readdirSync(folder) : [];
+    const written = existsSync(folder)
+      ? readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((name) =>
+          name.endsWith('.md')
+        )
+      : [];
     expect(written.sort(), 'run `make api-docs`').toEqual(Object.keys(pages).sort());
     const behind = written.filter((name) => readFileSync(folder + name, 'utf8') !== pages[name]);
     expect(behind, 'pages behind the sources: run `make api-docs`').toEqual([]);

@@ -153,7 +153,7 @@ export function AlertsRefresh({ load = async () => {} }: { load?: () => Promise<
 | `labels` | `Partial<RefreshButtonLabels>` | – | The texts it writes, over `LabelsProvider`'s `refreshButton` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
 
-Types: [`RefreshOption`](#refreshoption-type), [`RefreshButtonLabels`](#refreshbuttonlabels-type).
+Types: [`RefreshOption`](#refreshoption-type), [`RefreshButtonLabels`](labels/actions.md#refreshbuttonlabels-type).
 
 ### RefreshOption (type)
 
@@ -161,14 +161,6 @@ Types: [`RefreshOption`](#refreshoption-type), [`RefreshButtonLabels`](#refreshb
 | --- | --- | --- | --- |
 | `label` | `string` | **required** | The interval as the menu and the button write it: `30s`. |
 | `ms` | `number` | **required** | The interval in milliseconds. `0` turns the refresh off. |
-
-### RefreshButtonLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `refresh` | `string` | `'Refresh'` | The text of the button. Default `Refresh`. |
-| `chooseInterval` | `string` | `'Choose refresh interval'` | Name of the button that opens the intervals. Default `Choose refresh interval`. |
-| `off` | `string` | `'Off'` | The default option that stops the refresh. Default `Off`. |
 
 ## RowActionButton
 
@@ -215,13 +207,7 @@ export function JobsTable({ open }: { open?: (id: number) => void }) {
 
 Also takes the other props of `<button>`.
 
-Types: [`RowActionButtonLabels`](#rowactionbuttonlabels-type).
-
-### RowActionButtonLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `view` | `string` | `'View'` | The text when the host gives no `children`. Default `View`. |
+Types: [`RowActionButtonLabels`](labels/actions.md#rowactionbuttonlabels-type).
 
 ## StatefulSaveButton
 
@@ -277,16 +263,7 @@ export function ClusterName({ save = async () => {} }: { save?: (name: string) =
 | `aria-describedby` | `string` | – | The id of the text that says why a save is blocked (a field in error, two states that look the same), written next to the button. |
 | `ref` | `Ref<HTMLButtonElement>` | – | Ref to the `<button>`. |
 
-Types: [`StatefulSaveButtonLabels`](#statefulsavebuttonlabels-type).
-
-### StatefulSaveButtonLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `save` | `string` | `'Save Changes'` | The idle and dirty states. Default `Save Changes`. |
-| `saving` | `string` | `'Saving…'` | The saving state. Default `Saving…`. |
-| `saved` | `string` | `'Saved'` | The saved state. Default `Saved`. |
-| `retry` | `string` | `'Try again'` | The error state, what the click does next. Default `Try again`. |
+Types: [`StatefulSaveButtonLabels`](labels/actions.md#statefulsavebuttonlabels-type).
 
 ## UnsavedIndicator
 
@@ -307,10 +284,4 @@ Used in the example of [`StatefulSaveButton`](#statefulsavebutton).
 | `labels` | `Partial<UnsavedIndicatorLabels>` | – | The texts it writes, over `LabelsProvider`'s `unsavedIndicator` and the English defaults. |
 | `className` | `string` | – | Classes added to the root element. |
 
-Types: [`UnsavedIndicatorLabels`](#unsavedindicatorlabels-type).
-
-### UnsavedIndicatorLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `unsaved` | `string` | `'Unsaved changes'` | The text. Default `Unsaved changes`. |
+Types: [`UnsavedIndicatorLabels`](labels/actions.md#unsavedindicatorlabels-type).

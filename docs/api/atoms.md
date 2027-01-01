@@ -85,13 +85,7 @@ export function Assignees() {
 | `renderOverflow` | `(hidden: number) => ReactNode` | – | Replaces the "+N" with the host's own element (a popover trigger, say), which then owns its name, size and focus. It sits in the stack with the same overlap. |
 | `className` | `string` | – | Classes added to the root element. |
 
-Types: [`AvatarGroupLabels`](#avatargrouplabels-type), [`Avatar`](#avatar).
-
-### AvatarGroupLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `overflow` | `(hidden: number) => string` | `1 more person` | Name of the "+N" that stands for the people left out. Default `1 more person`, `3 more people`. |
+Types: [`AvatarGroupLabels`](labels/atoms.md#avatargrouplabels-type), [`Avatar`](#avatar).
 
 ## BackToTopFab
 
@@ -131,13 +125,7 @@ export const LongPage = () => (
 
 Also takes the other props of `<button>`, except `onClick`.
 
-Types: [`BackToTopFabLabels`](#backtotopfablabels-type).
-
-### BackToTopFabLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `label` | `string` | `'Back to top'` | Name of the button. Default `Back to top`. |
+Types: [`BackToTopFabLabels`](labels/atoms.md#backtotopfablabels-type).
 
 ## Backdrop
 
@@ -360,15 +348,7 @@ export const ConnectCommand = () => (
 
 Also takes the other props of `<button>`.
 
-Types: [`ClipboardLabels`](#clipboardlabels-type).
-
-### ClipboardLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `copy` | `string` | `'Copy'` | Name and text of the button. Default `Copy`. |
-| `copied` | `string` | `'Copied!'` | Name and text of the button once the value is copied. Default `Copied!` |
-| `failed` | `string` | `'Copy failed'` | Name and text of the button when the browser refused the copy, also announced to a screen reader. Default `Copy failed`. |
+Types: [`ClipboardLabels`](labels/atoms.md#clipboardlabels-type).
 
 ## IconBox
 
@@ -459,16 +439,7 @@ export const ApiKey = ({ value = 'demo-key-3f9a' }: { value?: string }) => (
 | `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLDivElement>` | – | Ref to the root element. |
 
-Types: [`SecretValueLabels`](#secretvaluelabels-type).
-
-### SecretValueLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `show` | `(label: string) => string` | `Show API key` | Name of the button that shows the secret, from its `label`. Default `Show API key`. |
-| `hide` | `(label: string) => string` | `Hide API key` | Name of the button that masks it again. Default `Hide API key`. |
-| `copy` | `(label: string) => string` | `Copy API key` | Name of the copy button. Default `Copy API key`. |
-| `copied` | `string` | `'Copied!'` | Name of the copy button once the secret is copied. Default `Copied!` |
+Types: [`SecretValueLabels`](labels/atoms.md#secretvaluelabels-type).
 
 ## SectionLabel
 
@@ -531,13 +502,7 @@ export const Connecting = () => (
 | `labels` | `Partial<SpinnerLabels>` | – | The texts it writes (its name), over `LabelsProvider`'s `spinner` and the English defaults. |
 | `className` | `string` | – | Layout only (margin, position): the colors come from `intent` and `onDark`. |
 
-Types: [`SpinnerLabels`](#spinnerlabels-type).
-
-### SpinnerLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `loading` | `string` | `'Loading'` | Name of the spinner. Default `Loading`. |
+Types: [`SpinnerLabels`](labels/atoms.md#spinnerlabels-type).
 
 ## Tag
 
@@ -583,10 +548,4 @@ export function HostTags() {
 | `ref` | `Ref<HTMLElement>` | – | Points at the element that takes focus: the link or the button when the tag is one, else the remove button, else the root `span` (not focusable). |
 | `className` | `string` | – | Classes added to the root element. |
 
-Types: [`TagLabels`](#taglabels-type).
-
-### TagLabels (type)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `remove` | `(name: string) => string` | `Remove Paris` | Name of the remove button, from the text of the tag (empty when it has none). Default `Remove Paris`, `Remove`. |
+Types: [`TagLabels`](labels/atoms.md#taglabels-type).

@@ -44,6 +44,9 @@ the Storybook build: that one has no props for `Drawer`, `Chatbot`, `WorldMap` a
 misses the ones that come from another file, and gives the parts of a compound component the props
 of their root (#884).
 
+- The types named `…Labels` go to `docs/api/labels/`, one page per group, which `context7.json` leaves
+  out of the index: Context7 refuses to refresh a library over a million tokens (it held 1,002,480 on
+  2027-01-01, most of them from `docs/api/`).
 - It starts from the exports of the packages, so names and import lines are an app's. The stories
   only give the group (`title`, `component`, `subcomponents`): a component with no story goes with
   the ones of its file, else of its folder.
