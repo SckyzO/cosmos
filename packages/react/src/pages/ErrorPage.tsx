@@ -32,7 +32,7 @@ export type ErrorPageProps = {
  *       description="Sorry, the page you're looking for doesn't exist."
  *       actions={
  *         <>
- *           <Button as="a" href="/">Go home</Button>
+ *           <a href="/" className={buttonClass()}>Go home</a>
  *           <Button variant="secondary" onClick={() => history.back()}>Back</Button>
  *         </>
  *       }
