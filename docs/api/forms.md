@@ -1038,7 +1038,7 @@ export function AlertSettings() {
   const [time, setTime] = useState('08:00');
   const [weekend, setWeekend] = useState(true);
   return (
-    <div>
+    <div className="space-y-4">
       <FormRow label="Wait" description="How long a host is silent before an alert.">
         {({ labelId, descriptionId }) => (
           <NumberInput
@@ -1056,6 +1056,7 @@ export function AlertSettings() {
       <FormRow label="Load" description="Warn above this share.">
         <Slider
           label="Load"
+          className="w-48"
           value={load}
           onChange={(value) => setLoad(Number(value))}
           formatValue={(value) => `${value}%`}
@@ -2121,17 +2122,19 @@ import { Radio } from '@sckyzo/cosmos-react';
 export function Retention() {
   const [days, setDays] = useState(30);
   return (
-    <fieldset className="space-y-2">
-      <legend>Keep the metrics</legend>
-      {[7, 30, 90].map((option) => (
-        <Radio
-          key={option}
-          name="retention"
-          label={`${option} days`}
-          checked={days === option}
-          onChange={() => setDays(option)}
-        />
-      ))}
+    <fieldset>
+      <legend className="mb-2">Keep the metrics</legend>
+      <div className="flex gap-6">
+        {[7, 30, 90].map((option) => (
+          <Radio
+            key={option}
+            name="retention"
+            label={`${option} days`}
+            checked={days === option}
+            onChange={() => setDays(option)}
+          />
+        ))}
+      </div>
     </fieldset>
   );
 }
@@ -3076,24 +3079,24 @@ Types: [`UploadQueueItem`](#uploadqueueitem-type), [`UploadQueueLabels`](#upload
 Inline zoom control group: [−] [xx%] [+] [fit] [reset].
 Use for canvas, map, and visualization views.
 
-The zoom of a plan or an image, in percent. The app keeps it, and its limits.
+The zoom of a plan or an image: a factor, which reads 100% at `1`. The app keeps it, and its limits.
 
 ```tsx
 import { useState } from 'react';
 import { ZoomBar } from '@sckyzo/cosmos-react';
 
 export function RoomPlan() {
-  const [zoom, setZoom] = useState(100);
+  const [zoom, setZoom] = useState(1);
   return (
     <div className="space-y-3">
       <ZoomBar
         zoom={zoom}
-        onZoomIn={() => setZoom(Math.min(zoom + 25, 400))}
-        onZoomOut={() => setZoom(Math.max(zoom - 25, 25))}
-        onReset={() => setZoom(100)}
+        onZoomIn={() => setZoom(Math.min(zoom + 0.25, 4))}
+        onZoomOut={() => setZoom(Math.max(zoom - 0.25, 0.25))}
+        onReset={() => setZoom(1)}
       />
       <div className="overflow-auto">
-        <div style={{ width: `${zoom}%` }}>The plan of the room</div>
+        <div style={{ width: `${zoom * 100}%` }}>The plan of the room</div>
       </div>
     </div>
   );

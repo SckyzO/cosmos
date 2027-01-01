@@ -1,7 +1,7 @@
 // The button that folds the sidebar, for a top bar of your own. Inside `Shell` it needs no prop;
 // `Topbar` already has one.
 
-import { Shell, Sidebar, SidebarToggle } from '@sckyzo/cosmos-react';
+import { PageContainer, Shell, Sidebar, SidebarToggle } from '@sckyzo/cosmos-react';
 
 export const App = () => (
   <Shell
@@ -18,6 +18,6 @@ export const App = () => (
       </Sidebar>
     }
   >
-    <p>The page.</p>
+    <PageContainer>The page.</PageContainer>
   </Shell>
 );

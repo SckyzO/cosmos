@@ -3,7 +3,7 @@
 
 import { useState } from 'react';
 import { Bell, LayoutDashboard, Server, Settings } from 'lucide-react';
-import { Button, PageHeader, Shell, Sidebar, Topbar } from '@sckyzo/cosmos-react';
+import { Button, PageContainer, PageHeader, Shell, Sidebar, Topbar } from '@sckyzo/cosmos-react';
 
 const PAGES = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -48,7 +48,9 @@ export function App() {
         </Sidebar>
       }
     >
-      <PageHeader title={title} description="What this page is about." />
+      <PageContainer width="full">
+        <PageHeader title={title} description="What this page is about." />
+      </PageContainer>
     </Shell>
   );
 }

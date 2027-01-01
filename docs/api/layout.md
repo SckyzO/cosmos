@@ -420,7 +420,7 @@ The frame of an application: a top bar, a sidebar that folds into a rail (a draw
 ```tsx
 import { useState } from 'react';
 import { Bell, LayoutDashboard, Server, Settings } from 'lucide-react';
-import { Button, PageHeader, Shell, Sidebar, Topbar } from '@sckyzo/cosmos-react';
+import { Button, PageContainer, PageHeader, Shell, Sidebar, Topbar } from '@sckyzo/cosmos-react';
 
 const PAGES = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -465,7 +465,9 @@ export function App() {
         </Sidebar>
       }
     >
-      <PageHeader title={title} description="What this page is about." />
+      <PageContainer width="full">
+        <PageHeader title={title} description="What this page is about." />
+      </PageContainer>
     </Shell>
   );
 }
@@ -648,7 +650,7 @@ closes it, and `onCollapsedChange` is not called (the collapsed state doesn't mo
 The button that folds the sidebar, for a top bar of your own. Inside `Shell` it needs no prop; `Topbar` already has one.
 
 ```tsx
-import { Shell, Sidebar, SidebarToggle } from '@sckyzo/cosmos-react';
+import { PageContainer, Shell, Sidebar, SidebarToggle } from '@sckyzo/cosmos-react';
 
 export const App = () => (
   <Shell
@@ -665,7 +667,7 @@ export const App = () => (
       </Sidebar>
     }
   >
-    <p>The page.</p>
+    <PageContainer>The page.</PageContainer>
   </Shell>
 );
 ```

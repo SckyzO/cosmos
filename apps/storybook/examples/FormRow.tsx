@@ -10,7 +10,7 @@ export function AlertSettings() {
   const [time, setTime] = useState('08:00');
   const [weekend, setWeekend] = useState(true);
   return (
-    <div>
+    <div className="space-y-4">
       <FormRow label="Wait" description="How long a host is silent before an alert.">
         {({ labelId, descriptionId }) => (
           <NumberInput
@@ -28,6 +28,7 @@ export function AlertSettings() {
       <FormRow label="Load" description="Warn above this share.">
         <Slider
           label="Load"
+          className="w-48"
           value={load}
           onChange={(value) => setLoad(Number(value))}
           formatValue={(value) => `${value}%`}
