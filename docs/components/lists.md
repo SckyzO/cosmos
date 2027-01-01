@@ -349,6 +349,10 @@ go with it.
   and for a delete the red only on hover and focus, so six rows do not show six red icons. It is
   not exported; an `<button>` with those classes, or your own `Button` with `variant="ghost"`,
   does the same.
+- `interactive={false}` is for a notification with nothing to open ("The service answers again",
+  "The export is done"). The row is then plain text: no tab stop, no hover, not announced as a
+  button, and `onClick` is not called. Its `actions` still work. In a panel, a click on it leaves
+  the panel open. Compute it from the data, row by row: `interactive={Boolean(n.href)}`.
 - `closeOnClick` belongs to `NotificationsPanel.Item`: outside a panel there is nothing to close.
 
 ### A notifications page

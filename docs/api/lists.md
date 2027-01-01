@@ -336,7 +336,8 @@ Also takes the other props of `<a>`.
 ## NotificationRow
 
 One notification, as a full-width button: a chip with its icon, the title, subtitle, caption
-and time, and a badge. `NotificationsPanel.Item` is this row plus closing the panel; on a
+and time, and a badge. With `interactive={false}` it is a plain row, for a notification with
+nothing to open. `NotificationsPanel.Item` is this row plus closing the panel; on a
 notifications page, put it in your own list (`<ul>` and `<li>`) with the filters and paging
 that page has.
 
@@ -355,6 +356,7 @@ import { NotificationRow } from '@sckyzo/cosmos-react';
 | `caption` | `string` | – | Small mono caption shown below the subtitle (e.g. check id, error code). |
 | `time` | `ReactNode` | – | When the notification happened, as a line under the text (e.g. "2 min ago"). |
 | `unread` | `boolean` | `false` | Not read yet: a dot before the title and a tinted row. Default false. |
+| `interactive` | `boolean` | `true` | Whether the row opens something. Pass `false` for a notification with nothing to open ("The service answers again"): the row is then a `<div>`, with no tab stop and no hover, and not a button a screen reader announces. Its `actions` still work. `onClick` and `ref` are not used then; of the other props of the button, `id`, `style` and the `data-*` attributes go on the row. Default `true`. |
 | `badgeLabel` | `string` | – | Badge label at the end of the row. If omitted, derived from `intent` (`labels`: CRIT/WARN/INFO/OK). |
 | `labels` | `Partial<NotificationRowLabels>` | – | The texts it writes, over `LabelsProvider`'s `notificationRow` and the English defaults. |
 | `actions` | `ReactNode` | – | Controls at the end of the row (mark as read, delete…): icon buttons named for their row (`aria-label="Delete: {title}"`), or a menu. They come after the row's own button and are siblings of it, never inside it, so each is a stop of its own for the keyboard and a click on one is not a click on the row. With `actions` the row is a `<div>` around that button and them: `className` styles the `<div>`, and `ref` and the other props stay on the button. They line up with the badge, at the top of the row. |

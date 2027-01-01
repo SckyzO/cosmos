@@ -7,6 +7,7 @@ import {
   bothDirections,
   directionBox,
   endOffset,
+  expectFocusRing,
   expectMirrored,
   expectReadsLeftToRight,
   portalDocsParams,
@@ -609,6 +610,73 @@ export const IconsAndActions: Story = {
         </NotificationsPanel>
       </div>
     );
+  },
+};
+
+// What a service says of itself: some lines open the alert, others only tell.
+const mixedPanel = (rows: number, onItemClick?: () => void) => (
+  <div className="flex h-[420px] items-start justify-end">
+    <NotificationsPanel defaultOpen>
+      <NotificationsPanel.Trigger count={2} />
+      <NotificationsPanel.Content>
+        <NotificationsPanel.Header title="Notifications" />
+        <NotificationsPanel.List maxHeight="max-h-40">
+          {Array.from({ length: rows }, (_, i) => (
+            <NotificationsPanel.Item
+              key={i}
+              interactive={false}
+              intent="success"
+              title={`Service ${i + 1} answers again`}
+              time={`${i + 1} min ago`}
+              onClick={onItemClick}
+            />
+          ))}
+          {onItemClick && (
+            <NotificationsPanel.Item
+              intent="danger"
+              title="Service 9 is down"
+              time="1 h ago"
+              onClick={onItemClick}
+            />
+          )}
+        </NotificationsPanel.List>
+      </NotificationsPanel.Content>
+    </NotificationsPanel>
+  </div>
+);
+
+/** A row with nothing to open (`interactive={false}`) is no button, and a click on it leaves the panel open. */
+export const NothingToOpen: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { onItemClick: fn() } as never,
+  render: (args) => mixedPanel(1, (args as unknown as { onItemClick: () => void }).onItemClick),
+  play: async ({ args }) => {
+    const { onItemClick } = args as unknown as { onItemClick: ReturnType<typeof fn> };
+    const dialog = await within(document.body).findByRole('dialog');
+    await userEvent.click(within(dialog).getByText('Service 1 answers again'));
+    await expect(onItemClick).not.toHaveBeenCalled();
+    await expect(dialog).toBeVisible();
+    const rows = within(dialog).getAllByRole('button', { name: /^Service/ });
+    await expect(rows.map((row) => row.textContent)).toEqual([
+      expect.stringContaining('Service 9 is down'),
+    ]);
+    // The list holds a button, so it is no tab stop of its own.
+    await expect(rows[0]!.parentElement).not.toHaveAttribute('tabindex');
+    await userEvent.click(rows[0]!);
+    await expect(onItemClick).toHaveBeenCalledOnce();
+    await waitFor(() => expect(within(document.body).queryByRole('dialog')).toBeNull());
+  },
+};
+
+/** With no button in it, a list that scrolls takes the focus itself, so the arrow keys scroll it. */
+export const NothingToOpenScrollsFromTheKeyboard: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => mixedPanel(8),
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog');
+    const list = within(dialog).getByText('Service 1 answers again').closest('.overflow-y-auto')!;
+    await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+    await expectFocusRing(list as HTMLElement, { inset: true });
   },
 };
 
