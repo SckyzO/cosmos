@@ -14,6 +14,7 @@ const MATRIX_DOTS = 'monitoring-health-matrix--every-status';
 const MATRIX_SQUARES = 'monitoring-health-matrix--every-status-squares';
 const AVATAR_STATUSES = 'atoms-avatar--statuses';
 const COLOR_SWATCHES = 'forms-color-input--default';
+const THUMBNAILS = 'media-carousel--with-thumbnails';
 
 const open = async (page: Page, id: string) => {
   await page.goto(`/iframe.html?viewMode=story&id=${id}`);
@@ -219,17 +220,85 @@ for (const forcedColors of ['none', 'active'] as const) {
   });
 }
 
-// Forced colors paint no box-shadow, which draws the ring of the picked swatch, and the check keeps
-// an ink chosen for the swatch, which can be the color of the page: an outline draws the ring there.
-test('the picked swatch of a ColorInput keeps a ring, forced colors active', async ({ page }) => {
+// The outline an element draws now: the keyboard focus ring, and nothing at rest.
+const outline = (element: Locator) =>
+  element.evaluate((node) => {
+    const { outlineStyle, outlineWidth } = getComputedStyle(node);
+    return `${outlineWidth} ${outlineStyle}`;
+  });
+const FOCUS_RING = '2px solid';
+
+// A white page and a black one: a forced theme can be either, and an ink made for one of them is
+// lost on the other.
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`the swatches of a ColorInput show their color, forced colors on a ${colorScheme} page`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: 'active', colorScheme });
+    await open(page, COLOR_SWATCHES);
+    const swatch = (name: string) => page.getByRole('radio', { name });
+    // Off the middle, where the picked one has its check.
+    const filled = [16, 5] as const;
+    const colorOf = async (name: string) => {
+      const { card, at } = await sample(page, swatch(name), [filled]);
+      expect(distance(at[0]!, card), `${name} differs from the page`).toBeGreaterThan(48);
+      return at[0]!;
+    };
+    const [red, blue, teal] = [await colorOf('Red'), await colorOf('Blue'), await colorOf('Teal')];
+    expect(distance(red, blue), 'two swatches differ').toBeGreaterThan(48);
+    expect(distance(red, teal), 'two swatches differ').toBeGreaterThan(48);
+
+    // The square in the field shows the color picked, teal too.
+    const field = page.getByRole('textbox', { name: 'Event colour' });
+    const preview = await sample(page, field.locator('xpath=preceding-sibling::span'), [[10, 10]]);
+    expect(distance(preview.at[0]!, teal), 'the square is the color picked').toBeLessThan(8);
+  });
+
+  test(`the picked swatch of a ColorInput, forced colors on a ${colorScheme} page`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: 'active', colorScheme });
+    await open(page, COLOR_SWATCHES);
+    const picked = page.getByRole('radio', { checked: true });
+    // Its check marks it, in an ink chosen for the swatch: the low point of the sign, then the
+    // swatch beside it.
+    const { at } = await sample(page, picked, [
+      [14, 19],
+      [16, 5],
+    ]);
+    expect(distance(at[0]!, at[1]!), 'the check reads on the swatch').toBeGreaterThan(150);
+    // The ring is the focus one only, so focus can be told from the picked state.
+    await expect(page.locator(':focus')).toHaveCount(0);
+    expect(await outline(picked)).not.toContain('solid');
+    await page.keyboard.press('Tab');
+    await expect(picked).toBeFocused();
+    expect(await outline(picked)).toBe(FOCUS_RING);
+  });
+}
+
+// The ring of the current thumbnail is a box-shadow, which forced colors do not paint: a border in
+// the system's highlight marks it there.
+test('the current thumbnail of a Carousel keeps a mark, forced colors active', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' });
-  await open(page, COLOR_SWATCHES);
-  const outline = (swatch: Locator) =>
-    swatch.evaluate((element) => {
-      const { outlineStyle, outlineWidth } = getComputedStyle(element);
-      return `${outlineWidth} ${outlineStyle}`;
+  await open(page, THUMBNAILS);
+  const thumbs = page.getByRole('group', { name: 'Slide thumbnails' }).getByRole('button');
+  const current = thumbs.nth(0);
+  await expect(current).toHaveAttribute('aria-current', 'true');
+  const border = (thumb: Locator) =>
+    thumb.evaluate((node) => {
+      const { borderTopWidth, borderTopStyle } = getComputedStyle(node);
+      return `${borderTopWidth} ${borderTopStyle}`;
     });
-  await expect(page.locator(':focus')).toHaveCount(0);
-  expect(await outline(page.getByRole('radio', { checked: true }))).toBe('2px solid');
-  expect(await outline(page.getByRole('radio', { checked: false }).first())).not.toContain('solid');
+  expect(await border(current)).toBe('4px solid');
+  expect(await border(thumbs.nth(1))).toBe('0px solid');
+  const { card, at } = await sample(page, current, [[2, 28]]);
+  expect(distance(at[0]!, card), 'the mark differs from the page').toBeGreaterThan(48);
+  // Focus adds its own ring, 2px off: the two can be told apart.
+  expect(await outline(current)).not.toContain('solid');
+  await page.keyboard.press('Tab');
+  while (!(await current.evaluate((node) => node === document.activeElement))) {
+    await page.keyboard.press('Tab');
+  }
+  expect(await outline(current)).toBe(FOCUS_RING);
+  expect(await border(current)).toBe('4px solid');
 });

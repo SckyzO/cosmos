@@ -174,23 +174,30 @@ export const ColorInput = ({
                 // The border (15% black, 25% white in the dark themes) makes a pale or a dark
                 // preset read on every surface. The selected swatch is ringed in the text
                 // colour, set off by the panel colour; the accent ring of keyboard focus takes its
-                // place, and the check still marks it. `outline-hidden` draws the ring at rest in
-                // forced colors, which paint no shadow.
+                // place, and the check still marks it. Forced colors paint no shadow: the check is
+                // the mark there, and a ring is the focus.
                 className={clsx(
                   'flex size-8 shrink-0 items-center justify-center rounded-full border border-black/15 p-0 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/25',
                   'focus-visible:focus-indicator',
                   on &&
-                    'ring-(color:--color-text-primary) ring-offset-2 ring-offset-(color:--color-bg-panel) outline-hidden not-focus-visible:ring-2'
+                    'ring-(color:--color-text-primary) ring-offset-2 ring-offset-(color:--color-bg-panel) not-focus-visible:ring-2'
                 )}
               >
-                {on && (
-                  <Check
-                    className="size-4"
-                    strokeWidth={3}
-                    aria-hidden
-                    style={{ color: markInk(presetHex) }}
-                  />
-                )}
+                {/* The colour is what a swatch says. Forced colors repaint the button, its border
+                    and its focus ring in the system's colours, and leave this part alone. */}
+                <span
+                  aria-hidden
+                  className="flex size-full items-center justify-center rounded-full forced-color-adjust-none"
+                  style={{ backgroundColor: presetHex }}
+                >
+                  {on && (
+                    <Check
+                      className="size-4"
+                      strokeWidth={3}
+                      style={{ color: markInk(presetHex) }}
+                    />
+                  )}
+                </span>
               </button>
             );
           })}
@@ -210,7 +217,7 @@ export const ColorInput = ({
       >
         <span
           aria-hidden
-          className="size-5 shrink-0 rounded-md border border-black/15 dark:border-white/25"
+          className="size-5 shrink-0 rounded-md border border-black/15 forced-color-adjust-none not-forced-colors:dark:border-white/25 forced-colors:border-[CanvasText]"
           style={{ backgroundColor: hex ?? 'transparent' }}
         />
         <input

@@ -23,6 +23,8 @@ import {
   expectFocusRing,
   expectNoHorizontalOverflow,
   expectRefFocuses,
+  expectTextContrast,
+  inEachTheme,
   labelIn,
   mobileViewport,
   startOffset,
@@ -643,6 +645,42 @@ export const ActiveSolidChecks: Story = {
       'bg-brand-500',
       'text-white'
     );
+  },
+};
+
+/**
+ * A filled row that has a page and a sub-menu holds two controls, its label and its chevron. The
+ * chevron is as white as the label, and so is the focus ring of each, inside: in gray or in the
+ * accent they would melt into the row.
+ */
+export const ActiveSolidSubMenuReads: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Wrap>
+      <Sidebar activeStyle="solid">
+        <Sidebar.Section label="Main">
+          <Sidebar.SubMenu icon={Layers} label="Library" href="#library" active defaultOpen>
+            <Sidebar.Item label="Tokens" />
+          </Sidebar.SubMenu>
+          <Sidebar.SubMenu icon={Globe} label="Monitoring" href="#monitoring">
+            <Sidebar.Item label="Alerts" />
+          </Sidebar.SubMenu>
+        </Sidebar.Section>
+      </Sidebar>
+    </Wrap>
+  ),
+  play: async ({ canvas }) => {
+    const label = canvas.getByRole('link', { name: 'Library' });
+    const chevron = canvas.getByRole('button', { name: 'Library sub-menu' });
+    const glyphOf = (button: HTMLElement) => button.querySelector('svg')!;
+    inEachTheme(() => expectTextContrast(glyphOf(chevron), 3));
+    await expectFocusRing(label, { token: '--color-white', inset: true });
+    await expectFocusRing(chevron, { token: '--color-white', inset: true });
+    // A row with no fill keeps the accent ring and the muted chevron.
+    const idle = canvas.getByRole('button', { name: 'Monitoring sub-menu' });
+    await expect(glyphOf(idle)).toHaveClass('text-[var(--color-text-muted)]');
+    await expectFocusRing(canvas.getByRole('link', { name: 'Monitoring' }));
+    await expectFocusRing(idle);
   },
 };
 

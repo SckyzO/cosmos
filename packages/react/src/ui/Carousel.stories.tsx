@@ -7,6 +7,7 @@ import {
   directionBox,
   expectFocusRing,
   expectSelectedRing,
+  expectTextContrastOnTint,
   endOffset,
   expectNoHorizontalOverflow,
   mobileViewport,
@@ -318,8 +319,8 @@ const arrowsStory = (theme: string): Story => ({
     const next = canvas.getByRole('button', { name: /next slide/i });
     const style = getComputedStyle(next);
     // A scrim and white glyphs (the theme's white), the same in every theme.
-    await expect(next).toHaveClass('bg-black/40', 'text-white');
-    await expect(style.backgroundColor).toMatch(/0\.4\)$/);
+    await expect(next).toHaveClass('bg-black/50', 'text-white');
+    await expect(style.backgroundColor).toMatch(/0\.5\)$/);
     // Inset from the slide edge.
     const root = next.parentElement!.getBoundingClientRect();
     await expect(root.right - next.getBoundingClientRect().right).toBeGreaterThanOrEqual(12);
@@ -330,6 +331,32 @@ const arrowsStory = (theme: string): Story => ({
 export const OverlayArrowsInLight: Story = { ...arrowsStory('light'), tags: ['!dev', '!autodocs'] };
 export const OverlayArrowsInDark: Story = { ...arrowsStory('dark'), tags: ['!dev', '!autodocs'] };
 export const OverlayArrowsInSand: Story = { ...arrowsStory('sand'), tags: ['!dev', '!autodocs'] };
+
+/** The worst slide for the arrows, a white one: their glyph and their focus ring, both white, hold 3:1. */
+export const OverlayArrowsReadOnAWhiteSlide: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: { theme: 'light' },
+  render: () => (
+    <div className="bg-white">
+      <Carousel>
+        <Carousel.Viewport>
+          {Array.from({ length: 3 }, (_, i) => (
+            <Carousel.Slide key={i}>
+              <div className="h-48 bg-white" />
+            </Carousel.Slide>
+          ))}
+        </Carousel.Viewport>
+        <Carousel.Controls />
+      </Carousel>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const next = canvas.getByRole('button', { name: 'Next slide' });
+    await waitFor(() => expect(next).toBeEnabled());
+    expectTextContrastOnTint(next, 3);
+    await expectFocusRing(next, { token: '--color-white', inset: true });
+  },
+};
 
 export const DotsHaveA24pxTarget: Story = {
   tags: ['!dev', '!autodocs'],
