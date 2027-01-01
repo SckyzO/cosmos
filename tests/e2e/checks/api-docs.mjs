@@ -5,20 +5,21 @@
 //   node tests/e2e/checks/api-docs.mjs            writes the pages, and removes the ones left over
 //   node tests/e2e/checks/api-docs.mjs --check    exits 1 when they differ from the sources
 //
-// Both exit 1 on a prop with no description, and name it.
+// Both exit 1 on a prop with no description or a component no example shows, and name it.
 //
 // It needs the dependencies installed and no build. api-docs.spec.ts makes the same comparison in
 // CI, `make check-quick` before a push. Node runs the .ts files as they are: it strips the types.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { repoExamples } from './api-docs/examples.ts';
+import { repoExamples, withoutExample } from './api-docs/examples.ts';
 import { repoApi, undescribedProps } from './api-docs/read.ts';
 import { renderApi } from './api-docs/render.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const folder = `${root}docs/api/`;
 const components = repoApi(root);
-const pages = renderApi(components, repoExamples(root));
+const examples = repoExamples(root);
+const pages = renderApi(components, examples);
 
 const written = existsSync(folder) ? readdirSync(folder) : [];
 const extra = written.filter((name) => !(name in pages));
@@ -47,6 +48,14 @@ const undescribed = undescribedProps(components);
 if (undescribed.length > 0) {
   console.error(
     `Props with no description, write a comment above each:\n${undescribed.join('\n')}`
+  );
+  process.exitCode = 1;
+}
+
+const bare = withoutExample(components, examples);
+if (bare.length > 0) {
+  console.error(
+    `Components no example shows, write one named after each in apps/storybook/examples/:\n${bare.join('\n')}`
   );
   process.exitCode = 1;
 }

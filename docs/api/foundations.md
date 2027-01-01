@@ -26,8 +26,18 @@ write: `<LabelsProvider labels={fr} locale="fr-FR">`. A component's own `labels`
 the provider, and a nested provider over the outer one, key by key. Text the app passes in (`title`, `items`…) is the app's and never goes through
 here.
 
+The app in French: the texts the components write, and the way they write dates and numbers. `frenchLabels` has them all; give only some keys to change a few words.
+
 ```tsx
-import { LabelsProvider } from '@sckyzo/cosmos-react';
+import { DateTime, LabelsProvider, Pagination } from '@sckyzo/cosmos-react';
+import { frenchLabels } from '@sckyzo/cosmos-react/locales/fr';
+
+export const App = () => (
+  <LabelsProvider labels={frenchLabels} locale="fr-FR">
+    <DateTime value="2027-01-01T10:32:00Z" timeZone="Europe/Paris" />
+    <Pagination totalPages={12} />
+  </LabelsProvider>
+);
 ```
 
 [Foundations/LabelsProvider in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/foundations-labelsprovider--docs)
@@ -62,7 +72,7 @@ a key left out keeps its English default.
 | `calendar` | `CalendarLabels` | – | The texts of [`Calendar`](forms.md#calendar). |
 | `cardExpiryInput` | `CardExpiryInputLabels` | – | The texts of [`CardExpiryInput`](forms.md#cardexpiryinput). |
 | `cardFields` | `CardFieldsLabels` | – | The texts of [`CardFields`](forms.md#cardfields). |
-| `carousel` | `CarouselLabels` | – | The texts of [`Carousel`](media.md#carousel) and [`CarouselRoot`](media.md#carouselroot). |
+| `carousel` | `CarouselLabels` | – | The texts of [`Carousel`](media.md#carousel). |
 | `chatComposer` | `ChatComposerLabels` | – | The texts of [`ChatComposer`](chat.md#chatcomposer). |
 | `chatConversationList` | `ChatConversationListLabels` | – | The texts of [`ChatConversationList`](chat.md#chatconversationlist). |
 | `chatMessage` | `ChatMessageLabels` | – | The texts of [`ChatMessage`](chat.md#chatmessage). |
@@ -165,7 +175,7 @@ a key left out keeps its English default.
 | `staleBadge` | `StaleBadgeLabels` | – | The texts of [`StaleBadge`](status.md#stalebadge). |
 | `statefulSaveButton` | `StatefulSaveButtonLabels` | – | The texts of [`StatefulSaveButton`](actions.md#statefulsavebutton). |
 | `statusBadge` | `StatusBadgeLabels` | – | The texts of [`NodeGrid`](monitoring.md#nodegrid), [`HealthDot`](status.md#healthdot) and [`StatusBadge`](status.md#statusbadge). |
-| `stepper` | `StepperLabels` | – | The texts of [`Stepper`](navigation.md#stepper) and [`StepperRoot`](navigation.md#stepperroot). |
+| `stepper` | `StepperLabels` | – | The texts of [`Stepper`](navigation.md#stepper). |
 | `stickyScrollNav` | `StickyScrollNavLabels` | – | The texts of [`StickyScrollNav`](navigation.md#stickyscrollnav). |
 | `tabs` | `TabsLabels` | – | The texts of [`Tabs`](navigation.md#tabs). |
 | `tag` | `TagLabels` | – | The texts of [`Tag`](atoms.md#tag). |

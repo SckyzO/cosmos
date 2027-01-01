@@ -65,7 +65,7 @@ export type CarouselProps = {
   children: ReactNode;
 };
 
-export const CarouselRoot = ({
+const CarouselRoot = ({
   options,
   autoplay = false,
   stopOnInteraction = true,

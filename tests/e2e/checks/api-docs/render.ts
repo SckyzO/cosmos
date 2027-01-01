@@ -1,4 +1,10 @@
-import type { ApiExample } from './examples';
+import {
+  examplesOf,
+  strayExamples,
+  usersOf,
+  type ApiExample,
+  type ApiExamples,
+} from './examples.ts';
 import type {
   ApiComponent,
   ApiNative,
@@ -188,19 +194,11 @@ const componentBlocks = (
 /** The pages, by file name. */
 export const renderApi = (
   components: ApiComponent[],
-  examples = new Map<string, ApiExample[]>()
+  examples: ApiExamples = new Map()
 ): Record<string, string> => {
-  const stray = [...examples].filter(([name]) => !components.some((c) => c.name === name));
+  const stray = strayExamples(components, examples);
   if (stray.length)
-    throw new Error(
-      `docs/api: ${stray.flatMap(([, own]) => own.map(({ file }) => file)).join(', ')}: no component of that name`
-    );
-  const examplesOf = ({ name }: ApiComponent) => examples.get(name) ?? [];
-  const usersOf = (component: ApiComponent) => {
-    if (examplesOf(component).length) return [];
-    const tag = new RegExp(`<${component.name}[\\s/>]`);
-    return components.filter((other) => examplesOf(other).some(({ code }) => tag.test(code)));
-  };
+    throw new Error(`docs/api: ${stray.join(', ')}: no component of that name is imported in it`);
 
   const groups = new Map<string, ApiComponent[]>();
   for (const component of components)
@@ -215,7 +213,11 @@ export const renderApi = (
       `The props of the components of the ${group} group. [All the groups](README.md).`,
       NOTE,
       ...members.flatMap((component) =>
-        componentBlocks(component, examplesOf(component), usersOf(component))
+        componentBlocks(
+          component,
+          examplesOf(component, examples),
+          usersOf(component, components, examples)
+        )
       ),
     ]),
   ]);

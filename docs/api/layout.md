@@ -12,7 +12,7 @@ A default is read in the code. One with a `*` is given by the comment of the pro
 import { Card } from '@sckyzo/cosmos-react';
 ```
 
-Used in the example of [`Input`](forms.md#input).
+Used in the example of [`Backdrop`](atoms.md#backdrop), [`Ribbon`](atoms.md#ribbon), [`Sk`](feedback.md#sk), [`Input`](forms.md#input), [`Row`](lists.md#row) and [`Carousel`](media.md#carousel).
 
 [Layout/Card in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/layout-card--docs)
 
@@ -67,8 +67,18 @@ SectionCard. It fills the cell its parent gives it, so the grid or the width
 around it sets the proportions; the label says what they are (e.g. "20%",
 "60%", "20%").
 
+Boxes that stand for the columns of a layout, to try its proportions before its content.
+
 ```tsx
 import { ColBox } from '@sckyzo/cosmos-react';
+
+export const ThreeColumns = () => (
+  <div className="grid gap-4 md:grid-cols-[1fr_3fr_1fr]">
+    <ColBox label="20%" />
+    <ColBox label="60%" />
+    <ColBox label="20%" />
+  </div>
+);
 ```
 
 [Layout/Col Box in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/layout-col-box--docs)
@@ -86,8 +96,17 @@ Centered constrained-width wrapper.
 Use inside a Card or anywhere you want a readable column of content
 (settings forms, prose, profile pages…). Default width is 680px.
 
+A column of 680px at most, in the middle: the width a long text reads well at.
+
 ```tsx
 import { ContentNarrow } from '@sckyzo/cosmos-react';
+
+export const Terms = () => (
+  <ContentNarrow>
+    <p>The service is provided as is.</p>
+    <p>You can close your account at any time.</p>
+  </ContentNarrow>
+);
 ```
 
 [Layout/Content Narrow in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/layout-content-narrow--docs)
@@ -100,8 +119,23 @@ import { ContentNarrow } from '@sckyzo/cosmos-react';
 
 ## MediaObject
 
+A picture beside a title and a text.
+
 ```tsx
+import { Server } from 'lucide-react';
 import { MediaObject } from '@sckyzo/cosmos-react';
+
+export const Partition = () => (
+  <MediaObject align="center">
+    <MediaObject.Image>
+      <Server className="h-8 w-8" aria-hidden />
+    </MediaObject.Image>
+    <MediaObject.Body>
+      <MediaObject.Title>GPU partition</MediaObject.Title>
+      <MediaObject.Description>Eight nodes, four of them free.</MediaObject.Description>
+    </MediaObject.Body>
+  </MediaObject>
+);
 ```
 
 [Layout/Media Object in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/layout-media-object--docs)
@@ -167,8 +201,17 @@ one of three widths instead of their own `max-w-*`. A `PageContainer` inside ano
 page composition dropped into an app shell that already wraps its content) keeps its width
 and its centering and takes no padding: the outer one already gives the page its padding.
 
+The padding and the width of a page inside `Shell`, the same on every page.
+
 ```tsx
-import { PageContainer } from '@sckyzo/cosmos-react';
+import { PageContainer, PageHeader, SectionCard } from '@sckyzo/cosmos-react';
+
+export const AccountPage = () => (
+  <PageContainer width="narrow" className="space-y-6">
+    <PageHeader title="Account" />
+    <SectionCard title="Profile">Your name and your photo.</SectionCard>
+  </PageContainer>
+);
 ```
 
 [Layout/Page Container in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/layout-page-container--docs)
@@ -191,7 +234,7 @@ it; they can be passed together.
 import { PageHeader } from '@sckyzo/cosmos-react';
 ```
 
-Used in the example of [`KpiGrid`](data.md#kpigrid) and [`Shell`](#shell).
+Used in the example of [`PageActionButton`](actions.md#pageactionbutton), [`KpiGrid`](data.md#kpigrid), [`PageContainer`](#pagecontainer) and [`Shell`](#shell).
 
 [Layout/Page Header in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/layout-page-header--docs)
 
@@ -226,8 +269,25 @@ bottom edge, a name with badges and meta, actions, counters and a tab strip.
 It composes `Avatar`, `Badge`, `PageHeader.MetaItem` and `Tabs.List`; it adds no colour logic of
 its own. The page content goes below it.
 
+The top of the page of a person: the cover, the photo, a few figures and what one can do.
+
 ```tsx
-import { ProfileHeader } from '@sckyzo/cosmos-react';
+import { Badge, Button, ProfileHeader } from '@sckyzo/cosmos-react';
+
+export const MemberHeader = ({ onMessage }: { onMessage?: () => void }) => (
+  <ProfileHeader
+    cover="/images/cover.jpg"
+    avatar={{ name: 'Ana Ruiz', src: '/images/ana.jpg' }}
+    name="Ana Ruiz"
+    headline="Head of operations"
+    badges={<Badge intent="success">Active</Badge>}
+    stats={[
+      { label: 'Projects', value: 12 },
+      { label: 'Jobs', value: '4,821' },
+    ]}
+    actions={<Button onClick={onMessage}>Message</Button>}
+  />
+);
 ```
 
 [Layout/Profile Header in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/layout-profile-header--docs)
@@ -273,7 +333,7 @@ The surface is the plain card of a `Card`, and changes with `intent` and `varian
 import { SectionCard } from '@sckyzo/cosmos-react';
 ```
 
-Used in the example of [`KpiGrid`](data.md#kpigrid).
+Used in the example of [`KpiGrid`](data.md#kpigrid), [`PageContainer`](#pagecontainer) and [`AppearanceSettings`](settings.md#appearancesettings).
 
 [Layout/Section Card in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/layout-section-card--docs)
 
@@ -360,7 +420,7 @@ The frame of an application: a top bar, a sidebar that folds into a rail (a draw
 ```tsx
 import { useState } from 'react';
 import { Bell, LayoutDashboard, Server, Settings } from 'lucide-react';
-import { Button, PageHeader, Shell, Sidebar, Topbar } from '@sckyzo/cosmos-react';
+import { Button, PageContainer, PageHeader, Shell, Sidebar, Topbar } from '@sckyzo/cosmos-react';
 
 const PAGES = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -405,7 +465,9 @@ export function App() {
         </Sidebar>
       }
     >
-      <PageHeader title={title} description="What this page is about." />
+      <PageContainer width="full">
+        <PageHeader title={title} description="What this page is about." />
+      </PageContainer>
     </Shell>
   );
 }
@@ -469,7 +531,7 @@ gets a close button.
 import { Sidebar } from '@sckyzo/cosmos-react';
 ```
 
-Used in the example of [`Shell`](#shell).
+Used in the example of [`Shell`](#shell) and [`SidebarToggle`](#sidebartoggle).
 
 [Layout/Sidebar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/layout-sidebar--docs)
 
@@ -585,8 +647,29 @@ Named "Collapse sidebar" or "Expand sidebar", it says the current state with
 the sidebar is a drawer: the toggle is named "Open navigation" or "Close navigation", opens and
 closes it, and `onCollapsedChange` is not called (the collapsed state doesn't move).
 
+The button that folds the sidebar, for a top bar of your own. Inside `Shell` it needs no prop; `Topbar` already has one.
+
 ```tsx
-import { SidebarToggle } from '@sckyzo/cosmos-react';
+import { PageContainer, Shell, Sidebar, SidebarToggle } from '@sckyzo/cosmos-react';
+
+export const App = () => (
+  <Shell
+    topbar={
+      <header className="flex h-16 items-center gap-3 px-4">
+        <SidebarToggle />
+        <strong>Acme</strong>
+      </header>
+    }
+    sidebar={
+      <Sidebar>
+        <Sidebar.Item label="Overview" href="/" active />
+        <Sidebar.Item label="Hosts" href="/hosts" />
+      </Sidebar>
+    }
+  >
+    <PageContainer>The page.</PageContainer>
+  </Shell>
+);
 ```
 
 [Layout/Sidebar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/layout-sidebar--docs)
@@ -621,8 +704,28 @@ when it follows `main` rather than sits inside it), built from `Brand`, link `Co
 their heading, a free `Aside`, an optional `Banner` and a `Bottom` row. `variant="compact"`
 puts them on one line.
 
+The foot of a site: its name, columns of links, and the legal line.
+
 ```tsx
 import { SiteFooter } from '@sckyzo/cosmos-react';
+
+export const Footer = () => (
+  <SiteFooter>
+    <SiteFooter.Brand href="/" description="Monitoring for clusters.">
+      Acme
+    </SiteFooter.Brand>
+    <SiteFooter.Column title="Product">
+      <SiteFooter.Link href="/monitoring">Monitoring</SiteFooter.Link>
+      <SiteFooter.Link href="/alerts">Alerts</SiteFooter.Link>
+    </SiteFooter.Column>
+    <SiteFooter.Column title="Company">
+      <SiteFooter.Link href="/about">About</SiteFooter.Link>
+    </SiteFooter.Column>
+    <SiteFooter.Bottom links={[{ label: 'Privacy', href: '/privacy' }]}>
+      © 2027 Acme
+    </SiteFooter.Bottom>
+  </SiteFooter>
+);
 ```
 
 [Layout/Site Footer in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/layout-site-footer--docs)

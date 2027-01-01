@@ -67,8 +67,10 @@ of their root (#884).
   then `Modal.form.tsx`; `checks/api-docs/examples.ts`): a component an app can copy, with its
   imports, its state and its data. The `//` comment that opens the file is the line above the code.
   The app's typecheck and lint cover these files, and `examples.test.ts` renders each one in the
-  `node` project, all from the sources (`paths` in the app's `tsconfig.json`). A component with no
-  file of its own links the examples that use it. The code indented in a comment stays as written.
+  `node` project, all from the sources (`paths` in the app's `tsconfig.json`). The entry the example
+  imports the component from counts: `CodeBlock.code.tsx` goes under the one of `/code`. A component
+  with no file of its own links the examples that use it, and one that no example shows fails the
+  check (`withoutExample`). The code indented in a comment stays as written.
 - `api-docs.spec.ts` holds each rule on small sources compiled in memory, then compares the pages.
 
 ## Captures

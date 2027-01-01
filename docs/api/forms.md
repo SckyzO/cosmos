@@ -8,8 +8,23 @@ A default is read in the code. One with a `*` is given by the comment of the pro
 
 ## ActionPanel
 
+One setting with its explanation and its button.
+
 ```tsx
-import { ActionPanel } from '@sckyzo/cosmos-react';
+import { ActionPanel, Button } from '@sckyzo/cosmos-react';
+
+export const DeleteCluster = ({ onDelete }: { onDelete?: () => void }) => (
+  <ActionPanel
+    title="Delete this cluster"
+    description="Its hosts, its alerts and its history are removed. This cannot be undone."
+    layout="inline"
+    action={
+      <Button intent="danger" onClick={onDelete}>
+        Delete
+      </Button>
+    }
+  />
+);
 ```
 
 [Forms/Action Panel in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-action-panel--docs)
@@ -29,8 +44,26 @@ Also takes the other props of `<div>`.
 
 ## AvatarUploader
 
+The photo of a profile, cropped to a 256px square before it is sent. `onCropped` gets the result as a data URL. Without a photo, the initials of `name` show.
+
 ```tsx
+import { useState } from 'react';
 import { AvatarUploader } from '@sckyzo/cosmos-react';
+
+export function ProfilePhoto() {
+  const [photo, setPhoto] = useState<string | null>(null);
+  return (
+    <AvatarUploader
+      src={photo}
+      name="Ana Ruiz"
+      cropTo={256}
+      onCropped={(dataUrl) => setPhoto(dataUrl)}
+      onRemove={() => setPhoto(null)}
+      maxSizeMB={2}
+      helperText="PNG or JPEG, up to 2 MB."
+    />
+  );
+}
 ```
 
 [Forms/Avatar Uploader in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-avatar-uploader--docs)
@@ -102,8 +135,25 @@ react-day-picker's structural styles are not imported here (a CSS import in
 the bundle breaks `require` in Node): load `@sckyzo/cosmos-react/calendar.css`
 once in your app.
 
+A calendar always in view. It takes the props of react-day-picker; for a field that opens one, use `DatePicker`.
+
 ```tsx
+import { useState } from 'react';
 import { Calendar } from '@sckyzo/cosmos-react';
+
+export function MaintenanceDay() {
+  const [day, setDay] = useState<Date | undefined>(new Date(2027, 0, 17));
+  return (
+    <Calendar
+      mode="single"
+      selected={day}
+      onSelect={setDay}
+      defaultMonth={day}
+      weekStartsOn={1}
+      disabled={{ before: new Date(2027, 0, 1) }}
+    />
+  );
+}
 ```
 
 [Forms/Calendar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-calendar--docs)
@@ -149,6 +199,8 @@ pass one if you mean it.
 import { CardCvcInput } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`CardNumberInput`](#cardnumberinput).
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `required` | `boolean` | – | Marks the field required: an asterisk after the label, `required` and `aria-required` on the input. |
@@ -176,6 +228,8 @@ so a plain form post never carries the date: pass one if you mean it.
 ```tsx
 import { CardExpiryInput } from '@sckyzo/cosmos-react';
 ```
+
+Used in the example of [`CardNumberInput`](#cardnumberinput).
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -210,8 +264,43 @@ and the brand handed from the number to the code through context, so an Amex ask
 with nothing to wire. The fields keep their own `error`; the group adds the card's. Each field is
 also exported and works alone.
 
+The number, the date and the code of a payment card, as one field. Send them to your payment provider: never to your own server.
+
 ```tsx
-import { CardFields } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { Button, CardFields, type CardValue } from '@sckyzo/cosmos-react';
+
+export function CardForm({ pay }: { pay?: (card: CardValue) => void }) {
+  const [card, setCard] = useState<CardValue>({ number: '', expiry: '', cvc: '' });
+  const [sent, setSent] = useState(false);
+  return (
+    <form
+      noValidate
+      className="space-y-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSent(true);
+        if (card.number && card.expiry && card.cvc) pay?.(card);
+      }}
+    >
+      <CardFields
+        legend="Card"
+        value={card}
+        onChange={setCard}
+        errors={
+          sent
+            ? {
+                number: card.number ? undefined : 'Enter the number.',
+                expiry: card.expiry ? undefined : 'Enter the date.',
+                cvc: card.cvc ? undefined : 'Enter the code.',
+              }
+            : undefined
+        }
+      />
+      <Button type="submit">Pay</Button>
+    </form>
+  );
+}
 ```
 
 [Forms/Card Fields in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-card-fields--docs)
@@ -274,8 +363,26 @@ accepted, and the brand the leading digits point to shows as text in a pill at t
 field. No `name` is set, so a plain form post never carries the number: pass one if you mean it.
 Cosmos handles no real card data: a real checkout uses its payment provider's hosted fields.
 
+The three fields of a card on their own, for a layout of yours. `CardFields` joins them into one.
+
 ```tsx
-import { CardNumberInput } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { CardCvcInput, CardExpiryInput, CardNumberInput } from '@sckyzo/cosmos-react';
+
+export function CardInputs() {
+  const [number, setNumber] = useState('');
+  const [expiry, setExpiry] = useState('');
+  const [cvc, setCvc] = useState('');
+  return (
+    <div className="space-y-4">
+      <CardNumberInput label="Card number" value={number} onChange={setNumber} />
+      <div className="grid grid-cols-2 gap-4">
+        <CardExpiryInput label="Expiry date" value={expiry} onChange={setExpiry} />
+        <CardCvcInput label="Security code" value={cvc} onChange={setCvc} />
+      </div>
+    </div>
+  );
+}
 ```
 
 | Prop | Type | Default | Description |
@@ -303,6 +410,8 @@ Types: [`CardBrand`](#cardbrand-type).
 import { Checkbox } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`FormRow`](#formrow).
+
 [Forms/Checkbox in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-checkbox--docs)
 
 | Prop | Type | Default | Description |
@@ -323,8 +432,28 @@ Also takes the other props of `<input>`, except `type` and `children`.
 
 ## CheckboxGroup
 
+Several choices out of a few. The value is the list of what is checked.
+
 ```tsx
+import { useState } from 'react';
 import { CheckboxGroup } from '@sckyzo/cosmos-react';
+
+export function AlertChannels() {
+  const [channels, setChannels] = useState(['email']);
+  return (
+    <CheckboxGroup
+      legend="Send alerts by"
+      value={channels}
+      onChange={setChannels}
+      options={[
+        { value: 'email', label: 'Email' },
+        { value: 'sms', label: 'SMS', description: 'Critical alerts only.' },
+        { value: 'webhook', label: 'Webhook' },
+      ]}
+      error={channels.length === 0 ? 'Pick one at least.' : undefined}
+    />
+  );
+}
 ```
 
 [Forms/Checkbox in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-checkbox--docs)
@@ -362,8 +491,26 @@ preview square. The field keeps a draft while typing: `#abc`, `abc` and `#aabbcc
 an error and keeps the value. There is no native colour input: it can't be styled and differs
 per browser.
 
+A color as a hexadecimal code, typed or picked, with a few ready.
+
 ```tsx
+import { useState } from 'react';
 import { ColorInput } from '@sckyzo/cosmos-react';
+
+export function LabelColorField() {
+  const [color, setColor] = useState('#2563eb');
+  return (
+    <ColorInput
+      label="Color"
+      value={color}
+      onChange={setColor}
+      presets={[
+        { value: '#2563eb', label: 'Blue' },
+        { value: '#0d9488', label: 'Teal' },
+      ]}
+    />
+  );
+}
 ```
 
 [Forms/Color Input in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-color-input--docs)
@@ -415,8 +562,31 @@ Types: [`ColorPreset`](#colorpreset-type), [`ColorInputLabels`](#colorinputlabel
 
 ## Combobox
 
+A field that filters its options as you type, and keeps the value of the one picked. `secondary` is a second line on an option.
+
 ```tsx
+import { useState } from 'react';
 import { Combobox } from '@sckyzo/cosmos-react';
+
+const HOSTS = [
+  { value: 'a01', label: 'node-a01', secondary: 'Paris' },
+  { value: 'a02', label: 'node-a02', secondary: 'Paris' },
+  { value: 'b01', label: 'node-b01', secondary: 'Lyon' },
+];
+
+export function HostField() {
+  const [host, setHost] = useState('');
+  return (
+    <Combobox
+      label="Host"
+      placeholder="Search a host"
+      options={HOSTS}
+      value={host}
+      onChange={setHost}
+      helperText={host ? `Picked: ${host}` : undefined}
+    />
+  );
+}
 ```
 
 [Forms/Combobox in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-combobox--docs)
@@ -609,8 +779,56 @@ A button of the range picker that sets the range in one click.
 
 ## Dropzone
 
+A zone to drop files on, and the queue that shows each one on its way. The app sends the files and keeps their state.
+
 ```tsx
-import { Dropzone } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { Dropzone, UploadQueue, type UploadQueueItem } from '@sckyzo/cosmos-react';
+
+export function DocumentsUpload({
+  send = async () => {},
+}: {
+  send?: (file: File) => Promise<void>;
+}) {
+  const [items, setItems] = useState<UploadQueueItem[]>([]);
+  const [error, setError] = useState<string>();
+
+  const update = (id: string, next: Partial<UploadQueueItem>) =>
+    setItems((current) => current.map((item) => (item.id === id ? { ...item, ...next } : item)));
+
+  const add = (files: File[]) => {
+    setError(undefined);
+    for (const file of files) {
+      const id = crypto.randomUUID();
+      const { name, size } = file;
+      setItems((current) => [...current, { id, name, size, status: 'uploading' }]);
+      send(file).then(
+        () => update(id, { status: 'done' }),
+        () => update(id, { status: 'failed', error: 'The upload failed.' })
+      );
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <Dropzone
+        label="Documents"
+        description="PDF, up to 10 MB each."
+        accept=".pdf"
+        multiple
+        maxSize={10_000_000}
+        hideFileList
+        onFilesAdded={add}
+        onReject={([first]) => setError(`${first.file.name} was refused.`)}
+        error={error}
+      />
+      <UploadQueue
+        items={items}
+        onRemove={(id) => setItems((current) => current.filter((item) => item.id !== id))}
+      />
+    </div>
+  );
+}
 ```
 
 [Forms/Dropzone in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-dropzone--docs)
@@ -704,8 +922,25 @@ Types: [`ErrorSummaryItem`](#errorsummaryitem-type), [`ErrorSummaryLabels`](#err
 
 ## FileInput
 
+A field for a file, with its name and size once picked. For a zone to drop files on, use `Dropzone`.
+
 ```tsx
+import { useState } from 'react';
 import { FileInput } from '@sckyzo/cosmos-react';
+
+export function LicenceField() {
+  const [file, setFile] = useState<File>();
+  return (
+    <FileInput
+      label="Licence"
+      description="The .lic file you received by email."
+      accept=".lic"
+      showSize
+      onChange={([picked]) => setFile(picked)}
+      error={file && file.size > 1_000_000 ? 'This file is too large.' : undefined}
+    />
+  );
+}
 ```
 
 [Forms/File Input in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-file-input--docs)
@@ -791,8 +1026,52 @@ their name and the description as their description, unless they have a name of 
 (`aria-label`, or their `label` when they have one). Any other control takes a function as
 `children` and puts the ids it is given on itself, or has its own `aria-label`.
 
+The rows of a settings page: the name and its explanation on one side, the control on the other. The function gives the ids that name a control with no label of its own.
+
 ```tsx
-import { FormRow } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { Checkbox, FormRow, NumberInput, Slider, TimePicker } from '@sckyzo/cosmos-react';
+
+export function AlertSettings() {
+  const [minutes, setMinutes] = useState(5);
+  const [load, setLoad] = useState(80);
+  const [time, setTime] = useState('08:00');
+  const [weekend, setWeekend] = useState(true);
+  return (
+    <div className="space-y-4">
+      <FormRow label="Wait" description="How long a host is silent before an alert.">
+        {({ labelId, descriptionId }) => (
+          <NumberInput
+            aria-labelledby={labelId}
+            aria-describedby={descriptionId}
+            value={minutes}
+            onChange={setMinutes}
+            min={1}
+            max={60}
+            integer
+            unit="min"
+          />
+        )}
+      </FormRow>
+      <FormRow label="Load" description="Warn above this share.">
+        <div className="w-48">
+          <Slider
+            label="Load"
+            value={load}
+            onChange={(value) => setLoad(Number(value))}
+            formatValue={(value) => `${value}%`}
+          />
+        </div>
+      </FormRow>
+      <FormRow label="Daily report">
+        {({ labelId }) => <TimePicker aria-labelledby={labelId} value={time} onChange={setTime} />}
+      </FormRow>
+      <FormRow label="Weekend">
+        <Checkbox label="Send alerts" checked={weekend} onChange={setWeekend} />
+      </FormRow>
+    </div>
+  );
+}
 ```
 
 [Forms/Form Row in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-form-row--docs)
@@ -834,8 +1113,19 @@ reading direction), Home and End go to the first and the last icon, Enter or Spa
 closes the panel and gives the focus back to the trigger. Down from the search field enters the
 grid. Escape, a click outside or the focus leaving it closes the panel.
 
+An icon picked by its name among the ones you give. The value is the name, so it can be stored.
+
 ```tsx
+import { useState } from 'react';
+import { Cpu, Database, HardDrive, Server } from 'lucide-react';
 import { IconPicker } from '@sckyzo/cosmos-react';
+
+const ICONS = { Cpu, Database, HardDrive, Server };
+
+export function GroupIcon() {
+  const [icon, setIcon] = useState('Server');
+  return <IconPicker icons={ICONS} value={icon} onChange={setIcon} />;
+}
 ```
 
 [Forms/Icon Picker in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-icon-picker--docs)
@@ -1043,8 +1333,35 @@ of the new last line when it was the last, or "Add line" when none is left. A po
 announces a line added or removed, and the subtotal once a cell is committed (focus leaves it,
 or Enter), never on each keystroke.
 
+The lines of an invoice: what, how many, at what rate. The second argument of `onChange` gives the total.
+
 ```tsx
-import { LineItemsEditor } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { LineItemsEditor, type LineItem } from '@sckyzo/cosmos-react';
+
+export function InvoiceLines() {
+  const [lines, setLines] = useState<LineItem[]>([
+    { id: '1', item: 'GPU hours', quantity: 120, rate: 2.5 },
+  ]);
+  const [total, setTotal] = useState(300);
+  return (
+    <>
+      <LineItemsEditor
+        currency="EUR"
+        value={lines}
+        onChange={(next, { subtotal }) => {
+          setLines(next);
+          setTotal(subtotal);
+        }}
+        catalogue={[
+          { label: 'GPU hours', rate: 2.5 },
+          { label: 'Storage, per TB', rate: 20 },
+        ]}
+      />
+      <p>Sent as {total} EUR.</p>
+    </>
+  );
+}
 ```
 
 [Forms/Line Items Editor in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-line-items-editor--docs)
@@ -1149,8 +1466,20 @@ panel stays open; Escape, a click outside or the focus leaving it closes it.
 `intents`, `fills` and `shapes` restrict the options. A value outside them is still shown on
 the trigger, no option of that part is checked, and development builds warn once.
 
+The color, the fill and the shape of a state of `NodeGrid`, for the people who name their own.
+
 ```tsx
-import { MarkStylePicker } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { MarkStylePicker, type MarkStyle } from '@sckyzo/cosmos-react';
+
+export function StateStyle() {
+  const [style, setStyle] = useState<MarkStyle>({
+    intent: 'violet',
+    fill: 'hatched',
+    shape: 'square',
+  });
+  return <MarkStylePicker value={style} onChange={setStyle} />;
+}
 ```
 
 [Forms/Mark Style Picker in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-mark-style-picker--docs)
@@ -1232,8 +1561,32 @@ in the field, all visible, wrapping onto more lines as they come; the input afte
 the list. The list stays open after a pick, a checkbox marks the chosen options, and Backspace
 in an empty input removes the last value.
 
+Several values out of a long list: the field filters it as you type, and each pick is a tag.
+
 ```tsx
+import { useState } from 'react';
 import { MultiSelect } from '@sckyzo/cosmos-react';
+
+const PARTITIONS = [
+  { value: 'cpu', label: 'CPU' },
+  { value: 'gpu', label: 'GPU' },
+  { value: 'bigmem', label: 'Large memory' },
+];
+
+export function PartitionsField() {
+  const [partitions, setPartitions] = useState(['cpu']);
+  return (
+    <MultiSelect
+      label="Partitions"
+      placeholder="Pick partitions"
+      options={PARTITIONS}
+      value={partitions}
+      onChange={setPartitions}
+      maxItems={2}
+      helperText="Two at most."
+    />
+  );
+}
 ```
 
 [Forms/MultiSelect in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-multiselect--docs)
@@ -1292,8 +1645,24 @@ stacked ↑ / ↓ arrows embedded inside the right edge (`stacked`).
 Typing can pass through an empty field or a value outside `min`…`max`;
 only valid values reach `onChange`, and leaving the field, or Enter, clamps.
 
+A number with its unit and its two buttons, kept between `min` and `max`.
+
 ```tsx
+import { useId, useState } from 'react';
 import { NumberInput } from '@sckyzo/cosmos-react';
+
+export function CoresField() {
+  const id = useId();
+  const [cores, setCores] = useState(8);
+  return (
+    <div className="space-y-1">
+      <label htmlFor={id} className="block">
+        Cores
+      </label>
+      <NumberInput id={id} value={cores} onChange={setCores} min={1} max={128} integer />
+    </div>
+  );
+}
 ```
 
 [Forms/Number Input in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-number-input--docs)
@@ -1337,8 +1706,32 @@ Types: [`NumberInputLabels`](#numberinputlabels-type).
 
 ## OtpInput
 
+A six-digit code, one cell a digit; a pasted code fills them all. `onComplete` gets it once full.
+
 ```tsx
+import { useState } from 'react';
 import { OtpInput } from '@sckyzo/cosmos-react';
+
+export function SignInCode({ check }: { check?: (code: string) => Promise<boolean> }) {
+  const [code, setCode] = useState('');
+  const [wrong, setWrong] = useState(false);
+  return (
+    <div className="space-y-2">
+      <OtpInput
+        length={6}
+        value={code}
+        onChange={(next) => {
+          setCode(next);
+          setWrong(false);
+        }}
+        onComplete={async (full) => setWrong(check ? !(await check(full)) : false)}
+        error={wrong}
+        ariaLabel="Code from your app"
+      />
+      <p role="status">{wrong ? 'This code is not valid.' : ''}</p>
+    </div>
+  );
+}
 ```
 
 [Forms/OTP Input in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-otp-input--docs)
@@ -1377,6 +1770,8 @@ Types: [`OtpInputLabels`](#otpinputlabels-type).
 import { PasswordInput } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`PasswordPolicyChecker`](#passwordpolicychecker) and [`PasswordStrengthMeter`](#passwordstrengthmeter).
+
 [Forms/Password Input in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-password-input--docs)
 
 | Prop | Type | Default | Description |
@@ -1410,8 +1805,32 @@ Types: [`PasswordInputLabels`](#passwordinputlabels-type).
 
 ## PasswordPolicyChecker
 
+The rules of a password under its field, each checked as it is typed.
+
 ```tsx
-import { PasswordPolicyChecker } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { PasswordInput, PasswordPolicyChecker } from '@sckyzo/cosmos-react';
+
+export function NewPassword() {
+  const [password, setPassword] = useState('');
+  return (
+    <div className="space-y-2">
+      <PasswordInput
+        label="New password"
+        autoComplete="new-password"
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+      />
+      <PasswordPolicyChecker
+        rules={[
+          { label: '12 characters at least', ok: password.length >= 12 },
+          { label: 'A digit', ok: /\d/.test(password) },
+          { label: 'A capital letter', ok: /[A-Z]/.test(password) },
+        ]}
+      />
+    </div>
+  );
+}
 ```
 
 [Forms/Password Policy Checker in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-password-policy-checker--docs)
@@ -1459,8 +1878,31 @@ The bar is decoration (`aria-hidden`); the text says the level. A polite status 
 level once the score has held for 800 ms, so a screen reader is not read to on every key, and
 says nothing when the meter first shows.
 
+How strong a password is, from 0 to 4. The app computes the score, here from its length and the kinds of characters in it.
+
 ```tsx
-import { PasswordStrengthMeter } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { PasswordInput, PasswordStrengthMeter } from '@sckyzo/cosmos-react';
+
+const score = (password: string) =>
+  [password.length >= 8, password.length >= 12, /\d/.test(password), /\W/.test(password)].filter(
+    Boolean
+  ).length;
+
+export function PasswordField() {
+  const [password, setPassword] = useState('');
+  return (
+    <div className="space-y-2">
+      <PasswordInput
+        label="Password"
+        autoComplete="new-password"
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+      />
+      <PasswordStrengthMeter score={score(password)} />
+    </div>
+  );
+}
 ```
 
 [Forms/Password Strength Meter in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-password-strength-meter--docs)
@@ -1506,8 +1948,36 @@ that selects several cells, a polite status says how many permissions are grante
 cell says nothing. The header row and the first column stay in view while the grid scrolls,
 also at 375px, where it scrolls inside its own frame.
 
+What a role may do: one line a resource, one column an action. The value lists what is granted, as `hosts:read`: `cellKey` writes it.
+
 ```tsx
-import { PermissionGrid } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { cellKey, PermissionGrid } from '@sckyzo/cosmos-react';
+
+export function RolePermissions() {
+  const [granted, setGranted] = useState([cellKey('hosts', 'read'), cellKey('alerts', 'read')]);
+  return (
+    <PermissionGrid
+      ariaLabel="Permissions of the role"
+      columns={[
+        { id: 'read', label: 'Read' },
+        { id: 'write', label: 'Write' },
+      ]}
+      groups={[
+        {
+          id: 'monitoring',
+          label: 'Monitoring',
+          rows: [
+            { id: 'hosts', label: 'Hosts' },
+            { id: 'alerts', label: 'Alerts' },
+          ],
+        },
+      ]}
+      value={granted}
+      onChange={setGranted}
+    />
+  );
+}
 ```
 
 [Forms/Permission Grid in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-permission-grid--docs)
@@ -1582,8 +2052,25 @@ and a known calling code switches the country; picking a country keeps the digit
 value is the E.164 number. The check is light (digits only, 4 to 15): `format` and `validate`
 let a host plug real per-country rules in.
 
+A phone number with its country. The value is the whole number, as `+33612345678`.
+
 ```tsx
+import { useState } from 'react';
 import { PhoneInput } from '@sckyzo/cosmos-react';
+
+export function OnCallPhone() {
+  const [phone, setPhone] = useState('');
+  return (
+    <PhoneInput
+      label="On-call phone"
+      description="For critical alerts only."
+      defaultCountry="FR"
+      countries={['FR', 'DE', 'GB', 'US']}
+      value={phone}
+      onChange={setPhone}
+    />
+  );
+}
 ```
 
 [Forms/Phone Input in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-phone-input--docs)
@@ -1627,8 +2114,31 @@ Types: [`PhoneInputLabels`](#phoneinputlabels-type).
 
 ## Radio
 
+Radio buttons laid out by hand: one `name` makes them one choice. `RadioGroup` does it from a list.
+
 ```tsx
+import { useState } from 'react';
 import { Radio } from '@sckyzo/cosmos-react';
+
+export function Retention() {
+  const [days, setDays] = useState(30);
+  return (
+    <fieldset>
+      <legend className="mb-2">Keep the metrics</legend>
+      <div className="flex gap-6">
+        {[7, 30, 90].map((option) => (
+          <Radio
+            key={option}
+            name="retention"
+            label={`${option} days`}
+            checked={days === option}
+            onChange={() => setDays(option)}
+          />
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 ```
 
 [Forms/Radio in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-radio--docs)
@@ -1653,8 +2163,26 @@ Also takes the other props of `<input>`, except `type` and `children`.
 
 ## RadioGroup
 
+One choice out of a few, each with a line that explains it.
+
 ```tsx
+import { useState } from 'react';
 import { RadioGroup } from '@sckyzo/cosmos-react';
+
+export function UpdatePolicy() {
+  const [policy, setPolicy] = useState('manual');
+  return (
+    <RadioGroup
+      legend="Updates"
+      value={policy}
+      onChange={setPolicy}
+      options={[
+        { value: 'auto', label: 'Automatic', description: 'Installed on Sunday night.' },
+        { value: 'manual', label: 'Manual', description: 'You start each one.' },
+      ]}
+    />
+  );
+}
 ```
 
 [Forms/Radio in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-radio--docs)
@@ -1716,8 +2244,42 @@ don't read the same.
 </Repeater>
 ```
 
+Rows of fields to add and remove: here the headers a webhook sends. `update` replaces one row, and `label` names its fields.
+
 ```tsx
-import { Repeater } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { Input, Repeater } from '@sckyzo/cosmos-react';
+
+type Header = { name: string; value: string };
+
+export function WebhookHeaders() {
+  const [headers, setHeaders] = useState<Header[]>([{ name: 'X-Source', value: 'atlas' }]);
+  return (
+    <Repeater
+      value={headers}
+      onChange={setHeaders}
+      create={() => ({ name: '', value: '' })}
+      rowLabel={(header, index) => header.name || `Header ${index + 1}`}
+      max={10}
+      labels={{ add: 'Add a header', empty: 'No header' }}
+    >
+      {(header, { label, update }) => (
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Input
+            aria-label={`Name, ${label}`}
+            value={header.name}
+            onChange={(event) => update({ ...header, name: event.target.value })}
+          />
+          <Input
+            aria-label={`Value, ${label}`}
+            value={header.value}
+            onChange={(event) => update({ ...header, value: event.target.value })}
+          />
+        </div>
+      )}
+    </Repeater>
+  );
+}
 ```
 
 [Forms/Repeater in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-repeater--docs)
@@ -1777,8 +2339,16 @@ through `isSafeLinkUrl` (http(s), mailto, relative) and an image's source throug
 editor's guarantee, not the server's: the HTML a host stores has to be sanitised again where it
 is read back.
 
+A text with its formatting. It is an entry of its own: install the Tiptap packages it lists.
+
 ```tsx
+import { useState } from 'react';
 import { RichTextEditor } from '@sckyzo/cosmos-react/editor';
+
+export function NoteEditor() {
+  const [html, setHtml] = useState('<p>node-a02 is <strong>down</strong>.</p>');
+  return <RichTextEditor label="Note" value={html} onChange={setHtml} />;
+}
 ```
 
 [Forms/Rich Text Editor in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-rich-text-editor--docs)
@@ -1881,8 +2451,32 @@ by their choice (`paragraph`, `heading1`, `alignCenter`…).
 
 ## SearchInput
 
+A search over a list, with a button that empties it.
+
 ```tsx
+import { useState } from 'react';
 import { SearchInput } from '@sckyzo/cosmos-react';
+
+const HOSTS = ['node-a01', 'node-a02', 'node-b01'];
+
+export function HostSearch() {
+  const [query, setQuery] = useState('');
+  return (
+    <div className="space-y-3">
+      <SearchInput
+        aria-label="Search the hosts"
+        placeholder="Search"
+        value={query}
+        onChange={setQuery}
+      />
+      <ul>
+        {HOSTS.filter((host) => host.includes(query.toLowerCase())).map((host) => (
+          <li key={host}>{host}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 ```
 
 [Forms/Search Input in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-search-input--docs)
@@ -1916,8 +2510,29 @@ Types: [`SearchInputLabels`](#searchinputlabels-type).
 
 ## SegmentedControl
 
+A choice between two to five short options, all in view. The type of the value follows the options.
+
 ```tsx
+import { useState } from 'react';
+import { LayoutGrid, List } from 'lucide-react';
 import { SegmentedControl } from '@sckyzo/cosmos-react';
+
+type View = 'grid' | 'list';
+
+export function ViewSwitch() {
+  const [view, setView] = useState<View>('grid');
+  return (
+    <SegmentedControl<View>
+      aria-label="View"
+      value={view}
+      onChange={setView}
+      options={[
+        { value: 'grid', label: 'Grid', icon: LayoutGrid },
+        { value: 'list', label: 'List', icon: List },
+      ]}
+    />
+  );
+}
 ```
 
 [Forms/Segmented Control in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-segmented-control--docs)
@@ -2042,8 +2657,29 @@ The header shows the `label`, its `tooltip` and the current value; the end label
 track show `min` and `max`, and `reference` points out one more value between them.
 `formatValue` writes all of them.
 
+A value on a line, or two for a range: give a pair of numbers.
+
 ```tsx
-import { Slider } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { Slider, type SliderValue } from '@sckyzo/cosmos-react';
+
+export function Limits() {
+  const [load, setLoad] = useState<SliderValue>(80);
+  const [range, setRange] = useState<SliderValue>([18, 27]);
+  return (
+    <div className="space-y-6">
+      <Slider label="Load" value={load} onChange={setLoad} formatValue={(value) => `${value}%`} />
+      <Slider
+        label="Temperature"
+        min={10}
+        max={40}
+        value={range}
+        onChange={setRange}
+        formatValue={(value) => `${value} °C`}
+      />
+    </div>
+  );
+}
 ```
 
 [Forms/Slider in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-slider--docs)
@@ -2092,8 +2728,27 @@ text into a tag, a pasted list adds each of its items, a text already added is s
 Backspace in an empty input removes the last tag. `suggestions` offer ready texts in a list,
 `validate` rejects the others, and a live region announces every addition and removal.
 
+Free values as tags: Enter or a comma adds what is typed. `validate` refuses a value.
+
 ```tsx
+import { useState } from 'react';
 import { TagInput } from '@sckyzo/cosmos-react';
+
+export function Recipients() {
+  const [emails, setEmails] = useState(['ana@example.com']);
+  return (
+    <TagInput
+      label="Recipients"
+      placeholder="Add an address"
+      value={emails}
+      onChange={setEmails}
+      validate={(text) => text.includes('@')}
+      invalidMessage="Enter an address with an @."
+      suggestions={['ben@example.com', 'chloe@example.com']}
+      maxTags={5}
+    />
+  );
+}
 ```
 
 [Forms/TagInput in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-taginput--docs)
@@ -2146,11 +2801,27 @@ Types: [`TagInputLabels`](#taginputlabels-type).
 
 ## Textarea
 
-```tsx
-import { Textarea } from '@sckyzo/cosmos-react';
-```
+A text of several lines that grows with what is typed, up to eight, and counts its characters.
 
-Used in the example of [`Input`](#input).
+```tsx
+import { useState } from 'react';
+import { Textarea } from '@sckyzo/cosmos-react';
+
+export function IncidentNote() {
+  const [note, setNote] = useState('');
+  return (
+    <Textarea
+      label="What happened"
+      value={note}
+      onChange={(event) => setNote(event.target.value)}
+      autoResize
+      maxRows={8}
+      maxLength={500}
+      showCount
+    />
+  );
+}
+```
 
 [Forms/Textarea in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-textarea--docs)
 
@@ -2190,8 +2861,26 @@ Down arrows, open the list of the times of the day (every `step`, from `min` to 
 stays in the field, the arrows move in the list, Enter picks, Escape closes. The value is HH:MM on
 24 hours, and with `name` a form gets it as that.
 
+A time of the day, as `HH:mm`, listed every quarter of an hour.
+
 ```tsx
+import { useState } from 'react';
 import { TimePicker } from '@sckyzo/cosmos-react';
+
+export function BackupTime() {
+  const [time, setTime] = useState('02:30');
+  return (
+    <TimePicker
+      label="Backup"
+      description="While the cluster is quiet."
+      value={time}
+      onChange={setTime}
+      min="00:00"
+      max="06:00"
+      step={15}
+    />
+  );
+}
 ```
 
 [Forms/Time Picker in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-time-picker--docs)
@@ -2232,8 +2921,31 @@ hours") and, optionally, a Pause button for the data behind it. The range and th
 each a controlled or uncontrolled pair. The range can change while paused. The two wrap on a
 narrow screen. `TIME_RANGES` is exported, so a host finds the `ms` of a value it got from a URL.
 
+The period of a live page, with a button that pauses it. `ms` is the length to query.
+
 ```tsx
-import { TimeRangeSelect } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { TimeRangeSelect, type TimeRangeOption } from '@sckyzo/cosmos-react';
+
+const RANGES: TimeRangeOption[] = [
+  { value: '15m', ms: 15 * 60_000 },
+  { value: '1h', ms: 60 * 60_000 },
+  { value: '24h', ms: 24 * 60 * 60_000 },
+];
+
+export function LivePeriod() {
+  const [range, setRange] = useState('1h');
+  const [paused, setPaused] = useState(false);
+  return (
+    <TimeRangeSelect
+      ranges={RANGES}
+      value={range}
+      onChange={setRange}
+      paused={paused}
+      onPausedChange={setPaused}
+    />
+  );
+}
 ```
 
 [Forms/Time Range Select in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-time-range-select--docs)
@@ -2282,7 +2994,7 @@ type TimeRangeUnit = 'second' | 'minute' | 'hour' | 'day';
 import { Toggle } from '@sckyzo/cosmos-react';
 ```
 
-Used in the example of [`Input`](#input).
+Used in the example of [`Input`](#input) and [`Popover`](overlays.md#popover).
 
 [Forms/Toggle in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-toggle--docs)
 
@@ -2314,6 +3026,8 @@ a `Dropzone` (`hideFileList`, `onFilesAdded`) so the zone and the queue do not b
 ```tsx
 import { UploadQueue } from '@sckyzo/cosmos-react';
 ```
+
+Used in the example of [`Dropzone`](#dropzone).
 
 [Forms/Upload Queue in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-upload-queue--docs)
 
@@ -2366,8 +3080,28 @@ Types: [`UploadQueueItem`](#uploadqueueitem-type), [`UploadQueueLabels`](#upload
 Inline zoom control group: [−] [xx%] [+] [fit] [reset].
 Use for canvas, map, and visualization views.
 
+The zoom of a plan or an image: a factor, which reads 100% at `1`. The app keeps it, and its limits.
+
 ```tsx
+import { useState } from 'react';
 import { ZoomBar } from '@sckyzo/cosmos-react';
+
+export function RoomPlan() {
+  const [zoom, setZoom] = useState(1);
+  return (
+    <div className="space-y-3">
+      <ZoomBar
+        zoom={zoom}
+        onZoomIn={() => setZoom(Math.min(zoom + 0.25, 4))}
+        onZoomOut={() => setZoom(Math.max(zoom - 0.25, 0.25))}
+        onReset={() => setZoom(1)}
+      />
+      <div className="overflow-auto">
+        <div style={{ width: `${zoom * 100}%` }}>The plan of the room</div>
+      </div>
+    </div>
+  );
+}
 ```
 
 [Forms/Zoom Bar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-zoom-bar--docs)

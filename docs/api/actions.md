@@ -13,8 +13,17 @@ top bar's button. A 32px box around a 16px icon, muted at rest, tinted on hover,
 indicator; `outline` adds a frame, `lg` is the 40px box around a 20px icon. Its icon is its
 child (any `svg` takes the size); the name is required, since there is no text.
 
+A button with an icon alone. Its name is read by a screen reader: say what it does.
+
 ```tsx
+import { Trash2 } from 'lucide-react';
 import { IconButton } from '@sckyzo/cosmos-react';
+
+export const DeleteHost = ({ onDelete }: { onDelete?: () => void }) => (
+  <IconButton aria-label="Delete node-a01" intent="danger" tooltip onClick={onDelete}>
+    <Trash2 />
+  </IconButton>
+);
 ```
 
 [Actions/Icon Button in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/actions-icon-button--docs)
@@ -47,8 +56,28 @@ Also takes the other props of `<button>`.
 
 ## PageActionButton
 
+The actions of a page, at the end of its header. An action with an icon alone needs a name.
+
 ```tsx
-import { PageActionButton } from '@sckyzo/cosmos-react';
+import { Download, Plus, RotateCw } from 'lucide-react';
+import { PageActionButton, PageActionIconButton, PageHeader } from '@sckyzo/cosmos-react';
+
+export function HostsHeader({ onAdd, onReload }: { onAdd?: () => void; onReload?: () => void }) {
+  return (
+    <PageHeader
+      title="Hosts"
+      actions={
+        <>
+          <PageActionIconButton icon={RotateCw} aria-label="Reload" onClick={onReload} />
+          <PageActionButton icon={Download}>Export</PageActionButton>
+          <PageActionButton icon={Plus} variant="primary" onClick={onAdd}>
+            Add a host
+          </PageActionButton>
+        </>
+      }
+    />
+  );
+}
 ```
 
 [Actions/Page Action Button in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/actions-page-action-button--docs)
@@ -71,6 +100,8 @@ Also takes the other props of `<button>`.
 import { PageActionIconButton } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`PageActionButton`](#pageactionbutton).
+
 [Actions/Page Action Button in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/actions-page-action-button--docs)
 
 | Prop | Type | Default | Description |
@@ -86,8 +117,28 @@ Also takes the other props of `<button>`, except `children`.
 
 ## RefreshButton
 
+A reload now, and one every so often: the menu beside the button picks the interval. `useAutoRefresh` runs the timer, and remembers the interval under the key you give it.
+
 ```tsx
-import { RefreshButton } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { RefreshButton, useAutoRefresh } from '@sckyzo/cosmos-react';
+
+export function AlertsRefresh({ load = async () => {} }: { load?: () => Promise<void> }) {
+  const [refreshing, setRefreshing] = useState(false);
+  const refresh = () => {
+    setRefreshing(true);
+    return load().finally(() => setRefreshing(false));
+  };
+  const { autoRefreshMs, onIntervalChange } = useAutoRefresh('alerts', refresh);
+  return (
+    <RefreshButton
+      refreshing={refreshing}
+      onRefresh={refresh}
+      autoRefreshMs={autoRefreshMs}
+      onIntervalChange={onIntervalChange}
+    />
+  );
+}
 ```
 
 [Actions/Refresh Button in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/actions-refresh-button--docs)
@@ -124,8 +175,31 @@ Types: [`RefreshOption`](#refreshoption-type), [`RefreshButtonLabels`](#refreshb
 Compact action button for the right edge of table rows
 or list items. Defaults to a chevron indicator suggesting navigation, pointing along the reading direction.
 
+The action at the end of each row of a table.
+
 ```tsx
-import { RowActionButton } from '@sckyzo/cosmos-react';
+import { DataTable, RowActionButton } from '@sckyzo/cosmos-react';
+
+const JOBS = [
+  { id: 4821, name: 'train-gpt' },
+  { id: 4822, name: 'render-04' },
+];
+
+export function JobsTable({ open }: { open?: (id: number) => void }) {
+  return (
+    <DataTable
+      aria-label="Jobs"
+      rows={JOBS}
+      columns={[{ key: 'name', label: 'Job', render: (job) => job.name }]}
+      rowKey={(job) => job.id}
+      renderRowAction={(job) => (
+        <RowActionButton aria-label={`Open ${job.name}`} onClick={() => open?.(job.id)}>
+          Open
+        </RowActionButton>
+      )}
+    />
+  );
+}
 ```
 
 [Actions/Row Action Button in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/actions-row-action-button--docs)
@@ -154,8 +228,41 @@ Types: [`RowActionButtonLabels`](#rowactionbuttonlabels-type).
 A `Button` with 5 visual states cycling
 idle → dirty → saving → saved → idle (or error on failure).
 
+A save button that says where the save is: nothing to save, changes, saving, saved or failed.
+
 ```tsx
-import { StatefulSaveButton } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { Input, StatefulSaveButton, UnsavedIndicator, type SaveState } from '@sckyzo/cosmos-react';
+
+export function ClusterName({ save = async () => {} }: { save?: (name: string) => Promise<void> }) {
+  const [name, setName] = useState('atlas');
+  const [state, setState] = useState<SaveState>('idle');
+  const submit = async () => {
+    setState('saving');
+    try {
+      await save(name);
+      setState('saved');
+    } catch {
+      setState('error');
+    }
+  };
+  return (
+    <div className="space-y-3">
+      <Input
+        label="Cluster name"
+        value={name}
+        onChange={(event) => {
+          setName(event.target.value);
+          setState('dirty');
+        }}
+      />
+      <div className="flex items-center gap-3">
+        <StatefulSaveButton state={state} onClick={submit} />
+        <UnsavedIndicator visible={state === 'dirty'} />
+      </div>
+    </div>
+  );
+}
 ```
 
 [Actions/Stateful Save Button in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/actions-stateful-save-button--docs)
@@ -189,6 +296,8 @@ Pair with StatefulSaveButton in a header or toolbar.
 ```tsx
 import { UnsavedIndicator } from '@sckyzo/cosmos-react';
 ```
+
+Used in the example of [`StatefulSaveButton`](#statefulsavebutton).
 
 [Actions/Unsaved Indicator in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/actions-unsaved-indicator--docs)
 

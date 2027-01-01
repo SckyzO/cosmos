@@ -11,8 +11,25 @@ A default is read in the code. One with a `*` is given by the comment of the pro
 Chips row showing current column filters with per-chip
 dismiss + a "Clear all" action. Renders nothing when there are no filters.
 
+The filters in force over a list, each with a button that removes it.
+
 ```tsx
+import { useState } from 'react';
 import { ActiveFiltersBar } from '@sckyzo/cosmos-react';
+
+export function HostFilters() {
+  const [filters, setFilters] = useState([
+    { key: 'site', label: 'Site', value: 'Paris, Lyon' },
+    { key: 'status', label: 'Status', value: 'Down' },
+  ]);
+  return (
+    <ActiveFiltersBar
+      filters={filters}
+      onClearOne={(key) => setFilters(filters.filter((filter) => filter.key !== key))}
+      onClearAll={() => setFilters([])}
+    />
+  );
+}
 ```
 
 [Tables/ActiveFiltersBar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/tables-activefiltersbar--docs)
@@ -50,8 +67,28 @@ checkboxes, an optional search input that narrows them, and a Clear button.
 It doesn't position itself: `ColumnHeader` floats it under the header in a
 portal, and rendered on its own it sits in the flow.
 
+The checkboxes of a filter, in the flow of the page. `ColumnHeader` and `DataTable` open it under a header for you.
+
 ```tsx
+import { useState } from 'react';
 import { ColumnFilterDropdown } from '@sckyzo/cosmos-react';
+
+export function SiteFilter() {
+  const [sites, setSites] = useState(new Set(['Paris']));
+  return (
+    <ColumnFilterDropdown
+      values={['Lyon', 'Nantes', 'Paris']}
+      selected={sites}
+      searchable
+      onToggle={(site) => {
+        const next = new Set(sites);
+        if (!next.delete(site)) next.add(site);
+        setSites(next);
+      }}
+      onClear={() => setSites(new Set())}
+    />
+  );
+}
 ```
 
 | Prop | Type | Default | Description |
@@ -76,8 +113,58 @@ Types: [`ColumnFilterDropdownLabels`](#columnfilterdropdownlabels-type).
 
 ## ColumnHeader
 
+The header of a column that sorts and filters, in a table of your own. `DataTable` has it built in: set `sortable` and `filterable` on a column instead.
+
 ```tsx
+import { useState } from 'react';
 import { ColumnHeader } from '@sckyzo/cosmos-react';
+
+const HOSTS = [
+  { name: 'node-a01', site: 'Paris' },
+  { name: 'node-b01', site: 'Lyon' },
+];
+
+export function HostsBySite() {
+  const [direction, setDirection] = useState<'asc' | 'desc'>('asc');
+  const [sites, setSites] = useState(new Set<string>());
+  const rows = HOSTS.filter(({ site }) => sites.size === 0 || sites.has(site)).sort(
+    (a, b) => a.site.localeCompare(b.site) * (direction === 'asc' ? 1 : -1)
+  );
+  const toggle = (site: string) =>
+    setSites((current) => {
+      const next = new Set(current);
+      if (!next.delete(site)) next.add(site);
+      return next;
+    });
+  return (
+    <table aria-label="Hosts by site">
+      <thead>
+        <tr>
+          <ColumnHeader label="Host" />
+          <ColumnHeader
+            label="Site"
+            sortable
+            sortDir={direction}
+            onSortToggle={() => setDirection(direction === 'asc' ? 'desc' : 'asc')}
+            filterable
+            filterValues={['Lyon', 'Paris']}
+            filterSelected={sites}
+            onFilterToggle={toggle}
+            onFilterClear={() => setSites(new Set())}
+          />
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(({ name, site }) => (
+          <tr key={name}>
+            <td>{name}</td>
+            <td>{site}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
 ```
 
 | Prop | Type | Default | Description |
@@ -574,8 +661,45 @@ The ⋮ button of a table row and the `Menu` it opens: the content of a
 `DataTable`'s `renderRowAction` when a row has several actions. The trigger is 32px, which the
 action column holds, and a click on it or on the menu is not a click on the row.
 
+Several actions on a row, in a menu at its end.
+
 ```tsx
-import { RowActionsMenu } from '@sckyzo/cosmos-react';
+import { Pencil, Trash2 } from 'lucide-react';
+import { DataTable, Menu, RowActionsMenu } from '@sckyzo/cosmos-react';
+
+type Member = { id: number; name: string };
+
+const MEMBERS: Member[] = [
+  { id: 1, name: 'Ana Ruiz' },
+  { id: 2, name: 'Ben Okafor' },
+];
+
+export function MembersTable({
+  edit,
+  remove,
+}: {
+  edit?: (member: Member) => void;
+  remove?: (member: Member) => void;
+}) {
+  return (
+    <DataTable
+      aria-label="Members"
+      rows={MEMBERS}
+      columns={[{ key: 'name', label: 'Name', render: (member) => member.name }]}
+      rowKey={(member) => member.id}
+      renderRowAction={(member) => (
+        <RowActionsMenu aria-label={`Actions for ${member.name}`}>
+          <Menu.Item icon={Pencil} onSelect={() => edit?.(member)}>
+            Edit
+          </Menu.Item>
+          <Menu.Item icon={Trash2} intent="danger" onSelect={() => remove?.(member)}>
+            Remove
+          </Menu.Item>
+        </RowActionsMenu>
+      )}
+    />
+  );
+}
 ```
 
 | Prop | Type | Default | Description |
@@ -608,8 +732,71 @@ stays an unnamed focusable element. Compose with `TableCaption`, `TableHead`,
 `TableBody`, `TableFoot`, `TableRow`, `TableHeaderCell` and `TableCell`. For
 sorting, filtering or pagination, use `DataTable`.
 
+A short table drawn by hand, with its caption and its total. `TableIdCell`, `TableIdentityCell`, `TableDescriptionCell` and `TableAmountCell` (a gain or a loss) are the content of a `TableCell`. To sort, filter or page the rows, use `DataTable`.
+
 ```tsx
-import { Table } from '@sckyzo/cosmos-react';
+import {
+  Table,
+  TableAmountCell,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableDescriptionCell,
+  TableFoot,
+  TableHead,
+  TableHeaderCell,
+  TableIdCell,
+  TableIdentityCell,
+  TableRow,
+} from '@sckyzo/cosmos-react';
+
+const ENTRIES = [
+  { id: 'CR-1042', member: 'Ana Ruiz', project: 'Climate', note: 'GPU hours', amount: -1280 },
+  { id: 'CR-1043', member: 'Ben Okafor', project: 'Render', note: 'Refund', amount: 340.5 },
+];
+
+export const CreditsTable = () => (
+  <Table>
+    <TableCaption>Credits of January</TableCaption>
+    <TableHead>
+      <TableRow>
+        <TableHeaderCell>Entry</TableHeaderCell>
+        <TableHeaderCell>Member</TableHeaderCell>
+        <TableHeaderCell>Note</TableHeaderCell>
+        <TableHeaderCell numeric>Amount</TableHeaderCell>
+      </TableRow>
+    </TableHead>
+    <TableBody>
+      {ENTRIES.map(({ id, member, project, note, amount }) => (
+        <TableRow key={id}>
+          <TableCell>
+            <TableIdCell>{id}</TableIdCell>
+          </TableCell>
+          <TableCell>
+            <TableIdentityCell title={member} subtitle={project} />
+          </TableCell>
+          <TableCell>
+            <TableDescriptionCell>{note}</TableDescriptionCell>
+          </TableCell>
+          <TableCell numeric>
+            <TableAmountCell value={amount} currency="EUR" />
+          </TableCell>
+        </TableRow>
+      ))}
+    </TableBody>
+    <TableFoot>
+      <TableRow>
+        <TableCell colSpan={3}>Total</TableCell>
+        <TableCell numeric>
+          <TableAmountCell
+            value={ENTRIES.reduce((sum, { amount }) => sum + amount, 0)}
+            currency="EUR"
+          />
+        </TableCell>
+      </TableRow>
+    </TableFoot>
+  </Table>
+);
 ```
 
 [Tables/Table in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/tables-table--docs)
@@ -638,6 +825,8 @@ a gain (`signDisplay="exceptZero"`), so it writes the figure as the rest of the 
 import { TableAmountCell } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`Table`](#table).
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `number` | **required** | The amount: a gain above 0, a loss under it. |
@@ -652,6 +841,8 @@ A `<tbody>`. Use several to group rows under a header row.
 ```tsx
 import { TableBody } from '@sckyzo/cosmos-react';
 ```
+
+Used in the example of [`Table`](#table) and [`TableSkeletonRows`](#tableskeletonrows).
 
 [Tables/Table in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/tables-table--docs)
 
@@ -669,6 +860,8 @@ The table's title, and its accessible name.
 import { TableCaption } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`Table`](#table).
+
 [Tables/Table in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/tables-table--docs)
 
 | Prop | Type | Default | Description |
@@ -684,6 +877,8 @@ A `<td>`, padded to the table's `density`.
 ```tsx
 import { TableCell } from '@sckyzo/cosmos-react';
 ```
+
+Used in the example of [`Table`](#table) and [`TableSkeletonRows`](#tableskeletonrows).
 
 [Tables/Table in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/tables-table--docs)
 
@@ -703,6 +898,8 @@ Free text cut after `lines` lines, with the whole text as a tooltip.
 import { TableDescriptionCell } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`Table`](#table).
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `string` | **required** | The text, in full in the tooltip of the cell. |
@@ -716,6 +913,8 @@ The `<tfoot>`, for totals.
 ```tsx
 import { TableFoot } from '@sckyzo/cosmos-react';
 ```
+
+Used in the example of [`Table`](#table).
 
 [Tables/Table in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/tables-table--docs)
 
@@ -732,6 +931,8 @@ The `<thead>`, sticky when the table sets `stickyHeader`.
 ```tsx
 import { TableHead } from '@sckyzo/cosmos-react';
 ```
+
+Used in the example of [`Table`](#table) and [`TableSkeletonRows`](#tableskeletonrows).
 
 [Tables/Table in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/tables-table--docs)
 
@@ -750,6 +951,8 @@ header that spans a group.
 ```tsx
 import { TableHeaderCell } from '@sckyzo/cosmos-react';
 ```
+
+Used in the example of [`Table`](#table) and [`TableSkeletonRows`](#tableskeletonrows).
 
 [Tables/Table in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/tables-table--docs)
 
@@ -770,6 +973,8 @@ An identifier (an order, a host, a hash) in a monospaced face, truncated.
 import { TableIdCell } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`Table`](#table).
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `string` | **required** | The identifier, in full in the tooltip of the cell. |
@@ -783,6 +988,8 @@ is truncated, with the full title as a tooltip, so a long name never widens the 
 ```tsx
 import { TableIdentityCell } from '@sckyzo/cosmos-react';
 ```
+
+Used in the example of [`Table`](#table).
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -800,6 +1007,8 @@ A `<tr>`; body rows highlight on hover.
 import { TableRow } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`Table`](#table) and [`TableSkeletonRows`](#tableskeletonrows).
+
 [Tables/Table in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/tables-table--docs)
 
 | Prop | Type | Default | Description |
@@ -814,8 +1023,41 @@ Placeholder rows for a `TableBody` while the data loads, under the header
 row the table already has, so the columns do not jump when it arrives. They take the table's
 `density`, and are hidden from assistive technology: put `aria-busy` on the `Table`.
 
+The rows of a `Table` while they load: the header stays, and the rows take the place of the ones to come.
+
 ```tsx
-import { TableSkeletonRows } from '@sckyzo/cosmos-react';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+  TableSkeletonRows,
+} from '@sckyzo/cosmos-react';
+
+export const JobsTable = ({ jobs }: { jobs?: { id: number; name: string }[] }) => (
+  <Table aria-busy={jobs === undefined}>
+    <TableHead>
+      <TableRow>
+        <TableHeaderCell>Job</TableHeaderCell>
+        <TableHeaderCell>Name</TableHeaderCell>
+      </TableRow>
+    </TableHead>
+    <TableBody>
+      {jobs === undefined ? (
+        <TableSkeletonRows rows={3} columns={2} />
+      ) : (
+        jobs.map(({ id, name }) => (
+          <TableRow key={id}>
+            <TableCell>{id}</TableCell>
+            <TableCell>{name}</TableCell>
+          </TableRow>
+        ))
+      )}
+    </TableBody>
+  </Table>
+);
 ```
 
 [Tables/Table in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/tables-table--docs)

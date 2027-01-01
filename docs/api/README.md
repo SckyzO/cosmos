@@ -50,7 +50,7 @@ Every component of `@sckyzo/cosmos-react` and `@sckyzo/cosmos-charts`, with its 
 
 ## Media
 
-[`Carousel`](media.md#carousel), [`CarouselRoot`](media.md#carouselroot), [`CodeBlock`](media.md#codeblock), [`CodeBlock (@sckyzo/cosmos-react/code)`](media.md#codeblock-sckyzocosmos-reactcode), [`ImageGrid`](media.md#imagegrid), [`Lightbox`](media.md#lightbox), [`MapMarkerList`](media.md#mapmarkerlist), [`MapView`](media.md#mapview), [`QrCode`](media.md#qrcode) and [`VideoEmbed`](media.md#videoembed).
+[`Carousel`](media.md#carousel), [`CodeBlock`](media.md#codeblock), [`CodeBlock (@sckyzo/cosmos-react/code)`](media.md#codeblock-sckyzocosmos-reactcode), [`ImageGrid`](media.md#imagegrid), [`Lightbox`](media.md#lightbox), [`MapMarkerList`](media.md#mapmarkerlist), [`MapView`](media.md#mapview), [`QrCode`](media.md#qrcode) and [`VideoEmbed`](media.md#videoembed).
 
 ## Monitoring
 
@@ -58,7 +58,7 @@ Every component of `@sckyzo/cosmos-react` and `@sckyzo/cosmos-charts`, with its 
 
 ## Navigation
 
-[`Breadcrumb`](navigation.md#breadcrumb), [`LinkProvider`](navigation.md#linkprovider), [`Navbar`](navigation.md#navbar), [`Pagination`](navigation.md#pagination), [`RecordPager`](navigation.md#recordpager), [`StepMark`](navigation.md#stepmark), [`Stepper`](navigation.md#stepper), [`StepperRoot`](navigation.md#stepperroot), [`StickyScrollNav`](navigation.md#stickyscrollnav), [`Tabs`](navigation.md#tabs) and [`VerticalNavigation`](navigation.md#verticalnavigation).
+[`Breadcrumb`](navigation.md#breadcrumb), [`LinkProvider`](navigation.md#linkprovider), [`Navbar`](navigation.md#navbar), [`Pagination`](navigation.md#pagination), [`RecordPager`](navigation.md#recordpager), [`StepMark`](navigation.md#stepmark), [`Stepper`](navigation.md#stepper), [`StickyScrollNav`](navigation.md#stickyscrollnav), [`Tabs`](navigation.md#tabs) and [`VerticalNavigation`](navigation.md#verticalnavigation).
 
 ## Overlays
 

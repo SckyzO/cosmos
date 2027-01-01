@@ -15,8 +15,23 @@ time of the last check. A check with an `output` has a toggle on its name that s
 output in a code block. `sort="severity"` puts the failing checks, and the groups holding
 them, first. Groups nest: use one level per dependency to read a dependency tree.
 
+The checks of a service, the worst first, under a line that sums them up.
+
 ```tsx
-import { HealthCheckList } from '@sckyzo/cosmos-react';
+import { HealthCheckList, HealthSummary, type HealthCheck } from '@sckyzo/cosmos-react';
+
+const CHECKS: HealthCheck[] = [
+  { id: 'api', name: 'API', status: 'OK', latency: 42 },
+  { id: 'db', name: 'Database', status: 'WARN', message: 'Slow queries', latency: 840 },
+  { id: 'disk', name: 'Disk', status: 'OK', message: '64% used' },
+];
+
+export const ServiceHealth = () => (
+  <div className="space-y-4">
+    <HealthSummary checks={CHECKS} />
+    <HealthCheckList checks={CHECKS} sort="severity" />
+  </div>
+);
 ```
 
 [Monitoring/Health Check List in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-health-check-list--docs)
@@ -83,8 +98,30 @@ between cells, Home and End to the ends of the row. A cell opens its detail in a
 Enter, Space or a click; Escape closes it and the focus returns to the cell. At a narrow width
 the grid scrolls in its own box.
 
+Services in lines, sites in columns, and the health of each pair.
+
 ```tsx
 import { HealthMatrix } from '@sckyzo/cosmos-react';
+
+export const ServicesBySite = () => (
+  <HealthMatrix
+    ariaLabel="Services by site"
+    rowHeader="Service"
+    columns={[
+      { id: 'par', label: 'Paris' },
+      { id: 'lyo', label: 'Lyon' },
+    ]}
+    rows={[
+      { id: 'api', label: 'API', cells: { par: { status: 'OK' }, lyo: { status: 'OK' } } },
+      {
+        id: 'dns',
+        label: 'DNS',
+        cells: { par: { status: 'CRIT', message: 'No answer' }, lyo: { status: 'OK' } },
+      },
+    ]}
+    legend
+  />
+);
 ```
 
 [Monitoring/Health Matrix in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-health-matrix--docs)
@@ -164,6 +201,8 @@ announced.
 import { HealthSummary } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`HealthCheckList`](#healthchecklist).
+
 [Monitoring/Health Summary in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-health-summary--docs)
 
 | Prop | Type | Default | Description |
@@ -212,6 +251,8 @@ latency, message), so no status rests on its colour alone.
 ```tsx
 import { HeartbeatBar } from '@sckyzo/cosmos-react';
 ```
+
+Used in the example of [`MonitorRow`](#monitorrow).
 
 [Monitoring/Heartbeat Bar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-heartbeat-bar--docs)
 
@@ -311,8 +352,28 @@ The host owns the data and the clock: it passes `steps`, their durations and the
 they come. A line is text, never HTML: the ANSI colour codes are read into styled spans, and
 every other escape sequence is dropped.
 
+The log of a job by step, as a CI shows it, with the step that failed open. The durations are in milliseconds.
+
 ```tsx
 import { JobLog } from '@sckyzo/cosmos-react';
+
+export const DeployLog = () => (
+  <JobLog
+    title="Deploy"
+    status="failed"
+    duration={94_000}
+    steps={[
+      { id: 'build', name: 'Build', status: 'passed', duration: 62_000, lines: ['Built in 62 s'] },
+      {
+        id: 'push',
+        name: 'Push the image',
+        status: 'failed',
+        duration: 32_000,
+        lines: ['Pushing acme/agent:2.4', 'Error: no space left on device'],
+      },
+    ]}
+  />
+);
 ```
 
 [Monitoring/JobLog in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-joblog--docs)
@@ -443,8 +504,35 @@ and message, the fields as key / value pairs with a copy button (and "filter on"
 buttons when the host handles them), the stack trace, the raw JSON, and the lines around it on
 demand. Everything is text, never HTML.
 
+One log line in full: its fields, its stack and the lines around it. Each field has buttons that copy it or filter the log on it.
+
 ```tsx
-import { LogEntryDetail } from '@sckyzo/cosmos-react';
+import { LogEntryDetail, LogLevelBadge, type LogLine } from '@sckyzo/cosmos-react';
+
+const LINE: LogLine = {
+  id: 2,
+  time: '2027-01-01T10:32:07Z',
+  level: 'error',
+  source: 'scheduler',
+  message: 'Job 4821 was killed',
+  fields: { job: 4821, node: 'node-a02', reason: 'out of memory' },
+};
+
+export function LogEntry({ filter }: { filter?: (field: string, value: unknown) => void }) {
+  return (
+    <div className="space-y-3">
+      <LogLevelBadge level="error" />
+      <LogEntryDetail
+        line={LINE}
+        context={{
+          before: [{ id: 1, time: '2027-01-01T10:32:05Z', message: 'Memory at 99%' }],
+          after: [{ id: 3, time: '2027-01-01T10:32:09Z', message: 'Job 4822 started' }],
+        }}
+        onFilterValue={filter}
+      />
+    </div>
+  );
+}
 ```
 
 [Monitoring/Log Entry Detail in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-log-entry-detail--docs)
@@ -577,6 +665,8 @@ card; `LogViewer` draws it in every row. On the `surface` tone it is a `Badge`, 
 import { LogLevelBadge } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`LogEntryDetail`](#logentrydetail).
+
 [Monitoring/Log Level Badge in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-log-level-badge--docs)
 
 | Prop | Type | Default | Description |
@@ -602,6 +692,8 @@ filters (levels narrowed, sources chosen). It sits in a page header, a card head
 ```tsx
 import { LogToolbar } from '@sckyzo/cosmos-react';
 ```
+
+Used in the example of [`LogViewer`](#logviewer).
 
 [Monitoring/Log Toolbar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-log-toolbar--docs)
 
@@ -671,8 +763,44 @@ The host owns the data (fetching, streaming, trimming the buffer) and the filter
 `lines` and what to show. Messages, sources, fields and stacks are text, never HTML. The log
 does not announce new lines (`aria-live="off"`); `announceErrors` reads the error ones.
 
+A live log with its toolbar: the levels and the search are kept by the app, which gives them to both.
+
 ```tsx
-import { LogViewer } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { LogToolbar, LogViewer, type LogLevelKey, type LogLine } from '@sckyzo/cosmos-react';
+
+const LINES: LogLine[] = [
+  { id: 1, time: '2027-01-01T10:32:05Z', level: 'info', message: 'Job 4821 started' },
+  { id: 2, time: '2027-01-01T10:32:07Z', level: 'error', message: 'Job 4821 was killed' },
+];
+
+const LEVELS: LogLevelKey[] = ['error', 'warn', 'info'];
+
+export function SchedulerLog() {
+  const [live, setLive] = useState(true);
+  const [levels, setLevels] = useState<readonly LogLevelKey[]>(LEVELS);
+  const [search, setSearch] = useState('');
+  return (
+    <div>
+      <LogToolbar
+        live={live}
+        onLiveChange={setLive}
+        levels={LEVELS}
+        activeLevels={levels}
+        onActiveLevelsChange={setLevels}
+        search={search}
+        onSearchChange={setSearch}
+      />
+      <LogViewer
+        lines={LINES}
+        follow={live}
+        onFollowChange={setLive}
+        activeLevels={levels}
+        search={search}
+      />
+    </div>
+  );
+}
 ```
 
 [Monitoring/Log Viewer in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-log-viewer--docs)
@@ -732,8 +860,24 @@ and its current response time.
 chip named in words ("Down"); the beats are a 24px `HeartbeatBar` and keep its keyboard model
 and tooltips. A paused monitor says "Paused" where its uptime was.
 
+A monitor on one line: its state, its last checks and its share of time up, from 0 to 1. `HeartbeatBar` draws the checks alone.
+
 ```tsx
-import { MonitorRow } from '@sckyzo/cosmos-react';
+import { HeartbeatBar, MonitorRow, type Beat } from '@sckyzo/cosmos-react';
+
+const BEATS: Beat[] = Array.from({ length: 30 }, (_, minute) => ({
+  id: String(minute),
+  time: Date.UTC(2027, 0, 1, 10, minute),
+  status: minute === 12 ? 'down' : 'up',
+  latency: 40 + (minute % 5) * 6,
+}));
+
+export const Monitors = () => (
+  <div className="space-y-6">
+    <MonitorRow name="Website" type="HTTP" beats={BEATS} uptime={0.992} href="/monitors/site" />
+    <HeartbeatBar beats={BEATS} ariaLabel="The last 30 minutes" legend />
+  </div>
+);
 ```
 
 [Monitoring/Monitor Row in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-monitor-row--docs)
@@ -951,8 +1095,29 @@ The bar is one image for assistive technology, named by its states and their cou
 (`Idle 6, Mixed 4`). Write the counts next to it when the reader needs the numbers: a segment
 has no tooltip.
 
+How many nodes are in each state, as one bar. `StateMark` draws the mark of a state alone, for a legend of yours.
+
 ```tsx
-import { NodeStateBar } from '@sckyzo/cosmos-react';
+import { NodeStateBar, StateMark, type NodeGridState } from '@sckyzo/cosmos-react';
+
+const STATES: NodeGridState[] = [
+  { id: 'busy', label: 'Busy', intent: 'info' },
+  { id: 'free', label: 'Free', intent: 'success', fill: 'hollow' },
+  { id: 'down', label: 'Down', intent: 'danger', fill: 'hatched' },
+];
+
+export const PartitionNodes = () => (
+  <div className="space-y-4">
+    <NodeStateBar states={STATES} counts={{ busy: 96, free: 28, down: 4 }} />
+    <ul className="flex gap-4">
+      {STATES.map((state) => (
+        <li key={state.id} className="flex items-center gap-2">
+          <StateMark state={state} /> {state.label}
+        </li>
+      ))}
+    </ul>
+  </div>
+);
 ```
 
 [Monitoring/Node State Bar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-node-state-bar--docs)
@@ -988,6 +1153,8 @@ It is hidden from assistive technology: write the state's label in the text besi
 import { StateMark } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`NodeStateBar`](#nodestatebar).
+
 [Monitoring/State Mark in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-state-mark--docs)
 
 | Prop | Type | Default | Description |
@@ -1011,8 +1178,32 @@ the uptime follow: they always describe what is drawn. The bars are one tab stop
 arrow keys, Home and End move between days, and hovering or focusing a day shows its date, uptime
 and incidents. Every day is named in words, and `legend` writes the thresholds.
 
+The share of time up, from 0 to 1: day by day over a month, then over a few periods.
+
 ```tsx
-import { UptimeBars } from '@sckyzo/cosmos-react';
+import { UptimeBars, UptimeStat, type UptimeDay } from '@sckyzo/cosmos-react';
+
+const DAYS: UptimeDay[] = Array.from({ length: 30 }, (_, day) => ({
+  date: new Date(Date.UTC(2026, 11, day + 1)),
+  uptime: day === 14 ? 0.974 : 1,
+  incidents: day === 14 ? 1 : 0,
+}));
+
+export const WebsiteUptime = () => (
+  <div className="space-y-6">
+    <UptimeBars days={DAYS} period={30} legend />
+    <UptimeStat
+      variant="card"
+      label="Website"
+      periods={[
+        { label: '24 hours', uptime: 1 },
+        { label: '30 days', uptime: 0.9991 },
+      ]}
+      responseTime={124}
+      certificate={{ daysLeft: 48 }}
+    />
+  </div>
+);
 ```
 
 [Monitoring/Uptime Bars in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-uptime-bars--docs)
@@ -1054,6 +1245,8 @@ downtime it stands for, with the days as compact bars when given.
 ```tsx
 import { UptimeStat } from '@sckyzo/cosmos-react';
 ```
+
+Used in the example of [`UptimeBars`](#uptimebars).
 
 [Monitoring/Uptime Stat in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/monitoring-uptime-stat--docs)
 

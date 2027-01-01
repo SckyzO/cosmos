@@ -16,6 +16,8 @@ is `generating`, the send button turns into Stop.
 import { ChatComposer } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`ChatThread`](#chatthread).
+
 [Chat/Chat in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/chat-chat--docs)
 
 | Prop | Type | Default | Description |
@@ -50,8 +52,34 @@ message, time, unread count and presence of each thread. A conversation
 with an `avatar` node (a group, a channel) shows it in place of the avatar
 made from its name.
 
+The conversations beside a chat, with what is unread and who is there.
+
 ```tsx
-import { ChatConversationList } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { ChatConversationList, type ChatConversation } from '@sckyzo/cosmos-react';
+
+const CONVERSATIONS: ChatConversation[] = [
+  {
+    id: 'ana',
+    name: 'Ana Ruiz',
+    lastMessage: 'node-a02 is down again.',
+    time: '10:32',
+    unread: 2,
+    presence: 'online',
+  },
+  { id: 'ben', name: 'Ben Okafor', lastMessage: 'Thanks!', time: 'Thu', presence: 'away' },
+];
+
+export function Conversations() {
+  const [selected, setSelected] = useState('ana');
+  return (
+    <ChatConversationList
+      conversations={CONVERSATIONS}
+      selectedId={selected}
+      onSelect={setSelected}
+    />
+  );
+}
 ```
 
 [Chat/Chat in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/chat-chat--docs)
@@ -98,6 +126,8 @@ Centered day label between two groups of messages.
 import { ChatDaySeparator } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`ChatThread`](#chatthread).
+
 [Chat/Chat in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/chat-chat--docs)
 
 | Prop | Type | Default | Description |
@@ -114,6 +144,8 @@ readers on every message, grouped or not.
 ```tsx
 import { ChatMessage } from '@sckyzo/cosmos-react';
 ```
+
+Used in the example of [`ChatThread`](#chatthread).
 
 [Chat/Chat in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/chat-chat--docs)
 
@@ -169,6 +201,8 @@ shown.
 import { ChatMessageActions } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`ChatThread`](#chatthread).
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `text` | `string` | – | The reply as plain text: what "Copy reply" puts on the clipboard. No copy button without it. |
@@ -211,6 +245,8 @@ link.
 import { ChatSources } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`ChatThread`](#chatthread).
+
 [Chat/ChatSources in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/chat-chatsources--docs)
 
 | Prop | Type | Default | Description |
@@ -246,6 +282,8 @@ Suggested replies as a row of chips, to put above a `ChatComposer`. It sends not
 import { ChatSuggestions } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`ChatThread`](#chatthread).
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `suggestions` | `string[]` | **required** | The suggested replies, one chip each. Nothing renders when the list is empty. |
@@ -270,8 +308,103 @@ position alone once they scroll up to read history.
 
 It is a `role="log"` live region, so screen readers announce new messages.
 
+A conversation between people: the messages by day, the one being typed, and the field to answer.
+
 ```tsx
-import { ChatThread } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import {
+  ChatComposer,
+  ChatDaySeparator,
+  ChatMessage,
+  ChatThread,
+  ChatTypingIndicator,
+} from '@sckyzo/cosmos-react';
+
+type Message = { id: number; from: string; text: string; time: string };
+
+const FIRST: Message[] = [
+  { id: 1, from: 'Ana', text: 'node-a02 is down again.', time: '10:32' },
+  { id: 2, from: 'Me', text: 'I am on it.', time: '10:33' },
+];
+
+export function TeamChat() {
+  const [messages, setMessages] = useState(FIRST);
+  const send = (text: string) =>
+    setMessages((current) => [
+      ...current,
+      { id: current.length + 1, from: 'Me', text, time: '10:35' },
+    ]);
+  return (
+    <div className="flex h-96 flex-col">
+      <ChatThread label="Conversation with Ana">
+        <ChatDaySeparator>Today</ChatDaySeparator>
+        {messages.map(({ id, from, text, time }) => (
+          <ChatMessage
+            key={id}
+            direction={from === 'Me' ? 'outgoing' : 'incoming'}
+            sender={from}
+            time={time}
+            text={text}
+          />
+        ))}
+        <ChatTypingIndicator name="Ana" />
+      </ChatThread>
+      <ChatComposer label="Message to Ana" onSend={send} />
+    </div>
+  );
+}
+```
+
+A conversation with an assistant: what it ran, its answer with the sources, buttons under it, and questions to start from.
+
+```tsx
+import { useState } from 'react';
+import {
+  ChatComposer,
+  ChatMessage,
+  ChatMessageActions,
+  ChatSources,
+  ChatSuggestions,
+  ChatThread,
+  ChatToolCall,
+} from '@sckyzo/cosmos-react';
+
+const ANSWER = 'Two nodes are down: node-a02 and node-c11.';
+
+export function Assistant({ ask }: { ask?: (question: string) => void }) {
+  const [question, setQuestion] = useState<string>();
+  const send = (text: string) => {
+    setQuestion(text);
+    ask?.(text);
+  };
+  return (
+    <div className="flex h-96 flex-col">
+      <ChatThread label="Conversation with the assistant">
+        {question && (
+          <>
+            <ChatMessage direction="outgoing" sender="You" text={question} />
+            <ChatToolCall name="list_nodes" status="done" duration="0.4 s" output="2 nodes down" />
+            <ChatMessage
+              direction="incoming"
+              sender="Assistant"
+              bubble={false}
+              text={ANSWER}
+              actions={<ChatMessageActions text={ANSWER} onRegenerate={() => ask?.(question)} />}
+            />
+            <ChatSources sources={[{ title: 'Node status', href: '/nodes' }]} />
+          </>
+        )}
+      </ChatThread>
+      {!question && (
+        <ChatSuggestions
+          suggestions={['Which nodes are down?', 'What ran last night?']}
+          onSelect={send}
+        />
+      )}
+      <ChatComposer label="Ask a question" onSend={send} />
+    </div>
+  );
+}
 ```
 
 [Chat/Chat in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/chat-chat--docs)
@@ -303,6 +436,8 @@ Only the status text is a live region (`aria-live="polite"`), so a call going fr
 ```tsx
 import { ChatToolCall } from '@sckyzo/cosmos-react';
 ```
+
+Used in the example of [`ChatThread`](#chatthread).
 
 [Chat/ChatToolCall in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/chat-chattoolcall--docs)
 
@@ -340,6 +475,8 @@ Three animated dots in an incoming bubble: `name` is typing.
 import { ChatTypingIndicator } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`ChatThread`](#chatthread).
+
 [Chat/Chat in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/chat-chat--docs)
 
 | Prop | Type | Default | Description |
@@ -367,8 +504,38 @@ rises 16px and grows from 95% out of the corner nearest the launcher (mirrored i
 left), over the base duration, and leaves over the shorter exit one. Once closed it is out of
 the way (`inert`) while it leaves, and gone at once when nothing animates.
 
+A help bubble in the corner of the app. The app holds the messages and gets each question.
+
 ```tsx
-import { Chatbot } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { Chatbot, type ChatbotMessage } from '@sckyzo/cosmos-react';
+
+export function HelpBubble({
+  answer = async () => 'Let me look into it.',
+}: {
+  answer?: (question: string) => Promise<string>;
+}) {
+  const [messages, setMessages] = useState<ChatbotMessage[]>([
+    { id: '1', role: 'bot', text: 'Hello! What can I do for you?' },
+  ]);
+  const [typing, setTyping] = useState(false);
+  const add = (role: 'user' | 'bot', text: string) =>
+    setMessages((current) => [...current, { id: String(current.length + 1), role, text }]);
+
+  return (
+    <Chatbot
+      messages={messages}
+      typing={typing}
+      suggestions={['How do I add a host?', 'Where are my invoices?']}
+      onSend={async (text) => {
+        add('user', text);
+        setTyping(true);
+        add('bot', await answer(text));
+        setTyping(false);
+      }}
+    />
+  );
+}
 ```
 
 [Chat/Chatbot in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/chat-chatbot--docs)

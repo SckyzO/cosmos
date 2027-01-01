@@ -8,8 +8,16 @@ A default is read in the code. One with a `*` is given by the comment of the pro
 
 ## Blockquote
 
+A quote with who said it.
+
 ```tsx
 import { Blockquote } from '@sckyzo/cosmos-react';
+
+export const CustomerQuote = () => (
+  <Blockquote variant="testimonial" author="Ana Ruiz" role="Head of operations">
+    We see a failing node before its users do.
+  </Blockquote>
+);
 ```
 
 [Typography/Blockquote in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/typography-blockquote--docs)
@@ -30,6 +38,8 @@ import { Blockquote } from '@sckyzo/cosmos-react';
 ```tsx
 import { DescriptionList } from '@sckyzo/cosmos-react';
 ```
+
+Used in the example of [`Drawer`](overlays.md#drawer).
 
 [Typography/Description List in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/typography-description-list--docs)
 
@@ -64,8 +74,20 @@ Also takes the other props of `<div>`.
 
 ## Divider
 
+A line between two blocks, alone or with a word in it.
+
 ```tsx
-import { Divider } from '@sckyzo/cosmos-react';
+import { Button, Divider } from '@sckyzo/cosmos-react';
+
+export const SignInChoices = () => (
+  <div className="space-y-4">
+    <Button className="w-full">Sign in with a password</Button>
+    <Divider inset="or" />
+    <Button className="w-full" variant="secondary">
+      Send me a link
+    </Button>
+  </div>
+);
 ```
 
 [Typography/Divider in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/typography-divider--docs)
@@ -110,8 +132,20 @@ Also takes the other props of `<div>`.
 common visual knobs (alignment, size, rounding, shadow) without re-doing
 the Tailwind tetris each time.
 
+An image with its caption. `alt` says what the image shows, for those who can't see it.
+
 ```tsx
 import { Figure } from '@sckyzo/cosmos-react';
+
+export const RoomPhoto = () => (
+  <Figure
+    src="/images/room-1.jpg"
+    alt="Two rows of racks, the left one lit in blue"
+    caption="Room 1 after the move."
+    size="lg"
+    radius="lg"
+  />
+);
 ```
 
 [Typography/Figure in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/typography-figure--docs)
@@ -181,6 +215,8 @@ sit inside tooltips, help screens, paragraphs and badges without coupling.
 import { Kbd } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`HelpOverlay`](overlays.md#helpoverlay).
+
 [Typography/Kbd in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/typography-kbd--docs)
 
 | Prop | Type | Default | Description |
@@ -191,8 +227,20 @@ import { Kbd } from '@sckyzo/cosmos-react';
 
 ## Link
 
+A link in a text. `external` opens a new tab and says so.
+
 ```tsx
 import { Link } from '@sckyzo/cosmos-react';
+
+export const Help = () => (
+  <p>
+    Read <Link href="/docs/hosts">how to add a host</Link>, or ask on{' '}
+    <Link href="https://example.com/forum" external>
+      the forum
+    </Link>
+    .
+  </p>
+);
 ```
 
 [Typography/Link in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/typography-link--docs)
@@ -213,8 +261,18 @@ Also takes the other props of `<a>`.
 
 ## List
 
+A list in a text, with a check before each line.
+
 ```tsx
 import { List } from '@sckyzo/cosmos-react';
+
+export const PlanFeatures = () => (
+  <List marker="check">
+    <List.Item>128 hosts</List.Item>
+    <List.Item>90 days of history</List.Item>
+    <List.Item>Alerts by email and webhook</List.Item>
+  </List>
+);
 ```
 
 [Typography/List in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/typography-list--docs)

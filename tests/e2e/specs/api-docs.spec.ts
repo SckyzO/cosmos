@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 import ts from 'typescript';
-import { readExamples, repoExamples } from '../checks/api-docs/examples';
+import { readExamples, repoExamples, withoutExample } from '../checks/api-docs/examples';
 import { readApi, repoApi, undescribedProps, type ApiComponent } from '../checks/api-docs/read';
 import { renderApi } from '../checks/api-docs/render';
 
@@ -563,8 +563,40 @@ export const Wide = () => <Box size="lg" onRead={() => undefined} />;
       expect(rows).not.toContain('Used in');
     });
 
+    test('tells two components of one name apart by the entry the example imports', () => {
+      const own = `import { Box } from '@sckyzo/cosmos-react/code';
+
+export const Big = () => <Box />;
+`;
+      const page = renderApi(
+        componentsOf(
+          {
+            'entry.ts': `export * from './Box';`,
+            'Box.tsx': `export const Box = () => <b />;`,
+            'code/index.ts': `export * from './Box';`,
+            'code/Box.tsx': `export const Box = () => <strong />;`,
+            'Box.stories.tsx': story('Data/Box', 'Box', './Box'),
+          },
+          { '@sckyzo/cosmos-react/code': 'code/index.ts' }
+        ),
+        readExamples({ 'Box.tsx': plain, 'Box.big.tsx': own })
+      )['data.md'];
+      const [, box, big] = page.split(/^## /m);
+      expect(box).toContain('export function Racks');
+      expect(box).not.toContain('export const Big');
+      expect(big).toContain('export const Big');
+      expect(big).not.toContain('export function Racks');
+    });
+
     test('fails on an example of no component', () => {
       expect(() => pages({ 'Bax.tsx': plain })).toThrow(/Bax\.tsx.*no component/);
+      expect(() => pages({ 'Rows.tsx': plain })).toThrow(/Rows\.tsx.*no component/);
+    });
+
+    test('names the components with no example, their own or another one that uses them', () => {
+      const components = componentsOf(files);
+      expect(withoutExample(components, readExamples({ 'Box.tsx': plain }))).toEqual(['Rows']);
+      expect(withoutExample(components, readExamples({}))).toEqual(['Box', 'Row', 'Rows']);
     });
   });
 
@@ -614,6 +646,13 @@ test.describe('docs/api', () => {
 
   test('describes every prop of ours', () => {
     expect(undescribedProps(components), 'write a comment above each').toEqual([]);
+  });
+
+  test('shows every component in an example', () => {
+    expect(
+      withoutExample(components, repoExamples(root)),
+      'write one in apps/storybook/examples/, named after the component'
+    ).toEqual([]);
   });
 
   test('holds the components the Storybook manifest gives no props for', () => {
