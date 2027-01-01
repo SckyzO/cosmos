@@ -560,11 +560,11 @@ export const FooterWrapsOnANarrowScreenChecks: Story = {
       }
     });
     // The order of the Tab key is the order they read in: line by line, start to end.
-    const read = [...buttons].sort((a, b) => {
-      const first = a.getBoundingClientRect();
-      const second = b.getBoundingClientRect();
-      return first.top - second.top || first.left - second.left;
-    });
+    const read = [...buttons].sort(
+      (a, b) =>
+        a.getBoundingClientRect().top - b.getBoundingClientRect().top ||
+        startOffset(a, dialog) - startOffset(b, dialog)
+    );
     await expect(read).toEqual(buttons);
     await expect(buttons[2].getBoundingClientRect().top).toBeGreaterThan(
       buttons[0].getBoundingClientRect().top
