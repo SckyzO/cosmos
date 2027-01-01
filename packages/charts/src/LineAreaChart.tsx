@@ -236,7 +236,12 @@ export const LineAreaChart = ({
       // Not the `img` of a chart with no keyboard, which would hide the buttons in it.
       {...(onPointSelect ? { role: 'group' } : {})}
       data={rows}
-      margin={{ top: 4, right: 8, bottom: 0, left: 0 }}
+      // With points to choose, room for the focus ring of one in a corner of the plot.
+      margin={
+        onPointSelect
+          ? { top: POINT_RADIUS + 2, right: POINT_RADIUS + 2, bottom: 0, left: 0 }
+          : { top: 4, right: 8, bottom: 0, left: 0 }
+      }
     >
       {variant === 'area' && (
         <defs>

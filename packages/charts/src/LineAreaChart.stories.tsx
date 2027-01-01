@@ -1695,3 +1695,22 @@ export const SelectablePointsKeepTheFocusOnNewData: Story = {
     await userEvent.tab();
   },
 };
+
+/** The ring of a point in the top right corner of the plot shows whole. */
+export const SelectablePointsRingAtTheCorner: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { categories: ['Mon', 'Tue'], series: [{ name: 'Done', data: [10, 60] }] },
+  render: (args) => <LineAreaChart {...args} onPointSelect={() => {}} />,
+  play: async ({ canvasElement }) => {
+    await pointButton(canvasElement, 'Done, Tue: 60');
+    await tabToThePoints();
+    await walkPoints(canvasElement, [['{End}', 'Done, Tue: 60']]);
+    const ring = document.activeElement!.getBoundingClientRect();
+    const chart = surface(canvasElement)!.getBoundingClientRect();
+    // The stroke is drawn on both sides of the circle.
+    const half = Number(document.activeElement!.getAttribute('stroke-width')) / 2;
+    await expect(ring.right + half).toBeLessThanOrEqual(chart.right);
+    await expect(ring.top - half).toBeGreaterThanOrEqual(chart.top);
+    await userEvent.tab();
+  },
+};
