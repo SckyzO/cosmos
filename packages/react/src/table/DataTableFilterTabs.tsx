@@ -1,4 +1,3 @@
-import { clsx } from 'clsx';
 import type { ReactNode } from 'react';
 import { Tabs } from '../ui/Tabs';
 import type { DataTableLabels } from './labels';
@@ -24,19 +23,6 @@ export type DataTableFilterTabsConfig = {
 // Tab values are prefixed so a column value can never collide with the "All" tab.
 const ALL = 'all';
 const OPTION = 'option:';
-
-const Count = ({ active, children }: { active: boolean; children: number }) => (
-  <span
-    className={clsx(
-      'text-2xs rounded-full px-1.5 py-0.5 font-semibold',
-      active
-        ? 'bg-brand-100 text-brand-600 dark:bg-brand-500/20 dark:text-brand-400'
-        : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'
-    )}
-  >
-    {children}
-  </span>
-);
 
 /**
  * The status tabs at the top of a DataTable card: "All" plus one tab per option, each setting
@@ -70,14 +56,12 @@ export const DataTableFilterTabsStrip = ({
       className="shrink-0"
     >
       <Tabs.List className="px-[var(--cosmos-table-inset,1rem)]">
-        <Tabs.Trigger value={ALL}>
+        <Tabs.Trigger value={ALL} badge={allCount}>
           {labels.filterAll}
-          {allCount !== undefined && <Count active={active === ALL}>{allCount}</Count>}
         </Tabs.Trigger>
         {options.map((o) => (
-          <Tabs.Trigger key={o.value} value={OPTION + o.value}>
+          <Tabs.Trigger key={o.value} value={OPTION + o.value} badge={o.count}>
             {o.label}
-            {o.count !== undefined && <Count active={active === OPTION + o.value}>{o.count}</Count>}
           </Tabs.Trigger>
         ))}
       </Tabs.List>
