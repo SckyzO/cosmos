@@ -19,6 +19,7 @@ import {
   bothDirections,
   directionBox,
   endOffset,
+  expectColorContrast,
   expectFocusRing,
   expectMirrored,
   expectNoHorizontalOverflow,
@@ -2069,6 +2070,33 @@ export const IdleCountHoldsContrastInLight: Story = {
       expectTextContrast(within(tab).getByText('3'));
     }
   },
+};
+
+/**
+ * In the dark themes, the pill of an idle count shows on the page and on a panel, where gray-800
+ * melted into both (1.19:1 on the panel in dark, 1.09:1 in deep blue). Its text holds 4.5:1.
+ */
+export const IdleCountStandsOutInDark: Story = {
+  ...IdleCountHoldsContrastInLight,
+  tags: ['!dev', '!autodocs'],
+  globals: { theme: 'dark' },
+  play: ({ canvas }) => {
+    for (const tab of canvas.getAllByRole('tab', { name: /Unread/ })) {
+      const count = within(tab).getByText('3');
+      // The number sits in a `<bdi>`: the pill is the span around it.
+      const pill = getComputedStyle(count.parentElement as HTMLElement).backgroundColor;
+      expectTextContrast(count);
+      for (const surface of ['--color-bg-base', '--color-bg-panel']) {
+        expectColorContrast(pill, colorOf(`var(${surface})`), 1.5);
+      }
+    }
+  },
+};
+
+export const IdleCountStandsOutInDeepBlue: Story = {
+  ...IdleCountStandsOutInDark,
+  tags: ['!dev', '!autodocs'],
+  globals: { theme: 'deep-blue' },
 };
 
 const changeSpy = fn();
