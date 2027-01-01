@@ -564,7 +564,7 @@ export const Wide = () => <Box size="lg" onRead={() => undefined} />;
     });
 
     test('tells two components of one name apart by the entry the example imports', () => {
-      const own = `import { Box } from '@sckyzo/cosmos-react/big';
+      const own = `import { Box } from '@sckyzo/cosmos-react/code';
 
 export const Big = () => <Box />;
 `;
@@ -572,12 +572,12 @@ export const Big = () => <Box />;
         componentsOf(
           {
             'entry.ts': `export * from './Box';`,
-            'big.ts': `export * from './big/Box';`,
             'Box.tsx': `export const Box = () => <b />;`,
-            'big/Box.tsx': `export const Box = () => <strong />;`,
+            'code/index.ts': `export * from './Box';`,
+            'code/Box.tsx': `export const Box = () => <strong />;`,
             'Box.stories.tsx': story('Data/Box', 'Box', './Box'),
           },
-          { '@sckyzo/cosmos-react/big': 'big.ts' }
+          { '@sckyzo/cosmos-react/code': 'code/index.ts' }
         ),
         readExamples({ 'Box.tsx': plain, 'Box.big.tsx': own })
       )['data.md'];
