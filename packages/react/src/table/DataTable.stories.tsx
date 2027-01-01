@@ -7,9 +7,11 @@ import {
   directionBox,
   endOffset,
   expectBelow,
+  expectColorContrast,
   expectFocusBorder,
   expectFocusRing,
   expectOutsideClip,
+  expectTextContrast,
   inEachTheme,
   keyToEnd,
   portalDocsParams,
@@ -1792,6 +1794,33 @@ export const WithStatusTabsChecks: Story = {
     await userEvent.click(all);
     await expect(teammateNames(canvas)).toHaveLength(12);
   },
+};
+
+/**
+ * The count of an idle tab is the one `Tabs` draws: in the dark themes its pill shows on the card,
+ * where a gray-800 one melted into it (1.19:1 in dark, 1.09:1 in deep blue).
+ */
+export const StatusTabCountStandsOutInDark: Story = {
+  ...WithStatusTabs,
+  tags: ['!dev', '!autodocs'],
+  globals: { theme: 'dark' },
+  play: ({ canvas }) => {
+    const count = within(canvas.getByRole('tab', { name: 'Active 7' })).getByText('7');
+    const card = count.closest('.rounded-2xl') as HTMLElement;
+    const pill = count.closest('.rounded-full') as HTMLElement;
+    expectColorContrast(
+      getComputedStyle(pill).backgroundColor,
+      getComputedStyle(card).backgroundColor,
+      1.5
+    );
+    expectTextContrast(count);
+  },
+};
+
+export const StatusTabCountStandsOutInDeepBlue: Story = {
+  ...StatusTabCountStandsOutInDark,
+  tags: ['!dev', '!autodocs'],
+  globals: { theme: 'deep-blue' },
 };
 
 export const TabsAreOnTopOfTheCard: Story = {
