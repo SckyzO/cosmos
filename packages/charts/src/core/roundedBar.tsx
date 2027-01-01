@@ -34,7 +34,7 @@ type RoundedBarOptions = {
    */
   fillFor?: (value: number, index: number) => string | undefined;
   /** More attributes for the bar of a category, from its index: what makes it a button. */
-  propsFor?: (index: number) => SVGProps<SVGPathElement>;
+  propsFor?: (index: number) => SVGProps<SVGElement>;
 };
 
 /**
@@ -67,7 +67,11 @@ export const roundedBarShape =
           ? [r, 0, 0, r]
           : [0, r, r, 0];
     return (
-      <path d={roundedRect(left, top, w, h, corners)} fill={fill} {...propsFor?.(props.index)} />
+      <path
+        d={roundedRect(left, top, w, h, corners)}
+        fill={fill}
+        {...(propsFor?.(props.index) as SVGProps<SVGPathElement>)}
+      />
     );
   };
 

@@ -1,11 +1,11 @@
 import { Profiler, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Area, ReferenceLine } from 'recharts';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { BumpChart } from './BumpChart';
 import { ChartLabelsProvider } from './ChartLabelsProvider';
 import { SERIES_FALLBACKS } from './core/colors';
-import { LineAreaChart } from './LineAreaChart';
+import { LineAreaChart, type PointSelection } from './LineAreaChart';
 import { frenchChartLabels } from './locales/fr';
 import {
   axisTitles,
@@ -1453,5 +1453,264 @@ export const HeightOfThePlotIsDrawnOnce: Story = {
     // A series hidden from its legend, out of the chart now, still goes.
     await userEvent.click(canvas.getByRole('button', { name: /GPU 0/ }));
     await waitFor(() => expect(seriesStrokes(canvasElement)).toHaveLength(7));
+  },
+};
+
+// ── Selectable points ────────────────────────────────────────────────────────
+
+const SELECTABLE = {
+  categories: ['Mon', 'Tue', 'Wed'],
+  series: [
+    { name: 'Done', data: [40, 0, 60] },
+    { name: 'Failed', data: [20, 30, 10] },
+  ],
+};
+
+const SelectedPoint = (args: React.ComponentProps<typeof LineAreaChart>) => {
+  const [point, setPoint] = useState<PointSelection>();
+  return (
+    <>
+      <p className="mb-3 text-sm text-gray-700 dark:text-gray-300">
+        {point
+          ? `${args.series[point.seriesIndex]?.name}, ${args.categories[point.categoryIndex]}`
+          : 'Choose a point.'}
+      </p>
+      <LineAreaChart
+        {...args}
+        onPointSelect={(chosen) => {
+          setPoint(chosen);
+          args.onPointSelect?.(chosen);
+        }}
+      />
+    </>
+  );
+};
+
+/**
+ * With `onPointSelect` each point is a button: click anywhere in the column of a category, which
+ * chooses the point nearest in height, or reach the chart with Tab, walk the points with the
+ * arrows and press Enter or Space.
+ */
+export const SelectablePoints: Story = {
+  args: SELECTABLE,
+  render: (args) => <SelectedPoint {...args} />,
+};
+
+// The point named `name`, once it is drawn.
+const pointButton = (root: HTMLElement, name: string) =>
+  within(root).findByRole('button', { name });
+
+// The real pointer goes to what is on top at a place of the window: `dx` and `dy` from the point
+// named `name`.
+const clickNear = async (root: HTMLElement, name: string, dx = 0, dy = 0) => {
+  await document.fonts.ready;
+  const box = (await pointButton(root, name)).getBoundingClientRect();
+  const coords = { clientX: box.x + box.width / 2 + dx, clientY: box.y + box.height / 2 + dy };
+  const target = document.elementFromPoint(coords.clientX, coords.clientY)!;
+  await userEvent.pointer({ keys: '[MouseLeft]', target, coords });
+};
+
+const tabToThePoints = async () => {
+  for (let i = 0; i < 6 && !document.activeElement?.hasAttribute('data-point'); i++)
+    await userEvent.tab();
+};
+
+const walkPoints = async (root: HTMLElement, steps: [key: string, name: string][]) => {
+  for (const [key, name] of steps) {
+    await document.fonts.ready;
+    await pointButton(root, name);
+    await userEvent.keyboard(key);
+    await waitFor(() => expect(document.activeElement).toHaveAccessibleName(name));
+  }
+  await expect(root.querySelectorAll('[data-point][tabindex="0"]')).toHaveLength(1);
+};
+
+export const SelectablePointsByPointer: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...SELECTABLE, onPointSelect: fn() },
+  play: async ({ canvasElement, args }) => {
+    // Well beside the point and under it: still the column of Tue, and its nearest series.
+    await clickNear(canvasElement, 'Failed, Tue: 30', 30, 8);
+    await expect(args.onPointSelect).toHaveBeenCalledTimes(1);
+    await expect(args.onPointSelect).toHaveBeenLastCalledWith({ seriesIndex: 1, categoryIndex: 1 });
+    await waitFor(() => expect(document.activeElement).toHaveAccessibleName('Failed, Tue: 30'));
+    await expect(surface(canvasElement)).toHaveAttribute('role', 'group');
+    await expect(canvasElement.querySelector('[data-point][stroke-width]')).toBeNull();
+    // A value of 0 is a point.
+    await clickNear(canvasElement, 'Done, Tue: 0', -20, -4);
+    await expect(args.onPointSelect).toHaveBeenLastCalledWith({ seriesIndex: 0, categoryIndex: 1 });
+    // The first point and the 0 lie on the edges of the plot: the whole of their mark is a target.
+    await clickNear(canvasElement, 'Done, Mon: 40', -6, 0);
+    await expect(args.onPointSelect).toHaveBeenLastCalledWith({ seriesIndex: 0, categoryIndex: 0 });
+    await clickNear(canvasElement, 'Done, Tue: 0', 0, 6);
+    await expect(args.onPointSelect).toHaveBeenLastCalledWith({ seriesIndex: 0, categoryIndex: 1 });
+    await clickNear(canvasElement, 'Done, Wed: 60', 6, 0);
+    await expect(args.onPointSelect).toHaveBeenLastCalledWith({ seriesIndex: 0, categoryIndex: 2 });
+    // The legend hides its series and chooses nothing.
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Done' }));
+    await expect(args.onPointSelect).toHaveBeenCalledTimes(5);
+  },
+};
+
+export const SelectablePointsByKeyboard: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...SELECTABLE, onPointSelect: fn() },
+  play: async ({ canvasElement, args }) => {
+    await pointButton(canvasElement, 'Done, Mon: 40');
+    await tabToThePoints();
+    await expect(document.activeElement).toHaveAccessibleName('Done, Mon: 40');
+    await expect(document.activeElement).toHaveAttribute('stroke-width', '2.5');
+    await waitFor(() => expect(tooltipCard(canvasElement)).toHaveTextContent('Mon'));
+    await walkPoints(canvasElement, [
+      ['{ArrowRight}', 'Done, Tue: 0'],
+      ['{ArrowRight}', 'Done, Wed: 60'],
+      ['{ArrowRight}', 'Done, Wed: 60'],
+      ['{ArrowUp}', 'Failed, Wed: 10'],
+      ['{ArrowLeft}', 'Failed, Tue: 30'],
+      ['{Home}', 'Failed, Mon: 20'],
+      ['{End}', 'Failed, Wed: 10'],
+      ['{ArrowDown}', 'Done, Wed: 60'],
+    ]);
+    await waitFor(() => expect(tooltipCard(canvasElement)).toHaveTextContent('Wed'));
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onPointSelect).toHaveBeenLastCalledWith({ seriesIndex: 0, categoryIndex: 2 });
+    await userEvent.keyboard(' ');
+    await expect(args.onPointSelect).toHaveBeenCalledTimes(2);
+    await userEvent.tab();
+    await waitFor(() => expect(tooltipCard(canvasElement)).toBeNull());
+  },
+};
+
+export const SelectableStackedPoints: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...SELECTABLE, stacked: true, onPointSelect: fn() },
+  play: async ({ canvasElement, args }) => {
+    // Mon: Done goes up to 40 and Failed from 40 to 60. Just above the top of Done is Failed's band,
+    // though Done's point is the nearest.
+    await clickNear(canvasElement, 'Done, Mon: 40', 0, -6);
+    await expect(args.onPointSelect).toHaveBeenLastCalledWith({ seriesIndex: 1, categoryIndex: 0 });
+    await clickNear(canvasElement, 'Done, Mon: 40', 0, 6);
+    await expect(args.onPointSelect).toHaveBeenLastCalledWith({ seriesIndex: 0, categoryIndex: 0 });
+    // Above the whole stack: the top series.
+    await clickNear(canvasElement, 'Failed, Mon: 20', 0, -12);
+    await expect(args.onPointSelect).toHaveBeenLastCalledWith({ seriesIndex: 1, categoryIndex: 0 });
+    await userEvent.tab();
+  },
+};
+
+export const SelectablePointsWithAHiddenSeries: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...SELECTABLE, onPointSelect: fn() },
+  play: async ({ canvasElement, args }) => {
+    await pointButton(canvasElement, 'Done, Mon: 40');
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Done' }));
+    await waitFor(() =>
+      expect(within(canvasElement).queryByRole('button', { name: /^Done, / })).toBeNull()
+    );
+    await clickNear(canvasElement, 'Failed, Wed: 10', 0, -40);
+    // The rank in `series`, not among the series shown.
+    await expect(args.onPointSelect).toHaveBeenLastCalledWith({ seriesIndex: 1, categoryIndex: 2 });
+    await expect(canvasElement.querySelectorAll('[data-point][tabindex="0"]')).toHaveLength(1);
+  },
+};
+
+export const SelectablePointsWithMissingValues: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    categories: ['Mon', 'Tue', 'Wed', 'Thu'],
+    series: [
+      { name: 'Done', data: [40, Number.NaN, Number.NaN, 60] },
+      { name: 'Failed', data: [20, 30, Number.NaN, 10] },
+    ],
+    onPointSelect: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    await pointButton(canvasElement, 'Done, Mon: 40');
+    await expect(canvasElement.querySelectorAll('[data-point]')).toHaveLength(5);
+    await tabToThePoints();
+    await walkPoints(canvasElement, [['{ArrowRight}', 'Done, Thu: 60']]);
+    // Tue has no Done: a click high in it takes Failed, the value that is there.
+    const done = (await pointButton(canvasElement, 'Done, Mon: 40')).getBoundingClientRect();
+    const failed = (await pointButton(canvasElement, 'Failed, Tue: 30')).getBoundingClientRect();
+    await clickNear(canvasElement, 'Failed, Tue: 30', 0, done.y - failed.y);
+    await expect(args.onPointSelect).toHaveBeenLastCalledWith({ seriesIndex: 1, categoryIndex: 1 });
+    // Wed has no value at all: nothing, and not its neighbour's.
+    const step = failed.x - done.x;
+    await clickNear(canvasElement, 'Failed, Tue: 30', step, 0);
+    await expect(args.onPointSelect).toHaveBeenCalledTimes(1);
+    await userEvent.tab();
+  },
+};
+
+export const SelectablePointsWithMarkers: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...SELECTABLE, variant: 'line', markers: true, onPointSelect: fn() },
+  play: async ({ canvasElement, args }) => {
+    await clickNear(canvasElement, 'Done, Wed: 60');
+    await expect(args.onPointSelect).toHaveBeenLastCalledWith({ seriesIndex: 0, categoryIndex: 2 });
+    await expect(canvasElement.querySelectorAll('[data-marker]')).toHaveLength(6);
+    await userEvent.tab();
+  },
+};
+
+export const PointsAreNotButtonsByDefault: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: SELECTABLE,
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(seriesStrokes(canvasElement)).toHaveLength(2));
+    await expect(surface(canvasElement)).toHaveAttribute('role', 'application');
+    await expect(
+      canvasElement.querySelector('[data-point], [data-gap], [data-columns]')
+    ).toBeNull();
+    await expect(canvasElement.querySelector('.recharts-area-dots')).toBeNull();
+  },
+};
+
+const NewPointData = () => {
+  const [count, setCount] = useState(1);
+  return (
+    <LineAreaChart
+      categories={['Mon', 'Tue']}
+      // Written in place, as a host often does: a new array at every render.
+      series={[{ name: 'Done', data: [count, 5] }]}
+      onPointSelect={() => setCount((value) => value + 1)}
+    />
+  );
+};
+
+/** New data draws the points again: the focus stays on its point. */
+export const SelectablePointsKeepTheFocusOnNewData: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: SELECTABLE,
+  render: () => <NewPointData />,
+  play: async ({ canvasElement }) => {
+    await pointButton(canvasElement, 'Done, Mon: 1');
+    await tabToThePoints();
+    for (const count of [2, 3]) {
+      await userEvent.keyboard('{Enter}');
+      await waitFor(() =>
+        expect(document.activeElement).toHaveAccessibleName(`Done, Mon: ${count}`)
+      );
+    }
+    await userEvent.tab();
+  },
+};
+
+/** The ring of a point in the top right corner of the plot shows whole. */
+export const SelectablePointsRingAtTheCorner: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { categories: ['Mon', 'Tue'], series: [{ name: 'Done', data: [10, 60] }] },
+  render: (args) => <LineAreaChart {...args} onPointSelect={() => {}} />,
+  play: async ({ canvasElement }) => {
+    await pointButton(canvasElement, 'Done, Tue: 60');
+    await tabToThePoints();
+    await walkPoints(canvasElement, [['{End}', 'Done, Tue: 60']]);
+    const ring = document.activeElement!.getBoundingClientRect();
+    const chart = surface(canvasElement)!.getBoundingClientRect();
+    // The stroke is drawn on both sides of the circle.
+    const half = Number(document.activeElement!.getAttribute('stroke-width')) / 2;
+    await expect(ring.right + half).toBeLessThanOrEqual(chart.right);
+    await expect(ring.top - half).toBeGreaterThanOrEqual(chart.top);
+    await userEvent.tab();
   },
 };

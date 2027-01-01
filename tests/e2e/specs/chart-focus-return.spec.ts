@@ -14,6 +14,12 @@ const CHARTS = [
     card: '[data-sunburst-tooltip]',
   },
   { story: 'bar', mark: '[data-bar]', ring: '[data-bar][stroke-width="2.5"]', card: RECHARTS_CARD },
+  {
+    story: 'line',
+    mark: '[data-point]',
+    ring: '[data-point][stroke-width="2.5"]',
+    card: RECHARTS_CARD,
+  },
   { story: 'treemap', mark: '[data-tile]', ring: '[data-tile] > rect + rect', card: RECHARTS_CARD },
   {
     story: 'heatmap',
@@ -46,6 +52,12 @@ type Chart = (typeof CHARTS)[number];
 const open = async (page: Page, { story, mark }: Chart) => {
   await page.goto(`/iframe.html?viewMode=story&id=charts-focus-return--${story}`);
   await expect(page.locator(mark).first()).toBeVisible();
+  // A chart is drawn again when its font comes in. Under an open overlay, that would take away the
+  // mark the focus goes back to.
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  });
 };
 
 const focusByKeyboard = async (page: Page, { mark, ring }: Chart) => {
@@ -55,9 +67,25 @@ const focusByKeyboard = async (page: Page, { mark, ring }: Chart) => {
   await expect(page.locator(ring)).toHaveCount(1);
 };
 
+// A point takes no pointer of its own: the click on its column, over its center, does.
+const clickPoint = async (page: Page) => {
+  const [at, onThePlot] = await page
+    .locator('[data-point]')
+    .first()
+    .evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      const top = document.elementFromPoint(center.x, center.y);
+      return [center, top?.hasAttribute('data-columns') ?? false] as const;
+    });
+  expect(onThePlot).toBe(true);
+  await page.mouse.click(at.x, at.y);
+};
+
 // A click on a point the mark covers: the middle of the box of an arc can lie outside it. The map is
 // focused as a whole, and picked on a country.
 const clickMark = async (page: Page, { story, mark }: Chart) => {
+  if (story === 'line') return clickPoint(page);
   const target = page.locator(story === 'map' ? '[data-code]' : mark).first();
   const point = await target.evaluate((element) => {
     const box = element.getBoundingClientRect();
@@ -131,7 +159,7 @@ for (const chart of CHARTS) {
   });
 }
 
-for (const chart of CHARTS.slice(0, 2)) {
+for (const chart of CHARTS.slice(0, 3)) {
   test(`${chart.story}: the ring is back after a Modal`, async ({ page }) => {
     await open(page, chart);
     await focusByKeyboard(page, chart);

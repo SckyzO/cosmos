@@ -68,7 +68,10 @@ export const frenchChartLabels: ChartLabels = {
   },
   gradientRadial: { label: 'Note' },
   heatmapChart: { name: (series) => `Carte de chaleur\u202f: ${series}` },
-  lineAreaChart: { name: (series) => `Courbes\u202f: ${series}` },
+  lineAreaChart: {
+    name: (series) => `Courbes\u202f: ${series}`,
+    pointName: (series, category, value) => `${series}, ${category}\u202f: ${value}`,
+  },
   mixedChart: { name: (series) => `Graphique mixte\u202f: ${series}` },
   radarChart: { name: (series) => `Radar\u202f: ${series}` },
   radialBarChart: { name: (rings) => `Barres radiales\u202f: ${rings}`, average: 'Moy.' },

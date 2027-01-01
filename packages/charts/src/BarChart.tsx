@@ -9,7 +9,7 @@ import {
   YAxis,
 } from 'recharts';
 import { ANIMATION } from './core/animation';
-import { useBarSelect, useKeptRows, type BarSelection } from './core/barSelect';
+import { useKeptRows, useMarkSelect, type BarSelection } from './core/barSelect';
 import { GRID_PROPS, useAxis, xAxisTitle, yAxisTitle } from './core/axes';
 import { categoryAxis, trimLabel } from './core/categoryAxis';
 import { useCategoryKeys } from './core/categoryKeys';
@@ -129,8 +129,9 @@ export const BarChart = ({
   const [axis, fontLoads] = useAxis();
   // Recharts names the layout after the axis the categories sit on.
   const categoryKeys = useCategoryKeys(orientation === 'horizontal' ? 'vertical' : 'horizontal');
-  const select = useBarSelect({
-    onBarSelect,
+  const select = useMarkSelect({
+    onSelect: onBarSelect,
+    attribute: 'data-bar',
     // While loading there is no bar at all.
     bars: series.map((s, i) => (loading || hidden.hidden.has(seriesKey(i)) ? [] : s.data)),
     categories: categories.length,
