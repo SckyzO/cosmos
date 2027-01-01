@@ -26,13 +26,14 @@ export function AlertSettings() {
         )}
       </FormRow>
       <FormRow label="Load" description="Warn above this share.">
-        <Slider
-          label="Load"
-          className="w-48"
-          value={load}
-          onChange={(value) => setLoad(Number(value))}
-          formatValue={(value) => `${value}%`}
-        />
+        <div className="w-48">
+          <Slider
+            label="Load"
+            value={load}
+            onChange={(value) => setLoad(Number(value))}
+            formatValue={(value) => `${value}%`}
+          />
+        </div>
       </FormRow>
       <FormRow label="Daily report">
         {({ labelId }) => <TimePicker aria-labelledby={labelId} value={time} onChange={setTime} />}
