@@ -73,6 +73,11 @@ column, `renderCard` replaces what is inside a card (the grip and the actions me
 `loading` shows skeleton columns, and the board fades in when the cards arrive. A column takes an `intent` for the dot before its title and an
 `empty` node for when it has no cards. Below `sm` the columns scroll sideways, one column wide.
 
+`movable={false}` shows the same board with no grip and no actions menu, for an app whose workflow
+sets the column of each card. `onCardOpen`, `onAddCard` and `renderCard` still work. Since such a
+board may hold nothing to press, it takes the keyboard focus while it scrolls, so the arrow keys
+reach the last column.
+
 Drag and drop is built on [`@dnd-kit/react`](https://dndkit.com), pinned to an exact version since it
 is pre-1.0. It is a regular dependency of the package, not a peer.
 
