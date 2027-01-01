@@ -18,7 +18,8 @@ import { AppLink } from './AppLink';
 import { useControllableState } from '../hooks/useControllableState';
 import { useIndicator } from '../hooks/useIndicator';
 import { useMediaQuery } from '../hooks/useMediaQuery';
-import { useScrollFade } from '../hooks/useScrollFade';
+import { observeContent } from '../hooks/observeContent';
+import { FADE_REM, useScrollFade } from '../hooks/useScrollFade';
 import { useLabels } from '../labels/labelsContext';
 import { TABS_LABELS, type TabsLabels } from './labels';
 import { SlidingIndicator, type IndicatorAxes } from './SlidingIndicator';
@@ -517,18 +518,56 @@ const List = ({ children, className, 'aria-label': ariaLabel }: TabsListProps) =
   );
 };
 
+// Puts the active tab in view, clear of the edge fades, by scrolling the strip and nothing else:
+// `scrollIntoView` would scroll the page to a strip below the fold. No direction to read: the
+// offsets are physical, as `scrollLeft` is in both directions, and the browser clamps them.
+const revealActive = (strip: HTMLElement) => {
+  const active = strip.querySelector(ACTIVE);
+  if (!active || strip.offsetWidth === 0) return;
+  const box = strip.getBoundingClientRect();
+  const tab = active.getBoundingClientRect();
+  const margin = FADE_REM * parseFloat(getComputedStyle(document.documentElement).fontSize);
+  // The rects are scaled in a dialog that is still opening, `scrollLeft` is not.
+  const scale = box.width / strip.offsetWidth;
+  const past = (tab.right - box.right) / scale + margin;
+  const short = (tab.left - box.left) / scale - margin;
+  // A tab wider than the strip keeps its left edge.
+  if (short < 0) strip.scrollLeft += short;
+  else if (past > 0) strip.scrollLeft += Math.min(past, short);
+};
+
 // The horizontal list scrolls instead of overflowing the page: the scrollbar is hidden, the active
-// tab is brought into view when it changes, and an edge fades only on the side with more tabs.
+// tab is in view from the start and brought back into it when it changes, and an edge fades only on
+// the side with more tabs.
 const ScrollStrip = ({ children }: { children: ReactNode }) => {
   const { value } = useTabs();
   const ref = useRef<HTMLDivElement>(null);
   const fade = useScrollFade(ref);
-  // Not on mount: scrolling the first tab into view could scroll the page to it.
+  // Where the strip was last put, to tell it from where the reader has scrolled it since.
+  const placed = useRef(0);
+  // Before the paint, so the strip never shows anywhere else and the fade is measured where it is.
+  // Again when the tabs or the strip change size (a web font, the text size, a turned phone).
+  useLayoutEffect(() => {
+    const strip = ref.current;
+    if (!strip) return;
+    const reveal = () => {
+      revealActive(strip);
+      placed.current = strip.scrollLeft;
+    };
+    reveal();
+    return observeContent(strip, undefined, () => {
+      // A strip with less left to scroll is moved back by the browser, not by the reader.
+      const left = Math.min(Math.abs(placed.current), strip.scrollWidth - strip.clientWidth);
+      if (Math.abs(Math.abs(strip.scrollLeft) - left) < 1) reveal();
+    });
+  }, []);
+  // Not on mount, for the reason `revealActive` gives.
   const shown = useRef(value);
   useEffect(() => {
     if (shown.current === value) return;
     shown.current = value;
     ref.current?.querySelector(ACTIVE)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    placed.current = ref.current?.scrollLeft ?? 0;
   }, [value]);
   return (
     <div

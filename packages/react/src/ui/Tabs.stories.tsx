@@ -26,6 +26,7 @@ import {
   keyToEnd,
   keyToStart,
   mobileViewport,
+  startOffset,
 } from '../storybook-helpers';
 import { SectionCard } from '../templates/SectionCard';
 import { indicatorGap, indicatorOf, isSliding, tokenMs, transitionMs } from '../storybook-motion';
@@ -2146,5 +2147,162 @@ export const VerticalLinksChecks: Story = {
       page.getBoundingClientRect().height,
       0
     );
+  },
+};
+
+// ── The active tab on the first paint ────────────────────────────────────────
+
+/** Opened on `section`, below a screen of content and inside a box that scrolls too. */
+const OpenedOn = ({ section, dir }: { section: string; dir?: 'rtl' }) => (
+  <div dir={dir} data-testid="scroller" className="h-[150vh] overflow-y-auto">
+    <div className="h-[200vh]" />
+    <Tabs defaultValue={section}>
+      <Tabs.List>
+        {SECTIONS.map((name) => (
+          <Tabs.Trigger key={name} value={name}>
+            {name}
+          </Tabs.Trigger>
+        ))}
+      </Tabs.List>
+    </Tabs>
+  </div>
+);
+
+// Only the strip has moved: the tab is inside it, and neither the page nor the box around it has
+// scrolled down to it.
+const expectOpenedInView = async (
+  canvas: Parameters<NonNullable<Story['play']>>[0]['canvas'],
+  active: HTMLElement
+) => {
+  const strip = active.closest<HTMLElement>('[role="tablist"]')!.parentElement!;
+  await expect(strip.scrollWidth).toBeGreaterThan(strip.clientWidth);
+  await expect(startOffset(active, strip)).toBeGreaterThanOrEqual(-1);
+  await expect(endOffset(active, strip)).toBeGreaterThanOrEqual(-1);
+  await expect(window.scrollY).toBe(0);
+  await expect(canvas.getByTestId('scroller').scrollTop).toBe(0);
+  return strip;
+};
+
+const fadedEdges = (strip: HTMLElement) => {
+  const mask = strip.style.maskImage;
+  return {
+    start: /^linear-gradient\(to (right|left), (transparent|rgba\(0, 0, 0, 0\))/.test(mask),
+    end: /(transparent|rgba\(0, 0, 0, 0\))\)$/.test(mask),
+  };
+};
+
+export const OpensOnTheLastTabChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  render: () => <OpenedOn section="Billing" />,
+  play: async ({ canvas }) => {
+    const strip = await expectOpenedInView(canvas, canvas.getByRole('tab', { name: 'Billing' }));
+    await waitFor(() => expect(fadedEdges(strip)).toEqual({ start: true, end: false }));
+  },
+};
+
+/** A tab in the middle of the row is not left under the fade of an edge. */
+export const OpensOnAMiddleTabClearOfTheFadeChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  render: () => <OpenedOn section="Alerts" />,
+  play: async ({ canvas }) => {
+    const tab = canvas.getByRole('tab', { name: 'Alerts' });
+    const strip = await expectOpenedInView(canvas, tab);
+    await expect(startOffset(tab, strip)).toBeGreaterThanOrEqual(23);
+    await expect(endOffset(tab, strip)).toBeGreaterThanOrEqual(23);
+  },
+};
+
+export const OpensOnTheFirstTabUnmovedChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  render: () => <OpenedOn section="Overview" />,
+  play: async ({ canvas }) => {
+    const tab = canvas.getByRole('tab', { name: 'Overview' });
+    const strip = await expectOpenedInView(canvas, tab);
+    await expect(strip.scrollLeft).toBe(0);
+  },
+};
+
+export const OpensOnTheLastTabRightToLeftChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  render: () => <OpenedOn section="Billing" dir="rtl" />,
+  play: async ({ canvas }) => {
+    const strip = await expectOpenedInView(canvas, canvas.getByRole('tab', { name: 'Billing' }));
+    await waitFor(() => expect(fadedEdges(strip)).toEqual({ start: true, end: false }));
+  },
+};
+
+export const OpensOnTheLastLinkChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  render: () => (
+    <div data-testid="scroller" className="h-[150vh] overflow-y-auto">
+      <div className="h-[200vh]" />
+      <LinkProvider component={InertLink}>
+        <Tabs value="Billing">
+          <Tabs.List>
+            {SECTIONS.map((name) => (
+              <Tabs.Trigger key={name} value={name} href={`/${name.toLowerCase()}`}>
+                {name}
+              </Tabs.Trigger>
+            ))}
+          </Tabs.List>
+        </Tabs>
+      </LinkProvider>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const last = canvas.getByRole('link', { name: 'Billing' });
+    const strip = canvas.getByRole('navigation').firstElementChild as HTMLElement;
+    await expect(strip.scrollWidth).toBeGreaterThan(strip.clientWidth);
+    await expect(startOffset(last, strip)).toBeGreaterThanOrEqual(-1);
+    await expect(endOffset(last, strip)).toBeGreaterThanOrEqual(-1);
+    await expect(window.scrollY).toBe(0);
+    await expect(canvas.getByTestId('scroller').scrollTop).toBe(0);
+  },
+};
+
+// A resize is told to its observers before the next paint: two frames on, it has been handled.
+const afterResize = () =>
+  new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+/** The tabs widen after the first paint, as under a web font that loads or a larger text size. */
+export const StaysInViewWhenTheTabsWidenChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  render: () => <OpenedOn section="Billing" />,
+  play: async ({ canvas }) => {
+    const tab = canvas.getByRole('tab', { name: 'Billing' });
+    const strip = await expectOpenedInView(canvas, tab);
+    await afterResize();
+    strip.style.letterSpacing = '0.2em';
+    await waitFor(() => expect(endOffset(tab, strip)).toBeGreaterThanOrEqual(-1));
+    // A strip wide enough for every tab has nothing to scroll: narrow again, the tab is back.
+    const scroller = canvas.getByTestId('scroller');
+    scroller.style.width = '100rem';
+    await waitFor(() => expect(strip.scrollLeft).toBe(0));
+    await afterResize();
+    scroller.style.width = '';
+    await waitFor(() => expect(endOffset(tab, strip)).toBeGreaterThanOrEqual(-1));
+    await expect(window.scrollY).toBe(0);
+    await expect(scroller.scrollTop).toBe(0);
+  },
+};
+
+/** A strip the reader has scrolled is left where it is when the tabs change size. */
+export const LeavesAScrolledStripAloneChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: mobileViewport,
+  render: () => <OpenedOn section="Billing" />,
+  play: async ({ canvas }) => {
+    const strip = await expectOpenedInView(canvas, canvas.getByRole('tab', { name: 'Billing' }));
+    await afterResize();
+    strip.scrollLeft = 0;
+    strip.style.letterSpacing = '0.2em';
+    await afterResize();
+    await expect(strip.scrollLeft).toBe(0);
   },
 };
