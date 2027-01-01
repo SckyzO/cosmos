@@ -5,6 +5,7 @@ import {
   endOffset,
   expectReadsLeftToRight,
   inDirection,
+  mobileViewport,
   portalDocsParams,
   startOffset,
 } from '../storybook-helpers';
@@ -533,5 +534,40 @@ export const ReturnFocusChecks: Story = {
     await within(document.body).findByRole('alertdialog');
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(canvas.getByRole('button', { name: 'Fallback' })).toHaveFocus());
+  },
+};
+
+/** Three choices too wide for a phone at the largest text size take a second line. */
+export const FooterWrapsOnANarrowScreenChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: { ...mobileViewport, textSize: 'xl' },
+  args: {
+    open: true,
+    onClose: () => {},
+    onDiscard: () => {},
+    onSave: () => {},
+    labels: { stay: 'Keep editing', discard: 'Discard changes', save: 'Save as a draft' },
+  },
+  play: async () => {
+    const dialog = await within(document.body).findByRole('alertdialog');
+    const buttons = ['Keep editing', 'Discard changes', 'Save as a draft'].map((name) =>
+      within(dialog).getByRole('button', { name })
+    );
+    await waitFor(() => {
+      for (const button of buttons) {
+        expect(startOffset(button, dialog)).toBeGreaterThanOrEqual(0);
+        expect(endOffset(button, dialog)).toBeGreaterThanOrEqual(0);
+      }
+    });
+    // The order of the Tab key is the order they read in: line by line, start to end.
+    const read = [...buttons].sort(
+      (a, b) =>
+        a.getBoundingClientRect().top - b.getBoundingClientRect().top ||
+        startOffset(a, dialog) - startOffset(b, dialog)
+    );
+    await expect(read).toEqual(buttons);
+    await expect(buttons[2].getBoundingClientRect().top).toBeGreaterThan(
+      buttons[0].getBoundingClientRect().top
+    );
   },
 };

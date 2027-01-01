@@ -174,7 +174,7 @@ const ConfirmationContent = ({
         />
       </div>
 
-      <div className="flex flex-nowrap items-center justify-end gap-2 border-t border-gray-100 px-6 py-4 dark:border-gray-800">
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-gray-100 px-6 py-4 dark:border-gray-800">
         <Button variant="secondary" onClick={() => onClose()} className="shrink-0">
           {labels.stay}
         </Button>
