@@ -3,6 +3,7 @@ import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react';
 import type { ComponentPropsWithRef, ComponentType, ReactNode } from 'react';
 import { useLabels } from '../labels/labelsContext';
 import { Badge } from './Badge';
+import { dataAttributesOf } from './dataAttributes';
 import type { Intent } from './intent';
 import { NOTIFICATION_ROW_LABELS, type NotificationRowLabels } from './labels';
 
@@ -60,6 +61,14 @@ export type NotificationRowProps = ComponentPropsWithRef<'button'> & {
   time?: ReactNode;
   /** Not read yet: a dot before the title and a tinted row. Default false. */
   unread?: boolean;
+  /**
+   * Whether the row opens something. Pass `false` for a notification with nothing to open ("The
+   * service answers again"): the row is then a `<div>`, with no tab stop and no hover, and not a
+   * button a screen reader announces. Its `actions` still work. `onClick` and `ref` are not used
+   * then; of the other props of the button, `id`, `style` and the `data-*` attributes go on the
+   * row. Default `true`.
+   */
+  interactive?: boolean;
   /** Badge label at the end of the row. If omitted, derived from `intent` (`labels`: CRIT/WARN/INFO/OK). */
   badgeLabel?: string;
   /** The texts it writes, over `LabelsProvider`'s `notificationRow` and the English defaults. */
@@ -77,7 +86,8 @@ export type NotificationRowProps = ComponentPropsWithRef<'button'> & {
 
 /**
  * One notification, as a full-width button: a chip with its icon, the title, subtitle, caption
- * and time, and a badge. `NotificationsPanel.Item` is this row plus closing the panel; on a
+ * and time, and a badge. With `interactive={false}` it is a plain row, for a notification with
+ * nothing to open. `NotificationsPanel.Item` is this row plus closing the panel; on a
  * notifications page, put it in your own list (`<ul>` and `<li>`) with the filters and paging
  * that page has.
  */
@@ -89,6 +99,7 @@ export function NotificationRow({
   caption,
   time,
   unread = false,
+  interactive = true,
   badgeLabel,
   actions,
   labels: ownLabels,
@@ -100,19 +111,16 @@ export function NotificationRow({
   const meta = INTENT_META[intent];
   const Icon = icon ?? meta.icon;
   // The tint and the hover belong to the row, so that with `actions` they cover the actions too.
-  const tint = unread
-    ? 'bg-brand-50/60 hover:bg-brand-50 dark:bg-brand-500/10 dark:hover:bg-brand-500/15'
-    : 'hover:bg-gray-50 dark:hover:bg-white/5';
-  const renderButton = (buttonClass: string) => (
-    <button
-      ref={ref}
-      type="button"
-      className={clsx(
-        'focus-visible:focus-indicator py-row-12 flex items-start gap-3 text-start focus-visible:ring-inset',
-        buttonClass
-      )}
-      {...rest}
-    >
+  // A row with nothing to open answers no pointer.
+  const tint = clsx(
+    unread && 'bg-brand-50/60 dark:bg-brand-500/10',
+    interactive &&
+      (unread
+        ? 'hover:bg-brand-50 dark:hover:bg-brand-500/15'
+        : 'hover:bg-gray-50 dark:hover:bg-white/5')
+  );
+  const content = (
+    <>
       <div
         aria-hidden
         className={clsx(
@@ -153,14 +161,31 @@ export function NotificationRow({
       <Badge appearance="solid" intent={intent} size="sm" className="mt-0.5 shrink-0">
         {badgeLabel ?? labels[BADGE_LABEL[intent]]}
       </Badge>
-    </button>
+    </>
   );
+  const renderMain = (place: string) => {
+    const mainClass = clsx('py-row-12 flex items-start gap-3 text-start', place);
+    return interactive ? (
+      <button
+        ref={ref}
+        type="button"
+        className={clsx('focus-visible:focus-indicator focus-visible:ring-inset', mainClass)}
+        {...rest}
+      >
+        {content}
+      </button>
+    ) : (
+      <div id={rest.id} style={rest.style} {...dataAttributesOf(rest)} className={mainClass}>
+        {content}
+      </div>
+    );
+  };
 
-  if (!actions) return renderButton(clsx('w-full px-4 transition-colors', tint, className));
+  if (!actions) return renderMain(clsx('w-full px-4 transition-colors', tint, className));
 
   return (
     <div className={clsx('flex transition-colors', tint, className)}>
-      {renderButton('min-w-0 flex-1 ps-4 pe-2')}
+      {renderMain('min-w-0 flex-1 ps-4 pe-2')}
       {/*
         The actions sit on the badge's line, not on the middle of the row: the same top padding as
         the button, then a box as tall as the badge (its text line and its 2px of padding), which

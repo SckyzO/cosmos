@@ -19,6 +19,7 @@ import {
   type NotificationRowProps,
 } from './NotificationRow';
 import { useControllableState } from '../hooks/useControllableState';
+import { useScrollTabStop } from '../hooks/useScrollTabStop';
 import { useLabels } from '../labels/labelsContext';
 import { NOTIFICATIONS_PANEL_LABELS, type NotificationsPanelLabels } from './labels';
 
@@ -342,17 +343,24 @@ const NotificationsPanelList = ({
   maxHeight = 'max-h-96',
   className,
   children,
-}: NotificationsPanelListProps) => (
-  <div
-    className={clsx(
-      'divide-y divide-gray-100 overflow-y-auto dark:divide-gray-800',
-      maxHeight,
-      className
-    )}
-  >
-    {children}
-  </div>
-);
+}: NotificationsPanelListProps) => {
+  const ref = useRef<HTMLDivElement>(null);
+  // Rows with nothing to open hold no button: the list is then what the keyboard scrolls.
+  const tabStop = useScrollTabStop(ref);
+  return (
+    <div
+      ref={ref}
+      tabIndex={tabStop ? 0 : undefined}
+      className={clsx(
+        'focus-visible:focus-indicator divide-y divide-gray-100 overflow-y-auto focus-visible:ring-inset dark:divide-gray-800',
+        maxHeight,
+        className
+      )}
+    >
+      {children}
+    </div>
+  );
+};
 
 // ── Item ─────────────────────────────────────────────────────────────────────
 
@@ -363,7 +371,8 @@ export type NotificationsPanelItemProps = NotificationRowProps & {
 
 /**
  * A `NotificationRow` in the panel: it closes the panel when its button is clicked (`closeOnClick`),
- * and nothing else. Its `actions` do not close it.
+ * and nothing else. Its `actions` do not close it, and a row with `interactive={false}` has no
+ * button to click.
  */
 function NotificationsPanelItem({
   closeOnClick = true,

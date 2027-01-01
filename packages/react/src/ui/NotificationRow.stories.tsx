@@ -265,6 +265,114 @@ export const ActionsAreNeutralAtRest: Story = {
   },
 };
 
+/**
+ * `interactive={false}` is for a notification with nothing to open: a plain row, with no tab stop
+ * and no hover, that is not announced as a button. Its `actions` still work.
+ */
+export const NothingToOpen: Story = {
+  render: () => (
+    <Frame>
+      <div className="divide-y divide-[var(--color-border)]">
+        <NotificationRow
+          intent="danger"
+          title="Deploy of api-gateway failed"
+          subtitle="production · build 4821"
+          time="2 min ago"
+          unread
+        />
+        <NotificationRow
+          interactive={false}
+          intent="success"
+          title="The service answers again"
+          subtitle="api-gateway · down for 4 min"
+          time="1 min ago"
+          unread
+        />
+        <NotificationRow
+          interactive={false}
+          intent="info"
+          title="The export is done"
+          time="1 h ago"
+          actions={actionButtons('The export is done', false)}
+        />
+      </div>
+    </Frame>
+  ),
+};
+
+const opened = fn();
+const marked = fn();
+
+/** Both kinds of rows, in both directions: Tab stops on the row that opens and on the actions. */
+export const NothingToOpenChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () =>
+    bothDirections(() => (
+      <Frame>
+        <NotificationRow intent="danger" title="Deploy failed" unread onClick={opened} />
+        <NotificationRow
+          interactive={false}
+          intent="success"
+          title="Service back"
+          unread
+          onClick={opened}
+          data-testid="plain"
+        />
+        <NotificationRow
+          interactive={false}
+          intent="info"
+          title="Export done"
+          data-testid="plain-with-actions"
+          actions={
+            <IconButton aria-label="Mark as read: Export done" onClick={() => marked()}>
+              <MailOpen aria-hidden />
+            </IconButton>
+          }
+        />
+      </Frame>
+    )),
+  play: async ({ canvasElement }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      opened.mockClear();
+      marked.mockClear();
+      const box = within(directionBox(canvasElement, dir));
+      const row = box.getByRole('button', { name: /^Unread: Deploy failed/ });
+      const plain = box.getByTestId('plain');
+      const withActions = box.getByTestId('plain-with-actions');
+      const mark = box.getByRole('button', { name: 'Mark as read: Export done' });
+
+      // Two buttons in the three rows: the one that opens something, and the action.
+      await expect(box.getAllByRole('button')).toEqual([row, mark]);
+      for (const element of [plain, withActions]) {
+        await expect(element.tagName).toBe('DIV');
+        await expect(element).not.toHaveAttribute('tabindex');
+        await expect(element).not.toHaveAttribute('role');
+        // The tint stays with `unread`; nothing answers the pointer.
+        await expect(element.className).not.toMatch(/hover:/);
+        await expect(element.parentElement!.className).not.toMatch(/hover:/);
+      }
+      await expect(plain).toHaveClass('dark:bg-brand-500/10');
+      await expect(plain).toHaveTextContent('Unread: Service back');
+      await userEvent.click(plain);
+      await expect(opened).not.toHaveBeenCalled();
+
+      // The same box as a row that is a button, its icon and its badge at the same place.
+      await expect(plain.getBoundingClientRect().height).toBe(row.getBoundingClientRect().height);
+      const chip = (root: Element) => root.querySelector('div.rounded-full')!;
+      expect(startOffset(chip(plain), plain), dir).toBe(startOffset(chip(row), row));
+
+      // Keyboard: from the row that opens straight to the action of the last one.
+      row.focus();
+      await userEvent.tab();
+      await expect(mark).toHaveFocus();
+      await userEvent.keyboard('{Enter}');
+      await expect(marked).toHaveBeenCalledOnce();
+      await userEvent.click(row);
+      await expect(opened).toHaveBeenCalledOnce();
+    }
+  },
+};
+
 /** Without `actions` the row is the button itself, with nothing around it. */
 export const WithoutActionsIsTheButton: Story = {
   ...Default,

@@ -15,6 +15,7 @@ import { clsx } from 'clsx';
 import { exitAnimations } from '../hooks/exitAnimations';
 import { useControllableState } from '../hooks/useControllableState';
 import { useMediaQuery } from '../hooks/useMediaQuery';
+import { useScrollTabStop } from '../hooks/useScrollTabStop';
 import { mergeRefs } from '../ui/mergeRefs';
 
 export type SplitViewBreakpoint = 'md' | 'lg' | 'xl';
@@ -123,16 +124,6 @@ const MOVING_CLASS: Record<SplitViewBreakpoint, { over: string; enter: string; l
     leave: 'max-xl:translate-x-full max-xl:rtl:-translate-x-full',
   },
 };
-
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
-
-/**
- * Whether the pane scrolls and holds nothing a keyboard can reach: it then takes the tab stop
- * itself, or its content could not be scrolled without a mouse.
- */
-const needsTabStop = (pane: HTMLElement) =>
-  pane.scrollHeight > pane.clientHeight && !pane.querySelector(FOCUSABLE);
 
 const Root = ({
   children,
@@ -250,22 +241,7 @@ const Pane = ({ id, label, width, children, className, ref }: SplitViewPaneProps
   const leaving = role === 'beneath' || role === 'leaves';
 
   const element = useRef<HTMLElement | null>(null);
-  const [tabStop, setTabStop] = useState(false);
-  useEffect(() => {
-    const pane = element.current;
-    if (!pane) return;
-    const update = () => setTabStop(needsTabStop(pane));
-    update();
-    // The pane resizes with the window, its content grows and gains or loses buttons.
-    const resize = new ResizeObserver(update);
-    resize.observe(pane);
-    const mutation = new MutationObserver(update);
-    mutation.observe(pane, { childList: true, subtree: true, attributes: true });
-    return () => {
-      resize.disconnect();
-      mutation.disconnect();
-    };
-  }, []);
+  const tabStop = useScrollTabStop(element);
 
   return (
     <section
