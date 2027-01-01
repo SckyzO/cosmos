@@ -5,6 +5,25 @@ All notable changes to `@sckyzo/cosmos-react` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.25.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.24.0...@sckyzo/cosmos-react@0.25.0) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* **react:** `CarouselRoot` and `StepperRoot` are no longer exported. Use `Carousel` and `Stepper`, which take the same props.
+
+### Bug Fixes
+
+* **react:** draw the DataTable tab counts with the Tabs badge ([6cb6067](https://github.com/SckyzO/cosmos/commit/6cb60678a4f105d22945ec8277bd092d518edf66))
+* **react:** make the idle tab count stand out in dark themes ([bc0d847](https://github.com/SckyzO/cosmos/commit/bc0d8479633dd697036f8e56a90b8f12042f48f3))
+* **react:** render a page with an open overlay on a server ([3cc04f2](https://github.com/SckyzO/cosmos/commit/3cc04f2a22489a99ae1beb04f6b895bbd66cc544))
+* **react:** show no chip for a DataTable filter with no value ([f1ed076](https://github.com/SckyzO/cosmos/commit/f1ed07684301d2399d41ae149cee5abfd5d76a0f))
+
+
+### Code Refactoring
+
+* **react:** keep the roots of Carousel and Stepper private ([5297992](https://github.com/SckyzO/cosmos/commit/5297992198e5dd1753e4dc064a5df4d5c6514042))
+
 ## [0.24.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.23.0...@sckyzo/cosmos-react@0.24.0) (2027-01-01)
 
 
