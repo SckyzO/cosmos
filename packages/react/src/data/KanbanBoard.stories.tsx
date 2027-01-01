@@ -331,6 +331,78 @@ export const WithDetailDrawer: Story = {
 };
 
 /**
+ * `movable={false}` shows the same board for an app whose workflow sets the column of a card: no
+ * grip and no actions menu, and the cards still open.
+ */
+export const WithoutMoves: Story = {
+  ...WithDetailDrawer,
+  args: { defaultValue: sprint(), movable: false },
+};
+
+export const WithoutMovesChecks: Story = {
+  ...WithoutMoves,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas, userEvent }) => {
+    const item = canvas.getByRole('button', { name: TITLES.billing });
+    const card = item.closest('li');
+    if (!card) throw new Error('Missing card');
+    expect(within(card).getAllByRole('button')).toEqual([item]);
+    item.focus();
+    await userEvent.keyboard('{Enter}');
+    const dialog = await within(document.body).findByRole('dialog', { name: TITLES.billing });
+    expect(dialog).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(item).toHaveFocus());
+  },
+};
+
+/** With nothing to press in it, a board that scrolls takes the focus itself. */
+export const WithoutMovesScrollsFromTheKeyboard: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { defaultValue: sprint(), movable: false },
+  decorators: [
+    (Board) => (
+      <div style={{ width: 375 }}>
+        <Board />
+      </div>
+    ),
+  ],
+  play: async ({ canvas, userEvent }) => {
+    expect(canvas.queryAllByRole('button')).toEqual([]);
+    const scroller = canvas.getByRole('region', { name: 'To do' }).parentElement as HTMLElement;
+    expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+    await userEvent.tab();
+    expect(scroller).toHaveFocus();
+    await expectFocusRing(scroller, { inset: true });
+  },
+};
+
+const approve = fn();
+
+/** Only the moves go: the "Add card" button and the controls of a custom card stay. */
+export const WithoutMovesKeepsTheOtherActions: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    defaultValue: sprint(),
+    movable: false,
+    onAddCard: fn(),
+    renderCard: (card) => (
+      <button type="button" onClick={() => approve(card.id)}>
+        Approve {card.title}
+      </button>
+    ),
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    expect(canvas.queryAllByRole('button', { name: /^(Move card|Card actions)/ })).toEqual([]);
+    const todo = within(canvas.getByRole('region', { name: 'To do' }));
+    await userEvent.click(todo.getByRole('button', { name: `Approve ${TITLES.billing}` }));
+    expect(approve).toHaveBeenCalledOnce();
+    await userEvent.click(todo.getByRole('button', { name: /^Add card/ }));
+    expect(args.onAddCard).toHaveBeenCalledWith('todo');
+  },
+};
+
+/**
  * Below `sm` the board scrolls sideways in its own container: one column wide, the next one
  * peeking, snapping on touch. A card still drags to the next column.
  */

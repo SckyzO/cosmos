@@ -447,6 +447,7 @@ list by status. Drag a card by its grip with a pointer or a finger; or, from the
 focus the grip, press Space or Enter to pick the card up, the arrow keys to move it, Space or
 Enter to drop it and Escape to put it back. Every card also has an actions menu with
 "Move to" the other columns and "Move up / Move down", so the board works without dragging.
+`movable={false}` takes both away, for a board whose columns your app's workflow sets.
 
 The board owns no data: `onChange` carries the board to move to and `onCardMove` the move, and
 the host saves it. Below `sm` the columns scroll sideways, one column wide with the next one
@@ -462,11 +463,12 @@ import { KanbanBoard } from '@sckyzo/cosmos-react';
 | --- | --- | --- | --- |
 | `value` | `KanbanColumn[]` | – | The board, controlled. Only `undefined` means uncontrolled. |
 | `defaultValue` | `KanbanColumn[]` | `[]` | The board to start from while uncontrolled. |
+| `movable` | `boolean` | `true` | Lets the cards move, by their grip and from their actions menu. Pass `false` when your app's workflow sets the column of each card: the grip and the menu are gone, while `onCardOpen`, `onAddCard` and `renderCard` still work. |
 | `onChange` | `(columns: KanbanColumn[]) => void` | – | Called with the board to move to, once a card is dropped or moved from its menu. A controlled board shows the move once the host passes the new `value` back; until then the card goes back to its place. |
 | `onCardMove` | `(move: KanbanMove) => void` | – | Called after `onChange`, in both modes, with what changed: a server needs the move and not the whole board. Not called when a card is dropped where it was. |
 | `onCardOpen` | `(card: KanbanCard, columnId: string) => void` | – | Makes the card's title a button that covers the whole card (not the grip and the actions menu), calling this. Without it the card is not interactive. Ignored with `renderCard`, whose content is yours. |
 | `onAddCard` | `(columnId: string) => void` | – | Adds an "Add card" button at the foot of each column. The host owns the form. |
-| `renderCard` | `(card: KanbanCard, columnId: string) => ReactNode` | – | Replaces what is inside the card: the title, description, `badges` and `footer`. The board keeps the card's frame, its grip and its actions menu, so a custom card still moves. |
+| `renderCard` | `(card: KanbanCard, columnId: string) => ReactNode` | – | Replaces what is inside the card: the title, description, `badges` and `footer`. The board keeps the card's frame, its grip and its actions menu, so a custom card still moves (unless `movable` is `false`). |
 | `loading` | `boolean` | `false` | Shows skeleton columns, as many as `value` has (three when it has none), and sets `aria-busy`. |
 | `ariaLabel` | `string` | `labels.board`\* | Names the board for assistive technology. Default `labels.board`, `Kanban board`. |
 | `labels` | `Partial<KanbanBoardLabels>` | – | The texts it writes (the names of the grip and the menu of a card, what a screen reader is told while a card moves, the empty column and the add button), over `LabelsProvider`'s `kanbanBoard` and the English defaults. |

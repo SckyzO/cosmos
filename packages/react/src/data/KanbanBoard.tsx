@@ -22,6 +22,7 @@ import { Sk } from '../feedback/Skeleton';
 import { useAfterSkeleton } from '../feedback/useAfterSkeleton';
 import { useControllableState } from '../hooks/useControllableState';
 import { useLabels } from '../labels/labelsContext';
+import { useOverflows } from '../hooks/useOverflows';
 import { useScrollFade } from '../hooks/useScrollFade';
 import type { Intent } from '../ui/intent';
 import { Menu } from '../ui/Menu';
@@ -53,6 +54,12 @@ export type KanbanBoardProps = {
   /** The board to start from while uncontrolled. */
   defaultValue?: KanbanColumn[];
   /**
+   * Lets the cards move, by their grip and from their actions menu. Pass `false` when your app's
+   * workflow sets the column of each card: the grip and the menu are gone, while `onCardOpen`,
+   * `onAddCard` and `renderCard` still work.
+   */
+  movable?: boolean;
+  /**
    * Called with the board to move to, once a card is dropped or moved from its menu. A controlled
    * board shows the move once the host passes the new `value` back; until then the card goes
    * back to its place.
@@ -73,7 +80,8 @@ export type KanbanBoardProps = {
   onAddCard?: (columnId: string) => void;
   /**
    * Replaces what is inside the card: the title, description, `badges` and `footer`. The board
-   * keeps the card's frame, its grip and its actions menu, so a custom card still moves.
+   * keeps the card's frame, its grip and its actions menu, so a custom card still moves (unless
+   * `movable` is `false`).
    */
   renderCard?: (card: KanbanCard, columnId: string) => ReactNode;
   /** Shows skeleton columns, as many as `value` has (three when it has none), and sets `aria-busy`. */
@@ -361,16 +369,36 @@ type LaneProps = Omit<SortableCardProps, 'card' | 'index' | 'columnId'> & {
   onAddCard?: (columnId: string) => void;
 };
 
-const Lane = ({ column, columns, onMove, onOpen, renderCard, onAddCard, labels }: LaneProps) => {
-  const headingId = useId();
+const DroppableLane = (props: LaneProps) => {
   // The whole lane takes a drop, so an empty one, or the space under the last card, does too.
   // Its cards win where they overlap it.
   const { ref, isDropTarget } = useDroppable({
-    id: columnKey(column.id),
+    id: columnKey(props.column.id),
     type: 'column',
     accept: 'card',
     collisionPriority: CollisionPriority.Low,
   });
+  return <Lane {...props} ref={ref} isDropTarget={isDropTarget} />;
+};
+
+type LaneFrameProps = Omit<LaneProps, 'onMove'> & {
+  onMove?: LaneProps['onMove'];
+  ref?: Ref<HTMLElement>;
+  isDropTarget?: boolean;
+};
+
+const Lane = ({
+  column,
+  columns,
+  onMove,
+  onOpen,
+  renderCard,
+  onAddCard,
+  labels,
+  ref,
+  isDropTarget,
+}: LaneFrameProps) => {
+  const headingId = useId();
   return (
     <section
       ref={ref}
@@ -400,19 +428,23 @@ const Lane = ({ column, columns, onMove, onOpen, renderCard, onAddCard, labels }
       </div>
       {column.cards.length > 0 ? (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
-          {column.cards.map((card, index) => (
-            <SortableCard
-              key={card.id}
-              card={card}
-              columnId={column.id}
-              index={index}
-              columns={columns}
-              onMove={onMove}
-              onOpen={onOpen}
-              renderCard={renderCard}
-              labels={labels}
-            />
-          ))}
+          {column.cards.map((card, index) => {
+            const content = { card, columnId: column.id, onOpen, renderCard };
+            return onMove ? (
+              <SortableCard
+                key={card.id}
+                {...content}
+                index={index}
+                columns={columns}
+                onMove={onMove}
+                labels={labels}
+              />
+            ) : (
+              <li key={card.id} className="m-0 list-none p-0">
+                <CardFrame {...content} state="idle" grip={null} actions={null} />
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <div className="rounded-xl border border-dashed border-gray-300 px-3 py-6 text-center text-sm text-gray-600 dark:border-gray-600 dark:text-gray-400">
@@ -442,15 +474,27 @@ const Lane = ({ column, columns, onMove, onOpen, renderCard, onAddCard, labels }
 const SKELETON_CARDS = [3, 2, 4];
 
 // The row of lanes, in its own element so that it scrolls sideways, fades where there is more, and
-// snaps one lane at a time on a narrow screen.
-const Scroller = ({ snap, children }: { snap: boolean; children: ReactNode }) => {
+// snaps one lane at a time on a narrow screen. `focusable` for cards that may hold no control: the
+// row takes the keyboard focus while it scrolls, or the arrow keys could not reach its end.
+const Scroller = ({
+  snap,
+  focusable = false,
+  children,
+}: {
+  snap: boolean;
+  focusable?: boolean;
+  children: ReactNode;
+}) => {
   const ref = useRef<HTMLDivElement>(null);
   const fade = useScrollFade(ref);
+  const scrolls = useOverflows(ref);
   return (
     <div
       ref={ref}
+      tabIndex={focusable && scrolls ? 0 : undefined}
       style={fade}
       className={clsx(
+        'focus-visible:focus-indicator focus-visible:ring-inset',
         // `relative`: the screen-reader-only text inside is absolutely positioned, and with no
         // positioned ancestor in here it would escape the scroll and widen the page.
         'relative flex items-start gap-4 overflow-x-auto pb-2',
@@ -494,6 +538,7 @@ const BoardSkeleton = ({ lanes }: { lanes: number }) => (
  * focus the grip, press Space or Enter to pick the card up, the arrow keys to move it, Space or
  * Enter to drop it and Escape to put it back. Every card also has an actions menu with
  * "Move to" the other columns and "Move up / Move down", so the board works without dragging.
+ * `movable={false}` takes both away, for a board whose columns your app's workflow sets.
  *
  * The board owns no data: `onChange` carries the board to move to and `onCardMove` the move, and
  * the host saves it. Below `sm` the columns scroll sideways, one column wide with the next one
@@ -502,6 +547,7 @@ const BoardSkeleton = ({ lanes }: { lanes: number }) => (
 export const KanbanBoard = ({
   value,
   defaultValue = NO_COLUMNS,
+  movable = true,
   onChange,
   onCardMove,
   onCardOpen,
@@ -521,6 +567,60 @@ export const KanbanBoard = ({
     onChange,
     name: 'KanbanBoard.value',
   });
+  const rootRef = useRef<HTMLDivElement>(null);
+  const arrival = useAfterSkeleton(loading);
+
+  if (loading) {
+    return (
+      <div ref={ref} role="group" aria-label={ariaLabel} aria-busy="true" className={className}>
+        <BoardSkeleton lanes={columns.length || SKELETON_COLUMNS} />
+      </div>
+    );
+  }
+
+  const content = { columns, labels, onOpen: onCardOpen, onAddCard, renderCard };
+  return (
+    <div
+      ref={mergeRefs(ref, rootRef)}
+      role="group"
+      aria-label={ariaLabel}
+      className={clsx('max-w-full', arrival.className, className)}
+      onAnimationEnd={arrival.onAnimationEnd}
+    >
+      {movable ? (
+        <MovableLanes
+          {...content}
+          rootRef={rootRef}
+          setColumns={setColumns}
+          onCardMove={onCardMove}
+        />
+      ) : (
+        <Scroller snap focusable>
+          {columns.map((column) => (
+            <Lane key={column.id} column={column} {...content} />
+          ))}
+        </Scroller>
+      )}
+    </div>
+  );
+};
+
+type MovableLanesProps = Omit<LaneProps, 'column' | 'onMove'> & {
+  rootRef: React.RefObject<HTMLDivElement | null>;
+  setColumns: (columns: KanbanColumn[]) => void;
+  onCardMove?: KanbanBoardProps['onCardMove'];
+};
+
+const MovableLanes = ({
+  columns,
+  labels,
+  rootRef,
+  setColumns,
+  onCardMove,
+  onOpen,
+  onAddCard,
+  renderCard,
+}: MovableLanesProps) => {
   // The board as the drag shows it, until the card is dropped: the drop is what the host hears of.
   const [draft, setDraft] = useState<KanbanColumn[] | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -528,7 +628,6 @@ export const KanbanBoard = ({
   const [note, setNote] = useState('');
   const shown = draft ?? columns;
 
-  const rootRef = useRef<HTMLDivElement>(null);
   const pendingFocus = useRef<string | null>(null);
 
   // A holder that outlives the render, for what the drag library's callbacks read when they run.
@@ -564,17 +663,7 @@ export const KanbanBoard = ({
     rootRef.current
       ?.querySelector<HTMLElement>(`[data-kanban-actions="${CSS.escape(cardId)}"]`)
       ?.focus();
-  }, [columns]);
-
-  const arrival = useAfterSkeleton(loading);
-
-  if (loading) {
-    return (
-      <div ref={ref} role="group" aria-label={ariaLabel} aria-busy="true" className={className}>
-        <BoardSkeleton lanes={columns.length || SKELETON_COLUMNS} />
-      </div>
-    );
-  }
+  }, [columns, rootRef]);
 
   const lifted = (key: unknown) => {
     const found = findCard(shown, cardIdOf(key) ?? '');
@@ -582,13 +671,7 @@ export const KanbanBoard = ({
   };
 
   return (
-    <div
-      ref={mergeRefs(ref, rootRef)}
-      role="group"
-      aria-label={ariaLabel}
-      className={clsx('max-w-full', arrival.className, className)}
-      onAnimationEnd={arrival.onAnimationEnd}
-    >
+    <>
       <DragDropProvider
         plugins={plugins}
         onDragStart={(event) => {
@@ -626,12 +709,12 @@ export const KanbanBoard = ({
         {/* The snap would fight the auto-scroll of a drag. */}
         <Scroller snap={!dragging}>
           {shown.map((column) => (
-            <Lane
+            <DroppableLane
               key={column.id}
               column={column}
               columns={shown}
               onMove={moveFromMenu}
-              onOpen={onCardOpen}
+              onOpen={onOpen}
               renderCard={renderCard}
               onAddCard={onAddCard}
               labels={labels}
@@ -672,6 +755,6 @@ export const KanbanBoard = ({
       <div role="status" aria-live="polite" className="sr-only">
         {note}
       </div>
-    </div>
+    </>
   );
 };
