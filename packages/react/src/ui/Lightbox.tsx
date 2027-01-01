@@ -19,6 +19,7 @@ import { exitAnimations } from '../hooks/exitAnimations';
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 import { useControllableState } from '../hooks/useControllableState';
 import { useExitTransition } from '../hooks/useExitTransition';
+import { useIsClient } from '../hooks/useIsClient';
 import { useLabels } from '../labels/labelsContext';
 import { LIGHTBOX_LABELS, type LightboxLabels } from './labels';
 import { mergeRefs } from './mergeRefs';
@@ -559,7 +560,8 @@ export const Lightbox = ({
   });
   // The viewer stays on screen while it fades out, and renders nothing without a picture: a host
   // that empties `items` as it closes has nothing left to show.
-  const active = open && items.length > 0;
+  // The portal needs `document`: open from the first render of a server, it opens once hydrated.
+  const active = useIsClient() && open && items.length > 0;
   const exitRef = useRef<HTMLDivElement | null>(null);
   const present = useExitTransition(active, exitRef);
   if (!present || items.length === 0) return null;
