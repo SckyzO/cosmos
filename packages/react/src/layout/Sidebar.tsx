@@ -1199,6 +1199,8 @@ const SidebarSubMenu = ({
   const ownPage = href !== undefined || onClick !== undefined;
   const { text, py } = level(depth);
   const padding = nested ? 'px-2.5' : 'px-3';
+  // The accent fills the row: what is drawn on it is white.
+  const filled = active && ctx.activeStyle === 'solid';
   const tone = active
     ? ACTIVE_ROW[ctx.activeStyle]
     : inTrail
@@ -1234,7 +1236,8 @@ const SidebarSubMenu = ({
     <ChevronRight
       aria-hidden
       className={clsx(
-        'h-4 w-4 shrink-0 text-[var(--color-text-muted)] transition-transform duration-(--cosmos-motion-base) ease-(--cosmos-ease-in-out)',
+        'h-4 w-4 shrink-0 transition-transform duration-(--cosmos-motion-base) ease-(--cosmos-ease-in-out)',
+        !filled && 'text-[var(--color-text-muted)]',
         // Closed it points to the end of the line (turned around where that is the left); open it
         // points down in both directions.
         open ? 'rotate-90' : 'rtl:rotate-180'
@@ -1244,6 +1247,10 @@ const SidebarSubMenu = ({
 
   let trigger;
   if (ownPage) {
+    // The label and the chevron each draw their own ring over the row: inside, where it is filled.
+    const focusRing = filled
+      ? 'focus-visible:focus-indicator-on-accent focus-visible:ring-inset'
+      : 'focus-visible:focus-indicator';
     // The label opens the sub-menu's page and its list; picking it in the drawer closes the drawer.
     const go = () => {
       setOpen(true);
@@ -1251,7 +1258,8 @@ const SidebarSubMenu = ({
       if (ctx.inDrawer && shell) shell.setOpen(false);
     };
     const labelClass = clsx(
-      'focus-visible:focus-indicator flex min-w-0 flex-1 items-center gap-3 rounded-lg text-start',
+      focusRing,
+      'flex min-w-0 flex-1 items-center gap-3 rounded-lg text-start',
       py,
       padding
     );
@@ -1286,7 +1294,10 @@ const SidebarSubMenu = ({
           aria-expanded={open}
           aria-controls={listId}
           aria-label={ctx.labels.subMenu(label)}
-          className="focus-visible:focus-indicator me-1 flex size-7 shrink-0 items-center justify-center rounded-md hover:bg-black/5 dark:hover:bg-white/5"
+          className={clsx(
+            focusRing,
+            'me-1 flex size-7 shrink-0 items-center justify-center rounded-md hover:bg-black/5 dark:hover:bg-white/5'
+          )}
         >
           {chevron}
         </button>
