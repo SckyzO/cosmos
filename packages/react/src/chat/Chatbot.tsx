@@ -9,6 +9,7 @@ import { panelOrigin } from '../ui/panelOrigin';
 import { useControllableState } from '../hooks/useControllableState';
 import { useDocumentDirection } from '../hooks/direction';
 import { useExitTransition } from '../hooks/useExitTransition';
+import { useIsClient } from '../hooks/useIsClient';
 import { ChatComposer } from './ChatComposer';
 import { ChatMessage, type ChatMessageStatus } from './ChatMessage';
 import { ChatSuggestions } from './ChatSuggestions';
@@ -95,12 +96,15 @@ export const Chatbot = ({
   const labels = useLabels('chatbot', CHATBOT_LABELS, ownLabels);
   const title = ownTitle ?? labels.title;
   const userName = ownUserName ?? labels.you;
-  const [open, setOpen] = useControllableState({
+  const [openState, setOpen] = useControllableState({
     value: openProp,
     defaultValue: defaultOpen,
     onChange: onOpenChange,
     name: 'Chatbot.open',
   });
+  // The portal needs `document`: a server draws nothing, and the chat comes once hydrated.
+  const isClient = useIsClient();
+  const open = isClient && openState;
 
   const launcherRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
@@ -121,6 +125,8 @@ export const Chatbot = ({
   const direction = useDocumentDirection();
 
   const unread = !open && unreadCount > 0;
+
+  if (!isClient) return null;
 
   return createPortal(
     <>

@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useRef, useState } from 'react';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import {
   endOffset,
@@ -1842,5 +1844,35 @@ export const InitialFocusRefusedChecks: Story = {
     await waitFor(() =>
       expect(within(dialog).getByRole('textbox', { name: 'Field' })).toHaveFocus()
     );
+  },
+};
+
+/** A page rendered by a server with its dialog open: the page hydrates with no error, then the
+ * dialog opens and takes the focus. */
+export const OpenFromTheServerChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: portalDocsParams.lg(),
+  render: () => <div data-testid="page" />,
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement).getByTestId('page');
+    const app = (
+      <Modal open onClose={() => undefined} ariaLabel="New host">
+        <Modal.Body>
+          <Input label="Name" />
+        </Modal.Body>
+      </Modal>
+    );
+    page.innerHTML = renderToString(app);
+    const onRecoverableError = fn();
+    const root = hydrateRoot(page, app, { onRecoverableError });
+    try {
+      const dialog = await within(document.body).findByRole('dialog', { name: 'New host' });
+      await waitFor(() =>
+        expect(within(dialog).getByRole('textbox', { name: 'Name' })).toHaveFocus()
+      );
+      expect(onRecoverableError).not.toHaveBeenCalled();
+    } finally {
+      root.unmount();
+    }
   },
 };

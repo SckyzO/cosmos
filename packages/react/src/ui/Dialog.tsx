@@ -2,6 +2,7 @@ import { clsx } from 'clsx';
 import { useId, useLayoutEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useExitTransition } from '../hooks/useExitTransition';
+import { useIsClient } from '../hooks/useIsClient';
 import { FormRowContext } from './formRowContext';
 import { Backdrop } from './Backdrop';
 import { HoldWhileClosed } from './HoldWhileClosed';
@@ -34,7 +35,7 @@ export type DialogProps = ModalProps & {
 };
 
 export const Dialog = ({
-  open,
+  open: openProp,
   onClose,
   size = 'md',
   backdrop = 'dim',
@@ -46,6 +47,8 @@ export const Dialog = ({
   returnFocus,
   children,
 }: DialogProps) => {
+  // The portal needs `document`: open from the first render of a server, it opens once hydrated.
+  const open = useIsClient() && openProp;
   const titleId = useId();
   const descriptionId = dialogDescriptionId(titleId);
   const [hasTitle, setHasTitle] = useState(false);
