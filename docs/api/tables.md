@@ -283,7 +283,7 @@ type Job = { id: number; name: string; state: 'done' | 'failed'; seconds: number
 
 const JOBS: Job[] = [
   { id: 4821, name: 'train-gpt', state: 'done', seconds: 5400 },
-  { id: 4822, name: 'render-04', state: 'failed', seconds: 90 },
+  { id: 4822, name: 'render-04', state: 'failed', seconds: 120 },
 ];
 
 const COLUMNS: ColumnDef<Job>[] = [
@@ -358,6 +358,13 @@ const fromUrl = () =>
 export function HostsWithFilters() {
   const [params, setParams] = useState(fromUrl);
 
+  // A column with no filter is left out.
+  const filters = Object.fromEntries(
+    ['site', 'state']
+      .filter((name) => params.has(name))
+      .map((name) => [name, new Set(params.getAll(name))])
+  );
+
   const change = (values: Record<string, string[]>) => {
     const next = new URLSearchParams(params);
     for (const [name, list] of Object.entries(values)) {
@@ -376,7 +383,7 @@ export function HostsWithFilters() {
       rowKey={(host) => host.id}
       searchValue={params.get('q') ?? ''}
       onSearchChange={(text) => change({ q: text ? [text] : [] })}
-      filters={{ site: new Set(params.getAll('site')), state: new Set(params.getAll('state')) }}
+      filters={filters}
       onFiltersChange={({ site = [], state = [] }) =>
         change({ site: [...site], state: [...state] })
       }

@@ -651,7 +651,7 @@ export function ProjectField({ load = fetchProjects }: { load?: typeof fetchProj
   return (
     <Combobox
       label="Project"
-      placeholder={options ? 'Search a project' : 'Loading…'}
+      placeholder={options || failed ? 'Search a project' : 'Loading…'}
       options={options ?? []}
       disabled={!options}
       error={failed ? 'The projects could not be loaded.' : undefined}

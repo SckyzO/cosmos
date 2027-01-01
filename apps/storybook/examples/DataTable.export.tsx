@@ -8,7 +8,7 @@ type Job = { id: number; name: string; state: 'done' | 'failed'; seconds: number
 
 const JOBS: Job[] = [
   { id: 4821, name: 'train-gpt', state: 'done', seconds: 5400 },
-  { id: 4822, name: 'render-04', state: 'failed', seconds: 90 },
+  { id: 4822, name: 'render-04', state: 'failed', seconds: 120 },
 ];
 
 const COLUMNS: ColumnDef<Job>[] = [
