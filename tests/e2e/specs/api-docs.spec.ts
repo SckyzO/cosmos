@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 import ts from 'typescript';
+import { readExamples, repoExamples } from '../checks/api-docs/examples';
 import { readApi, repoApi, undescribedProps, type ApiComponent } from '../checks/api-docs/read';
 import { renderApi } from '../checks/api-docs/render';
 
@@ -280,6 +281,38 @@ test.describe('the generator', () => {
     expect(page).toContain(String.raw`Named "\<row> key", or "\<row> key", in a \| b or a \| b.`);
   });
 
+  test('leaves the code of a comment as it is written', () => {
+    const page = pagesOf({
+      'entry.ts': `export * from './Frame';`,
+      'Frame.tsx': `
+        /**
+         * Frame, around a <main>:
+         *
+         *     <Frame title="Racks">
+         *       <b>Row</b>
+         *
+         *       <i>Node</i>
+         *     </Frame>
+         *
+         * Or a <nav>.
+         */
+        export const Frame = ({ title }: {
+          /** Its title. */
+          title?: string;
+        }) => <i>{title}</i>;`,
+      'Frame.stories.tsx': story('Layout/Frame', 'Frame', './Frame'),
+    })['layout.md'];
+    expect(page).toContain(`Frame, around a \\<main>:
+
+    <Frame title="Racks">
+      <b>Row</b>
+
+      <i>Node</i>
+    </Frame>
+
+Or a \\<nav>.`);
+  });
+
   test('names an exported constant too long to write out', () => {
     const page = pagesOf({
       'entry.ts': `export * from './Range';`,
@@ -470,6 +503,71 @@ test.describe('the generator', () => {
     expect(pagesOf(meter('export type'))['data.md']).toContain('### Level (type)');
   });
 
+  test.describe('with examples', () => {
+    const files = {
+      'entry.ts': `export * from './Box';\nexport * from './Row';\nexport * from './Rows';`,
+      'Box.tsx': BOX,
+      'Box.stories.tsx': story('Data/Box', 'Box', './Box'),
+      'Row.tsx': `export const Row = () => <i />;`,
+      'Row.stories.tsx': story('Lists/Row', 'Row', './Row'),
+      'Rows.tsx': `export const Rows = () => <i />;`,
+      'Rows.stories.tsx': story('Lists/Rows', 'Rows', './Rows'),
+    };
+    const plain = `import { Box, Row } from '@sckyzo/cosmos-react';
+
+export function Racks() {
+  return (
+    <Box onRead={() => undefined}>
+      <Row />
+    </Box>
+  );
+}
+`;
+    const wide = `// Three columns from a <main> of 1024px,
+// two below.
+
+import { Box } from '@sckyzo/cosmos-react';
+
+export const Wide = () => <Box size="lg" onRead={() => undefined} />;
+`;
+    const pages = (examples: Record<string, string>) =>
+      renderApi(componentsOf(files), readExamples(examples));
+
+    test('shows them under their component, the one named after it alone first', () => {
+      const page = pages({ 'Box.wide.tsx': wide, 'Box.tsx': plain })['data.md'];
+      // Each holds the import of the component: the line that only gives it is left out.
+      expect(page).toContain(`## Box
+
+A frame around its content.
+
+\`\`\`tsx
+${plain.trim()}
+\`\`\`
+
+Three columns from a \\<main> of 1024px, two below.
+
+\`\`\`tsx
+import { Box } from '@sckyzo/cosmos-react';
+
+export const Wide = () => <Box size="lg" onRead={() => undefined} />;
+\`\`\`
+
+[Data/Box in Storybook]`);
+    });
+
+    test('links the example another component holds it in', () => {
+      const page = pages({ 'Box.tsx': plain })['lists.md'];
+      const [, row, rows] = page.split(/^## /m);
+      expect(row).toContain(`import { Row } from '@sckyzo/cosmos-react';`);
+      expect(row).toContain('Used in the example of [`Box`](data.md#box).');
+      expect(rows).not.toContain('Used in');
+    });
+
+    test('fails on an example of no component', () => {
+      expect(() => pages({ 'Bax.tsx': plain })).toThrow(/Bax\.tsx.*no component/);
+    });
+  });
+
   test('names the props of ours nothing describes, and where they are', () => {
     const components = componentsOf({
       'entry.ts': `export * from './Meter';`,
@@ -504,7 +602,7 @@ test.describe('docs/api', () => {
   let pages: Record<string, string>;
   test.beforeAll(() => {
     components = repoApi(root);
-    pages = renderApi(components);
+    pages = renderApi(components, repoExamples(root));
   });
 
   test('is what the sources give', () => {

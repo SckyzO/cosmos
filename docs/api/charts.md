@@ -12,6 +12,8 @@ A default is read in the code. One with a `*` is given by the comment of the pro
 import { BarChart } from '@sckyzo/cosmos-charts';
 ```
 
+Used in the example of [`KpiGrid`](data.md#kpigrid).
+
 [Charts/Bar & Column in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-bar-column--docs)
 
 | Prop | Type | Default | Description |
@@ -666,6 +668,8 @@ Types: [`HeatmapColorRange`](#heatmapcolorrange-type), [`CommonChartLabels`](#co
 import { LineAreaChart } from '@sckyzo/cosmos-charts';
 ```
 
+Used in the example of [`KpiGrid`](data.md#kpigrid).
+
 [Charts/Line & Area in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-line-area--docs)
 
 | Prop | Type | Default | Description |
@@ -963,6 +967,8 @@ Types: [`CommonChartLabels`](#commonchartlabels-type), [`SemiCircleGaugeLabels`]
 ```tsx
 import { Sparkline } from '@sckyzo/cosmos-charts';
 ```
+
+Used in the example of [`KpiCard`](data.md#kpicard).
 
 [Charts/Sparkline in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-sparkline--docs)
 

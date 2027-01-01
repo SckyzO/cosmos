@@ -466,8 +466,57 @@ Types: [`ComboboxOption`](#comboboxoption-type), [`ComboboxLabels`](#comboboxlab
 
 ## DatePicker
 
+One date, between two limits. `onChange` gets `undefined` when the date is cleared.
+
 ```tsx
+import { useState } from 'react';
 import { DatePicker } from '@sckyzo/cosmos-react';
+
+export function DueDate() {
+  const [due, setDue] = useState<Date | null>(null);
+  return (
+    <DatePicker
+      label="Due date"
+      value={due}
+      onChange={(date) => setDue(date ?? null)}
+      fromDate={new Date(2027, 0, 1)}
+      toDate={new Date(2027, 11, 31)}
+      weekStartsOn={1}
+    />
+  );
+}
+```
+
+A range of dates with shortcuts beside the calendar, up to today. After the first click `to` is `undefined`: wait for both dates before loading anything.
+
+```tsx
+import { useState } from 'react';
+import { DatePicker, type DateRange, type DateRangePreset } from '@sckyzo/cosmos-react';
+
+const daysBefore = (date: Date, days: number) =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate() - days);
+
+const PRESETS: DateRangePreset[] = [
+  { label: 'Last 7 days', range: (today) => ({ from: daysBefore(today, 6), to: today }) },
+  { label: 'Last 30 days', range: (today) => ({ from: daysBefore(today, 29), to: today }) },
+];
+
+export function ReportPeriod({ load }: { load?: (from: Date, to: Date) => void }) {
+  const [range, setRange] = useState<DateRange>({ from: undefined, to: undefined });
+  return (
+    <DatePicker
+      mode="range"
+      label="Period"
+      value={range}
+      onChange={(next) => {
+        setRange(next);
+        if (next.from && next.to) load?.(next.from, next.to);
+      }}
+      toDate={new Date()}
+      presets={PRESETS}
+    />
+  );
+}
 ```
 
 [Forms/Date Picker in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-date-picker--docs)
@@ -618,13 +667,15 @@ A file `Dropzone` turned down, and why, in the words it would have shown.
 attention, and a link to each that moves the focus to it. Put it above the form, where it is
 seen, and draw each field's own message under the field.
 
-    \<ErrorSummary errors={[{ field: 'booking-url', label: 'Booking URL' }]} />
+    <ErrorSummary errors={[{ field: 'booking-url', label: 'Booking URL' }]} />
 
 It is an `AlertBanner` in `danger`, so a screen reader announces it as it appears.
 
 ```tsx
 import { ErrorSummary } from '@sckyzo/cosmos-react';
 ```
+
+Used in the example of [`Input`](#input).
 
 [Forms/Error Summary in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-error-summary--docs)
 
@@ -696,6 +747,8 @@ Types: [`FileInputLabels`](#fileinputlabels-type).
 ```tsx
 import { FormFooter } from '@sckyzo/cosmos-react';
 ```
+
+Used in the example of [`Input`](#input).
 
 [Forms/Form Footer in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-form-footer--docs)
 
@@ -834,8 +887,119 @@ What IconPicker writes: the name of its trigger, its search field and the lines 
 
 ## Input
 
+A field with its label, a hint and an icon. `error` takes the place of a valid state: a red border and the message under the field.
+
 ```tsx
+import { useState } from 'react';
+import { Mail } from 'lucide-react';
 import { Input } from '@sckyzo/cosmos-react';
+
+export function EmailField() {
+  const [email, setEmail] = useState('');
+  const wrong = email !== '' && !email.includes('@');
+  return (
+    <Input
+      label="Email"
+      type="email"
+      icon={Mail}
+      placeholder="ana@example.com"
+      description="Where the alerts are sent."
+      error={wrong ? 'Enter an address with an @.' : undefined}
+      value={email}
+      onChange={(event) => setEmail(event.target.value)}
+    />
+  );
+}
+```
+
+A whole form: text fields, a select and a switch, checked when it is sent. `ErrorSummary` lists what is missing and links each field, and the first one takes the focus.
+
+```tsx
+import { useState, type FormEvent } from 'react';
+import {
+  Card,
+  ErrorSummary,
+  FormFooter,
+  Input,
+  Select,
+  Textarea,
+  Toggle,
+} from '@sckyzo/cosmos-react';
+
+type Host = { name: string; site: string; notes: string; alerts: boolean };
+
+const SITES = [
+  { value: 'paris', label: 'Paris' },
+  { value: 'lyon', label: 'Lyon' },
+];
+
+const errorsOf = ({ name, site }: Host) => ({
+  ...(name.trim() === '' && { name: 'Enter a name.' }),
+  ...(site === '' && { site: 'Pick a site.' }),
+});
+
+export function HostForm({ save }: { save?: (host: Host) => Promise<void> }) {
+  const [host, setHost] = useState<Host>({ name: '', site: '', notes: '', alerts: true });
+  const [sent, setSent] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const errors: { name?: string; site?: string } = sent ? errorsOf(host) : {};
+  const change = (next: Partial<Host>) => setHost((current) => ({ ...current, ...next }));
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setSent(true);
+    const [first] = Object.keys(errorsOf(host));
+    if (first) {
+      document.getElementById(`host-${first}`)?.focus();
+      return;
+    }
+    setSaving(true);
+    await save?.(host).finally(() => setSaving(false));
+  };
+
+  return (
+    <Card>
+      <form onSubmit={submit} noValidate className="space-y-4">
+        <ErrorSummary
+          errors={[
+            ...(errors.name ? [{ field: 'host-name', label: 'Name' }] : []),
+            ...(errors.site ? [{ field: 'host-site', label: 'Site' }] : []),
+          ]}
+        />
+        <Input
+          id="host-name"
+          label="Name"
+          required
+          value={host.name}
+          error={errors.name}
+          onChange={(event) => change({ name: event.target.value })}
+        />
+        <Select
+          id="host-site"
+          label="Site"
+          required
+          placeholder="Pick a site"
+          options={SITES}
+          value={host.site}
+          error={errors.site}
+          onChange={(event) => change({ site: event.target.value })}
+        />
+        <Textarea
+          label="Notes"
+          value={host.notes}
+          onChange={(event) => change({ notes: event.target.value })}
+        />
+        <Toggle
+          label="Send alerts"
+          checked={host.alerts}
+          onChange={(alerts) => change({ alerts })}
+        />
+        <FormFooter submitting={saving} onCancel={() => history.back()} />
+      </form>
+    </Card>
+  );
+}
 ```
 
 [Forms/Input in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-input--docs)
@@ -1809,8 +1973,27 @@ description from the enclosing FormRow instead, like the other bare controls;
 a row description or an `aria-describedby` you pass is read after the
 `description` and the `error`, never in place of them.
 
+A native select the app controls: `onChange` gets the event, and `placeholder` shows while nothing is picked.
+
 ```tsx
+import { useState } from 'react';
 import { Select } from '@sckyzo/cosmos-react';
+
+export function SiteSelect() {
+  const [site, setSite] = useState('');
+  return (
+    <Select
+      label="Site"
+      placeholder="Pick a site"
+      options={[
+        { value: 'paris', label: 'Paris' },
+        { value: 'lyon', label: 'Lyon' },
+      ]}
+      value={site}
+      onChange={(event) => setSite(event.target.value)}
+    />
+  );
+}
 ```
 
 [Forms/Select in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-select--docs)
@@ -1967,6 +2150,8 @@ Types: [`TagInputLabels`](#taginputlabels-type).
 import { Textarea } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`Input`](#input).
+
 [Forms/Textarea in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-textarea--docs)
 
 | Prop | Type | Default | Description |
@@ -2096,6 +2281,8 @@ type TimeRangeUnit = 'second' | 'minute' | 'hour' | 'day';
 ```tsx
 import { Toggle } from '@sckyzo/cosmos-react';
 ```
+
+Used in the example of [`Input`](#input).
 
 [Forms/Toggle in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/forms-toggle--docs)
 

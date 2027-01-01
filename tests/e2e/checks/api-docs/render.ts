@@ -1,3 +1,4 @@
+import type { ApiExample } from './examples';
 import type {
   ApiComponent,
   ApiNative,
@@ -29,10 +30,11 @@ const anchor = (heading: string) =>
     .replace(/ /g, '-');
 const typeHeading = (name: string) => `${name} (type)`;
 
-/** `text` with `edit` applied outside its code: between backticks, a `<` shows as it is. */
+/** `text` with `edit` applied outside its code, where a `<` shows as it is: between backticks, or
+ * indented by four spaces after an empty line. */
 const outsideCode = (text: string, edit: (text: string) => string) =>
   text
-    .split(/(```[\s\S]*?```|`[^`]*`)/)
+    .split(/(```[\s\S]*?```|(?<=^|\n\n) {4}.*(?:\n+ {4}.*)*|`[^`]*`)/)
     .map((part, index) => (index % 2 ? part : edit(part)))
     .join('');
 /** `character` behind a backslash, unless the comment put one there: two would undo each other. */
@@ -133,14 +135,28 @@ const partBlocks = (part: ApiPart) => [
   ),
 ];
 
+const exampleBlocks = ({ about, code }: ApiExample) => [
+  ...(about ? [prose(about)] : []),
+  `\`\`\`tsx\n${code}\n\`\`\``,
+];
+
 const typeBlocks = (type: ApiType) => [
   `### ${typeHeading(type.name)}`,
   ...(type.description ? [prose(type.description)] : []),
   ...(type.members ? propsBlocks(type.members, false) : [`\`\`\`ts\n${type.code}\n\`\`\``]),
 ];
 
-const componentBlocks = (component: ApiComponent) => {
+/** A component with no example of its own names the ones that use it in theirs. */
+const componentBlocks = (
+  component: ApiComponent,
+  examples: ApiExample[],
+  users: ApiComponent[]
+) => {
   const { name, from, heading, title, group, parts, types, cites } = component;
+  const used = users.map(
+    (user) =>
+      `[${code(user.heading)}](${user.group === group ? '' : pageOf(user.group)}#${anchor(user.heading)})`
+  );
   const links = [
     ...types.map((type) => `[${code(type.name)}](#${anchor(typeHeading(type.name))})`),
     ...cites.map((cited) => {
@@ -152,7 +168,11 @@ const componentBlocks = (component: ApiComponent) => {
   return [
     `## ${heading}`,
     ...partBlocks(component),
-    `\`\`\`tsx\nimport { ${name} } from '${from}';\n\`\`\``,
+    // An example starts with that line.
+    ...(examples.length
+      ? examples.flatMap(exampleBlocks)
+      : [`\`\`\`tsx\nimport { ${name} } from '${from}';\n\`\`\``]),
+    ...(used.length ? [`Used in the example of ${list(used)}.`] : []),
     ...(title ? [`[${title} in Storybook](${STORYBOOK}?path=/docs/${slug(title)}--docs)`] : []),
     ...propsBlocks(component.props),
     ...(links.length ? [`Types: ${links.join(', ')}.`] : []),
@@ -166,7 +186,22 @@ const componentBlocks = (component: ApiComponent) => {
 };
 
 /** The pages, by file name. */
-export const renderApi = (components: ApiComponent[]): Record<string, string> => {
+export const renderApi = (
+  components: ApiComponent[],
+  examples = new Map<string, ApiExample[]>()
+): Record<string, string> => {
+  const stray = [...examples].filter(([name]) => !components.some((c) => c.name === name));
+  if (stray.length)
+    throw new Error(
+      `docs/api: ${stray.flatMap(([, own]) => own.map(({ file }) => file)).join(', ')}: no component of that name`
+    );
+  const examplesOf = ({ name }: ApiComponent) => examples.get(name) ?? [];
+  const usersOf = (component: ApiComponent) => {
+    if (examplesOf(component).length) return [];
+    const tag = new RegExp(`<${component.name}[\\s/>]`);
+    return components.filter((other) => examplesOf(other).some(({ code }) => tag.test(code)));
+  };
+
   const groups = new Map<string, ApiComponent[]>();
   for (const component of components)
     groups.set(component.group, [...(groups.get(component.group) ?? []), component]);
@@ -179,7 +214,9 @@ export const renderApi = (components: ApiComponent[]): Record<string, string> =>
       NOTICE,
       `The props of the components of the ${group} group. [All the groups](README.md).`,
       NOTE,
-      ...members.flatMap(componentBlocks),
+      ...members.flatMap((component) =>
+        componentBlocks(component, examplesOf(component), usersOf(component))
+      ),
     ]),
   ]);
   const index = page([

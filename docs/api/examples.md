@@ -49,20 +49,40 @@ maintenance screens. Provide your own `illustration`, `actions`, and
 
 Example (404):
 
-    \<ErrorPage
+    <ErrorPage
       code={404}
       title="Page not found"
       description="Sorry, the page you're looking for doesn't exist."
       actions={
-        \<>
-          \<Button as="a" href="/">Go home\</Button>
-          \<Button variant="secondary" onClick={() => history.back()}>Back\</Button>
-        \</>
+        <>
+          <a href="/" className={buttonClass()}>Go home</a>
+          <Button variant="secondary" onClick={() => history.back()}>Back</Button>
+        </>
       }
     />
 
+A page for an address that does not exist. A link takes the look of a button with `buttonClass`.
+
 ```tsx
-import { ErrorPage } from '@sckyzo/cosmos-react';
+import { Button, buttonClass, ErrorPage } from '@sckyzo/cosmos-react';
+
+export const NotFound = () => (
+  <ErrorPage
+    code={404}
+    title="Page not found"
+    description="The page you are looking for does not exist."
+    actions={
+      <>
+        <a href="/" className={buttonClass()}>
+          Go home
+        </a>
+        <Button variant="secondary" onClick={() => history.back()}>
+          Back
+        </Button>
+      </>
+    }
+  />
+);
 ```
 
 [Examples/Error Page in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/examples-error-page--docs)

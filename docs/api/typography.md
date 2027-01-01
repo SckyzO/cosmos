@@ -136,12 +136,26 @@ Also takes the other props of `<img>`, except `children`.
 filtered list. It renders inline and takes the style of where it sits, so it goes inside a
 heading, a link or a table cell:
 
-    \<Highlight text="Disk alert on rack B4" query="alert" />
+    <Highlight text="Disk alert on rack B4" query="alert" />
 
 Built from text nodes and `<mark>` elements only, never `dangerouslySetInnerHTML`.
 
+The part of a result that matches what was typed.
+
 ```tsx
 import { Highlight } from '@sckyzo/cosmos-react';
+
+export function Results({ query = 'rack' }: { query?: string }) {
+  return (
+    <ul>
+      {['Disk alert on rack B4', 'Fan alert on rack A2'].map((title) => (
+        <li key={title}>
+          <Highlight text={title} query={query} />
+        </li>
+      ))}
+    </ul>
+  );
+}
 ```
 
 [Typography/Highlight in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/typography-highlight--docs)
@@ -158,7 +172,7 @@ import { Highlight } from '@sckyzo/cosmos-react';
 (`⌘`, `K`) or compose multiple `<Kbd>` together with a `+` between them for
 combos.
 
-    \<Kbd>⌘\</Kbd> \<Kbd>K\</Kbd>
+    <Kbd>⌘</Kbd> <Kbd>K</Kbd>
 
 The component intentionally stays passive — no state, no overlay — so it can
 sit inside tooltips, help screens, paragraphs and badges without coupling.

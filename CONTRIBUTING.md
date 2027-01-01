@@ -522,8 +522,14 @@ A default comes from the code; when the code does not show it, the comment gives
 the page), as "Default `md`.". After a merge conflict in `docs/api/`, run `make api-docs` again
 instead of resolving it.
 
+The example under a component is a file of `apps/storybook/examples/`, named after it
+(`DatePicker.tsx`, then `DatePicker.range.tsx` for a second one). Write what an app would paste: the
+imports, the state and the data, in a component that renders with no props. Open it with a `//`
+comment that says what it shows, in a sentence or two. It is typechecked, linted and rendered by the
+tests, so an example that stops working fails CI.
+
 - [ ] `make check-quick` passes locally, and the PR's CI is green
-- [ ] New components have a Storybook story
+- [ ] New components have a Storybook story and an example in `apps/storybook/examples/`
 - [ ] New or changed props follow the [Component API](#component-api) rules, and `make api-docs` was run
 - [ ] New or changed pure logic has a unit test (see [Tests](#tests))
 - [ ] `a11y-todo.json` only lost lines: no story or rule added (see [Accessibility](#accessibility))

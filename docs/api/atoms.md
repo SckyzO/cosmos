@@ -125,6 +125,8 @@ import { Backdrop } from '@sckyzo/cosmos-react';
 import { Badge } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`KpiCard`](data.md#kpicard) and [`DataTable`](tables.md#datatable).
+
 [Atoms/Badge in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/atoms-badge--docs)
 
 | Prop | Type | Default | Description |
@@ -150,6 +152,8 @@ actions, the forms) presses the same way.
 ```tsx
 import { Button } from '@sckyzo/cosmos-react';
 ```
+
+Used in the example of [`ErrorPage`](examples.md#errorpage), [`Shell`](layout.md#shell) and [`SplitView`](layout.md#splitview).
 
 [Atoms/Button in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/atoms-button--docs)
 

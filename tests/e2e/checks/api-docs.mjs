@@ -1,5 +1,6 @@
 // `make api-docs`: the reference of the props in docs/api/, one page per Storybook group, from the
-// TypeScript sources of cosmos-react and cosmos-charts (api-docs/read.ts, api-docs/render.ts).
+// TypeScript sources of cosmos-react and cosmos-charts (api-docs/read.ts, api-docs/render.ts), with
+// the examples of apps/storybook/examples/ (api-docs/examples.ts).
 //
 //   node tests/e2e/checks/api-docs.mjs            writes the pages, and removes the ones left over
 //   node tests/e2e/checks/api-docs.mjs --check    exits 1 when they differ from the sources
@@ -10,13 +11,14 @@
 // CI, `make check-quick` before a push. Node runs the .ts files as they are: it strips the types.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { repoExamples } from './api-docs/examples.ts';
 import { repoApi, undescribedProps } from './api-docs/read.ts';
 import { renderApi } from './api-docs/render.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const folder = `${root}docs/api/`;
 const components = repoApi(root);
-const pages = renderApi(components);
+const pages = renderApi(components, repoExamples(root));
 
 const written = existsSync(folder) ? readdirSync(folder) : [];
 const extra = written.filter((name) => !(name in pages));
