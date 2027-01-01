@@ -8,8 +8,30 @@ A default is read in the code. One with a `*` is given by the comment of the pro
 
 ## ActivityFeed
 
+What happened lately, the newest first.
+
 ```tsx
-import { ActivityFeed } from '@sckyzo/cosmos-react';
+import { Rocket, UserPlus } from 'lucide-react';
+import { ActivityFeed, RelativeTime } from '@sckyzo/cosmos-react';
+
+export const ProjectActivity = () => (
+  <ActivityFeed>
+    <ActivityFeed.Item
+      icon={Rocket}
+      intent="success"
+      timestamp={<RelativeTime value="2027-01-01T14:20:00Z" />}
+    >
+      Ana deployed version 2.4
+    </ActivityFeed.Item>
+    <ActivityFeed.Item
+      icon={UserPlus}
+      intent="info"
+      timestamp={<RelativeTime value="2026-12-31T09:05:00Z" />}
+    >
+      Ben joined the project
+    </ActivityFeed.Item>
+  </ActivityFeed>
+);
 ```
 
 [Lists/Activity Feed in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/lists-activity-feed--docs)
@@ -45,8 +67,30 @@ state, a line of description and an action.
 The host keeps the state: it gives each step its `status`. For steps done strictly in order, use
 `Stepper`; for a list of tasks to tick, a `StackedList` with `checked`.
 
+The steps to get started, with what is left to do.
+
 ```tsx
-import { Checklist } from '@sckyzo/cosmos-react';
+import { Button, Checklist } from '@sckyzo/cosmos-react';
+
+export const GetStarted = ({ onAdd }: { onAdd?: () => void }) => (
+  <Checklist
+    steps={[
+      { id: 'account', title: 'Create your account', status: 'done' },
+      {
+        id: 'host',
+        title: 'Add a host',
+        description: 'Install the agent on it.',
+        status: 'active',
+        action: (
+          <Button size="sm" onClick={onAdd}>
+            Add a host
+          </Button>
+        ),
+      },
+      { id: 'alerts', title: 'Say who is told', status: 'pending' },
+    ]}
+  />
+);
 ```
 
 [Lists/Checklist in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/lists-checklist--docs)
@@ -99,6 +143,8 @@ the last ones with `keepReplies="last"`).
 ```tsx
 import { Comment } from '@sckyzo/cosmos-react';
 ```
+
+Used in the example of [`CommentThread`](#commentthread).
 
 [Lists/Comment Thread in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/lists-comment-thread--docs)
 
@@ -169,6 +215,8 @@ a segmented control to choose what is being written.
 import { CommentComposer } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`CommentThread`](#commentthread).
+
 [Lists/Comment Thread in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/lists-comment-thread--docs)
 
 | Prop | Type | Default | Description |
@@ -226,8 +274,37 @@ One thing the composer can write: a reply to the customer, an internal note.
 The comments on a record, as a list, with an empty state and an optional composer at the
 bottom. It holds no data: the host passes the `Comment`s and handles their callbacks.
 
+The discussion under a ticket: the comments, the answers, and the field to write one.
+
 ```tsx
-import { CommentThread } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { Comment, CommentComposer, CommentThread } from '@sckyzo/cosmos-react';
+
+type Note = { id: number; author: string; text: string };
+
+export function TicketComments() {
+  const [notes, setNotes] = useState<Note[]>([
+    { id: 1, author: 'Ana Ruiz', text: 'The memory module is on its way.' },
+  ]);
+  const add = (text: string) =>
+    setNotes((current) => [...current, { id: current.length + 1, author: 'Me', text }]);
+  return (
+    <CommentThread label="Comments" composer={<CommentComposer label="Comment" onSubmit={add} />}>
+      {notes.map(({ id, author, text }) => (
+        <Comment
+          key={id}
+          author={author}
+          time="10:32"
+          text={text}
+          onReply={add}
+          onDelete={
+            author === 'Me' ? () => setNotes(notes.filter((note) => note.id !== id)) : undefined
+          }
+        />
+      ))}
+    </CommentThread>
+  );
+}
 ```
 
 [Lists/Comment Thread in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/lists-comment-thread--docs)
@@ -250,8 +327,23 @@ One file or folder, as a `<li>` for a `GridList`, a `StackedList` or any `<ul>`.
 is the card of a grid, `layout="row"` the line of a list. The app owns what the tile does:
 `onOpen` or `href` on the name, `onStarredChange` on the star, a `Menu` in `actions`.
 
+Files as tiles in a list, with a star and a click that opens them.
+
 ```tsx
 import { FileTile } from '@sckyzo/cosmos-react';
+
+export const RecentFiles = ({ open }: { open?: (name: string) => void }) => (
+  <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <FileTile name="Reports" kind="folder" meta="12 files" onOpen={() => open?.('Reports')} />
+    <FileTile
+      name="plan.pdf"
+      kind="pdf"
+      meta="1.2 MB"
+      defaultStarred
+      onOpen={() => open?.('plan.pdf')}
+    />
+  </ul>
+);
 ```
 
 [Lists/File Tile in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/lists-file-tile--docs)
@@ -286,8 +378,37 @@ Types: [`FileTileLabels`](#filetilelabels-type).
 
 ## GridList
 
+Cards in a grid, with two actions at the foot of each.
+
 ```tsx
+import { Mail, Phone } from 'lucide-react';
 import { GridList } from '@sckyzo/cosmos-react';
+
+const TEAM = [
+  { name: 'Ana Ruiz', role: 'Operations', email: 'ana@example.com', phone: '+33100000001' },
+  { name: 'Ben Okafor', role: 'Network', email: 'ben@example.com', phone: '+33100000002' },
+];
+
+export const TeamCards = () => (
+  <GridList cols={2}>
+    {TEAM.map(({ name, role, email, phone }) => (
+      <GridList.Card key={name}>
+        <div className="p-4">
+          <h3>{name}</h3>
+          <p>{role}</p>
+        </div>
+        <GridList.Footer>
+          <GridList.FooterAction index={0} href={`mailto:${email}`}>
+            <Mail className="h-4 w-4" aria-hidden /> Email
+          </GridList.FooterAction>
+          <GridList.FooterAction index={1} href={`tel:${phone}`}>
+            <Phone className="h-4 w-4" aria-hidden /> Call
+          </GridList.FooterAction>
+        </GridList.Footer>
+      </GridList.Card>
+    ))}
+  </GridList>
+);
 ```
 
 [Lists/Grid List in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/lists-grid-list--docs)
@@ -390,8 +511,30 @@ change: write one line in a `role="status"` once all of them ended ("11 of 12 do
 For files on their way up, with a size and a progress, use `UploadQueue`; for steps to work
 through, `Checklist`.
 
+What an action did to each item, one line an item.
+
 ```tsx
-import { OutcomeList } from '@sckyzo/cosmos-react';
+import { Button, OutcomeList } from '@sckyzo/cosmos-react';
+
+export const RestartResult = ({ retry }: { retry?: () => void }) => (
+  <OutcomeList
+    items={[
+      { id: 'a01', name: 'node-a01', status: 'done' },
+      { id: 'a02', name: 'node-a02', status: 'running' },
+      {
+        id: 'b01',
+        name: 'node-b01',
+        status: 'failed',
+        detail: 'No answer.',
+        action: (
+          <Button size="sm" variant="secondary" onClick={retry}>
+            Try again
+          </Button>
+        ),
+      },
+    ]}
+  />
+);
 ```
 
 [Lists/Outcome List in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/lists-outcome-list--docs)
@@ -439,8 +582,18 @@ Use for navigable lists: racks, servers, exporters, articles… The padding
 insets the content from the hover background, so stack rows in a plain
 container, with or without dividers.
 
+A line of a short list: an icon, a title, a state, and the page it opens.
+
 ```tsx
-import { Row } from '@sckyzo/cosmos-react';
+import { Server } from 'lucide-react';
+import { Card, Row } from '@sckyzo/cosmos-react';
+
+export const RecentHosts = () => (
+  <Card>
+    <Row icon={Server} title="node-a01" subtitle="Paris" status="OK" href="/hosts/a01" />
+    <Row icon={Server} title="node-a02" subtitle="Paris" status="CRIT" href="/hosts/a02" />
+  </Card>
+);
 ```
 
 [Lists/Row in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/lists-row--docs)
@@ -458,8 +611,31 @@ import { Row } from '@sckyzo/cosmos-react';
 
 ## StackedList
 
+Lines with a person or an icon, a badge, and a page behind each.
+
 ```tsx
-import { StackedList } from '@sckyzo/cosmos-react';
+import { Avatar, Badge, StackedList } from '@sckyzo/cosmos-react';
+
+const MEMBERS = [
+  { id: 1, name: 'Ana Ruiz', email: 'ana@example.com', admin: true },
+  { id: 2, name: 'Ben Okafor', email: 'ben@example.com', admin: false },
+];
+
+export const Members = () => (
+  <StackedList title="Members" card>
+    {MEMBERS.map(({ id, name, email, admin }) => (
+      <StackedList.Item
+        key={id}
+        avatar={<Avatar name={name} />}
+        title={name}
+        subtitle={email}
+        badge={admin && <Badge intent="brand">Admin</Badge>}
+        href={`/members/${id}`}
+        chevron
+      />
+    ))}
+  </StackedList>
+);
 ```
 
 [Lists/Stacked List in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/lists-stacked-list--docs)

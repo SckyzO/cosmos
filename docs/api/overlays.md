@@ -8,8 +8,41 @@ A default is read in the code. One with a `*` is given by the comment of the pro
 
 ## CommandPalette
 
+A palette to go anywhere from the keyboard, opened with Ctrl K or with the button that looks like a search field.
+
 ```tsx
-import { CommandPalette } from '@sckyzo/cosmos-react';
+import { Bell, Server } from 'lucide-react';
+import { useState } from 'react';
+import { CommandPalette, CommandPaletteTrigger } from '@sckyzo/cosmos-react';
+
+export function Commands({ go }: { go?: (path: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const select = (path: string) => () => {
+    setOpen(false);
+    go?.(path);
+  };
+  return (
+    <>
+      <CommandPaletteTrigger onClick={() => setOpen(true)} />
+      <CommandPalette open={open} onOpenChange={setOpen} hotkey="mod+k">
+        <CommandPalette.Input placeholder="Search a page or a host" />
+        <CommandPalette.List>
+          <CommandPalette.Empty>Nothing found.</CommandPalette.Empty>
+          <CommandPalette.Group heading="Pages">
+            <CommandPalette.Item icon={Bell} onSelect={select('/alerts')}>
+              Alerts
+            </CommandPalette.Item>
+          </CommandPalette.Group>
+          <CommandPalette.Group heading="Hosts">
+            <CommandPalette.Item icon={Server} description="Paris" onSelect={select('/hosts/a01')}>
+              node-a01
+            </CommandPalette.Item>
+          </CommandPalette.Group>
+        </CommandPalette.List>
+      </CommandPalette>
+    </>
+  );
+}
 ```
 
 [Overlays/Command Palette in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/overlays-command-palette--docs)
@@ -132,6 +165,8 @@ Below `sm` it shrinks to a square icon button; the placeholder stays as its acce
 import { CommandPaletteTrigger } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`CommandPalette`](#commandpalette).
+
 [Overlays/Command Palette Trigger in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/overlays-command-palette-trigger--docs)
 
 | Prop | Type | Default | Description |
@@ -163,8 +198,36 @@ trapped inside and given back on close, an `alertdialog` named by its title
 and described by its message. The Stay button, the close icon, the backdrop
 and `Escape` call `onClose`.
 
+A question before what can't be undone. With `requireText` the button waits for the name to be typed.
+
 ```tsx
-import { ConfirmationModal } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { Button, ConfirmationModal } from '@sckyzo/cosmos-react';
+
+export function DeleteCluster({ remove }: { remove?: () => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button intent="danger" onClick={() => setOpen(true)}>
+        Delete the cluster
+      </Button>
+      <ConfirmationModal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Delete atlas?"
+        message="Its hosts and its history are removed."
+        intent="danger"
+        requireText="atlas"
+        hideSave
+        onDiscard={() => {
+          remove?.();
+          setOpen(false);
+        }}
+        labels={{ discard: 'Delete' }}
+      />
+    </>
+  );
+}
 ```
 
 [Overlays/Confirmation Modal in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/overlays-confirmation-modal--docs)
@@ -202,8 +265,37 @@ Types: [`ConfirmationModalLabels`](#confirmationmodallabels-type).
 
 ## Drawer
 
+A panel from the edge of the screen, for the details of what was clicked.
+
 ```tsx
-import { Drawer } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { Button, DescriptionList, Drawer } from '@sckyzo/cosmos-react';
+
+export function HostDetails() {
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>node-a01</Button>
+      <Drawer open={open} onClose={close}>
+        <Drawer.Header title="node-a01" description="Rack A, slot 12" onClose={close} />
+        <Drawer.Body>
+          <DescriptionList>
+            <DescriptionList.Item label="Site">Paris</DescriptionList.Item>
+            <DescriptionList.Item label="Address" mono>
+              10.0.4.12
+            </DescriptionList.Item>
+          </DescriptionList>
+        </Drawer.Body>
+        <Drawer.Footer>
+          <Button variant="secondary" onClick={close}>
+            Close
+          </Button>
+        </Drawer.Footer>
+      </Drawer>
+    </>
+  );
+}
 ```
 
 [Overlays/Drawer in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/overlays-drawer--docs)
@@ -263,8 +355,27 @@ Types: [`DrawerLabels`](#drawerlabels-type).
 
 ## Dropdown
 
+A choice in a menu, for a filter or a view. In a form, use `Select`.
+
 ```tsx
+import { useState } from 'react';
+import { ArrowDownAZ, Clock } from 'lucide-react';
 import { Dropdown } from '@sckyzo/cosmos-react';
+
+export function SortMenu() {
+  const [order, setOrder] = useState('recent');
+  return (
+    <Dropdown
+      label="Sort by"
+      value={order}
+      onChange={setOrder}
+      options={[
+        { value: 'recent', label: 'Most recent', icon: Clock },
+        { value: 'name', label: 'Name', icon: ArrowDownAZ },
+      ]}
+    />
+  );
+}
 ```
 
 [Overlays/Dropdown in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/overlays-dropdown--docs)
@@ -317,8 +428,27 @@ type DropdownItem = DropdownOption | DropdownDivider;
 
 ## HelpOverlay
 
+The keyboard shortcuts of the app, opened with `?`.
+
 ```tsx
-import { HelpOverlay } from '@sckyzo/cosmos-react';
+import { HelpOverlay, Kbd } from '@sckyzo/cosmos-react';
+
+export const Shortcuts = () => (
+  <>
+    <p>
+      Press <Kbd>?</Kbd> for the shortcuts.
+    </p>
+    <HelpOverlay hotkey="?">
+      <HelpOverlay.Section title="Navigation">
+        <HelpOverlay.Shortcut keys={['G', 'H']} description="Go to the hosts" />
+        <HelpOverlay.Shortcut keys={['G', 'A']} description="Go to the alerts" />
+      </HelpOverlay.Section>
+      <HelpOverlay.Section title="Actions">
+        <HelpOverlay.Shortcut keys="/" description="Search" />
+      </HelpOverlay.Section>
+    </HelpOverlay>
+  </>
+);
 ```
 
 [Overlays/Help Overlay in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/overlays-help-overlay--docs)
@@ -367,8 +497,38 @@ Types: [`HelpOverlayLabels`](#helpoverlaylabels-type).
 
 ## Menu
 
+The actions of a button: a few items, a shortcut, and the one that deletes apart.
+
 ```tsx
+import { useState } from 'react';
+import { Copy, Pencil, Trash2 } from 'lucide-react';
 import { Menu } from '@sckyzo/cosmos-react';
+
+export function HostMenu({ run }: { run?: (action: string) => void }) {
+  const [watched, setWatched] = useState(true);
+  return (
+    <Menu>
+      <Menu.Trigger variant="secondary" chevron>
+        Actions
+      </Menu.Trigger>
+      <Menu.Content>
+        <Menu.Item icon={Pencil} shortcut="E" onSelect={() => run?.('edit')}>
+          Edit
+        </Menu.Item>
+        <Menu.Item icon={Copy} onSelect={() => run?.('copy')}>
+          Copy the address
+        </Menu.Item>
+        <Menu.CheckboxItem checked={watched} onCheckedChange={setWatched}>
+          Watch
+        </Menu.CheckboxItem>
+        <Menu.Separator />
+        <Menu.Item icon={Trash2} intent="danger" onSelect={() => run?.('delete')}>
+          Delete
+        </Menu.Item>
+      </Menu.Content>
+    </Menu>
+  );
+}
 ```
 
 [Overlays/Menu in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/overlays-menu--docs)
@@ -477,8 +637,47 @@ Takes no props.
 
 ## Modal
 
+A dialog with a form. It takes the focus, gives it back to the button, and closes on Escape.
+
 ```tsx
-import { Modal } from '@sckyzo/cosmos-react';
+import { useState, type FormEvent } from 'react';
+import { Button, Input, Modal } from '@sckyzo/cosmos-react';
+
+export function AddHost({ add }: { add?: (name: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const close = () => setOpen(false);
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    add?.(name);
+    setName('');
+    close();
+  };
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Add a host</Button>
+      <Modal open={open} onClose={close} size="sm">
+        <Modal.Header onClose={close}>Add a host</Modal.Header>
+        <form onSubmit={submit}>
+          <Modal.Body>
+            <Input
+              label="Name"
+              required
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="secondary" onClick={close}>
+              Cancel
+            </Button>
+            <Button type="submit">Add</Button>
+          </Modal.Footer>
+        </form>
+      </Modal>
+    </>
+  );
+}
 ```
 
 [Overlays/Modal in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/overlays-modal--docs)
@@ -552,8 +751,48 @@ Types: [`ModalLabels`](#modallabels-type).
 
 ## NotificationsPanel
 
+The bell of the top bar, with the count of what is new and the list it opens.
+
 ```tsx
+import { useState } from 'react';
 import { NotificationsPanel } from '@sckyzo/cosmos-react';
+
+const ALERTS = [
+  { id: 1, intent: 'danger', title: 'node-a02 is down', time: '2 min', unread: true },
+  { id: 2, intent: 'warning', title: 'Load at 92% on node-b01', time: '1 h', unread: true },
+] as const;
+
+export function AlertsBell({ open }: { open?: (id: number) => void }) {
+  const [read, setRead] = useState<number[]>([]);
+  const unread = ALERTS.filter(({ id }) => !read.includes(id));
+  return (
+    <NotificationsPanel align="end">
+      <NotificationsPanel.Trigger count={unread.length} />
+      <NotificationsPanel.Content>
+        <NotificationsPanel.Header
+          title="Alerts"
+          onMarkAllRead={() => setRead(ALERTS.map(({ id }) => id))}
+        />
+        <NotificationsPanel.List>
+          {ALERTS.map(({ id, ...alert }) => (
+            <NotificationsPanel.Item
+              key={id}
+              {...alert}
+              unread={!read.includes(id)}
+              onClick={() => {
+                setRead([...read, id]);
+                open?.(id);
+              }}
+            />
+          ))}
+        </NotificationsPanel.List>
+        <NotificationsPanel.Footer>
+          <a href="/alerts">All alerts</a>
+        </NotificationsPanel.Footer>
+      </NotificationsPanel.Content>
+    </NotificationsPanel>
+  );
+}
 ```
 
 [Overlays/Notifications Panel in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/overlays-notifications-panel--docs)
@@ -676,8 +915,23 @@ Also takes the other props of `<button>`.
 
 ## Popover
 
+A small panel next to its button, with anything in it. For a list of actions, use `Menu`.
+
 ```tsx
-import { Popover } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { buttonClass, Popover, Toggle } from '@sckyzo/cosmos-react';
+
+export function ViewOptions() {
+  const [idle, setIdle] = useState(true);
+  return (
+    <Popover>
+      <Popover.Trigger className={buttonClass({ variant: 'secondary' })}>Options</Popover.Trigger>
+      <Popover.Content aria-label="View options" width="16rem">
+        <Toggle label="Show idle hosts" checked={idle} onChange={setIdle} />
+      </Popover.Content>
+    </Popover>
+  );
+}
 ```
 
 [Overlays/Popover in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/overlays-popover--docs)
@@ -717,8 +971,35 @@ Also takes the other props of `<button>`.
 
 ## UserMenu
 
+The menu of the account, at the end of the top bar.
+
 ```tsx
+import { LogOut, Settings } from 'lucide-react';
 import { UserMenu } from '@sckyzo/cosmos-react';
+
+export const AccountMenu = ({
+  openSettings,
+  signOut,
+}: {
+  openSettings?: () => void;
+  signOut?: () => void;
+}) => (
+  <UserMenu align="end">
+    <UserMenu.Trigger name="Ana Ruiz" />
+    <UserMenu.Content>
+      <UserMenu.Header name="Ana Ruiz" email="ana@example.com" />
+      <UserMenu.Items>
+        <UserMenu.Item icon={Settings} onClick={openSettings}>
+          Settings
+        </UserMenu.Item>
+        <UserMenu.Separator />
+        <UserMenu.Item icon={LogOut} intent="danger" onClick={signOut}>
+          Sign out
+        </UserMenu.Item>
+      </UserMenu.Items>
+    </UserMenu.Content>
+  </UserMenu>
+);
 ```
 
 [Overlays/User Menu in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/overlays-user-menu--docs)

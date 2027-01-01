@@ -17,8 +17,21 @@ trail, the labels shrink and end with an ellipsis; below `sm`, the trail first
 folds the crumbs after the first into the "…" menu, as few as it needs, so the
 first crumb and the current page read whole.
 
+Where the page is in the app. The last item is the page itself, with no link.
+
 ```tsx
 import { Breadcrumb } from '@sckyzo/cosmos-react';
+
+export const HostTrail = () => (
+  <Breadcrumb
+    homeIcon
+    items={[
+      { label: 'Home', href: '/' },
+      { label: 'Hosts', href: '/hosts' },
+      { label: 'node-a01' },
+    ]}
+  />
+);
 ```
 
 [Navigation/Breadcrumb in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/navigation-breadcrumb--docs)
@@ -88,8 +101,33 @@ part of the page through another component.
 component that reads them from its link, `DataTable` for one, relies on it. Define it once, at
 module level: a function made on each render is a new component type, and every link remounts.
 
+Every link of the components through the router of the app. With Next.js, give its `Link` as it is; with React Router, `AppLink` is `<Link to={href} {...props} />`.
+
 ```tsx
-import { LinkProvider } from '@sckyzo/cosmos-react';
+import { Breadcrumb, LinkProvider, type LinkComponentProps } from '@sckyzo/cosmos-react';
+
+const navigate = (path: string) => history.pushState(null, '', path);
+
+const AppLink = ({ href, onClick, children, ...props }: LinkComponentProps) => (
+  <a
+    {...props}
+    href={href}
+    onClick={(event) => {
+      onClick?.(event);
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey) return;
+      event.preventDefault();
+      navigate(href);
+    }}
+  >
+    {children}
+  </a>
+);
+
+export const App = () => (
+  <LinkProvider component={AppLink}>
+    <Breadcrumb items={[{ label: 'Hosts', href: '/hosts' }, { label: 'node-a01' }]} />
+  </LinkProvider>
+);
 ```
 
 [Navigation/LinkProvider in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/navigation-linkprovider--docs)
@@ -124,8 +162,31 @@ Also takes the other props of `<a>`.
 
 ## Navbar
 
+The bar of a site: its name, its pages, a menu and a button. On a phone the pages go in a menu.
+
 ```tsx
-import { Navbar } from '@sckyzo/cosmos-react';
+import { Button, Menu, Navbar } from '@sckyzo/cosmos-react';
+
+export const SiteBar = () => (
+  <Navbar>
+    <Navbar.Brand>
+      <a href="/">Acme</a>
+    </Navbar.Brand>
+    <Navbar.Items>
+      <Navbar.Item href="/" active>
+        Home
+      </Navbar.Item>
+      <Navbar.Item href="/pricing">Pricing</Navbar.Item>
+      <Navbar.Menu label="Product">
+        <Menu.Item href="/monitoring">Monitoring</Menu.Item>
+        <Menu.Item href="/alerts">Alerts</Menu.Item>
+      </Navbar.Menu>
+    </Navbar.Items>
+    <Navbar.Actions>
+      <Button>Sign up</Button>
+    </Navbar.Actions>
+  </Navbar>
+);
 ```
 
 [Navigation/Navbar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/navigation-navbar--docs)
@@ -220,8 +281,35 @@ Also takes the other props of `<button>`.
 
 ## Pagination
 
+The pages of a list of your own. `DataTable` has its own pager.
+
 ```tsx
+import { useState } from 'react';
 import { Pagination } from '@sckyzo/cosmos-react';
+
+const HOSTS = Array.from({ length: 48 }, (_, index) => `node-${index + 1}`);
+const SIZE = 10;
+
+export function HostPages() {
+  const [page, setPage] = useState(1);
+  return (
+    <div className="space-y-4">
+      <ul>
+        {HOSTS.slice((page - 1) * SIZE, page * SIZE).map((host) => (
+          <li key={host}>{host}</li>
+        ))}
+      </ul>
+      <Pagination
+        page={page}
+        onPageChange={setPage}
+        totalPages={Math.ceil(HOSTS.length / SIZE)}
+        showInfo
+        pageSize={SIZE}
+        total={HOSTS.length}
+      />
+    </div>
+  );
+}
 ```
 
 [Navigation/Pagination in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/navigation-pagination--docs)
@@ -269,8 +357,30 @@ Types: [`PaginationLabels`](#paginationlabels-type).
 
 ## RecordPager
 
+The record before and the one after, on the page of one of them.
+
 ```tsx
+import { useState } from 'react';
 import { RecordPager } from '@sckyzo/cosmos-react';
+
+const ALERTS = ['node-a02 is down', 'Load at 92% on node-b01', 'Fan alert on rack A'];
+
+export function AlertPage() {
+  const [index, setIndex] = useState(0);
+  return (
+    <div className="space-y-4">
+      <RecordPager
+        noun="alert"
+        position={index + 1}
+        total={ALERTS.length}
+        onPrevious={index > 0 ? () => setIndex(index - 1) : undefined}
+        onNext={index < ALERTS.length - 1 ? () => setIndex(index + 1) : undefined}
+        backHref="/alerts"
+      />
+      <h1>{ALERTS[index]}</h1>
+    </div>
+  );
+}
 ```
 
 [Navigation/Record Pager in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/navigation-record-pager--docs)
@@ -321,8 +431,24 @@ order; `Checklist` draws one on each of its steps.
 
 It is hidden from assistive technology: write the state in the text beside it.
 
+The mark of a step, for a list of your own. `Checklist` and `Stepper` draw it for you.
+
 ```tsx
 import { StepMark } from '@sckyzo/cosmos-react';
+
+export const Deployment = () => (
+  <ol className="space-y-2">
+    <li className="flex items-center gap-2">
+      <StepMark status="done" /> Build
+    </li>
+    <li className="flex items-center gap-2">
+      <StepMark status="running" /> Deploy
+    </li>
+    <li className="flex items-center gap-2">
+      <StepMark status="pending">3</StepMark> Check
+    </li>
+  </ol>
+);
 ```
 
 [Navigation/Step Mark in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/navigation-step-mark--docs)
@@ -337,8 +463,41 @@ Also takes the other props of `<span>`, except `aria-hidden`.
 
 ## Stepper
 
+The steps of a form. The app keeps the current one, and shows its content under it.
+
 ```tsx
-import { Stepper } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { Button, Stepper } from '@sckyzo/cosmos-react';
+
+const STEPS = [
+  { title: 'Account', description: 'Who you are' },
+  { title: 'Cluster', description: 'What you monitor' },
+  { title: 'Alerts', description: 'Who is told' },
+];
+
+export function Setup() {
+  const [step, setStep] = useState(0);
+  return (
+    <div className="space-y-6">
+      <Stepper current={step} clickable onStepClick={setStep}>
+        {STEPS.map(({ title, description }) => (
+          <Stepper.Step key={title} description={description}>
+            {title}
+          </Stepper.Step>
+        ))}
+      </Stepper>
+      <p>The fields of “{STEPS[step].title}”.</p>
+      <div className="flex justify-between">
+        <Button variant="secondary" disabled={step === 0} onClick={() => setStep(step - 1)}>
+          Back
+        </Button>
+        <Button disabled={step === STEPS.length - 1} onClick={() => setStep(step + 1)}>
+          Next
+        </Button>
+      </div>
+    </div>
+  );
+}
 ```
 
 [Navigation/Stepper in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/navigation-stepper--docs)
@@ -374,29 +533,6 @@ Types: [`StepperLabels`](#stepperlabels-type).
 | `progress` | `string` | `'Progress'` | Name of the list of steps. Default `Progress`. |
 | `step` | `(step: number) => string` | `Step 2` | The "Step 2" above a step of the `bars` variant, from its 1-based number. Default `Step 2`. |
 
-## StepperRoot
-
-```tsx
-import { StepperRoot } from '@sckyzo/cosmos-react';
-```
-
-[Navigation/Stepper in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/navigation-stepper--docs)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `current` | `number` | – | Current step (0-indexed), when controlled. Steps before are `done`, equal is `active`, after are `pending`. |
-| `defaultCurrent` | `number` | `0` | First current step, when uncontrolled. Default `0`. A click on a step moves to it. |
-| `orientation` | `'horizontal'`, `'vertical'` | `'horizontal'` | Which way the steps run. Only `indicators` reads it: `bars` and `panels` are always horizontal. |
-| `size` | `'sm'`, `'md'` | `'md'` | Size of the circles: `sm` 28px, `md` 36px. Only `indicators` reads it. |
-| `variant` | `'indicators'`, `'bars'`, `'panels'` | `'indicators'` | `indicators` is numbered circles on a line, `bars` a colored bar over each step, `panels` a framed row with a chevron between two steps. |
-| `clickable` | `boolean` | `false` | Makes every step a button that moves to it, the ones ahead included. A `disabled` step stays out. |
-| `onStepClick` | `(index: number) => void` | – | Called with the index of the step clicked, the step to move to. |
-| `labels` | `Partial<StepperLabels>` | – | The texts it writes, over `LabelsProvider`'s `stepper` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
-| `children` | `ReactNode` | **required** | The steps: `Stepper.Step`. |
-
-Types: [`StepperLabels`](#stepperlabels-type).
-
 ## StickyScrollNav
 
 On a long page, a row of buttons stays pinned at the top. Each one scrolls to
@@ -412,8 +548,29 @@ sits beside the sections and not above them. The nav is named ("On this page"), 
 the focus to the section when a button is clicked, in either orientation, so the next Tab goes
 into it. The jump select scrolls and keeps the focus.
 
+The sections of a long page, beside it: the one in view is marked. Each `id` is the one of a section.
+
 ```tsx
 import { StickyScrollNav } from '@sckyzo/cosmos-react';
+
+const SECTIONS = [
+  { id: 'profile', label: 'Profile' },
+  { id: 'security', label: 'Security' },
+  { id: 'alerts', label: 'Alerts' },
+];
+
+export const SettingsPage = () => (
+  <div className="grid gap-8 lg:grid-cols-[12rem_1fr]">
+    <StickyScrollNav sections={SECTIONS} orientation="vertical" topOffset={80} />
+    <div>
+      {SECTIONS.map(({ id, label }) => (
+        <section key={id} id={id} className="min-h-96">
+          <h2>{label}</h2>
+        </section>
+      ))}
+    </div>
+  </div>
+);
 ```
 
 [Navigation/Sticky Scroll Nav in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/navigation-sticky-scroll-nav--docs)
@@ -445,8 +602,30 @@ Types: [`StickyScrollNavSection`](#stickyscrollnavsection-type), [`StickyScrollN
 
 ## Tabs
 
+Panels one at a time. Keep the value in the URL to open the page on a tab.
+
 ```tsx
-import { Tabs } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { Bell, Server } from 'lucide-react';
+import { Badge, Tabs } from '@sckyzo/cosmos-react';
+
+export function HostTabs() {
+  const [tab, setTab] = useState('overview');
+  return (
+    <Tabs value={tab} onChange={setTab}>
+      <Tabs.List aria-label="node-a01">
+        <Tabs.Trigger value="overview" icon={Server}>
+          Overview
+        </Tabs.Trigger>
+        <Tabs.Trigger value="alerts" icon={Bell} badge={<Badge intent="danger">2</Badge>}>
+          Alerts
+        </Tabs.Trigger>
+      </Tabs.List>
+      <Tabs.Panel value="overview">Up for 42 days.</Tabs.Panel>
+      <Tabs.Panel value="alerts">Two alerts since this morning.</Tabs.Panel>
+    </Tabs>
+  );
+}
 ```
 
 [Navigation/Tabs in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/navigation-tabs--docs)
@@ -502,8 +681,38 @@ Types: [`TabsLabels`](#tabslabels-type).
 
 ## VerticalNavigation
 
+The sections of a settings page, beside it. `active` marks the one in view.
+
 ```tsx
-import { VerticalNavigation } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { Bell, Key, User } from 'lucide-react';
+import { Badge, VerticalNavigation } from '@sckyzo/cosmos-react';
+
+const SECTIONS = [
+  { id: 'profile', label: 'Profile', icon: User },
+  { id: 'keys', label: 'API keys', icon: Key },
+  { id: 'alerts', label: 'Alerts', icon: Bell, badge: <Badge>3</Badge> },
+];
+
+export function SettingsNavigation() {
+  const [section, setSection] = useState('profile');
+  return (
+    <VerticalNavigation aria-label="Settings">
+      {SECTIONS.map(({ id, label, icon, badge }) => (
+        <VerticalNavigation.Item
+          key={id}
+          href={`#${id}`}
+          icon={icon}
+          badge={badge}
+          active={section === id}
+          onClick={() => setSection(id)}
+        >
+          {label}
+        </VerticalNavigation.Item>
+      ))}
+    </VerticalNavigation>
+  );
+}
 ```
 
 [Navigation/Vertical Navigation in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/navigation-vertical-navigation--docs)

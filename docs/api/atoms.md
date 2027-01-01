@@ -8,8 +8,19 @@ A default is read in the code. One with a `*` is given by the comment of the pro
 
 ## Avatar
 
+A person's photo, or their initials without one, with their presence; then a team, cut at three.
+
 ```tsx
-import { Avatar } from '@sckyzo/cosmos-react';
+import { Avatar, AvatarGroup } from '@sckyzo/cosmos-react';
+
+const TEAM = ['Ana Ruiz', 'Ben Okafor', 'Chloe Martin', 'Dan Weiss', 'Eva Lind'];
+
+export const Team = () => (
+  <div className="flex items-center gap-4">
+    <Avatar name="Ana Ruiz" src="/images/ana.jpg" status="online" />
+    <AvatarGroup max={3} size="sm" avatars={TEAM.map((name) => ({ name }))} />
+  </div>
+);
 ```
 
 [Atoms/Avatar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/atoms-avatar--docs)
@@ -41,6 +52,8 @@ with `onOverflowClick`.
 import { AvatarGroup } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`Avatar`](#avatar).
+
 [Atoms/AvatarGroup in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/atoms-avatargroup--docs)
 
 | Prop | Type | Default | Description |
@@ -67,8 +80,21 @@ Types: [`AvatarGroupLabels`](#avatargrouplabels-type), [`Avatar`](#avatar).
 
 ## BackToTopFab
 
+A button that appears once the page has scrolled 600px, and takes it back to the top.
+
 ```tsx
 import { BackToTopFab } from '@sckyzo/cosmos-react';
+
+export const LongPage = () => (
+  <>
+    <article className="space-y-4">
+      {Array.from({ length: 60 }, (_, index) => (
+        <p key={index}>Paragraph {index + 1}</p>
+      ))}
+    </article>
+    <BackToTopFab threshold={600} />
+  </>
+);
 ```
 
 [Atoms/Back To Top FAB in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/atoms-back-to-top-fab--docs)
@@ -104,8 +130,28 @@ The one scrim behind every window (Modal, Drawer, CommandPalette): a veil over t
 page, fixed at `inset-0`, that fades in over 200 ms and out over 120 ms. Reusable building block
 for a window of your own.
 
+The scrim under a panel of your own. `Modal` and `Drawer` already have theirs.
+
 ```tsx
-import { Backdrop } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { Backdrop, Button, Card } from '@sckyzo/cosmos-react';
+
+export function QuickPanel() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open the panel</Button>
+      <Backdrop open={open} variant="blur" zIndex={40} onClick={() => setOpen(false)} />
+      {open && (
+        <div className="fixed inset-x-4 top-24 z-50 mx-auto max-w-md">
+          <Card>
+            <Card.Body>Anything you like.</Card.Body>
+          </Card>
+        </div>
+      )}
+    </>
+  );
+}
 ```
 
 [Atoms/Backdrop in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/atoms-backdrop--docs)
@@ -125,7 +171,7 @@ import { Backdrop } from '@sckyzo/cosmos-react';
 import { Badge } from '@sckyzo/cosmos-react';
 ```
 
-Used in the example of [`KpiCard`](data.md#kpicard) and [`DataTable`](tables.md#datatable).
+Used in the example of [`ProfileHeader`](layout.md#profileheader), [`StackedList`](lists.md#stackedlist), [`Tabs`](navigation.md#tabs), [`VerticalNavigation`](navigation.md#verticalnavigation) and [`DataTable`](tables.md#datatable).
 
 [Atoms/Badge in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/atoms-badge--docs)
 
@@ -153,7 +199,7 @@ actions, the forms) presses the same way.
 import { Button } from '@sckyzo/cosmos-react';
 ```
 
-Used in the example of [`ErrorPage`](examples.md#errorpage), [`Shell`](layout.md#shell) and [`SplitView`](layout.md#splitview).
+Used in the example of [`Backdrop`](#backdrop), [`ButtonGroup`](#buttongroup), [`PlanCard`](data.md#plancard), [`ErrorPage`](examples.md#errorpage), [`AlertBanner`](feedback.md#alertbanner), [`EmptyState`](feedback.md#emptystate), [`Toaster`](feedback.md#toaster), [`TooltipHelp`](feedback.md#tooltiphelp), [`ActionPanel`](forms.md#actionpanel), [`CardFields`](forms.md#cardfields), [`ProfileHeader`](layout.md#profileheader), [`Shell`](layout.md#shell), [`SplitView`](layout.md#splitview), [`Checklist`](lists.md#checklist), [`OutcomeList`](lists.md#outcomelist), [`Navbar`](navigation.md#navbar), [`Stepper`](navigation.md#stepper), [`ConfirmationModal`](overlays.md#confirmationmodal), [`Drawer`](overlays.md#drawer), [`Modal`](overlays.md#modal), [`Customizer`](settings.md#customizer) and [`Divider`](typography.md#divider).
 
 [Atoms/Button in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/atoms-button--docs)
 
@@ -183,8 +229,19 @@ selectors so the inner buttons keep their own variant/size/icon props.
 Patterns: period selectors (Day/Week/Month), toolbars, paginators,
 grouped actions (Save/Delete).
 
+Buttons that belong together, joined into one block.
+
 ```tsx
-import { ButtonGroup } from '@sckyzo/cosmos-react';
+import { AlignCenter, AlignLeft, AlignRight } from 'lucide-react';
+import { Button, ButtonGroup } from '@sckyzo/cosmos-react';
+
+export const Alignment = () => (
+  <ButtonGroup attached aria-label="Alignment">
+    <Button variant="secondary" shape="square" icon={AlignLeft} aria-label="Left" />
+    <Button variant="secondary" shape="square" icon={AlignCenter} aria-label="Center" />
+    <Button variant="secondary" shape="square" icon={AlignRight} aria-label="Right" />
+  </ButtonGroup>
+);
 ```
 
 [Atoms/Button Group in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/atoms-button-group--docs)
@@ -199,8 +256,20 @@ import { ButtonGroup } from '@sckyzo/cosmos-react';
 
 ## Clipboard
 
+Copies a text: an icon beside what it copies, or a button with a label. Each says "Copied" for a moment.
+
 ```tsx
 import { Clipboard } from '@sckyzo/cosmos-react';
+
+const COMMAND = 'ssh admin@node-a01';
+
+export const ConnectCommand = () => (
+  <div className="flex items-center gap-2">
+    <code>{COMMAND}</code>
+    <Clipboard value={COMMAND} />
+    <Clipboard value={COMMAND} variant="button" buttonVariant="secondary" buttonSize="sm" />
+  </div>
+);
 ```
 
 [Atoms/Clipboard in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/atoms-clipboard--docs)
@@ -240,8 +309,18 @@ Types: [`ClipboardLabels`](#clipboardlabels-type).
 Icon wrapped in a rounded square with configurable color theme.
 Useful for resource avatars in lists and cards.
 
+An icon on a tinted square, at the start of a title.
+
 ```tsx
+import { Database } from 'lucide-react';
 import { IconBox } from '@sckyzo/cosmos-react';
+
+export const StorageTitle = () => (
+  <div className="flex items-center gap-3">
+    <IconBox icon={Database} />
+    <h2>Storage</h2>
+  </div>
+);
 ```
 
 [Atoms/Icon Box in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/atoms-icon-box--docs)
@@ -256,8 +335,19 @@ import { IconBox } from '@sckyzo/cosmos-react';
 
 ## Ribbon
 
+A ribbon in the corner of a card. The card is its frame: give it `relative` and clip its corners.
+
 ```tsx
-import { Ribbon } from '@sckyzo/cosmos-react';
+import { Card, Ribbon } from '@sckyzo/cosmos-react';
+
+export const NewPlan = () => (
+  <Card className="relative overflow-hidden">
+    <Ribbon position="top-end" intent="brand">
+      New
+    </Ribbon>
+    <Card.Body>GPU nodes by the hour.</Card.Body>
+  </Card>
+);
 ```
 
 [Atoms/Ribbon in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/atoms-ribbon--docs)
@@ -278,8 +368,17 @@ the optional `visibleSuffix`, so its length is not leaked and a screen reader ne
 The Copy button copies the real value without revealing it. The buttons wrap under the value on a
 narrow screen.
 
+A key shown as dots, its last four characters apart. It hides again after ten seconds.
+
 ```tsx
-import { SecretValue } from '@sckyzo/cosmos-react';
+import { Clipboard, SecretValue } from '@sckyzo/cosmos-react';
+
+export const ApiKey = ({ value = 'demo-key-3f9a' }: { value?: string }) => (
+  <div className="flex items-center gap-2">
+    <SecretValue value={value} label="API key" visibleSuffix={4} autoHideAfter={10_000} />
+    <Clipboard value={value} />
+  </div>
+);
 ```
 
 [Atoms/Secret Value in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/atoms-secret-value--docs)
@@ -314,8 +413,20 @@ Small upper-cased label used as a quiet section divider
 inside drawers, settings panels, and form groups, or, with an `intent`, as the source of an entry
 at the start of its row. `letterCase="asWritten"` keeps the text's case.
 
+A small heading over a list. `as` gives it its level in the page.
+
 ```tsx
 import { SectionLabel } from '@sckyzo/cosmos-react';
+
+export const Racks = () => (
+  <section className="space-y-2">
+    <SectionLabel as="h3">Racks</SectionLabel>
+    <ul>
+      <li>Rack A</li>
+      <li>Rack B</li>
+    </ul>
+  </section>
+);
 ```
 
 [Atoms/Section Label in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/atoms-section-label--docs)
@@ -333,8 +444,17 @@ Also takes the other props of any HTML element.
 
 ## Spinner
 
+A wait of unknown length. Beside a text that says it, the spinner is `decorative`: a screen reader then reads the text alone.
+
 ```tsx
 import { Spinner } from '@sckyzo/cosmos-react';
+
+export const Connecting = () => (
+  <p role="status" className="flex items-center gap-2">
+    <Spinner size="sm" decorative />
+    Connecting to node-a01…
+  </p>
+);
 ```
 
 [Atoms/Spinner in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/atoms-spinner--docs)
@@ -363,8 +483,24 @@ A removable, optionally clickable chip for a value the user picked or a label on
 pill. A tag with `href` is a link, with `onClick` a button; `onRemove` adds a remove button
 next to it, so the two actions never nest.
 
+The labels of a host, each with a button that removes it.
+
 ```tsx
+import { useState } from 'react';
 import { Tag } from '@sckyzo/cosmos-react';
+
+export function HostTags() {
+  const [tags, setTags] = useState(['gpu', 'paris', 'production']);
+  return (
+    <div className="flex flex-wrap gap-2">
+      {tags.map((tag) => (
+        <Tag key={tag} onRemove={() => setTags(tags.filter((other) => other !== tag))}>
+          {tag}
+        </Tag>
+      ))}
+    </div>
+  );
+}
 ```
 
 [Atoms/Tag in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/atoms-tag--docs)

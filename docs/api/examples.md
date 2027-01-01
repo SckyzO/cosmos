@@ -25,6 +25,8 @@ subtitle) is rendered *inside* the card, above the form children.
 import { AuthLayout } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`NewPasswordForm`](#newpasswordform), [`ResetPasswordForm`](#resetpasswordform), [`SignInForm`](#signinform), [`SignUpForm`](#signupform) and [`TwoStepVerificationForm`](#twostepverificationform).
+
 [Examples/Auth/Auth Layout in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/examples-auth-auth-layout--docs)
 
 | Prop | Type | Default | Description |
@@ -104,8 +106,31 @@ screen is its own `h1`. When the host switches `view`, the focus goes to the new
 the button that was pressed is gone with its screen; focus the person had moved elsewhere on
 the page stays there, and the first screen takes none when it mounts.
 
+The page the email of a forgotten password opens. `view` says where it is: the form, a link that is too old, or done.
+
 ```tsx
-import { NewPasswordForm } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { AuthLayout, NewPasswordForm } from '@sckyzo/cosmos-react';
+
+export function NewPasswordPage({ token = '' }: { token?: string }) {
+  const [view, setView] = useState<'form' | 'expired' | 'done'>('form');
+  return (
+    <AuthLayout subtitle="Choose a new password">
+      <NewPasswordForm
+        view={view}
+        onSubmit={async (password) => {
+          const response = await fetch('/api/password', {
+            method: 'PUT',
+            body: JSON.stringify({ token, password }),
+          });
+          setView(response.ok ? 'done' : 'expired');
+        }}
+        requestHref="/reset-password"
+        signInHref="/sign-in"
+      />
+    </AuthLayout>
+  );
+}
 ```
 
 [Examples/Auth/New Password Form in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/examples-auth-new-password-form--docs)
@@ -149,8 +174,31 @@ Types: [`NewPasswordFormLabels`](#newpasswordformlabels-type), [`PasswordRule`](
 
 ## ResetPasswordForm
 
+A forgotten password: the address first, then `sent` says to look at the email. Answer the same way for an address you don't know.
+
 ```tsx
-import { ResetPasswordForm } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { AuthLayout, ResetPasswordForm } from '@sckyzo/cosmos-react';
+
+export function ResetPasswordPage() {
+  const [email, setEmail] = useState<string>();
+  const send = (address: string) =>
+    fetch('/api/password-reset', { method: 'POST', body: JSON.stringify({ email: address }) });
+  return (
+    <AuthLayout subtitle="Reset your password">
+      <ResetPasswordForm
+        onSubmit={async (address) => {
+          await send(address);
+          setEmail(address);
+        }}
+        sent={email !== undefined}
+        sentEmail={email}
+        onResend={() => email && send(email)}
+        signInHref="/sign-in"
+      />
+    </AuthLayout>
+  );
+}
 ```
 
 [Examples/Auth/Reset Password Form in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/examples-auth-reset-password-form--docs)
@@ -193,8 +241,32 @@ The words of the form, of the `sent` view and of its resend wait.
 
 ## SignInForm
 
+A sign-in page. `onSubmit` may return a promise: the button waits for it. Say what went wrong in `error`.
+
 ```tsx
-import { SignInForm } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { AuthLayout, SignInForm } from '@sckyzo/cosmos-react';
+
+export function SignInPage() {
+  const [error, setError] = useState<string>();
+  return (
+    <AuthLayout subtitle="Sign in to your cluster">
+      <SignInForm
+        onSubmit={async ({ email, password, remember }) => {
+          const response = await fetch('/api/session', {
+            method: 'POST',
+            body: JSON.stringify({ email, password, remember }),
+          });
+          if (response.ok) location.assign('/');
+          else setError('The email or the password is not right.');
+        }}
+        error={error}
+        onForgotPassword={() => location.assign('/reset-password')}
+        signUpHref="/sign-up"
+      />
+    </AuthLayout>
+  );
+}
 ```
 
 [Examples/Auth/Sign In Form in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/examples-auth-sign-in-form--docs)
@@ -241,8 +313,36 @@ Types: [`SignInFormValues`](#signinformvalues-type), [`SignInFormLabels`](#signi
 
 ## SignUpForm
 
+An account page, with the rules of the password under its field.
+
 ```tsx
-import { SignUpForm } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { AuthLayout, SignUpForm } from '@sckyzo/cosmos-react';
+
+export function SignUpPage() {
+  const [error, setError] = useState<string>();
+  return (
+    <AuthLayout subtitle="Create your account">
+      <SignUpForm
+        onSubmit={async (values) => {
+          const response = await fetch('/api/accounts', {
+            method: 'POST',
+            body: JSON.stringify(values),
+          });
+          if (!response.ok) setError('This email already has an account.');
+        }}
+        error={error}
+        rules={(password) => [
+          { id: 'length', label: '12 characters at least', ok: password.length >= 12 },
+          { id: 'digit', label: 'A digit', ok: /\d/.test(password) },
+        ]}
+        signInHref="/sign-in"
+        termsHref="/terms"
+        privacyHref="/privacy"
+      />
+    </AuthLayout>
+  );
+}
 ```
 
 [Examples/Auth/Sign Up Form in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/examples-auth-sign-up-form--docs)
@@ -298,8 +398,25 @@ Types: [`SignUpFormValues`](#signupformvalues-type), [`SignUpFormLabels`](#signu
 
 ## SocialAuthButtons
 
+Sign in through another account, above the form with a password. `loading` names the one waiting.
+
 ```tsx
-import { SocialAuthButtons } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { SocialAuthButtons, type SocialProvider } from '@sckyzo/cosmos-react';
+
+export function SignInWith({ signIn }: { signIn?: (provider: SocialProvider) => void }) {
+  const [waiting, setWaiting] = useState<SocialProvider | null>(null);
+  return (
+    <SocialAuthButtons
+      providers={['google', 'github']}
+      loading={waiting}
+      onProviderClick={(provider) => {
+        setWaiting(provider);
+        signIn?.(provider);
+      }}
+    />
+  );
+}
 ```
 
 [Examples/Auth/Social Auth Buttons in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/examples-auth-social-auth-buttons--docs)
@@ -332,8 +449,34 @@ type SocialProvider = 'google' | 'github' | 'x' | 'facebook' | 'apple' | 'micros
 
 ## TwoStepVerificationForm
 
+The second step of a sign-in: a code from an app or a message, or a backup code.
+
 ```tsx
-import { TwoStepVerificationForm } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { AuthLayout, TwoStepVerificationForm } from '@sckyzo/cosmos-react';
+
+export function VerificationPage() {
+  const [error, setError] = useState<string>();
+  return (
+    <AuthLayout subtitle="Two-step verification">
+      <TwoStepVerificationForm
+        sentTo="+33 6 •• •• •• 42"
+        backupCode
+        onSubmit={async (code, method) => {
+          const response = await fetch('/api/session/verify', {
+            method: 'POST',
+            body: JSON.stringify({ code, method }),
+          });
+          if (response.ok) location.assign('/');
+          else setError('This code is not valid.');
+        }}
+        error={error}
+        onResend={() => fetch('/api/session/code', { method: 'POST' })}
+        cancelHref="/sign-in"
+      />
+    </AuthLayout>
+  );
+}
 ```
 
 [Examples/Auth/Two Step Verification Form in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/examples-auth-two-step-verification-form--docs)

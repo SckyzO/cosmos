@@ -8,8 +8,24 @@ A default is read in the code. One with a `*` is given by the comment of the pro
 
 ## AlertBanner
 
+A message in the page about what it shows, with what to do about it.
+
 ```tsx
-import { AlertBanner } from '@sckyzo/cosmos-react';
+import { AlertBanner, Button } from '@sckyzo/cosmos-react';
+
+export const NodeDown = ({ onOpen }: { onOpen?: () => void }) => (
+  <AlertBanner
+    intent="danger"
+    title="node-a02 is down"
+    action={
+      <Button size="sm" intent="danger" onClick={onOpen}>
+        Open
+      </Button>
+    }
+  >
+    No answer for 4 minutes.
+  </AlertBanner>
+);
 ```
 
 [Feedback/Alert Banner in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/feedback-alert-banner--docs)
@@ -38,8 +54,25 @@ Types: [`AlertBannerLabels`](#alertbannerlabels-type).
 
 ## AnnouncementBar
 
+A message across the top of the app, that stays away once closed.
+
 ```tsx
+import { useState } from 'react';
 import { AnnouncementBar } from '@sckyzo/cosmos-react';
+
+export function MaintenanceNotice() {
+  const [open, setOpen] = useState(true);
+  if (!open) return null;
+  return (
+    <AnnouncementBar
+      intent="warning"
+      message="Rack B is off on Sunday from 8 to 10."
+      action={<a href="/maintenance">Details</a>}
+      dismissible
+      onDismiss={() => setOpen(false)}
+    />
+  );
+}
 ```
 
 [Feedback/Announcement Bar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/feedback-announcement-bar--docs)
@@ -66,8 +99,31 @@ Types: [`AnnouncementBarLabels`](#announcementbarlabels-type).
 
 ## CookieBanner
 
+The consent to cookies, asked once: the answer is kept, and the banner stays away.
+
 ```tsx
+import { useState } from 'react';
 import { CookieBanner } from '@sckyzo/cosmos-react';
+
+const KEY = 'cookie-consent';
+const answered = () => typeof localStorage !== 'undefined' && localStorage.getItem(KEY) !== null;
+
+export function Consent({ onSettings }: { onSettings?: () => void }) {
+  const [open, setOpen] = useState(() => !answered());
+  const answer = (value: 'all' | 'none') => {
+    localStorage.setItem(KEY, value);
+    setOpen(false);
+  };
+  return (
+    <CookieBanner
+      open={open}
+      message="We use cookies to measure the audience of the site."
+      onAccept={() => answer('all')}
+      onDeny={() => answer('none')}
+      onSettings={onSettings}
+    />
+  );
+}
 ```
 
 [Feedback/Cookie Banner in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/feedback-cookie-banner--docs)
@@ -108,8 +164,20 @@ if there's an action the user can take to populate the list.
 `inline` is one line of text, for a small card.
 It is static: nothing announces it, since nothing changed under the user.
 
+A page with nothing in it yet, and what to do about it.
+
 ```tsx
-import { EmptyState } from '@sckyzo/cosmos-react';
+import { Server } from 'lucide-react';
+import { Button, EmptyState } from '@sckyzo/cosmos-react';
+
+export const NoHost = ({ onAdd }: { onAdd?: () => void }) => (
+  <EmptyState
+    icon={Server}
+    title="No host yet"
+    description="Add a first one to see its health here."
+    action={<Button onClick={onAdd}>Add a host</Button>}
+  />
+);
 ```
 
 [Feedback/Empty State in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/feedback-empty-state--docs)
@@ -144,8 +212,42 @@ Use when an API call fails or rendering fails inside a section.
 Pair with `<EmptyState>` when the error is "no data found" rather
 than a real failure. It is announced to assistive technology (`role="alert"`).
 
+The three states of a block that loads: waiting, failed with a way to try again, and there.
+
 ```tsx
-import { ErrorState } from '@sckyzo/cosmos-react';
+import { useCallback, useEffect, useState } from 'react';
+import { ErrorState, LoadingState } from '@sckyzo/cosmos-react';
+
+const fetchHosts = () =>
+  fetch('/api/hosts').then((response) => response.json() as Promise<string[]>);
+
+export function Hosts() {
+  const [hosts, setHosts] = useState<string[] | 'failed'>();
+  const load = useCallback(() => {
+    fetchHosts().then(setHosts, () => setHosts('failed'));
+  }, []);
+  useEffect(load, [load]);
+
+  if (hosts === undefined) return <LoadingState message="Loading the hosts" />;
+  if (hosts === 'failed')
+    return (
+      <ErrorState
+        message="The hosts could not be loaded"
+        description="Check your connection."
+        onRetry={() => {
+          setHosts(undefined);
+          load();
+        }}
+      />
+    );
+  return (
+    <ul>
+      {hosts.map((host) => (
+        <li key={host}>{host}</li>
+      ))}
+    </ul>
+  );
+}
 ```
 
 [Feedback/Error State in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/feedback-error-state--docs)
@@ -183,6 +285,8 @@ Fills available height with vertical centering. It is a live region
 import { LoadingState } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`ErrorState`](#errorstate).
+
 [Feedback/Loading State in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/feedback-loading-state--docs)
 
 | Prop | Type | Default | Description |
@@ -204,8 +308,24 @@ Types: [`LoadingStateLabels`](#loadingstatelabels-type).
 
 ## NotificationCard
 
+A message in the corner of the screen. `useToast` shows, stacks and removes them for you: draw one yourself only to place it elsewhere.
+
 ```tsx
+import { useState } from 'react';
 import { NotificationCard } from '@sckyzo/cosmos-react';
+
+export function UploadDone() {
+  const [open, setOpen] = useState(true);
+  if (!open) return null;
+  return (
+    <NotificationCard
+      intent="success"
+      title="Report sent"
+      description="Ana and Ben will get it by email."
+      onDismiss={() => setOpen(false)}
+    />
+  );
+}
 ```
 
 [Feedback/Notification Card in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/feedback-notification-card--docs)
@@ -256,8 +376,30 @@ Types: [`NotificationCardLabels`](#notificationcardlabels-type).
 How far something has come: one `value` out of `max`, several `segments` that share the track, or
 a run of equal `steps`.
 
+How far something is: a share, a whole split in parts, or a wait of unknown length.
+
 ```tsx
-import { ProgressBar } from '@sckyzo/cosmos-react';
+import { ProgressBar, ProgressRing } from '@sckyzo/cosmos-react';
+
+export const DiskUsage = () => (
+  <div className="space-y-6">
+    <ProgressBar aria-label="Upload" value={64} label="outside" />
+    <ProgressBar
+      aria-label="Disk"
+      max={100}
+      segments={[
+        { label: 'Data', value: 52, intent: 'brand' },
+        { label: 'Logs', value: 18, intent: 'warning' },
+      ]}
+      free={{ label: 'Free' }}
+      legend
+    />
+    <ProgressBar aria-label="Connecting" indeterminate />
+    <ProgressRing aria-label="Memory" value={72} intent="warning">
+      72%
+    </ProgressRing>
+  </div>
+);
 ```
 
 [Feedback/Progress Bar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/feedback-progress-bar--docs)
@@ -332,6 +474,8 @@ One part of a segmented bar.
 import { ProgressRing } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`ProgressBar`](#progressbar).
+
 [Feedback/Progress Ring in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/feedback-progress-ring--docs)
 
 | Prop | Type | Default | Description |
@@ -357,8 +501,21 @@ type ProgressRingSize = 'sm' | 'md' | 'lg';
 
 ## Rating
 
+Stars to pick, and the average of everyone beside it.
+
 ```tsx
+import { useState } from 'react';
 import { Rating } from '@sckyzo/cosmos-react';
+
+export function Review() {
+  const [stars, setStars] = useState(0);
+  return (
+    <div className="space-y-2">
+      <Rating label="Your rating" value={stars} onChange={setStars} />
+      <Rating label="Average" value={4.5} allowHalf readOnly showValue count="128 ratings" />
+    </div>
+  );
+}
 ```
 
 [Feedback/Rating in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/feedback-rating--docs)
@@ -402,8 +559,23 @@ region that is loading, and drop it (with the skeleton) once the content
 arrives; a short `role="status"` message ("Loading messages…") announces
 the wait.
 
+A skeleton in the shape of what is coming. The region is `aria-busy` while it loads, and a hidden text says so: a skeleton alone says nothing to a screen reader.
+
 ```tsx
-import { Sk } from '@sckyzo/cosmos-react';
+import { Card, Sk, SkeletonText } from '@sckyzo/cosmos-react';
+
+export const ArticleLoading = () => (
+  <Card aria-busy="true">
+    <Card.Body className="space-y-4">
+      <span role="status" className="sr-only">
+        Loading the article…
+      </span>
+      <Sk h="h-40" w="w-full" />
+      <Sk h="h-6" w="w-2/3" />
+      <SkeletonText lines={4} />
+    </Card.Body>
+  </Card>
+);
 ```
 
 [Feedback/Skeleton in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/feedback-skeleton--docs)
@@ -424,6 +596,8 @@ A round avatar with a few lines of text: a comment, a profile row.
 import { SkeletonAvatarText } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`SkeletonList`](#skeletonlist).
+
 [Feedback/Skeleton in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/feedback-skeleton--docs)
 
 | Prop | Type | Default | Description |
@@ -433,8 +607,21 @@ import { SkeletonAvatarText } from '@sckyzo/cosmos-react';
 
 ## SkeletonList
 
+The skeletons ready made: a list, a table, and a person with two lines of text.
+
 ```tsx
-import { SkeletonList } from '@sckyzo/cosmos-react';
+import { SkeletonAvatarText, SkeletonList, SkeletonTable } from '@sckyzo/cosmos-react';
+
+export const PageLoading = () => (
+  <div aria-busy="true" className="space-y-6">
+    <span role="status" className="sr-only">
+      Loading…
+    </span>
+    <SkeletonAvatarText lines={2} />
+    <SkeletonList rows={3} showAction />
+    <SkeletonTable rows={5} cols={4} />
+  </div>
+);
 ```
 
 [Feedback/Skeleton in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/feedback-skeleton--docs)
@@ -451,6 +638,8 @@ import { SkeletonList } from '@sckyzo/cosmos-react';
 import { SkeletonTable } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`SkeletonList`](#skeletonlist).
+
 [Feedback/Skeleton in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/feedback-skeleton--docs)
 
 | Prop | Type | Default | Description |
@@ -465,6 +654,8 @@ import { SkeletonTable } from '@sckyzo/cosmos-react';
 import { SkeletonText } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`Sk`](#sk).
+
 [Feedback/Skeleton in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/feedback-skeleton--docs)
 
 | Prop | Type | Default | Description |
@@ -474,8 +665,24 @@ import { SkeletonText } from '@sckyzo/cosmos-react';
 
 ## Toaster
 
+Messages that come and go in a corner. Put one `Toaster` in the app, and call `toast` anywhere: it is a plain function, no hook and no provider.
+
 ```tsx
-import { Toaster } from '@sckyzo/cosmos-react';
+import { Button, Toaster, toast } from '@sckyzo/cosmos-react';
+
+export function App({ save = async () => {} }: { save?: () => Promise<void> }) {
+  const submit = () =>
+    save().then(
+      () => toast.success('Settings saved'),
+      () => toast.error('The settings could not be saved', { description: 'Try again.' })
+    );
+  return (
+    <>
+      <Button onClick={submit}>Save</Button>
+      <Toaster />
+    </>
+  );
+}
 ```
 
 [Feedback/Toast in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/feedback-toast--docs)
@@ -505,6 +712,8 @@ it gets `aria-describedby` pointing at the tooltip.
 import { Tooltip } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`TooltipHelp`](#tooltiphelp).
+
 [Feedback/Tooltip in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/feedback-tooltip--docs)
 
 | Prop | Type | Default | Description |
@@ -527,8 +736,20 @@ import { Tooltip } from '@sckyzo/cosmos-react';
 
 ## TooltipHelp
 
+A question mark that explains a word, and a tooltip on a control of yours. Both open on hover and on keyboard focus.
+
 ```tsx
-import { TooltipHelp } from '@sckyzo/cosmos-react';
+import { Button, Tooltip, TooltipHelp } from '@sckyzo/cosmos-react';
+
+export const LoadTitle = () => (
+  <div className="flex items-center gap-2">
+    <h2>Load</h2>
+    <TooltipHelp text="The mean of the last five minutes." />
+    <Tooltip content="Compares with last week">
+      <Button variant="secondary">Compare</Button>
+    </Tooltip>
+  </div>
+);
 ```
 
 [Feedback/Tooltip in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/feedback-tooltip--docs)

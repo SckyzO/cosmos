@@ -12,7 +12,7 @@ A default is read in the code. One with a `*` is given by the comment of the pro
 import { BarChart } from '@sckyzo/cosmos-charts';
 ```
 
-Used in the example of [`KpiGrid`](data.md#kpigrid).
+Used in the example of [`ChartLabelsProvider`](#chartlabelsprovider) and [`KpiGrid`](data.md#kpigrid).
 
 [Charts/Bar & Column in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-bar-column--docs)
 
@@ -105,8 +105,29 @@ The texts every wrapper's frame writes.
 
 Distributions per category (min, quartiles, median, max), e.g. response times per service.
 
+How a value spreads: each box is `[min, first quartile, median, third quartile, max]`.
+
 ```tsx
 import { BoxPlotChart } from '@sckyzo/cosmos-charts';
+
+export const WaitByPartition = () => (
+  <BoxPlotChart
+    ariaLabel="Wait by partition"
+    height={260}
+    categories={['cpu', 'gpu', 'bigmem']}
+    series={[
+      {
+        name: 'Wait',
+        data: [
+          [1, 3, 6, 12, 25],
+          [4, 18, 35, 60, 120],
+          [2, 8, 15, 22, 48],
+        ],
+      },
+    ]}
+    formatValue={(value) => `${value} min`}
+  />
+);
 ```
 
 [Charts/Box Plot in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-box-plot--docs)
@@ -160,8 +181,30 @@ type BoxPlotSummary = [min: number, q1: number, median: number, q3: number, max:
 
 A scatter chart whose bubble size carries a third measure (`z`), e.g. request volume.
 
+Points with a third value, drawn as their size.
+
 ```tsx
 import { BubbleChart } from '@sckyzo/cosmos-charts';
+
+export const Projects = () => (
+  <BubbleChart
+    ariaLabel="Projects by jobs and wait"
+    height={280}
+    xTitle="Jobs"
+    yTitle="Mean wait (min)"
+    series={[
+      {
+        name: 'Projects',
+        data: [
+          { x: 120, y: 8, z: 42, label: 'Climate' },
+          { x: 310, y: 22, z: 87, label: 'Genomics' },
+          { x: 60, y: 4, z: 12, label: 'Render' },
+        ],
+      },
+    ]}
+    formatSize={(value) => `${value} TB`}
+  />
+);
 ```
 
 [Charts/Scatter & Bubble in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-scatter-bubble--docs)
@@ -212,8 +255,35 @@ Types: [`BubblePoint`](#bubblepoint-type), [`BubbleChartLabels`](#bubblechartlab
 
 ## BumpChart
 
+How a ranking moves over time.
+
 ```tsx
 import { BumpChart } from '@sckyzo/cosmos-charts';
+
+export const ProjectRanking = () => (
+  <BumpChart
+    ariaLabel="Projects by hours used"
+    height={240}
+    series={[
+      {
+        name: 'Genomics',
+        data: [
+          { x: 'Oct', rank: 2 },
+          { x: 'Nov', rank: 1 },
+          { x: 'Dec', rank: 1 },
+        ],
+      },
+      {
+        name: 'Climate',
+        data: [
+          { x: 'Oct', rank: 1 },
+          { x: 'Nov', rank: 2 },
+          { x: 'Dec', rank: 2 },
+        ],
+      },
+    ]}
+  />
+);
 ```
 
 [Charts/Bump in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-bump--docs)
@@ -262,8 +332,24 @@ Types: [`BumpSeries`](#bumpseries-type), [`BumpChartLabels`](#bumpchartlabels-ty
 
 ## CalendarChart
 
+A square a day, darker as the value grows.
+
 ```tsx
 import { CalendarChart } from '@sckyzo/cosmos-charts';
+
+export const JobsByDay = () => (
+  <CalendarChart
+    ariaLabel="Jobs by day"
+    from="2026-10-01"
+    to="2026-12-31"
+    data={[
+      { day: '2026-10-12', value: 84 },
+      { day: '2026-11-03', value: 212 },
+      { day: '2026-12-15', value: 147 },
+    ]}
+    formatValue={(value) => `${value} jobs`}
+  />
+);
 ```
 
 [Charts/Calendar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-calendar--docs)
@@ -323,8 +409,21 @@ A chart's own `labels` prop wins over the provider, and a nested provider over t
 key by key. Text the app passes in (`ariaLabel`, series names, axis titles) is the app's and
 never goes through here.
 
+The charts in French, next to the `LabelsProvider` of the components.
+
 ```tsx
-import { ChartLabelsProvider } from '@sckyzo/cosmos-charts';
+import { BarChart, ChartLabelsProvider } from '@sckyzo/cosmos-charts';
+import { frenchChartLabels } from '@sckyzo/cosmos-charts/locales/fr';
+
+export const App = () => (
+  <ChartLabelsProvider labels={frenchChartLabels}>
+    <BarChart
+      height={240}
+      categories={['cpu', 'gpu', 'bigmem']}
+      series={[{ name: 'Travaux', data: [284, 96, 32] }]}
+    />
+  </ChartLabelsProvider>
+);
 ```
 
 [Charts/ChartLabelsProvider in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-chartlabelsprovider--docs)
@@ -552,8 +651,22 @@ A key or a wrapper left out keeps its English default.
 
 ## DonutChart
 
+The parts of a whole, with the total in the middle.
+
 ```tsx
 import { DonutChart } from '@sckyzo/cosmos-charts';
+
+export const NodesByState = () => (
+  <DonutChart
+    ariaLabel="Nodes by state"
+    height={240}
+    names={['Busy', 'Free', 'Down']}
+    series={[96, 28, 4]}
+    centerLabel="Nodes"
+    centerValue="128"
+    legendValues
+  />
+);
 ```
 
 [Charts/Donut in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-donut--docs)
@@ -581,8 +694,22 @@ Types: [`CommonChartLabels`](#commonchartlabels-type), [`DonutChartLabels`](#don
 
 ## FunnelChart
 
+How many go from each step to the next.
+
 ```tsx
 import { FunnelChart } from '@sckyzo/cosmos-charts';
+
+export const JobFunnel = () => (
+  <FunnelChart
+    ariaLabel="Jobs, from submitted to done"
+    stages={[
+      { label: 'Submitted', value: 1200 },
+      { label: 'Started', value: 1060 },
+      { label: 'Done', value: 940 },
+    ]}
+    showConversion
+  />
+);
 ```
 
 [Charts/Funnel in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-funnel--docs)
@@ -607,6 +734,8 @@ Types: [`CommonChartLabels`](#commonchartlabels-type), [`FunnelChartLabels`](#fu
 import { GradientRadial } from '@sckyzo/cosmos-charts';
 ```
 
+Used in the example of [`SemiCircleGauge`](#semicirclegauge).
+
 [Charts/Gauges in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-gauges--docs)
 
 | Prop | Type | Default | Description |
@@ -627,8 +756,24 @@ Types: [`CommonChartLabels`](#commonchartlabels-type), [`GradientRadialLabels`](
 
 ## HeatmapChart
 
+A value for each pair of a row and a column.
+
 ```tsx
 import { HeatmapChart } from '@sckyzo/cosmos-charts';
+
+export const LoadByHour = () => (
+  <HeatmapChart
+    ariaLabel="Load by day and hour"
+    categories={['00h', '06h', '12h', '18h']}
+    series={[
+      { name: 'Mon', data: [12, 35, 82, 64] },
+      { name: 'Tue', data: [18, 41, 77, 59] },
+      { name: 'Wed', data: [9, 28, 91, 70] },
+    ]}
+    formatValue={(value) => `${value}%`}
+    showValues
+  />
+);
 ```
 
 [Charts/Heatmap in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-heatmap--docs)
@@ -732,8 +877,23 @@ A point of the chart.
 
 ## MixedChart
 
+Columns and a line on two scales.
+
 ```tsx
 import { MixedChart } from '@sckyzo/cosmos-charts';
+
+export const JobsAndWait = () => (
+  <MixedChart
+    ariaLabel="Jobs and mean wait"
+    height={260}
+    categories={['Mon', 'Tue', 'Wed', 'Thu', 'Fri']}
+    series={[
+      { name: 'Jobs', type: 'column', data: [210, 260, 240, 310, 280] },
+      { name: 'Wait', type: 'line', data: [8, 12, 9, 21, 14], axis: 'right' },
+    ]}
+    formatRightValue={(value) => `${value} min`}
+  />
+);
 ```
 
 [Charts/Mixed in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-mixed--docs)
@@ -775,8 +935,23 @@ Types: [`MixedChartSeries`](#mixedchartseries-type), [`ChartReferenceLine`](#cha
 
 ## RadarChart
 
+Two profiles on the same axes.
+
 ```tsx
 import { RadarChart } from '@sckyzo/cosmos-charts';
+
+export const NodeProfiles = () => (
+  <RadarChart
+    ariaLabel="Two kinds of nodes"
+    height={280}
+    max={100}
+    categories={['CPU', 'Memory', 'Disk', 'Network', 'GPU']}
+    series={[
+      { name: 'Compute', data: [90, 60, 40, 70, 10] },
+      { name: 'GPU', data: [50, 70, 45, 80, 95] },
+    ]}
+  />
+);
 ```
 
 [Charts/Radar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-radar--docs)
@@ -803,8 +978,20 @@ Types: [`CommonChartLabels`](#commonchartlabels-type), [`RadarChartLabels`](#rad
 
 ## RadialBarChart
 
+A few shares, each as a ring.
+
 ```tsx
 import { RadialBarChart } from '@sckyzo/cosmos-charts';
+
+export const Quotas = () => (
+  <RadialBarChart
+    ariaLabel="Quotas used"
+    height={260}
+    names={['Climate', 'Genomics', 'Render']}
+    series={[72, 91, 38]}
+    formatValue={(value) => `${value}%`}
+  />
+);
 ```
 
 [Charts/Radial Bar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-radial-bar--docs)
@@ -826,8 +1013,29 @@ Types: [`CommonChartLabels`](#commonchartlabels-type), [`RadialBarChartLabels`](
 
 ## RangeBarChart
 
+What ran when: each bar goes from a start to an end, as timestamps.
+
 ```tsx
 import { RangeBarChart } from '@sckyzo/cosmos-charts';
+
+const at = (hour: number) => Date.UTC(2027, 0, 1, hour);
+
+export const NodePlanning = () => (
+  <RangeBarChart
+    ariaLabel="Jobs of two nodes"
+    height={200}
+    series={[
+      {
+        name: 'Jobs',
+        data: [
+          { x: 'node-a01', y: [at(8), at(12)] },
+          { x: 'node-a02', y: [at(10), at(17)] },
+        ],
+      },
+    ]}
+    formatDate={(time) => new Date(time).toISOString().slice(11, 16)}
+  />
+);
 ```
 
 [Charts/Range Bar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-range-bar--docs)
@@ -864,8 +1072,25 @@ Types: [`RangeBarPoint`](#rangebarpoint-type), [`ChartReferenceLine`](#chartrefe
 
 ## RealtimeChart
 
+A value read every second, over the last minute. `generator` gives the next one.
+
 ```tsx
 import { RealtimeChart } from '@sckyzo/cosmos-charts';
+
+export const LiveLoad = ({ read = () => 50 + Math.random() * 30 }: { read?: () => number }) => (
+  <RealtimeChart
+    ariaLabel="Load, live"
+    height={220}
+    generator={read}
+    intervalMs={1000}
+    windowSize={60}
+    min={0}
+    max={100}
+    warnThreshold={75}
+    critThreshold={90}
+    formatValue={(value) => `${Math.round(value)}%`}
+  />
+);
 ```
 
 [Charts/Realtime in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-realtime--docs)
@@ -895,8 +1120,29 @@ Types: [`CommonChartLabels`](#commonchartlabels-type), [`RealtimeChartLabels`](#
 
 Points on two numeric axes, e.g. latency against load, one point per node.
 
+Two values of each thing, to see whether they go together.
+
 ```tsx
 import { ScatterChart } from '@sckyzo/cosmos-charts';
+
+export const MemoryAndTime = () => (
+  <ScatterChart
+    ariaLabel="Jobs by memory and time"
+    height={260}
+    xTitle="Memory (GB)"
+    yTitle="Time (h)"
+    series={[
+      {
+        name: 'Jobs',
+        data: [
+          { x: 8, y: 1.2, label: 'Job 4821' },
+          { x: 32, y: 3.8, label: 'Job 4822' },
+          { x: 64, y: 7.1, label: 'Job 4823' },
+        ],
+      },
+    ]}
+  />
+);
 ```
 
 [Charts/Scatter & Bubble in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-scatter-bubble--docs)
@@ -934,8 +1180,28 @@ Types: [`ScatterPoint`](#scatterpoint-type), [`ChartReferenceLine`](#chartrefere
 
 ## SemiCircleGauge
 
+One value between two limits, in the warning color from `warnAt` and the critical one from `critAt`. `StrokedGauge` and `GradientRadial` draw the same value as a dial and as a ring.
+
 ```tsx
-import { SemiCircleGauge } from '@sckyzo/cosmos-charts';
+import { GradientRadial, SemiCircleGauge, StrokedGauge } from '@sckyzo/cosmos-charts';
+
+const percent = (value: number) => `${value}%`;
+
+export const MemoryGauges = () => (
+  <div className="grid gap-6 sm:grid-cols-3">
+    <SemiCircleGauge
+      ariaLabel="Memory"
+      label="Memory"
+      value={82}
+      warnAt={75}
+      critAt={90}
+      showZones
+      formatValue={percent}
+    />
+    <StrokedGauge ariaLabel="Load" label="Load" value={64} formatValue={percent} />
+    <GradientRadial ariaLabel="Disk" label="Disk" value={47} formatValue={percent} />
+  </div>
+);
 ```
 
 [Charts/Gauges in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-gauges--docs)
@@ -1010,6 +1276,8 @@ Props of the charts that can draw lines and bands at values of their value axis.
 import { StrokedGauge } from '@sckyzo/cosmos-charts';
 ```
 
+Used in the example of [`SemiCircleGauge`](#semicirclegauge).
+
 [Charts/Gauges in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-gauges--docs)
 
 | Prop | Type | Default | Description |
@@ -1030,8 +1298,37 @@ Types: [`CommonChartLabels`](#commonchartlabels-type).
 
 ## SunburstChart
 
+A whole split in parts, and each part again. A click on a sector selects its path.
+
 ```tsx
+import { useState } from 'react';
 import { SunburstChart } from '@sckyzo/cosmos-charts';
+
+export function DiskTree() {
+  const [path, setPath] = useState<string[]>([]);
+  return (
+    <>
+      <SunburstChart
+        ariaLabel="Disk by project"
+        height={280}
+        data={[
+          {
+            name: 'Genomics',
+            children: [
+              { name: 'Raw', value: 52 },
+              { name: 'Results', value: 35 },
+            ],
+          },
+          { name: 'Climate', value: 42 },
+        ]}
+        formatValue={(value) => `${value} TB`}
+        selected={path}
+        onSelect={setPath}
+      />
+      <p>{path.join(' / ') || 'All projects'}</p>
+    </>
+  );
+}
 ```
 
 [Charts/Sunburst in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-sunburst--docs)
@@ -1067,8 +1364,29 @@ Types: [`SunburstNode`](#sunburstnode-type), [`CommonChartLabels`](#commonchartl
 
 ## TreemapChart
 
+The parts of a whole as tiles, for more parts than a donut can hold.
+
 ```tsx
 import { TreemapChart } from '@sckyzo/cosmos-charts';
+
+export const DiskTiles = () => (
+  <TreemapChart
+    ariaLabel="Disk by project"
+    height={260}
+    series={[
+      {
+        data: [
+          { x: 'Genomics', y: 87 },
+          { x: 'Climate', y: 42 },
+          { x: 'Physics', y: 31 },
+          { x: 'Render', y: 12 },
+        ],
+      },
+    ]}
+    formatValue={(value) => `${value} TB`}
+    showValues
+  />
+);
 ```
 
 [Charts/Treemap in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-treemap--docs)
@@ -1097,8 +1415,24 @@ Types: [`TreemapDatum`](#treemapdatum-type), [`CommonChartLabels`](#commonchartl
 
 ## WaterfallChart
 
+How a total came to be: what was added, what was taken away.
+
 ```tsx
 import { WaterfallChart } from '@sckyzo/cosmos-charts';
+
+export const Budget = () => (
+  <WaterfallChart
+    ariaLabel="Hours of the quarter"
+    height={260}
+    data={[
+      { label: 'Granted', value: 1000 },
+      { label: 'Added', value: 250 },
+      { label: 'Used', value: -820 },
+      { label: 'Left', kind: 'total' },
+    ]}
+    showLabels
+  />
+);
 ```
 
 [Charts/Waterfall Chart in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-waterfall-chart--docs)
@@ -1131,8 +1465,34 @@ Types: [`WaterfallDatum`](#waterfalldatum-type), [`CommonChartLabels`](#commonch
 
 ## WorldMap
 
+Countries colored by value, with a city on top. The shapes come from a file the app loads, here `countries-110m.json` of the `world-atlas` package, put in its public folder.
+
 ```tsx
+import { useEffect, useState, type ComponentProps } from 'react';
+import { Spinner } from '@sckyzo/cosmos-react';
 import { WorldMap } from '@sckyzo/cosmos-charts';
+
+type Geography = ComponentProps<typeof WorldMap>['geography'];
+
+export function UsersByCountry() {
+  const [geography, setGeography] = useState<Geography>();
+  useEffect(() => {
+    fetch('/countries-110m.json')
+      .then((response) => response.json())
+      .then(setGeography);
+  }, []);
+
+  if (!geography) return <Spinner />;
+  return (
+    <WorldMap
+      ariaLabel="Users by country"
+      label="users"
+      geography={geography}
+      data={{ FR: 1640, DE: 2130, US: 4820 }}
+      markers={[{ id: 'par', label: 'Paris', coordinates: [2.35, 48.86], value: 620 }]}
+    />
+  );
+}
 ```
 
 [Charts/World Map in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/charts-world-map--docs)

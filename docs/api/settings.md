@@ -11,8 +11,25 @@ A default is read in the code. One with a `*` is given by the comment of the pro
 Grid of `<ColorSwatch>` buttons. Use to let the user
 pick the primary brand colour.
 
+The accent color of the app. The id goes on `<html>` as `data-accent`, where the theme reads it.
+
 ```tsx
-import { AccentPicker } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { AccentPicker, COSMOS_ACCENTS } from '@sckyzo/cosmos-react';
+
+export function AccentSetting() {
+  const [accent, setAccent] = useState('blue');
+  return (
+    <AccentPicker
+      colors={COSMOS_ACCENTS}
+      value={accent}
+      onChange={(id) => {
+        setAccent(id);
+        document.documentElement.dataset.accent = id;
+      }}
+    />
+  );
+}
 ```
 
 [Settings/Accent Picker in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/settings-accent-picker--docs)
@@ -49,8 +66,36 @@ apply the choice in the callbacks (for example with `applyAppearance`). The
 panel stays open while the user tries combinations; Escape, a click
 outside or the button close it.
 
+The theme, the accent and the density, behind a button of the top bar. `applyAppearance` puts them on `<html>`; keep the choice where the app keeps its settings.
+
 ```tsx
-import { AppearanceMenu } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import {
+  AppearanceMenu,
+  applyAppearance,
+  type CosmosAccent,
+  type CosmosDensity,
+  type CosmosTheme,
+} from '@sckyzo/cosmos-react';
+
+type Look = { theme: CosmosTheme; accent: CosmosAccent; density: CosmosDensity };
+
+export function Appearance() {
+  const [look, setLook] = useState<Look>({ theme: 'light', accent: 'blue', density: 'default' });
+  const change = (next: Partial<Look>) => {
+    const changed = { ...look, ...next };
+    setLook(changed);
+    applyAppearance(changed);
+  };
+  return (
+    <AppearanceMenu
+      {...look}
+      onThemeChange={(theme) => change({ theme })}
+      onAccentChange={(accent) => change({ accent })}
+      onDensityChange={(density) => change({ density })}
+    />
+  );
+}
 ```
 
 [Settings/Appearance Menu in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/settings-appearance-menu--docs)
@@ -217,8 +262,38 @@ on `<PalettePicker>` and `<AccentPicker>`, plus font, text size, density and
 animations pickers when their `on…Change` handlers are set. Controlled: pass the result to
 `applyAppearance` (or your own theme switcher) to update the page.
 
+The same choices as `AppearanceMenu`, in a page of settings.
+
 ```tsx
-import { AppearanceSettings } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import {
+  AppearanceSettings,
+  applyAppearance,
+  SectionCard,
+  type CosmosAccent,
+  type CosmosTheme,
+} from '@sckyzo/cosmos-react';
+
+export function AppearancePage() {
+  const [look, setLook] = useState<{ theme: CosmosTheme; accent: CosmosAccent }>({
+    theme: 'light',
+    accent: 'blue',
+  });
+  const change = (next: Partial<typeof look>) => {
+    const changed = { ...look, ...next };
+    setLook(changed);
+    applyAppearance(changed);
+  };
+  return (
+    <SectionCard title="Appearance">
+      <AppearanceSettings
+        {...look}
+        onThemeChange={(theme) => change({ theme })}
+        onAccentChange={(accent) => change({ accent })}
+      />
+    </SectionCard>
+  );
+}
 ```
 
 [Settings/Appearance Settings in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/settings-appearance-settings--docs)
@@ -269,8 +344,34 @@ Types: [`AppearanceSettingsLabels`](#appearancesettingslabels-type), [`CosmosAcc
 Single colour pick button. A filled rectangle with the
 colour, an optional checkmark when active, and a small caption below.
 
+A few colors to pick from, as buttons that say which one is picked.
+
 ```tsx
+import { useState } from 'react';
 import { ColorSwatch } from '@sckyzo/cosmos-react';
+
+const COLORS = [
+  { hex: '#2563eb', label: 'Blue' },
+  { hex: '#0d9488', label: 'Teal' },
+  { hex: '#e11d48', label: 'Rose' },
+];
+
+export function LabelColor() {
+  const [color, setColor] = useState('#2563eb');
+  return (
+    <div role="group" aria-label="Color of the label" className="flex gap-2">
+      {COLORS.map(({ hex, label }) => (
+        <ColorSwatch
+          key={hex}
+          hex={hex}
+          label={label}
+          active={color === hex}
+          onClick={() => setColor(hex)}
+        />
+      ))}
+    </div>
+  );
+}
 ```
 
 | Prop | Type | Default | Description |
@@ -304,8 +405,36 @@ host does the rest, on every change:
 Keep the Customizer outside what `layout` swaps, so the panel keeps its focus as the shell
 re-renders. Saving the value (local storage, a user profile) is the host's too.
 
+Every setting of the theme in a drawer, for an admin or a demo.
+
 ```tsx
-import { Customizer } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { Palette } from 'lucide-react';
+import { applyAppearance, Button, Customizer, type CustomizerValue } from '@sckyzo/cosmos-react';
+
+const DEFAULT: CustomizerValue = { theme: 'light', accent: 'blue' };
+
+export function ThemeCustomizer() {
+  const [open, setOpen] = useState(false);
+  const [look, setLook] = useState(DEFAULT);
+  return (
+    <>
+      <Button icon={Palette} onClick={() => setOpen(true)}>
+        Customize
+      </Button>
+      <Customizer
+        open={open}
+        onClose={() => setOpen(false)}
+        value={look}
+        defaultValue={DEFAULT}
+        onChange={(next) => {
+          setLook(next);
+          applyAppearance(next);
+        }}
+      />
+    </>
+  );
+}
 ```
 
 [Settings/Customizer in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/settings-customizer--docs)
@@ -444,8 +573,26 @@ else. The app then shows the page in it: the dictionaries it hands `LabelsProvid
 `ChartLabelsProvider`, and the `lang` and `dir` of `<html>`. The trigger's name is "Language,
 Français": the code it shows stays out of it, since a screen reader would spell it.
 
+The language of the app. `LabelsProvider` gives its texts to every component under it; the French ones load when they are needed.
+
 ```tsx
-import { LanguageMenu } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { LabelsProvider, LanguageMenu, Pagination, type CosmosLabels } from '@sckyzo/cosmos-react';
+
+export function LanguageSetting() {
+  const [language, setLanguage] = useState('en');
+  const [labels, setLabels] = useState<Partial<CosmosLabels>>({});
+  const change = async (next: string) => {
+    setLabels(next === 'fr' ? (await import('@sckyzo/cosmos-react/locales/fr')).frenchLabels : {});
+    setLanguage(next);
+  };
+  return (
+    <LabelsProvider labels={labels}>
+      <LanguageMenu value={language} languages={['en', 'fr']} onChange={change} />
+      <Pagination totalPages={12} />
+    </LabelsProvider>
+  );
+}
 ```
 
 [Settings/Language Menu in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/settings-language-menu--docs)
@@ -483,8 +630,24 @@ Generic selectable card with a preview slot, label, and
 optional description. Use to build pickers for icon styles, view modes,
 layout variants, etc.
 
+One option on its own, on or off. For a choice between several, use `OptionPicker`.
+
 ```tsx
+import { useState } from 'react';
 import { OptionCard } from '@sckyzo/cosmos-react';
+
+export function BetaSetting() {
+  const [beta, setBeta] = useState(false);
+  return (
+    <OptionCard
+      id="beta"
+      label="Beta features"
+      desc="New pages before everyone else."
+      active={beta}
+      onClick={() => setBeta(!beta)}
+    />
+  );
+}
 ```
 
 | Prop | Type | Default | Description |
@@ -505,8 +668,37 @@ import { OptionCard } from '@sckyzo/cosmos-react';
 Responsive grid of `<OptionCard>` previews. Use for
 generic single-select pickers (icon styles, view modes, density, etc.).
 
+A choice between a few looks, each a card with a small preview.
+
 ```tsx
+import { useState } from 'react';
+import { LayoutGrid, List } from 'lucide-react';
 import { OptionPicker } from '@sckyzo/cosmos-react';
+
+export function ViewSetting() {
+  const [view, setView] = useState('grid');
+  return (
+    <OptionPicker
+      cols={2}
+      value={view}
+      onChange={setView}
+      options={[
+        {
+          id: 'grid',
+          label: 'Grid',
+          desc: 'One card a host.',
+          preview: <LayoutGrid className="h-8 w-8" aria-hidden />,
+        },
+        {
+          id: 'list',
+          label: 'List',
+          desc: 'One line a host.',
+          preview: <List className="h-8 w-8" aria-hidden />,
+        },
+      ]}
+    />
+  );
+}
 ```
 
 [Settings/Option Picker in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/settings-option-picker--docs)
@@ -538,8 +730,23 @@ Preview card showing a tiny mockup (sidebar strip + card)
 of a palette plus its label. Use inside `<PalettePicker>` to let the
 user pick a light/dark theme palette.
 
+One theme as a card. `PalettePicker` lays several out and keeps the choice.
+
 ```tsx
 import { PaletteCard } from '@sckyzo/cosmos-react';
+
+export const CurrentTheme = ({ onChange }: { onChange?: () => void }) => (
+  <PaletteCard
+    meta={{
+      id: 'night',
+      label: 'Night',
+      desc: 'Black and gray',
+      preview: { bg: '#0a0a0a', surface: '#171717', border: '#262626', text: '#fafafa' },
+    }}
+    active
+    onClick={onChange}
+  />
+);
 ```
 
 | Prop | Type | Default | Description |
@@ -579,8 +786,31 @@ Feed it `COSMOS_THEMES`, the four themes of `@sckyzo/cosmos-theme` (with
 `COSMOS_SYSTEM_THEME` first for a "System" choice); any `PaletteMeta[]`
 works too.
 
+Themes of your own to pick from, each drawn in small from four colors.
+
 ```tsx
-import { PalettePicker } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { PalettePicker, type PaletteMeta } from '@sckyzo/cosmos-react';
+
+const PALETTES: PaletteMeta[] = [
+  {
+    id: 'day',
+    label: 'Day',
+    desc: 'White and gray',
+    preview: { bg: '#f9fafb', surface: '#ffffff', border: '#e5e7eb', text: '#111827' },
+  },
+  {
+    id: 'night',
+    label: 'Night',
+    desc: 'Black and gray',
+    preview: { bg: '#0a0a0a', surface: '#171717', border: '#262626', text: '#fafafa' },
+  },
+];
+
+export function ThemeSetting() {
+  const [palette, setPalette] = useState('day');
+  return <PalettePicker palettes={PALETTES} value={palette} onChange={setPalette} cols={2} />;
+}
 ```
 
 [Settings/Palette Picker in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/settings-palette-picker--docs)
@@ -613,8 +843,25 @@ It is controlled: a click calls `onChange` with the next theme and changes nothi
 apply the theme there (for example with `applyAppearance`). For a choice by name, with a
 preview of each theme, use `AppearanceSettings`.
 
+A button that goes from light to dark. `applyAppearance` puts the theme on `<html>`.
+
 ```tsx
-import { ThemeToggle } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { applyAppearance, ThemeToggle } from '@sckyzo/cosmos-react';
+
+export function ThemeButton() {
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  return (
+    <ThemeToggle
+      theme={theme}
+      themes={['light', 'dark']}
+      onChange={(next) => {
+        setTheme(next);
+        applyAppearance({ theme: next, accent: 'blue' });
+      }}
+    />
+  );
+}
 ```
 
 [Settings/Theme Toggle in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/settings-theme-toggle--docs)

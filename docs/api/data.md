@@ -8,8 +8,26 @@ A default is read in the code. One with a `*` is given by the comment of the pro
 
 ## Accordion
 
+Questions that open one at a time. With `type="multiple"` several stay open, and the value is a list.
+
 ```tsx
 import { Accordion } from '@sckyzo/cosmos-react';
+
+const QUESTIONS = [
+  { id: 'data', question: 'Where is the data kept?', answer: 'In the region you picked.' },
+  { id: 'export', question: 'Can I export it?', answer: 'Yes, as CSV or through the API.' },
+];
+
+export const Faq = () => (
+  <Accordion type="single" collapsible defaultValue="data">
+    {QUESTIONS.map(({ id, question, answer }) => (
+      <Accordion.Item key={id} value={id}>
+        <Accordion.Trigger>{question}</Accordion.Trigger>
+        <Accordion.Content>{answer}</Accordion.Content>
+      </Accordion.Item>
+    ))}
+  </Accordion>
+);
 ```
 
 [Data/Accordion in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/data-accordion--docs)
@@ -68,6 +86,8 @@ and the weight of the text around it; tint it with `className`.
 import { Amount } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`Totals`](#totals).
+
 [Data/Amount in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/data-amount--docs)
 
 | Prop | Type | Default | Description |
@@ -93,8 +113,20 @@ absent value reads "empty", and the words that moved in a long text are wrapped 
 Values are React text, so markup in one shows as written. Each field name and value is isolated
 in a `<bdi>`, so a phone number or a size keeps its order in a right-to-left page.
 
+What a change touched, field by field: the value before and the one after.
+
 ```tsx
 import { AuditDiff } from '@sckyzo/cosmos-react';
+
+export const HostChange = () => (
+  <AuditDiff
+    changes={[
+      { field: 'name', label: 'Name', before: 'node-a1', after: 'node-a01' },
+      { field: 'alerts', label: 'Alerts', before: false, after: true },
+      { field: 'note', label: 'Note', before: undefined, after: 'Moved to rack A' },
+    ]}
+  />
+);
 ```
 
 [Data/Audit Diff in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/data-audit-diff--docs)
@@ -141,8 +173,23 @@ value: top pages, top products, traffic by region, leaderboards. The value is te
 and the bar only repeats it, so it is hidden from assistive technology. With `showRank` the list
 is an `ol`; with `href` or `onItemClick` each row is one link or button.
 
+The biggest first, each with a bar as long as its value.
+
 ```tsx
 import { BarList } from '@sckyzo/cosmos-react';
+
+export const DiskByProject = () => (
+  <BarList
+    sort="desc"
+    showRank
+    formatValue={(value) => `${value} TB`}
+    items={[
+      { id: 'climate', label: 'Climate', value: 42, href: '/projects/climate' },
+      { id: 'genomics', label: 'Genomics', value: 87, href: '/projects/genomics' },
+      { id: 'render', label: 'Render', value: 12, hint: 'Cleaned on Friday' },
+    ]}
+  />
+);
 ```
 
 [Data/Bar List in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/data-bar-list--docs)
@@ -199,6 +246,8 @@ dashes of the same width until then.
 import { Clock } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`DateTime`](#datetime).
+
 [Data/Clock in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/data-clock--docs)
 
 | Prop | Type | Default | Description |
@@ -220,8 +269,28 @@ Counts down to `target`, in boxes (`tiles`), in a sentence (`inline`), as a cloc
 is not announced every second, calls `onComplete` once and stops at zero. It renders in the
 browser only, with dashes of the same width until then.
 
+The time left before something, in red for the last hour. `urgentBelow` is in seconds.
+
 ```tsx
+import { useState } from 'react';
 import { Countdown } from '@sckyzo/cosmos-react';
+
+export function MaintenanceCountdown() {
+  const [started, setStarted] = useState(false);
+  return (
+    <>
+      <Countdown
+        variant="card"
+        target="2027-06-20T08:00:00Z"
+        label="Maintenance in"
+        completedLabel="Maintenance has started"
+        urgentBelow={3600}
+        onComplete={() => setStarted(true)}
+      />
+      {started && <p>Save your work.</p>}
+    </>
+  );
+}
 ```
 
 [Data/Countdown in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/data-countdown--docs)
@@ -279,8 +348,27 @@ A date and time written by `Intl.DateTimeFormat`, in a `<time dateTime>` element
 It renders in the browser only (the server knows neither the user's locale nor zone), and
 keeps the room of a typical date until then.
 
+A date in the language and the time zone of the reader, or the ones you give.
+
 ```tsx
-import { DateTime } from '@sckyzo/cosmos-react';
+import { Clock, DateTime } from '@sckyzo/cosmos-react';
+
+export const BackupDates = () => (
+  <dl>
+    <dt>Last backup</dt>
+    <dd>
+      <DateTime value="2027-01-01T02:30:00Z" format="datetime" timeZone="Europe/Paris" showZone />
+    </dd>
+    <dt>Next one</dt>
+    <dd>
+      <DateTime value="2027-01-02T02:30:00Z" format={{ weekday: 'long', hour: 'numeric' }} />
+    </dd>
+    <dt>Now in Tokyo</dt>
+    <dd>
+      <Clock timeZone="Asia/Tokyo" />
+    </dd>
+  </dl>
+);
 ```
 
 [Data/Date Time in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/data-date-time--docs)
@@ -329,8 +417,34 @@ its seven days and the grid of the picked day.
 Uncontrolled by default; pass `date` with `onDateChange`, and `view` with `onViewChange`, to
 drive it from outside (a side MiniCalendar, or loading events per period).
 
+A calendar of events by month, week or day. A click on a free slot gives its start.
+
 ```tsx
-import { EventCalendar } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { EventCalendar, type CalendarEvent } from '@sckyzo/cosmos-react';
+
+export function MaintenanceCalendar({ open }: { open?: (event: CalendarEvent) => void }) {
+  const [events, setEvents] = useState<CalendarEvent[]>([
+    {
+      id: '1',
+      title: 'Rack B off',
+      start: new Date(2027, 0, 17, 8),
+      end: new Date(2027, 0, 17, 10),
+      intent: 'warning',
+    },
+  ]);
+  return (
+    <EventCalendar
+      events={events}
+      defaultDate={new Date(2027, 0, 17)}
+      defaultView="week"
+      onEventClick={open}
+      onSlotClick={(start) =>
+        setEvents([...events, { id: crypto.randomUUID(), title: 'New event', start }])
+      }
+    />
+  );
+}
 ```
 
 [Data/Event Calendar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/data-event-calendar--docs)
@@ -405,8 +519,28 @@ type CalendarView = 'month' | 'week' | 'day';
 
 ## IntegrationCard
 
+A service the app can connect to, with its state and its buttons.
+
 ```tsx
+import { useState } from 'react';
+import { Webhook } from 'lucide-react';
 import { IntegrationCard } from '@sckyzo/cosmos-react';
+
+export function WebhookIntegration() {
+  const [connected, setConnected] = useState(false);
+  return (
+    <IntegrationCard
+      logo={<Webhook className="h-6 w-6" aria-hidden />}
+      name="Webhook"
+      description="Sends each alert to an address of yours."
+      category="Alerts"
+      status={connected ? 'connected' : 'available'}
+      actionLabel={connected ? 'Disconnect' : 'Connect'}
+      actionVariant={connected ? 'secondary' : 'primary'}
+      onAction={() => setConnected(!connected)}
+    />
+  );
+}
 ```
 
 [Data/Integration Card in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/data-integration-card--docs)
@@ -453,8 +587,35 @@ The board owns no data: `onChange` carries the board to move to and `onCardMove`
 the host saves it. Below `sm` the columns scroll sideways, one column wide with the next one
 peeking.
 
+Cards in columns, moved by drag and drop or with the keyboard. `onChange` gives the whole board, `onCardMove` the one move to save.
+
 ```tsx
-import { KanbanBoard } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { KanbanBoard, type KanbanColumn, type KanbanMove } from '@sckyzo/cosmos-react';
+
+export function Incidents({ save }: { save?: (move: KanbanMove) => void }) {
+  const [columns, setColumns] = useState<KanbanColumn[]>([
+    {
+      id: 'open',
+      title: 'Open',
+      intent: 'danger',
+      cards: [
+        { id: '1', title: 'node-a02 is down' },
+        { id: '2', title: 'Fan alert on rack A', description: 'Since 10:32' },
+      ],
+    },
+    { id: 'doing', title: 'In progress', cards: [{ id: '3', title: 'Disk of node-b01' }] },
+    { id: 'done', title: 'Done', intent: 'success', cards: [] },
+  ]);
+  return (
+    <KanbanBoard
+      ariaLabel="Incidents"
+      value={columns}
+      onChange={setColumns}
+      onCardMove={(move) => save?.(move)}
+    />
+  );
+}
 ```
 
 [Data/Kanban Board in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/data-kanban-board--docs)
@@ -537,7 +698,7 @@ A figure with its unit, how it changed and a small line of its last values.
 
 ```tsx
 import { Cpu } from 'lucide-react';
-import { Badge, KpiCard } from '@sckyzo/cosmos-react';
+import { KpiCard, TrendDelta } from '@sckyzo/cosmos-react';
 import { Sparkline } from '@sckyzo/cosmos-charts';
 
 export const CpuCard = () => (
@@ -547,7 +708,7 @@ export const CpuCard = () => (
     sub="Mean of 128 hosts"
     icon={Cpu}
     iconIntent="brand"
-    delta={<Badge intent="warning">+8%</Badge>}
+    delta={<TrendDelta value={8.2} goodDirection="down" label="since yesterday" />}
     chart={<Sparkline data={[48, 52, 51, 57, 55, 60, 62]} ariaLabel="CPU over the last hour" />}
   />
 );
@@ -669,8 +830,23 @@ Also takes the other props of `<div>`.
 Compact ISO-week month picker with optional event dots.
 Click the month title to jump back to today's month.
 
+A month with a dot on the days that have something planned. `eventDays` holds them as `2027-01-17`.
+
 ```tsx
+import { useState } from 'react';
 import { MiniCalendar } from '@sckyzo/cosmos-react';
+
+const PLANNED = new Set(['2027-01-12', '2027-01-17']);
+
+export function Maintenance() {
+  const [day, setDay] = useState(new Date(2027, 0, 12));
+  return (
+    <>
+      <MiniCalendar selected={day} onSelect={setDay} eventDays={PLANNED} />
+      <p>{day.toLocaleDateString('en-GB', { dateStyle: 'long' })}</p>
+    </>
+  );
+}
 ```
 
 [Data/Mini Calendar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/data-mini-calendar--docs)
@@ -704,8 +880,28 @@ and the amount under it. Without selection props it is an `ol`; with `selectedId
 `defaultSelectedId` or `onSelectedChange` it is a `radiogroup` where one stage stays picked once
 the user has picked one. With `clearable`, picking the picked stage again clears the pick.
 
+The stages of a process with their counts, and the share that goes on to the next. A click picks one, a second click on it clears the choice.
+
 ```tsx
+import { useState } from 'react';
 import { PipelineStages } from '@sckyzo/cosmos-react';
+
+export function JobStages() {
+  const [stage, setStage] = useState<string | null>(null);
+  return (
+    <PipelineStages
+      stages={[
+        { id: 'queued', label: 'Queued', count: 420 },
+        { id: 'running', label: 'Running', count: 312 },
+        { id: 'done', label: 'Done', count: 287, intent: 'success' },
+      ]}
+      showConversion
+      clearable
+      selectedId={stage}
+      onSelectedChange={setStage}
+    />
+  );
+}
 ```
 
 [Data/Pipeline Stages in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/data-pipeline-stages--docs)
@@ -773,8 +969,35 @@ nothing: a yearly price, "Save 20%" and the billed total are yours to pass.
 lacks is a muted dash with muted text, never struck through; a screen reader hears "Included:"
 or "Not included:" before each.
 
+Two plans side by side, the second put forward.
+
 ```tsx
-import { PlanCard } from '@sckyzo/cosmos-react';
+import { Button, PlanCard } from '@sckyzo/cosmos-react';
+
+export const Plans = ({ choose }: { choose?: (plan: string) => void }) => (
+  <div className="grid gap-6 md:grid-cols-2">
+    <PlanCard
+      name="Team"
+      description="For one cluster."
+      price={29}
+      currency="EUR"
+      period="/month"
+      features={[{ label: '128 hosts' }, { label: 'Single sign-on', included: false }]}
+      current
+    />
+    <PlanCard
+      name="Company"
+      description="For all of them."
+      price={99}
+      currency="EUR"
+      period="/month"
+      highlighted
+      highlightLabel="Most popular"
+      features={[{ label: 'Any number of hosts' }, { label: 'Single sign-on' }]}
+      action={<Button onClick={() => choose?.('company')}>Upgrade</Button>}
+    />
+  </div>
+);
 ```
 
 [Data/Plan Card in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/data-plan-card--docs)
@@ -828,6 +1051,8 @@ every second in the first minute, every minute in the first hour, and ever less 
 import { RelativeTime } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`ActivityFeed`](lists.md#activityfeed).
+
 [Data/Relative Time in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/data-relative-time--docs)
 
 | Prop | Type | Default | Description |
@@ -844,8 +1069,43 @@ Types: [`DateTimeValue`](#datetimevalue-type).
 
 ## Timeline
 
+The history of an incident, grouped by day.
+
 ```tsx
+import { CircleAlert, CircleCheck, Wrench } from 'lucide-react';
 import { Timeline } from '@sckyzo/cosmos-react';
+
+export const IncidentHistory = () => (
+  <Timeline
+    variant="stepper"
+    items={[
+      {
+        id: 'down',
+        group: 'Friday',
+        time: '10:32',
+        title: 'node-a02 stopped answering',
+        icon: CircleAlert,
+        intent: 'danger',
+      },
+      {
+        id: 'fix',
+        group: 'Friday',
+        time: '11:05',
+        title: 'Memory module replaced',
+        description: 'Slot 4, under warranty.',
+        icon: Wrench,
+      },
+      {
+        id: 'up',
+        group: 'Friday',
+        time: '11:20',
+        title: 'Back in service',
+        icon: CircleCheck,
+        intent: 'success',
+      },
+    ]}
+  />
+);
 ```
 
 [Data/Timeline in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/data-timeline--docs)
@@ -882,8 +1142,24 @@ in tabular digits at the end of the line, so the figures line up and mirror in r
 A discount is a negative amount: it shows with a minus, in the colour of the text around it.
 The block takes the width of its container; give it a `max-w-*` and `ms-auto` to sit at the end.
 
+The foot of an invoice: the lines, the total, and how each amount is written. `Amount` writes one amount anywhere.
+
 ```tsx
-import { Totals } from '@sckyzo/cosmos-react';
+import { Amount, Totals } from '@sckyzo/cosmos-react';
+
+export const InvoiceTotals = () => (
+  <>
+    <Totals currency="EUR">
+      <Totals.Row label="Subtotal" value={1620.5} />
+      <Totals.Row label="VAT (20%)" value={324.1} />
+      <Totals.Total label="Total" value={1944.6} />
+      <Totals.Note>Due on 31 January 2027.</Totals.Note>
+    </Totals>
+    <p>
+      Already paid: <Amount value={500} currency="EUR" />
+    </p>
+  </>
+);
 ```
 
 [Data/Totals in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/data-totals--docs)
@@ -941,8 +1217,21 @@ direction is the good one (`goodDirection`), and zero is neutral. The arrow is d
 visually hidden "increase" / "decrease" / "no change" is read before the value, so the color is
 never the only cue. Standalone in a list or a table, or in the `delta` slot of a `KpiCard`.
 
+A change since the last period. `goodDirection` says which way is good news: fewer errors is.
+
 ```tsx
 import { TrendDelta } from '@sckyzo/cosmos-react';
+
+export const WeekChanges = () => (
+  <ul>
+    <li>
+      Visits <TrendDelta value={12.4} label="since last week" />
+    </li>
+    <li>
+      Errors <TrendDelta value={-8} goodDirection="down" />
+    </li>
+  </ul>
+);
 ```
 
 [Data/Trend Delta in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/data-trend-delta--docs)

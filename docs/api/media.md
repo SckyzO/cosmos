@@ -8,8 +8,26 @@ A default is read in the code. One with a `*` is given by the comment of the pro
 
 ## Carousel
 
+Slides with arrows and dots. `basis` is the width of a slide: half the frame here, from 640px.
+
 ```tsx
-import { Carousel } from '@sckyzo/cosmos-react';
+import { Card, Carousel } from '@sckyzo/cosmos-react';
+
+export const RoomTour = () => (
+  <Carousel options={{ loop: true, align: 'start' }} aria-label="The rooms">
+    <Carousel.Viewport>
+      {['Room 1', 'Room 2', 'Room 3'].map((room) => (
+        <Carousel.Slide key={room} basis="basis-full sm:basis-1/2">
+          <Card>
+            <Card.Body>{room}</Card.Body>
+          </Card>
+        </Carousel.Slide>
+      ))}
+    </Carousel.Viewport>
+    <Carousel.Controls />
+    <Carousel.Indicators />
+  </Carousel>
+);
 ```
 
 [Media/Carousel in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/media-carousel--docs)
@@ -76,29 +94,28 @@ type CarouselOptions = Parameters<typeof useEmblaCarousel>[0];
 | `goTo` | `(position: number) => string` | `Go to slide 3` | Name of the dot or thumbnail of the 1-based `position`. Default `Go to slide 3`. |
 | `thumbnails` | `string` | `'Slide thumbnails'` | Name of the strip of thumbnails. Default `Slide thumbnails`. |
 
-## CarouselRoot
-
-```tsx
-import { CarouselRoot } from '@sckyzo/cosmos-react';
-```
-
-[Media/Carousel in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/media-carousel--docs)
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `options` | `CarouselOptions` | – | Embla options forwarded to the hook (loop, align, slidesToScroll, …). |
-| `autoplay` | `boolean \| number` | `false` | Auto-advance. Pass `true` for default 4 s, or a number (ms). |
-| `stopOnInteraction` | `boolean` | `true` | Pause autoplay on user interaction. Default `true`. |
-| `labels` | `Partial<CarouselLabels>` | – | The texts its controls, dots and thumbnails write, over `LabelsProvider`'s `carousel` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
-| `children` | `ReactNode` | **required** | The parts: `Carousel.Viewport`, then `Carousel.Controls`, `Carousel.Indicators` and `Carousel.Thumbnails` as needed. |
-
-Types: [`CarouselOptions`](#carouseloptions-type), [`CarouselLabels`](#carousellabels-type).
-
 ## CodeBlock
+
+A file to copy, with its name, its line numbers and one line marked. For colors, import the same component from `@sckyzo/cosmos-react/code`, which needs `shiki`.
 
 ```tsx
 import { CodeBlock } from '@sckyzo/cosmos-react';
+
+const CODE = `services:
+  agent:
+    image: acme/agent:2.4
+    restart: always`;
+
+export const ComposeFile = () => (
+  <CodeBlock
+    filename="compose.yml"
+    language="yaml"
+    code={CODE}
+    lineNumbers
+    highlightLines={[3]}
+    showCopy
+  />
+);
 ```
 
 [Media/CodeBlock in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/media-codeblock--docs)
@@ -134,8 +151,17 @@ Types: [`CodeBlockLabels`](#codeblocklabels-type).
 coloured with no setup. The language loads on demand; until it has, and for a language with no
 grammar, the block shows plain text. A `highlight` prop still overrides the built-in one.
 
+The same component with colors. It is an entry of its own, which needs `shiki`: an app that shows no code in color does not ship it.
+
 ```tsx
 import { CodeBlock } from '@sckyzo/cosmos-react/code';
+
+export const Query = () => (
+  <CodeBlock
+    language="sql"
+    code="select host, load from nodes where load > 80 order by load desc;"
+  />
+);
 ```
 
 [Media/CodeBlock in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/media-codeblock--docs)
@@ -160,8 +186,38 @@ Types: [`CodeBlockLabels`](#codeblocklabels-type).
 
 ## ImageGrid
 
+Photos in a grid, and the one clicked in full screen.
+
 ```tsx
-import { ImageGrid } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { ImageGrid, Lightbox } from '@sckyzo/cosmos-react';
+
+const PHOTOS = [
+  { src: '/images/room-1.jpg', alt: 'Room 1, two rows of racks' },
+  { src: '/images/room-2.jpg', alt: 'Room 2, still empty' },
+];
+
+export function RoomPhotos() {
+  const [index, setIndex] = useState<number>();
+  return (
+    <>
+      <ImageGrid>
+        {PHOTOS.map(({ src, alt }, position) => (
+          <ImageGrid.Item key={src} onClick={() => setIndex(position)}>
+            <img src={src} alt={alt} />
+          </ImageGrid.Item>
+        ))}
+      </ImageGrid>
+      <Lightbox
+        items={PHOTOS}
+        open={index !== undefined}
+        onOpenChange={() => setIndex(undefined)}
+        index={index}
+        onIndexChange={setIndex}
+      />
+    </>
+  );
+}
 ```
 
 [Media/Image Grid in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/media-image-grid--docs)
@@ -215,6 +271,8 @@ Every text is a label with an English default.
 import { Lightbox } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`ImageGrid`](#imagegrid).
+
 [Media/Lightbox in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/media-lightbox--docs)
 
 | Prop | Type | Default | Description |
@@ -264,6 +322,8 @@ opens its popup on the map.
 import { MapMarkerList } from '@sckyzo/cosmos-react/map';
 ```
 
+Used in the example of [`MapView`](#mapview).
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `markers` | `readonly MapMarker[]` | **required** | The same array as the map's `markers`. |
@@ -304,8 +364,38 @@ The pins, popups and buttons are React and HTML, so a title or description with 
 text and the theme repaints them on its own. Only the base map (`style` / `darkStyle`) comes from
 the host.
 
+Places on a map, and the same places in a list beside it. It needs `maplibre-gl` and the address of a map style.
+
 ```tsx
-import { MapView } from '@sckyzo/cosmos-react/map';
+import { useState } from 'react';
+import { MapMarkerList, MapView, type MapMarker } from '@sckyzo/cosmos-react/map';
+
+const SITES: MapMarker[] = [
+  { id: 'par', position: [2.35, 48.86], label: 'Paris', description: '64 hosts' },
+  { id: 'lyo', position: [4.84, 45.76], label: 'Lyon', description: '2 down', intent: 'danger' },
+];
+
+export function SitesMap() {
+  const [selected, setSelected] = useState<string | null>(null);
+  return (
+    <div className="grid gap-4 md:grid-cols-[2fr_1fr]">
+      <MapView
+        markers={SITES}
+        style="https://tiles.example.com/styles/light.json"
+        ariaLabel="Sites"
+        height={360}
+        selectedId={selected}
+        onSelectedIdChange={setSelected}
+      />
+      <MapMarkerList
+        markers={SITES}
+        ariaLabel="List of the sites"
+        selectedId={selected}
+        onSelect={setSelected}
+      />
+    </div>
+  );
+}
 ```
 
 [Media/Map View in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/media-map-view--docs)
@@ -362,8 +452,14 @@ with the theme), so the tile takes the two ends of the palette, `white` and `bla
 theme tints the white slightly, and nothing else redefines either. Right to left does not
 mirror it.
 
+An address to scan with a phone. It is an entry of its own, which needs the `qr` package.
+
 ```tsx
 import { QrCode } from '@sckyzo/cosmos-react/qr';
+
+export const PairPhone = () => (
+  <QrCode value="https://example.com/pair/4821" label="Link that pairs a phone" size={160} />
+);
 ```
 
 [Media/QR Code in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/media-qr-code--docs)
@@ -379,8 +475,20 @@ import { QrCode } from '@sckyzo/cosmos-react/qr';
 
 ## VideoEmbed
 
+A video that loads nothing from its site before the click on it (`facade`).
+
 ```tsx
 import { VideoEmbed } from '@sckyzo/cosmos-react';
+
+export const Introduction = () => (
+  <VideoEmbed
+    src="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ"
+    title="Introduction to the cluster"
+    poster="/images/introduction.jpg"
+    facade
+    rounded
+  />
+);
 ```
 
 [Media/Video Embed in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/media-video-embed--docs)

@@ -13,8 +13,21 @@ Small colored circle indicator (10px by default, 6 to 12px with `size`).
 Use for compact status displays (next to a label, in a row, in a chart legend).
 Set `pulse` to draw attention (recommended for CRIT).
 
+The state of a host as a dot. The word beside it says the same: a color alone is not enough.
+
 ```tsx
 import { HealthDot } from '@sckyzo/cosmos-react';
+
+export const HostState = () => (
+  <ul className="space-y-1">
+    <li className="flex items-center gap-2">
+      <HealthDot status="OK" /> node-a01: healthy
+    </li>
+    <li className="flex items-center gap-2">
+      <HealthDot status="CRIT" pulse /> node-a02: no answer
+    </li>
+  </ul>
+);
 ```
 
 [Status/Health Dot in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/status-health-dot--docs)
@@ -50,6 +63,8 @@ state; the color only repeats it. The components that take `stale` draw it, alwa
 import { StaleBadge } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`StatusBadge`](#statusbadge).
+
 [Status/Stale Badge in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/status-stale-badge--docs)
 
 | Prop | Type | Default | Description |
@@ -81,8 +96,18 @@ Three sizes: sm (inline in tables), md (default), lg (prominent display). A fill
 default; `appearance="outline"`, `shape="rounded"` and `icon` give the bordered badge with an
 icon, for a status that is the subject of a page.
 
+The health of a host in a word, and how old the news is: `StaleBadge` shows once it is over a minute.
+
 ```tsx
-import { StatusBadge } from '@sckyzo/cosmos-react';
+import { StaleBadge, StatusBadge } from '@sckyzo/cosmos-react';
+
+export const HostStatus = ({ checkedAt = '2027-01-01T10:32:00Z' }: { checkedAt?: string }) => (
+  <div className="flex items-center gap-2">
+    <span>node-a02</span>
+    <StatusBadge status="CRIT" />
+    <StaleBadge since={checkedAt} staleAfter={60_000} />
+  </div>
+);
 ```
 
 [Status/Status Badge in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/status-status-badge--docs)
