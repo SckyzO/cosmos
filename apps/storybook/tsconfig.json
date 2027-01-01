@@ -4,11 +4,18 @@
     "noEmit": true,
     "types": ["vite/client"],
     "moduleResolution": "Bundler",
-    "paths": { "vitest": ["./node_modules/vitest"] }
+    "paths": {
+      "vitest": ["./node_modules/vitest"],
+      "@sckyzo/cosmos-react": ["../../packages/react/src/index.ts"],
+      "@sckyzo/cosmos-react/*": ["../../packages/react/src/*/index.ts"],
+      "@sckyzo/cosmos-charts": ["../../packages/charts/src/index.ts"],
+      "@sckyzo/cosmos-charts/*": ["../../packages/charts/src/*/index.ts"]
+    }
   },
   "include": [
     ".storybook/**/*",
     "stories/**/*",
+    "examples/**/*",
     "../../packages/react/src/**/*",
     "../../packages/charts/src/**/*"
   ]

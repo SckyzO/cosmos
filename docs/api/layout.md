@@ -12,6 +12,8 @@ A default is read in the code. One with a `*` is given by the comment of the pro
 import { Card } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`Input`](forms.md#input).
+
 [Layout/Card in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/layout-card--docs)
 
 | Prop | Type | Default | Description |
@@ -189,6 +191,8 @@ it; they can be passed together.
 import { PageHeader } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`KpiGrid`](data.md#kpigrid) and [`Shell`](#shell).
+
 [Layout/Page Header in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/layout-page-header--docs)
 
 | Prop | Type | Default | Description |
@@ -269,6 +273,8 @@ The surface is the plain card of a `Card`, and changes with `intent` and `varian
 import { SectionCard } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`KpiGrid`](data.md#kpigrid).
+
 [Layout/Section Card in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/layout-section-card--docs)
 
 | Prop | Type | Default | Description |
@@ -335,9 +341,9 @@ everything inside: the `Sidebar` (width animation + brand), the `Topbar`
 `sidebarCollapsed` to make this controlled, otherwise Shell manages it
 internally. Composition is automatic, you only need to write
 
-    \<Shell topbar={\<Topbar pageTitle="…" />} sidebar={\<Sidebar>…\</Sidebar>}>
+    <Shell topbar={<Topbar pageTitle="…" />} sidebar={<Sidebar>…</Sidebar>}>
       …
-    \</Shell>
+    </Shell>
 
 The Shell owns two sidebar states: collapsed from `lg` up (the rail) and open below `lg`,
 where the sidebar leaves the layout and the toggle opens it as a 288px drawer over a scrim
@@ -349,8 +355,60 @@ The Shell's state is the only one inside it: the Topbar's
 value left on them can't freeze a toggle. Their `onCollapsedChange` still
 fires when their own button is pressed.
 
+The frame of an application: a top bar, a sidebar that folds into a rail (a drawer on a phone) and the page. Shell holds the state of the sidebar; give `active` to the item of the current route.
+
 ```tsx
-import { Shell } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { Bell, LayoutDashboard, Server, Settings } from 'lucide-react';
+import { Button, PageHeader, Shell, Sidebar, Topbar } from '@sckyzo/cosmos-react';
+
+const PAGES = [
+  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { id: 'hosts', label: 'Hosts', icon: Server },
+];
+
+export function App() {
+  const [page, setPage] = useState('overview');
+  const title = PAGES.find(({ id }) => id === page)?.label ?? 'Settings';
+  return (
+    <Shell
+      topbar={
+        <Topbar
+          pageTitle={title}
+          as="p"
+          endActions={
+            <Button variant="ghost" shape="square" icon={Bell} aria-label="Notifications" />
+          }
+        />
+      }
+      sidebar={
+        <Sidebar>
+          <Sidebar.Brand title="Acme" subtitle="Monitoring" logo={<Server className="h-5 w-5" />} />
+          <Sidebar.Section label="Main">
+            {PAGES.map(({ id, label, icon }) => (
+              <Sidebar.Item
+                key={id}
+                icon={icon}
+                label={label}
+                active={page === id}
+                onClick={() => setPage(id)}
+              />
+            ))}
+          </Sidebar.Section>
+          <Sidebar.SubMenu icon={Settings} label="Settings">
+            <Sidebar.Item
+              label="Members"
+              active={page === 'members'}
+              onClick={() => setPage('members')}
+            />
+          </Sidebar.SubMenu>
+        </Sidebar>
+      }
+    >
+      <PageHeader title={title} description="What this page is about." />
+    </Shell>
+  );
+}
 ```
 
 [Layout/Shell in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/layout-shell--docs)
@@ -410,6 +468,8 @@ gets a close button.
 ```tsx
 import { Sidebar } from '@sckyzo/cosmos-react';
 ```
+
+Used in the example of [`Shell`](#shell).
 
 [Layout/Sidebar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/layout-sidebar--docs)
 
@@ -677,13 +737,58 @@ shows. The host switches (a list item selects `detail`, a Back button in the det
 `list`) through `activePane` / `onActivePaneChange`, or from inside with `useSplitView()`
 while uncontrolled; the pane that appears takes focus.
 
-    \<SplitView defaultActivePane="list">
-      \<SplitView.Pane id="list" label="Messages" width="w-80">…\</SplitView.Pane>
-      \<SplitView.Pane id="detail" label="Message">…\</SplitView.Pane>
-    \</SplitView>
+    <SplitView defaultActivePane="list">
+      <SplitView.Pane id="list" label="Messages" width="w-80">…</SplitView.Pane>
+      <SplitView.Pane id="detail" label="Message">…</SplitView.Pane>
+    </SplitView>
+
+A list beside the message it opens. Below `lg` one pane shows at a time: `activePane` says which, and the detail has a button back to the list.
 
 ```tsx
-import { SplitView } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import { Button, NotificationRow, SplitView } from '@sckyzo/cosmos-react';
+
+const MESSAGES = [
+  { id: 1, title: 'Maintenance on Sunday', text: 'Rack B is off from 8 to 10.' },
+  { id: 2, title: 'New GPU nodes', text: 'Eight nodes joined the partition.' },
+];
+
+export function Inbox() {
+  const [pane, setPane] = useState('list');
+  const [open, setOpen] = useState(MESSAGES[0]);
+  return (
+    <SplitView activePane={pane} onActivePaneChange={setPane} className="h-96">
+      <SplitView.Pane id="list" label="Messages" width="w-80">
+        {MESSAGES.map((message) => (
+          <NotificationRow
+            key={message.id}
+            intent="info"
+            title={message.title}
+            subtitle={message.text}
+            onClick={() => {
+              setOpen(message);
+              setPane('detail');
+            }}
+          />
+        ))}
+      </SplitView.Pane>
+      <SplitView.Pane id="detail" label="Message">
+        <Button
+          variant="ghost"
+          size="sm"
+          icon={ArrowLeft}
+          className="lg:hidden"
+          onClick={() => setPane('list')}
+        >
+          Messages
+        </Button>
+        <h2>{open.title}</h2>
+        <p>{open.text}</p>
+      </SplitView.Pane>
+    </SplitView>
+  );
+}
 ```
 
 [Layout/SplitView in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/layout-splitview--docs)
@@ -725,6 +830,8 @@ background-color transition (eases the dark/light toggle).
 ```tsx
 import { Topbar } from '@sckyzo/cosmos-react';
 ```
+
+Used in the example of [`Shell`](#shell).
 
 [Layout/Topbar in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/layout-topbar--docs)
 

@@ -345,6 +345,8 @@ that page has.
 import { NotificationRow } from '@sckyzo/cosmos-react';
 ```
 
+Used in the example of [`SplitView`](layout.md#splitview).
+
 [Lists/Notification Row in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/lists-notification-row--docs)
 
 | Prop | Type | Default | Description |

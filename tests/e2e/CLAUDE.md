@@ -63,6 +63,12 @@ of their root (#884).
 - It fails on a prop of ours nothing describes (`undescribedProps`), with the file and the line to
   write a comment above. A native prop declared again counts as ours; one that is only passed on is
   documented where it comes from, and its row stays empty.
+- The code under a component is a file of `apps/storybook/examples/`, named after it (`Modal.tsx`,
+  then `Modal.form.tsx`; `checks/api-docs/examples.ts`): a component an app can copy, with its
+  imports, its state and its data. The `//` comment that opens the file is the line above the code.
+  The app's typecheck and lint cover these files, and `examples.test.ts` renders each one in the
+  `node` project, all from the sources (`paths` in the app's `tsconfig.json`). A component with no
+  file of its own links the examples that use it. The code indented in a comment stays as written.
 - `api-docs.spec.ts` holds each rule on small sources compiled in memory, then compares the pages.
 
 ## Captures

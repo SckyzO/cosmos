@@ -533,8 +533,24 @@ Single key metric card : label, large value and, optionally, an icon, a delta
 against a previous period and a chart. Use in dashboards as the top-row at-a-glance panel.
 With `href` or `onClick` the whole card is one link or button.
 
+A figure with its unit, how it changed and a small line of its last values.
+
 ```tsx
-import { KpiCard } from '@sckyzo/cosmos-react';
+import { Cpu } from 'lucide-react';
+import { Badge, KpiCard } from '@sckyzo/cosmos-react';
+import { Sparkline } from '@sckyzo/cosmos-charts';
+
+export const CpuCard = () => (
+  <KpiCard
+    label="CPU"
+    value="62%"
+    sub="Mean of 128 hosts"
+    icon={Cpu}
+    iconIntent="brand"
+    delta={<Badge intent="warning">+8%</Badge>}
+    chart={<Sparkline data={[48, 52, 51, 57, 55, 60, 62]} ariaLabel="CPU over the last hour" />}
+  />
+);
 ```
 
 [Data/Kpi Card in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/data-kpi-card--docs)
@@ -591,8 +607,49 @@ leave such a card out with a condition instead.
 The grid is a container with inline-size containment, so it needs a definite width: in a
 shrink-to-fit parent (a flex item without `flex-1`, `w-fit`, an inline block) it collapses.
 
+A dashboard page: the key figures in a grid that wraps, then two charts side by side from 1024px.
+
 ```tsx
-import { KpiGrid } from '@sckyzo/cosmos-react';
+import { PageHeader, KpiCard, KpiGrid, SectionCard } from '@sckyzo/cosmos-react';
+import { BarChart, LineAreaChart } from '@sckyzo/cosmos-charts';
+
+const HOURS = ['00h', '04h', '08h', '12h', '16h', '20h'];
+
+export function DashboardPage() {
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Cluster" description="The last 24 hours." />
+      <KpiGrid>
+        <KpiCard label="Hosts up" value="126" sub="of 128" intent="success" />
+        <KpiCard label="Alerts" value="3" sub="1 critical" intent="danger" href="/alerts" />
+        <KpiCard label="Jobs running" value="412" />
+        <KpiCard label="Queue" value="57" sub="12 min on average" />
+      </KpiGrid>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <SectionCard title="CPU">
+          <LineAreaChart
+            ariaLabel="CPU of the two racks"
+            height={240}
+            categories={HOURS}
+            series={[
+              { name: 'Rack A', data: [32, 41, 68, 74, 61, 45] },
+              { name: 'Rack B', data: [28, 30, 52, 66, 58, 39] },
+            ]}
+            formatValue={(value) => `${value}%`}
+          />
+        </SectionCard>
+        <SectionCard title="Jobs by partition">
+          <BarChart
+            ariaLabel="Jobs by partition"
+            height={240}
+            categories={['cpu', 'gpu', 'bigmem']}
+            series={[{ name: 'Jobs', data: [284, 96, 32] }]}
+          />
+        </SectionCard>
+      </div>
+    </div>
+  );
+}
 ```
 
 [Data/Kpi Grid in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/data-kpi-grid--docs)

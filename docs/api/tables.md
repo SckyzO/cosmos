@@ -119,8 +119,162 @@ the keyboard focus, so the arrow keys scroll it even when no cell holds a
 control. Or let the page scroll, and keep the header in view with
 `stickyHeader="page"`.
 
+A table with its columns, a search field, a sort the app controls, a filter in a header and a click on the rows. Below 640px each row becomes a card.
+
 ```tsx
-import { DataTable } from '@sckyzo/cosmos-react';
+import { useState } from 'react';
+import { Badge, DataTable, type ColumnDef, type DataTableSort } from '@sckyzo/cosmos-react';
+
+type Host = { id: string; name: string; site: string; status: 'up' | 'down'; load: number };
+
+const HOSTS: Host[] = [
+  { id: 'h1', name: 'node-a01', site: 'Paris', status: 'up', load: 42 },
+  { id: 'h2', name: 'node-a02', site: 'Paris', status: 'down', load: 0 },
+  { id: 'h3', name: 'node-b01', site: 'Lyon', status: 'up', load: 87 },
+];
+
+const COLUMNS: ColumnDef<Host>[] = [
+  {
+    key: 'name',
+    label: 'Host',
+    render: (host) => host.name,
+    sortable: true,
+    sortValue: (host) => host.name,
+    searchValue: (host) => host.name,
+    mobile: 'title',
+  },
+  {
+    key: 'site',
+    label: 'Site',
+    render: (host) => host.site,
+    filterable: true,
+    filterValue: (host) => host.site,
+  },
+  {
+    key: 'status',
+    label: 'Status',
+    render: (host) => (
+      <Badge intent={host.status === 'up' ? 'success' : 'danger'}>{host.status}</Badge>
+    ),
+  },
+  {
+    key: 'load',
+    label: 'Load',
+    render: (host) => `${host.load}%`,
+    sortable: true,
+    sortValue: (host) => host.load,
+  },
+];
+
+export function HostsTable({ onOpen }: { onOpen?: (host: Host) => void }) {
+  const [sort, setSort] = useState<DataTableSort>({ key: 'load', direction: 'desc' });
+  const [search, setSearch] = useState('');
+  return (
+    <DataTable
+      aria-label="Hosts"
+      rows={HOSTS}
+      columns={COLUMNS}
+      rowKey={(host) => host.id}
+      onRowClick={(host) => onOpen?.(host)}
+      sort={sort}
+      onSortChange={setSort}
+      searchValue={search}
+      onSearchChange={setSearch}
+      mobileLayout="cards"
+      emptyTitle="No host matches"
+    />
+  );
+}
+```
+
+A table whose server sorts, searches, filters and pages. With `manual` the table draws `rows` as they come and reports each change; `rowCount` is the total, for the pager.
+
+```tsx
+import { useEffect, useState } from 'react';
+import { DataTable, type ColumnDef, type DataTableSort } from '@sckyzo/cosmos-react';
+
+type Job = { id: number; name: string; state: string };
+type Page = { jobs: Job[]; total: number };
+
+const COLUMNS: ColumnDef<Job>[] = [
+  { key: 'name', label: 'Job', render: (job) => job.name, sortable: true },
+  {
+    key: 'state',
+    label: 'State',
+    render: (job) => job.state,
+    filterable: true,
+    // One page does not hold every value: give them.
+    filterOptions: ['running', 'done', 'failed'],
+  },
+];
+
+export function JobsTable() {
+  const [query, setQuery] = useState({
+    page: 1,
+    pageSize: 25,
+    search: '',
+    sort: null as DataTableSort,
+    filters: {} as Record<string, Set<string>>,
+  });
+  const [data, setData] = useState<Page>({ jobs: [], total: 0 });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // A change of the search, the sort or a filter goes back to the first page.
+  const change = (next: Partial<typeof query>) => {
+    setLoading(true);
+    setQuery((current) => ({ ...current, page: 1, ...next }));
+  };
+
+  useEffect(() => {
+    const request = new AbortController();
+    const params = new URLSearchParams({
+      page: String(query.page),
+      pageSize: String(query.pageSize),
+      search: query.search,
+      sort: query.sort ? `${query.sort.key}:${query.sort.direction}` : '',
+      state: [...(query.filters.state ?? [])].join(','),
+    });
+    fetch(`/api/jobs?${params}`, { signal: request.signal })
+      .then((response) => response.json() as Promise<Page>)
+      .then((page) => {
+        setData(page);
+        setError(null);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (request.signal.aborted) return;
+        setError('The jobs could not be loaded.');
+        setLoading(false);
+      });
+    return () => request.abort();
+  }, [query]);
+
+  return (
+    <DataTable
+      aria-label="Jobs"
+      manual
+      rows={data.jobs}
+      rowCount={data.total}
+      columns={COLUMNS}
+      rowKey={(job) => job.id}
+      loading={loading}
+      error={error}
+      onRetry={() => change({})}
+      page={query.page}
+      onPageChange={(page) => change({ page })}
+      pageSize={query.pageSize}
+      pageSizeOptions={[25, 50, 100]}
+      onPageSizeChange={(pageSize) => change({ pageSize })}
+      searchValue={query.search}
+      onSearchChange={(search) => change({ search })}
+      sort={query.sort}
+      onSortChange={(sort) => change({ sort })}
+      filters={query.filters}
+      onFiltersChange={(filters) => change({ filters })}
+    />
+  );
+}
 ```
 
 [Tables/DataTable in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/tables-datatable--docs)

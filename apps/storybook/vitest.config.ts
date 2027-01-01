@@ -57,7 +57,8 @@ if (cacheRoot) process.env.CACHE_DIR = cacheRoot;
  *   todo list of `.storybook/a11y-gate.ts` (in the contrast pass, `A11Y_THEME`
  *   above, axe's `color-contrast` rule alone, with no todo list).
  * - `node`: plain Node, no browser and no DOM. Runs the `*.test.ts` unit tests
- *   of the packages' pure logic. Vitest is a dependency of this app only, so
+ *   of the packages' pure logic, and renders the examples of `docs/api/`
+ *   (`examples/`) from the sources, as `tsconfig.json` resolves them. Vitest is a dependency of this app only, so
  *   the packages' tests run from here (and `tsconfig.json` maps `vitest` for
  *   their typecheck).
  *
@@ -103,10 +104,11 @@ export default defineConfig({
         },
       },
       {
+        resolve: { tsconfigPaths: true },
         test: {
           name: 'node',
           environment: 'node',
-          include: ['../../packages/*/src/**/*.test.ts'],
+          include: ['../../packages/*/src/**/*.test.ts', 'examples/*.test.ts'],
         },
       },
     ],
