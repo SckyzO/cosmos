@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { GitMerge, Play, Save } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import {
   bothDirections,
@@ -387,5 +388,64 @@ export const MenuLinesUpChecks: Story = {
         await userEvent.keyboard('{Escape}');
       }
     }
+  },
+};
+
+/**
+ * A choice may take the button away, as when the widget it adds leaves the list. The focus stays
+ * where the host puts it: the menu does not take it back for an arrow that is gone.
+ */
+export const ChoiceThatRemovesTheButtonChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: function Render(args) {
+    const [added, setAdded] = useState(false);
+    const next = useRef<HTMLButtonElement>(null);
+    const add = () => {
+      flushSync(() => setAdded(true));
+      next.current?.focus();
+    };
+    return (
+      <div className="flex gap-4">
+        {!added && (
+          <SplitButton {...args} menu={<Menu.Item onSelect={add}>On a new line</Menu.Item>} />
+        )}
+        <button type="button" ref={next}>
+          Next widget
+        </button>
+      </div>
+    );
+  },
+  play: async ({ canvas }) => {
+    canvas.getByRole('button', { name: ARROW }).focus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(within(menu()!).getByRole('menuitem')).toHaveFocus());
+    await userEvent.keyboard('{Enter}');
+    await expect(canvas.queryByRole('button', { name: ARROW })).toBeNull();
+    await expect(menu()).toBeNull();
+    // Past the frame in which a menu that closes gives the focus back.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await expect(canvas.getByRole('button', { name: 'Next widget' })).toHaveFocus();
+  },
+};
+
+/** In a row with no room left, the text beside it gives way: neither half is cut. */
+export const KeepsItsWidthInANarrowRowChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { size: 'sm', variant: 'secondary' },
+  render: (args) => (
+    <div className="flex w-56 items-center gap-2" data-testid="row">
+      <p className="min-w-0 flex-1 truncate">A widget with a name longer than its column</p>
+      <SplitButton {...args} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const action = canvas.getByRole('button', { name: 'Add' });
+    const arrow = canvas.getByRole('button', { name: ARROW });
+    await expect(action.scrollWidth).toBeLessThanOrEqual(action.clientWidth);
+    await expect(arrow.getBoundingClientRect().width).toBeCloseTo(
+      arrow.getBoundingClientRect().height,
+      0
+    );
+    await expect(endOffset(arrow, canvas.getByTestId('row'))).toBeCloseTo(0, 0);
   },
 };
