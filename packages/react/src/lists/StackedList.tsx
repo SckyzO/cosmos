@@ -268,8 +268,8 @@ export type StackedListItemProps = Omit<ComponentPropsWithRef<'li'>, 'title' | '
   target?: string;
   /**
    * Makes the title a button, with the same full-row overlay as `href`, or runs on the link when
-   * `href` is set too. It is the title's handler, not the `<li>`'s: it no longer fires from a
-   * click on a control or on a part of the row that is not the title.
+   * `href` is set too. A click anywhere on the row reaches it, except on a control: the checkbox,
+   * the star, the actions and what `trailing` holds.
    */
   onClick?: MouseEventHandler<HTMLElement>;
   /** When `href` is set, also append a chevron-right icon to indicate navigation. */

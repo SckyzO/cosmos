@@ -50,7 +50,7 @@ export type PlanCardProps = Omit<ComponentPropsWithRef<'article'>, 'children'> &
   highlighted?: boolean;
   /**
    * The text of the label set in the corner of a `highlighted` card, a `Ribbon` pill. Keep it
-   * short: the name wraps under it, but a long label runs over the name.
+   * short: the name wraps before it, but a long label runs over the name.
    */
   highlightLabel?: ReactNode;
   /**
