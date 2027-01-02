@@ -39,7 +39,8 @@ export const HostState = () => (
 | `pulse` | `boolean` | `false` | Show a pulsing animation around the dot |
 | `label` | `string` | – | Accessible name. Set, the dot is an `img` with this name (say what it stands for: "Database: critical"). Omitted, the status text is read. |
 | `labels` | `Partial<StatusBadgeLabels>` | – | The texts it writes (the status read out), over `LabelsProvider`'s `statusBadge` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`StatusBadgeLabels`](labels/status.md#statusbadgelabels-type).
 
@@ -66,7 +67,8 @@ Used in the example of [`StatusBadge`](#statusbadge).
 | `tooltip` | `boolean` | `false`\* | Shows the full time of the data in a tooltip, as `RelativeTime`'s `tooltip`. Default `false`. |
 | `appearance` | `'pill'`, `'text'` | `'pill'` | `pill` (default) is a badge: a gray fill, amber once stale. `text` writes the same words with no fill and no padding, in the line's own size and weight: the secondary text color while fresh (and with no data yet), amber once stale. For the end of a sentence or a reason ("… · Updated 20 seconds ago"), where a pill would take the room of the words before it. |
 | `labels` | `Partial<StaleBadgeLabels>` | – | The text it writes, over `LabelsProvider`'s `staleBadge` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`StaleBadgeLabels`](labels/status.md#stalebadgelabels-type), [`DateTimeValue`](data.md#datetimevalue-type).
 
@@ -103,6 +105,7 @@ export const HostStatus = ({ checkedAt = '2027-01-01T10:32:00Z' }: { checkedAt?:
 | `icon` | `boolean` | `false` | Draws the icon of the status before the label (a check, a warning triangle, a cross, a question mark, an info mark), so the status is not carried by color alone. The icon is decorative: the label says the status. |
 | `label` | `string` | – | Text of the pill, default `status`. It sits in a `<bdi>`: "12 OK" keeps its order in a right-to-left page. |
 | `labels` | `Partial<StatusBadgeLabels>` | – | The texts it writes (the status codes), over `LabelsProvider`'s `statusBadge` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`StatusBadgeLabels`](labels/status.md#statusbadgelabels-type).

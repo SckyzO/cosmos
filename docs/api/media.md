@@ -38,8 +38,9 @@ export const RoomTour = () => (
 | `autoplay` | `boolean \| number` | `false` | Auto-advance. Pass `true` for default 4 s, or a number (ms). |
 | `stopOnInteraction` | `boolean` | `true` | Pause autoplay on user interaction. Default `true`. |
 | `labels` | `Partial<CarouselLabels>` | – | The texts its controls, dots and thumbnails write, over `LabelsProvider`'s `carousel` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | The parts: `Carousel.Viewport`, then `Carousel.Controls`, `Carousel.Indicators` and `Carousel.Thumbnails` as needed. |
+
+Also takes `className` (on the root element).
 
 Types: [`CarouselOptions`](#carouseloptions-type), [`CarouselLabels`](labels/media.md#carousellabels-type).
 
@@ -48,15 +49,17 @@ Types: [`CarouselOptions`](#carouseloptions-type), [`CarouselLabels`](labels/med
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | The slides: `Carousel.Slide`. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ### Carousel.Slide
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `basis` | `string` | `'basis-full'` | Slide width as a Tailwind class. Default `basis-full` (one per view). |
-| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | The content of the slide: an image, a card. |
+
+Also takes `className` (on the root element).
 
 ### Carousel.Controls
 
@@ -70,14 +73,16 @@ Types: [`CarouselOptions`](#carouseloptions-type), [`CarouselLabels`](labels/med
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `position` | `'inside'`, `'outside'` | `'outside'` | Place the dots. `outside` puts them under the slide (default); `inside` sets them at the bottom center of the carousel, 12px from the edge, on a dark pill that keeps them readable over any image. `inside` is measured from the bottom of the carousel, so keep `outside` when `Carousel.Controls` is `outside` too: its row sits under the slide, and the dots would land on it. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ### Carousel.Thumbnails
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | One node per slide, usually a small `<img>`, matched to the slides by index. The button carries the name ("Go to slide N"), so an image takes `alt=""` unless it says more. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ### CarouselOptions (type)
 
@@ -125,7 +130,8 @@ export const ComposeFile = () => (
 | `diff` | `boolean` | `false` | Show `code` as a diff, written as a unified diff is: the first column of each line is its sign, `+` added, `-` removed, a space unchanged. Added and removed lines are tinted and marked in a gutter with `+` and `−`; the sign column is not part of the copy. |
 | `variant` | `'default'`, `'terminal'` | `'default'` | `terminal` shows a shell session: a line starting with `$ ` is a command (the prompt is drawn apart, a trailing `\` continues it onto the next line), any other line is its output. Only the commands are highlighted (as `bash`) and copied. Default `default`. |
 | `labels` | `Partial<CodeBlockLabels>` | – | The texts it writes (the name of the scrolling region), over `LabelsProvider`'s `codeBlock` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`CodeBlockLabels`](labels/media.md#codeblocklabels-type).
 
@@ -164,7 +170,8 @@ export const Query = () => (
 | `diff` | `boolean` | – | Show `code` as a diff, written as a unified diff is: the first column of each line is its sign, `+` added, `-` removed, a space unchanged. Added and removed lines are tinted and marked in a gutter with `+` and `−`; the sign column is not part of the copy. |
 | `variant` | `'default'`, `'terminal'` | `'default'`\* | `terminal` shows a shell session: a line starting with `$ ` is a command (the prompt is drawn apart, a trailing `\` continues it onto the next line), any other line is its output. Only the commands are highlighted (as `bash`) and copied. Default `default`. |
 | `labels` | `Partial<CodeBlockLabels>` | – | The texts it writes (the name of the scrolling region), over `LabelsProvider`'s `codeBlock` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`CodeBlockLabels`](labels/media.md#codeblocklabels-type).
 
@@ -213,8 +220,9 @@ export function RoomPhotos() {
 | `gap` | `'sm'`, `'md'`, `'lg'` | `'md'` | Space between the pictures: `sm` 8px, `md` 16px, `lg` 24px. |
 | `aspectRatio` | `string` | `'aspect-square'` | Tailwind aspect-* class applied to each cell. Default `aspect-square`. Ignored by `masonry`. |
 | `rounded` | `boolean` | `true` | Round each cell. Default `true`. |
-| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | The pictures: `ImageGrid.Item`, or anything else (an `<img>`), which gets a cell of its own. |
+
+Also takes `className` (on the root element).
 
 Types: [`ImageGridColumns`](#imagegridcolumns-type).
 
@@ -323,7 +331,8 @@ Used in the example of [`MapView`](#mapview).
 | `onSelect` | `(id: string) => void` | – | A row was chosen: set the map's `selectedId` to it. |
 | `ariaLabel` | `string` | `labels.places`\* | Names the list. Default `labels.places`, `Places`. |
 | `labels` | `Partial<MapMarkerListLabels>` | – | The texts it writes, over `LabelsProvider`'s `mapMarkerList` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`MapMarker`](#mapmarker-type), [`MapMarkerListLabels`](labels/media.md#mapmarkerlistlabels-type).
 
@@ -403,8 +412,9 @@ export function SitesMap() {
 | `onSelectedIdChange` | `(id: string \| null) => void` | – | Called with the `id` of the marker picked, or `null` when its popup closes. |
 | `onViewChange` | `(view: MapViewState) => void` | – | The view after each pan or zoom, however it was triggered (pointer, keyboard, buttons). |
 | `labels` | `Partial<MapViewLabels>` | – | The texts it writes (the zoom buttons, the popup's close button…), over `LabelsProvider`'s `mapView` and the English defaults. `unavailable` is shown in place of the map when the browser cannot draw it (no WebGL). |
-| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLDivElement>` | – | Ref to the root element, not to the MapLibre map. |
+
+Also takes `className` (on the root element).
 
 Types: [`MapViewState`](#mapviewstate-type), [`MapViewLabels`](labels/media.md#mapviewlabels-type), [`MapMarker`](#mapmarker-type).
 
@@ -445,8 +455,9 @@ export const PairPhone = () => (
 | `label` | `string` | **required** | Accessible name: what the code is for ("Authenticator setup code"). A screen reader cannot read a code, so give the same data as text next to it. |
 | `size` | `number` | `192` | Side of the square in pixels, quiet zone included. It shrinks in a narrower parent. Default `192`. |
 | `ecc` | `'low'`, `'medium'`, `'quartile'`, `'high'` | `'medium'` | How much of the code can be lost and still scan: `low` 7%, `medium` 15%, `quartile` 25%, `high` 30%. A higher level draws more modules for the same text. Default `medium`. |
-| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<SVGSVGElement>` | – | Ref to the `<svg>`. |
+
+Also takes `className` (on the root element).
 
 ## VideoEmbed
 
@@ -485,7 +496,8 @@ export const Introduction = () => (
 | `poster` | `string` | – | Poster image: the native video's `poster`, and the backdrop of the `facade`. |
 | `facade` | `boolean` | `false` | Click-to-load: show the poster and a play button, and put the iframe in the page only once the button is pressed, so the page loads no third-party player (and sets none of its cookies) until the visitor asks for the video. The player then starts on its own. Default `false`: the iframe is there from the start. Only applies to `type="iframe"`. |
 | `labels` | `Partial<VideoEmbedLabels>` | – | The texts it writes (the play button's name), over `LabelsProvider`'s `videoEmbed` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`VideoEmbedAspect`](#videoembedaspect-type), [`VideoEmbedLabels`](labels/media.md#videoembedlabels-type).
 

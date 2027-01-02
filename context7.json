@@ -4,7 +4,7 @@
   "description": "React 19 and Tailwind 4 design system for dashboards and monitoring tools: @sckyzo/cosmos-theme (CSS tokens, themes, accents), @sckyzo/cosmos-react (components) and @sckyzo/cosmos-charts (charts drawn with Recharts).",
   "folders": ["docs", "packages", "apps/storybook/stories"],
   "excludeFolders": ["docs/specs", "docs/api/labels"],
-  "excludeFiles": ["CHANGELOG.md", "CLAUDE.md", "THIRD_PARTY_NOTICES.md"],
+  "excludeFiles": ["AGENTS.md", "CHANGELOG.md", "CLAUDE.md", "THIRD_PARTY_NOTICES.md"],
   "rules": [
     "Point Tailwind's @source at node_modules/@sckyzo/cosmos-react/dist, relative to the CSS file: Tailwind 4 does not scan node_modules, and without that line every component renders unstyled.",
     "Import tailwindcss first, then @sckyzo/cosmos-theme/tailwind, then @sckyzo/cosmos-theme/vars: the order is part of the setup.",

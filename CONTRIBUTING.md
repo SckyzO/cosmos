@@ -535,6 +535,12 @@ A code extract of `docs/components/` and `docs/guides/` starts with the imports 
 documentation tool serves it alone, without the page around it. When an example of the props
 reference already shows the same thing, link that example instead. No check covers this one.
 
+Don't describe a prop again there: link its component in `docs/api/`, and keep the guide for what the
+table of props can't say, which component to choose, how several work together, and why. These pages
+go to [Context7](https://context7.com/sckyzo/cosmos), which refuses to read a library again over a
+million tokens: `tests/e2e/checks/context7-size.mjs` holds them under a budget, and the "Block large
+files" check fails over it.
+
 - [ ] `make check-quick` passes locally, and the PR's CI is green
 - [ ] New components have a Storybook story and an example in `apps/storybook/examples/` (CI checks it)
 - [ ] New or changed props follow the [Component API](#component-api) rules, and `make api-docs` was run

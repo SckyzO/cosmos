@@ -130,7 +130,8 @@ export function Consent({ onSettings }: { onSettings?: () => void }) {
 | `onAccept` | `() => void` | **required** | Required Accept handler — primary action. |
 | `showIcon` | `boolean` | `true` | Show the Cookie icon next to the title. Default `true`. |
 | `labels` | `Partial<CookieBannerLabels>` | – | The texts it writes, over `LabelsProvider`'s `cookieBanner` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`CookieBannerLabels`](labels/feedback.md#cookiebannerlabels-type).
 
@@ -173,7 +174,8 @@ export const NoHost = ({ onAdd }: { onAdd?: () => void }) => (
 | `icon` | `ElementType` | `Inbox` | Icon drawn in the tile, any component taking `className`. Default `Inbox`, whatever the intent. |
 | `compact` | `boolean` | – | Tighter spacing, for a card or a table body. |
 | `labels` | `Partial<EmptyStateLabels>` | – | The texts it writes, over `LabelsProvider`'s `emptyState` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`EmptyStateLabels`](labels/feedback.md#emptystatelabels-type).
 
@@ -235,7 +237,8 @@ export function Hosts() {
 | `action` | `ReactNode` | – | A way out that is not a retry ("Back to tickets" on a record that does not exist), next to the retry button, which comes first. Alone when there is no `onRetry`. |
 | `compact` | `boolean` | – | Tighter spacing, for a card or a table body. |
 | `labels` | `Partial<ErrorStateLabels>` | – | The texts it writes (the retry button…), over `LabelsProvider`'s `errorState` and English. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`ErrorStateLabels`](labels/feedback.md#errorstatelabels-type).
 
@@ -262,7 +265,8 @@ Used in the example of [`ErrorState`](#errorstate).
 | `message` | `string` | – | Alias of `title`, kept for existing callers. `title` wins when both are set. |
 | `compact` | `boolean` | – | Tighter spacing, for a card or a table body. |
 | `labels` | `Partial<LoadingStateLabels>` | – | The texts it writes, over `LabelsProvider`'s `loadingState` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`LoadingStateLabels`](labels/feedback.md#loadingstatelabels-type).
 
@@ -298,7 +302,8 @@ export function UploadDone() {
 | `icon` | `LucideIcon` | – | Override the icon entirely (replaces the intent-derived one). |
 | `onDismiss` | `() => void` | – | When provided, renders an X button that calls this on click. |
 | `labels` | `Partial<NotificationCardLabels>` | – | The texts it writes (the close button), over `LabelsProvider`'s `notificationCard` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`NotificationCardLabels`](labels/feedback.md#notificationcardlabels-type).
 
@@ -312,7 +317,8 @@ Types: [`NotificationCardLabels`](labels/feedback.md#notificationcardlabels-type
 | `icon` | `LucideIcon` | – | Override the icon entirely (replaces the intent-derived one). |
 | `onDismiss` | `() => void` | – | When provided, renders an X button that calls this on click. |
 | `labels` | `Partial<NotificationCardLabels>` | – | The texts it writes (the close button), over `LabelsProvider`'s `notificationCard` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ### NotificationCard.Condensed
 
@@ -323,7 +329,8 @@ Types: [`NotificationCardLabels`](labels/feedback.md#notificationcardlabels-type
 | `onAction` | `() => void` | – | Called when the action is clicked. Required when `actionLabel` is set. |
 | `onDismiss` | `() => void` | – | When provided, renders a trailing X button. |
 | `labels` | `Partial<NotificationCardLabels>` | – | The texts it writes (the close button), over `LabelsProvider`'s `notificationCard` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ## ProgressBar
 
@@ -364,7 +371,6 @@ export const DiskUsage = () => (
 | `labelContent` | `ReactNode` | – | Replace the auto-computed label (the %, or the count of `steps`) with custom content. |
 | `aria-label` | `string` | – | Accessible name of the bar: what is progressing ("Storage used"). The bar has no text of its own, so without this or `aria-labelledby` a screen reader announces a bare percentage. The `label` text does not name it. |
 | `aria-labelledby` | `string` | – | Id of the element that names the bar, when a visible label already says it. |
-| `className` | `string` | – | Classes added to the root element. |
 
 These sets of props exclude each other.
 
@@ -401,6 +407,8 @@ With `steps`:
 | `label` | `'none'`, `'outside'` | `'none'` | Where to write the count, "2 of 6". Default `none`. |
 | `labels` | `Partial<ProgressBarLabels>` | – | The texts it writes, over `LabelsProvider`'s `progressBar` and the English defaults. |
 
+Also takes `className` (on the root element).
+
 Types: [`ProgressBarSegment`](#progressbarsegment-type), [`ProgressBarLabels`](labels/feedback.md#progressbarlabels-type).
 
 ### ProgressBarSegment (type)
@@ -436,7 +444,8 @@ Used in the example of [`ProgressBar`](#progressbar).
 | `indeterminate` | `boolean` | `false` | A quarter arc that spins (not under reduced motion) when total progress is unknown. |
 | `aria-label` | `string` | – | Accessible name of the ring: what is progressing ("Course progress"). Without this or `aria-labelledby` a screen reader announces a bare percentage. |
 | `aria-labelledby` | `string` | – | Id of the element that names the ring, when a visible label already says it. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`ProgressRingSize`](#progressringsize-type).
 
@@ -481,8 +490,9 @@ export function Review() {
 | `count` | `ReactNode` | – | Text after the stars, e.g. "(128 reviews)". |
 | `showValue` | `boolean` | `false` | Show the number ("4.5") next to the stars. |
 | `disabled` | `boolean` | `false` | Interactive only: the stars can't be picked. |
-| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLSpanElement>` | – | Ref to the outer element. |
+
+Also takes `className` (on the root element).
 
 Types: [`RatingLabels`](labels/feedback.md#ratinglabels-type).
 
@@ -524,7 +534,8 @@ export const ArticleLoading = () => (
 | `w` | `string` | `'w-full'` | Tailwind width class — default `w-full`. |
 | `round` | `string` | `'rounded-sm'` | Tailwind border-radius class — default `rounded-sm`. |
 | `as` | `'div'`, `'span'` | `'div'` | Element to render — default `div`; `span` where only phrasing content is allowed (inside a button). |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ## SkeletonAvatarText
 
@@ -541,7 +552,8 @@ Used in the example of [`SkeletonList`](#skeletonlist).
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `lines` | `number` | `2` | Lines of text beside the avatar: a title, then shorter ones. Default 2. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ## SkeletonList
 
@@ -568,7 +580,8 @@ export const PageLoading = () => (
 | --- | --- | --- | --- |
 | `rows` | `number` | `4` | How many rows. |
 | `showAction` | `boolean` | `true` | Draws the place of a button at the end of each row. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ## SkeletonTable
 
@@ -584,7 +597,8 @@ Used in the example of [`SkeletonList`](#skeletonlist).
 | --- | --- | --- | --- |
 | `rows` | `number` | `4` | How many rows under the header. |
 | `cols` | `number` | `4` | How many columns. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ## SkeletonText
 
@@ -599,7 +613,8 @@ Used in the example of [`Sk`](#sk).
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `lines` | `number` | `4` | How many lines, the first one thicker than the others, as a title. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ## Toaster
 

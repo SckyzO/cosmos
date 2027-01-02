@@ -31,7 +31,8 @@ export const CustomerQuote = () => (
 | `author` | `ReactNode` | – | The author or the source, under the quote. Only drawn by `testimonial`. |
 | `role` | `ReactNode` | – | The author's role or company, under `author`. Only drawn by `testimonial`. |
 | `authorAvatar` | `string` | – | URL of the author's picture. Only drawn by `testimonial`. When it fails to load, the initials of `author` take its place, or a `?` when `author` is not a string. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ## DescriptionList
 
@@ -67,11 +68,8 @@ export const HostDetails = () => (
 | `layout` | `'wide'`, `'compact'`, `'columns'` | `'wide'`\* | How the items are laid out: `wide` (default), `compact` (as `compact`) or `columns`, the labels in a column of their own and each value right after its label, at every width, for the identity of a thing in a card (address, rack, groups). Wins over `compact`. |
 | `labelWidth` | `string` | – | The width of the label column of `layout="columns"`, as a CSS length or track size (`110px`, `8rem`). Default: as wide as the longest label, up to 40% of the list. Only read with `columns`. |
 | `divided` | `boolean` | `true` | A line between the rows. Default `true`. `false` takes the lines away; a `columns` list then keeps 6px between its rows. |
-| `ref` | `Ref<HTMLDListElement>` | – | |
-| `className` | `string` | – | |
-| `style` | `CSSProperties` | – | |
 
-Also takes the other props of `<dl>`.
+Also takes `ref` (`Ref<HTMLDListElement>`), `className`, `style` and the other props of `<dl>`.
 
 ### DescriptionList.Item
 
@@ -80,10 +78,8 @@ Also takes the other props of `<dl>`.
 | `children` | `ReactNode` | **required** | Value (`<dd>`). A text or a number sits in a `<bdi>`, so a value that starts with a number keeps its order in a right-to-left page ("2 minutes ago", not "minutes ago 2"). |
 | `label` | `ReactNode` | **required** | Label (`<dt>`). |
 | `mono` | `boolean` | `false` | Render the value in a monospace font (IDs, hashes, paths…). |
-| `ref` | `Ref<HTMLDivElement>` | – | |
-| `className` | `string` | – | |
 
-Also takes the other props of `<div>`.
+Also takes `ref` (`Ref<HTMLDivElement>`), `className` and the other props of `<div>`.
 
 ## Divider
 
@@ -111,9 +107,8 @@ export const SignInChoices = () => (
 | `align` | `'start'`, `'center'`, `'end'` | `'center'` | Position of the inset element along the line. Default `center`. |
 | `emphasis` | `boolean` | `false` | When `true`, the inset slot uses larger text (`text-base font-semibold text-gray-900`) instead of the default `text-sm text-gray-500`. |
 | `insetBg` | `string` | `'bg-white dark:bg-gray-900'` | Background color of the inset slot — must match the surrounding surface so the line appears to pass behind. Default `bg-white dark:bg-gray-900`. |
-| `className` | `string` | – | |
 
-Also takes the other props of `<div>`.
+Also takes `className` and the other props of `<div>`.
 
 ### Divider.Icon
 
@@ -123,9 +118,8 @@ Also takes the other props of `<div>`.
 | `insetBg` | `string` | `'bg-white dark:bg-gray-900'` | Background color of the inset slot — must match the surrounding surface so the line appears to pass behind. Default `bg-white dark:bg-gray-900`. |
 | `icon` | `ElementType` | **required** | The icon on the line, where `align` puts it: any component taking `className` (a lucide icon). |
 | `iconClassName` | `string` | `'size-5 text-gray-400 dark:text-gray-500'` | Icon CSS class for sizing/color. Default `size-5 text-gray-400 dark:text-gray-500`. |
-| `className` | `string` | – | |
 
-Also takes the other props of `<div>`.
+Also takes `className` and the other props of `<div>`.
 
 ### Divider.Row
 
@@ -134,9 +128,8 @@ Also takes the other props of `<div>`.
 | `title` | `ReactNode` | – | Title at the start of the line. Use `null` to render only actions. |
 | `actions` | `ReactNode` | – | Trailing content at the end of the line — button, button group, toolbar, etc. |
 | `emphasis` | `boolean` | `true` | Use a larger font size for the title. Default `true`. Set `false` to use plain text. |
-| `className` | `string` | – | |
 
-Also takes the other props of `<div>`.
+Also takes `className` and the other props of `<div>`.
 
 ## Figure
 
@@ -173,9 +166,8 @@ export const RoomPhoto = () => (
 | `radius` | `'none'`, `'sm'`, `'md'`, `'lg'`, `'xl'`, `'full'` | `'lg'` | Image corner radius. |
 | `shadow` | `boolean` | `false` | Drop shadow under the image. |
 | `wrapperClassName` | `string` | – | Wrapper className (the `<figure>`). |
-| `className` | `string` | – | |
 
-Also takes the other props of `<img>`, except `children`.
+Also takes `className` and the other props of `<img>`, except `children`.
 
 ## Highlight
 
@@ -242,7 +234,8 @@ export const SearchHint = () => (
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | The key as its cap reads: `K`, `Ctrl`, `⌘`. |
 | `size` | `'sm'`, `'md'` | `'md'` | Height of the key: `sm` 20px, `md` 24px. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ## Link
 
@@ -271,12 +264,10 @@ export const Help = () => (
 | `intent` | `'brand'`, `'success'`, `'warning'`, `'danger'` | `'brand'` | Color of a `colored` link: `brand` (default, the accent), `success`, `warning` or `danger`, for a link that carries a meaning ("Retry", "Delete account"). The other variants have no color of their own, so they ignore it. |
 | `external` | `boolean` | `false` | When true, opens in a new tab with `rel="noopener noreferrer"` and renders an external icon. A `rel` you pass is added to those tokens, never replaces them. |
 | `hideExternalIcon` | `boolean` | `false` | Hide the auto-added external icon when `external` is true. |
-| `ref` | `Ref<HTMLAnchorElement>` | – | |
 | `target` | `HTMLAttributeAnchorTarget` | – | |
-| `className` | `string` | – | |
 | `rel` | `string` | – | |
 
-Also takes the other props of `<a>`.
+Also takes `ref` (`Ref<HTMLAnchorElement>`), `className` and the other props of `<a>`.
 
 ## List
 
@@ -302,8 +293,9 @@ export const PlanFeatures = () => (
 | `marker` | `'disc'`, `'check'`, `'arrow'`, `'dot'`, `'none'` | `'disc'` | Marker style (only applies when `variant="unordered"`). Default `disc`. |
 | `spacing` | `'tight'`, `'normal'`, `'loose'` | `'normal'` | Space between the items: 4, 8 or 12px, and 8, 16 or 24px in a `horizontal` list. |
 | `orientation` | `'vertical'`, `'horizontal'` | `'vertical'` | `horizontal` puts the items side by side, on more lines when they do not fit. |
-| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | The items: `List.Item`. |
+
+Also takes `className` (on the root element).
 
 ### List.Item
 
@@ -311,5 +303,6 @@ export const PlanFeatures = () => (
 | --- | --- | --- | --- |
 | `icon` | `ComponentType<{ className?: string; }>` | – | Override the parent marker for this single item. |
 | `iconColor` | `string` | – | Override the icon color (Tailwind class). Default depends on the marker. |
-| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | The content of the item. |
+
+Also takes `className` (on the root element).

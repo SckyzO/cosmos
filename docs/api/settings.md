@@ -46,7 +46,8 @@ export function AccentSetting() {
 | `onChange` | `(id: string) => void` | – | Called with the `id` of the color picked, by a click or an arrow key. |
 | `cols` | `number` | `5` | Number of columns on small screens (default 5). |
 | `smCols` | `number` | – | Number of columns from the `sm:` breakpoint (640px) up (default: the value of `cols`). |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`AccentColor`](#accentcolor-type).
 
@@ -316,7 +317,8 @@ export function AppearancePage() {
 | `motions` | `CosmosMotionMeta[]` | – | Motion settings to offer. Default: all of `COSMOS_MOTIONS`. |
 | `stickyHeadings` | `boolean` | `false` | Pin each group's heading to the top of the scrolling ancestor while its group is in view. For a panel that scrolls (`AppearanceMenu` sets it): the headings paint the `Popover` surface (`bg-white`, `dark:bg-gray-900`) and bleed 1rem on each side, so the container needs a 1rem padding. Default `false`. |
 | `labels` | `Partial<AppearanceSettingsLabels>` | – | The headings of the groups, over `LabelsProvider`'s `appearanceSettings` and the English defaults. The names of the default options (themes, accents, sizes…) are the provider's `appearance`. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`AppearanceSettingsLabels`](labels/settings.md#appearancesettingslabels-type), [`CosmosAccent`](#cosmosaccent-type), [`CosmosThemeMeta`](#cosmosthememeta-type), [`CosmosSystemThemeMeta`](#cosmossystemthememeta-type), [`CosmosSystemThemes`](#cosmossystemthemes-type), [`CosmosAccentMeta`](#cosmosaccentmeta-type), [`CosmosFont`](#cosmosfont-type), [`CosmosTextSize`](#cosmostextsize-type), [`CosmosDensity`](#cosmosdensity-type), [`CosmosMotion`](#cosmosmotion-type), [`CosmosFontMeta`](#cosmosfontmeta-type), [`CosmosTextSizeMeta`](#cosmostextsizemeta-type), [`CosmosDensityMeta`](#cosmosdensitymeta-type), [`CosmosMotionMeta`](#cosmosmotionmeta-type).
 
@@ -362,8 +364,9 @@ export function LabelColor() {
 | `active` | `boolean` | `false` | Whether this swatch is currently selected. |
 | `onClick` | `() => void` | – | Called when the swatch is picked, by a click or an arrow key of the picker. |
 | `tabIndex` | `number` | – | Roving tab stop, set by the picker's radio group. |
-| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLButtonElement>` | – | Ref to the `<button role="radio">`. |
+
+Also takes `className` (on the root element).
 
 ## Customizer
 
@@ -641,7 +644,8 @@ export function ViewSetting() {
 | `defaultValue` | `string` | – | First selected option id, when uncontrolled. None when omitted. |
 | `onChange` | `(id: string) => void` | – | Called with the `id` of the card picked, by a click or an arrow key. |
 | `cols` | `number` | `5` | Number of grid columns. Default 5. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`OptionItem`](#optionitem-type).
 
@@ -683,8 +687,9 @@ export const CurrentTheme = ({ onChange }: { onChange?: () => void }) => (
 | `disabled` | `boolean` | `false` | Dims the card and takes it out of the tab order: it can't be picked. Default `false`. |
 | `onClick` | `() => void` | – | Called when the card is picked, by a click or an arrow key of the picker. |
 | `tabIndex` | `number` | – | Roving tab stop, set by the picker's radio group. |
-| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLButtonElement>` | – | Ref to the `<button role="radio">`. |
+
+Also takes `className` (on the root element).
 
 Types: [`PaletteMeta`](#palettemeta-type), [`PalettePreview`](#palettepreview-type).
 
@@ -754,7 +759,8 @@ export function ThemeSetting() {
 | `onChange` | `(id: string) => void` | – | Called with the `id` of the palette picked, by a click or an arrow key. |
 | `disabled` | `boolean` | `false` | Dims every card and leaves the group read only: the selected card stays marked. Default `false`. |
 | `cols` | `number` | `4` | Number of columns from the `sm:` breakpoint (640px) up. Default 4; below it the grid has 2 (1 if `cols` is 1). |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`PaletteMeta`](#palettemeta-type).
 
@@ -800,9 +806,7 @@ export function ThemeButton() {
 | `themes` | `readonly T[]` | `['light', 'dark']` | The themes a click cycles through, in order. Default `['light', 'dark']`. Any of the four Cosmos themes, and `system` to follow `prefers-color-scheme` (`applyAppearance` resolves it). A `theme` that is not in the list moves to its first one. |
 | `size` | `'sm'`, `'md'` | `'md'` | Visual size. `md` (default) = 40px, `sm` = 32px. |
 | `labels` | `Partial<ThemeToggleLabels>` | – | The name of the button, which is also its tooltip, for the click that switches to a theme: `labels={{ dark: 'Passer au thème sombre' }}`, over `LabelsProvider`'s `themeToggle` and the English defaults: "Switch to light theme", "Switch to deep blue theme", "Switch to system theme"… |
-| `className` | `string` | – | |
-| `ref` | `Ref<HTMLButtonElement>` | – | |
 
-Also takes the other props of `<button>`, except `onClick`.
+Also takes `className`, `ref` (`Ref<HTMLButtonElement>`) and the other props of `<button>`, except `onClick`.
 
 Types: [`ThemeToggleLabels`](labels/settings.md#themetogglelabels-type).

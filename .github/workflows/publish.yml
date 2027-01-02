@@ -129,7 +129,7 @@ jobs:
     needs: publish
     if: inputs.package == 'cosmos-charts'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     # The packages are on npm whatever happens here: the run stays green, with the error on it.
     continue-on-error: true
     permissions: {}
@@ -151,3 +151,29 @@ jobs:
             echo "::error::Context7 refused the refresh: ask for it on https://context7.com/sckyzo/cosmos."
             exit 1
           }
+          echo "ASKED_AT=$(date -u +%FT%TZ)" >> "$GITHUB_ENV"
+
+      # It refuses the next refresh when the docs hold over 1,000,000 tokens, and how many they hold is
+      # known only once it has read them, about 4 minutes later. context7-size.mjs holds their bytes
+      # under a budget before the merge; this is the count itself.
+      - name: Read how large the docs are
+        env:
+          CONTEXT7_API_KEY: ${{ secrets.CONTEXT7_API_KEY }}
+        run: |
+          for _ in $(seq 20); do
+            sleep 30
+            found=$(curl --silent --fail --get https://context7.com/api/v2/libs/search \
+              -H "Authorization: Bearer $CONTEXT7_API_KEY" \
+              --data-urlencode 'libraryName=cosmos' \
+              --data-urlencode 'query=react design system dashboards' |
+              jq -r '.results[] | select(.id == "/sckyzo/cosmos") | "\(.lastUpdateDate) \(.totalTokens)"') || continue
+            read -r updated tokens <<< "$found"
+            [[ $updated > $ASKED_AT && $tokens =~ ^[0-9]+$ ]] || continue
+            if [ "$tokens" -gt 950000 ]; then
+              echo "::warning::Context7 holds $tokens tokens of docs, and refuses to refresh them over 1,000,000: shorten them, and lower the budget of tests/e2e/checks/context7-size.mjs."
+            else
+              echo "::notice::Context7 holds $tokens tokens of docs, under its limit of 1,000,000."
+            fi
+            exit 0
+          done
+          echo "::warning::Context7 has not read the docs again after 10 minutes: look at https://context7.com/sckyzo/cosmos/logs."

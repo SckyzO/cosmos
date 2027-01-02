@@ -91,7 +91,8 @@ export function SiteFilter() {
 | `onToggle` | `(value: string) => void` | **required** | Called with the value to check or uncheck. |
 | `onClear` | `() => void` | **required** | Called by the button that unchecks every value. It is there once one is checked. |
 | `labels` | `Partial<ColumnFilterDropdownLabels>` | – | The texts it writes, over `LabelsProvider`'s `columnFilterDropdown` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`ColumnFilterDropdownLabels`](labels/tables.md#columnfilterdropdownlabels-type).
 
@@ -165,9 +166,10 @@ export function HostsBySite() {
 | `onFilterClear` | `() => void` | – | Called by the button that unchecks every value. |
 | `density` | `'compact'`, `'default'`, `'comfortable'` | – | Cell padding, matching the `density` of the table it heads. Default: the page's. |
 | `labels` | `Partial<ColumnHeaderLabels>` | – | The texts it writes, over `LabelsProvider`'s `columnHeader` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
 | `style` | `CSSProperties` | – | Inline style of the header cell (a pinned column's offset). |
 | `role` | `'columnheader'` | – | Writes the role out, for a table whose `display` is not a table's (it can lose its roles). |
+
+Also takes `className` (on the root element).
 
 Types: [`ColumnHeaderLabels`](labels/tables.md#columnheaderlabels-type).
 
@@ -841,10 +843,8 @@ export const CreditsTable = () => (
 | `stickyFirstColumn` | `boolean` | `false` | Pins the first cell of every row to the start while the table scrolls sideways, so the row stays identified on a narrow screen. The header, body and footer cells keep their own backgrounds; a row's hover or stripe shows on the pinned cell too. |
 | `card` | `boolean` | `true` | Whether the table draws its own frame: the border, the rounded corners and the panel background. `false` drops them, for a table that sits in a card of the host's, which is expected to bring a `--color-bg-panel` background and corners that clip. Default `true`. |
 | `containerClassName` | `string` | – | Classes for the wrapper that draws the frame and scrolls horizontally. |
-| `className` | `string` | – | |
-| `children` | `ReactNode` | – | |
 
-Also takes the other props of `<table>`.
+Also takes `className`, `children` and the other props of `<table>`.
 
 ## TableAmountCell
 
@@ -878,11 +878,7 @@ Used in the example of [`Table`](#table) and [`TableSkeletonRows`](#tableskeleto
 
 [Tables/Table in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/tables-table--docs)
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `className` | `string` | – | |
-
-Also takes the other props of `<tbody>`.
+Takes `className` and the other props of `<tbody>`.
 
 ## TableCaption
 
@@ -896,11 +892,7 @@ Used in the example of [`Table`](#table).
 
 [Tables/Table in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/tables-table--docs)
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `className` | `string` | – | |
-
-Also takes the other props of `<caption>`.
+Takes `className` and the other props of `<caption>`.
 
 ## TableCell
 
@@ -918,9 +910,8 @@ Used in the example of [`Table`](#table) and [`TableSkeletonRows`](#tableskeleto
 | --- | --- | --- | --- |
 | `align` | `'start'`, `'center'`, `'end'` | `'start'`\* | Text alignment. Default `start`, or `end` when `numeric` is set. |
 | `numeric` | `boolean` | – | Numbers: aligned to the end, with tabular figures so the digits line up. In a body cell the value stays on one line with its unit: the table scrolls before it wraps. A header may wrap. |
-| `className` | `string` | – | |
 
-Also takes the other props of `<td>`.
+Also takes `className` and the other props of `<td>`.
 
 ## TableDescriptionCell
 
@@ -950,11 +941,7 @@ Used in the example of [`Table`](#table).
 
 [Tables/Table in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/tables-table--docs)
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `className` | `string` | – | |
-
-Also takes the other props of `<tfoot>`.
+Takes `className` and the other props of `<tfoot>`.
 
 ## TableHead
 
@@ -968,11 +955,7 @@ Used in the example of [`Table`](#table) and [`TableSkeletonRows`](#tableskeleto
 
 [Tables/Table in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/tables-table--docs)
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `className` | `string` | – | |
-
-Also takes the other props of `<thead>`.
+Takes `className` and the other props of `<thead>`.
 
 ## TableHeaderCell
 
@@ -992,10 +975,9 @@ Used in the example of [`Table`](#table) and [`TableSkeletonRows`](#tableskeleto
 | --- | --- | --- | --- |
 | `align` | `'start'`, `'center'`, `'end'` | `'start'`\* | Text alignment. Default `start`, or `end` when `numeric` is set. |
 | `numeric` | `boolean` | – | Numbers: aligned to the end, with tabular figures so the digits line up. In a body cell the value stays on one line with its unit: the table scrolls before it wraps. A header may wrap. |
-| `className` | `string` | – | |
 | `scope` | `string` | – | |
 
-Also takes the other props of `<th>`.
+Also takes `className` and the other props of `<th>`.
 
 ## TableIdCell
 
@@ -1043,11 +1025,7 @@ Used in the example of [`Table`](#table) and [`TableSkeletonRows`](#tableskeleto
 
 [Tables/Table in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/tables-table--docs)
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `className` | `string` | – | |
-
-Also takes the other props of `<tr>`.
+Takes `className` and the other props of `<tr>`.
 
 ## TableSkeletonRows
 

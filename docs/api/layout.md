@@ -34,33 +34,37 @@ export const ClusterCard = ({ open }: { open?: () => void }) => (
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | The content: anything, or `Card.Image`, `Card.Header`, `Card.Body` and `Card.Footer`. |
-| `className` | `string` | – | Classes added to the root element. |
 | `padding` | `'none'`, `'sm'`, `'md'`, `'lg'` | `'md'` | Inner padding: `none`, `sm` (12px), `md` (16px, default) or `lg` (24px). `Card.Header`, `Card.Body` and `Card.Footer` pad themselves, so pair them with `none`. |
 | `interactive` | `boolean` | `false` | The card rises 2px with a soft shadow under the pointer, and on keyboard focus when it holds a link or a button, and shows the pointer cursor. Wrap it in your router's Link, or put one in it. |
 | `edgeToEdgeMobile` | `boolean` | `false` | When `true`, the card is flush with the viewport edges on mobile (no rounded corners, no horizontal margins) and switches to rounded + bordered at the `sm` breakpoint and above. |
 | `orientation` | `'vertical'`, `'horizontal'` | `'vertical'` | `vertical` (default) stacks the parts. `horizontal` puts a `Card.Image` in a fixed-width column at the start and the rest after it from the `sm` breakpoint, and stacks them below it. |
 | `intent` | `'neutral'`, `'brand'`, `'info'`, `'success'`, `'warning'`, `'danger'` | – | The meaning of the card, as a tone: its border in the intent's color and its background a tint of it, mixed into the theme's panel, as a `tinted` `SectionCard`'s; the dividers of `Card.Header` and `Card.Footer` take the border's color. For a line of parts that carries a state (a next step, a run under way); a single message is an `AlertBanner`. The card says nothing to assistive technology: say the meaning in its text. Default none: the plain card. |
 
+Also takes `className` (on the root element).
+
 ### Card.Header
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | The title at the start of the line, and what goes at its end. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ### Card.Body
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | The content of the card. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ### Card.Footer
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | What goes at the end of the last line, usually the buttons. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ### Card.Image
 
@@ -69,9 +73,8 @@ export const ClusterCard = ({ open }: { open?: () => void }) => (
 | `aspectRatio` | `string` | `'aspect-video'` | Aspect ratio class (Tailwind). Default `aspect-video`. |
 | `wrapperClassName` | `string` | – | Wrapper className (the `<img>` is inside). |
 | `alt` | `string` | – | |
-| `className` | `string` | – | |
 
-Also takes the other props of `<img>`.
+Also takes `className` and the other props of `<img>`.
 
 ## ColBox
 
@@ -102,7 +105,8 @@ export const ThreeColumns = () => (
 | --- | --- | --- | --- |
 | `label` | `string` | **required** | Label shown centered, typically the width the layout gives the box, like "50%" or "18rem". |
 | `height` | `number` | `80` | Min height in px. Default: 80 |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ## ContentNarrow
 
@@ -130,7 +134,8 @@ export const Terms = () => (
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | The content of the column. |
 | `maxWidth` | `number` | `680` | Max width in px. Default: 680 |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ## MediaObject
 
@@ -160,31 +165,16 @@ export const Partition = () => (
 | `align` | `'start'`, `'center'`, `'bottom'`, `'stretch'` | `'start'` | Where the media sits against the body: `start` (top), `center`, `bottom`, or `stretch` (the media slot takes the body's height; size the media `h-full`). Default `start`. |
 | `mediaPosition` | `'start'`, `'end'` | `'start'` | Side of the body the media sits on. `end` reverses the row. Default `start`. |
 | `gapClassName` | `string` | `'gap-x-4'` | Gap between the media and the body. Default `gap-x-4` (16px). |
-| `ref` | `Ref<HTMLDivElement>` | – | |
-| `className` | `string` | – | |
-| `children` | `ReactNode` | – | |
 
-Also takes the other props of `<div>`.
+Also takes `ref` (`Ref<HTMLDivElement>`), `className`, `children` and the other props of `<div>`.
 
 ### MediaObject.Image
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `ref` | `Ref<HTMLDivElement>` | – | |
-| `className` | `string` | – | |
-| `children` | `ReactNode` | – | |
-
-Also takes the other props of `<div>`.
+Takes `ref` (`Ref<HTMLDivElement>`), `className`, `children` and the other props of `<div>`.
 
 ### MediaObject.Body
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `ref` | `Ref<HTMLDivElement>` | – | |
-| `className` | `string` | – | |
-| `children` | `ReactNode` | – | |
-
-Also takes the other props of `<div>`.
+Takes `ref` (`Ref<HTMLDivElement>`), `className`, `children` and the other props of `<div>`.
 
 ### MediaObject.Title
 
@@ -194,18 +184,16 @@ outline, put your own heading in `MediaObject.Body` instead.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | – | The text of the title. |
-| `className` | `string` | – | |
 
-Also takes the other props of `<h2>`.
+Also takes `className` and the other props of `<h2>`.
 
 ### MediaObject.Description
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | – | The text under the title. |
-| `className` | `string` | – | |
 
-Also takes the other props of `<p>`.
+Also takes `className` and the other props of `<p>`.
 
 ## PageContainer
 
@@ -235,7 +223,8 @@ export const AccountPage = () => (
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | The content of the page. |
 | `width` | `'narrow'`, `'default'`, `'full'` | `'default'` | Width of the page column: `narrow` (768px, a form or a profile), `default` (960px, a settings screen) or `full` (the whole content area, a dashboard). Default: `default`. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ## PageHeader
 
@@ -289,7 +278,8 @@ export const ClusterHeader = ({ addHost }: { addHost?: () => void }) => (
 | `icon` | `ElementType` | – | Icon in a rounded tile before the title and description: 48px, 40px below `sm`. It is decorative (`aria-hidden`); the title says what the page is. |
 | `iconIntent` | `'neutral'`, `'brand'`, `'info'`, `'success'`, `'warning'`, `'danger'` | `'brand'` | Color of the icon tile, from `INTENT_STYLE`. Default `brand`. Needs `icon`. |
 | `actions` | `ReactNode` | – | Actions at the end of the line (buttons, icon buttons, etc.). Below `sm` they take the whole line, at its start, and wrap when they don't fit on one: under the meta with the default `metaPosition` (`title`), above it with `below`, whose row comes last. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ### PageHeader.MetaItem
 
@@ -344,7 +334,8 @@ export const MemberHeader = ({ onMessage }: { onMessage?: () => void }) => (
 | `actions` | `ReactNode` | – | Right-aligned actions (follow, message, edit). Below `sm` they share the row's width. |
 | `stats` | `ProfileHeaderStat[]` | – | Counters, read as pairs of terms and values ("Followers 1,204"). |
 | `tabs` | `ReactNode` | – | The `Tabs.List` of a `Tabs` that routes the page, placed under the block behind a border. The header lays it out; the content is the page's. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`ProfileHeaderStat`](#profileheaderstat-type).
 
@@ -809,10 +800,8 @@ export const Footer = () => (
 | `theme` | `'light'`, `'dark'` | `'light'` | `light` follows the page theme (white, gray-800 in the dark themes); `dark` stays dark in every theme. The parts take it from here. Default `light`. |
 | `maxWidth` | `'none'`, `'7xl'` | `'7xl'` | Constrain the content to a max-width column, as `Navbar` does. Default `7xl`. |
 | `labels` | `Partial<SiteFooterLabels>` | – | The texts its parts write (the name of the legal links), over `LabelsProvider`'s `siteFooter` and the English defaults. |
-| `ref` | `Ref<HTMLElement>` | – | |
-| `className` | `string` | – | |
 
-Also takes the other props of `<footer>`.
+Also takes `ref` (`Ref<HTMLElement>`), `className` and the other props of `<footer>`.
 
 Types: [`SiteFooterLabels`](labels/layout.md#sitefooterlabels-type), [`SiteFooterBottomLink`](#sitefooterbottomlink-type).
 
@@ -823,10 +812,8 @@ Types: [`SiteFooterLabels`](labels/layout.md#sitefooterlabels-type), [`SiteFoote
 | `href` | `string` | – | Makes the logo and name a link, usually to the home page. |
 | `description` | `ReactNode` | – | A line under the name. Only the `full` variant shows it. |
 | `children` | `ReactNode` | **required** | The logo and the name: any node, as in `Navbar.Brand`. |
-| `className` | `string` | – | |
-| `ref` | `Ref<HTMLDivElement>` | – | |
 
-Also takes the other props of `<div>`.
+Also takes `className`, `ref` (`Ref<HTMLDivElement>`) and the other props of `<div>`.
 
 ### SiteFooter.Column
 
@@ -834,57 +821,32 @@ Also takes the other props of `<div>`.
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | `SiteFooter.Link`s: each one goes in a list item. |
 | `title` | `ReactNode` | **required** | The heading of the column, and the name of its `nav`. The compact variant hides it. |
-| `className` | `string` | – | |
-| `ref` | `Ref<HTMLElement>` | – | |
 
-Also takes the other props of `<nav>`.
+Also takes `className`, `ref` (`Ref<HTMLElement>`) and the other props of `<nav>`.
 
 ### SiteFooter.Link
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `ref` | `Ref<HTMLAnchorElement>` | – | |
-| `className` | `string` | – | |
-
-Also takes the other props of `<a>`.
+Takes `ref` (`Ref<HTMLAnchorElement>`), `className` and the other props of `<a>`.
 
 ### SiteFooter.Title
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `ref` | `Ref<HTMLHeadingElement>` | – | |
-| `className` | `string` | – | |
-
-Also takes the other props of `<h2>`.
+Takes `ref` (`Ref<HTMLHeadingElement>`), `className` and the other props of `<h2>`.
 
 ### SiteFooter.Aside
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `ref` | `Ref<HTMLDivElement>` | – | |
-| `className` | `string` | – | |
-
-Also takes the other props of `<div>`.
+Takes `ref` (`Ref<HTMLDivElement>`), `className` and the other props of `<div>`.
 
 ### SiteFooter.Banner
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `ref` | `Ref<HTMLDivElement>` | – | |
-| `className` | `string` | – | |
-
-Also takes the other props of `<div>`.
+Takes `ref` (`Ref<HTMLDivElement>`), `className` and the other props of `<div>`.
 
 ### SiteFooter.Bottom
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `links` | `SiteFooterBottomLink[]` | – | Legal links (terms, privacy, cookie settings), in a `nav` after the text. |
-| `ref` | `Ref<HTMLDivElement>` | – | |
-| `className` | `string` | – | |
-| `children` | `ReactNode` | – | |
 
-Also takes the other props of `<div>`.
+Also takes `ref` (`Ref<HTMLDivElement>`), `className`, `children` and the other props of `<div>`.
 
 ### SiteFooterBottomLink (type)
 
@@ -969,7 +931,8 @@ export function Inbox() {
 | `activePane` | `string` | – | Id of the pane shown below the breakpoint, when you control it. The pane that appears takes focus. Unset, SplitView manages it (see `defaultActivePane`). |
 | `defaultActivePane` | `string` | – | Pane shown below the breakpoint at first, when uncontrolled. Default: the first pane. |
 | `onActivePaneChange` | `(id: string) => void` | – | Fired when a descendant moves to another pane with `useSplitView().setActivePane`, in both modes, with the id of the pane to show. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ### SplitView.Pane
 
@@ -979,8 +942,9 @@ export function Inbox() {
 | `label` | `string` | **required** | Accessible name of the pane (the `aria-label` of its `<section>`). |
 | `width` | `string` | – | A Tailwind width class (`w-56`, `w-80`, `w-1/3`). Without it the pane takes the remaining space. Below the breakpoint the active pane is full width whatever this says. |
 | `children` | `ReactNode` | – | The content of the pane. |
-| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLElement>` | – | Ref to the `<section>`. |
+
+Also takes `className` (on the root element).
 
 ## Topbar
 
