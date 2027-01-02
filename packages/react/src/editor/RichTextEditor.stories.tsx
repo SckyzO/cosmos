@@ -435,6 +435,11 @@ export const EveryButtonHasANameAndAPressedState: Story = {
   },
 };
 
+// Tiptap's `focus()` runs in a `requestAnimationFrame`, after the closing menu or form has put the
+// focus back on its button. A late frame leaves it there for a while, and takes it from whatever
+// was opened since, which closes: wait for the text before the next step (#607).
+const backInTheText = (text: HTMLElement) => waitFor(() => expect(text).toHaveFocus());
+
 // A menu of a toolbar button: it opens from the button, the arrows, Home and End move inside it
 // (the toolbar's own Home and End must not steal them), and a choice brings the focus back to the
 // text.
@@ -479,9 +484,7 @@ export const HeadingMenuSetsTheLevel: Story = {
     await userEvent.click(items[1]!);
     await waitFor(() => expect(args.onChange).toHaveBeenLastCalledWith('<h1>Title</h1>'));
     await waitFor(() => expect(within(document.body).queryByRole('menu')).toBeNull());
-    // Tiptap's `focus()` runs in a `requestAnimationFrame`, after the closing menu has put the focus
-    // back on its button: a late frame leaves it there for a while, so wait for the text (#607).
-    await waitFor(() => expect(text).toHaveFocus());
+    await backInTheText(text);
     await waitFor(() => expect(trigger).toHaveAttribute('aria-pressed', 'true'));
 
     // The checked item follows the caret; choosing the checked one keeps it.
@@ -491,9 +494,11 @@ export const HeadingMenuSetsTheLevel: Story = {
     await waitFor(() => expect(within(document.body).queryByRole('menu')).toBeNull());
     await expect(args.onChange).toHaveBeenLastCalledWith('<h1>Title</h1>');
 
+    await backInTheText(text);
     const third = within(await openMenu(canvas, 'Heading')).getAllByRole('menuitemradio');
     await userEvent.click(third[3]!);
     await waitFor(() => expect(args.onChange).toHaveBeenLastCalledWith('<h3>Title</h3>'));
+    await backInTheText(text);
     const last = within(await openMenu(canvas, 'Heading')).getAllByRole('menuitemradio');
     await userEvent.click(last[0]!);
     await waitFor(() => expect(args.onChange).toHaveBeenLastCalledWith('<p>Title</p>'));
@@ -561,6 +566,7 @@ export const AlignMenuAlignsTheBlock: Story = {
     );
 
     // Start is the default: the style goes away instead of being written out.
+    await backInTheText(text);
     const third = within(await openMenu(canvas, 'Text alignment')).getAllByRole('menuitemradio');
     await userEvent.click(third[0]!);
     await waitFor(() => expect(args.onChange).toHaveBeenLastCalledWith('<p>Line</p>'));
@@ -850,6 +856,7 @@ export const LinkFieldEditsAndRemovesALink: Story = {
     await userEvent.type(url, '/relative/page{Enter}');
     await waitFor(() => expect(text.querySelector('a')).toHaveAttribute('href', '/relative/page'));
 
+    await backInTheText(text);
     await userEvent.click(canvas.getByRole('button', { name: 'Link' }));
     const again = await within(document.body).findByRole('dialog', { name: 'Edit link' });
     await userEvent.click(within(again).getByRole('button', { name: 'Remove link' }));
