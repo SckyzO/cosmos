@@ -58,8 +58,10 @@ of their root (#884).
 - Two props get a description from the code when they have no comment, and a comment always wins: a
   `className` that lands on the root element in every return (`classOnRoot`), and a key of the
   labels an app translates, with the components that take or read them (`textsOf`). Anywhere else
-  the class goes (an inner element, a portal, the root in some cases only), the row stays empty: a
-  comment has to say it.
+  the class goes (an inner element, a portal, the root in some cases only), the page says no more
+  than its name: a comment has to say it.
+- `children`, `className`, `ref` and `style` have no row when there is nothing to say of them but that:
+  the sentence under the table names them (`isPlain` in `render.ts`).
 - It fails on a component it can't place or whose props it can't read. Don't make it skip one.
 - It fails on a type the props name and the package does not export: an app that wraps the component
   can't import it. Export it from the index of its folder.

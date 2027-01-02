@@ -36,6 +36,11 @@ jobs:
             exit 1
           fi
 
+      # Here and not in ci.yml, which skips its jobs for a pull request that only changes
+      # documentation: the very one that makes it grow.
+      - name: Block documentation Context7 would refuse
+        run: node tests/e2e/checks/context7-size.mjs
+
       - name: Block forbidden paths
         run: |
           forbidden=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -E '^(node_modules/|dist/|build/|storybook-static/|playwright-report/|test-results/|coverage/)' || true)

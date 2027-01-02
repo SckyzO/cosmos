@@ -45,6 +45,12 @@ read the docs again. What Context7 reads is set by the root `context7.json`: `do
 entry it finds invalid and drops every rule when it refuses one, and says so only in its own logs:
 `repo-policy.spec.ts` checks the file.
 
+Over 1,000,000 tokens, Context7 refuses every refresh of a library. `tests/e2e/checks/context7-size.mjs`
+holds the docs it reads under a budget in bytes: `repo-hygiene.yml` runs it on every pull request (a
+required check, which also runs when only documentation changed), and `make check-quick` when a
+Markdown file did. The same job of `publish.yml` then waits for the refresh and says how many tokens
+the docs really hold, with a warning over 950,000.
+
 Version bumps go through release-please (`release.yml`, `release-please-config.json`,
 `.release-please-manifest.json`): it maintains a release PR on every push to `main`. The three
 packages share one version number (`linked-versions` plugin): a release of one releases the three.

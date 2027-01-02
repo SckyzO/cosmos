@@ -63,6 +63,10 @@ step() {
   ./devctl run "$@"
 }
 
+if printf '%s\n' "${changed[@]}" | grep -qE '\.mdx?$|^context7\.json$'; then
+  step "size of the docs Context7 reads" node tests/e2e/checks/context7-size.mjs
+fi
+
 if printf '%s\n' "${changed[@]}" | tests/e2e/checks/docs-only.sh; then
   echo "Documentation only: ${changed[*]}"
   step "prettier: ${#changed[@]} files" pnpm exec prettier --check --ignore-unknown "${changed[@]}"
