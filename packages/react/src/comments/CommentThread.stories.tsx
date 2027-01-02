@@ -456,6 +456,19 @@ export const ComposerWithModes: Story = {
   ),
 };
 
+/** The buttons are as far under the field as the modes are above it. */
+export const ComposerButtonsKeepOffTheFieldChecks: Story = {
+  ...ComposerWithModes,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole('textbox').getBoundingClientRect();
+    const modes = canvas.getByRole('radiogroup').getBoundingClientRect();
+    const send = canvas.getByRole('button', { name: 'Send reply' }).getBoundingClientRect();
+    await expect(send.top - field.bottom).toBeCloseTo(8, 0);
+    await expect(field.top - modes.bottom).toBeCloseTo(8, 0);
+  },
+};
+
 /**
  * An internal mode tints the field and the button, and a line with a lock says who sees the text,
  * so a note is not sent to the customer by mistake.

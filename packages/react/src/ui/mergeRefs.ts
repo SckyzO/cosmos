@@ -14,6 +14,10 @@ export function setRef<T>(ref: Ref<T> | undefined, node: T | null): void {
  * cleanup on detach instead of the ref with `null`. The cleanup runs the ones
  * the refs returned, and resets the others (`null` to a callback without a
  * cleanup, `current = null` on an object ref).
+ *
+ * Keep what it returns between renders: `useMemo(() => mergeRefs(inner, ref), [ref])`. React
+ * detaches a ref that changed and attaches the new one, so a call written in place of the `ref`
+ * empties and fills every ref again at each render (`repo-policy.spec.ts` refuses it).
  */
 export function mergeRefs<T>(...refs: Array<Ref<T> | undefined>): RefCallback<T> {
   return (node) => {

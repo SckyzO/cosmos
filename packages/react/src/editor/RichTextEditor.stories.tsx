@@ -272,6 +272,24 @@ export const NarrowFormatsChecks: Story = {
 
 const test = { tags: ['!dev', '!autodocs'] };
 
+/** Nothing stays under an editor with no message and no counter, as under an `Input`. */
+export const TakesNoRoomUnderItselfChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: (args) => (
+    <div data-testid="box">
+      <RichTextEditor {...args} />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const text = await textbox(canvasElement);
+    const under =
+      canvas.getByTestId('box').getBoundingClientRect().bottom -
+      text.getBoundingClientRect().bottom;
+    // The border of the frame, and no more.
+    await expect(under).toBeLessThanOrEqual(1);
+  },
+};
+
 const MARKS: ReadonlyArray<[name: string, tag: string]> = [
   ['Bold', '<strong>'],
   ['Italic', '<em>'],

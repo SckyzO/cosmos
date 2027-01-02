@@ -2,6 +2,7 @@ import { clsx } from 'clsx';
 import {
   createContext,
   useContext,
+  useMemo,
   useRef,
   type CSSProperties,
   type ReactNode,
@@ -73,9 +74,10 @@ export type PopoverTriggerProps = ComponentPropsWithRef<'button'>;
 
 function PopoverTrigger({ onClick, className, children, ref, ...rest }: PopoverTriggerProps) {
   const { open, setOpen, triggerRef } = useCtx();
+  const setTrigger = useMemo(() => mergeRefs(triggerRef, ref), [triggerRef, ref]);
   return (
     <button
-      ref={mergeRefs(triggerRef, ref)}
+      ref={setTrigger}
       type="button"
       aria-haspopup="dialog"
       aria-expanded={open}

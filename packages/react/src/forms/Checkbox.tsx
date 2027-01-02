@@ -3,6 +3,7 @@ import { Check, Minus } from 'lucide-react';
 import {
   useEffect,
   useId,
+  useMemo,
   useRef,
   type ChangeEvent,
   type ReactNode,
@@ -61,6 +62,7 @@ export function Checkbox({
   const generatedId = useId();
   const fieldId = id ?? rest.name ?? generatedId;
   const innerRef = useRef<HTMLInputElement>(null);
+  const setInput = useMemo(() => mergeRefs(innerRef, ref), [ref]);
   const [checkedState, setChecked, isControlled] = useControllableState({
     value: checked,
     defaultValue: defaultChecked ?? false,
@@ -95,7 +97,7 @@ export function Checkbox({
         )}
       >
         <input
-          ref={mergeRefs(innerRef, ref)}
+          ref={setInput}
           id={fieldId}
           type="checkbox"
           checked={isControlled ? isChecked : undefined}

@@ -972,6 +972,24 @@ const radiusEscapes = (file: string, source: string): RadiusHit[] => {
   return hits;
 };
 
+// A ref merged in place is a new one at each render: React empties and fills the host's ref again.
+const mergedInPlace = (code: string) =>
+  [...code.matchAll(/(.*)\bmergeRefs\(/g)]
+    .filter(([, before = '']) => !/^\s*(\*|\/\/)|=>\s*$|export function $/.test(before))
+    .map(([call]) => call.trim());
+
+test('a merged ref is kept between renders', () => {
+  expect(mergedInPlace('<a ref={mergeRefs(inner, ref)} />')).toEqual(['<a ref={mergeRefs(']);
+  expect(mergedInPlace('const setA = mergeRefs(inner, ref);')).toEqual(['const setA = mergeRefs(']);
+  expect(mergedInPlace('const setA = useMemo(() => mergeRefs(inner, ref), [ref]);')).toEqual([]);
+  expect(mergedInPlace('  useMemo(\n    () => mergeRefs(a, b, c),\n    [a, b]')).toEqual([]);
+
+  const found = packageSources().flatMap((file) =>
+    mergedInPlace(read(file)).map((call) => `${file}: ${call}`)
+  );
+  expect(found, 'keep it: useMemo(() => mergeRefs(inner, ref), [ref])').toEqual([]);
+});
+
 test('the radius check sees a corner that leaves the scale and lets the scale through', () => {
   const found = (code: string) => radiusEscapes('x.tsx', code).map((hit) => hit.token);
   for (const bare of [

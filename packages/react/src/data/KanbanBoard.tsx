@@ -568,6 +568,7 @@ export const KanbanBoard = ({
     name: 'KanbanBoard.value',
   });
   const rootRef = useRef<HTMLDivElement>(null);
+  const setRoot = useMemo(() => mergeRefs(ref, rootRef), [ref]);
   const arrival = useAfterSkeleton(loading);
 
   if (loading) {
@@ -581,7 +582,7 @@ export const KanbanBoard = ({
   const content = { columns, labels, onOpen: onCardOpen, onAddCard, renderCard };
   return (
     <div
-      ref={mergeRefs(ref, rootRef)}
+      ref={setRoot}
       role="group"
       aria-label={ariaLabel}
       className={clsx('max-w-full', arrival.className, className)}

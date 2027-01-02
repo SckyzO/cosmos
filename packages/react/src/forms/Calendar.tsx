@@ -7,6 +7,7 @@ import {
   type CSSProperties,
   type ReactNode,
   type RefCallback,
+  useMemo,
 } from 'react';
 import {
   Day,
@@ -82,9 +83,14 @@ const keepLeavingMonthInert: RefCallback<HTMLDivElement> = (root) => {
   return () => observer.disconnect();
 };
 
-const CalendarRoot = ({ rootRef, ...props }: RootProps) => (
-  <div {...props} ref={mergeRefs(rootRef, use(DirectionRef), keepLeavingMonthInert)} />
-);
+const CalendarRoot = ({ rootRef, ...props }: RootProps) => {
+  const directionRef = use(DirectionRef);
+  const setRoot = useMemo(
+    () => mergeRefs(rootRef, directionRef, keepLeavingMonthInert),
+    [rootRef, directionRef]
+  );
+  return <div {...props} ref={setRoot} />;
+};
 
 /**
  * Thin Cosmos wrapper around react-day-picker's `<DayPicker>`. All DayPicker

@@ -222,6 +222,72 @@ export const AutoResizeWithMaxRows: Story = {
 
 const heightOf = (el: HTMLElement) => el.getBoundingClientRect().height;
 
+/**
+ * Nothing stays under a field with no message and no counter, as on `Input`: at the end of a row,
+ * a button lines up with it. An error takes its line when it comes.
+ */
+export const TakesNoRoomUnderItselfChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: function Render() {
+    const [refused, setRefused] = useState(false);
+    return (
+      <div className="flex items-end gap-2">
+        <div className="flex-1">
+          <Textarea aria-label="Reason" rows={1} error={refused ? 'Give a reason' : undefined} />
+        </div>
+        <div className="flex-1">
+          <Input aria-label="Host" error={refused ? 'Give a host' : undefined} />
+        </div>
+        <button type="button" onClick={() => setRefused(true)}>
+          Send
+        </button>
+      </div>
+    );
+  },
+  play: async ({ canvas }) => {
+    const bottom = (el: Element) => el.getBoundingClientRect().bottom;
+    const field = canvas.getByRole('textbox', { name: 'Reason' });
+    const input = canvas.getByRole('textbox', { name: 'Host' });
+    const send = canvas.getByRole('button', { name: 'Send' });
+    await expect(bottom(field)).toBeCloseTo(bottom(send), 0);
+    await expect(bottom(field)).toBeCloseTo(bottom(input), 0);
+
+    await userEvent.click(send);
+    await expect(field).toHaveAccessibleDescription('Give a reason');
+    const error = canvas.getByText('Give a reason');
+    await expect(error.getBoundingClientRect().top).toBeGreaterThanOrEqual(bottom(field));
+    await expect(bottom(error)).toBeCloseTo(bottom(canvas.getByText('Give a host')), 0);
+  },
+};
+
+/** With a counter the line is there from the start: a message takes its place beside the count. */
+export const CounterKeepsItsLineChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { label: 'Note', maxLength: 3, error: undefined },
+  render: function Render(args) {
+    const [text, setText] = useState('ab');
+    return (
+      <div data-testid="box">
+        <Textarea
+          {...args}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          error={text.length > 2 ? 'Too long' : undefined}
+        />
+      </div>
+    );
+  },
+  play: async ({ canvas }) => {
+    const box = canvas.getByTestId('box');
+    const before = heightOf(box);
+    const count = canvas.getByText('2 / 3');
+    await expect(endOffset(count, box)).toBeCloseTo(0, 0);
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Note' }), 'c');
+    await expect(canvas.getByText('Too long')).toBeVisible();
+    await expect(heightOf(box)).toBe(before);
+  },
+};
+
 export const AutoResizeGrowsAndShrinks: Story = {
   tags: ['!dev', '!autodocs'],
   args: { label: 'Notes', autoResize: true, rows: 2 },

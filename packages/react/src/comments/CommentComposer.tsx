@@ -1,6 +1,6 @@
 import { clsx } from 'clsx';
 import { Lock } from 'lucide-react';
-import { useEffect, useId, useRef, useState, type Ref } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type Ref } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { FIELD_PLAINTEXT } from '../forms/fieldRecipe';
@@ -160,6 +160,7 @@ export function CommentComposer({
   const internal = activeMode?.internal === true;
   const root = useRef<HTMLDivElement | null>(null);
   const field = useRef<HTMLTextAreaElement | null>(null);
+  const setField = useMemo(() => mergeRefs(field, ref), [ref]);
   const counterId = useId();
   // A promise `onSubmit` returned and that has not settled yet.
   const [pending, setPending] = useState(false);
@@ -248,7 +249,7 @@ export function CommentComposer({
         )}
       >
         <Textarea
-          ref={mergeRefs(field, ref)}
+          ref={setField}
           value={text}
           onChange={(e) => setText(singleLine ? flattenLines(e.target.value) : e.target.value)}
           aria-label={label ?? labels.field}
@@ -291,7 +292,7 @@ export function CommentComposer({
           {error}
         </span>
       </div>
-      <div className="flex flex-wrap items-center justify-end gap-2">
+      <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
         {modes && (
           // Always on the page, so the words are announced when an internal mode is picked.
           <p

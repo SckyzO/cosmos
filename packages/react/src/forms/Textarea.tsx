@@ -1,5 +1,12 @@
 import { clsx } from 'clsx';
-import { useId, useRef, type ChangeEvent, type ComponentPropsWithRef, type ReactNode } from 'react';
+import {
+  useId,
+  useMemo,
+  useRef,
+  type ChangeEvent,
+  type ComponentPropsWithRef,
+  type ReactNode,
+} from 'react';
 import { useAutoGrow } from '../hooks/useAutoGrow';
 import { useControllableState } from '../hooks/useControllableState';
 import { mergeRefs } from '../ui/mergeRefs';
@@ -107,6 +114,7 @@ export function Textarea({
     name: 'Textarea.value',
   });
   const inner = useRef<HTMLTextAreaElement | null>(null);
+  const setField = useMemo(() => mergeRefs(inner, ref), [ref]);
   useAutoGrow(inner, { value: currentValue, enabled: autoResize, maxRows });
   const counterEnabled = showCount ?? maxLength !== undefined;
   const overLimit = maxLength !== undefined && currentValue.length > maxLength;
@@ -132,7 +140,7 @@ export function Textarea({
         </label>
       )}
       <textarea
-        ref={mergeRefs(inner, ref)}
+        ref={setField}
         id={fieldId}
         rows={rows}
         maxLength={maxLength}
@@ -167,12 +175,12 @@ export function Textarea({
         )}
         {...rest}
       />
-      <div className="mt-1 flex items-start justify-between gap-2">
-        <span className="flex min-h-[1rem] flex-col">
-          <FieldHelp help={help} description={description} motion="static" />
-        </span>
-        {counterEnabled && (
-          // A count is a code: "12 / 100" reads in this order whatever the page's direction.
+      {counterEnabled ? (
+        <div className="mt-1 flex items-start justify-between gap-2">
+          <span className="flex flex-col">
+            <FieldHelp help={help} description={description} motion="static" />
+          </span>
+          {/* A count is a code: "12 / 100" reads in this order whatever the page's direction. */}
           <span
             dir="ltr"
             aria-live="polite"
@@ -184,8 +192,10 @@ export function Textarea({
             {currentValue.length}
             {maxLength !== undefined && <> / {maxLength}</>}
           </span>
-        )}
-      </div>
+        </div>
+      ) : (
+        <FieldHelp help={help} description={description} />
+      )}
     </div>
   );
 }

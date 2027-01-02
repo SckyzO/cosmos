@@ -4,6 +4,7 @@ import {
   createContext,
   useContext,
   useId,
+  useMemo,
   useRef,
   type ComponentPropsWithRef,
   type ComponentType,
@@ -140,6 +141,7 @@ function MenuTrigger({
   ...rest
 }: MenuTriggerProps) {
   const { open, setOpen, triggerRef, triggerId, initialItemRef } = useCtx();
+  const setTrigger = useMemo(() => mergeRefs(triggerRef, ref), [triggerRef, ref]);
   const drawn = variant !== 'unstyled';
   const showChevron = drawn && (chevron ?? (shape !== 'circle' && shape !== 'square'));
   const icon = drawn && Icon && <Icon className={clsx('shrink-0', BUTTON_ICON_SIZE[size])} />;
@@ -147,7 +149,7 @@ function MenuTrigger({
     <button
       type="button"
       {...rest}
-      ref={mergeRefs(triggerRef, ref)}
+      ref={setTrigger}
       id={triggerId}
       aria-haspopup="menu"
       aria-expanded={open}
