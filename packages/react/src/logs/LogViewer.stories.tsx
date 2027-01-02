@@ -1043,13 +1043,47 @@ export const ClickToOpen: Story = {
           />
         </Card>
         <Drawer open={open} onClose={() => setOpen(false)} size="lg">
-          <Drawer.Header title="Log entry" />
+          <Drawer.Header title="Log entry" onClose={() => setOpen(false)} />
           <Drawer.Body>
             <LogEntryDetail line={line} />
           </Drawer.Body>
         </Drawer>
       </>
     );
+  },
+};
+
+/**
+ * The key that opens the drawer does not press what the drawer focuses, its Close button: Enter
+ * and Space both leave it open.
+ */
+export const KeysLeaveTheDrawerOpenChecks: Story = {
+  ...ClickToOpen,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas }) => {
+    const log = await canvas.findByRole('log', { name: 'Backend logs' });
+    for (const key of ['{Enter}', ' ']) {
+      lineButton(log, 2).focus();
+      await userEvent.keyboard(key);
+      // Long enough for the same key to have pressed what the drawer focuses, and closed it.
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      const drawer = within(document.body).queryByRole('dialog', { name: 'Log entry' });
+      await expect(drawer, `the drawer, after "${key}"`).not.toBeNull();
+      await expect(within(drawer!).getByRole('button', { name: 'Close drawer' })).toHaveFocus();
+      await userEvent.keyboard('{Escape}');
+      // The closed drawer stays in the page, hidden.
+      await waitFor(() => expect(within(document.body).queryByRole('dialog')).toBeNull());
+    }
+    // A key held down calls nothing, and does not go on to the page either.
+    const held = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      repeat: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    lineButton(log, 2).dispatchEvent(held);
+    await expect(held.defaultPrevented).toBe(true);
+    await expect(within(document.body).queryByRole('dialog')).toBeNull();
   },
 };
 
