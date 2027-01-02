@@ -188,9 +188,10 @@ with it the heading takes `tabIndex={-1}`, so `focus()` reaches it and Tab never
 `className` goes on the root, for a grid span (`lg:col-span-2`) or a margin. `id` goes on the root
 too, so a link, or a `StickyScrollNav` section, can jump to the card.
 
-`action` puts a button, a menu or a link at the end of the header. Below `sm` it goes under the
-title, in every card, so the cards of a grid stay aligned; an `xs` card keeps it at the end of the
-title's line, and its title wraps instead.
+`action` puts a button, a menu or a link at the end of the header. In a card too narrow for the
+title and the action it goes under the title, whatever the width of the window: a wide action in a
+column of a dashboard, or beside an open panel. Below `sm` it does in every card, so the cards of a
+grid stay aligned; an `xs` card keeps it at the end of the title's line, and its title wraps instead.
 
 A card can load, come back empty or fail on its own: `loading`, `empty` and `error` replace the
 body, and the header, action included, stays, so the reader knows which card it is and the rest of
@@ -308,8 +309,8 @@ import { Button, SectionCard, StatusBadge, Table } from '@sckyzo/cosmos-react';
   it; the header, its badge and its action stay. The toggle is a button named "Toggle" and the
   title, with `aria-expanded` and `aria-controls`, and the folded body is out of the tab order.
   `defaultOpen` (default `true`) starts it folded when `false`; `open` and `onOpenChange(open)`
-  are the usual controlled pair, and only read with `collapsible`. Below `sm` the toggle stays
-  on the title's row and the action goes under it. `togglePosition="start"` puts the toggle
+  are the usual controlled pair, and only read with `collapsible`. Where the action goes under the
+  title, the toggle stays on the title's row. `togglePosition="start"` puts the toggle
   before the title and its icon, as a disclosure: its chevron points toward the end of the line
   while the card is folded (left in right to left) and down once it is open. The default, `end`,
   keeps it at the end of the header.
