@@ -5,6 +5,29 @@ All notable changes to `@sckyzo/cosmos-react` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.26.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.25.0...@sckyzo/cosmos-react@0.26.0) (2027-01-02)
+
+
+### Features
+
+* **react:** add SplitButton ([8740a80](https://github.com/SckyzO/cosmos/commit/8740a804875b177998fe7542b92ad9f313f2936b)), refs [#935](https://github.com/SckyzO/cosmos/issues/935)
+* **react:** show the time a toast has left ([a2d4def](https://github.com/SckyzO/cosmos/commit/a2d4def6742fb7acd152adab1a753dac8ac93967)), refs [#929](https://github.com/SckyzO/cosmos/issues/929)
+
+
+### Bug Fixes
+
+* **react:** keep a log where it is when its height changes ([8e15032](https://github.com/SckyzO/cosmos/commit/8e150329e150c7888f6d879ec434e3be8594fdcf)), refs [#941](https://github.com/SckyzO/cosmos/issues/941)
+* **react:** keep a margin of its own under the field of CommentComposer ([0f1aa7b](https://github.com/SckyzO/cosmos/commit/0f1aa7b198da9073d2e8b7f0a7aa4d355ae89794)), refs [#936](https://github.com/SckyzO/cosmos/issues/936)
+* **react:** keep Enter on a log line from pressing what it opens ([3f53a4b](https://github.com/SckyzO/cosmos/commit/3f53a4b903f7f83902f25d989d40d8042f8b44a7)), refs [#934](https://github.com/SckyzO/cosmos/issues/934)
+* **react:** keep no empty line under a Textarea or a RichTextEditor ([d08914c](https://github.com/SckyzO/cosmos/commit/d08914c4a533563069c0a497f3eb6f835898246f)), refs [#936](https://github.com/SckyzO/cosmos/issues/936)
+* **react:** leave the host's ref alone when a component renders again ([29db352](https://github.com/SckyzO/cosmos/commit/29db352e3510b23b2da5a61455fd2e0b3ad46175)), refs [#936](https://github.com/SckyzO/cosmos/issues/936)
+* **react:** let a search leave a LogViewer where it is ([8faf1ed](https://github.com/SckyzO/cosmos/commit/8faf1edeb4116c570c04363065b80937bb1414a4)), refs [#941](https://github.com/SckyzO/cosmos/issues/941)
+* **react:** let the reader leave the end of a log as it moves ([fc46c40](https://github.com/SckyzO/cosmos/commit/fc46c40741fc7e412e56a65b60b0403b8ecbba87)), refs [#941](https://github.com/SckyzO/cosmos/issues/941)
+* **react:** put a banner's action under its message when it doesn't fit ([05f1e5d](https://github.com/SckyzO/cosmos/commit/05f1e5dc7c2022467351b7371bf177a100184064))
+* **react:** put a card's action under its title when the two don't fit ([1ee872a](https://github.com/SckyzO/cosmos/commit/1ee872ab6b4e129638369b53640000e163561b94)), refs [#930](https://github.com/SckyzO/cosmos/issues/930)
+* **react:** put a form row's control under its label when the two don't fit ([2eab86c](https://github.com/SckyzO/cosmos/commit/2eab86c2038376af9ed1eb7dd13eb862bf37f5ed))
+* **react:** put an inline panel's action under its text when it doesn't fit ([022fc43](https://github.com/SckyzO/cosmos/commit/022fc43e5c7ea9e91d0a10578c54875c5d6b5950))
+
 ## [0.25.0](https://github.com/SckyzO/cosmos/compare/@sckyzo/cosmos-react@0.24.0...@sckyzo/cosmos-react@0.25.0) (2027-01-01)
 
 
