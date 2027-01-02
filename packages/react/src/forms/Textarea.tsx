@@ -175,12 +175,12 @@ export function Textarea({
         )}
         {...rest}
       />
-      <div className="mt-1 flex items-start justify-between gap-2">
-        <span className="flex min-h-[1rem] flex-col">
-          <FieldHelp help={help} description={description} motion="static" />
-        </span>
-        {counterEnabled && (
-          // A count is a code: "12 / 100" reads in this order whatever the page's direction.
+      {counterEnabled ? (
+        <div className="mt-1 flex items-start justify-between gap-2">
+          <span className="flex flex-col">
+            <FieldHelp help={help} description={description} motion="static" />
+          </span>
+          {/* A count is a code: "12 / 100" reads in this order whatever the page's direction. */}
           <span
             dir="ltr"
             aria-live="polite"
@@ -192,8 +192,10 @@ export function Textarea({
             {currentValue.length}
             {maxLength !== undefined && <> / {maxLength}</>}
           </span>
-        )}
-      </div>
+        </div>
+      ) : (
+        <FieldHelp help={help} description={description} />
+      )}
     </div>
   );
 }
