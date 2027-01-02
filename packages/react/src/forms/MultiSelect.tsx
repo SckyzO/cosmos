@@ -144,6 +144,7 @@ export const MultiSelect = ({
   // The box with the tags and the input: the list opens under it, as wide.
   const fieldRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const setInput = useMemo(() => mergeRefs(inputRef, ref), [ref]);
 
   const labelOf = (v: string) => options.find((o) => o.value === v)?.label ?? v;
   const atMax = maxItems !== undefined && values.length >= maxItems;
@@ -263,7 +264,7 @@ export const MultiSelect = ({
           </Tag>
         ))}
         <input
-          ref={mergeRefs(inputRef, ref)}
+          ref={setInput}
           id={id}
           role="combobox"
           aria-expanded={open}

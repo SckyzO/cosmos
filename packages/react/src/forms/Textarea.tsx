@@ -1,5 +1,12 @@
 import { clsx } from 'clsx';
-import { useId, useRef, type ChangeEvent, type ComponentPropsWithRef, type ReactNode } from 'react';
+import {
+  useId,
+  useMemo,
+  useRef,
+  type ChangeEvent,
+  type ComponentPropsWithRef,
+  type ReactNode,
+} from 'react';
 import { useAutoGrow } from '../hooks/useAutoGrow';
 import { useControllableState } from '../hooks/useControllableState';
 import { mergeRefs } from '../ui/mergeRefs';
@@ -107,6 +114,7 @@ export function Textarea({
     name: 'Textarea.value',
   });
   const inner = useRef<HTMLTextAreaElement | null>(null);
+  const setField = useMemo(() => mergeRefs(inner, ref), [ref]);
   useAutoGrow(inner, { value: currentValue, enabled: autoResize, maxRows });
   const counterEnabled = showCount ?? maxLength !== undefined;
   const overLimit = maxLength !== undefined && currentValue.length > maxLength;
@@ -132,7 +140,7 @@ export function Textarea({
         </label>
       )}
       <textarea
-        ref={mergeRefs(inner, ref)}
+        ref={setField}
         id={fieldId}
         rows={rows}
         maxLength={maxLength}

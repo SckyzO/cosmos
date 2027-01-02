@@ -3,6 +3,7 @@ import { AlertTriangle, Bell, BellOff, Info, XCircle } from 'lucide-react';
 import {
   createContext,
   useContext,
+  useMemo,
   useRef,
   type ButtonHTMLAttributes,
   type ComponentType,
@@ -119,6 +120,7 @@ function NotificationsPanelTrigger({
   ...rest
 }: NotificationsPanelTriggerProps) {
   const { open, setOpen, triggerRef, labels: ownLabels } = useCtx();
+  const setTrigger = useMemo(() => mergeRefs(triggerRef, ref), [triggerRef, ref]);
   const labels = useLabels('notificationsPanel', NOTIFICATIONS_PANEL_LABELS, ownLabels);
   const showPing = ping ?? (count > 0 && !muted);
   const Icon = muted ? BellOff : Bell;
@@ -127,7 +129,7 @@ function NotificationsPanelTrigger({
   const wide = display.length > 2;
   return (
     <button
-      ref={mergeRefs(triggerRef, ref)}
+      ref={setTrigger}
       type="button"
       // The badge is visible text, so the name has to contain it (`label-content-name-mismatch`).
       aria-label={labels.trigger(count > 0 ? display : '', muted)}

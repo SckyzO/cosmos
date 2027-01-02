@@ -1,6 +1,13 @@
 import { clsx } from 'clsx';
 import { Paperclip } from 'lucide-react';
-import { useId, useRef, useState, type ChangeEvent, type ComponentPropsWithRef } from 'react';
+import {
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ComponentPropsWithRef,
+} from 'react';
 import { useLabels } from '../labels/labelsContext';
 import { mergeRefs } from '../ui/mergeRefs';
 import { FieldHelp } from './FieldHelp';
@@ -56,6 +63,7 @@ export function FileInput({
   const generatedId = useId();
   const fieldId = id ?? name ?? generatedId;
   const innerRef = useRef<HTMLInputElement>(null);
+  const setInput = useMemo(() => mergeRefs(innerRef, ref), [ref]);
   const [files, setFiles] = useState<File[]>([]);
   const help = fieldHelp(fieldId, { description, error });
 
@@ -111,7 +119,7 @@ export function FileInput({
           </span>
         </span>
         <input
-          ref={mergeRefs(innerRef, ref)}
+          ref={setInput}
           id={fieldId}
           name={name}
           type="file"

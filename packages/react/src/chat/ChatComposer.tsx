@@ -1,6 +1,6 @@
 import { clsx } from 'clsx';
 import { SendHorizontal, Square } from 'lucide-react';
-import { useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
 import { useAutoGrow } from '../hooks/useAutoGrow';
 import { useLabels } from '../labels/labelsContext';
 import { mergeRefs } from '../ui/mergeRefs';
@@ -59,6 +59,7 @@ export function ChatComposer({
   const labels = useLabels('chatComposer', CHAT_COMPOSER_LABELS, ownLabels);
   const [value, setValue] = useState('');
   const inner = useRef<HTMLTextAreaElement | null>(null);
+  const setField = useMemo(() => mergeRefs(inner, ref), [ref]);
   const action = useRef<HTMLButtonElement>(null);
   // Whether Stop was the focused element: the browser may have dropped the focus by the time
   // the button turns back into a disabled Send, so it is remembered rather than read then.
@@ -86,7 +87,7 @@ export function ChatComposer({
     <>
       {attachment}
       <textarea
-        ref={mergeRefs(inner, ref)}
+        ref={setField}
         rows={1}
         aria-label={label ?? labels.field}
         // What is typed reads in its own direction.

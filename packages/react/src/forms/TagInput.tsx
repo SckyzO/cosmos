@@ -1,6 +1,7 @@
 import { clsx } from 'clsx';
 import {
   useId,
+  useMemo,
   useRef,
   useState,
   type ChangeEvent,
@@ -187,6 +188,7 @@ export const TagInput = ({
   const fieldRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const setInput = useMemo(() => mergeRefs(inputRef, ref), [ref]);
 
   // The names of the separators, as the helper line says them: "Enter", "comma"…
   const keyName: Record<string, string> = {
@@ -389,7 +391,7 @@ export const TagInput = ({
           </Tag>
         ))}
         <input
-          ref={mergeRefs(inputRef, ref)}
+          ref={setInput}
           id={id}
           type="text"
           role={suggestions ? 'combobox' : undefined}

@@ -241,11 +241,12 @@ const Pane = ({ id, label, width, children, className, ref }: SplitViewPaneProps
   const leaving = role === 'beneath' || role === 'leaves';
 
   const element = useRef<HTMLElement | null>(null);
+  const setElement = useMemo(() => mergeRefs(element, ref), [ref]);
   const tabStop = useScrollTabStop(element);
 
   return (
     <section
-      ref={mergeRefs(element, ref)}
+      ref={setElement}
       aria-label={label}
       data-split-pane={id}
       inert={leaving || undefined}

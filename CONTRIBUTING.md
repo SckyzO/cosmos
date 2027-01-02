@@ -372,7 +372,9 @@ The same prop means the same thing on every component.
   `defaultOpen` / `onOpenChange(open)`, the pair above.
 - **Refs are props.** React 19 passes `ref` like any other prop, so no component uses `forwardRef`.
   A component whose root is focusable (a button, a link, a field) takes `ref` and attaches it to
-  that element.
+  that element. One that keeps a ref of its own on it merges the two once,
+  `useMemo(() => mergeRefs(inner, ref), [ref])`: merged in place, the host's ref is emptied and
+  filled again at each render (`repo-policy.spec.ts` refuses it).
 - **An internal link is an `AppLink`, never a raw `<a>`.** An app mounts `LinkProvider`
   (`ui/LinkProvider.tsx`) once to send the links of the components through its router, and the
   internal `AppLink` (`ui/AppLink.tsx`) is what draws them: the provided component, given every prop
