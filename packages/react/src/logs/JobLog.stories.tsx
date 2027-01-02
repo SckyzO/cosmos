@@ -594,6 +594,40 @@ export const WrappedKeepsFollowingWhenTheTextGrows: Story = {
   },
 };
 
+/**
+ * A log that changes height, hidden: the browser brings the position within the new end, which is
+ * not the reader scrolling. It stays at its end while it follows, and paused once it is.
+ */
+export const KeepsItsPlaceWhenItsHeightChangesChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...RunningStepStill.args, height: '100%', onFollowChange: fn() },
+  render: (args) => (
+    <div data-testid="box" style={{ height: 300 }}>
+      <JobLog {...args} />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement, args }) => {
+    const log = scrollerOf(canvasElement);
+    const box = canvas.getByTestId('box');
+    const resize = async (height: number) => {
+      box.style.height = `${height}px`;
+      for (let i = 0; i < 2; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    };
+    await waitFor(() => expect(atEnd(log)).toBe(true));
+    await resize(240);
+    await expect(atEnd(log)).toBe(true);
+    await expect(args.onFollowChange).not.toHaveBeenCalled();
+
+    log.scrollTop -= 60;
+    await canvas.findByRole('button', { name: /Jump to latest/ });
+    await resize(300);
+    await resize(360);
+    await expect(args.onFollowChange).toHaveBeenCalledTimes(1);
+    await expect(args.onFollowChange).toHaveBeenLastCalledWith(false);
+  },
+};
+
 /** Scrolling up in a running step pauses following; "Jump to latest" goes back to the end and resumes. */
 export const ScrollingUpPausesFollowing: Story = {
   ...RunningStepStill,

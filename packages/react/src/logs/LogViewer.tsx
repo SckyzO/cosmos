@@ -35,6 +35,7 @@ import {
 } from './log-lines';
 import { GROW_IN } from './growIn';
 import { type LogViewerLabels } from './labels';
+import { useFollowEnd } from './useFollowEnd';
 import { LogViewerLabelsContext, useLogViewerLabels } from './useLogLabels';
 import {
   detailSlots,
@@ -703,45 +704,18 @@ export const LogViewer = ({
   }, [density, columns, lineNumbers, tone]);
 
   // ── Following the end ─────────────────────────────────────────────────────
-  // Where following last put the scroll position. Its scroll event comes a frame later, and wrapped
-  // text may have grown in between (a font that loads), which leaves the position short of the new
-  // end: an event that finds it there is not the reader leaving the end, and must not pause.
-  const stuckAt = useRef<number | null>(null);
-  const stick = useCallback(() => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    el.scrollTop = newest ? el.scrollHeight : 0;
-    stuckAt.current = el.scrollTop;
-  }, [newest]);
+  const { stick, settle, goTo, onScroll } = useFollowEnd({
+    scrollerRef,
+    contentRef,
+    follow,
+    onFollow: setFollow,
+    bottom: newest,
+    rowHeight,
+  });
   useLayoutEffect(() => {
     if (follow) stick();
-  }, [follow, stick, visible, slots, rowHeight, wrap]);
-  // A wrapped line or a row that grows moves the end after the render: stay on it.
-  useLayoutEffect(() => {
-    const content = contentRef.current;
-    if (!follow || !content) return;
-    const observer = new ResizeObserver(stick);
-    observer.observe(content);
-    return () => observer.disconnect();
-  }, [follow, stick]);
-
-  // Where the scroll position was left by the last change of content or by our own code. A scroll
-  // event that finds it there is theirs, not the reader's: a filter that shortens the list makes
-  // the browser clamp the position, often to the end, and that must not resume a paused viewer.
-  const settled = useRef<number | null>(null);
-  useLayoutEffect(() => {
-    const el = scrollerRef.current;
-    if (el) settled.current = el.scrollTop;
-  }, [visible, slots, rowHeight, wrap, newest]);
-
-  const onScroll = () => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    const distance = newest ? el.scrollHeight - el.scrollTop - el.clientHeight : el.scrollTop;
-    const atEnd = distance <= Math.max(24, rowHeight);
-    if (follow && !atEnd && el.scrollTop !== stuckAt.current) setFollow(false);
-    else if (!follow && atEnd && el.scrollTop !== settled.current) setFollow(true);
-  };
+    else settle();
+  }, [follow, stick, settle, visible, slots, rowHeight, wrap]);
 
   // Paused: remember the newest line, to count the ones that arrive after it.
   const newestId = count > 0 ? visible[count - 1]!.id : null;
@@ -769,16 +743,16 @@ export const LogViewer = ({
     const added = newLinesSince(visible, before.id).length;
     if (added > 0 && added < visible.length) {
       el.scrollTop += added * rowHeight;
-      settled.current = el.scrollTop;
+      settle();
     }
-  }, [visible, newestId, newest, follow, wrap, rowHeight]);
+  }, [visible, newestId, newest, follow, wrap, rowHeight, settle]);
 
   // ── The active match ──────────────────────────────────────────────────────
   // Scrolled into view when the active line changes (a new search, a click on next), not on every
   // line that arrives: the effect reads the latest state through a ref.
-  const latest = useRef({ activeIndex, drawnOf, blocks, rowHeight, wrap });
+  const latest = useRef({ activeIndex, drawnOf, blocks, rowHeight, wrap, follow, goTo });
   useLayoutEffect(() => {
-    latest.current = { activeIndex, drawnOf, blocks, rowHeight, wrap };
+    latest.current = { activeIndex, drawnOf, blocks, rowHeight, wrap, follow, goTo };
   });
   const activeId = activeIndex >= 0 ? visible[activeIndex]!.id : null;
   useLayoutEffect(() => {
@@ -794,9 +768,9 @@ export const LogViewer = ({
     } else {
       top = slotOf(drawn, state.blocks) * state.rowHeight - (el.clientHeight - state.rowHeight) / 2;
     }
-    el.scrollTop = Math.max(0, top);
-    settled.current = el.scrollTop;
-  }, [activeId, expression]);
+    const atEnd = state.goTo(top);
+    if (state.follow && !atEnd) setFollow(false);
+  }, [activeId, expression, setFollow]);
 
   // ── Announcing the errors ─────────────────────────────────────────────────
   const [announced, setAnnounced] = useState<{ last: LogLine['id'] | null; text: string }>({

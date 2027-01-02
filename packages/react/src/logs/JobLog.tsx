@@ -58,6 +58,7 @@ import {
 import { FRAME, STATUS, ansiClass } from './job-log-styles';
 import { GROW_IN } from './growIn';
 import { compileLogSearch, stepLogMatch } from './log-lines';
+import { useFollowEnd } from './useFollowEnd';
 
 export type JobLogProps = {
   /** The steps of the job, in order. Each `id` is unique and stays the same from one render to the next. */
@@ -565,45 +566,19 @@ export const JobLog = ({
   // ── Following the running step ────────────────────────────────────────────
   const running = steps.some((step) => step.status === 'running');
   const following = follow && running;
-  // Where following last put the scroll position. Its scroll event comes a frame later, and wrapped
-  // text may have grown in between (a font that loads), which leaves the position short of the new
-  // end: an event that finds it there is not the reader leaving the end, and must not pause.
-  const stuckAt = useRef<number | null>(null);
-  const stick = useCallback(() => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    el.scrollTop = el.scrollHeight;
-    stuckAt.current = el.scrollTop;
-    measureWindows();
-  }, [measureWindows]);
+  const { stick, settle, goTo, onScroll } = useFollowEnd({
+    scrollerRef,
+    contentRef,
+    follow: following,
+    onFollow: setFollow,
+    live: running,
+    rowHeight,
+    onMove: measureWindows,
+  });
   useLayoutEffect(() => {
     if (following) stick();
-  }, [following, stick, steps, expanded, rowHeight, wrap, timestamps]);
-  // A wrapped line or a row that grows moves the end after the render: stay on it.
-  useLayoutEffect(() => {
-    const content = contentRef.current;
-    if (!following || !content) return;
-    const observer = new ResizeObserver(stick);
-    observer.observe(content);
-    return () => observer.disconnect();
-  }, [following, stick]);
-
-  // Where the scroll position was left by the last change of content or by our own code. A scroll
-  // event that finds it there is theirs, not the reader's: it must not resume a paused log.
-  const settled = useRef<number | null>(null);
-  useLayoutEffect(() => {
-    const el = scrollerRef.current;
-    if (el) settled.current = el.scrollTop;
-  }, [steps, expanded, rowHeight, wrap, timestamps]);
-
-  const onScroll = () => {
-    measureWindows();
-    const el = scrollerRef.current;
-    if (!el || !running) return;
-    const atEnd = el.scrollHeight - el.scrollTop - el.clientHeight <= Math.max(24, rowHeight);
-    if (follow && !atEnd && el.scrollTop !== stuckAt.current) setFollow(false);
-    else if (!follow && atEnd && el.scrollTop !== settled.current) setFollow(true);
-  };
+    else settle();
+  }, [following, stick, settle, steps, expanded, rowHeight, wrap, timestamps]);
 
   // Paused: remember how many lines there were, to count the ones that arrive after.
   const total = steps.reduce((sum, step) => sum + step.lines.length, 0);
@@ -669,9 +644,7 @@ export const JobLog = ({
     const rowSize = row ? row.offsetHeight : rowHeight;
     // The line goes in the middle of what the sticky header leaves in view.
     const stuck = header.offsetHeight;
-    el.scrollTop = Math.max(0, rowTop - stuck - (el.clientHeight - stuck - rowSize) / 2);
-    settled.current = el.scrollTop;
-    measureWindows();
+    goTo(rowTop - stuck - (el.clientHeight - stuck - rowSize) / 2);
   });
 
   // A step that starts running opens, as the reader would open it.
@@ -919,7 +892,10 @@ export const JobLog = ({
           aria-label={regionName}
           aria-labelledby={regionLabelledBy}
           tabIndex={0}
-          onScroll={onScroll}
+          onScroll={() => {
+            measureWindows();
+            onScroll();
+          }}
           className="focus-visible:focus-indicator relative min-h-0 flex-1 overflow-y-auto [overflow-anchor:none] focus-visible:ring-inset"
         >
           {/* Measures a row, so the window knows how tall one is at this text size. */}
