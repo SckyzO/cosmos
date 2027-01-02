@@ -93,8 +93,21 @@ const table = (props: ApiProp[], marked: boolean) =>
 const list = (items: string[], last = 'and') =>
   items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} ${last} ${items.at(-1)}`;
 
+/**
+ * The props any React component may take, when neither the code nor a comment says more of them than
+ * their name: a sentence holds them all, where a row each would repeat the same words 300 times.
+ */
+const PLAIN = ['children', 'className', 'ref', 'style'];
+const isPlain = ({ name, required, default: given, description, told }: ApiProp) =>
+  PLAIN.includes(name) && !required && !given && !description && !(told && 'textsOf' in told);
+const plain = ({ name, type, told }: ApiProp) =>
+  code(name) + (told ? ' (on the root element)' : name === 'ref' ? ` (${typeCell(type)})` : '');
+
+/** `marked`: the props of a component. The members of a type all keep their row. */
 const propsBlocks = ({ shared, forms, native }: ApiProps, marked = true): string[] => {
-  const blocks = shared.length ? [table(shared, marked)] : [];
+  const rows = marked ? shared.filter((prop) => !isPlain(prop)) : shared;
+  const others = shared.filter((prop) => !rows.includes(prop)).map(plain);
+  const blocks = rows.length ? [table(rows, marked)] : [];
   if (forms.length) {
     blocks.push('These sets of props exclude each other.');
     for (const form of forms) {
@@ -126,8 +139,9 @@ const propsBlocks = ({ shared, forms, native }: ApiProps, marked = true): string
         (except.length ? `, except ${list(except.map(code))}` : '')
       );
     });
-    blocks.push(`${blocks.length ? 'Also takes the other' : 'Takes the'} props of ${list(named)}.`);
+    others.push(`the ${shared.length || forms.length ? 'other ' : ''}props of ${list(named)}`);
   }
+  if (others.length) blocks.push(`${blocks.length ? 'Also takes' : 'Takes'} ${list(others)}.`);
   if (native.some(isData)) blocks.push('Also takes `data-*` attributes.');
   return blocks.length ? blocks : ['Takes no props.'];
 };

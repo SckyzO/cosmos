@@ -388,14 +388,55 @@ Or a \\<nav>.`);
           <div className={className} />;`,
       'Panel.stories.tsx': story('Layout/Panel', 'Panel', './Panel'),
     })['layout.md'];
-    const said = (name: string) =>
-      row(page?.split(`## ${name}\n`)[1].split('\n## ')[0], 'className')?.[2];
+    const block = (name: string) => page?.split(`## ${name}\n`)[1].split('\n## ')[0];
     for (const name of ['Panel', 'Wrapper', 'Rest', 'Joined', 'Named'])
-      expect(said(name), name).toBe('Classes added to the root element.');
+      expect(block(name), name).toMatch(/akes .*`className` \(on the root element\)/);
     // Not on the root, or not always: a comment has to say it.
     for (const name of ['Inner', 'Dropped', 'Partly', 'Sometimes', 'Replaced', 'Native'])
-      expect(said(name), name).toBe('');
-    expect(said('Told')).toBe('Classes of the frame.');
+      expect(block(name), name).toMatch(/akes .*`className`(?! \()/);
+    expect(row(block('Told'), 'className')?.[2]).toBe('Classes of the frame.');
+  });
+
+  test('names in one sentence the plain props a table has nothing to say of', () => {
+    const page = pagesOf({
+      'entry.ts': `export * from './Tag';`,
+      'Tag.tsx': `
+        import type { ComponentPropsWithRef, CSSProperties, ReactNode, Ref } from 'react';
+        type TagProps = {
+          /** Its text. */
+          label?: string;
+          className?: string;
+          style?: CSSProperties;
+          ref?: Ref<HTMLElement>;
+        };
+        export const Tag = ({ label, className, style, ref }: TagProps) =>
+          <b ref={ref} className={className} style={style}>{label}</b>;
+        export const Bare = ({ className }: { className?: string }) => <b className={className} />;
+        export const Push = ({ className, ...rest }: ComponentPropsWithRef<'button'>) =>
+          <button className={className} {...rest} />;
+        export const Kept = ({ children, className = 'p-4', ref }: {
+          children: ReactNode;
+          className?: string;
+          /** The element that scrolls. */
+          ref?: Ref<HTMLElement>;
+        }) => <b ref={ref} className={className}>{children}</b>;`,
+      'Tag.stories.tsx': story('Data/Tag', 'Tag', './Tag'),
+    })['data.md'];
+    const block = (name: string) => page?.split(`## ${name}\n`)[1].split('\n## ')[0];
+    expect(row(block('Tag'), 'label')?.[2]).toBe('Its text.');
+    for (const prop of ['className', 'style', 'ref'])
+      expect(row(block('Tag'), prop), prop).toBeUndefined();
+    expect(block('Tag')).toContain(
+      'Also takes `className` (on the root element), `style` and `ref` (`Ref<HTMLElement>`).'
+    );
+    // Nothing else: no empty table.
+    expect(block('Bare')).toContain('Takes `className` (on the root element).');
+    expect(block('Bare')).not.toContain('| Prop |');
+    expect(block('Push')).toContain('akes `className` and the other props of `<button>`.');
+    // A prop the component needs, one with a default or a comment: each keeps its row.
+    expect(row(block('Kept'), 'children')?.[1]).toBe('**required**');
+    expect(row(block('Kept'), 'className')?.[1]).toBe("`'p-4'`");
+    expect(row(block('Kept'), 'ref')?.[2]).toBe('The element that scrolls.');
   });
 
   test('says whose texts a key of the labels holds, from the components that take them', () => {

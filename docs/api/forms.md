@@ -36,11 +36,8 @@ export const DeleteCluster = ({ onDelete }: { onDelete?: () => void }) => (
 | `action` | `ReactNode` | – | Trailing action — button, link, toggle, etc. |
 | `layout` | `'stacked'`, `'inline'` | `'stacked'` | Layout. `stacked` (default): action sits below the description. `inline`: action floats at the top end, and goes under the text in a panel too narrow for the two. |
 | `well` | `boolean` | `false` | Use a tinted gray surface instead of a white card. |
-| `ref` | `Ref<HTMLDivElement>` | – | |
-| `className` | `string` | – | |
-| `children` | `ReactNode` | – | |
 
-Also takes the other props of `<div>`.
+Also takes `ref` (`Ref<HTMLDivElement>`), `className`, `children` and the other props of `<div>`.
 
 ## AvatarUploader
 
@@ -81,7 +78,6 @@ export function ProfilePhoto() {
 | `accept` | `string` | `'image/*'` | File picker accept attribute. Default `image/*`. |
 | `disabled` | `boolean` | `false` | Disables the buttons that pick and remove the image, as `loading` does. |
 | `labels` | `Partial<AvatarUploaderLabels>` | – | The texts it writes, over `LabelsProvider`'s `avatarUploader` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
 
 These sets of props exclude each other.
 
@@ -97,6 +93,8 @@ With `cropTo` and `onCropped`:
 | --- | --- | --- | --- |
 | `cropTo` | `number` | **required** | Crops the picked image to its centered square and redraws it at `cropTo` × `cropTo` pixels on a canvas, before `onCropped` gets it. `maxSizeMB` and the image type are checked first, on the picked file. An image the browser can't decode shows the `unreadable` error. |
 | `onCropped` | `(dataUrl: string, file: File) => void \| Promise<void>` | **required** | Called with the cropped image as a PNG data URL, and the file it was cut from. |
+
+Also takes `className` (on the root element).
 
 Types: [`AvatarUploaderLabels`](labels/forms.md#avataruploaderlabels-type).
 
@@ -148,10 +146,9 @@ export function MaintenanceDay() {
 | `className` | `string` | – | Classes added to the root of the calendar, after its padding and text size. |
 | `labels` | `Partial<CalendarLabels>` | – | The texts it writes (the names of the month buttons and dropdowns, of a day), over `LabelsProvider`'s `calendar` and the English defaults. They reach react-day-picker as its `labels`. The month and weekday names come from `locale`, not from here. react-day-picker's own `labels` (`labelNext`, `labelDayButton`…) go in the same prop and win over these. |
 | `classNames` | `Partial<ClassNames>` | – | |
-| `style` | `React.CSSProperties` | – | |
 | `components` | `Partial<CustomComponents>` | – | |
 
-Also takes the other props of `DayPicker` from `react-day-picker`.
+Also takes `style` and the other props of `DayPicker` from `react-day-picker`.
 
 Types: [`CalendarLabels`](labels/forms.md#calendarlabels-type).
 
@@ -404,14 +401,12 @@ export function HostPicker() {
 | `onChange` | `(checked: boolean, e: ChangeEvent<HTMLInputElement>) => void` | – | Called with the next checked state. |
 | `indeterminate` | `boolean` | `false` | When true, renders the indeterminate (minus) icon. Overrides `checked` visually. |
 | `size` | `'sm'`, `'md'` | `'md'` | `md` (default) is an 18px box with `text-sm`, `sm` a 16px one with `text-xs`. |
-| `className` | `string` | – | |
 | `defaultChecked` | `boolean` | – | |
 | `id` | `string` | – | |
-| `ref` | `Ref<HTMLInputElement>` | – | |
 | `disabled` | `boolean` | – | |
 | `checked` | `boolean` | – | |
 
-Also takes the other props of `<input>`, except `type` and `children`.
+Also takes `className`, `ref` (`Ref<HTMLInputElement>`) and the other props of `<input>`, except `type` and `children`.
 
 ## CheckboxGroup
 
@@ -453,7 +448,8 @@ export function AlertChannels() {
 | `error` | `string` | – | Error message in red, under the options. It changes nothing on the boxes themselves. |
 | `name` | `string` | – | Shared `name` attribute for all checkboxes. |
 | `size` | `'sm'`, `'md'` | `'md'` | Size of every box and of its label, as `Checkbox`'s. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`CheckboxGroupOption`](#checkboxgroupoption-type).
 
@@ -618,11 +614,12 @@ export function ProjectField({ load = fetchProjects }: { load?: typeof fetchProj
 | `error` | `string` | – | Error message — replaces helperText when set. |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size, aligned on Button's. Default `md`. |
 | `required` | `boolean` | – | Marks the field required: an asterisk after the label and `aria-required` on the input. |
-| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLInputElement>` | – | Ref to the `<input role="combobox">`, not to the toggle button. |
 | `open` | `boolean` | – | Open state of the list, when controlled. |
 | `defaultOpen` | `boolean` | `false` | Initial open state, when uncontrolled. Default `false`. |
 | `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
+
+Also takes `className` (on the root element).
 
 Types: [`ComboboxOption`](#comboboxoption-type), [`ComboboxLabels`](labels/forms.md#comboboxlabels-type).
 
@@ -714,7 +711,6 @@ export function ReportPeriod({ load }: { load?: (from: Date, to: Date) => void }
 | `labels` | `Partial<DatePickerLabels>` | – | The texts it writes, over `LabelsProvider`'s `datePicker` and the English defaults. |
 | `fullWidth` | `boolean` | `false` | Stretch the trigger(s) to fill the parent. |
 | `aria-describedby` | `string` | – | Ids of more elements that describe the trigger(s), read after the field's own `error` or `description`. |
-| `className` | `string` | – | Classes added to the root element. |
 | `open` | `boolean` | – | Open state of the calendar, when controlled. Opened this way, it anchors to the trigger the label points at, as a click on it does. |
 | `defaultOpen` | `boolean` | `false` | Initial open state of the calendar, when uncontrolled. Default `false`. |
 | `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
@@ -744,6 +740,8 @@ With `mode` set to `'range'`:
 | `toPlaceholder` | `string` | `labels.toPlaceholder`\* | Placeholder for the TO trigger. Default `labels.toPlaceholder`. |
 | `presets` | `DateRangePreset[]` | – | Buttons beside the calendar that set the range in one click ("Last 7 days", "This month"). Picking one sets the range, as picking its two days would, and closes the calendar. The one whose days are the current range is marked `aria-current`, and one that falls outside `fromDate` or `toDate` is disabled. Below `sm` they sit under the calendar and wrap; from `sm` up they are a column at its end, after it in the tab order at every width. |
 | `today` | `Date` | – | The date `presets` count from, and the one the calendar marks as today. Default now. Pass a fixed date to test the dates a preset makes. A preset gets it at the start of its day. |
+
+Also takes `className` (on the root element).
 
 Types: [`DatePickerLabels`](labels/forms.md#datepickerlabels-type), [`DateRange`](#daterange-type), [`DateRangePreset`](#daterangepreset-type), [`Calendar`](#calendar).
 
@@ -835,9 +833,10 @@ export function DocumentsUpload({
 | `maxSize` | `number` | – | Max bytes per file. |
 | `children` | `ReactNode` | – | Custom content shown inside the drop area (overrides defaults). |
 | `hideFileList` | `boolean` | `false` | Hide the file list rendered below the drop area. Default `false`. |
-| `className` | `string` | – | Classes added to the root element. |
 | `labels` | `Partial<DropzoneLabels>` | – | The texts it writes, over `LabelsProvider`'s `dropzone` and the English defaults. |
 | `ref` | `Ref<HTMLDivElement>` | – | Ref to the drop area (`<div role="button">`), the focusable element, not the hidden file input. |
+
+Also takes `className` (on the root element).
 
 Types: [`DropzoneRejection`](#dropzonerejection-type), [`DropzoneLabels`](labels/forms.md#dropzonelabels-type).
 
@@ -873,7 +872,8 @@ Used in the example of [`Input`](#input).
 | `errors` | `ErrorSummaryItem[]` | **required** | One entry per field in error, in the order of the page. Nothing is drawn for an empty list. |
 | `title` | `string` | `labels.title`\* | Bold first line of the banner. Default `labels.title`, "There is a problem". |
 | `labels` | `Partial<ErrorSummaryLabels>` | – | The texts it writes, over `LabelsProvider`'s `errorSummary` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`ErrorSummaryItem`](#errorsummaryitem-type), [`ErrorSummaryLabels`](labels/forms.md#errorsummarylabels-type).
 
@@ -918,16 +918,14 @@ export function LicenceField() {
 | `onChange` | `(files: File[]) => void` | – | Called with the array of selected files. |
 | `showSize` | `boolean` | `true` | Show file size next to the name. Default true. |
 | `labels` | `Partial<FileInputLabels>` | – | The texts it writes, over `LabelsProvider`'s `fileInput` and the English defaults. |
-| `className` | `string` | – | |
 | `id` | `string` | – | |
 | `aria-describedby` | `string` | – | |
-| `ref` | `Ref<HTMLInputElement>` | – | |
 | `disabled` | `boolean` | – | |
 | `name` | `string` | – | |
 | `accept` | `string` | – | |
 | `multiple` | `boolean` | – | |
 
-Also takes the other props of `<input>`, except `type` and `value`.
+Also takes `className`, `ref` (`Ref<HTMLInputElement>`) and the other props of `<input>`, except `type` and `value`.
 
 Types: [`FileInputLabels`](labels/forms.md#fileinputlabels-type).
 
@@ -956,7 +954,8 @@ Used in the example of [`Input`](#input).
 | `extra` | `ReactNode` | – | Optional content shown opposite the buttons (helper text, last-saved indicator…). |
 | `children` | `ReactNode` | – | Replace the entire button row (still keeps padding + border). |
 | `labels` | `Partial<FormFooterLabels>` | – | The texts it writes, over `LabelsProvider`'s `formFooter` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`FormFooterLabels`](labels/forms.md#formfooterlabels-type).
 
@@ -1029,7 +1028,8 @@ export function AlertSettings() {
 | `description` | `string` | – | A muted line under the label, read as the description of the control. |
 | `tooltip` | `string` | – | Renders a `(?)` help icon next to the label. |
 | `children` | `ReactNode \| ((ids: FormRowIds) => ReactNode)` | **required** | The control. A function gets the ids of the label and the description, for a control that does not read the row by itself (a native `<select>`): `aria-labelledby={labelId}` and `aria-describedby={descriptionId}`. A wrapper component between the row and the control swallows what a `cloneElement` would hand it, so the ids come as arguments. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`FormRowIds`](#formrowids-type).
 
@@ -1240,14 +1240,12 @@ export function HostForm({ save }: { save?: (host: Host) => Promise<void> }) {
 | `endSlot` | `ReactNode` | – | Optional slot on the end edge — e.g. unit suffix, validation pill. Ignored when `suffix` is set. |
 | `labelTrailing` | `ReactNode` | – | Slot rendered next to the label text (e.g. a TooltipHelp). |
 | `suffix` | `ReactNode` | – | Attached suffix addon (e.g. `.com`, `kg`). Renders as a bordered group. |
-| `className` | `string` | – | |
 | `id` | `string` | – | |
 | `aria-describedby` | `string` | – | |
 | `aria-label` | `string` | – | |
 | `aria-labelledby` | `string` | – | |
-| `ref` | `Ref<HTMLInputElement>` | – | |
 
-Also takes the other props of `<input>`.
+Also takes `className`, `ref` (`Ref<HTMLInputElement>`) and the other props of `<input>`.
 
 ## LineItemsEditor
 
@@ -1311,10 +1309,8 @@ export function InvoiceLines() {
 | `footer` | `false \| ((summary: LineItemsSummary) => ReactNode)` | – | Rows added to the totals block under the lines, after the subtotal: `Totals.Row` and `Totals.Total` for tax, a discount, the total due. They take the editor's currency and locale. `false` draws no block, for a page that shows the summary elsewhere and reads it from `onChange`. The block is hidden while there is no line. |
 | `readOnly` | `boolean` | `false` | Shows the lines as text, with no field, no "Add line" and no remove button. |
 | `labels` | `Partial<LineItemsLabels>` | – | The words of the editor, over `LabelsProvider`'s `lineItemsEditor` and the English defaults. |
-| `className` | `string` | – | |
-| `ref` | `Ref<HTMLDivElement>` | – | |
 
-Also takes the other props of `<div>`, except `children`.
+Also takes `className`, `ref` (`Ref<HTMLDivElement>`) and the other props of `<div>`, except `children`.
 
 Types: [`LineItem`](#lineitem-type), [`LineItemsSummary`](#lineitemssummary-type), [`LineItemsCatalogueEntry`](#lineitemscatalogueentry-type), [`LineItemErrors`](#lineitemerrors-type), [`LineItemsLabels`](labels/forms.md#lineitemslabels-type).
 
@@ -1497,11 +1493,12 @@ export function PartitionsField() {
 | `error` | `string` | – | Error message — replaces helperText when set. |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size, aligned on Button's. Default `md`. |
 | `required` | `boolean` | – | Marks the field required: an asterisk after the label and `aria-required` on the input. |
-| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLInputElement>` | – | Ref to the `<input role="combobox">`, not to the toggle button. |
 | `open` | `boolean` | – | Open state of the list, when controlled. |
 | `defaultOpen` | `boolean` | `false` | Initial open state, when uncontrolled. Default `false`. |
 | `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
+
+Also takes `className` (on the root element).
 
 Types: [`MultiSelectOption`](#multiselectoption-type), [`MultiSelectLabels`](labels/forms.md#multiselectlabels-type).
 
@@ -1570,8 +1567,9 @@ export function CoresField() {
 | `fullWidth` | `boolean` | `false` | Stretch the whole control to fill its parent (`flex w-full`). Default `false` — the control sizes to its content (buttons + input width + unit). Use `fullWidth` for form grids where the column should be filled. |
 | `labels` | `Partial<NumberInputLabels>` | – | The texts it writes (the step buttons), over `LabelsProvider`'s `numberInput` and the English defaults. |
 | `disabled` | `boolean` | `false` | Dims the field and its buttons: the value can't be changed. |
-| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLInputElement>` | – | Ref to the number `<input>`, not to the step buttons. |
+
+Also takes `className` (on the root element).
 
 Types: [`NumberInputLabels`](labels/forms.md#numberinputlabels-type).
 
@@ -1621,10 +1619,11 @@ export function SignInCode({ check }: { check?: (code: string) => Promise<boolea
 | `mask` | `boolean` | `false` | Render each filled cell as a `•` instead of the actual character. |
 | `autoFocus` | `boolean` | `false` | Focuses the first cell on mount, without scrolling the page to it. |
 | `name` | `string` | – | Hidden input `name` for native form submission. |
-| `className` | `string` | – | Classes added to the root element. |
 | `ariaLabel` | `string` | `labels.code`\* | Name of the group of cells. Default `labels.code`, "Verification code". |
 | `labels` | `Partial<OtpInputLabels>` | – | The texts it writes, over `LabelsProvider`'s `otpInput` and the English defaults. |
 | `ref` | `Ref<HTMLInputElement>` | – | Ref to the first cell's `<input>`, where focus belongs on a validation error. The other cells are not exposed. |
+
+Also takes `className` (on the root element).
 
 Types: [`OtpInputLabels`](labels/forms.md#otpinputlabels-type).
 
@@ -1677,11 +1676,10 @@ export function PasswordFields() {
 | `suffix` | `ReactNode` | – | Attached suffix addon (e.g. `.com`, `kg`). Renders as a bordered group. |
 | `helpText` | `string` | – | Tooltip text shown next to the label (uses TooltipHelp). |
 | `labels` | `Partial<PasswordInputLabels>` | – | The texts it writes, over `LabelsProvider`'s `passwordInput` and the English defaults. |
-| `ref` | `Ref<HTMLInputElement>` | – | |
 | `disabled` | `boolean` | – | |
 | `autoComplete` | `HTMLInputAutoCompleteAttribute` | `'current-password'` | |
 
-Also takes the other props of `<input>`, except `type`.
+Also takes `ref` (`Ref<HTMLInputElement>`) and the other props of `<input>`, except `type`.
 
 Types: [`PasswordInputLabels`](labels/forms.md#passwordinputlabels-type).
 
@@ -1722,7 +1720,8 @@ export function NewPassword() {
 | `rules` | `PasswordRule[]` | **required** | The rules, in the order shown, each already checked against the password: `defaultPasswordRules(password)`, or your own. An empty list shows `labels.empty`. |
 | `title` | `string \| null` | `labels.title`\* | Title shown above the rules list. Default `labels.title`. Pass `null` to hide it. |
 | `labels` | `Partial<PasswordPolicyLabels>` | – | The texts it writes, over `LabelsProvider`'s `passwordPolicyChecker` and the English defaults: the title, the line for no rule, and the words said after each rule's label for a screen reader only ("At least 12 characters, not met"), since the tick and the cross are drawn. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`PasswordRule`](#passwordrule-type), [`PasswordPolicyLabels`](labels/forms.md#passwordpolicylabels-type).
 
@@ -1778,7 +1777,8 @@ export function PasswordField() {
 | `score` | `number` | **required** | How strong the password is, from 0 to 4 (zxcvbn's scale). Cosmos bundles no estimator: the page works the score out. A value outside the range is held to it and rounded. |
 | `id` | `string` | – | Id of the visible text ("Password strength: Fair"). Point the field's `aria-describedby` at it so the level is read when the field gets focus. Generated when omitted. |
 | `labels` | `Partial<PasswordStrengthLabels>` | – | The texts it writes, over `LabelsProvider`'s `passwordStrengthMeter` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`PasswordStrengthLabels`](labels/forms.md#passwordstrengthlabels-type), [`PasswordStrengthLevels`](#passwordstrengthlevels-type).
 
@@ -1852,7 +1852,8 @@ export function RolePermissions() {
 | `labels` | `Partial<PermissionGridLabels>` | – | Replaces the texts the grid writes itself, e.g. for another language. |
 | `ariaLabel` | `string` | **required** | Accessible name of the grid. |
 | `maxHeight` | `number \| string` | – | Height past which the grid scrolls vertically, its header row staying in view. The grid always scrolls sideways in its own box when the columns do not fit, its first column staying in view. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`PermissionGridGroup`](#permissiongridgroup-type), [`PermissionGridColumn`](#permissiongridcolumn-type), [`PermissionGridLabels`](labels/forms.md#permissiongridlabels-type), [`PermissionGridRow`](#permissiongridrow-type).
 
@@ -1981,17 +1982,15 @@ export function Retention() {
 | `description` | `string` | – | A line under the label. It is the radio's description (`aria-describedby`), not part of its name: a disabled choice's reason ("c301 is not in maintenance.") is read after the choice. |
 | `onChange` | `(checked: boolean, e: ChangeEvent<HTMLInputElement>) => void` | – | Called with the next checked state (true when this radio becomes selected). |
 | `size` | `'sm'`, `'md'` | `'md'` | `md` is an 18px dot with `text-sm`, `sm` a 16px one with `text-xs`. |
-| `className` | `string` | – | |
 | `defaultChecked` | `boolean` | – | |
 | `id` | `string` | – | |
 | `aria-describedby` | `string` | – | |
 | `aria-label` | `string` | – | |
 | `aria-labelledby` | `string` | – | |
-| `ref` | `Ref<HTMLInputElement>` | – | |
 | `disabled` | `boolean` | – | |
 | `checked` | `boolean` | – | |
 
-Also takes the other props of `<input>`, except `type` and `children`.
+Also takes `className`, `ref` (`Ref<HTMLInputElement>`) and the other props of `<input>`, except `type` and `children`.
 
 ## RadioGroup
 
@@ -2031,7 +2030,8 @@ export function UpdatePolicy() {
 | `error` | `string` | – | Error message in red, under the options. It changes nothing on the radios themselves. |
 | `name` | `string` | – | Shared `name` for the radios (auto-generated via useId if omitted). |
 | `size` | `'sm'`, `'md'` | `'md'` | Size of every dot and of its label, as `Radio`'s. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`RadioGroupOption`](#radiogroupoption-type).
 
@@ -2127,7 +2127,8 @@ export function WebhookHeaders() {
 | `max` | `number` | – | The most rows: "Add" is disabled once they are there. Default no limit. |
 | `disabled` | `boolean` | `false` | Disables "Add" and every remove button. The fields are the host's to disable. |
 | `labels` | `Partial<RepeaterLabels>` | – | The texts it writes, over `LabelsProvider`'s `repeater` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`RepeaterRow`](#repeaterrow-type), [`RepeaterLabels`](labels/forms.md#repeaterlabels-type).
 
@@ -2197,7 +2198,8 @@ export function NoteEditor() {
 | `id` | `string` | – | Id of the editable text. Default: generated. |
 | `name` | `string` | – | Posts the content with a native form: a hidden input of this name holds it (JSON as text). |
 | `aria-label` | `string` | – | Accessible name when there is no `label`. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`RichTextValue`](#richtextvalue-type), [`RichTextAction`](#richtextaction-type), [`RichTextLabels`](labels/forms.md#richtextlabels-type), [`RichTextEditorLabels`](labels/forms.md#richtexteditorlabels-type).
 
@@ -2261,8 +2263,9 @@ export function HostSearch() {
 | `labels` | `Partial<SearchInputLabels>` | – | The texts it writes, over `LabelsProvider`'s `searchInput` and the English defaults. |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size, aligned on Button's. Default `md`. |
 | `required` | `boolean` | – | Sets `aria-required` on the input. It has no label of its own to carry an asterisk. |
-| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLInputElement>` | – | Ref to the text `<input>`. `data-*` attributes land on the same element. |
+
+Also takes `className` (on the root element).
 
 Also takes `data-*` attributes.
 
@@ -2385,15 +2388,13 @@ export function SiteSelect() {
 | `icon` | `ElementType` | – | Icon at the start of the field (lucide-react), as on Input. An option's own `icon` takes its place while that option is picked. |
 | `placeholder` | `string` | – | Hint shown while nothing is picked: a disabled option with an empty value, listed first. A Select without `value` or `defaultValue` starts on it; a controlled one shows it while `value` is `''`. |
 | `fullWidth` | `boolean` | `true` | Fill the width of the parent. Default `true`. `false` makes the control as wide as its widest option, inline with its siblings (a Select in a FormRow or a toolbar). |
-| `className` | `string` | – | |
 | `id` | `string` | – | |
 | `aria-describedby` | `string` | – | |
 | `aria-label` | `string` | – | |
 | `aria-labelledby` | `string` | – | |
 | `onChange` | `ChangeEventHandler<HTMLSelectElement, HTMLSelectElement>` | – | |
-| `ref` | `Ref<HTMLSelectElement>` | – | |
 
-Also takes the other props of `<select>`, except `children`.
+Also takes `className`, `ref` (`Ref<HTMLSelectElement>`) and the other props of `<select>`, except `children`.
 
 Types: [`SelectOption`](#selectoption-type).
 
@@ -2461,7 +2462,8 @@ export function Limits() {
 | `reference` | `number` | – | A value to point out under the track, such as the default a reset returns to: its tick and its label (`formatValue`) take the value's color, between the two end labels. A value off the scale is not drawn. |
 | `labels` | `Partial<SliderLabels>` | – | The texts it writes (the names of a range's two handles), over `LabelsProvider`'s `slider` and the English defaults. |
 | `disabled` | `boolean` | `false` | Dims the slider and its texts: the handles don't move and leave the tab order. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`SliderValue`](#slidervalue-type), [`SliderLabels`](labels/forms.md#sliderlabels-type).
 
@@ -2525,11 +2527,12 @@ export function Recipients() {
 | `error` | `string` | – | Error message, shown in place of the helper text and of `invalidMessage`. |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size, aligned on Button's. Default `md`. |
 | `required` | `boolean` | – | Marks the field required: an asterisk after the label and `aria-required` on the input. |
-| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLInputElement>` | – | Ref to the `<input>`. |
 | `open` | `boolean` | – | Open state of the suggestions, when controlled. |
 | `defaultOpen` | `boolean` | `false` | Initial open state of the suggestions, when uncontrolled. Default `false`. |
 | `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
+
+Also takes `className` (on the root element).
 
 Types: [`TagInputLabels`](labels/forms.md#taginputlabels-type).
 
@@ -2573,19 +2576,17 @@ export function IncidentNote() {
 | `autoResize` | `boolean` | `false` | Grow with the content: `rows` becomes the minimum height, and the field scrolls past `maxRows` (never, by default). Default `false`. |
 | `maxRows` | `number` | – | With `autoResize`, the number of rows the field grows to before it scrolls. |
 | `showCount` | `boolean` | – | Show a `<used> / <max>` counter below the field. Default: auto when `maxLength` is set. |
-| `ref` | `Ref<HTMLTextAreaElement>` | – | |
 | `maxLength` | `number` | – | |
 | `rows` | `number` | `4` | |
 | `value` | `string \| readonly string[] \| number` | – | |
 | `onChange` | `ChangeEventHandler<HTMLTextAreaElement, HTMLTextAreaElement>` | – | |
 | `defaultValue` | `string \| number \| readonly string[]` | – | |
-| `className` | `string` | – | |
 | `id` | `string` | – | |
 | `aria-describedby` | `string` | – | |
 | `aria-label` | `string` | – | |
 | `aria-labelledby` | `string` | – | |
 
-Also takes the other props of `<textarea>`.
+Also takes `ref` (`Ref<HTMLTextAreaElement>`), `className` and the other props of `<textarea>`.
 
 ## TimePicker
 
@@ -2635,18 +2636,16 @@ export function BackupTime() {
 | `hourCycle` | `'h12'`, `'h23'` | – | The clock the field writes on: `h23` (`08:30`, `20:30`) or `h12` (`8:30 AM`, `8:30 PM`), the same in every browser. Default: the clock of `LabelsProvider`'s `locale`, else the browser's. The value stays HH:MM on 24 hours, and a day period is read in either (`8:30 pm`). |
 | `labelSpace` | `boolean` | `false` | Keeps the room of a label above a field that has none, so that it lines up with a labelled field beside it (a time next to its date). Name the field with `aria-label`. |
 | `fullWidth` | `boolean` | `false` | Stretch the input to fill its parent (`w-full`). Default `false` — the input sizes itself with a sensible `min-w-[140px]`. Use `fullWidth` in form grids that should fill the column. |
-| `className` | `string` | – | |
 | `id` | `string` | – | |
 | `aria-describedby` | `string` | – | |
 | `aria-label` | `string` | – | |
 | `onBlur` | `FocusEventHandler<HTMLInputElement>` | – | |
 | `onKeyDown` | `KeyboardEventHandler<HTMLInputElement>` | – | |
 | `onClick` | `MouseEventHandler<HTMLInputElement>` | – | |
-| `ref` | `Ref<HTMLInputElement>` | – | |
 | `disabled` | `boolean` | – | |
 | `name` | `string` | – | |
 
-Also takes the other props of `<input>`, except `type`.
+Also takes `className`, `ref` (`Ref<HTMLInputElement>`) and the other props of `<input>`, except `type`.
 
 ## TimeRangeSelect
 
@@ -2695,7 +2694,8 @@ export function LivePeriod() {
 | `onPausedChange` | `(paused: boolean) => void` | – | Called with the state to move to when the Pause button is pressed. |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | As every field. Default `md`. |
 | `labels` | `Partial<TimeRangeSelectLabels>` | – | The texts it writes, over `LabelsProvider`'s `timeRangeSelect` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`TimeRangeOption`](#timerangeoption-type), [`TimeRangeSelectLabels`](labels/forms.md#timerangeselectlabels-type), [`TimeRangeUnit`](#timerangeunit-type).
 
@@ -2779,8 +2779,9 @@ Used in the example of [`Dropzone`](#dropzone).
 | `onRemove` | `(id: string) => void` | – | Adds a button to every row: "Cancel {name}" while queued or uploading, "Dismiss {name}" once done, "Remove {name}" when failed. The host stops the transfer and drops the item. |
 | `label` | `string` | `labels.title`\* | Title of the card and name of the region. Default `labels.title`, `Uploads`. |
 | `labels` | `Partial<UploadQueueLabels>` | – | The texts it writes, over `LabelsProvider`'s `uploadQueue` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLElement>` | – | Ref to the card (`<section>`). |
+
+Also takes `className` (on the root element).
 
 Types: [`UploadQueueItem`](#uploadqueueitem-type), [`UploadQueueLabels`](labels/forms.md#uploadqueuelabels-type).
 
@@ -2836,6 +2837,7 @@ export function RoomPlan() {
 | `onReset` | `() => void` | – | Called by the reset button, drawn only when it is given. |
 | `fullWidth` | `boolean` | `false` | Stretch the zoom group to fill its parent (`flex w-full`). Default `false` — the group sizes to its content. Zoom bars are usually floated over a canvas, so the compact default is the right one. |
 | `labels` | `Partial<ZoomBarLabels>` | – | The texts it writes (the buttons' names and tooltips), over `LabelsProvider`'s `zoomBar` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`ZoomBarLabels`](labels/forms.md#zoombarlabels-type).

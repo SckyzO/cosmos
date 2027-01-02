@@ -41,7 +41,8 @@ Used in the example of [`NewPasswordForm`](#newpasswordform), [`ResetPasswordFor
 | `asidePosition` | `'start'`, `'end'` | `'end'` | `split` only: which side the panel takes. Default `end`. |
 | `cover` | `{ src: string; alt?: string; }` | – | `cover` only: the image behind the card, drawn under a dark scrim (`alt` is empty unless given). Without it, a gradient of the accent's own shades. |
 | `children` | `ReactNode` | **required** | Form content rendered inside the card, below the brand block. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ## ErrorPage
 
@@ -96,7 +97,8 @@ export const NotFound = () => (
 | `description` | `ReactNode` | – | A few words under the title. None when omitted. |
 | `illustration` | `ReactNode` | – | Optional illustration (image, SVG, or animated component) shown above the code. |
 | `actions` | `ReactNode` | – | Action buttons (typically two: primary + secondary). |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ## NewPasswordForm
 
@@ -148,7 +150,8 @@ export function NewPasswordPage({ token = '' }: { token?: string }) {
 | `title` | `string` | `labels.title`\* | The title of the form. Default `labels.title`. |
 | `description` | `string` | `labels.description`\* | The line under the title. Default `labels.description`. |
 | `labels` | `Partial<NewPasswordFormLabels>` | – | The texts it writes, over `LabelsProvider`'s `newPasswordForm` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`NewPasswordFormLabels`](labels/examples.md#newpasswordformlabels-type), [`PasswordRule`](forms.md#passwordrule-type).
 
@@ -196,7 +199,8 @@ export function ResetPasswordPage() {
 | `onResend` | `() => void` | – | Resend handler in the `sent` view. Hidden if not provided. |
 | `resendCooldown` | `number` | `0` | Seconds the resend button waits before it can be pressed again, from the moment the `sent` view shows (the e-mail was just sent) and from each press. Default `0`: no wait. While it waits the button is `aria-disabled` and keeps focus, the countdown is its description, and a polite status says when a new link went out and when the wait is over. The server stays the authority: this view does not show `error`, so say its refusal (a 429) beside the form. |
 | `labels` | `Partial<ResetPasswordFormLabels>` | – | The texts it writes, over `LabelsProvider`'s `resetPasswordForm` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`ResetPasswordFormLabels`](labels/examples.md#resetpasswordformlabels-type).
 
@@ -245,7 +249,8 @@ export function SignInPage() {
 | `loading` | `boolean` | `false` | Shows a spinner in the button and disables the fields, while the request runs. |
 | `error` | `string` | – | What went wrong, in a banner above the fields. |
 | `extraTop` | `ReactNode` | – | Slot rendered above the form (e.g. social provider buttons). |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`SignInFormValues`](#signinformvalues-type), [`SignInFormLabels`](labels/examples.md#signinformlabels-type).
 
@@ -308,7 +313,8 @@ export function SignUpPage() {
 | `description` | `string` | `labels.description`\* | The line under the title. Default `labels.description`. |
 | `labels` | `Partial<SignUpFormLabels>` | – | The texts it writes, over `LabelsProvider`'s `signUpForm` and the English defaults. |
 | `extraTop` | `ReactNode` | – | Slot rendered above the form (e.g. social provider buttons). |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`SignUpFormValues`](#signupformvalues-type), [`SignUpFormLabels`](labels/examples.md#signupformlabels-type), [`PasswordRule`](forms.md#passwordrule-type).
 
@@ -356,7 +362,8 @@ export function SignInWith({ signIn }: { signIn?: (provider: SocialProvider) => 
 | `layout` | `'stacked'`, `'grid'` | `'stacked'` | `stacked` (1 per row) or `grid` (2 cols). Default `stacked`. |
 | `labels` | `Partial<SocialAuthButtonsLabels>` | – | The texts it writes, over `LabelsProvider`'s `socialAuthButtons` and the English defaults. |
 | `position` | `'above'`, `'below'` | `'above'` | Where the buttons are around the form, for the side of the divider: `above` puts it under them, `below` over them. Put the component itself above or below the form. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`SocialProvider`](#socialprovider-type), [`SocialAuthButtonsLabels`](labels/examples.md#socialauthbuttonslabels-type).
 
@@ -417,7 +424,8 @@ export function VerificationPage() {
 | `autoSubmit` | `boolean` | `true` | `code` only: trigger onSubmit automatically when the user fills the last cell. Default `true`. |
 | `cancelHref` | `string` | – | Where the "Back to sign in" link goes. No link when omitted. |
 | `title` | `string` | `labels.title`\* | The title of the code entry. Default `labels.title`. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`TwoStepMethod`](#twostepmethod-type), [`TwoStepVerificationLabels`](labels/examples.md#twostepverificationlabels-type).
 

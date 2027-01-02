@@ -40,10 +40,8 @@ export const ProjectActivity = () => (
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | The events: `ActivityFeed.Item`. A line joins each one to the next. |
 | `size` | `'sm'`, `'md'` | `'md'` | `sm` is for a feed in a dashboard card: discs of 28px in place of 40px, and rows of 48px in place of 74px, at the default text size, for a title (`text-sm`) with a line of text (`text-xs`) under it. Default `md`. |
-| `className` | `string` | – | |
-| `ref` | `Ref<HTMLUListElement>` | – | |
 
-Also takes the other props of `<ul>`.
+Also takes `className`, `ref` (`Ref<HTMLUListElement>`) and the other props of `<ul>`.
 
 ### ActivityFeed.Item
 
@@ -53,10 +51,8 @@ Also takes the other props of `<ul>`.
 | `icon` | `ComponentType<{ className?: string; 'aria-hidden'?: boolean; }>` | **required** | Lucide icon rendered inside the circle indicator. |
 | `intent` | `'neutral'`, `'info'`, `'success'`, `'warning'`, `'danger'` | `'neutral'` | Color of the circle indicator. Default `neutral`. |
 | `timestamp` | `ReactNode` | – | End-aligned timestamp (text or `<time>`). |
-| `ref` | `Ref<HTMLLIElement>` | – | |
-| `className` | `string` | – | |
 
-Also takes the other props of `<li>`.
+Also takes `ref` (`Ref<HTMLLIElement>`), `className` and the other props of `<li>`.
 
 ## Checklist
 
@@ -100,11 +96,10 @@ export const GetStarted = ({ onAdd }: { onAdd?: () => void }) => (
 | `steps` | `ChecklistStep[]` | **required** | Every step, done or not, in order: a step keeps its number as others are done. |
 | `doneAction` | `ReactNode` | – | A control at the end of the line of the steps done. Shown only with that line. |
 | `labels` | `Partial<ChecklistLabels>` | – | The texts it writes, over `LabelsProvider`'s `checklist` and the English defaults. |
-| `className` | `string` | – | |
 | `aria-label` | `string` | – | |
 | `aria-labelledby` | `string` | – | |
 
-Also takes the other props of `<div>`, except `children`.
+Also takes `className` and the other props of `<div>`, except `children`.
 
 Types: [`ChecklistStep`](#checkliststep-type), [`ChecklistLabels`](labels/lists.md#checklistlabels-type).
 
@@ -152,7 +147,6 @@ Used in the example of [`CommentThread`](#commentthread).
 | `maxReplies` | `number` | `2` | Replies shown before the rest fold behind a "Show n more replies" button. Default `2`. |
 | `keepReplies` | `'first'`, `'last'` | `'first'` | Which replies stay on screen when they fold: the `first` `maxReplies` (the rest fold below them, "Show n more replies"), or the `last` ones, for a ticket where the latest exchanges matter (the older ones fold above them, "Show n earlier replies"). Default `first`. |
 | `labels` | `Partial<CommentLabels>` | – | Texts for another language; a `CommentThread` can give them to all of its comments. |
-| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLElement>` | – | Ref to the root `<article>`. |
 
 These sets of props exclude each other.
@@ -168,6 +162,8 @@ With `children`:
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | Rich body in place of `text`: rendered nodes (a code block, a list, an image). Markdown rendering stays in the app; it passes what it rendered. |
+
+Also takes `className` (on the root element).
 
 Types: [`CommentLabels`](labels/lists.md#commentlabels-type).
 
@@ -208,8 +204,9 @@ Used in the example of [`CommentThread`](#commentthread).
 | `rows` | `number` | `2`\* | Rows the field starts with before it grows. Default `2`, `1` with `singleLine`. |
 | `maxRows` | `number` | `10` | Rows the field grows to before it scrolls. Default `10`. |
 | `autoFocus` | `boolean` | `false` | Put the focus in the field when the composer appears, the caret at the end. Default `false`. |
-| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLTextAreaElement>` | – | Ref to the `<textarea>`. |
+
+Also takes `className` (on the root element).
 
 Types: [`CommentComposerMode`](#commentcomposermode-type), [`CommentComposerLabels`](labels/lists.md#commentcomposerlabels-type).
 
@@ -320,8 +317,9 @@ export const RecentFiles = ({ open }: { open?: (name: string) => void }) => (
 | `href` | `string` | – | Makes the name a link (through the app's `LinkProvider`). Wins over `onOpen`. |
 | `actions` | `ReactNode` | – | Trailing control, typically a `Menu` whose trigger is named "More actions for {name}". It is a sibling of the name, never nested in it. |
 | `labels` | `Partial<FileTileLabels>` | – | The texts it writes, over `LabelsProvider`'s `fileTile` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLLIElement>` | – | Ref to the `<li>`. |
+
+Also takes `className` (on the root element).
 
 Types: [`FileTileLabels`](labels/lists.md#filetilelabels-type).
 
@@ -367,41 +365,24 @@ export const TeamCards = () => (
 | `cols` | `1`, `2`, `3`, `4` | `3` | Maximum number of columns. The grid starts at one column on phones and adds one at `sm`, `lg` and `xl` until it reaches this count. |
 | `gapClassName` | `string` | `'gap-6'` | Gap class (Tailwind). Default `gap-6` (24px). |
 | `children` | `ReactNode` | **required** | The cards: `GridList.Card`. |
-| `className` | `string` | – | |
-| `ref` | `Ref<HTMLUListElement>` | – | |
 
-Also takes the other props of `<ul>`.
+Also takes `className`, `ref` (`Ref<HTMLUListElement>`) and the other props of `<ul>`.
 
 ### GridList.Card
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `ref` | `Ref<HTMLLIElement>` | – | |
-| `className` | `string` | – | |
-| `children` | `ReactNode` | – | |
-
-Also takes the other props of `<li>`.
+Takes `ref` (`Ref<HTMLLIElement>`), `className`, `children` and the other props of `<li>`.
 
 ### GridList.Footer
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `ref` | `Ref<HTMLDivElement>` | – | |
-| `className` | `string` | – | |
-| `children` | `ReactNode` | – | |
-
-Also takes the other props of `<div>`.
+Takes `ref` (`Ref<HTMLDivElement>`), `className`, `children` and the other props of `<div>`.
 
 ### GridList.FooterAction
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `index` | `number` | `0` | Index in the footer row — only used to apply `-ms-px` on cells after the first. |
-| `ref` | `Ref<HTMLAnchorElement>` | – | |
-| `className` | `string` | – | |
-| `children` | `ReactNode` | – | |
 
-Also takes the other props of `<a>`.
+Also takes `ref` (`Ref<HTMLAnchorElement>`), `className`, `children` and the other props of `<a>`.
 
 ## NotificationRow
 
@@ -432,10 +413,8 @@ Used in the example of [`SplitView`](layout.md#splitview).
 | `badgeLabel` | `string` | – | Badge label at the end of the row. If omitted, derived from `intent` (`labels`: CRIT/WARN/INFO/OK). |
 | `labels` | `Partial<NotificationRowLabels>` | – | The texts it writes, over `LabelsProvider`'s `notificationRow` and the English defaults. |
 | `actions` | `ReactNode` | – | Controls at the end of the row (mark as read, delete…): icon buttons named for their row (`aria-label="Delete: {title}"`), or a menu. They come after the row's own button and are siblings of it, never inside it, so each is a stop of its own for the keyboard and a click on one is not a click on the row. With `actions` the row is a `<div>` around that button and them: `className` styles the `<div>`, and `ref` and the other props stay on the button. They line up with the badge, at the top of the row. |
-| `ref` | `Ref<HTMLButtonElement>` | – | |
-| `className` | `string` | – | |
 
-Also takes the other props of `<button>`.
+Also takes `ref` (`Ref<HTMLButtonElement>`), `className` and the other props of `<button>`.
 
 Types: [`NotificationRowLabels`](labels/lists.md#notificationrowlabels-type).
 
@@ -482,11 +461,10 @@ export const RestartResult = ({ retry }: { retry?: () => void }) => (
 | --- | --- | --- | --- |
 | `items` | `OutcomeListItem[]` | **required** | One row each, in order. With none, nothing is drawn. |
 | `labels` | `Partial<OutcomeListLabels>` | – | The texts it writes, over `LabelsProvider`'s `outcomeList` and the English defaults. |
-| `className` | `string` | – | |
 | `aria-label` | `string` | – | |
 | `aria-labelledby` | `string` | – | |
 
-Also takes the other props of `<div>`, except `children`.
+Also takes `className` and the other props of `<div>`, except `children`.
 
 Types: [`OutcomeListItem`](#outcomelistitem-type), [`OutcomeListLabels`](labels/lists.md#outcomelistlabels-type).
 
@@ -577,10 +555,8 @@ export const Members = () => (
 | `title` | `ReactNode` | – | Card header title, above the rows. Only with `card`. |
 | `description` | `ReactNode` | – | Card header text under the title. Only with `card`. |
 | `action` | `ReactNode` | – | Card header action at the end of the title row (a link, a button). Only with `card`. |
-| `className` | `string` | – | |
-| `ref` | `Ref<HTMLUListElement>` | – | |
 
-Also takes the other props of `<ul>`.
+Also takes `className`, `ref` (`Ref<HTMLUListElement>`) and the other props of `<ul>`.
 
 Types: [`StackedListLabels`](labels/lists.md#stackedlistlabels-type), [`StackedListAction`](#stackedlistaction-type).
 
@@ -595,10 +571,8 @@ Types: [`StackedListLabels`](labels/lists.md#stackedlistlabels-type), [`StackedL
 | `onCheckedChange` | `(checked: boolean) => void` | – | Called with the state the checkbox moves to. |
 | `actions` | `ReactNode` | – | Controls at the end of the bar, for the actions on the picked rows. Keep them short, and icon-only on a phone: the bar does not wrap. |
 | `labels` | `Partial<StackedListLabels>` | – | The texts it writes, over `LabelsProvider`'s `stackedList` and the English defaults. |
-| `className` | `string` | – | |
-| `ref` | `Ref<HTMLLIElement>` | – | |
 
-Also takes the other props of `<li>`.
+Also takes `className`, `ref` (`Ref<HTMLLIElement>`) and the other props of `<li>`.
 
 ### StackedList.Item
 
@@ -628,10 +602,8 @@ Also takes the other props of `<li>`.
 | `onStarredChange` | `(starred: boolean) => void` | – | Called with the state the star moves to. |
 | `actions` | `StackedListAction[]` | – | Actions on the row. Icon buttons that appear on hover and focus (they are only transparent until then, so a keyboard reaches them); on a phone, and on a screen with no hover, one "More actions" menu. Anything else goes in `trailing`. |
 | `labels` | `Partial<StackedListLabels>` | – | The texts it writes, over `LabelsProvider`'s `stackedList` and the English defaults. |
-| `className` | `string` | – | |
-| `ref` | `Ref<HTMLLIElement>` | – | |
 
-Also takes the other props of `<li>`.
+Also takes `className`, `ref` (`Ref<HTMLLIElement>`) and the other props of `<li>`.
 
 ### StackedListAction (type)
 

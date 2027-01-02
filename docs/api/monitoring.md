@@ -51,7 +51,8 @@ export const ServiceHealth = () => (
 | `ariaLabel` | `string` | – | Accessible name of the list. |
 | `now` | `Date \| number` | – | Freezes the "last check" texts at this moment. For stories and tests. |
 | `labels` | `Partial<HealthCheckListLabels>` | – | The texts it writes, over `LabelsProvider`'s `healthCheckList` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`HealthCheck`](#healthcheck-type), [`HealthCheckGroup`](#healthcheckgroup-type), [`HealthCheckListLabels`](labels/monitoring.md#healthchecklistlabels-type).
 
@@ -135,7 +136,8 @@ export const ServicesBySite = () => (
 | `maxHeight` | `number \| string` | – | Height past which the grid scrolls vertically, its column headers staying in view. The grid always scrolls sideways in its own box when the columns do not fit. |
 | `now` | `Date \| number` | – | Freezes the "checked" texts of the popovers at this moment. For stories and tests. |
 | `labels` | `Partial<HealthMatrixLabels>` | – | The texts it writes (the legend, the strip, the names of the cells), over `LabelsProvider`'s `healthMatrix` and the English defaults. The status names are the provider's `healthStatus`. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`HealthMatrixColumn`](#healthmatrixcolumn-type), [`HealthMatrixRow`](#healthmatrixrow-type), [`HealthMatrixLabels`](labels/monitoring.md#healthmatrixlabels-type), [`HealthMatrixCell`](#healthmatrixcell-type), [`DateTimeValue`](data.md#datetimevalue-type).
 
@@ -198,7 +200,8 @@ Used in the example of [`HealthCheckList`](#healthchecklist).
 | `refresh` | `RefreshButtonProps` | – | Draws a `RefreshButton` with these props. Without it there is no refresh action. |
 | `ariaLabel` | `string` | `labels.group`\* | Accessible name of the group. Default `labels.group`, "System health". It is a group, not a landmark, so several summaries on a page need no distinct name. |
 | `now` | `Date \| number` | – | Freezes the "last check" text at this moment. For stories and tests. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`HealthSummaryLabels`](labels/monitoring.md#healthsummarylabels-type), [`HealthCheck`](#healthcheck-type), [`DateTimeValue`](data.md#datetimevalue-type), [`RefreshButton`](actions.md#refreshbutton).
 
@@ -228,7 +231,8 @@ Used in the example of [`MonitorRow`](#monitorrow).
 | `ariaLabel` | `string` | – | Accessible name of the bar. Default: what it shows, "Last 60 checks: 54 up, 3 down", written again as the bar is resized. |
 | `legend` | `boolean` | `false` | Draws the key of the statuses under the bar. Default `false`. |
 | `labels` | `Partial<UptimeLabels>` | – | The texts it writes, over `LabelsProvider`'s `uptime` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`Beat`](#beat-type), [`UptimeLabels`](labels/monitoring.md#uptimelabels-type).
 
@@ -322,8 +326,9 @@ export const DeployLog = () => (
 | `timeZone` | `string` | – | IANA zone for the clock times (`Asia/Tokyo`). Default: the browser's zone. |
 | `height` | `number \| string` | `'32rem'` | The height of the log: a CSS length, or a number of px. Default `32rem`. |
 | `labels` | `Partial<JobLogLabels>` | – | The texts it and its parts write, over `LabelsProvider`'s `jobLog` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLDivElement>` | – | Ref to the scrolling element. |
+
+Also takes `className` (on the root element).
 
 Types: [`JobLogStep`](#joblogstep-type), [`JobLogControl`](#joblogcontrol-type), [`JobLogLineRef`](#jobloglineref-type), [`JobLogLabels`](labels/monitoring.md#jobloglabels-type), [`JobLogLine`](#joblogline-type).
 
@@ -418,7 +423,8 @@ export function LogEntry({ filter }: { filter?: (field: string, value: unknown) 
 | `timeZone` | `string` | – | IANA zone for the time. Default: the browser's zone. |
 | `showZone` | `boolean` | `false` | Adds the zone's short name ("UTC", "GMT+9") after the time, here and in the lines of the context, as on `DateTime`. Default `false`. |
 | `labels` | `Partial<LogViewerLabels>` | – | The texts it writes, over `LabelsProvider`'s `logViewer` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`LogLine`](#logline-type), [`LogEntryContext`](#logentrycontext-type), [`LogViewerLabels`](labels/monitoring.md#logviewerlabels-type), [`LogLineId`](#loglineid-type), [`LogLevel`](#loglevel-type).
 
@@ -480,7 +486,8 @@ Used in the example of [`LogEntryDetail`](#logentrydetail).
 | `level` | `string` | – | The level of the line, in any case: `trace`, `debug`, `info`, `warn`, `error` or `fatal`. Missing, or anything else, draws as `unknown`. |
 | `tone` | `'terminal'`, `'surface'` | `'surface'` | The ground it sits on. `surface` (default) follows the theme, for a table or a card; `terminal` is for the dark panel of a `LogViewer`, dark in every theme. |
 | `labels` | `Partial<LogViewerLabels>` | – | The text of the levels (`labels.warn`), over `LabelsProvider`'s `logViewer` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`LogViewerLabels`](labels/monitoring.md#logviewerlabels-type).
 
@@ -537,7 +544,8 @@ Used in the example of [`LogViewer`](#logviewer).
 | `onClear` | `() => void` | – | The clear button is there when this is given. |
 | `locale` | `string` | `'en-US'` | BCP 47 tag for the counts. Default `en-US`: the numbers do not change between server and browser. |
 | `labels` | `Partial<LogViewerLabels>` | – | The texts it writes, over `LabelsProvider`'s `logViewer` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`LogLevelKey`](#loglevelkey-type), [`LogOrder`](#logorder-type), [`LogViewerLabels`](labels/monitoring.md#logviewerlabels-type).
 
@@ -644,8 +652,9 @@ export function SchedulerLog() {
 | `timeZone` | `string` | – | IANA zone for the times (`Asia/Tokyo`). Default: the browser's zone. |
 | `showZone` | `boolean` | `false` | Adds the zone's short name ("UTC", "GMT+9") after each time, as on `DateTime`. Default `false`. |
 | `height` | `number \| string` | `'24rem'` | The height of the viewer: a CSS length, or a number of px. Default `24rem`. |
-| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLDivElement>` | – | Ref to the scrolling element (`role="log"`). |
+
+Also takes `className` (on the root element).
 
 Types: [`LogColumn`](#logcolumn-type), [`LogLine`](#logline-type), [`LogLevelKey`](#loglevelkey-type), [`LogLineId`](#loglineid-type), [`LogViewerLabels`](labels/monitoring.md#logviewerlabels-type).
 
@@ -703,7 +712,8 @@ export const Monitors = () => (
 | `href` | `string` | – | Makes the name a link, to the monitor's page. |
 | `variant` | `'row'`, `'card'` | `'row'` | `row` (default) is one line in a list, the host drawing the list and its separators; it stacks on a narrow screen. `card` is a tile for a grid of monitors. |
 | `labels` | `Partial<UptimeLabels>` | – | The texts it writes, over `LabelsProvider`'s `uptime` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`UptimeThresholds`](#uptimethresholds-type), [`Beat`](#beat-type), [`DateTimeValue`](data.md#datetimevalue-type), [`UptimeLabels`](labels/monitoring.md#uptimelabels-type).
 
@@ -807,7 +817,8 @@ export function RoomHealth() {
 | `emptyMessage` | `ReactNode` | – | What is said when there is nothing to draw. Default "All nodes healthy" with `show="alerting"` and "No nodes" otherwise, or when there is no node at all. |
 | `maxHeight` | `number \| string` | – | Height past which the groups scroll inside the card, the header and the legend staying in view. |
 | `ariaLabel` | `string` | `labels.grid`\* | Accessible name of the grid. Default `labels.grid`, "Node health". |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`NodeGridGroup`](#nodegridgroup-type), [`HealthStatus`](#healthstatus-type), [`NodeGridMark`](#nodegridmark-type), [`NodeGridState`](#nodegridstate-type), [`NodeGridMarker`](#nodegridmarker-type), [`NodeGridLabels`](labels/monitoring.md#nodegridlabels-type), [`NodeGridNode`](#nodegridnode-type).
 
@@ -948,9 +959,8 @@ Used in the example of [`NodeStateBar`](#nodestatebar).
 | --- | --- | --- | --- |
 | `state` | `Pick<NodeGridState, 'intent' \| 'fill' \| 'shape'>` | **required** | The state to draw: one a `NodeGrid` declares, as it is, or its look alone (a `MarkStyle`). `solid` and `square` when it names no fill or no shape, as on the grid. |
 | `size` | `'sm'`, `'md'`, `'lg'`, `'xl'` | `'md'` | The box the mark is drawn in: `sm` 10px, `md` 12px, `lg` 14px, the icon sizes of a `Badge` of the same name, or `xl` 16px, the size of the grid's own marks. Default `md`. |
-| `className` | `string` | – | |
 
-Also takes the other props of `<span>`, except `children` and `aria-hidden`.
+Also takes `className` and the other props of `<span>`, except `children` and `aria-hidden`.
 
 Types: [`NodeGridState`](#nodegridstate-type).
 
@@ -1006,7 +1016,8 @@ export const WebsiteUptime = () => (
 | `compact` | `boolean` | `false` | The compact form for a card: lower bars, with no header, captions or legend. The days stay named and reachable. |
 | `ariaLabel` | `string` | – | Accessible name of the bars. Default: "Daily uptime over N days", from `labels`. |
 | `labels` | `Partial<UptimeLabels>` | – | The texts it writes, over `LabelsProvider`'s `uptime` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`UptimeDay`](#uptimeday-type), [`UptimeThresholds`](#uptimethresholds-type), [`UptimeLabels`](labels/monitoring.md#uptimelabels-type).
 
@@ -1048,7 +1059,8 @@ Used in the example of [`UptimeBars`](#uptimebars).
 | `days` | `UptimeDay[]` | – | The days of the `card`, drawn as compact bars under the figure. |
 | `ariaLabel` | `string` | `labels.uptimeGroup`\* | Accessible name of the `row`. Default `labels.uptimeGroup`, "Uptime". |
 | `labels` | `Partial<UptimeLabels>` | – | The texts it writes, over `LabelsProvider`'s `uptime` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`UptimePeriod`](#uptimeperiod-type), [`UptimeCertificate`](#uptimecertificate-type), [`UptimeThresholds`](#uptimethresholds-type), [`UptimeDay`](#uptimeday-type), [`UptimeLabels`](labels/monitoring.md#uptimelabels-type).
 

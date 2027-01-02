@@ -37,7 +37,8 @@ export const Team = () => (
 | `appearance` | `'light'`, `'solid'` | `'light'` | The look of the initials. `light` (default) is the tint of the `intent` with initials in its color; `solid` fills the avatar with it and writes the initials in white (in dark ink on the warning orange, and on the neutral fill of a dark theme), as `Badge`'s `solid`. It has no effect over an image. |
 | `status` | `'online'`, `'away'`, `'busy'`, `'offline'` | – | Presence dot at the bottom-right (bottom-left in right to left). The status is also text: it joins the accessible name ("Ana Costa, online"). |
 | `statusLabel` | `string` | – | The word read for `status`, for another language ("en ligne"). Defaults to the status. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ## AvatarGroup
 
@@ -83,7 +84,8 @@ export function Assignees() {
 | `labels` | `Partial<AvatarGroupLabels>` | – | The texts it writes (the name of the "+N"), over `LabelsProvider`'s `avatarGroup` and the English defaults. |
 | `ref` | `Ref<HTMLButtonElement>` | – | Ref of the "+N" button, when `onOverflowClick` is set. |
 | `renderOverflow` | `(hidden: number) => ReactNode` | – | Replaces the "+N" with the host's own element (a popover trigger, say), which then owns its name, size and focus. It sits in the stack with the same overlap. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`AvatarGroupLabels`](labels/atoms.md#avatargrouplabels-type), [`Avatar`](#avatar).
 
@@ -120,10 +122,8 @@ export const LongPage = () => (
 | `ariaLabel` | `string` | `labels.label`\* | The name of the button. Default `labels.label`, "Back to top". |
 | `labels` | `Partial<BackToTopFabLabels>` | – | The texts it writes (the button's name), over `LabelsProvider`'s `backToTopFab` and the English defaults. |
 | `ref` | `Ref<HTMLButtonElement>` | – | Ref to the `<button>`. It is in the DOM even while faded out. |
-| `className` | `string` | – | |
-| `style` | `CSSProperties` | – | |
 
-Also takes the other props of `<button>`, except `onClick`.
+Also takes `className`, `style` and the other props of `<button>`, except `onClick`.
 
 Types: [`BackToTopFabLabels`](labels/atoms.md#backtotopfablabels-type).
 
@@ -165,8 +165,9 @@ export function QuickPanel() {
 | `zIndex` | `number` | `30` | Its `z-index`: give the window above it a higher one. |
 | `variant` | `'dim'`, `'blur'`, `'blur-dark'` | `'dim'` | The veil. `dim` (default) is the colour alone, with no blur, the cheapest on a large page; `blur` blurs the page by 8px under a light veil, so it stays recognisable; `blur-dark` blurs it under a dark one. The colours come from the theme, one set per theme. |
 | `open` | `boolean` | `true` | Shown while true. It fades in when it mounts, and fades out when this turns false: it stays mounted and stops taking clicks, and the component that owns it unmounts it once the fade has played. Default `true`. |
-| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLDivElement>` | – | Ref to the root element. |
+
+Also takes `className` (on the root element).
 
 ## Badge
 
@@ -208,7 +209,8 @@ export const HostBadges = () => (
 | `appearance` | `'light'`, `'solid'`, `'outline'`, `'dot'` | `'light'` | Visual style. `light` (default) = soft tinted bg + colored text. `solid` = filled bg: white text, dark text on the bright `success` and `warning` fills. `outline` = no fill, a colored border and text. `dot` = no fill, neutral text led by a dot of the intent color: for a status in a dense list, where a filled pill would shout. |
 | `icon` | `ElementType` | – | Optional Lucide icon. |
 | `iconPosition` | `'start'`, `'end'` | `'start'` | `start` leads the label, `end` follows it. Both follow the reading direction. Default `start`. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Also takes `data-*` attributes.
 
@@ -270,9 +272,8 @@ export function HostActions({ save }: { save?: () => Promise<void> }) {
 | `ref` | `Ref<HTMLButtonElement>` | – | Ref to the `<button>`. |
 | `disabled` | `boolean` | – | |
 | `type` | `'submit'`, `'reset'`, `'button'` | `'button'` | |
-| `className` | `string` | – | |
 
-Also takes the other props of `<button>`.
+Also takes `className` and the other props of `<button>`.
 
 ## ButtonGroup
 
@@ -305,8 +306,9 @@ export const Alignment = () => (
 | `orientation` | `'horizontal'`, `'vertical'` | `'horizontal'` | Stacking direction. Default `horizontal`. |
 | `attached` | `boolean` | `true` | Render as attached (shared border, rounded only on outer edges). Default `true`. |
 | `gap` | `string` | `'gap-2'` | Gap between buttons when `attached={false}`. Tailwind size token. Default `gap-2`. |
-| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | The buttons. |
+
+Also takes `className` (on the root element).
 
 ## Clipboard
 
@@ -342,11 +344,9 @@ export const ConnectCommand = () => (
 | `onError` | `(error: unknown) => void` | – | Fires when the copy failed: the browser has no clipboard (plain http) or refused it, and `document.execCommand('copy')` failed too. The button already says so. |
 | `floating` | `boolean` | `false` | Style for floating on top of a code block (translucent bg, hover-revealed via parent's `group` class). Pair with a `group` parent and absolute positioning. Default `false`. |
 | `plain` | `boolean` | `false` | No border and no fill, a muted icon with a tint on hover: for a row of actions (the copy button of a chat reply). The `copied` check turns green. Ignored with `floating`. Default `false`. |
-| `className` | `string` | – | |
 | `onClick` | `MouseEventHandler<HTMLButtonElement>` | – | |
-| `ref` | `Ref<HTMLButtonElement>` | – | |
 
-Also takes the other props of `<button>`.
+Also takes `className`, `ref` (`Ref<HTMLButtonElement>`) and the other props of `<button>`.
 
 Types: [`ClipboardLabels`](labels/atoms.md#clipboardlabels-type).
 
@@ -377,7 +377,8 @@ export const StorageTitle = () => (
 | `size` | `'xs'`, `'sm'`, `'md'`, `'lg'`, `'xl'`, `'2xl'`, `'3xl'` | `'md'` | Seven steps, `xs` (24px) to `3xl` (64px), `md` (32px) by default. |
 | `bg` | `string` | `'bg-gray-100 dark:bg-gray-800'` | Tailwind background classes — default neutral gray. |
 | `color` | `string` | `'text-gray-500 dark:text-gray-400'` | Tailwind text color classes — default neutral gray. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ## Ribbon
 
@@ -404,7 +405,8 @@ export const NewPlan = () => (
 | `intent` | `'neutral'`, `'brand'`, `'success'`, `'warning'`, `'danger'` | `'brand'` | Color of the ribbon, a solid fill. |
 | `shape` | `'flat'`, `'angled'`, `'pill'` | `'flat'` | `flat` = rectangle hugging the corner. `angled` = 45° diagonal banner across the corner. `pill` = fully rounded label set inside the card, 12px from the corner of its `position`. |
 | `children` | `ReactNode` | **required** | The text of the ribbon. Short: an `angled` one is 160px long. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ## SecretValue
 
@@ -436,8 +438,9 @@ export const ApiKey = ({ value = 'demo-key-3f9a' }: { value?: string }) => (
 | `visibleSuffix` | `number` | `0` | Trailing characters left visible while masked, to tell two secrets apart. Default `0`. At most half of the value is ever shown, so a short secret is not given away. |
 | `autoHideAfter` | `number` | – | Milliseconds after which a revealed value hides again. Default: it stays shown. |
 | `labels` | `Partial<SecretValueLabels>` | – | The texts it writes (the buttons' names), over `LabelsProvider`'s `secretValue` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLDivElement>` | – | Ref to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`SecretValueLabels`](labels/atoms.md#secretvaluelabels-type).
 
@@ -472,9 +475,8 @@ export const Racks = () => (
 | `size` | `'sm'`, `'md'`, `'lg'` | `'sm'` | The text size: `sm` 10px (default), `md` 11px or `lg` 12px. |
 | `intent` | `'neutral'`, `'brand'`, `'info'`, `'success'`, `'warning'`, `'danger'`, `'teal'`, `'violet'`, `'orange'`, `'pink'`, `'indigo'` | `'neutral'` | The color of the text: `neutral` (default) is the quiet gray of a divider. Another one marks the kind of an entry at the start of its row, a log's source or an event's type, with `as="span"`. |
 | `letterCase` | `'upper'`, `'asWritten'` | `'upper'` | `upper` (default): capitals with a wide letter spacing, as a quiet divider. `asWritten`: the text as given, with neither, for a label that is an identifier or a name (`fn_compute`). |
-| `className` | `string` | – | |
 
-Also takes the other props of any HTML element.
+Also takes `className` and the other props of any HTML element.
 
 ## Spinner
 
@@ -546,6 +548,7 @@ export function HostTags() {
 | `href` | `string` | – | Makes the tag a link. Wins over `onClick`, which still runs on click. |
 | `onClick` | `() => void` | – | Makes the tag a button. |
 | `ref` | `Ref<HTMLElement>` | – | Points at the element that takes focus: the link or the button when the tag is one, else the remove button, else the root `span` (not focusable). |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`TagLabels`](labels/atoms.md#taglabels-type).

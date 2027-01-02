@@ -31,8 +31,9 @@ Used in the example of [`ChatThread`](#chatthread).
 | `onStop` | `() => void` | – | Called when the Stop button is pressed. |
 | `labels` | `Partial<ChatComposerLabels>` | – | The texts it writes, over `LabelsProvider`'s `chatComposer` and the English defaults. |
 | `maxHeight` | `number` | `160` | Height in px the textarea grows to before it scrolls. Default `160`. |
-| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLTextAreaElement>` | – | Ref to the `<textarea>`, to focus it for example. |
+
+Also takes `className` (on the root element).
 
 Types: [`ChatComposerLabels`](labels/chat.md#chatcomposerlabels-type).
 
@@ -82,7 +83,8 @@ export function Conversations() {
 | `onSelect` | `(id: string) => void` | **required** | Called with the `id` of the conversation clicked, the open one included. |
 | `label` | `string` | `labels.label`\* | Accessible name of the list. Default `labels.label`, `Conversations`. |
 | `labels` | `Partial<ChatConversationListLabels>` | – | The texts it writes, over `LabelsProvider`'s `chatConversationList` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`ChatConversation`](#chatconversation-type), [`ChatConversationListLabels`](labels/chat.md#chatconversationlistlabels-type).
 
@@ -143,7 +145,6 @@ Used in the example of [`ChatThread`](#chatthread).
 | `bubble` | `boolean` | `true` | Draw an incoming message in a bubble. Default `true`. `false` drops the bubble: the content takes the whole column next to the avatar, with the avatar and the name at the top, so a code block, a table or an image grid gets the full width (an assistant reply). An outgoing message keeps its bubble either way. |
 | `actions` | `ReactNode` | – | Actions under the message, in a row after the time: a `ChatMessageActions`. With a pointer they stay out of sight (their space is kept) until the message is hovered or holds the focus; on touch they always show, and keyboard focus always reveals them. |
 | `labels` | `Partial<ChatMessageLabels>` | – | The texts it writes (the delivery states), over `LabelsProvider`'s `chatMessage` and English. |
-| `className` | `string` | – | Classes added to the root element. |
 
 These sets of props exclude each other.
 
@@ -158,6 +159,8 @@ With `children`:
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | Rich content in place of `text`: rendered nodes (a code block, a list, a table, an image grid). Markdown rendering stays in the app; it passes what it rendered. |
+
+Also takes `className` (on the root element).
 
 Types: [`ChatMessageLabels`](labels/chat.md#chatmessagelabels-type).
 
@@ -182,7 +185,8 @@ Used in the example of [`ChatThread`](#chatthread).
 | `defaultFeedback` | `'up'`, `'down'`, `null` | – | Initial feedback, when uncontrolled. Default none. |
 | `onFeedbackChange` | `(feedback: ChatFeedback \| null) => void` | – | Called with the feedback to move to; pressing the pressed button again gives `null`. |
 | `labels` | `Partial<ChatMessageActionsLabels>` | – | The texts it writes, over `LabelsProvider`'s `chatMessageActions` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`ChatFeedback`](#chatfeedback-type), [`ChatMessageActionsLabels`](labels/chat.md#chatmessageactionslabels-type).
 
@@ -214,7 +218,8 @@ Used in the example of [`ChatThread`](#chatthread).
 | `sources` | `ChatSource[]` | **required** | The sources, in the order of their numbers. With none, nothing is drawn. |
 | `label` | `string` | `labels.label`\* | Visible caption of the list, and its accessible name. Default `labels.label`, `Sources`. |
 | `labels` | `Partial<ChatSourcesLabels>` | – | The texts it writes, over `LabelsProvider`'s `chatSources` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`ChatSource`](#chatsource-type), [`ChatSourcesLabels`](labels/chat.md#chatsourceslabels-type).
 
@@ -243,7 +248,8 @@ Used in the example of [`ChatThread`](#chatthread).
 | `onSelect` | `(text: string) => void` | **required** | Called with the text of the chip the user picks. |
 | `label` | `string` | `labels.label`\* | Accessible name of the list. Default `labels.label`, `Suggested replies`. |
 | `labels` | `Partial<ChatSuggestionsLabels>` | – | The texts it writes, over `LabelsProvider`'s `chatSuggestions` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`ChatSuggestionsLabels`](labels/chat.md#chatsuggestionslabels-type).
 
@@ -361,7 +367,8 @@ export function Assistant({ ask }: { ask?: (question: string) => void }) {
 | `children` | `ReactNode` | **required** | `ChatMessage`, `ChatDaySeparator` and `ChatTypingIndicator` elements. |
 | `label` | `string` | `labels.label`\* | Accessible name of the message log. Default `labels.label`, `Conversation`. |
 | `labels` | `Partial<ChatThreadLabels>` | – | The texts it writes, over `LabelsProvider`'s `chatThread` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`ChatThreadLabels`](labels/chat.md#chatthreadlabels-type).
 
@@ -393,7 +400,8 @@ Used in the example of [`ChatThread`](#chatthread).
 | `defaultOpen` | `boolean` | `false` | Initial open state, when uncontrolled. Default `false`. |
 | `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
 | `labels` | `Partial<ChatToolCallLabels>` | – | The texts it writes, over `LabelsProvider`'s `chatToolCall` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`ChatToolCallLabels`](labels/chat.md#chattoolcalllabels-type).
 

@@ -34,8 +34,6 @@ export const DeleteHost = ({ onDelete }: { onDelete?: () => void }) => (
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'`\* | `md` (default) is a 32px box; `sm` is the dense control height (28px, following the density setting), for a row that is already tight; `lg` is the 40px control height (36px in compact density) around a 20px icon, the size of a top bar's controls. |
 | `intent` | `'neutral'`, `'danger'` | `'neutral'`\* | `neutral` (default), or `danger`: also neutral at rest, red only on hover and focus, so a list of delete buttons does not shout. |
 | `tooltip` | `boolean \| ReactNode` | – | A `Tooltip` on hover and keyboard focus. `true` shows the button's `aria-label`, so a sighted user learns what the icon does (a button named by `aria-labelledby` has none to show: give it a text); a text of its own says more, and is also read as the button's description. Default: none. |
-| `className` | `string` | – | |
-| `ref` | `Ref<HTMLButtonElement>` | – | |
 | `type` | `'submit'`, `'reset'`, `'button'` | `'button'` | |
 
 These sets of props exclude each other.
@@ -52,7 +50,7 @@ With `aria-labelledby`:
 | --- | --- | --- | --- |
 | `aria-labelledby` | `string` | **required** | Id of the element whose text names the button, in place of `aria-label`. |
 
-Also takes the other props of `<button>`.
+Also takes `className`, `ref` (`Ref<HTMLButtonElement>`) and the other props of `<button>`.
 
 ## PageActionButton
 
@@ -90,9 +88,8 @@ export function HostsHeader({ onAdd, onReload }: { onAdd?: () => void; onReload?
 | `intent` | `'brand'`, `'danger'` | – | Meaning. `brand` tints an `outline` with the accent, `danger` turns either variant red. Unset keeps a neutral `outline` and a brand `primary`. |
 | `ref` | `Ref<HTMLButtonElement>` | – | Ref to the `<button>`. |
 | `type` | `'submit'`, `'reset'`, `'button'` | `'button'` | |
-| `className` | `string` | – | |
 
-Also takes the other props of `<button>`.
+Also takes `className` and the other props of `<button>`.
 
 ## PageActionIconButton
 
@@ -110,10 +107,9 @@ Used in the example of [`PageActionButton`](#pageactionbutton).
 | `variant` | `'outline'`, `'primary'` | `'outline'` | Emphasis. Default `outline`. |
 | `intent` | `'brand'`, `'danger'` | – | Meaning, as on `PageActionButton`. |
 | `ref` | `Ref<HTMLButtonElement>` | – | Ref to the `<button>`. |
-| `className` | `string` | – | |
 | `type` | `'submit'`, `'reset'`, `'button'` | `'button'` | |
 
-Also takes the other props of `<button>`, except `children`.
+Also takes `className` and the other props of `<button>`, except `children`.
 
 ## RefreshButton
 
@@ -151,7 +147,8 @@ export function AlertsRefresh({ load = async () => {} }: { load?: () => Promise<
 | `onIntervalChange` | `(ms: number) => void` | **required** | Called with the `ms` of the interval picked in the menu. |
 | `options` | `RefreshOption[]` | `REFRESH_OPTIONS`\* | The intervals offered. Default `REFRESH_OPTIONS`, whose "Off" reads `labels.off`. |
 | `labels` | `Partial<RefreshButtonLabels>` | – | The texts it writes, over `LabelsProvider`'s `refreshButton` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`RefreshOption`](#refreshoption-type), [`RefreshButtonLabels`](labels/actions.md#refreshbuttonlabels-type).
 
@@ -203,9 +200,8 @@ export function JobsTable({ open }: { open?: (id: number) => void }) {
 | `labels` | `Partial<RowActionButtonLabels>` | – | The texts it writes, over `LabelsProvider`'s `rowActionButton` and the English defaults. |
 | `ref` | `Ref<HTMLButtonElement>` | – | Ref to the `<button>`. |
 | `type` | `'submit'`, `'reset'`, `'button'` | `'button'` | |
-| `className` | `string` | – | |
 
-Also takes the other props of `<button>`.
+Also takes `className` and the other props of `<button>`.
 
 Types: [`RowActionButtonLabels`](labels/actions.md#rowactionbuttonlabels-type).
 
@@ -343,6 +339,7 @@ Used in the example of [`StatefulSaveButton`](#statefulsavebutton).
 | --- | --- | --- | --- |
 | `visible` | `boolean` | **required** | Whether there are changes to save. Nothing is drawn while `false`. |
 | `labels` | `Partial<UnsavedIndicatorLabels>` | – | The texts it writes, over `LabelsProvider`'s `unsavedIndicator` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`UnsavedIndicatorLabels`](labels/actions.md#unsavedindicatorlabels-type).

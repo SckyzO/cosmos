@@ -52,15 +52,13 @@ export function Commands({ go }: { go?: (path: string) => void }) {
 | `hotkey` | `'mod+k' \| 'mod+/' \| '/' \| string \| null` | `'mod+k'` | Optional global hotkey that toggles the palette open/closed when the matching keyboard combination is pressed. Common values: `'mod+k'` (Cmd on macOS, Ctrl elsewhere), `'mod+shift+p'`, `'/'`. Pass `null` to skip registering a hotkey. |
 | `backdrop` | `'dim'`, `'blur'`, `'blur-dark'` | `'dim'` | The scrim behind the palette: `dim` (default) is the colour alone, `blur` blurs the page by 8px under a light veil, `blur-dark` under a dark one. Same look as `Backdrop`'s `variant`. |
 | `labels` | `Partial<CommandPaletteLabels>` | – | The texts it writes (the name of the dialog, the close button of the input), over `LabelsProvider`'s `commandPalette` and the English defaults. `label`, cmdk's name for the dialog, wins over `labels.dialog`. |
-| `className` | `string` | – | |
-| `children` | `React.ReactNode` | – | |
 | `label` | `string` | – | |
 | `open` | `boolean` | – | |
 | `onOpenChange` | `{ bivarianceHack(open: boolean): void; }['bivarianceHack']` | – | |
 | `overlayClassName` | `string` | – | |
 | `contentClassName` | `string` | – | |
 
-Also takes the other props of `Command.Dialog` from `cmdk`.
+Also takes `className`, `children` and the other props of `Command.Dialog` from `cmdk`.
 
 Types: [`CommandPaletteLabels`](labels/overlays.md#commandpalettelabels-type).
 
@@ -69,29 +67,20 @@ Types: [`CommandPaletteLabels`](labels/overlays.md#commandpalettelabels-type).
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `onClose` | `() => void` | – | Shows a close button at the end of the input, which calls this (usually `() => onOpenChange(false)`). No button without it. |
-| `className` | `string` | – | |
-| `ref` | `Ref<HTMLInputElement>` | – | |
 
-Also takes the other props of `Command.Input` from `cmdk`.
+Also takes `className`, `ref` (`Ref<HTMLInputElement>`) and the other props of `Command.Input` from `cmdk`.
 
 ### CommandPalette.List
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `className` | `string` | – | |
-| `ref` | `Ref<HTMLDivElement>` | – | |
-
-Also takes the other props of `Command.List` from `cmdk`.
+Takes `className`, `ref` (`Ref<HTMLDivElement>`) and the other props of `Command.List` from `cmdk`.
 
 ### CommandPalette.Group
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | – | |
 | `heading` | `React.ReactNode` | – | |
-| `ref` | `Ref<HTMLDivElement>` | – | |
 
-Also takes the other props of `Command.Group` from `cmdk`.
+Also takes `className`, `ref` (`Ref<HTMLDivElement>`) and the other props of `Command.Group` from `cmdk`.
 
 ### CommandPalette.Item
 
@@ -102,45 +91,32 @@ Also takes the other props of `Command.Group` from `cmdk`.
 | `description` | `ReactNode` | – | Second line under the label: what the command does, or why it is disabled. The item stays one line without it. The option stays named by its label alone, and the description is linked with `aria-describedby`. |
 | `meta` | `ReactNode` | – | Trailing text before the shortcut: a path, a count, a type. |
 | `children` | `ReactNode` | **required** | The label, cut to one line. |
-| `className` | `string` | – | |
-| `ref` | `Ref<HTMLDivElement>` | – | |
 
-Also takes the other props of `Command.Item` from `cmdk`.
+Also takes `className`, `ref` (`Ref<HTMLDivElement>`) and the other props of `Command.Item` from `cmdk`.
 
 ### CommandPalette.Separator
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | – | |
-| `ref` | `Ref<HTMLDivElement>` | – | |
 | `alwaysRender` | `boolean` | – | |
 
-Also takes the other props of `Command.Separator` from `cmdk`, except `asChild`.
+Also takes `className`, `ref` (`Ref<HTMLDivElement>`) and the other props of `Command.Separator` from `cmdk`, except `asChild`.
 
 ### CommandPalette.Empty
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `className` | `string` | – | |
-| `ref` | `Ref<HTMLDivElement>` | – | |
-
-Also takes the other props of `Command.Empty` from `cmdk`.
+Takes `className`, `ref` (`Ref<HTMLDivElement>`) and the other props of `Command.Empty` from `cmdk`.
 
 ### CommandPalette.Loading
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `className` | `string` | – | |
-| `ref` | `Ref<HTMLDivElement>` | – | |
-
-Also takes the other props of `Command.Loading` from `cmdk`.
+Takes `className`, `ref` (`Ref<HTMLDivElement>`) and the other props of `Command.Loading` from `cmdk`.
 
 ### CommandPalette.Footer
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | The hints of the line under the list, such as the keys to use. The first one sits at the start, the last one at the end. |
+
+Also takes `className` (on the root element).
 
 ## CommandPaletteTrigger
 
@@ -167,10 +143,8 @@ Used in the example of [`CommandPalette`](#commandpalette).
 | `labels` | `Partial<CommandPaletteTriggerLabels>` | – | The texts it writes, over `LabelsProvider`'s `commandPaletteTrigger` and the English defaults. |
 | `shortcut` | `string \| null` | `'mod+k'` | The hotkey that opens the palette, written as `CommandPalette`'s `hotkey` (`'mod+k'`), shown as a key hint: `⌘K` on Apple platforms, `Ctrl K` elsewhere. It only labels the button: the `CommandPalette` listens for the keys, so give both the same value. `null` hides the hint (a palette with `hotkey={null}`). Default `'mod+k'`. |
 | `size` | `'sm'`, `'md'`, `'lg'` | `'md'` | Height and text size, aligned on the form fields'. Default `md`. |
-| `className` | `string` | – | |
-| `ref` | `Ref<HTMLButtonElement>` | – | |
 
-Also takes the other props of `<button>`, except `children`.
+Also takes `className`, `ref` (`Ref<HTMLButtonElement>`) and the other props of `<button>`, except `children`.
 
 Types: [`CommandPaletteTriggerLabels`](labels/overlays.md#commandpalettetriggerlabels-type).
 
@@ -313,14 +287,16 @@ Types: [`DrawerLabels`](labels/overlays.md#drawerlabels-type).
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | The content. It scrolls when it is taller than the panel leaves room for. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ### Drawer.Footer
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | The actions, at the end of the line, under a body that scrolls without them. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ## Dropdown
 
@@ -360,11 +336,12 @@ export function SortMenu() {
 | `placeholder` | `string` | `label`\* | What the trigger says while nothing is selected. Default `label`, else `labels.placeholder`. |
 | `align` | `'start'`, `'end'` | `'start'` | Edge of the trigger the menu lines up with: where the text starts or ends. Default `start`. |
 | `disabled` | `boolean` | `false` | Dims the trigger: the menu can't be opened from it. |
-| `className` | `string` | – | Classes added to the root element. |
 | `open` | `boolean` | – | Open state of the menu, when controlled. |
 | `defaultOpen` | `boolean` | `false` | Initial open state, when uncontrolled. Default `false`. |
 | `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
 | `labels` | `Partial<DropdownLabels>` | – | The texts it writes, over `LabelsProvider`'s `dropdown` and the English defaults. |
+
+Also takes `className` (on the root element).
 
 Types: [`DropdownItem`](#dropdownitem-type), [`DropdownLabels`](labels/overlays.md#dropdownlabels-type), [`DropdownOption`](#dropdownoption-type), [`DropdownDivider`](#dropdowndivider-type).
 
@@ -437,8 +414,9 @@ Types: [`HelpOverlayLabels`](labels/overlays.md#helpoverlaylabels-type).
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `title` | `ReactNode` | **required** | What the shortcuts under it are about: "Navigation", "Editing". |
-| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | The `HelpOverlay.Shortcut`s of the section, one per line. |
+
+Also takes `className` (on the root element).
 
 ### HelpOverlay.Shortcut
 
@@ -446,7 +424,8 @@ Types: [`HelpOverlayLabels`](labels/overlays.md#helpoverlaylabels-type).
 | --- | --- | --- | --- |
 | `keys` | `string \| readonly string[]` | **required** | Either a single combo (`'mod+k'`) or a sequence of combos to press in order (`['g', 'h']`), the syntax `useShortcut` takes. For chord display, separate parts with `+` inside each string. A key is drawn as it is written: a lone letter keeps its case (`'s'` shows "s", write `'S'` for a capital), a letter after a modifier is a capital (`'shift+s'` shows "⇧ S"). |
 | `description` | `ReactNode` | **required** | What the shortcut does, at the start of the line; the keys are at its end. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ## Menu
 
@@ -506,13 +485,10 @@ export function HostMenu({ run }: { run?: (action: string) => void }) {
 | `icon` | `ElementType` | – | Icon of a drawn trigger. |
 | `iconPosition` | `'start'`, `'end'` | `'start'` | `start` leads the label, `end` follows it. Default `start`. |
 | `chevron` | `boolean` | `true`\* | A chevron after the text, turned while the menu is open. Default `true` on a drawn trigger with text, `false` on an icon-only shape (`circle`, `square`). Ignored when `unstyled`. With `shape="circle"` or `"square"` the box has a fixed width, so a chevron does not fit: it is meant for text triggers. |
-| `ref` | `Ref<HTMLButtonElement>` | – | |
-| `className` | `string` | – | |
-| `children` | `ReactNode` | – | |
 | `onKeyDown` | `KeyboardEventHandler<HTMLButtonElement>` | – | |
 | `onClick` | `MouseEventHandler<HTMLButtonElement>` | – | |
 
-Also takes the other props of `<button>`.
+Also takes `ref` (`Ref<HTMLButtonElement>`), `className`, `children` and the other props of `<button>`.
 
 ### Menu.Content
 
@@ -529,8 +505,9 @@ Also takes the other props of `<button>`.
 | --- | --- | --- | --- |
 | `label` | `string` | – | Heading of the group. The group is named by it. |
 | `icon` | `ComponentType<{ className?: string; }>` | – | An icon drawn before the heading, in its colour. Decoration: the group stays named by `label`. |
-| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | The items of the group. |
+
+Also takes `className` (on the root element).
 
 ### Menu.Item
 
@@ -547,12 +524,10 @@ Also takes the other props of `<button>`.
 | `target` | `string` | – | With `href`: where the link opens (`_blank`…). |
 | `onSelect` | `() => void` | – | Runs when the item is chosen, by click, Enter or Space. |
 | `closeOnSelect` | `boolean` | `true` | Closes the menu once the item is chosen. Default true. |
-| `className` | `string` | – | |
 | `onClick` | `MouseEventHandler<HTMLButtonElement>` | – | |
-| `ref` | `Ref<HTMLButtonElement>` | – | |
 | `disabled` | `boolean` | – | |
 
-Also takes the other props of `<button>`, except `type`.
+Also takes `className`, `ref` (`Ref<HTMLButtonElement>`) and the other props of `<button>`, except `type`.
 
 ### Menu.CheckboxItem
 
@@ -563,12 +538,10 @@ Also takes the other props of `<button>`, except `type`.
 | `defaultChecked` | `boolean` | `false` | Whether the item is on at first, when uncontrolled. |
 | `onCheckedChange` | `(checked: boolean) => void` | – | Called with the state to move to, on click, Enter or Space. |
 | `closeOnSelect` | `boolean` | `false` | Closes the menu once the item is toggled. Default false: a list of options stays open. |
-| `className` | `string` | – | |
 | `onClick` | `MouseEventHandler<HTMLButtonElement>` | – | |
-| `ref` | `Ref<HTMLButtonElement>` | – | |
 | `disabled` | `boolean` | – | |
 
-Also takes the other props of `<button>`, except `onSelect`, `type` and `role`.
+Also takes `className`, `ref` (`Ref<HTMLButtonElement>`) and the other props of `<button>`, except `onSelect`, `type` and `role`.
 
 ### Menu.RadioItem
 
@@ -578,12 +551,10 @@ Also takes the other props of `<button>`, except `onSelect`, `type` and `role`.
 | `checked` | `boolean` | **required** | Whether this is the picked item of its group. The host owns it: the item never flips itself. |
 | `onSelect` | `() => void` | – | Runs when the item is chosen, by click, Enter or Space (also when it is already checked). |
 | `closeOnSelect` | `boolean` | `true` | Closes the menu once the item is chosen. Default true: picking an option is a choice made. |
-| `className` | `string` | – | |
 | `onClick` | `MouseEventHandler<HTMLButtonElement>` | – | |
-| `ref` | `Ref<HTMLButtonElement>` | – | |
 | `disabled` | `boolean` | – | |
 
-Also takes the other props of `<button>`, except `type` and `role`.
+Also takes `className`, `ref` (`Ref<HTMLButtonElement>`) and the other props of `<button>`, except `type` and `role`.
 
 ### Menu.Separator
 
@@ -667,15 +638,17 @@ Types: [`ModalLabels`](labels/overlays.md#modallabels-type).
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `ariaLabel` | `string` | – | The name a screen reader gives the body while it scrolls and is a Tab stop. Without it, the body takes the name of the dialog: the `ariaLabel` of `Modal`, or the title of `Modal.Header`. Give it in a dialog that has neither, or to tell two bodies of one dialog apart. |
-| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | The content. It scrolls in a dialog taller than the screen. |
+
+Also takes `className` (on the root element).
 
 ### Modal.Footer
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | The actions, at the end of the line, under a body that scrolls without them. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ### Modal.Alert
 
@@ -762,10 +735,8 @@ Types: [`NotificationsPanelLabels`](labels/overlays.md#notificationspanellabels-
 | `count` | `number` | `0` | Number to show in the badge. 0 hides the badge. Values > 9999 render as "9999+". Up to two characters the badge sits in the corner of the bell; from three it sits beside it, and the button is wider. |
 | `muted` | `boolean` | `false` | When true, shows the BellOff icon and dims the badge ping animation. |
 | `ping` | `boolean` | – | When true, shows the ping animation around the badge. Default: count > 0 && !muted. |
-| `className` | `string` | – | |
-| `ref` | `Ref<HTMLButtonElement>` | – | |
 
-Also takes the other props of `<button>`, except `onClick` and `children`.
+Also takes `className`, `ref` (`Ref<HTMLButtonElement>`) and the other props of `<button>`, except `onClick` and `children`.
 
 ### NotificationsPanel.Content
 
@@ -782,7 +753,8 @@ Also takes the other props of `<button>`, except `onClick` and `children`.
 | `title` | `string` | **required** | The heading of the panel. |
 | `onMarkAllRead` | `() => void` | – | Shows a "Mark all as read" button in the header, which calls this. The button is not rendered without it, and the panel stays open: the host clears its `unread` items. |
 | `children` | `ReactNode` | – | Slot at the end of the line — pills, action buttons, etc. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ### NotificationsPanel.Counters
 
@@ -798,18 +770,17 @@ Also takes the other props of `<button>`, except `onClick` and `children`.
 | --- | --- | --- | --- |
 | `icon` | `ComponentType<{ className?: string; }>` | **required** | The icon. The button shows nothing else: name it with `aria-label`. |
 | `active` | `boolean` | `false`\* | Fills the button in gray, for a setting that is on, such as a muted panel. It is only a look: pass `aria-pressed` too. Default `false`. |
-| `ref` | `Ref<HTMLButtonElement>` | – | |
-| `className` | `string` | – | |
 
-Also takes the other props of `<button>`.
+Also takes `ref` (`Ref<HTMLButtonElement>`), `className` and the other props of `<button>`.
 
 ### NotificationsPanel.List
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `maxHeight` | `string` | `'max-h-96'` | Optional max height. Default `max-h-96`. |
-| `className` | `string` | – | Classes added to the root element. |
 | `children` | `ReactNode` | **required** | The `NotificationsPanel.Item`s, with a line between them. |
+
+Also takes `className` (on the root element).
 
 ### NotificationsPanel.Item
 
@@ -845,10 +816,9 @@ Also takes the other props of `<button>`.
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | The text of the button, which takes the width of the panel. |
 | `closeOnClick` | `boolean` | `true` | When true, the panel auto-closes after the footer is clicked. Default true. |
-| `className` | `string` | – | |
 | `onClick` | `MouseEventHandler<HTMLButtonElement>` | – | |
 
-Also takes the other props of `<button>`.
+Also takes `className` and the other props of `<button>`.
 
 ## Popover
 
@@ -884,12 +854,9 @@ export function ViewOptions() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `ref` | `Ref<HTMLButtonElement>` | – | |
-| `className` | `string` | – | |
-| `children` | `ReactNode` | – | |
 | `onClick` | `MouseEventHandler<HTMLButtonElement>` | – | |
 
-Also takes the other props of `<button>`.
+Also takes `ref` (`Ref<HTMLButtonElement>`), `className`, `children` and the other props of `<button>`.
 
 ### Popover.Content
 
@@ -959,9 +926,8 @@ Types: [`UserMenuLabels`](labels/overlays.md#usermenulabels-type).
 | `name` | `string` | **required** | Display name shown next to the avatar. Also used for initials fallback. |
 | `avatarSrc` | `string` | – | Avatar image URL. Falls back to initials of `name`. |
 | `hideName` | `boolean` | `false` | Hide the textual name (icon-only trigger). Useful on small viewports. |
-| `className` | `string` | – | |
 
-Also takes the other props of `<button>`, except `onClick` and `children`.
+Also takes `className` and the other props of `<button>`, except `onClick` and `children`.
 
 ### UserMenu.Content
 
@@ -979,7 +945,8 @@ Also takes the other props of `<button>`, except `onClick` and `children`.
 | `email` | `string` | – | The line under the name. None when omitted. |
 | `avatarSrc` | `string` | – | URL of the picture. The initials of `name` take its place when it is omitted or fails to load. |
 | `badge` | `ReactNode` | – | Shown after the name on the same line, for what the user is here: a `Badge` with their role or plan. The name gives way to it (it truncates), the badge never shrinks. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ### UserMenu.Items
 

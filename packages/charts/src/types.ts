@@ -12,10 +12,8 @@ export type ChartSize = {
 /** Props of the charts that wait for their data. */
 export type ChartLoadingProps = {
   /**
-   * Draws a skeleton of the chart's height in place of the chart, while the data
-   * is on its way: a busy group named by `ariaLabel` and the word "loading",
-   * still under `prefers-reduced-motion`. It wins over the empty message and over any
-   * data given. Default off.
+   * The data is on its way: a skeleton of the chart's height takes its place, and that of the empty
+   * message. Default off.
    */
   loading?: boolean;
 };
@@ -63,16 +61,13 @@ export type ChartReferenceBand = {
 /** Props of the charts that can draw lines and bands at values of their value axis. */
 export type ChartReferenceProps = {
   /**
-   * Lines across the plot at a value of the value axis: the vertical axis,
-   * or the horizontal one on a chart of horizontal bars. A line outside the
-   * data makes the axis reach it. On `MixedChart` they read the left axis (the
-   * right one when no series is on the left). Drawn above the series.
+   * Lines across the plot at a value of the value axis, above the series. The axis reaches a line
+   * outside the data. On `MixedChart` they read the left axis, or the right one when no series is
+   * on the left.
    */
   referenceLines?: ChartReferenceLine[];
   /**
-   * List the reference lines in the tooltip, under the values of the point: the name of each, its
-   * color and its value, written like the other values of the tooltip that are on its axis.
-   * Default off.
+   * List the reference lines in the tooltip, under the values of the point. Default off.
    */
   referenceLinesInTooltip?: boolean;
   /** Bands across the plot between two values of the value axis, behind the series. Same axis rules as `referenceLines`. */
@@ -85,9 +80,8 @@ export type ChartLegendPosition = 'top' | 'right' | 'bottom' | 'left';
 export type ChartLegendProps = {
   /**
    * The side of the plot the legend sits on. Default `top` (`bottom` on
-   * `DonutChart`, `right` on `SunburstChart`). The legend is a row on `top` and
-   * `bottom` and a column on `left` and `right`, and takes its room from the plot (`heightOf` says
-   * otherwise for `top` and `bottom`).
+   * `DonutChart`, `right` on `SunburstChart`): a row on `top` and `bottom`, a column on `left` and
+   * `right`.
    */
   legendPosition?: ChartLegendPosition;
 };
@@ -95,11 +89,9 @@ export type ChartLegendProps = {
 /** Props of the charts whose legend grows with its series. */
 export type ChartHeightProps = {
   /**
-   * What `height` measures. `chart` (default) is all of it: a legend on `top` or `bottom` that takes
-   * one more line takes it from the plot. `plot` is the plot with its axes: the chart is higher than
-   * `height` by what the legend takes, and the plot stays the same in a narrow card or with more
-   * series. `height` is then a length, not a percentage. No effect with the legend on `left` or
-   * `right`, or without one.
+   * What `height` measures. `chart` (default) is all of it, so a legend on two lines shrinks the
+   * plot. `plot` is the plot with its axes: a legend on `top` or `bottom` adds to `height`, which is
+   * then a length, not a percentage.
    */
   heightOf?: 'chart' | 'plot';
 };
@@ -123,14 +115,9 @@ export type ChartProps = ChartSize & {
    */
   ariaLabel?: string;
   /**
-   * [Recharts](https://recharts.github.io/) elements drawn inside the chart,
-   * after the ones the wrapper builds: a `ReferenceLine` for a threshold, a
-   * `ReferenceArea`, a `Brush`, an extra axis. They read the chart's data and
-   * axes, so a reference line takes a `y` in the units of the series.
-   *
-   * Add `recharts` at the version this package depends on (`3.11.3`): two
-   * copies of it do not share a chart's context. Colors take CSS variables
-   * (`stroke="var(--color-status-warn)"`), which follow the theme.
+   * Recharts elements drawn inside the chart, over what it builds: a `ReferenceLine`, a `Brush`, an
+   * extra axis, in the units of the series. Add `recharts` at the version this package depends on
+   * (`3.11.3`): two copies do not share a chart's context.
    */
   children?: ReactNode;
 };

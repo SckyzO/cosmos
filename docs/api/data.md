@@ -37,20 +37,12 @@ export const Faq = () => (
 | `appearance` | `'bordered'`, `'seamless'` | `'bordered'` | Visual variant. `bordered` (default) wraps each item in a border; `seamless` strips borders for a tighter look. |
 | `size` | `'sm'`, `'md'` | `'sm'` | Row size. `sm` (default) is the compact list, `md` gives larger text and more padding. |
 | `accentOpen` | `boolean` | `false` | Accent the open item: its title, icon and chevron take the accent color, so the open row reads at a glance. It sits on the list, not on each item, so a list reads in one style. Default `false`. |
-| `className` | `string` | – | |
-| `children` | `ReactNode` | – | |
-| `ref` | `Ref<HTMLDivElement>` | – | |
 
-Also takes the other props of `Accordion.Root` from `@radix-ui/react-accordion`.
+Also takes `className`, `children`, `ref` (`Ref<HTMLDivElement>`) and the other props of `Accordion.Root` from `@radix-ui/react-accordion`.
 
 ### Accordion.Item
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `className` | `string` | – | |
-| `ref` | `Ref<HTMLDivElement>` | – | |
-
-Also takes the other props of `Accordion.Item` from `@radix-ui/react-accordion`.
+Takes `className`, `ref` (`Ref<HTMLDivElement>`) and the other props of `Accordion.Item` from `@radix-ui/react-accordion`.
 
 ### Accordion.Trigger
 
@@ -59,20 +51,12 @@ Also takes the other props of `Accordion.Item` from `@radix-ui/react-accordion`.
 | `children` | `ReactNode` | **required** | The title of the item. |
 | `hideChevron` | `boolean` | `false` | Hide the chevron indicator. Default `false`. |
 | `icon` | `ElementType` | – | Icon drawn before the title, any component taking `className` (a lucide icon). 16px, in the muted gray. The item's content lines up under the title on its own. Default none. |
-| `className` | `string` | – | |
-| `ref` | `Ref<HTMLButtonElement>` | – | |
 
-Also takes the other props of `Accordion.Trigger` from `@radix-ui/react-accordion`.
+Also takes `className`, `ref` (`Ref<HTMLButtonElement>`) and the other props of `Accordion.Trigger` from `@radix-ui/react-accordion`.
 
 ### Accordion.Content
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `className` | `string` | – | |
-| `children` | `ReactNode` | – | |
-| `ref` | `Ref<HTMLDivElement>` | – | |
-
-Also takes the other props of `Accordion.Content` from `@radix-ui/react-accordion`.
+Takes `className`, `children`, `ref` (`Ref<HTMLDivElement>`) and the other props of `Accordion.Content` from `@radix-ui/react-accordion`.
 
 ## Amount
 
@@ -115,9 +99,8 @@ export const Balance = () => (
 | `signDisplay` | `'auto'`, `'always'`, `'exceptZero'`, `'negative'`, `'never'` | `'negative'`\* | Which amounts get a sign. Default `negative`: a minus in front of a loss, nothing in front of a gain or of zero (no `-$0.00`). See `formatMoney`. |
 | `trailingZeroDisplay` | `'auto'`, `'stripIfInteger'` | `'auto'`\* | `stripIfInteger` writes a whole amount with no decimals (`$24`) and keeps them on the others (`$24.50`). Default `auto`: every decimal of the currency. See `formatMoney`. |
 | `format` | `(value: number) => string` | – | Writes the value yourself, in place of `currency`, `locale`, `signDisplay` and the rest. |
-| `className` | `string` | – | |
 
-Also takes the other props of `<bdi>`, except `children`.
+Also takes `className` and the other props of `<bdi>`, except `children`.
 
 ## AuditDiff
 
@@ -154,12 +137,10 @@ export const HostChange = () => (
 | `variant` | `'table'`, `'inline'` | `'table'` | `table` (default): Field, Before and After columns, below `sm` each change stacked as a block. `inline`: one line per field ("Role: Viewer → Admin"), for an entry of a feed or a timeline. |
 | `formatValue` | `(value: unknown, change: AuditChange, side: 'before' \| 'after') => ReactNode` | – | Writes a value in place of the default text (strings as they are, numbers and booleans with `String`, objects and arrays as compact JSON). The word diff of a long text is skipped for a value this renders. Not called for an absent value, which shows "—". |
 | `labels` | `Partial<AuditDiffLabels>` | – | The texts it writes, over `LabelsProvider`'s `auditDiff` and the English defaults. |
-| `className` | `string` | – | |
 | `aria-label` | `string` | – | |
 | `aria-labelledby` | `string` | – | |
-| `ref` | `Ref<HTMLDivElement>` | – | |
 
-Also takes the other props of `<div>`, except `children`.
+Also takes `className`, `ref` (`Ref<HTMLDivElement>`) and the other props of `<div>`, except `children`.
 
 Types: [`AuditChange`](#auditchange-type), [`AuditDiffLabels`](labels/data.md#auditdifflabels-type).
 
@@ -213,7 +194,8 @@ export const DiskByProject = () => (
 | `loading` | `boolean` | `false` | Shows skeleton rows and sets `aria-busy`. As many rows as `items`, so the list keeps its height; five when there are none yet. |
 | `labels` | `Partial<BarListLabels>` | – | The texts it writes, over `LabelsProvider`'s `barList` and the English defaults. |
 | `aria-label` | `string` | – | Names the list for assistive technology ("Top pages"). |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`BarListItem`](#barlistitem-type), [`BarListLabels`](labels/data.md#barlistlabels-type).
 
@@ -260,7 +242,8 @@ Used in the example of [`DateTime`](#datetime).
 | `showDate` | `boolean` | `false` | Shows the date under the time (before it, in `inline`). Default `false`. |
 | `label` | `ReactNode` | – | Names the zone ("Tokyo"), above the time (before it, in `inline`). |
 | `now` | `Date \| number` | – | Freezes the clock at this moment, and sets no timer. For stories and tests; leave it unset in an app. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 ## Countdown
 
@@ -309,7 +292,8 @@ export function MaintenanceCountdown() {
 | `completedLabel` | `ReactNode` | `labels.completed`\* | `inline`, `card` and `display`: the text once the count has reached zero, in place of `label`. Default `labels.completed`, `Ended`. |
 | `aria-label` | `string` | – | Names the timer. `compact`, `card` and `display` default to the full count ("2 days 4 hours…"), read from `labels`. |
 | `now` | `Date \| number` | – | Freezes the countdown at this moment, and sets no timer. For stories and tests; leave it unset in an app. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`DateTimeValue`](#datetimevalue-type), [`CountdownUnit`](#countdownunit-type), [`CountdownLabels`](labels/data.md#countdownlabels-type).
 
@@ -519,7 +503,8 @@ export function WebhookIntegration() {
 | `onSecondary` | `() => void` | – | Called by the secondary button, which `secondaryLabel` adds. |
 | `loading` | `boolean` | `false` | Shows a spinner in the primary button and disables both buttons. |
 | `labels` | `Partial<IntegrationCardLabels>` | – | The texts it writes (the status badge), over `LabelsProvider`'s `integrationCard` and English. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`IntegrationCardLabels`](labels/data.md#integrationcardlabels-type).
 
@@ -582,8 +567,9 @@ export function Incidents({ save }: { save?: (move: KanbanMove) => void }) {
 | `loading` | `boolean` | `false` | Shows skeleton columns, as many as `value` has (three when it has none), and sets `aria-busy`. |
 | `ariaLabel` | `string` | `labels.board`\* | Names the board for assistive technology. Default `labels.board`, `Kanban board`. |
 | `labels` | `Partial<KanbanBoardLabels>` | – | The texts it writes (the names of the grip and the menu of a card, what a screen reader is told while a card moves, the empty column and the add button), over `LabelsProvider`'s `kanbanBoard` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLDivElement>` | – | Ref of the board's root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`KanbanColumn`](#kanbancolumn-type), [`KanbanMove`](#kanbanmove-type), [`KanbanCard`](#kanbancard-type), [`KanbanBoardLabels`](labels/data.md#kanbanboardlabels-type).
 
@@ -741,10 +727,8 @@ export function DashboardPage() {
 | `children` | `ReactNode` | **required** | The cards: one cell each. See the component's note on what counts as a card. |
 | `minCardWidth` | `'10rem'`, `'11rem'`, `'12rem'`, `'13rem'`, `'14rem'`, `'8rem'`, `'9rem'` | `'14rem'` | The narrowest a card gets, in whole rem from `8rem` to `14rem` (default). The grid takes one column more each time its width holds one more card and its 1rem gap: with `10rem`, two columns from 22rem, three from 33rem, four from 44rem. For small cards (a state, a short figure) that should stay on one row in a narrow column; the card's own content has to fit. |
 | `maxColumns` | `1`, `2`, `3`, `4`, `5`, `6` | `6` | The most cards a row holds, from 1 to 6 (default). The width still decides under it, and the rows stay full: five cards with `maxColumns={3}` make a row of three and a row of two. |
-| `ref` | `Ref<HTMLDivElement>` | – | |
-| `className` | `string` | – | |
 
-Also takes the other props of `<div>`.
+Also takes `ref` (`Ref<HTMLDivElement>`), `className` and the other props of `<div>`.
 
 ## MiniCalendar
 
@@ -781,7 +765,8 @@ export function Maintenance() {
 | `eventDays` | `Set<string>` | – | Set of ISO date strings (YYYY-MM-DD) marking days with events. |
 | `locale` | `string` | – | BCP 47 language tag (`'fr-FR'`) for the weekday names, the month title and the accessible name of each day. Defaults to `LabelsProvider`'s `locale`, else the browser's. The grid itself stays Gregorian, weeks starting on Monday, whatever the locale. The button names (Previous month, Next month) are `labels`. An invalid tag throws a `RangeError`. |
 | `labels` | `Partial<MiniCalendarLabels>` | – | The texts it writes, over `LabelsProvider`'s `miniCalendar` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`MiniCalendarLabels`](labels/data.md#minicalendarlabels-type).
 
@@ -829,7 +814,6 @@ export function JobStages() {
 | `defaultSelectedId` | `string` | – | The picked stage, when uncontrolled. None is picked when omitted. |
 | `aria-label` | `string` | – | Names the list, or the group of stages when they can be picked. |
 | `labels` | `Partial<PipelineStagesLabels>` | – | The texts it writes, over `LabelsProvider`'s `pipelineStages` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
 | `ref` | `Ref<HTMLElement>` | – | Ref to the root: an `ol`, or a `div` when the stages can be picked. |
 
 These sets of props exclude each other.
@@ -849,6 +833,8 @@ With `clearable` set to `true`:
 | `clearable` | `true` | **required** | Picking the picked stage again clears the pick, so the strip can go back to "every stage" without a control of the host's. The stages are then toggle buttons (`aria-pressed`) in a group, at most one pressed, each a tab stop, instead of radios. Makes the stages pickable. |
 | `selectedId` | `string \| null` | – | The picked stage, when controlled; `null` when none is. |
 | `onSelectedChange` | `(id: string \| null) => void` | – | Called with the id of the stage the user picks, or `null` when the pick is cleared. |
+
+Also takes `className` (on the root element).
 
 Types: [`PipelineStage`](#pipelinestage-type), [`PipelineStagesLabels`](labels/data.md#pipelinestageslabels-type).
 
@@ -926,10 +912,8 @@ export const Plans = ({ choose }: { choose?: (plan: string) => void }) => (
 | `children` | `ReactNode` | – | Under the feature list, or in its place when there is none: a link, a note. |
 | `headingLevel` | `2`, `3`, `4`, `5`, `6` | `3` | Level of the name's heading. Default `3`. |
 | `labels` | `Partial<PlanCardLabels>` | – | The texts it writes, over `LabelsProvider`'s `planCard` and the English defaults. |
-| `className` | `string` | – | |
-| `ref` | `Ref<HTMLElement>` | – | |
 
-Also takes the other props of `<article>`.
+Also takes `className`, `ref` (`Ref<HTMLElement>`) and the other props of `<article>`.
 
 Types: [`PlanFeature`](#planfeature-type), [`PlanCardLabels`](labels/data.md#plancardlabels-type).
 
@@ -1019,7 +1003,8 @@ export const IncidentHistory = () => (
 | --- | --- | --- | --- |
 | `items` | `TimelineItem[]` | **required** | The entries, in the order shown. |
 | `variant` | `'dot'`, `'avatar'`, `'stepper'`, `'card'`, `'alternating'` | `'dot'` | How an entry is drawn: `dot`, `avatar`, `stepper` (a 40px icon circle), `card` (no line) or `alternating` (cards on both sides of a centered line). |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`TimelineItem`](#timelineitem-type).
 
@@ -1075,10 +1060,8 @@ export const InvoiceTotals = () => (
 | `locale` | `string` | – | BCP 47 locale of every amount. Default `LabelsProvider`'s `locale`, else the user's. Pass it when the page is in one. |
 | `signDisplay` | `'auto'`, `'always'`, `'exceptZero'`, `'negative'`, `'never'` | `'negative'`\* | Which amounts get a sign. Default `negative`: a minus in front of a discount, nothing in front of a subtotal or of zero. See `formatMoney`. |
 | `children` | `ReactNode` | **required** | `Totals.Row`, `Totals.Total` and `Totals.Note`, in the order they show. |
-| `className` | `string` | – | |
-| `ref` | `Ref<HTMLUListElement>` | – | |
 
-Also takes the other props of `<ul>`.
+Also takes `className`, `ref` (`Ref<HTMLUListElement>`) and the other props of `<ul>`.
 
 ### Totals.Row
 
@@ -1087,10 +1070,8 @@ Also takes the other props of `<ul>`.
 | `value` | `number` | – | The amount, in units (`24.5`, not 2450 cents), written with the block's currency and locale. |
 | `label` | `ReactNode` | **required** | What the figure is: "Subtotal", "Shipping", "VAT (20%)". Wraps when the row is narrow. |
 | `children` | `ReactNode` | – | The value as text or a node ("Free", "Calculated at the next step"), in place of `value`. A text sits in a `<bdi>`, so it keeps its order in a right-to-left page. A row with neither shows no value. |
-| `className` | `string` | – | |
-| `ref` | `Ref<HTMLLIElement>` | – | |
 
-Also takes the other props of `<li>`.
+Also takes `className`, `ref` (`Ref<HTMLLIElement>`) and the other props of `<li>`.
 
 ### Totals.Total
 
@@ -1099,20 +1080,16 @@ Also takes the other props of `<li>`.
 | `value` | `number` | – | The amount, in units (`24.5`, not 2450 cents), written with the block's currency and locale. |
 | `label` | `ReactNode` | **required** | What the figure is: "Subtotal", "Shipping", "VAT (20%)". Wraps when the row is narrow. |
 | `children` | `ReactNode` | – | The value as text or a node ("Free", "Calculated at the next step"), in place of `value`. A text sits in a `<bdi>`, so it keeps its order in a right-to-left page. A row with neither shows no value. |
-| `className` | `string` | – | |
-| `ref` | `Ref<HTMLLIElement>` | – | |
 
-Also takes the other props of `<li>`.
+Also takes `className`, `ref` (`Ref<HTMLLIElement>`) and the other props of `<li>`.
 
 ### Totals.Note
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | **required** | The text under the rows: "Tax included", "Shipping calculated at checkout". |
-| `ref` | `Ref<HTMLLIElement>` | – | |
-| `className` | `string` | – | |
 
-Also takes the other props of `<li>`.
+Also takes `ref` (`Ref<HTMLLIElement>`), `className` and the other props of `<li>`.
 
 ## TrendDelta
 
@@ -1150,6 +1127,7 @@ export const WeekChanges = () => (
 | `label` | `ReactNode` | – | What the change is measured against, as muted text after the pill: "vs last month". |
 | `size` | `'sm'`, `'md'` | `'md'` | `sm` is 11px text, for a table or a list, `md` 12px. |
 | `labels` | `Partial<TrendDeltaLabels>` | – | The texts it writes, over `LabelsProvider`'s `trendDelta` and the English defaults. |
-| `className` | `string` | – | Classes added to the root element. |
+
+Also takes `className` (on the root element).
 
 Types: [`TrendDeltaLabels`](labels/data.md#trenddeltalabels-type).
