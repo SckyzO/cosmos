@@ -586,7 +586,7 @@ Also takes `className`, `ref` (`Ref<HTMLLIElement>`) and the other props of `<li
 | `trailing` | `ReactNode` | – | Trailing slot rendered after `meta` (icon, actions menu, badge…). |
 | `href` | `string` | – | If set, the entire row becomes a navigable link via a full-row overlay. `trailing` is lifted above the overlay so its actions stay clickable; give any other interactive element (in `subtitle`, `details` or `meta`) `position: relative`. |
 | `target` | `string` | – | With `href`: where the link opens. `_blank` adds `rel="noopener noreferrer"`, and the link stays a plain `<a>` under a `LinkProvider`. |
-| `onClick` | `MouseEventHandler<HTMLElement>` | – | Makes the title a button, with the same full-row overlay as `href`, or runs on the link when `href` is set too. It is the title's handler, not the `<li>`'s: it no longer fires from a click on a control or on a part of the row that is not the title. |
+| `onClick` | `MouseEventHandler<HTMLElement>` | – | Makes the title a button, with the same full-row overlay as `href`, or runs on the link when `href` is set too. A click anywhere on the row reaches it, except on a control: the checkbox, the star, the actions and what `trailing` holds. |
 | `chevron` | `boolean` | – | When `href` is set, also append a chevron-right icon to indicate navigation. |
 | `rank` | `ReactNode` | – | Position in a "top N" list, shown before the avatar. |
 | `badge` | `ReactNode` | – | Inline badge rendered next to the title. |

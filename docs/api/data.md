@@ -905,7 +905,7 @@ export const Plans = ({ choose }: { choose?: (plan: string) => void }) => (
 | `period` | `ReactNode` | – | What the price covers, after it: "/ month", "per seat per year". |
 | `priceNote` | `ReactNode` | – | A line of small text under the price: "Billed $228 yearly", "Save 20%". The card keeps room for one line, so cards with and without a note keep their actions level. |
 | `highlighted` | `boolean` | `false` | The plan to look at first: an accent outline and a shadow. Pair it with `highlightLabel` ("Most popular"). |
-| `highlightLabel` | `ReactNode` | – | The text of the label set in the corner of a `highlighted` card, a `Ribbon` pill. Keep it short: the name wraps under it, but a long label runs over the name. |
+| `highlightLabel` | `ReactNode` | – | The text of the label set in the corner of a `highlighted` card, a `Ribbon` pill. Keep it short: the name wraps before it, but a long label runs over the name. |
 | `current` | `boolean` | `false` | The plan the customer is on. The card draws its own disabled button, a `secondary` one, in place of `action`. |
 | `action` | `ReactNode` | – | The action: a `Button` of `size="lg"`, set right under the price and as wide as the card. The page decides what it does (a link to the sign-up, a button that opens a confirmation). |
 | `features` | `PlanFeature[]` | `[]` | The list under the action, in order: each is a mark and a label. |
