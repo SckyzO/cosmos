@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, within } from 'storybook/test';
-import { bothDirections, expectMirrored } from '../storybook-helpers';
+import { bothDirections, expectMirrored, directionBox, expectPlace } from '../storybook-helpers';
 import { ActionPanel } from './ActionPanel';
 import { Button } from '../ui/Button';
 import { Toggle } from './Toggle';
@@ -156,5 +156,79 @@ export const ActionAtTheEndInRightToLeft: Story = {
       within(box).getByRole('button', { name: 'Change plan' })
     );
     expectMirrored(canvasElement, (box) => within(box).getByRole('heading'));
+  },
+};
+
+// ── Narrow boxes in a wide window ───────────────────────────────────────────
+
+const laptop = { viewport: { value: 'laptop', isRotated: false } } as const;
+
+const STEPS = 'Run every remaining step of this host';
+
+/** `inline` follows the width of the panel: the action goes under the text when the two do not fit. */
+export const NarrowPanelsChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: laptop,
+  render: () =>
+    bothDirections(() => (
+      <div className="grid gap-4">
+        {[320, 515, 900].map((width) => (
+          <div key={width} data-width={width} style={{ width }}>
+            <ActionPanel
+              layout="inline"
+              title="Back to production"
+              description="Takes the host out of maintenance and back in the scheduler."
+              action={
+                <Button variant="secondary" size="sm" className="w-82.5 max-w-full">
+                  {STEPS}
+                </Button>
+              }
+            />
+          </div>
+        ))}
+      </div>
+    )),
+  play: async ({ canvasElement }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      for (const width of [320, 515, 900]) {
+        const box = directionBox(canvasElement, dir).querySelector(`[data-width="${width}"]`)!;
+        const scope = within(box as HTMLElement);
+        expectPlace(
+          width === 900 ? 'beside' : 'under',
+          scope.getByRole('button', { name: STEPS }),
+          scope.getByText(/^Takes the host/),
+          box
+        );
+        const title = scope.getByRole('heading').getBoundingClientRect();
+        await expect(title.height, `${dir} ${width}`).toBeLessThan(30);
+      }
+    }
+  },
+};
+
+/** With the room for it the action keeps the title's line, and `children` take a line of their own. */
+export const ActionKeepsItsLineWithRoomChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: laptop,
+  render: () => (
+    <div style={{ width: 340 }}>
+      <ActionPanel
+        layout="inline"
+        title="Plan"
+        description="Change or cancel the plan of this workspace at any time."
+        action={<Button size="sm">Change plan</Button>}
+      >
+        <p>Renews on 1 March.</p>
+      </ActionPanel>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const title = canvas.getByRole('heading');
+    const text = canvas.getByText(/^Change or cancel/);
+    const action = canvas.getByRole('button', { name: 'Change plan' });
+    expectPlace('beside', action, text, title.parentElement!.parentElement!);
+    const more = canvas.getByText('Renews on 1 March.').getBoundingClientRect();
+    await expect(more.top).toBeGreaterThanOrEqual(text.getBoundingClientRect().bottom);
+    await expect(more.left).toBeCloseTo(title.getBoundingClientRect().left, 0);
   },
 };

@@ -34,7 +34,7 @@ export const DeleteCluster = ({ onDelete }: { onDelete?: () => void }) => (
 | `title` | `ReactNode` | **required** | Section title (rendered as `<h3>`). |
 | `description` | `ReactNode` | – | Body text shown under the title. |
 | `action` | `ReactNode` | – | Trailing action — button, link, toggle, etc. |
-| `layout` | `'stacked'`, `'inline'` | `'stacked'` | Layout. `stacked` (default): action sits below the description. `inline`: action floats at the top end. |
+| `layout` | `'stacked'`, `'inline'` | `'stacked'` | Layout. `stacked` (default): action sits below the description. `inline`: action floats at the top end, and goes under the text in a panel too narrow for the two. |
 | `well` | `boolean` | `false` | Use a tinted gray surface instead of a white card. |
 | `ref` | `Ref<HTMLDivElement>` | – | |
 | `className` | `string` | – | |
