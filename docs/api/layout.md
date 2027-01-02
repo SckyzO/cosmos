@@ -427,7 +427,7 @@ export const HostsCard = ({
 | `badge` | `ReactNode` | – | A node next to the title: a `StatusBadge`, a count. It wraps under the title when the row is too narrow. |
 | `iconPosition` | `'start'`, `'end'`, `'top'` | `'start'` | Where the icon tile sits. `start` (default) leads the title, `end` closes the title block, before the `action`, and `top` stacks it above the title. `start` and `end` follow the reading direction. |
 | `iconShape` | `'square'`, `'round'` | `'square'` | The shape of the icon tile: `square` (default, rounded corners) or `round`. |
-| `action` | `ReactNode` | – | At the end of the header: a button, a menu, a link. Below `sm` it goes under the title, except on an `xs` card, where it keeps the end of the title's line and the title wraps instead: keep it short there (a link, an icon button). It stays in every state; remove it yourself where it makes no sense (`action={empty ? undefined : …}`). |
+| `action` | `ReactNode` | – | At the end of the header: a button, a menu, a link. It goes under the title in a card too narrow for the two, and in every card below `sm`, except on an `xs` card, where it keeps the end of the title's line and the title wraps instead: keep it short there (a link, an icon button). It stays in every state; remove it yourself where it makes no sense (`action={empty ? undefined : …}`). |
 | `loading` | `boolean` | `false` | The data is on its way: a skeleton replaces the body, the card is `aria-busy` and a status line says what loads. Wins over `error` and `empty`. |
 | `error` | `boolean` | `false` | The request failed: a compact `ErrorState` replaces the body. Wins over `empty`. |
 | `errorMessage` | `string` | – | What went wrong, as the title of the error. Default 'Something went wrong.' |

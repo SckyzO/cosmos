@@ -189,8 +189,8 @@ const REVENUE = {
 };
 
 /**
- * `action` sits at the end of the header: a range menu, a "View all" link. Below `sm` it goes
- * under the title.
+ * `action` sits at the end of the header: a range menu, a "View all" link. Below `sm`, and in a
+ * card too narrow for the two, it goes under the title.
  */
 export const WithAction: Story = { args: REVENUE };
 
@@ -2157,6 +2157,190 @@ export const BadgeWrapsUnderTheTitle: Story = {
     await expect(badge.top).toBeGreaterThanOrEqual(
       within(card).getByRole('heading').getBoundingClientRect().bottom - 1
     );
+  },
+};
+
+// ── Narrow cards in a wide window ───────────────────────────────────────────
+
+const RunSteps = () => (
+  <Button variant="secondary" size="sm" className="w-82.5 max-w-full">
+    Run every remaining step of this host
+  </Button>
+);
+
+/** One card at three widths, as in a narrow column, beside an open panel and alone on its row. */
+const CARD_WIDTHS = [
+  { width: 320, host: 'c01', head: 'under' },
+  { width: 515, host: 'c02', head: 'under' },
+  { width: 900, host: 'c03', head: 'beside' },
+] as const;
+
+const StepsCards = ({ suffix = '', ...rest }: { suffix?: string } & Partial<SectionCardProps>) => (
+  <div className="grid gap-4">
+    {CARD_WIDTHS.map(({ width, host }) => (
+      <div key={host} className="max-w-full" style={{ width }}>
+        <SectionCard
+          title={`Back to production ${host}${suffix}`}
+          desc="Firing now"
+          icon={Bell}
+          badge={<StatusBadge status="INFO" label="2 of 6 steps done" />}
+          action={<RunSteps />}
+          {...rest}
+        >
+          <Words>A count, and an action at the end.</Words>
+        </SectionCard>
+      </div>
+    ))}
+  </div>
+);
+
+/**
+ * The header follows the width of the card, not the window's: the `action` goes under the title
+ * when the two do not fit side by side, here at 320 and 515px, and ends the title's row at 900px.
+ */
+export const NarrowCards: Story = {
+  args: { title: '' },
+  globals: laptop,
+  render: () => <StepsCards />,
+};
+
+const bothWays = (cards: (dir: string) => ReactNode) =>
+  (['ltr', 'rtl'] as const).map((dir) => (
+    <div key={dir} dir={dir} data-direction={dir} className="mb-4">
+      {cards(` ${dir}`)}
+    </div>
+  ));
+
+/** Where the action of a card is: under its title block, or at the end of the title's row. */
+const expectAction = async (
+  card: HTMLElement,
+  name: string,
+  place: 'under' | 'beside',
+  end = 25
+) => {
+  const surface = surfaceOf(card);
+  const title = within(card).getByRole('heading').getBoundingClientRect();
+  const button = within(card).getByRole('button', { name });
+  const action = button.getBoundingClientRect();
+  const at = card.getAttribute('aria-labelledby')!;
+  const label = `${document.getElementById(at)?.textContent}: ${place}`;
+  if (place === 'under') {
+    const description = within(card).getByText('Firing now').getBoundingClientRect();
+    await expect(action.top, label).toBeGreaterThanOrEqual(description.bottom);
+    await expect(startOffset(button, surface), label).toBeCloseTo(25, 0);
+  } else {
+    await expect(action.top, label).toBeLessThan(title.bottom);
+    await expect(startEdge(action, card), label).toBeGreaterThanOrEqual(endEdge(title, card));
+    await expect(endOffset(button, surface), label).toBeCloseTo(end, 0);
+  }
+  // Never past the card's padding, on either side.
+  await expect(startOffset(button, surface), label).toBeGreaterThanOrEqual(24);
+  await expect(endOffset(button, surface), label).toBeGreaterThanOrEqual(24);
+};
+
+/** The title takes the lines it needs and no more, and the badge stays clear of the action. */
+const expectTitleKept = async (card: HTMLElement, lines = 1) => {
+  const title = within(card).getByRole('heading');
+  const badge = within(card).getByText('2 of 6 steps done').getBoundingClientRect();
+  const action = within(card)
+    .getByRole('button', { name: /^Run every/ })
+    .getBoundingClientRect();
+  await expect(title.getBoundingClientRect().height, title.textContent!).toBeCloseTo(24 * lines, 0);
+  const apart = badge.bottom <= action.top || endEdge(badge, card) <= startEdge(action, card);
+  await expect(apart, `${title.textContent}: the badge is clear of the action`).toBe(true);
+};
+
+export const NarrowCardsChecks: Story = {
+  ...NarrowCards,
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <>
+      {bothWays((suffix) => (
+        <StepsCards suffix={suffix} />
+      ))}
+    </>
+  ),
+  play: async ({ canvas }) => {
+    for (const dir of ['ltr', 'rtl']) {
+      for (const { host, head } of CARD_WIDTHS) {
+        const card = region(canvas, `Back to production ${host} ${dir}`);
+        await expectAction(card, 'Run every remaining step of this host', head);
+        await expectTitleKept(card);
+      }
+    }
+  },
+};
+
+/** A collapsible card keeps its toggle at the end of the title's row, wherever the action goes. */
+export const NarrowCollapsibleCardsChecks: Story = {
+  ...NarrowCards,
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <>
+      {bothWays((suffix) => (
+        <StepsCards suffix={suffix} collapsible />
+      ))}
+    </>
+  ),
+  play: async ({ canvas }) => {
+    for (const dir of ['ltr', 'rtl']) {
+      for (const { width, host, head } of CARD_WIDTHS) {
+        const name = `Back to production ${host} ${dir}`;
+        const card = region(canvas, name);
+        const toggle = within(card).getByRole('button', { name: `Toggle ${name}` });
+        const title = within(card).getByRole('heading').getBoundingClientRect();
+        await expect(toggle.getBoundingClientRect().top, name).toBeLessThan(title.bottom);
+        await expect(endOffset(toggle, surfaceOf(card)), name).toBeCloseTo(25, 0);
+        // Beside the title, the action ends before the toggle and its gap of 12px.
+        const end = 25 + toggle.getBoundingClientRect().width + 12;
+        await expectAction(card, 'Run every remaining step of this host', head, end);
+        // At 320px the icon and the toggle leave less than the title's width.
+        await expectTitleKept(card, width === 320 ? 2 : 1);
+      }
+    }
+  },
+};
+
+/** With the room for it the action keeps the title's row, in a card as narrow as a grid's. */
+export const ActionKeepsItsRowWithRoomChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: laptop,
+  args: { title: '' },
+  render: () => (
+    <div className="grid gap-4">
+      {(
+        [
+          [300, { title: 'Subscribers' }],
+          [300, { title: 'Orders', desc: 'Every order of the last 30 days, refunds excluded' }],
+          // A long title wraps beside the action rather than send it under.
+          [400, { title: 'Weekly revenue of every store of the region' }],
+          [300, { title: 'Jobs running on this node', size: 'xs' }],
+          [300, { title: 'Nodes', collapsible: true }],
+          [600, { title: 'Requests per second, by region', iconPosition: 'top', icon: Cpu }],
+          [600, { title: 'Errors per second, by region', iconPosition: 'end', icon: Cpu }],
+        ] as [number, Partial<SectionCardProps> & { title: string }][]
+      ).map(([width, props]) => (
+        <div key={props.title} style={{ width }}>
+          <SectionCard action={<RangeMenu />} {...props}>
+            <Words>{width}px wide.</Words>
+          </SectionCard>
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const card of canvas.getAllByRole('region')) {
+      const title = within(card).getByRole('heading');
+      const button = within(card).getByRole('button', { name: 'Last 30 days' });
+      const label = title.textContent!;
+      await expect(button.getBoundingClientRect().top, label).toBeLessThan(
+        title.getBoundingClientRect().top + 12
+      );
+      // The two last ones have the room for their title on one line.
+      if (label.includes('per second')) {
+        await expect(title.getBoundingClientRect().height, label).toBeLessThan(30);
+      }
+    }
   },
 };
 

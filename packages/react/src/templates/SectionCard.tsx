@@ -217,6 +217,16 @@ const ACCENT_SIDE: Record<SectionCardAccentSide, string> = {
   end: 'inset-y-0 inset-e-0 w-1',
 };
 
+// ── Header ──────────────────────────────────────────────────────────────────
+
+// The title block and the action share a row that wraps, and a row wraps on the width its items ask
+// for. What the block asks for: its title on one line, 12rem of it at most, so that a long title
+// breaks beside a short action instead of sending it under. The hidden copy of the title asks for
+// that, and the real lines for no more than their longest word; they still take the whole width.
+const TITLE_ROOM =
+  'before:invisible before:block before:h-0 before:max-w-48 before:overflow-hidden before:text-base before:font-semibold before:content-[attr(data-title)]';
+const TITLE_LINE = 'w-min min-w-full';
+
 export type SectionCardProps = {
   /** On the root `<section>`, so a link or a section list can jump to the card. */
   id?: string;
@@ -257,10 +267,11 @@ export type SectionCardProps = {
   /** The shape of the icon tile: `square` (default, rounded corners) or `round`. */
   iconShape?: SectionCardIconShape;
   /**
-   * At the end of the header: a button, a menu, a link. Below `sm` it goes under the title, except
-   * on an `xs` card, where it keeps the end of the title's line and the title wraps instead: keep
-   * it short there (a link, an icon button). It stays in every state; remove it yourself where it
-   * makes no sense (`action={empty ? undefined : …}`).
+   * At the end of the header: a button, a menu, a link. It goes under the title in a card too
+   * narrow for the two, and in every card below `sm`, except on an `xs` card, where it keeps the
+   * end of the title's line and the title wraps instead: keep it short there (a link, an icon
+   * button). It stays in every state; remove it yourself where it makes no sense
+   * (`action={empty ? undefined : …}`).
    */
   action?: ReactNode;
   /**
@@ -644,83 +655,92 @@ export const SectionCard = ({
             className={clsx('absolute', ACCENT_COLOR[accent], ACCENT_SIDE[accentSide])}
           />
         )}
-        {/* Below `sm` the action goes under the title; from `sm` it ends the row. A collapsible
-            card keeps its toggle on the title's row: the action wraps under it instead. An `xs`
-            card keeps its action at the end of the title's row at every width. */}
+        {/* The action ends the title's row, and goes under the title when the card is too narrow for
+            the two; below `sm` it always does, so the cards of a phone look the same. The toggle of
+            a collapsible card stays on the title's row. An `xs` card keeps its action there too. */}
         <div
           className={clsx(
-            collapsible
-              ? ['flex items-start', compact ? 'gap-2' : 'flex-wrap gap-3 sm:flex-nowrap']
-              : compact
-                ? ['flex items-start justify-between gap-2', SIZE[size].gap]
-                : [
-                    'flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between',
-                    SIZE[size].gap,
-                  ]
+            'flex items-start',
+            compact ? 'gap-2' : 'gap-3 max-sm:flex-wrap',
+            !collapsible && SIZE[size].gap
           )}
         >
           {toggleAtStart && iconPosition === 'top' && toggle}
           <div
-            className={clsx(
-              'flex min-w-0 gap-3',
-              iconPosition === 'top' ? 'flex-col items-start' : 'items-center',
-              collapsible || compact ? 'flex-1' : iconPosition === 'end' && 'sm:flex-1'
-            )}
+            className={
+              compact
+                ? 'contents'
+                : 'flex min-w-0 flex-1 flex-wrap items-start gap-3 max-sm:contents'
+            }
           >
-            {/* Before the title, the toggle is centred on the title block as the icon is. */}
-            {toggleAtStart && iconPosition !== 'top' && toggle}
-            {iconPosition !== 'end' && iconTile}
-            <div className={clsx('min-w-0', iconPosition === 'end' && 'flex-1')}>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <Heading
-                  id={titleId}
-                  ref={titleRef}
-                  tabIndex={titleRef ? -1 : undefined}
-                  className={clsx(
-                    // A ring when a page moves the focus to it (`titleRef`).
-                    'focus-visible:focus-indicator rounded-sm text-base font-semibold',
-                    solid ? 'text-inherit' : 'text-[var(--color-text-primary)]'
-                  )}
-                >
-                  {title}
-                </Heading>
-                {badge}
-                {stale && (
-                  <span
-                    className={clsx(
-                      STALE_LABEL,
-                      solid
-                        ? clsx(SOLID_TILE[intent].bg, SOLID_TILE[intent].color)
-                        : STALE_LABEL_COLOR
-                    )}
-                  >
-                    {staleLabel ?? labels.stale}
-                  </span>
-                )}
-              </div>
-              {desc && (
-                <p
-                  className={clsx('mt-0.5 text-sm', !solid && 'text-[var(--color-text-secondary)]')}
-                >
-                  {desc}
-                </p>
-              )}
-            </div>
-            {iconPosition === 'end' && iconTile}
-          </div>
-          {action && (
             <div
               className={clsx(
-                'shrink-0',
-                !compact && [
-                  'max-sm:max-w-full max-sm:self-start',
-                  collapsible && 'max-sm:order-last max-sm:basis-full',
-                ]
+                'flex min-w-0 gap-3',
+                iconPosition === 'top' ? 'flex-col items-start' : 'items-center',
+                compact
+                  ? 'flex-1'
+                  : ['sm:flex-auto', collapsible ? 'max-sm:flex-1' : 'max-sm:basis-full']
               )}
             >
-              {action}
+              {/* Before the title, the toggle is centred on the title block as the icon is. */}
+              {toggleAtStart && iconPosition !== 'top' && toggle}
+              {iconPosition !== 'end' && iconTile}
+              <div
+                data-title={title}
+                className={clsx(iconPosition === 'top' ? 'w-full' : 'min-w-0 flex-1', TITLE_ROOM)}
+              >
+                <div className={clsx('flex flex-wrap items-center gap-x-2 gap-y-1', TITLE_LINE)}>
+                  <Heading
+                    id={titleId}
+                    ref={titleRef}
+                    tabIndex={titleRef ? -1 : undefined}
+                    className={clsx(
+                      // A ring when a page moves the focus to it (`titleRef`).
+                      'focus-visible:focus-indicator rounded-sm text-base font-semibold',
+                      solid ? 'text-inherit' : 'text-[var(--color-text-primary)]'
+                    )}
+                  >
+                    {title}
+                  </Heading>
+                  {badge}
+                  {stale && (
+                    <span
+                      className={clsx(
+                        STALE_LABEL,
+                        solid
+                          ? clsx(SOLID_TILE[intent].bg, SOLID_TILE[intent].color)
+                          : STALE_LABEL_COLOR
+                      )}
+                    >
+                      {staleLabel ?? labels.stale}
+                    </span>
+                  )}
+                </div>
+                {desc && (
+                  <p
+                    className={clsx(
+                      'mt-0.5 text-sm',
+                      TITLE_LINE,
+                      !solid && 'text-[var(--color-text-secondary)]'
+                    )}
+                  >
+                    {desc}
+                  </p>
+                )}
+              </div>
+              {iconPosition === 'end' && iconTile}
             </div>
-          )}
+            {action && (
+              <div
+                className={clsx(
+                  'shrink-0',
+                  !compact && ['max-w-full', collapsible && 'max-sm:order-last max-sm:basis-full']
+                )}
+              >
+                {action}
+              </div>
+            )}
+          </div>
           {!toggleAtStart && toggle}
         </div>
         {collapsible ? (
