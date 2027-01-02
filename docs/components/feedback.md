@@ -32,6 +32,17 @@ export function App() {
 `toast.promise(promise, { loading, success, error })` follows a promise. A toast goes away: an error
 the user has to act on belongs in an `AlertBanner`.
 
+A toast stays 4 seconds, or the `duration` of the `Toaster` or of the toast itself. With
+`showTimeLeft`, a thin bar at the bottom of each toast runs out with the time it has left, and stops
+while the pointer is over the stack. A toast that stays until it is closed
+(`duration: Infinity`) has no bar.
+
+```tsx
+import { Toaster } from '@sckyzo/cosmos-react';
+
+<Toaster showTimeLeft duration={6000} />;
+```
+
 ## Alert banner
 
 Storybook: [Alert Banner](https://sckyzo.github.io/cosmos/?path=/docs/feedback-alert-banner--docs). Props: [AlertBanner](../api/feedback.md#alertbanner).

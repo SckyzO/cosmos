@@ -628,6 +628,7 @@ export function App({ save = async () => {} }: { save?: () => Promise<void> }) {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `labels` | `Partial<ToasterLabels>` | – | The texts it hands to sonner, over `LabelsProvider`'s `toaster` and the English defaults. |
+| `showTimeLeft` | `boolean` | `false` | Draws a thin bar at the bottom of each toast that runs out with the time it has left, in the color of the toast. It stops with the timer, while the pointer is over the stack or the tab is in the background. There is none on a toast that stays (`duration: Infinity`, `toast.loading`, a pending `toast.promise`), nor with reduced motion. Default `false`. |
 
 Also takes the other props of `Toaster` from `sonner`.
 
