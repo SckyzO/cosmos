@@ -449,16 +449,14 @@ export const ControlKeepsItsLineWithRoomChecks: Story = {
       </div>
     </div>
   ),
-  play: async ({ canvas }) => {
+  play: ({ canvas }) => {
     const [region, report] = canvas.getAllByRole('button', { name: 'Change' });
     for (const [control, text] of [
       [region, 'Region'],
       [report, 'Weekly report of every store of the region'],
       [canvas.getByRole('switch'), 'Notifications by email'],
     ] as const) {
-      const label = canvas.getByText(text).getBoundingClientRect();
-      const box = control.getBoundingClientRect();
-      await expect(box.left, text).toBeGreaterThanOrEqual(label.right);
+      expectBeyondEnd(control, canvas.getByText(text));
     }
   },
 };

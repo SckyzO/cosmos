@@ -1,7 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, within } from 'storybook/test';
-import { bothDirections, expectMirrored, directionBox, expectPlace } from '../storybook-helpers';
+import {
+  bothDirections,
+  expectMirrored,
+  directionBox,
+  expectPlace,
+  startEdge,
+} from '../storybook-helpers';
 import { ActionPanel } from './ActionPanel';
 import { Button } from '../ui/Button';
 import { Toggle } from './Toggle';
@@ -229,6 +235,6 @@ export const ActionKeepsItsLineWithRoomChecks: Story = {
     expectPlace('beside', action, text, title.parentElement!.parentElement!);
     const more = canvas.getByText('Renews on 1 March.').getBoundingClientRect();
     await expect(more.top).toBeGreaterThanOrEqual(text.getBoundingClientRect().bottom);
-    await expect(more.left).toBeCloseTo(title.getBoundingClientRect().left, 0);
+    await expect(startEdge(more)).toBeCloseTo(startEdge(title.getBoundingClientRect()), 0);
   },
 };
