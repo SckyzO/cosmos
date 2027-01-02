@@ -14,7 +14,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 /** In bytes. Before raising it, read `totalTokens` on https://context7.com/sckyzo/cosmos. */
-const BUDGET = 1_340_000;
+const BUDGET = 1_300_000;
 const TOKENS_PER_BYTE = 0.714;
 
 const DOCS = /\.(md|mdx|markdown|rst|txt|adoc|html|ipynb)$/;

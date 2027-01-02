@@ -2,51 +2,51 @@
 
 Props that are easy to miss, one line each. The Storybook page of each component shows them all, with their types.
 
-- `Tabs variant="pills"`: rounded triggers on a tinted track, the active one filled with the accent, horizontal or vertical.
-- `Tabs variant="raised"`: the same neutral gray track, but the active tab is raised on it in white (a lighter gray in the dark themes) with no accent, horizontal or vertical.
-- `Toggle size="sm"`: a 36×20 track; the label stays in the same `<label>`. `size="lg"` is a 52×28 track with a 24px thumb, for a settings page.
-- `Toggle intent="success"`: the track takes that colour while the switch is on (`brand`, the default, `success`, `warning` or `danger`); it is gray while off, whatever the intent.
-- `Toggle labelPosition="start"`: the label before the switch, which rests on the end edge of the row, for a settings list. The order follows the reading direction.
-- `Toggle name="alerts" value="weekly"`: a native form posts `value` (`on` by default) while the switch is on, and nothing while it is off or disabled, as it does for a checkbox.
-- `ThemeToggle themes={['light', 'sand', 'dark', 'system']}`: the themes a click cycles through, light and dark by default; the icon shows the current one.
-- `Textarea autoResize maxRows={6}`: `rows` is the minimum, the field grows with its content up to `maxRows`, then scrolls.
-- `ActivityFeed size="sm"`: a feed for a dashboard card, with discs of 28px and rows of 48px for a title (`text-sm`) and a line of text (`text-xs`), where the default `md` has discs of 40px and rows of 74px (both at the default text size). The time stays on the title's line; give a long title `truncate`.
-- `Input`, `Select` and `Textarea` `success="Username is available."`: the message under a field whose value is valid, with a green border (and a check icon on `Input` and `Select`). It is linked as the description and announced politely; `error` wins when both are set. `OtpInput success`: a green border on every cell, the message is yours.
-- `SegmentedControl` options take a `badge` (a count in a small pill, part of the radio's accessible name).
-- `SegmentedControl iconOnly options={[{ value: 'grid', label: 'Grid', icon: LayoutGrid }, …]}`: each segment is its icon alone, square at the height of a control of its size (a grid / list switch). The `label` stays the radio's accessible name and shows as a tooltip on hover and keyboard focus; the tooltip is visual, so a screen reader reads the label once and not again as a description. An option with no `icon` keeps its text and its `badge`; an option that shows its icon alone has no badge. Both appearances take it.
+- `Tabs variant="pills"`: rounded triggers on a tinted track, the active one filled with the accent.
+- `Tabs variant="raised"`: a neutral gray track with the active tab raised on it in white (a lighter gray in the dark themes), no accent.
+- `Toggle size="sm"`: a smaller switch; `size="lg"` suits a settings page.
+- `Toggle intent="success"`: the track takes that colour while the switch is on.
+- `Toggle labelPosition="start"`: the label before the switch, for a settings list.
+- `Toggle name="alerts" value="weekly"`: posted by a native form, as a checkbox is.
+- `ThemeToggle themes={['light', 'sand', 'dark', 'system']}`: the themes a click cycles through.
+- `Textarea autoResize maxRows={6}`: the field grows with its content up to `maxRows`.
+- `ActivityFeed size="sm"`: a feed for a dashboard card; the time stays on the title's line, so give a long title `truncate`.
+- `Input`, `Select` and `Textarea` `success="Username is available."`: the message under a valid field. `OtpInput success` is a green border only, the message is yours.
+- `SegmentedControl` options take a `badge` (a count).
+- `SegmentedControl iconOnly options={[{ value: 'grid', label: 'Grid', icon: LayoutGrid }, …]}`: icons alone, for a grid / list switch; both appearances take it.
 - `buttonClass({ variant: 'secondary', size: 'sm' })`: the classes of a `Button`, with its props and defaults, for a link that looks like one: `<Link to="/hosts" className={buttonClass()}>` with your router's link, or an `<a>`. It has the button's hover, focus and press. With Server Components, call it from a client file.
-- `IconButton aria-label="Open in Grafana" tooltip`: the name shows as a tooltip on hover and keyboard focus, not linked as a description (a screen reader reads it once). `tooltip="Opens the node's dashboard"` shows a text of its own, also read as the button's description.
-- `Menu.Group label="Production" icon={DoorOpen}`: an icon before the group's heading, in its colour. The group stays named by its label.
-- `Menu.Item description="…"`: a muted line under the name, linked as the item's description; the name above it turns weight 500 in the primary text colour (a danger item's stays red). An item without one keeps its regular text.
-- `CommandPalette.Item disabled description="Admin only on more than one node."`: the reason under a disabled command, read as the option's description, never as part of its name. While a search sorts the matches, the disabled items of a group stay after its enabled ones.
+- `IconButton aria-label="Open in Grafana" tooltip`: shows the name; `tooltip="Opens the node's dashboard"` a text of its own.
+- `Menu.Group label="Production" icon={DoorOpen}`: an icon before the group's heading.
+- `Menu.Item description="…"`: a muted line under the name.
+- `CommandPalette.Item disabled description="Admin only on more than one node."`: the reason under a disabled command. While a search sorts the matches, the disabled items of a group stay after its enabled ones.
 - `PageHeader icon={Plug} iconIntent="brand"`: a decorative icon tile left of the title.
-- `PageHeader breadcrumb={…} description="…"`: the breadcrumb sits above the title and the description under it; both can be passed together. Below `sm` the `actions` go under the meta, at the start of the line, and wrap when they don't fit on one; the icon tile stays beside the text column.
-- `PageHeader metaPosition="below" meta={…}`: the meta gets a row of its own under the title and the actions, as wide as the header, for a meta too long to hold beside the actions (a state badge, a line of text, a group of buttons). A child with `ms-auto` ends the row at the header's end, under the actions; with `icon`, the row starts where the title does. The default, `title`, keeps it in the title's column.
-- `ErrorState onRetry={reload} labels={{ retry: 'Reload' }} action={<Button>Back to tickets</Button>}`: `labels.retry` renames the retry button (default "Try again", or the app's `LabelsProvider`); `action` is a way out that is not a retry, next to it (the retry first), or alone without `onRetry`.
-- `EmptyState` `children`: rendered under the description and before the `action`, start-aligned and up to 28rem wide: a short numbered list of setup steps, for instance.
-- `EmptyState inline title="No job is running." description="web-03 is in maintenance."`: the text alone, on one line in the secondary color, for a small card. Only those two are drawn: `as`, `icon`, `intent`, `compact`, `children` and `action` are ignored.
-- `ErrorState as="h1"` and `EmptyState as="h1"` (`h1`, `h2` or `h3`): the title is a heading of that level, drawn the same, for a page or a section that shows only the state. Without it the title is a paragraph.
-- `Spinner decorative`: only seen, with no role and no name, next to a text that already says what is running.
-- `AlertBanner role="none"`: a notice that announces nothing, for one read with the dialog or the form it sits in. `alert` (the default) interrupts, `status` waits.
-- `AlertBanner bodyAs="div"`: the body in a `<div>` in place of a `<p>`, so it can hold blocks: a live line of its own with its Stop button (with `role="none"`, so it is announced once), a list.
-- `FormRow`: label and description at the start, the control at the end. Below `sm` they stack, the label and its description above the control, which takes the row's width (a `Select` with `fullWidth={false}` stays at its own width, at the start).
-- `StickyScrollNav sections={[{ id, label }]}` (a long page with anchors, such as a settings page): below `sm` the row of buttons folds into a native select, named "Jump to section" (`labels.jump`), that shows the section being read and scrolls to the one picked, below the nav like the buttons do. From `sm` up the button of the section being read carries `aria-current="location"` and the accent tint. `VerticalNavigation` is a list of links to pages, not anchors, and keeps its look.
-- `KpiCard value="€12.4M" exactValue="€12,418,906.40"`: the exact figure behind an abbreviated value. A tooltip shows it on hover and focus, and it is read as part of the card's name ("…€12.4M, exact value €12,418,906.40"). On a plain card the value becomes a tab stop to reach the tooltip; a link or button card shows it when the card takes keyboard focus, and stays one tab stop.
-- `Rating value={4.5} allowHalf readOnly showValue count="(128 reviews)"`: stars on the warning hue with an outlined empty star, announced as `role="img"` ("Rated 4.5 out of 5"). Without `readOnly` it is a `radiogroup` (one tab stop, arrows, Home/End, hover preview) with `defaultValue`/`value` and `onChange(value)`; `0` is "no rating".
-- `Carousel.Thumbnails`: a scrolling row of buttons under the slides, one child per slide, named "Go to slide N" with `aria-current` on the current one and scrolled into view as it changes.
-- `ProfileHeader`: the top of a profile page. A `cover` (a gradient of the accent's tints by default), an `avatar` overlapping its bottom edge, the `name` with `badges`, a `headline` and `meta`, `actions`, `stats` read as a `<dl>`, and a `tabs` slot for a `Tabs.List` under a border. Below `sm` it stacks and the actions share the width.
-- `ImageGrid layout="masonry"`: CSS columns, each picture keeping its aspect with its caption under it. Items flow down the first column, then the next; give the images `width` and `height` so the columns don't rebalance as they load.
-- `Drawer.Header titleRef={titleRef}`: a ref to the title's heading, for a drawer that stays open while its content moves to another item. `titleRef.current?.focus()`, once the new title is drawn, starts the reader on it; the title is no Tab stop.
-- `ConfirmationModal intent="danger" requireText="my-project"`: a red tile and a solid action, disabled until the exact (case-sensitive) text is typed; `labels.requireText` replaces the label.
-- `ConfirmationModal icon={ArrowRightLeft}`: the icon of the confirm button, a lucide-react component; `icon={null}` shows none. Default `Save`.
-- `SecretValue label="API key" value={key} visibleSuffix={4}`: a stored secret, masked until revealed. While masked the real value is not in the DOM (20 bullets plus the suffix, at most half of the value); the Copy button copies the real value without revealing it. `autoHideAfter` (ms) masks it again.
-- `Link intent="danger"`: a `colored` link in `success`, `warning` or `danger` in place of the accent; the other variants have no color of their own and ignore it.
-- `ProgressBar intent="neutral"`: a gray fill for a gauge that means nothing (space used, a quota). Segments and `ProgressRing` take it too.
-- `ProgressBar intent="info"`: a blue fill for a state with nothing to act on (idle nodes). Segments and `ProgressRing` take it too.
-- `Badge size="lg"` and `shape="rounded"`: a larger badge, and `rounded-md` corners in place of the pill.
-- `Badge intent="violet"`: a category color, with no meaning of its own, for a kind of entry (a demo record, an update in a plan) next to badges whose color means something. Every `appearance` takes it. A `data-*` attribute (`data-testid`, an app's own mark) goes on the badge itself.
-- `Avatar appearance="solid"`: the initials in white on a fill of the `intent` (dark ink on the warning orange), as `Badge`'s `solid`; over an image it changes nothing. `size="2xs"` is a 20px avatar for a line of text, under `xs`'s 24px.
-- `SectionLabel intent`: the color of the small capitals, one of the six intents or a category color (`teal`, `violet`, `orange`, `pink`, `indigo`), for the source or the kind of an entry in a column of its own (`as="span"`). The gray of a divider by default.
-- `Carousel.Indicators position="inside"`: the dots at the bottom center of the slide, 12px from the edge, on a dark pill. Keep the default when `Carousel.Controls` is `outside` too: its row sits under the slide.
-- `Ribbon shape="pill"`: a fully rounded label set inside the card, 12px from the corner of its `position`.
-- `UserMenu.Header badge={<Badge intent="brand" size="sm">Admin</Badge>}`: a node after the name, on the same line: the user's role or plan. The name truncates to make room, the badge never shrinks; the e-mail stays under both.
+- `PageHeader breadcrumb={…} description="…"`: above and under the title. Below `sm` the icon tile stays beside the text column.
+- `PageHeader metaPosition="below" meta={…}`: for a meta too long to hold beside the actions.
+- `ErrorState onRetry={reload} labels={{ retry: 'Reload' }} action={<Button>Back to tickets</Button>}`: `action` is a way out that is not a retry.
+- `EmptyState` `children`: such as a short numbered list of setup steps, start-aligned and up to 28rem wide.
+- `EmptyState inline title="No job is running." description="web-03 is in maintenance."`: one line of text, for a small card.
+- `ErrorState as="h1"` and `EmptyState as="h1"`: a heading, for a page or a section that shows only the state.
+- `Spinner decorative`: next to a text that already says what is running.
+- `AlertBanner role="none"`: a notice that announces nothing, for one read with the dialog or the form it sits in.
+- `AlertBanner bodyAs="div"`: a body that holds blocks, such as a live line with its Stop button (with `role="none"`, so it is announced once).
+- `FormRow`: label and description at the start, the control at the end. Below `sm` they stack, the control takes the row's width (a `Select` with `fullWidth={false}` stays at its own width, at the start).
+- `StickyScrollNav sections={[{ id, label }]}`: for anchors in a long page; `VerticalNavigation` is a list of links to pages, not anchors.
+- `KpiCard value="€12.4M" exactValue="€12,418,906.40"`: the exact figure behind an abbreviated value.
+- `Rating value={4.5} allowHalf readOnly showValue count="(128 reviews)"`: stars on the warning hue with an outlined empty star; without `readOnly` it is a `radiogroup` with a hover preview (one tab stop, arrows, Home/End).
+- `Carousel.Thumbnails`: buttons under the slides, with `aria-current` on the current one, scrolled into view.
+- `ProfileHeader`: the top of a profile page (cover, avatar, name, actions, tabs), its `stats` read as a `<dl>`.
+- `ImageGrid layout="masonry"`: each picture keeps its aspect, with its caption under it.
+- `Drawer.Header titleRef={titleRef}`: to focus the title when the drawer's content moves to another item.
+- `ConfirmationModal intent="danger" requireText="my-project"`: the action waits for the exact text; `labels.requireText` replaces the field's label.
+- `ConfirmationModal icon={ArrowRightLeft}`: the icon of the confirm button.
+- `SecretValue label="API key" value={key} visibleSuffix={4}`: a stored secret, masked until revealed (20 bullets plus the suffix); `autoHideAfter` masks it again.
+- `Link intent="danger"`: a `colored` link that carries a meaning.
+- `ProgressBar intent="neutral"`: a gauge that means nothing (space used, a quota).
+- `ProgressBar intent="info"`: a state with nothing to act on (idle nodes).
+- `Badge size="lg"` and `shape="rounded"`: a larger badge, and rounded-rectangle corners.
+- `Badge intent="violet"`: a category color, for a kind of entry (a demo record, an update in a plan) next to badges whose color means something.
+- `Avatar appearance="solid"`: initials on a fill of the `intent`; `size="2xs"` for a line of text.
+- `SectionLabel intent`: the source or the kind of an entry in a column of its own (`as="span"`).
+- `Carousel.Indicators position="inside"`: dots on the slide; keep the default when `Carousel.Controls` is `outside` too.
+- `Ribbon shape="pill"`: a rounded label set inside the card.
+- `UserMenu.Header badge={<Badge intent="brand" size="sm">Admin</Badge>}`: the user's role or plan.

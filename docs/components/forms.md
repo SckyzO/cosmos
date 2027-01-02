@@ -9,31 +9,19 @@ prop, which wins. A text that holds a value is a function of it: `tagInput.added
 …`. The keys are the component's name, `datePicker`, `fileInput`, `formFooter`…, and `englishLabels`
 lists them all.
 
-`Calendar` hands the names it writes (the month buttons, the dropdowns, a day, a week number) to
-react-day-picker as its `labels`, from its `calendar` key. The month and weekday names are not
-there: they come from react-day-picker's `locale`, a date-fns `Locale` that `Calendar` takes as a
-prop (`react-day-picker/locale` has translated ones, with names of their own for the buttons, which
-the dictionary overrides when the app sets them). `DatePicker` takes no `locale`, so its calendar
-writes the months and weekdays in English whatever the dictionary says. Its weeks start on the day
-its `calendarLocale` starts them, Sunday in English; `weekStartsOn` (0 for Sunday to 6 for Saturday)
-sets that day and wins over the locale's: `weekStartsOn={1}` matches `EventCalendar`, which starts
-on Monday.
+`react-day-picker/locale` has translated locales for `Calendar`, with names of their own for the
+buttons, which the dictionary overrides when the app sets them. `DatePicker` has no `locale` prop
+(it takes `calendarLocale`), so by default its calendar writes the months and weekdays in English
+whatever the dictionary says. Props: [`Calendar`](../api/forms.md#calendar),
+[`DatePicker`](../api/forms.md#datepicker).
 
 ## Slider
 
 Storybook: [Slider](https://sckyzo.github.io/cosmos/?path=/docs/forms-slider--docs).
 
-`Slider` is a position on a scale, or a range of it. One `value` (with `defaultValue` and
-`onChange(value)`): a number draws one handle, a pair `[minimum, maximum]` draws two, which can meet
-but never cross. `min`, `max` and `step` default to 0, 100 and 1. `label` sits on the left of the
-header, the current value on the right, and `min` and `max` under the track; `formatValue(n)` writes
-all of them and the value a screen reader announces. `label` also names the handles ("Price minimum"
-and "Price maximum" for a range): without a visible label, give `aria-label`. `marks` draws a tick at
-every `step`, `intent` colors the fill (`brand`, `success`, `warning` or `danger`). `tooltip` adds a
-`?` after the label whose tooltip holds the text, as on `FormRow`. `reference` points out one value
-under the track, such as the default a reset returns to: its tick, drawn with or without `marks`,
-and its label (`formatValue`) take the color of the header's value, between the two end labels (at
-an end, the end label takes it). A value off the scale is not drawn.
+`Slider` is a position on a scale, or a range of it. The tick of `reference` is drawn with or
+without `marks`; a `reference` at an end of the scale gives its color to that end label. Props:
+[`Slider`](../api/forms.md#slider).
 
 ```tsx
 import { Slider } from '@sckyzo/cosmos-react';
@@ -68,22 +56,14 @@ import { Slider } from '@sckyzo/cosmos-react';
 
 Storybook: [Color Input](https://sckyzo.github.io/cosmos/?path=/docs/forms-color-input--docs), [Phone Input](https://sckyzo.github.io/cosmos/?path=/docs/forms-phone-input--docs).
 
-`ColorInput` picks a color from named swatches (a radio group, arrows move between them) or a hex
-field with a preview square. The value is the lowercase `#rrggbb`: the field accepts `#abc`, `abc`
-and `#aabbcc`, and only a valid hex reaches `onChange(hex)`. Leaving the field with an invalid draft
-shows an error and keeps the value. `presets` replaces the eight default swatches (`[]` for the hex
-field alone); each is a `{ value, label }`, and the label is what a screen reader announces.
+`ColorInput` picks a color from named swatches (arrows move between them) or a hex field. Props:
+[`ColorInput`](../api/forms.md#colorinput).
 
-`PhoneInput` joins a country list and the number field in one border. The value is the E.164 number
-(`+33612345678`) or `''`: `onChange(value)` gets `''` until the number is valid, which the light
-check decides (digits only, 4 or more, 15 at most with the country code). The list searches by
-name, ISO code or calling code; names come from `Intl.DisplayNames` in the page language.
-`defaultCountry` (an ISO 3166-1 code, `US` by default) sets the country until a number says
-otherwise, and `countries` limits the list. Typing `+` and a known calling code switches the
-country, picking a country keeps the digits. A calling code shared by several countries keeps the
-current one if it has it, else takes the code's main country. The package carries no phone metadata:
-`format(country, national)` shapes the digits as they are typed and `validate(value)` returns the
-message for a number it rejects, so a host can plug `libphonenumber-js` in.
+`PhoneInput` is a country list and a number field. The names of the countries come from
+`Intl.DisplayNames` in the page language. A calling code shared by several countries keeps the
+current one if it has it, else takes the code's main country. The package carries no phone
+metadata: plug `libphonenumber-js` or another library into `format` and `validate`. Props:
+[`PhoneInput`](../api/forms.md#phoneinput).
 
 ```tsx
 import { isValidPhoneNumber } from 'libphonenumber-js';
@@ -104,18 +84,12 @@ import { ColorInput, PhoneInput } from '@sckyzo/cosmos-react';
 
 Storybook: [Error Summary](https://sckyzo.github.io/cosmos/?path=/docs/forms-error-summary--docs). The whole screen is in [Examples/Settings](https://sckyzo.github.io/cosmos/?path=/story/examples-settings--load-error).
 
-`ErrorSummary` is the banner a form shows above its fields when it could not be submitted: how many
-fields need attention, and a link to each. Each link moves the focus to its field and brings it
-to the middle of the view, so a keyboard or screen reader user lands on the field to fix without
-scrolling for it. Draw each field's own message under the field (`error` on `Input`, `Select`…):
-the summary names the fields, it does not repeat the messages.
-
-`errors` is one `{ field, label }` per field in error, in the order of the page. `field` is the
-`id` of the field or of any box around it: the link focuses the field if that is the `id` of the
-input, else the first enabled input, select, textarea or button inside the box. A `field` that is
-not on the page leaves the link to the browser, which follows `#field`. Entries that name the same
-field each keep their link. An empty list draws nothing, so the summary can stay in the markup. `title` defaults to "There is a problem". It is an
-`AlertBanner` in `danger`, so it is announced as it appears.
+`ErrorSummary` is the banner a form shows above its fields when it could not be submitted. Each
+link moves the focus to its field and brings it to the middle of the view, so a keyboard or screen
+reader user lands on the field to fix without scrolling for it. The summary names the fields, it
+does not repeat their messages. A `field` that is not on the page leaves the link to the browser,
+which follows `#field`. Entries that name the same field each keep their link. Props:
+[`ErrorSummary`](../api/forms.md#errorsummary).
 
 ```tsx
 import { ErrorSummary, Input } from '@sckyzo/cosmos-react';
@@ -131,9 +105,7 @@ import { ErrorSummary, Input } from '@sckyzo/cosmos-react';
 <Input id="booking-url" label="Booking URL" error="That address is taken." />
 ```
 
-The sentence around the links ("Fix 3 fields and try again: … need attention.") is English by
-default. `labels.message` writes it for another language or another wording: a function of the
-number of fields and the array of links, one per entry, in order, that returns the sentence. It owns
+`labels.message` rewrites the sentence around the links for another language or wording. It owns
 the words that depend on the count ("field" and "fields", "needs" and "need") and how the links are
 joined.
 
@@ -165,7 +137,7 @@ import { ErrorSummary } from '@sckyzo/cosmos-react';
 
 Storybook: [Field errors](https://sckyzo.github.io/cosmos/?path=/docs/forms-field-errors--docs).
 
-The line under a field (its `description`, `error` or `success` message) is the same piece in
+The line under a field (its `description`, `helperText`, `error` or `success` message) is the same piece in
 `Input`, `Select`, `Combobox`, `MultiSelect`, `PhoneInput`, `ColorInput`, `DatePicker`,
 `FileInput`, `TimePicker`, the card fields and the `CheckboxGroup` and `RadioGroup`. A message that
 shows after the first render, such as an error after a submit, unfolds under the field in 200ms
@@ -174,36 +146,24 @@ A field that has its message from the first render simply has it. How it is read
 it is the same element with the same `id` and `aria-live`, in the accessibility tree and named by the
 field from the render that shows it, and out of both from the render that hides it. `Textarea` keeps
 a line for its message and counter, so its error shows in place and nothing moves. `DatePicker` and
-`TimePicker` are described by those lines too, and marked `aria-invalid` while there is an error; the
-range picker describes both its triggers, and an `aria-describedby` of the host is read after them.
+`TimePicker` are described by those lines too; the range picker describes both its triggers.
 
 A `description` stays when the field is in error or shows a success message: the hint it gives
-still holds while the value is refused ("Slurm shows it as the drain reason"). The message is a line
-of its own under it, and the field is described by both, the description first (`<id>-desc`, then
-`<id>-msg`). Every field with a `description` does so: `Input`, `Textarea`, `Select`, `FileInput`,
-the card fields, `ColorInput`, `PhoneInput`, `DatePicker`, `TimePicker` and `RichTextEditor`.
+still holds while the value is refused. The message is a line of its own under it, and the field is
+described by both, the description first (`<id>-desc`, then `<id>-msg`). Every field with a
+`description` does so, `RichTextEditor` included. The `helperText` of `Combobox` and `MultiSelect`
+gives its place to the `error` instead.
 
 ## Time picker
 
 Storybook: [Time Picker](https://sckyzo.github.io/cosmos/?path=/docs/forms-time-picker--docs).
 
-`TimePicker` writes its own text, on the clock of `hourCycle`: `h23` writes `08:30` and `20:30`,
-`h12` writes `8:30 AM` and `8:30 PM`, in every browser. It defaults to the clock of the app's
-`locale` (`LabelsProvider`), else the browser's. What is typed is read as a time: `830`, `0830`,
-`8:30`, `20h30`, `9.45`, `8:30 pm`, or the locale's own day periods. While the person types,
-`onChange` waits for the minutes (or a day period): `8` becomes 08:00 once the field is left. A
-text that is no time goes back to the value when the field is left. The value is always `HH:MM` on
-24 hours (`''` for no time), and `onChange(time, event)` gets the input's change event, whether the
-time was typed or picked.
+`TimePicker` writes its own text and reads what is typed as a time, `0830`, `9.45` or the locale's
+own day periods included. While the person types, `onChange` waits for the minutes (or a day
+period). A text that is no time goes back to the value when the field is left. With `name`, a form
+gets the value from a hidden input. Props: [`TimePicker`](../api/forms.md#timepicker).
 
-A click, or Up or Down, opens the list of the times of the day: every `step` minutes from 15 up,
-every 30 minutes below (the default `step` is 1), from `min` (or midnight) to `max` (or the end of
-the day). A `max` before `min` runs over midnight. The focus stays in the field: the arrows move in
-the list, Enter picks, Escape closes it, as in `Combobox`. With `name`, a form gets the `HH:MM`
-value from a hidden input, whatever the field writes.
-
-A time that sits next to its date with no label of its own takes `labelSpace`: it keeps the room of
-a label above the field, so the two fields line up. Name it with `aria-label`:
+A time that sits next to its date with no label of its own takes `labelSpace`:
 
 ```tsx
 import { DatePicker, TimePicker } from '@sckyzo/cosmos-react';
@@ -219,8 +179,8 @@ import { DatePicker, TimePicker } from '@sckyzo/cosmos-react';
 Storybook: [Date Picker](https://sckyzo.github.io/cosmos/?path=/docs/forms-date-picker--docs).
 
 `DatePicker mode="range"` takes `presets`: buttons next to the calendar that set the whole range in
-one click ("Last 7 days", "This month"). Each is a `label` and a `range`, which is either a fixed
-`{ from, to }` or a function of today that makes the range when the picker draws:
+one click. A `range` that is a function makes its days when the picker draws. Props:
+[`DatePicker`](../api/forms.md#datepicker).
 
 ```tsx
 import { endOfMonth, startOfMonth, subDays } from 'date-fns';
@@ -241,29 +201,20 @@ const presets: DateRangePreset[] = [
 />;
 ```
 
-Picking a range by hand takes two clicks. The first day starts it: `onChange` gets
-`{ from, to: undefined }` and the calendar stays open. The second ends it, in order whichever day
-comes first, and the calendar closes; the same day twice is a range of one day. Opened on a finished
-range, a click starts another. Picking a preset does what picking its two days does: the range is
-set, `onChange` is called with it and the calendar closes. The preset whose days are the current range is marked `aria-current` and
-tinted, so reopening the calendar shows which one is on. A preset that falls outside `fromDate` or
-`toDate` is disabled. The group of presets is named "Date range presets" for a screen reader;
-`labels.presets` replaces it, for a page in another language.
-
-`today` is the date the presets count from, and the one the calendar marks as today; it defaults to
-now. A preset gets it at the start of its day, as a day picked in the calendar is, so `to: today`
-covers that whole day for a host that filters on `<= to`. Pass a fixed date in a test, so the days a
-preset makes do not depend on the day it runs. The presets are a column at the end of the calendar
-from `sm` up, and wrap under it below `sm`; they come after the calendar in the tab order at both
-widths.
+Picking a range by hand takes two clicks. The first day starts it and the calendar stays open. The
+second ends it, in order whichever day comes first, and the calendar closes; the same day twice is a
+range of one day. Opened on a finished range, a click starts another. Picking a preset does what
+picking its two days does, `onChange` included. The preset of the current range is also tinted, so
+reopening the calendar shows which one is on. A preset gets `today` at the start of its day, so
+`to: today` covers that whole day for a host that filters on `<= to`.
 
 ## Combobox with typed text
 
 Storybook: [Combobox](https://sckyzo.github.io/cosmos/?path=/docs/forms-combobox--docs).
 
-`Combobox` picks one of its `options`: the text typed only filters the list, and when focus leaves
-the field goes back to the option selected. `allowCustomValue` makes the text the value instead, for
-a field that suggests (a catalogue, a list of tags) and lets the user write their own entry.
+`allowCustomValue` makes the typed text the value of a `Combobox`, for a field that suggests (a
+catalogue, a list of tags) and lets the user write their own entry. Props:
+[`Combobox`](../api/forms.md#combobox).
 
 ```tsx
 import { Combobox } from '@sckyzo/cosmos-react';
@@ -279,45 +230,28 @@ import { Combobox } from '@sckyzo/cosmos-react';
 />;
 ```
 
-- `value` is an option's `value` or the text itself, and `onChange(value)` fires on every keystroke,
-  as an `Input`'s does. A text equal to the `value` of an option names that option: keep the values
-  of the options (SKUs, ids) out of what people type, or use the labels as values.
-- `onSelect(option)` fires when the user picks an option (a click, or Enter on the active one) and
-  never for typed text. It is how a host fills what depends on the pick, such as a price.
-- Nothing is active until an arrow key moves there, so Enter keeps the text instead of taking the
-  first match. With no option active, Enter closes the list and goes on to submit the form around
-  the field; with one active, it picks it and the form stays put.
-- When no option matches, the list stays closed: the text is accepted. `labels.emptyCustom` opens it
-  with that message ("Press Enter to use this text"). Without `allowCustomValue` the list opens on
-  "No matches found." (`labels.empty` changes it). The message is a status line under the list, not
-  an option, so the input points at nothing and a screen reader reads it when the list turns empty.
+- A text equal to the `value` of an option names that option: keep the values (SKUs, ids) out of
+  what people type, or use the labels as values.
+- With an option active, Enter picks it and the form stays put; with none, Enter closes the list
+  and goes on to submit the form around the field.
+- The "No matches found." or `labels.emptyCustom` message is a status line under the list, not an
+  option, so the input points at nothing and a screen reader reads it when the list turns empty.
   `MultiSelect` says it the same way.
-- Without a visible `label`, `aria-label` names the input, as for a field in a row of lines. A
-  `label` wins: the name is the one on screen.
 
 ## Select
 
 Storybook: [Select](https://sckyzo.github.io/cosmos/?path=/docs/forms-select--docs).
 
-`Select` is a native `<select>`: `onChange` gets the native event, `ref` is the `<select>`, and a
-form, a label and the platform's keyboard and phone picker work as they do for any select. The
-closed field is drawn by Cosmos in every browser. The open list is the browser's:
+`Select` is a native `<select>`: a form, a label and the platform's keyboard and phone picker work
+as they do for any select. Cosmos draws the closed field in every browser; the open list is the
+browser's. Where it takes the look of the `Combobox` list, it has the same panel, rows of
+`py-row-8 px-3` (36px at the default density) and the accent under the pointer or the keyboard
+focus. For a list that looks the same in every browser, with typing to filter, descriptions or an
+icon on each option, use [`Combobox`](#combobox-with-typed-text).
 
-- Where the browser can draw it from CSS (`appearance: base-select`, Chromium for now), the list
-  takes the look of the `Combobox` list: the same panel, rows of `py-row-8 px-3` (36px at the
-  default density), a check mark on the picked option, the accent under the pointer or the
-  keyboard focus. Nothing changes for the closed field.
-- Elsewhere, and in a phone's picker, the list is the system's own, native and unstyled by us: its
-  rows are as tall as the platform makes them.
-- For a list that looks the same in every browser, with typing to filter, descriptions or an icon on
-  each option, use [`Combobox`](#combobox-with-typed-text).
-
-`icon` draws an icon at the start of the closed field, as on `Input`. An option's own `icon` takes
-its place while that option is picked, in every browser: the field follows the value, each change
-and the reset of its form. In the open list the option's icon is drawn before its label only where
-the browser draws that list from CSS; the system's list shows the label alone. An option holding an
-icon has it in its markup: in a test, `userEvent.selectOptions` picks it by its value, since it
-matches a text against the option's `innerHTML`.
+The icon in the closed field follows the value, each change and the reset of its form. An option
+holding an icon has it in its markup: in a test, `userEvent.selectOptions` picks it by its value,
+since it matches a text against the option's `innerHTML`. Props: [`Select`](../api/forms.md#select).
 
 ```tsx
 import { BookOpen, StickyNote, Tag } from 'lucide-react';
@@ -338,30 +272,23 @@ import { Select } from '@sckyzo/cosmos-react';
 Storybook: [Time Range Select](https://sckyzo.github.io/cosmos/?path=/docs/forms-time-range-select--docs).
 
 `TimeRangeSelect` picks the window of a chart or a page: a `Select` of relative ranges and, when you
-want one, a Pause button for the data behind it.
+want one, a Pause button for the data behind it. Pausing is the host's job: the component only
+reports it. Props: [`TimeRangeSelect`](../api/forms.md#timerangeselect).
 
-- `ranges` defaults to `TIME_RANGES` (5, 15 and 30 minutes, 1, 6 and 24 hours, 7 days). Each is
-  `{ value: '15m', ms: 900000, label? }`. `TIME_RANGES` is exported, so a page that got `'6h'` from
-  its URL finds the `ms` behind it.
-- A range with no `label` reads `labels.last(count, unit)`, from its `ms`: the largest unit that
-  divides it, except that a single day is 24 hours. So the defaults read "Last 5 minutes", "Last
-  hour", "Last 24 hours", "Last 7 days", and the French dictionary writes them with the right
-  article and agreement.
-- `value`, `defaultValue` and `onChange(value)` are the usual pair, and the first range is the
-  default. A `value` or `defaultValue` must be one of `ranges`: otherwise the select shows the first
-  range while the state holds the unknown value, and development builds warn once. The Pause button shows when `paused`, `defaultPaused` or `onPausedChange` is given, with
-  the same pair. It reads "Pause" with a pause icon, "Resume" with a play icon once paused, so it
-  takes no `aria-pressed`. The range can change while paused.
-- The select and the button wrap on a narrow screen. Pausing is the host's job: the component only
-  reports it.
+- The text of a range with no `label` takes the largest unit that divides its `ms`, except that a
+  single day is 24 hours ("Last 24 hours", "Last 7 days"). The French dictionary writes these with
+  the right article and agreement.
+- A `value` or `defaultValue` that is not one of `ranges` makes the select show the first range
+  while the state holds the unknown value, and development builds warn once.
+- The Pause button reads "Pause" with a pause icon, "Resume" with a play icon once paused, so it
+  takes no `aria-pressed`.
 
 ## Number input
 
 Storybook: [Number Input](https://sckyzo.github.io/cosmos/?path=/docs/forms-number-input--docs).
 
-`NumberInput` writes a number between `min` and `max` with step buttons, `−` / `+` on the edges or
-stacked arrows (`controls="stacked"`). `unit` follows the value, inside the border, and `prefix`
-comes before it: a currency sign, a protocol.
+`NumberInput` writes a number between `min` and `max` with step buttons. Props:
+[`NumberInput`](../api/forms.md#numberinput).
 
 ```tsx
 import { NumberInput } from '@sckyzo/cosmos-react';
@@ -377,48 +304,24 @@ import { NumberInput } from '@sckyzo/cosmos-react';
 />;
 ```
 
-- `prefix` takes text or a node. It sits on the start edge of the value (the right one in right to
-  left, in a `<bdi>` of its own), small and dimmed like `unit`. It is part of neither the value nor
-  the accessible name: name the field with `aria-label` or a `FormRow`.
+- `prefix` is in a `<bdi>` of its own, small and dimmed like `unit`. It is part of neither the value
+  nor the accessible name: name the field with `aria-label` or a `FormRow`.
 - A field made wider than its content, by a width in `className` or by `fullWidth`, gives the room
   to the value: the arrows stay on the end edge (with `controls="sides"`, the buttons stay on both
   edges and the value is centred between them).
-- `width` sizes the input alone (`w-20` by default), and the buttons, the prefix and the unit come
-  on top of it: two fields with the same `width` and different units are not as wide. To line
-  fields up in a column, give the whole control one width with `controlWidth` (`controlWidth="w-48"`):
-  the input takes what the buttons and the unit leave. `fullWidth` wins over it.
-- `error` marks the field invalid: a red border and `aria-invalid`. It carries no message, a
-  `NumberInput` having no text of its own: write it under the field and point `aria-describedby` at
-  it (a `FormRow` does the same with its description).
-- `controls="none"` draws the field alone, start-aligned like the stacked layout, for a price or an
-  amount where a step of one means nothing. The arrow keys of the field still step by `step`.
-- Typing passes through an empty field or a value outside `min`…`max`: only a valid number reaches
-  `onChange`. Leaving the field or pressing Enter commits it: an out-of-range number is clamped, an
-  empty field gets its value back and the text is rewritten as the value. Enter is not prevented, so
-  in a form the submit that follows reads the committed value.
-- `integer` makes a whole-number field: "1.5" does not reach `onChange` while typed, a decimal is
-  rounded to the nearest whole number when the field is committed (then clamped to `min`…`max`), and
-  the input takes `inputMode="numeric"`. `step` stays yours: give a whole one, and whole bounds.
+- Leaving the field or pressing Enter also gives an empty field its value back and rewrites the text
+  as the value. Enter is not prevented, so in a form the submit that follows reads the committed
+  value.
+- With `integer`, give whole bounds as well as a whole `step`.
 
 ## Form footer
 
 Storybook: [Form Footer](https://sckyzo.github.io/cosmos/?path=/docs/forms-form-footer--docs).
 
-`FormFooter` is the Cancel and Save row of a form. With `sticky` it is a bar stuck to the bottom of
-its scroll container, 16px above the edge: a raised surface with a border and a shadow of its own
-(`bordered` does not apply), the buttons wrapping under `extra` on a narrow screen. The container is
-the footer's nearest scrollable ancestor, or the page when it scrolls on the window.
-
-While a sticky footer is mounted it sets `scroll-padding-bottom` on that container to its own height
-plus its distance from the edge (16px, or the `bottom` you give it), kept current as it resizes,
-and puts back the value the container had when it goes (a `style` of your own, or none). The
-container is found once, when the footer mounts. A field that takes the focus is then scrolled clear of the bar
-(WCAG 2.4.11), with nothing for the page to add. With two sticky footers in one container the last
-one mounted sets the padding, and the container gets its own value back once both are gone.
-
-`submitDescribedBy` is the id of the element that says why the submit button is disabled; it goes in
-the button's `aria-describedby`. It applies to the built-in submit button only, not to buttons you
-pass as `children`.
+`FormFooter` is the Cancel and Save row of a form. With `sticky`, the buttons wrap under `extra` on
+a narrow screen, and a field that takes the focus is scrolled clear of the bar (WCAG 2.4.11).
+`submitDescribedBy` applies to the built-in submit button only, not to buttons you pass as
+`children`. Props: [`FormFooter`](../api/forms.md#formfooter).
 
 ```tsx
 import { FormFooter } from '@sckyzo/cosmos-react';
@@ -441,16 +344,10 @@ import { FormFooter } from '@sckyzo/cosmos-react';
 Storybook: [Form Row](https://sckyzo.github.io/cosmos/?path=/docs/forms-form-row--docs).
 
 `FormRow` puts a label and its description at the start of a row and the control at the end. The
-control goes under the label below `sm`, and wherever the row is too narrow for the two; a switch
-stays at the end. The Cosmos controls inside read the row: it names them and describes them. That
-now includes `Input` and `Textarea` (and so `PasswordInput`), after `Toggle`, `NumberInput`,
-`SearchInput`, `Select` and `SegmentedControl`. A control with a name of its own keeps it: an
-`aria-label`, or a `label` for `Input` and `Textarea`. The row's description comes last among the
-ids a field is described by, after its own message and the `aria-describedby` you pass.
-
-For any other control, `children` may be a function. It gets `{ labelId, descriptionId }`, and the
-control puts them where they belong. There is no `cloneElement`: a wrapper component between the row
-and the control would swallow what it clones.
+control goes under the label below `sm`, and also wherever the row is too narrow for the two.
+`PasswordInput` reads the row too, as `Input` does. The row's description comes last among the ids a
+field is described by, after its own message and the `aria-describedby` you pass. For a control that
+does not read the row, `children` is a function. Props: [`FormRow`](../api/forms.md#formrow).
 
 ```tsx
 import { FormRow } from '@sckyzo/cosmos-react';
@@ -464,13 +361,8 @@ import { FormRow } from '@sckyzo/cosmos-react';
 </FormRow>;
 ```
 
-`descriptionId` is `undefined` when the row has no description. `FormRowIds` is the type of the
-argument.
-
-The `label` of a `FormRow`, like the `label` of an `Input`, takes a node as well as a string: a word
-set apart ("Type **17** to confirm"), a sign beside the name. Its text is the control's accessible
-name, so a decorative icon in it takes `aria-hidden`, and the spaces between its parts stay in the
-text.
+The `label` of an `Input` takes a node too, like that of a `FormRow`: a word set apart ("Type **17**
+to confirm"). The spaces between its parts stay in the accessible name.
 
 ```tsx
 import { Input } from '@sckyzo/cosmos-react';
@@ -488,23 +380,18 @@ import { Input } from '@sckyzo/cosmos-react';
 
 Storybook: [Toggle](https://sckyzo.github.io/cosmos/?path=/docs/forms-toggle--docs).
 
-A `Toggle` is named like an `Input`, first match wins: the `aria-label` or `aria-labelledby` you
-pass, then its own `label`, then the label of the `FormRow` it sits in (which applies only when the
-`Toggle` has no label of its own). Its `description` is always its accessible description, joined
-to the one of the `FormRow` and to any `aria-describedby` you pass, and never part of its name.
-Label and description stay inside the `<label>`, so a click on either flips the switch.
-
-This changes a name: a switch with the label "Sound" and a description used to be named "Sound Two
-short tones…", and is now named "Sound". A test that finds it by its label and description together
-must use the label, and can check the description with `toHaveAccessibleDescription`.
+A `Toggle` is named like an `Input`, and its `description` is never part of its name: a switch
+labelled "Sound" with a description is named "Sound" (it used to be "Sound Two short tones…"). A
+test that finds it by label and description together must use the label, and can check the
+description with `toHaveAccessibleDescription`. Props: [`Toggle`](../api/forms.md#toggle).
 
 ## Line items editor
 
 Storybook: [Line Items Editor](https://sckyzo.github.io/cosmos/?path=/docs/forms-line-items-editor--docs).
 
-`LineItemsEditor` is the list of lines of a new invoice or order: an item, a quantity, a rate and the
-amount worked out from them, with lines added and removed and the subtotal under them. It adds up
-what the user types and nothing else: tax, discounts and shipping are the page's.
+`LineItemsEditor` is the list of lines of a new invoice or order. It adds up what the user types
+and nothing else: tax, discounts and shipping are the page's. Props:
+[`LineItemsEditor`](../api/forms.md#lineitemseditor).
 
 ```tsx
 import { useState } from 'react';
@@ -532,56 +419,36 @@ const [lines, setLines] = useState<LineItem[]>([]);
 />;
 ```
 
-- **Value.** A line is `{ id, item, quantity, rate }`, the rate in units of the currency (`24.5`, not
-  2450 cents). `value`, `defaultValue` and `onChange(lines, { subtotal })` follow the usual
-  controlled and uncontrolled pair; only `undefined` means uncontrolled. The editor starts with no
-  line (`defaultValue` to change that) and gives an `id` to every line it adds: use it as the key of
-  your own data. `onChange` fires on every keystroke, a pick, a line added or a line removed. A pick
-  from the catalogue is one call, with the label and the rate together.
-- **Layout.** From 42rem of its own width (a container query, so a card beside a summary switches on
-  its own width, not the window's) the lines are a grid with the amounts aligned in a column, and
-  the titles are drawn once above it. Narrower, each line is a card with the titles of its fields in
-  view, the item on the full width, the quantity and the rate side by side, and "Add line" as wide
-  as the editor. Every field has a name of its own, "Quantity, line 2".
-- **Item.** A plain text field, or, with a `catalogue` of `{ label, rate }`, a `Combobox` that also
-  takes what the user types (`allowCustomValue`). Picking an entry copies its rate to the line;
-  typing, even the whole label of an entry, never does. The list shows each rate written for the
-  currency. With a catalogue, the combobox toggle is one more Tab stop per line.
-- **Quantity and rate.** The quantity is a `NumberInput` with its arrows, at least 1 and in steps of
-  1; `quantity={{ min: 0.5, step: 0.5 }}` for hours. The rate is a `NumberInput` with no buttons and
+- **Value.** The editor gives an `id` to every line it adds: use it as the key of your own data. A
+  pick from the catalogue is one `onChange` call, with the label and the rate together.
+- **Layout.** The 42rem is a container query, so a card beside a summary switches on its own width,
+  not the window's. As a grid, the titles are drawn once above it. Narrower, each card keeps the
+  titles of its fields in view, the item on the full width, the quantity and the rate side by side,
+  and "Add line" as wide as the editor. Every field has a name of its own, "Quantity, line 2".
+- **Item.** Typing, even the whole label of a catalogue entry, never copies its rate. The list
+  writes each rate for the currency. With a catalogue, the combobox toggle is one more Tab stop per
+  line.
+- **Quantity and rate.** The quantity is a `NumberInput` with its arrows;
+  `quantity={{ min: 0.5, step: 0.5 }}` suits hours. The rate is a `NumberInput` with no buttons and
   the sign of the currency in front, from 0 and in steps of the smallest unit of the currency (a
   browser checking the form around it refuses a rate with more decimals than the currency has).
-- **Amounts and rounding.** Each line is quantity times rate, rounded to the smallest unit of the
-  currency as `Intl.NumberFormat` knows it (2 decimals for USD, none for JPY, a half rounds up as it
-  reads in decimal), then the amounts shown are added: the subtotal is always the sum of the rows.
-  Without a `currency` the figures are plain numbers, up to three decimals.
-  `summarizeLineItems(lines, { currency, locale })` gives the same `{ subtotal }` for lines you hold
-  from elsewhere, such as a draft loaded from a server.
-- **Totals.** Under the lines the editor draws a `Totals` block with the subtotal, hidden while there
-  are no lines. `footer` receives `{ subtotal }` and returns the rows that follow it (`Totals.Row`,
-  `Totals.Total`, `Totals.Note`), written with the editor's currency and locale. `footer={false}`
-  draws no block, for a page that shows the summary in a card of its own and reads the subtotal from
-  `onChange`.
-- **Errors.** `errors` is keyed by line `id`, each with an `item`, `quantity` or `rate` message under
-  its cell; the cell is marked `aria-invalid` and described by it. `error` is a message for the
-  editor as a whole ("Add at least one line."), described by the editor and by "Add line", the one
-  button that can fix it. With no line, an empty state offers that button.
+- **Amounts and rounding.** The smallest unit is the one `Intl.NumberFormat` knows (2 decimals for
+  USD, none for JPY, a half rounds up as it reads in decimal). Without a `currency` the figures are
+  plain numbers, up to three decimals. `summarizeLineItems(lines, { currency, locale })` gives the
+  same `{ subtotal }` for lines you hold from elsewhere, such as a draft loaded from a server.
+- **Totals.** Besides `Totals.Row` and `Totals.Total`, `footer` can return a `Totals.Note`.
+- **Errors.** `error` describes the editor and "Add line", the one button that can fix it. With no
+  line, an empty state offers that button.
 - **Keyboard.** Tab goes through the item, the quantity, the rate and the remove button of each
-  line, then "Add line". Enter in a field does what it does without the editor: it submits the form
-  around it, or picks the option of the list; it never adds a line. A removed line hands the focus
-  to the remove button of the line that took its place, the one of the new last line when the last
-  line is removed, or "Add line" when none is left (never into a field, which would open the list of
-  a catalogue), so the same key removes the next line. A new line takes the focus in its item field.
-- **Announcements.** A polite status says "Line 3 added. 3 lines." and "Line 2 removed. 2 lines
-  left. Subtotal $1,900.00." and, when a cell is committed (focus leaves it, or Enter) and the
-  subtotal changed, "Subtotal $1,900.00". Nothing is said on a keystroke.
-- **Read only.** `readOnly` shows the lines as text, with no field, no "Add line" and no remove
-  button, in the same grid and cards, for a sent invoice.
-- **Words.** `labels` replaces the texts of the editor itself, for another language: the column
-  titles, the item placeholder, "Add line", the subtotal row, the empty state, and the functions
-  that write the names of the fields, the title of a line, the remove buttons and the announcements.
-  The two controls it borrows keep their English names: the toggle of the catalogue's combobox
-  ("Toggle options") and the arrows of the quantity ("Increase", "Decrease").
+  line, then "Add line". A removed line never hands the focus to a field, which would open the list
+  of a catalogue, so the same key removes the next line. A new line takes the focus in its item
+  field.
+- **Announcements.** The status says "Line 3 added. 3 lines." and "Line 2 removed. 2 lines left.
+  Subtotal $1,900.00." and, when a committed cell changed the subtotal, "Subtotal $1,900.00".
+- **Read only.** `readOnly` keeps the same grid and cards, for a sent invoice.
+- **Words.** The two controls the editor borrows are not in its `labels`: the toggle of the
+  catalogue's combobox ("Toggle options") and the arrows of the quantity ("Increase", "Decrease")
+  take the `combobox` and `numberInput` words of `LabelsProvider`.
 
 There is no reordering of lines and no limit on their number.
 
@@ -589,10 +456,10 @@ There is no reordering of lines and no limit on their number.
 
 Storybook: [Repeater](https://sckyzo.github.io/cosmos/?path=/docs/forms-repeater--docs).
 
-`Repeater` is a list of rows of your own fields, each with a remove button, and an "Add" button
-under them: the links of a menu, the headers of a request, environment variables. Where
-`LineItemsEditor` knows its fields (an item, a quantity, a rate), this one draws whatever the
-function you give it returns, for an item of any type.
+`Repeater` is a list of rows of your own fields: the links of a menu, the headers of a request,
+environment variables. Where `LineItemsEditor` knows its fields (an item, a quantity, a rate), this
+one draws whatever the function you give it returns, for an item of any type. Props:
+[`Repeater`](../api/forms.md#repeater).
 
 ```tsx
 import { useState } from 'react';
@@ -626,19 +493,7 @@ const [links, setLinks] = useState<Link[]>([]);
 </Repeater>;
 ```
 
-- `value` and `onChange`, or `defaultValue`, as on every field. `create()` makes the item of a new
-  row.
-- The function gets the item and the row: its `index`, its `label`, `update(next)` (an item, or a
-  function of the current one) and `remove()`. Put the row's `label` in the names of its fields,
-  so two rows don't read the same.
-- `rowLabel(item, index)` names a row ("Wiki"), for its group and its remove button
-  ("Remove Wiki"). Without it, or when it returns an empty string, `labels.row(n)` ("Row 2").
-- "Add" moves the focus to the first field of the new row. A removed row hands it to the remove
-  button of the row that took its place, or of the new last row, or to "Add" when none is left.
-  Both are said in a live region (`labels.added`, `labels.removed`).
-- `max` disables "Add" once that many rows are there, with `labels.maxReached(max)` next to it.
-  `disabled` disables "Add" and the remove buttons; your fields are yours to disable.
-- With no row, `labels.empty` stands in their place.
+- A `rowLabel` that returns an empty string falls back to `labels.row(n)`.
 - Rows keep their React key through adds and removes. Rows you bring in yourself take one from
   their position: a host that reorders rows of uncontrolled fields should hold their state in the
   item.
@@ -647,19 +502,11 @@ const [links, setLinks] = useState<Link[]>([]);
 
 Storybook: [Permission Grid](https://sckyzo.github.io/cosmos/?path=/docs/forms-permission-grid--docs).
 
-`PermissionGrid` is the editor of a role, or the matrix of roles against permissions: permissions
-grouped by area down the side (`groups`), actions or roles across the top (`columns`), a checkbox in
-each cell. It is the same grid either way, read in the other direction. The value is the list of
-granted cells, each written `cellKey(rowId, columnId)` (the row id, a colon, the column id), with
-`defaultValue` and `onChange(value)` as for every control.
-
-Ids are how the grid tells things apart, so each must be unique: a row id across the whole grid
-(not only inside its group), a group id among the groups, a column id among the columns. Two rows
-with one id share their cells, and two groups with one id merge their box and their count. Build
-the keys with `cellKey` rather than by hand: it escapes a colon or a backslash in a column id (and
-a backslash in a row id) with a backslash, so `('a:b', 'c')` and `('a', 'b:c')` are two cells.
-For any other id, a row id with colons such as `invoices:edit` included, the key is plain
-`row:column`.
+`PermissionGrid` is the editor of a role, or the matrix of roles against permissions, the same grid
+read in the other direction. Build the keys of its value with `cellKey`: it escapes a colon or a
+backslash in a column id, and a backslash in a row id, so `('a:b', 'c')` and `('a', 'b:c')` are two
+cells. For any other id, a row id with colons such as `invoices:edit` included, the key is plain
+`row:column`. Props: [`PermissionGrid`](../api/forms.md#permissiongrid).
 
 ```tsx
 import { cellKey, PermissionGrid } from '@sckyzo/cosmos-react';
@@ -690,36 +537,15 @@ const groups = [
 />;
 ```
 
-- **Select all.** Each row has a box in the first column, each column one in its header, each
-  group one in its header row, and the corner holds one for the whole grid. A box shows the dash
-  (`indeterminate`) when it covers some granted cells and not all. A click on a mixed box grants
-  everything it covers, and the next click clears it.
-- **Not applicable and read-only.** A row's `columns` lists the columns it applies to; the others
-  are empty cells that no one can grant. A column with `readOnly` (a built-in role), or the whole
-  grid with `readOnly`, shows what is granted as an icon, with a text for the screen reader
-  ("Edit invoices, Admin: granted, read-only") instead of a disabled checkbox. Both are left out of
-  every box and of every count, and the keys they hold in `value` are kept as they are. A box with
-  nothing left to change is not drawn.
-- **Names.** Each cell's checkbox is named by its row and its column ("Edit invoices, Admin"), the
-  boxes of a row, a column or a group "Select all for <name>". `labels` replaces these, the header
-  of the first column (`rowHeader`, "Permission" by default), the read-only texts and the message
-  below, for another language.
-- **Keyboard.** The grid is a `role="grid"`, an ARIA grid, not a table of checkboxes: it takes one
-  Tab stop, and the arrow keys move between cells (Left and Right follow the reading direction),
-  Home and End go to the ends of the row, Ctrl+Home and Ctrl+End to the ends of the grid, and Space
-  toggles the box in focus. A group's header row has one cell, so moving down onto it lands on its
-  box, and moving on takes the focus back to the column it came along. Nothing wraps. The focus goes to the box itself, so a screen reader announces its name and
+- A box with nothing left to change is not drawn.
+- **Keyboard.** Left and Right follow the reading direction. A group's header row has one cell, so
+  moving down onto it lands on its box, and moving on takes the focus back to the column it came
+  along. Nothing wraps. The focus goes to the box itself, so a screen reader announces its name and
   state; a read-only or empty cell takes the focus itself. The whole cell is the click target, not
   only the 18px box.
-- **Announcements.** After a box that grants or clears several cells, a polite status says how many
-  permissions are granted ("8 of 26 permissions granted"), out of the cells a user can change. A
-  single cell says nothing: the screen reader already announces the box that changed.
-- **Narrow screens.** The grid scrolls sideways inside its own frame and the page does not. The
-  header row and the first column stay in view, and the keyboard scrolls the focused cell clear of
-  them. `maxHeight` makes the grid scroll vertically too, keeping the header row visible; there is
-  no list layout.
-- **Error.** `error` is written under the grid, outlines it, and is the grid's description
-  (`aria-describedby`), so a screen reader reads it with the grid.
+- **Narrow screens.** The keyboard scrolls the focused cell clear of the header row and the first
+  column. There is no list layout.
+- `error` also outlines the grid.
 
 Groups are always open: they do not collapse.
 
@@ -727,16 +553,12 @@ Groups are always open: they do not collapse.
 
 Storybook: [Password Strength Meter](https://sckyzo.github.io/cosmos/?path=/docs/forms-password-strength-meter--docs), [Password Policy Checker](https://sckyzo.github.io/cosmos/?path=/docs/forms-password-policy-checker--docs).
 
-`PasswordPolicyChecker` lists the rules a password must meet, each with a tick or a cross; a screen
-reader also hears "met" or "not met" after each label (`labels` translates both words, and the
-title). `defaultPasswordRules(password, labels)` words its five rules with the `minLength`,
-`uppercase`, `lowercase`, `number` and `symbol` keys of the same `labels`, in English when it is
-called with the password alone; `SignUpForm` and `NewPasswordForm` pass it their provider's.
-`PasswordStrengthMeter` is the other half: how strong the password is, not whether it follows the
-rules. `score` is 0 to 4 (zxcvbn's scale): that many of the four slots of the bar fill, and the
-level reads above them ("Password strength: Fair"). A slot grows in from the start edge when the
-score reaches it, and the colour fades from one level to the next, over 300 ms; with reduced motion
-each level shows at once. `labels` takes the words to translate:
+`PasswordPolicyChecker` lists the rules a password must meet. `defaultPasswordRules(password,
+labels)` words its five rules from the same `labels`, in English when it is called with the password
+alone; `SignUpForm` and `NewPasswordForm` pass it their provider's. `PasswordStrengthMeter` is the
+other half: how strong the password is, not whether it follows the rules. Its `labels` takes the
+words to translate. Props: [`PasswordPolicyChecker`](../api/forms.md#passwordpolicychecker),
+[`PasswordStrengthMeter`](../api/forms.md#passwordstrengthmeter).
 
 ```tsx
 import { PasswordStrengthMeter } from '@sckyzo/cosmos-react';
@@ -747,11 +569,8 @@ import { PasswordStrengthMeter } from '@sckyzo/cosmos-react';
 />;
 ```
 
-The bar is decoration (`aria-hidden`). The visible text is what a screen reader reads when the field
-takes focus, if you point the field at it: give the meter an `id` and pass it as the field's
-`aria-describedby`, which `Input` adds to its own description. A hidden polite status announces a
-new level once the score has held for 800 ms, so nobody is read to on every key, and says nothing
-when the meter first shows.
+Give the meter an `id` and pass it as the field's `aria-describedby`, so the level is read when the
+field takes focus; `Input` adds it to its own description.
 
 ```tsx
 import { useId } from 'react';
@@ -825,12 +644,10 @@ const score = zxcvbn ? zxcvbn.check(password).score : 0;
 Storybook: [Card Fields](https://sckyzo.github.io/cosmos/?path=/docs/forms-card-fields--docs).
 
 `CardNumberInput`, `CardExpiryInput` and `CardCvcInput` are three fields that work alone (an "add a
-card" page may only ask for a date) and take the usual field props: `label`, `description`,
-`error`, `required`, `size`, `disabled`, `labelTrailing`, and the attributes of the `<input>` such as
-`onBlur`. `className` goes on the wrapper. `CardFields` is an optional group around the three: a
-`<fieldset>` with a shared `legend` and `error`, the number on its own line, the expiry and the code
-in two equal columns (still two at 375px), and the brand handed from the number to the code through
-context.
+card" page may only ask for a date). `CardFields` is an optional group around the three. Props:
+[`CardNumberInput`](../api/forms.md#cardnumberinput),
+[`CardExpiryInput`](../api/forms.md#cardexpiryinput),
+[`CardCvcInput`](../api/forms.md#cardcvcinput), [`CardFields`](../api/forms.md#cardfields).
 
 ```tsx
 import { CardCvcInput, CardExpiryInput, CardFields, CardNumberInput } from '@sckyzo/cosmos-react';
@@ -848,29 +665,17 @@ import { CardCvcInput, CardExpiryInput, CardFields, CardNumberInput } from '@sck
 <CardCvcInput label="Security code" brand={brand} value={cvc} onChange={setCvc} />
 ```
 
-**Typing.** The number is grouped as it is typed, 4-4-4-4 and 4-6-5 for an Amex, and the caret stays
-where it was after a digit typed or a number pasted in the middle; Backspace on the space between
-two groups removes the digit before it. A pasted number with spaces or dashes is accepted, and
-anything that is not a digit is dropped. The expiry shows `MM / YY`: a first digit from 2 to 9
-becomes the month 02 to 09, and a pasted `12/2028` becomes `12 / 28`. The security code takes digits
-only, 4 of them for an Amex and 3 for every other brand and while there is no brand; a code longer
-than its brand allows is cut when the brand turns up. The `<input>`s carry `inputmode="numeric"` and
+**Typing.** In the number, Backspace on the space between two groups removes the digit before it,
+and anything that is not a digit is dropped. The `<input>`s carry `inputmode="numeric"` and
 `autocomplete="cc-number"`, `cc-exp` and `cc-csc`, so browsers and password managers fill them.
 Numbers, dates and codes read left to right in any page: each field is a `dir="ltr"` island, as
 `PhoneInput` is, and its label and message keep the page's side.
 
-**Brand.** The leading digits pick the brand: Visa, Mastercard, Amex, Discover, Diners Club, JCB or
-UnionPay. Its name shows as text in a pill at the end of the number field (no logos, nothing to keep
-up to date). `onBrandChange(brand)` reports it, with `null` once the digits no longer point to one.
-A lone leading digit that several brands share gives `null` until the next ones tell them apart.
-
-**Values.** `value`, `defaultValue` and `onChange(value)` carry digits only: the number as
-`4111111111111111`, the expiry as `MMYY` (`'1228'`), the code as `123`. `CardFields` carries the
-three as one `{ number, expiry, cvc }` (`CardValue`).
+**Brand.** The pill at the end of the number field is text, with no logos to keep up to date. A
+lone leading digit that several brands share gives `null` until the next ones tell them apart.
 
 **Validation belongs to the page.** Unlike `PhoneInput`, the fields write no error message of their
-own and never turn red by themselves: the page chooses when to check (on blur, on submit) and which
-words to use, and passes the text as `error`. The checks come as pure helpers you can call anywhere:
+own and never turn red by themselves. The checks come as pure helpers you can call anywhere:
 
 - `cardBrand(number)` returns the brand or `null`.
 - `cardNumberLengths(brand)` lists the lengths the brand issues (12 to 19 for `null`).
@@ -898,11 +703,6 @@ const numberError = () => {
 />;
 ```
 
-`CardFields` takes `errors` (one message per field) and `error` for the whole card, under the three
-fields and announced when it appears ("Your card was declined", a failed 3-D Secure check).
-`labels` renames the three labels (`Card number`, `Expiry date`, `Security code`), and
-`inputRefs` hands the three `<input>`s to the page, to focus the one a validation error names.
-
 **Hosted fields.** A payment provider mounts its own field into a container you give it, so no
 Cosmos component stands in for it. Keep the same layout: a `<fieldset>` and a `<legend>` as
 `CardFields` draws, a label and a container per field styled like a Cosmos field (the height,
@@ -929,13 +729,13 @@ containers.
 
 Storybook: [Calendar](https://sckyzo.github.io/cosmos/?path=/docs/forms-calendar--docs), [Date Picker](https://sckyzo.github.io/cosmos/?path=/docs/forms-date-picker--docs).
 
-The month slides when it changes, in `Calendar` and so in `DatePicker`: react-day-picker's own
-`animate` option is on, over `--cosmos-motion-base` (200ms) with the in-out easing, and the next
-month comes in from the end of the line. Both are set inline on the root from the theme's tokens
-(`--rdp-animation_duration`, `--rdp-animation_timing`), so `data-motion="reduced"` and the device's
-`prefers-reduced-motion` take the length to 0. The month that leaves is a copy the library keeps
-until the slide has played; it is inert, and with `captionLayout="dropdown"` its dropdowns are
-hidden, so two sets never overlap. `<Calendar animate={false} />` turns the slide off.
+The month slides when it changes, in `Calendar` and so in `DatePicker`, over `--cosmos-motion-base`
+(200ms), and the next month comes in from the end of the line. The duration and easing are set
+inline on the root from the theme's tokens (`--rdp-animation_duration`,
+`--rdp-animation_timing`), so `data-motion="reduced"` and the device's `prefers-reduced-motion`
+take the length to 0. The month that leaves is a copy the library keeps until the slide has played;
+it is inert, and with `captionLayout="dropdown"` its dropdowns are hidden, so two sets never
+overlap. `<Calendar animate={false} />` turns the slide off.
 
 ## Segmented control, checkbox and radio
 
@@ -948,25 +748,11 @@ transition the first time. Until it is measured (a server render) the selected o
 fill. In a `Checkbox` and a `Radio` the check, the dash of the indeterminate state and the dot grow
 from half their size as they fade in, in 120ms, and shrink back as they fade out.
 
-A row of options can be too wide for a phone (a list of periods, of views). With
-`narrow="select"`, below `sm` a `SegmentedControl` puts a `Select` in its place, with the same
-options, value and `onChange`. The `Select` lists each option's `label`, without its icon or badge,
-and shows an empty field while no option is selected. When a badge says something a phone needs too,
-give the option a `narrowLabel`, the text it has in the `Select` ("Terrain (warning)"). The switch is
-CSS only, so a server render and the first frame agree. `ref` is the control that shows, the
-`<select>` below `sm` and the row's tab stop from there up, so `ref.current.focus()` works at every
-width. The default, `narrow="row"`, keeps the row at every width.
-
-An option can be offered and refused: `disabled` on a `SegmentOption` greys it out (`aria-disabled`),
-and `disabledReason` says why, in a tooltip on hover and keyboard focus and as the radio's
-description. The option stays focusable, so the keyboard reaches its reason: an arrow key lands on
-it without checking it, and the next one moves on; a click focuses it and checks nothing. Under
-`narrow="select"` the option is disabled in the `Select`, which cannot show the reason: say it
-elsewhere if a phone needs it.
-
-A `Radio`'s `description` (and the `description` of a `RadioGroup` option) is the radio's
-description, linked with `aria-describedby`, and not part of its name: a disabled choice reads as
-"Until the maintenance ends, dimmed", then its reason. A click on it still picks the radio.
+A row of options can be too wide for a phone (a list of periods, of views): `narrow="select"` puts a
+`Select` in its place below `sm`, and `ref.current.focus()` works at every width. A click on a
+`disabled` option focuses it and checks nothing. A click on the `description` of a `Radio` still
+picks it. Props: [`SegmentedControl`](../api/forms.md#segmentedcontrol),
+[`Radio`](../api/forms.md#radio), [`RadioGroup`](../api/forms.md#radiogroup).
 
 ```tsx
 import { SegmentedControl } from '@sckyzo/cosmos-react';
@@ -980,8 +766,8 @@ import { SegmentedControl } from '@sckyzo/cosmos-react';
 />;
 ```
 
-`Checkbox` and `Toggle` call `onChange` with the new state, not with the event (a `Checkbox` passes
-the event second). Uncontrolled, they take `defaultChecked`.
+`Checkbox` and `Toggle` call `onChange` with the new state, not with the event. Props:
+[`Checkbox`](../api/forms.md#checkbox), [`Toggle`](../api/forms.md#toggle).
 
 ```tsx
 import { useState } from 'react';
@@ -1008,11 +794,9 @@ export function AlertSettings() {
 
 Storybook: [Mark Style Picker](https://sckyzo.github.io/cosmos/?path=/docs/forms-mark-style-picker--docs).
 
-`MarkStylePicker` is a field that shows how a mark of a `NodeGrid` looks (a color, a fill, a shape)
-and opens a panel to change it. It is made for a settings page with one picker per state of a map,
-so the people who read the map pick how each state looks. Its value is a `MarkStyle`,
-`{ intent, fill, shape }`: the part of a `NodeGridState` that is not its id or its label, so a
-picked style spreads into a state as it is.
+`MarkStylePicker` is a field for how a mark of a `NodeGrid` looks (a color, a fill, a shape), made
+for a settings page with one picker per state of a map. Props:
+[`MarkStylePicker`](../api/forms.md#markstylepicker).
 
 ```tsx
 import { useState } from 'react';
@@ -1040,47 +824,24 @@ const states: NodeGridState[] = SLURM.map(({ id, label }) => ({ id, label, ...st
 </>;
 ```
 
-- The trigger is drawn with the field recipe at `size`, so it lines up with the other fields of a
-  `FormRow`. It holds the mark as the grid draws it and the style in words ("Teal, half, square"),
-  so the field reads without the color. Its name is the field's label (the `FormRow`'s, or your
-  `aria-label` or `aria-labelledby`), then those words; with no label at all, "Mark style". It
-  keeps one width at each size (18rem at `md`, never wider than its container), so it stays in
-  place in its row, and the panel under it, while the words change; words too long for it are
-  cut, and its name keeps them whole.
-- The panel is a dialog named by the field, under the trigger and lined up with its start side
-  (its right edge in right to left). It holds three radio groups, each one tab stop with the arrow
-  keys inside, which follow the reading direction. The colors: the meaning colors on a first line,
-  the category colors on a second, and the arrows run through both. The fills, each drawn in the
-  current color and shape. The shapes, each drawn in the current color and fill.
-- A pick sets the value at once and calls `onChange` with the whole style. The panel stays open, so
-  the three parts can be picked in a row. Escape closes it and gives the focus back to the trigger;
-  a click outside, or the focus leaving it, closes it too. It opens with the focus on the checked
-  color, without scrolling the page.
-- `value`, `defaultValue` and `onChange`, and `open`, `defaultOpen` and `onOpenChange`, are each a
-  controlled or uncontrolled pair. The default style is a gray, solid square.
-- `intents`, `fills` and `shapes` restrict the options: a layer whose states should only take
-  meaning colors passes `intents={['success', 'warning', 'danger', 'neutral']}`. `fills` and
-  `shapes` set the order of their options. The colors keep their two lines, the meaning colors
-  first, then the category colors, each line in the order of `intents`. A value outside the lists
-  is still shown on the trigger, no option of that part is checked, and the picker warns once in
-  the console, in development builds.
-- A style read back from storage may lack a part, or carry one of a later version. A missing or
-  unknown fill reads as solid and a shape as square, as the grid draws them, and a missing color
-  as gray; an unknown color is drawn gray and written as its key. The picker warns once, and the
-  next pick gives a whole style.
-- Its words are the `markStylePicker` labels: the headings of the panel, a name for each color,
-  fill and shape, and `value(color, fill, shape)`, which writes the style from the three words, so
-  another language orders and inflects them its own way. A color is named by its hue, not its
-  meaning ("Green", not "Success"): a state such as Idle can take the green of `success`.
+- The trigger keeps one width at each size (18rem at `md`, never wider than its container), so it
+  stays in place in its row, and the panel under it, while the words change; words too long for it
+  are cut, and its name keeps them whole.
+- The panel is named by the field and lines up with the start side of the trigger (its right edge in
+  right to left). Its arrow keys follow the reading direction and run through both lines of colors.
+  Escape gives the focus back to the trigger. It opens with the focus on the checked color, without
+  scrolling the page.
+- A style read back from storage may lack a part, or carry one of a later version. The picker draws
+  it all the same (an unknown color is written as its key), warns once, and the next pick gives a
+  whole style.
 
 ## Icon picker
 
 Storybook: [Icon Picker](https://sckyzo.github.io/cosmos/?path=/docs/forms-icon-picker--docs).
 
 `IconPicker` picks one icon from a list the app gives, such as the icon of a sidebar link. It
-knows no icon set of its own: `icons` is the short list, 20 to 50 icons keyed by the name the app
-stores, in the order shown, and `loadMore`, if given, loads the rest when it is asked for. The
-value is the icon's name.
+knows no icon set of its own: the value is the name the app stores. Props:
+[`IconPicker`](../api/forms.md#iconpicker).
 
 ```tsx
 import { Database, House, Server } from 'lucide-react';
@@ -1100,27 +861,8 @@ const loadAll = () =>
 </FormRow>;
 ```
 
-- The trigger is an outline icon button that shows the picked icon, and a dashed circle when none
-  is picked or the name is in no list. Its name is the field's label (a `FormRow`'s, or your
-  `aria-label` or `aria-labelledby`, else `labels.label`, "Icon"), then the picked icon's name
-  (`labels.value(name)`, "none" with none): "Icon house". The panel is a dialog named by the field
-  alone.
-- It opens a panel under it: a search field, which takes the focus, then a grid of eight icons to
-  a row, each a button named by its icon's name, the picked one pressed (`aria-pressed`). The
-  search ignores case and reads a space as a hyphen: "arrow down" finds `arrow-down`. The grid
-  draws 240 icons at most; past that it says how many match and asks for a longer search, so a
-  full set of 1,600 icons never draws at once.
-- With `loadMore`, an "All icons" button ends the grid. It loads the rest once, shows "Loading
-  icons…" while it waits, then adds the loaded icons after the short list, each name once, and
-  keeps the search. A failed load says so and offers a retry. When the value is in no icon of the
-  short list, the picker loads the rest on mount, so an icon picked from it last time shows. The
-  picker calls `loadMore` once per picker: cache the import in your function, as above, so the
-  pickers of a page share it.
-- The grid is one tab stop. The arrow keys move by an icon and by a row, left and right following
-  the reading direction; Home and End go to the first and the last icon; Enter or Space picks,
-  calls `onChange`, closes the panel and gives the focus back to the trigger. Down from the search
-  field enters the grid. Escape, a click outside or the focus leaving the panel closes it.
-- `value`, `defaultValue` and `onChange`, and `open`, `defaultOpen` and `onOpenChange`, are each a
-  controlled or uncontrolled pair. An empty value is `''`.
-- Its words are the `iconPicker` labels: `label`, `value(name)`, `search`, `noResults`,
-  `moreMatches(count)`, `allIcons`, `loading`, `loadError` and `retry`.
+- The trigger is an outline icon button. The panel opens under it, as a dialog named by the field
+  alone, with eight icons to a row, the picked one marked `aria-pressed`. A full set of 1,600 icons
+  never draws at once.
+- `loadMore` adds the loaded icons after the short list, each name once. The picker calls it once
+  per picker: cache the import in your function, as above, so the pickers of a page share it.

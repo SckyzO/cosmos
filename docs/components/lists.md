@@ -11,9 +11,9 @@ The words these components write ("Select", "Star", "Unread:", "More actions", "
 
 Storybook: [Stacked List](https://sckyzo.github.io/cosmos/?path=/docs/lists-stacked-list--docs).
 
-`StackedList.Item` is a row with an avatar, a title and a subtitle. For a triage list (a mail inbox,
-a notifications page) it also takes the state of the row, and the host keeps all of it: the list
-holds no selection, no read flags and no open row of its own.
+`StackedList.Item` also serves a triage list (a mail inbox, a notifications page). The host keeps
+all of the state: the list holds no selection, no read flags and no open row of its own. Props:
+[`StackedList`](../api/lists.md#stackedlist), [`StackedList.Item`](../api/lists.md#stackedlistitem).
 
 ```tsx
 import { Archive, Trash2 } from 'lucide-react';
@@ -50,38 +50,20 @@ import { StackedList } from '@sckyzo/cosmos-react';
 </StackedList>;
 ```
 
-- `unread` has three values. `true` is a bold title, a dot in the start gutter and "Unread" for a
-  screen reader; `false` is a lighter title; left out, the row looks as it always did. Set it on every
-  row of an inbox so the titles stay aligned. There is no background tint: the open and the picked
-  rows already use one.
-- `selected` is the row open in a master-detail layout, not a picked row. The title takes
-  `aria-current`, and the row a tint and a 3px bar at its start edge.
-- `checked` / `defaultChecked` / `onCheckedChange` add a checkbox at the start of the row, named
-  "Select" followed by the title. `labels.select` changes that word when the box does not pick the
-  row: `labels={{ select: 'Mark done:' }}` on a task list reads "Mark done: Review the copy". A picked row
-  takes a light accent tint. `starred` /
-  `defaultStarred` / `onStarredChange` add a star toggle (`aria-pressed`, named "Star" and the title);
-  a set star always shows, an empty one shows when the row is hovered or has focus. All three follow
-  the controlled and uncontrolled pattern of the other components.
-- `actions` is data: `label`, `icon`, `onSelect`, and `intent="danger"` or `disabled` when needed.
-  On a wide screen they are icon buttons in place of the `timestamp`, transparent until the row is
-  hovered or has focus. They stay in the tab order and the accessibility tree the whole time, so a
-  keyboard reaches them, but they take no pointer until they are shown: a tap near the time, on a
-  touch screen that still reports hover, lands on the row and not on an action nobody can see.
-  Below `sm`, and on a screen with no hover, they fold into one "More actions" menu next to the
-  star. `trailing` stays for anything else. A `timestamp` ends at the end of the row, in a row with
-  or without content after it.
-- `StackedList.Header` becomes a selection bar when it gets `checked` or `onCheckedChange`: a
-  select-all checkbox (mixed with `indeterminate`), the count as its children, and `actions` at the
-  end for the bulk buttons. It does not wrap, so make those icon-only on a phone.
+- `unread` adds no background tint: the open and the picked rows already use one. The bar of the
+  `selected` row is 3px wide.
+- A picked row takes a light accent tint. The star toggle has `aria-pressed`; a set star always
+  shows, an empty one shows when the row is hovered or has focus.
+- The `actions` take the place of the `timestamp` and take no pointer until they are shown: a tap
+  near the time, on a touch screen that still reports hover, lands on the row and not on an action
+  nobody can see. Below `sm` their "More actions" menu sits next to the star. A `timestamp` ends at
+  the end of the row, in a row with or without content after it.
+- `checked` or `onCheckedChange` makes `StackedList.Header` a selection bar.
 - Nothing is nested. The title is the row's one link (`href`) or button (`onClick`), stretched over
   the row; the checkbox, the star and the actions are its siblings, above it. Each control is one tab
   stop, in the order they sit on the line: checkbox, title, actions, star. Every control is named
   after the row, so a list of them reads "Archive Ana Ruiz", "Star Ana Ruiz".
-- `as="ol"` makes the list an ordered one, for rows whose order counts. It draws no number: give the
-  items a `rank`, or a [`StepMark`](navigation.md#step-mark) as their `avatar`. `density="compact"`
-  puts 8px above and below each row in place of 20px (12px in a triage list), with titles in a regular
-  weight; it adds to the page's density setting, which still scales the rows.
+- `density="compact"` adds to the page's density setting, which still scales the rows.
 - A bare list gets no inset from its container: give its rows and its header a `className` such as
   `px-4`, as in a `SplitView` pane. A `card` list insets them itself.
 
@@ -97,10 +79,9 @@ reaches `onClick`: a handler that must see those clicks belongs on your own wrap
 
 Storybook: [Checklist](https://sckyzo.github.io/cosmos/?path=/docs/lists-checklist--docs).
 
-`Checklist` shows steps to work through in any order. The ones done fold into one line, a tick and
-the `fact` of each joined by " · "; the ones left are an ordered list under it, each with its number
-among all the steps. The host keeps the state and gives each step its `status`, the same as
-[`StepMark`](navigation.md#step-mark)'s.
+`Checklist` shows steps to work through in any order. The ones done fold into one line, their
+`fact`s joined by " · ". The host keeps the state and gives each step its `status`, the same as
+[`StepMark`](navigation.md#step-mark)'s. Props: [`Checklist`](../api/lists.md#checklist).
 
 ```tsx
 import { Button, Checklist } from '@sckyzo/cosmos-react';
@@ -120,13 +101,8 @@ import { Button, Checklist } from '@sckyzo/cosmos-react';
 />;
 ```
 
-- `fact` defaults to the step's `title`; `null`, `false` or an empty string leaves the step out of the
-  line. `doneAction` puts a
-  control at the end of that line.
 - A screen reader hears the number and the state before each title ("Step 2, next: Write down the
-  repair"). `statusLabel` replaces the word for a state of your own, such as "blocked".
-- The description of a `failed` step is red. `mark` replaces the mark, with a `StepMark` of another
-  status for instance.
+  repair").
 - From 40rem wide, the list's own width and not the screen's, the action is at the end of the row;
   below, it goes under the text. The list has no width of its own to give a parent that shrinks to its
   content (`items-start`, an inline flex): give it one there, such as `className="w-full"`.
@@ -137,9 +113,8 @@ import { Button, Checklist } from '@sckyzo/cosmos-react';
 
 Storybook: [Outcome List](https://sckyzo.github.io/cosmos/?path=/docs/lists-outcome-list--docs).
 
-`OutcomeList` shows what an action did, one row per item it ran on: the `name`, a mark for its
-`status` (`pending`, `running`, `done` or `failed`), a `detail` and an `action`, such as Retry on a row
-that failed. The host keeps the state.
+`OutcomeList` shows what an action did, one row per item it ran on. The host keeps the state. Props:
+[`OutcomeList`](../api/lists.md#outcomelist).
 
 ```tsx
 import { Button, OutcomeList, ProgressBar } from '@sckyzo/cosmos-react';
@@ -166,15 +141,10 @@ import { Button, OutcomeList, ProgressBar } from '@sckyzo/cosmos-react';
 ```
 
 - A screen reader hears the state before the detail ("Failed: No answer after 5 minutes").
-  `statusLabel` replaces the word for a state of your own, such as "Skipped".
-- The list announces nothing as its rows change. Write the tally in a `role="status"` of your own,
-  once every row has ended.
-- The detail of a `failed` row is red.
 - The names share one column, so the marks line up. Below 24rem, the list's own width and not the
   screen's, the detail goes under the name. The list has no width of its own to give a parent that
   shrinks to its content: give it one there, such as `className="w-full"`.
-- Name each action after its item (`aria-label="Retry web-02"`). If a click takes its button away,
-  move the focus yourself.
+- If a click takes an `action` button away, move the focus yourself.
 - For files on their way up, with a size and a progress, use `UploadQueue`; for steps to work through,
   [`Checklist`](#checklist).
 
@@ -182,13 +152,8 @@ import { Button, OutcomeList, ProgressBar } from '@sckyzo/cosmos-react';
 
 Storybook: [File Tile](https://sckyzo.github.io/cosmos/?path=/docs/lists-file-tile--docs), [Grid List](https://sckyzo.github.io/cosmos/?path=/docs/lists-grid-list--docs), [Upload Queue](https://sckyzo.github.io/cosmos/?path=/docs/forms-upload-queue--docs), [Dropzone](https://sckyzo.github.io/cosmos/?path=/docs/forms-dropzone--docs).
 
-`FileTile` is one file or folder as a `<li>`: `layout="tile"` (the default) is the card of a grid, with a
-128px preview, `layout="row"` the line of a list. `kind` (`folder`, `image`, `video`, `audio`, `pdf`,
-`document`, `spreadsheet`, `archive`, `code`, `other`) picks the icon and its tint; a `thumbnail` takes
-the icon's place and falls back to it if it fails to load. The name is the only link (`href`) or button
-(`onOpen`) of the tile; the star (`starred` / `defaultStarred` / `onStarredChange`, named "Star {name}")
-and `actions`, typically a `Menu`, are siblings of it. `shared` adds a "Shared" badge and `selected`
-draws the tile as picked.
+`FileTile` is one file or folder, in a grid or in a list. The preview of a tile is 128px. Props:
+[`FileTile`](../api/lists.md#filetile).
 
 ```tsx
 import { FileTile, GridList } from '@sckyzo/cosmos-react';
@@ -205,13 +170,10 @@ import { FileTile, GridList } from '@sckyzo/cosmos-react';
 </GridList>;
 ```
 
-`UploadQueue` lists uploads in progress, failed and done in one card. It does no network I/O: the app
-owns the transfer, keeps `items` (`id`, `name`, `size`, `status`, `progress`, `error`) up to date and
-answers `onRetry(id)` and `onRemove(id)`. A row says its status in text first, and a polite live region
-announces the rows that finish or fail. Pair it with a `Dropzone` set to `hideFileList`:
-`onFilesAdded(files)` gets only the files just accepted, so the app can start uploading them, and
-`onReject(rejections)` keeps the valid files of a drop and reports the others one by one with their
-reason, where without it one invalid file rejects the whole drop.
+`UploadQueue` lists uploads in progress, failed and done in one card. A row says its status in text
+first, and a polite live region announces the rows that finish or fail. Pair it with a `Dropzone`
+set to `hideFileList`. Props: [`UploadQueue`](../api/forms.md#uploadqueue),
+[`Dropzone`](../api/forms.md#dropzone).
 
 ```tsx
 import { Dropzone, UploadQueue } from '@sckyzo/cosmos-react';
@@ -227,9 +189,9 @@ import { Dropzone, UploadQueue } from '@sckyzo/cosmos-react';
 Storybook: [Comment Thread](https://sckyzo.github.io/cosmos/?path=/docs/lists-comment-thread--docs).
 
 `CommentThread`, `Comment` and `CommentComposer` build the discussion under a record (a ticket, a
-task, an order). The host owns the data: the components take callbacks and keep only which
-replies are unfolded and which composer is open. Body text is rendered as text, never HTML, and
-only http(s) URLs become links.
+task, an order). The host owns the data: the components keep only which replies are unfolded and
+which composer is open. Props: [`CommentThread`](../api/lists.md#commentthread),
+[`Comment`](../api/lists.md#comment), [`CommentComposer`](../api/lists.md#commentcomposer).
 
 ```tsx
 import { Comment, CommentComposer, CommentThread } from '@sckyzo/cosmos-react';
@@ -255,33 +217,15 @@ import { Comment, CommentComposer, CommentThread } from '@sckyzo/cosmos-react';
 </CommentThread>;
 ```
 
+- In the composers that Reply and Edit open, Cancel and Escape return the focus to the button that
+  opened them.
+- A thread line runs from just under the parent's avatar, at its centre, to the end of the last
+  reply (or of the open composer, or of the fold button), and the replies start where the parent's
+  text does.
 - An action shows only when its callback is given, so a host lets people edit only their own
-  comments. Reply and Edit open a `CommentComposer` in place (the edit one starts with the
-  comment's text; `editText` when the body is `children`) and call back with the trimmed text;
-  Cancel and Escape return the focus to the button that opened it. Delete calls back at once:
-  confirm in the host if needed.
-- Replies are one level, `Comment`s passed as `replies`, folded beyond `maxReplies` (default
-  `2`) behind a "Show 3 more replies" button. A thread line runs from just under the parent's
-  avatar, at its centre, to the end of the last reply (or of the open composer, or of the fold
-  button), and the replies start where the parent's text does. A reply has no Reply of its own. For a ticket, where
-  the latest exchanges matter, `keepReplies="last"` keeps the last `maxReplies` visible and folds
-  the older ones behind a button above them ("Show 3 earlier replies", `labels.showEarlierReplies`).
-- `variant="internal"` tints a note and labels it "Internal note" with a lock, so it reads as one
-  without the color.
-- `CommentComposer` is a `Textarea` with `autoResize`: Enter adds a line, Ctrl or Cmd+Enter and the
-  submit button send, Escape cancels when `onCancel` is given. Submit is disabled while the text
-  is empty, over `maxLength` or being sent (`submitting`). `value` / `defaultValue` / `onChange`
-  work as on other fields.
-- `maxLength` caps the text: typing stops at the limit, a paste is cut there, and a counter next to
-  the buttons reads `12 / 1000` (`labels.count(length, max)`), linked to the field so it is read
-  with it. A starting text over the limit is kept, marked invalid, and cannot be sent until it is
-  cut.
-- The host can refuse a comment, and the text then stays to be fixed. `onSubmit` returning
-  nothing clears the field, as before; returning `false` keeps the text and gives the field the
-  focus back, unless the user has moved on to a control outside the composer. A promise holds the
-  composer in its sending state until it settles: it clears the field if it resolves, keeps the
-  text if it rejects or resolves to `false`. `error` shows why under the field and marks it
-  invalid; the host clears it, from `onChange` for instance.
+  comments.
+- The `maxLength` counter is linked to the field, so it is read with it.
+- The host can refuse a comment, and the text then stays to be fixed:
 
   ```tsx
   import { CommentComposer } from '@sckyzo/cosmos-react';
@@ -301,38 +245,18 @@ import { Comment, CommentComposer, CommentThread } from '@sckyzo/cosmos-react';
   />;
   ```
 
-- `singleLine` makes the comment one line: the field starts on one row and grows as the text
-  wraps, Enter sends (Shift+Enter does nothing), and a line break typed or pasted becomes a space.
-- `submitOnEnter` gives it the keys of a chat field: Enter sends, Shift+Enter adds a line, and the
-  text sent keeps its lines, pasted ones included. Ctrl or Cmd+Enter still sends. A phone's keyboard
-  has no Shift+Enter, so on a touch screen (`pointer: coarse`, whatever the width) Enter adds a line
-  and the button sends. `aria-keyshortcuts` follows. `singleLine` wins over it.
-- `modes` gives the composer a segmented control above the field, for what is being written
-  (`{ value: 'reply', label: 'Reply to customer' }`, `{ value: 'note', label: 'Internal note',
-internal: true }`). `onSubmit(text, mode)` receives the selected mode's `value`; without `modes`
-  it gets the text alone, as before. `mode` / `defaultMode` / `onModeChange` work as on other
-  fields, and a mode may carry its own `placeholder` and `submitLabel`. An `internal` mode tints
-  the field and the submit button like `variant="internal"` tints a comment, with a lock and the
-  line `labels.internalNotice` ("Internal note: only your team sees this."), announced when the
-  mode changes. `labels.modeLabel` names the control.
-- `time` is a node, as in `Timeline`: a `RelativeTime`, a `<time>` or your own text.
-- Every text can be translated: `labels` on `CommentThread` reaches all its comments (a
-  comment's own `labels` win), `emptyTitle` and `label` on the thread, and on the composer its
-  `label` and its `labels` (`placeholder`, `submit`, `cancel`, `modeLabel`, `internalNotice`,
-  `count`). The
-  provider has a key for each: `comment`, `commentThread` (the list's name and the empty title) and
-  `commentComposer`.
+- With `submitOnEnter`, a touch screen is one with `pointer: coarse`, whatever the width, and
+  `aria-keyshortcuts` follows.
+- An `internal` mode of `modes` (`{ value: 'note', label: 'Internal note', internal: true }`) also
+  shows a lock.
 
 ## Notifications
 
 Storybook: [Notification Row](https://sckyzo.github.io/cosmos/?path=/docs/lists-notification-row--docs), [Notifications Panel](https://sckyzo.github.io/cosmos/?path=/docs/overlays-notifications-panel--docs).
 
-`NotificationRow` is one notification as a full-width button: a chip with an icon, the `title`,
-`subtitle`, `caption` and `time`, and a badge at the end. It is the row of the topbar panel taken
-out of it: `NotificationsPanel.Item` renders a `NotificationRow` and adds only `closeOnClick`, so a
-notifications page lists the same rows as the panel, with no panel around them. The row reads no
-context. A page keeps its own list (a `<ul>` of `<li>`), and the filters, paging and selection that
-go with it.
+`NotificationRow` is the row of the topbar panel taken out of it, for a notifications page:
+`NotificationsPanel.Item` renders one and adds only `closeOnClick`. The row reads no context. Props:
+[`NotificationRow`](../api/lists.md#notificationrow).
 
 ```tsx
 import { MessageSquare } from 'lucide-react';
@@ -349,29 +273,16 @@ import { NotificationRow } from '@sckyzo/cosmos-react';
 />;
 ```
 
-- `intent` (`danger`, `warning`, `info`, `success`) colors the chip and the badge, and picks the
-  icon. `icon` replaces that icon and leaves the colors, so a comment, an invoice and a deploy
-  can be told apart without leaving their meaning. `badgeLabel` replaces the badge text (`CRIT`,
-  `WARN`, `INFO`, `OK` by default).
-- `unread` puts a dot before the title, tints the row and adds "Unread:" for a screen reader.
-- `actions` takes the controls of the row (mark as read, delete), typically icon buttons named
-  for their row (`aria-label="Delete: {title}"`) or a menu. They come after the row's button and
-  are never inside it: a button holding buttons is not valid, and this way each action is a stop of
-  its own for the keyboard, and a click on one is not a click on the row. With `actions` the row
-  is a `<div>` around the button and them, so `className` styles the `<div>` while `ref` and the
-  other props stay on the button; without them the row is the button, as before. Give every row of
-  a list the same actions, so the badges line up. In a panel an action does not close it. The
-  actions are centred on the badge's line, at the top of the row, not on the middle of it, and the
-  last one ends where the badge of a row without actions does. The stories draw them with the
-  package's internal icon button: a 32px box around a 16px icon, muted at rest, tinted on hover,
-  and for a delete the red only on hover and focus, so six rows do not show six red icons. It is
-  not exported; an `<button>` with those classes, or your own `Button` with `variant="ghost"`,
-  does the same.
-- `interactive={false}` is for a notification with nothing to open ("The service answers again",
-  "The export is done"). The row is then plain text: no tab stop, no hover, not announced as a
-  button, and `onClick` is not called. Its `actions` still work. In a panel, a click on it leaves
-  the panel open. Compute it from the data, row by row: `interactive={Boolean(n.href)}`.
-- `closeOnClick` belongs to `NotificationsPanel.Item`: outside a panel there is nothing to close.
+- Give every row of a list the same `actions`, so the badges line up. In a panel an action does not
+  close it. The actions are centred on the badge's line, not on the middle of the row, and the last
+  one ends where the badge of a row without actions does.
+- The stories draw the actions with the package's internal icon button: a 32px box around a 16px
+  icon, muted at rest, tinted on hover, and for a delete the red only on hover and focus, so six
+  rows do not show six red icons. It is not exported; an `<button>` with those classes, or your own
+  `Button` with `variant="ghost"`, does the same.
+- `interactive={false}` is for a notification such as "The export is done": `onClick` is not called,
+  and in a panel a click on the row leaves the panel open. Compute it from the data, row by row:
+  `interactive={Boolean(n.href)}`.
 
 ### A notifications page
 
