@@ -707,7 +707,7 @@ export const LogViewer = ({
   }, [density, columns, lineNumbers, tone]);
 
   // ── Following the end ─────────────────────────────────────────────────────
-  const { stick, settle, goTo, onScroll } = useFollowEnd({
+  const { sync, settle, goTo, onScroll } = useFollowEnd({
     scrollerRef,
     contentRef,
     follow,
@@ -716,9 +716,8 @@ export const LogViewer = ({
     rowHeight,
   });
   useLayoutEffect(() => {
-    if (follow) stick();
-    else settle();
-  }, [follow, stick, settle, visible, slots, rowHeight, wrap]);
+    sync();
+  }, [sync, visible, slots, rowHeight, wrap]);
 
   // Paused: remember the newest line, to count the ones that arrive after it.
   const newestId = count > 0 ? visible[count - 1]!.id : null;
@@ -946,7 +945,7 @@ export const LogViewer = ({
           aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : labels.log)}
           aria-labelledby={ariaLabelledBy}
           tabIndex={0}
-          onScroll={onScroll}
+          onScroll={() => onScroll()}
           // A log is output: its records keep their column order and scroll from the left,
           // whatever the page reads. The toolbar and the jump button around it follow the page.
           dir="ltr"

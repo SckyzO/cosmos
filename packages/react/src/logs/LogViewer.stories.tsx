@@ -556,6 +556,12 @@ export const PausedStaysPausedWhenItsHeightChangesChecks: Story = {
       await expect(args.onFollowChange, `${height}px`).not.toHaveBeenCalled();
       await expect(fromEnd(log), `${height}px`).toBeCloseTo(left, 0);
     }
+    // Tall enough to show every line: nothing to scroll, and still paused.
+    box.style.height = '6000px';
+    await settled();
+    await expect(log.scrollTop).toBe(0);
+    await expect(args.onFollowChange).not.toHaveBeenCalled();
+    await expect(canvas.getByRole('button', { name: /Jump to latest/ })).toBeVisible();
     box.style.height = '400px';
     await settled();
     await expect(log.scrollTop).toBeCloseTo(position, 0);
@@ -594,6 +600,39 @@ export const PausedKeepsItsLinesWhenItsHeightChangesChecks: Story = {
     await settled();
     await expect(log.scrollTop).toBe(1200);
     await expect(args.onFollowChange).toHaveBeenCalledTimes(1);
+  },
+};
+
+/**
+ * The reader leaves the end in the frame a row grows in, hidden: the pause is not rendered yet when
+ * the end moves, and the viewer does not take the reader back to it.
+ */
+export const LeavingTheEndAsItMovesChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { lines: longLines(), wrap: true, height: 300, onFollowChange: fn() },
+  play: async ({ canvas, args }) => {
+    const log = canvas.getByRole('log');
+    await waitFor(() => expect(atEnd(log)).toBe(true));
+    await settled();
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => {
+        log.scrollTop = 200;
+        log.dispatchEvent(new Event('scroll'));
+        firstRow(log).style.paddingBottom = '40px';
+        resolve();
+      })
+    );
+    await canvas.findByRole('button', { name: /Jump to latest/ });
+    await settled();
+    await expect(log.scrollTop).toBe(200);
+    await expect(args.onFollowChange).toHaveBeenCalledTimes(1);
+
+    // Scrolled again once paused, the button still goes back to the end.
+    log.scrollTop = 100;
+    await settled();
+    await userEvent.click(canvas.getByRole('button', { name: /Jump to latest/ }));
+    await waitFor(() => expect(atEnd(log)).toBe(true));
+    await expect(canvas.queryByRole('button', { name: /Jump to latest/ })).toBeNull();
   },
 };
 

@@ -46,6 +46,9 @@ export const useFollowEnd = ({
   // What is being read: the distance from the end near it, from the start elsewhere. It outlives a
   // viewer tall enough to show every line, and gives the same lines back when it is short again.
   const place = useRef({ fromEnd: false, distance: 0 });
+  // The reader has just left the end, and the render that pauses is still to come. The end may move
+  // before it: a row grows, a line arrives.
+  const leaving = useRef(false);
 
   /** Takes the position for what is being read: after a change of content, or a scroll of ours. */
   const settle = useCallback(() => {
@@ -69,6 +72,15 @@ export const useFollowEnd = ({
     place.current = { fromEnd: bottom, distance: 0 };
     onMove?.();
   }, [scrollerRef, bottom, settle, onMove]);
+
+  /** To call after each render that may move the lines: stays at the end, or where the log is. */
+  const sync = useCallback(() => {
+    const left = leaving.current;
+    // For one render only: a host that holds `follow` on has the next one go back to the end.
+    leaving.current = false;
+    if (follow && !left) stick();
+    else settle();
+  }, [follow, stick, settle]);
 
   const atEnd = useCallback(
     (el: HTMLElement) => {
@@ -102,7 +114,7 @@ export const useFollowEnd = ({
     if (!el || !content) return;
     const observer = new ResizeObserver(() => {
       if (follow) {
-        stick();
+        if (!leaving.current) stick();
         return;
       }
       if (el.offsetHeight === settledHeight.current) return;
@@ -127,8 +139,9 @@ export const useFollowEnd = ({
     }
     settle();
     const end = atEnd(el);
+    leaving.current = live && follow && !end;
     if (live && end !== follow) onFollow(end);
   };
 
-  return { stick, settle, goTo, onScroll };
+  return { sync, settle, goTo, onScroll };
 };

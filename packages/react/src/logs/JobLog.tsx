@@ -566,7 +566,7 @@ export const JobLog = ({
   // ── Following the running step ────────────────────────────────────────────
   const running = steps.some((step) => step.status === 'running');
   const following = follow && running;
-  const { stick, settle, goTo, onScroll } = useFollowEnd({
+  const { sync, goTo, onScroll } = useFollowEnd({
     scrollerRef,
     contentRef,
     follow: following,
@@ -576,9 +576,8 @@ export const JobLog = ({
     onMove: measureWindows,
   });
   useLayoutEffect(() => {
-    if (following) stick();
-    else settle();
-  }, [following, stick, settle, steps, expanded, rowHeight, wrap, timestamps]);
+    sync();
+  }, [sync, steps, expanded, rowHeight, wrap, timestamps]);
 
   // Paused: remember how many lines there were, to count the ones that arrive after.
   const total = steps.reduce((sum, step) => sum + step.lines.length, 0);
