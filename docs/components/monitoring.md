@@ -553,11 +553,12 @@ and to count the lines that arrived while it was paused.
   or the browser's. `LogEntryDetail` takes it too, for its time and the lines of its context.
 - `activeLevels` and `activeSources` filter the lines (left out or, for sources, empty, shows
   all). `search` highlights a case-insensitive term in the messages and sources, `searchRegex`
-  reads it as a pattern (one that does not compile finds nothing). `activeMatch` is the active
-  match, counted from 0 among the lines that match; it is drawn stronger and scrolled into view
-  when it changes. `onMatchCountChange` reports how many lines match. Reset `activeMatch` to 0
-  when the search changes, as the example does; `LogToolbar` steps it with previous and next
-  (and Enter / Shift+Enter), wrapping around the ends.
+  reads it as a pattern (one that does not compile finds nothing). On its own, a search scrolls
+  nothing. `activeMatch` is the active match, counted from 0 among the lines that match: it is
+  drawn stronger, and scrolled into view when it or the search changes, which pauses a viewer that
+  follows. Lines that arrive or leave under it don't move the view. `onMatchCountChange` reports how
+  many lines match. Reset `activeMatch` to 0 when the search changes, as the example does;
+  `LogToolbar` steps it with previous and next (and Enter / Shift+Enter), wrapping around the ends.
 - A row with `fields` or a `stack` has a button that expands it in place
   (`expandedIds` / `defaultExpandedIds` / `onExpandedIdsChange`). `onOpenLine` adds an "Open
   details" button to the expanded row, to open a `LogEntryDetail` in a drawer. The details a reader

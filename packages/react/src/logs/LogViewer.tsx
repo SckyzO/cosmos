@@ -113,8 +113,9 @@ export type LogViewerProps = {
   searchRegex?: boolean;
   /**
    * Which match is the active one, counted from 0 among the lines that match: it is drawn
-   * stronger and scrolled into view when it changes. Held by the host (`LogToolbar` moves it with
-   * previous and next, wrapping around); clamped to the matches there are. Default 0.
+   * stronger, and scrolled into view when this or the search changes, which pauses a viewer that
+   * follows. Held by the host (`LogToolbar` moves it with previous and next, wrapping around);
+   * clamped to the matches there are. Left out, the matches are highlighted and nothing scrolls.
    */
   activeMatch?: number;
   /** Called with the number of lines that match, whenever it changes (also to 0). */
@@ -584,7 +585,7 @@ export const LogViewer = ({
   activeSources,
   search = '',
   searchRegex = false,
-  activeMatch = 0,
+  activeMatch,
   onMatchCountChange,
   expandedIds: expandedProp,
   defaultExpandedIds = NONE,
@@ -646,7 +647,9 @@ export const LogViewer = ({
   const matches = useMemo(() => findLogMatches(visible, expression), [visible, expression]);
   const matchCount = matches.length;
   const active =
-    matchCount > 0 ? Math.min(Math.max(0, Math.trunc(activeMatch)), matchCount - 1) : -1;
+    activeMatch !== undefined && matchCount > 0
+      ? Math.min(Math.max(0, Math.trunc(activeMatch)), matchCount - 1)
+      : -1;
   const activeIndex = active >= 0 ? matches[active]! : -1;
   const matchSet = useMemo(() => new Set(matches), [matches]);
 
@@ -748,17 +751,18 @@ export const LogViewer = ({
   }, [visible, newestId, newest, follow, wrap, rowHeight, settle]);
 
   // ── The active match ──────────────────────────────────────────────────────
-  // Scrolled into view when the active line changes (a new search, a click on next), not on every
-  // line that arrives: the effect reads the latest state through a ref.
+  // Scrolled into view when the caller asks for one (another match, another search), not when the
+  // lines move under it: one that leaves a full buffer makes another line the first match. A search
+  // that is there before the lines waits for them. The effect reads the latest state through a ref.
   const latest = useRef({ activeIndex, drawnOf, blocks, rowHeight, wrap, follow, goTo });
   useLayoutEffect(() => {
     latest.current = { activeIndex, drawnOf, blocks, rowHeight, wrap, follow, goTo };
   });
-  const activeId = activeIndex >= 0 ? visible[activeIndex]!.id : null;
+  const empty = count === 0;
   useLayoutEffect(() => {
     const el = scrollerRef.current;
     const state = latest.current;
-    if (!el || activeId === null) return;
+    if (!el || empty || state.activeIndex < 0) return;
     const drawn = state.drawnOf(state.activeIndex);
     let top: number;
     if (state.wrap) {
@@ -770,7 +774,7 @@ export const LogViewer = ({
     }
     const atEnd = state.goTo(top);
     if (state.follow && !atEnd) setFollow(false);
-  }, [activeId, expression, setFollow]);
+  }, [activeMatch, expression, empty, setFollow]);
 
   // ── Announcing the errors ─────────────────────────────────────────────────
   const [announced, setAnnounced] = useState<{ last: LogLine['id'] | null; text: string }>({

@@ -486,7 +486,7 @@ export const GoingToAMatchPausesFollow: Story = {
         <button type="button" onClick={() => setSearch('needle')}>
           Find
         </button>
-        <LogViewer {...args} search={search} />
+        <LogViewer {...args} search={search} activeMatch={0} />
       </div>
     );
   },
@@ -665,6 +665,98 @@ export const PausedStaysPausedWhenItGetsWiderChecks: Story = {
     await settled();
     await expect(log.scrollHeight).toBeLessThan(before);
     await expect(args.onFollowChange).not.toHaveBeenCalled();
+  },
+};
+
+const withNeedles = (...at: number[]) =>
+  fakeLines(200).map((line, i) => (at.includes(i) ? { ...line, message: 'needle' } : line));
+
+/** A `search` with no `activeMatch`, hidden: the matches are marked, and the viewer follows on. */
+export const SearchAloneDoesNotScrollChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    lines: withNeedles(20, 198),
+    height: 300,
+    onFollowChange: fn(),
+    onMatchCountChange: fn(),
+  },
+  render: (args) => {
+    const [search, setSearch] = useState('');
+    return (
+      <div>
+        <button type="button" onClick={() => setSearch('needle')}>
+          Find
+        </button>
+        <LogViewer {...args} search={search} />
+      </div>
+    );
+  },
+  play: async ({ canvas, canvasElement, args }) => {
+    const log = canvas.getByRole('log');
+    await waitFor(() => expect(atEnd(log)).toBe(true));
+    await userEvent.click(canvas.getByRole('button', { name: 'Find' }));
+    await settled();
+    await expect(args.onMatchCountChange).toHaveBeenLastCalledWith(2);
+    await expect(canvasElement.querySelectorAll('mark')).toHaveLength(1);
+    await expect(args.onFollowChange).not.toHaveBeenCalled();
+    await expect(atEnd(log)).toBe(true);
+  },
+};
+
+/**
+ * A buffer that drops its oldest lines under an active match, hidden: the view went to the match
+ * when the search asked for it, and does not go to the next one when that line leaves.
+ */
+export const LinesThatLeaveDoNotMoveTheViewChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { lines: withNeedles(5, 60), height: 300, onFollowChange: fn() },
+  render: (args) => {
+    const [dropped, setDropped] = useState(0);
+    return (
+      <div>
+        <button type="button" onClick={() => setDropped(10)}>
+          Drop
+        </button>
+        <LogViewer {...args} lines={args.lines.slice(dropped)} search="needle" activeMatch={0} />
+      </div>
+    );
+  },
+  play: async ({ canvas, args }) => {
+    const log = canvas.getByRole('log');
+    await userEvent.click(await canvas.findByRole('button', { name: /Jump to latest/ }));
+    await waitFor(() => expect(atEnd(log)).toBe(true));
+    await settled();
+    await expect(args.onFollowChange).toHaveBeenLastCalledWith(true);
+    await userEvent.click(canvas.getByRole('button', { name: 'Drop' }));
+    await settled();
+    await expect(args.onFollowChange).toHaveBeenLastCalledWith(true);
+    await expect(atEnd(log)).toBe(true);
+  },
+};
+
+/** A search set before the lines are there, hidden: the viewer goes to the match once they come. */
+export const SearchWaitsForTheLinesChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { lines: withNeedles(20), height: 300, onFollowChange: fn() },
+  render: (args) => {
+    const [loaded, setLoaded] = useState(false);
+    return (
+      <div>
+        <button type="button" onClick={() => setLoaded(true)}>
+          Load
+        </button>
+        <LogViewer {...args} lines={loaded ? args.lines : []} search="needle" activeMatch={0} />
+      </div>
+    );
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Load' }));
+    await canvas.findByRole('button', { name: /Jump to latest/ });
+    await waitFor(() => expect(canvasElement.querySelector('mark')).not.toBeNull());
+    const match = canvasElement.querySelector('mark')!.getBoundingClientRect();
+    const log = canvas.getByRole('log').getBoundingClientRect();
+    await expect(match.top).toBeGreaterThanOrEqual(log.top);
+    await expect(match.bottom).toBeLessThanOrEqual(log.bottom);
   },
 };
 
