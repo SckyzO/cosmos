@@ -1,10 +1,12 @@
 import { clsx } from 'clsx';
+import { useRef } from 'react';
 import { Toaster as SonnerToaster, type ToasterProps } from 'sonner';
 import { useDocumentDirection } from '../hooks/direction';
 import { useLabels } from '../labels/labelsContext';
 import { useCosmosTheme } from '../settings/useCosmosTheme';
 import { INTENT_ICON_SIZE, INTENT_STYLE, type Intent } from './intent';
 import { TOASTER_LABELS, type ToasterLabels } from './labels';
+import { ToastTimeLeft } from './ToastTimeLeft';
 
 type StatusIntent = Extract<Intent, 'success' | 'info' | 'warning' | 'danger'>;
 
@@ -101,9 +103,24 @@ const ICONS = {
 export type CosmosToasterProps = ToasterProps & {
   /** The texts it hands to sonner, over `LabelsProvider`'s `toaster` and the English defaults. */
   labels?: Partial<ToasterLabels>;
+  /**
+   * Draws a thin bar at the bottom of each toast that runs out with the time it has left, in the
+   * color of the toast. It stops with the timer, while the pointer is over the stack or the tab is
+   * in the background. There is none on a toast that stays (`duration: Infinity`, `toast.loading`, a
+   * pending `toast.promise`), nor with reduced motion. Default `false`.
+   */
+  showTimeLeft?: boolean;
 };
 
-export const Toaster = ({ labels: ownLabels, ...props }: CosmosToasterProps) => {
+// What sonner gives a toast that no `duration` reaches.
+const DEFAULT_DURATION = 4000;
+
+export const Toaster = ({
+  labels: ownLabels,
+  showTimeLeft = false,
+  ...props
+}: CosmosToasterProps) => {
+  const section = useRef<HTMLElement>(null);
   const labels = useLabels('toaster', TOASTER_LABELS, ownLabels);
   const theme = useCosmosTheme();
   const documentDirection = useDocumentDirection();
@@ -111,20 +128,32 @@ export const Toaster = ({ labels: ownLabels, ...props }: CosmosToasterProps) => 
   // direction it will lay the stack out in: its `dir` prop, else the page's (which it reads too).
   const direction = props.dir && props.dir !== 'auto' ? props.dir : documentDirection;
   return (
-    <SonnerToaster
-      position={direction === 'rtl' ? 'bottom-left' : 'bottom-right'}
-      theme={theme}
-      closeButton
-      duration={4000}
-      icons={ICONS}
-      containerAriaLabel={labels.region}
-      {...props}
-      toastOptions={
-        props.toastOptions
-          ? { closeButtonAriaLabel: labels.close, ...props.toastOptions }
-          : { unstyled: true, classNames: CLASS_NAMES, closeButtonAriaLabel: labels.close }
-      }
-    />
+    <>
+      <SonnerToaster
+        ref={section}
+        position={direction === 'rtl' ? 'bottom-left' : 'bottom-right'}
+        theme={theme}
+        closeButton
+        duration={DEFAULT_DURATION}
+        icons={ICONS}
+        containerAriaLabel={labels.region}
+        {...props}
+        toastOptions={
+          props.toastOptions
+            ? { closeButtonAriaLabel: labels.close, ...props.toastOptions }
+            : { unstyled: true, classNames: CLASS_NAMES, closeButtonAriaLabel: labels.close }
+        }
+      />
+      {/* After sonner's: its list is then up to date, and its cards drawn, when this one's moves. */}
+      {showTimeLeft && (
+        <ToastTimeLeft
+          section={section}
+          toasterId={props.id}
+          duration={(props.toastOptions?.duration ?? props.duration) || DEFAULT_DURATION}
+          hotkey={props.hotkey}
+        />
+      )}
+    </>
   );
 };
 

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ComponentProps } from 'react';
 import { expect, fireEvent, fn, userEvent, waitFor, within } from 'storybook/test';
 import {
   expectFocusRing,
@@ -275,6 +275,39 @@ export const OpenChecks: Story = {
     );
     expect(Math.min(...widths)).toBeGreaterThan(300);
     expect(Math.max(...widths)).toBe(Math.min(...widths));
+  },
+};
+
+/**
+ * With `showTimeLeft`, a thin bar at the bottom of each toast runs out with the time it has left, in
+ * the color of the toast. It stops while the pointer is over the stack, and starts again from there.
+ */
+export const TimeLeft: Story = {
+  beforeEach: dismissLeftovers,
+  // A bar that runs has no still picture.
+  tags: ['no-capture'],
+  parameters: portalDocsParams.lg(),
+  render: function Render() {
+    const show = () => [
+      toast('Settings updated', { duration: 20_000 }),
+      toast.success('Backup completed', {
+        description: '3.2 GB transferred to S3 in 8.4 s.',
+        duration: 17_000,
+      }),
+      toast.info('New version available', { duration: 14_000 }),
+      toast.warning('Disk space low', {
+        description: '12% left on /var/lib.',
+        duration: 11_000,
+      }),
+      toast.error('Could not save changes', { duration: 8000 }),
+    ];
+    useEffect(() => keepOpen(show), []);
+    return (
+      <div className="p-6">
+        <Button onClick={show}>Show the toasts</Button>
+        <Toaster showTimeLeft expand visibleToasts={5} />
+      </div>
+    );
   },
 };
 
@@ -786,5 +819,339 @@ export const TranslatedByLabels: Story = {
     ).toBeInTheDocument();
     // The toaster's own region name wins over the provider's; sonner adds its hotkey after it.
     await expect(body.getByRole('region', { name: /^Messages/ })).toBeInTheDocument();
+  },
+};
+
+// ── Time left ────────────────────────────────────────────────────────────────
+
+const timeLeftOf = (toastEl: Element) => toastEl.querySelector<HTMLElement>('[data-time-left]');
+
+const timeLeftBar = (text: string) => {
+  const bar = timeLeftOf(toastWithText(text));
+  if (!bar) throw new Error(`No time left on "${text}"`);
+  return bar;
+};
+
+// How much of the bar is left, from 1 to 0: what shows, whatever draws it.
+const shareLeft = (bar: HTMLElement) => bar.getBoundingClientRect().width / bar.offsetWidth;
+
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// The share left on the last frame before sonner takes the toast away.
+const shareLeftAtTheEnd = (text: string) =>
+  new Promise<number>((resolve) => {
+    const toastEl = toastWithText(text);
+    const bar = timeLeftBar(text);
+    let last = shareLeft(bar);
+    const look = () => {
+      if (!toastEl.isConnected || toastEl.dataset.removed === 'true') return resolve(last);
+      last = shareLeft(bar);
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+
+// A Toaster whose toasts are shown as the story mounts.
+const withToasts = (show: () => ToastId[], props: ComponentProps<typeof Toaster>) =>
+  function Render() {
+    useEffect(() => keepOpen(show), []);
+    return <Toaster {...props} />;
+  };
+
+const timeLeftTest = {
+  beforeEach: dismissLeftovers,
+  tags: ['!dev', '!autodocs'],
+  parameters: { layout: 'fullscreen' },
+} satisfies Partial<Story>;
+
+/** The bar is an option: a Toaster that does not ask for it draws none. */
+export const NoTimeLeftByDefault: Story = {
+  ...timeLeftTest,
+  render: withToasts(() => [toast('Settings updated', { duration: 10_000 })], {}),
+  play: async () => {
+    await waitForToasts(1);
+    await pause(100);
+    await expect(document.querySelector('[data-time-left]')).toBeNull();
+  },
+};
+
+/** The bar is empty when the toast goes, for the Toaster's `duration` and for a toast's own. */
+export const TimeLeftEndsWithTheToast: Story = {
+  ...timeLeftTest,
+  render: withToasts(() => [toast('Two seconds'), toast('A second more', { duration: 3000 })], {
+    showTimeLeft: true,
+    duration: 2000,
+  }),
+  play: async () => {
+    await waitForToasts(2);
+    await waitFor(() => expect(shareLeft(timeLeftBar('Two seconds'))).toBeGreaterThan(0.5));
+    const ends = await Promise.all([
+      shareLeftAtTheEnd('Two seconds'),
+      shareLeftAtTheEnd('A second more'),
+    ]);
+    for (const share of ends) await expect(share).toBeLessThan(0.15);
+  },
+};
+
+/** Each bar takes the time of its own toast, whatever else is on screen and wherever it stands. */
+export const TimeLeftIsThatOfEachToast: Story = {
+  ...timeLeftTest,
+  render: withToasts(
+    () => [
+      toast('Stays', { duration: Infinity }),
+      toast('Nine seconds', { duration: 9000 }),
+      toast.loading('Loading'),
+      toast('At the top', { duration: 7000, position: 'top-center' }),
+      toast('The default'),
+      toast('Five seconds', { duration: 5000 }),
+    ],
+    { showTimeLeft: true, duration: 6000 }
+  ),
+  play: async () => {
+    await waitForToasts(6);
+    const durationOf = (text: string) =>
+      timeLeftBar(text).getAnimations()[0]?.effect?.getTiming().duration;
+    await waitFor(() => expect(durationOf('Five seconds')).toBe(5000));
+    await expect(durationOf('Nine seconds')).toBe(9000);
+    await expect(durationOf('At the top')).toBe(7000);
+    await expect(durationOf('The default')).toBe(6000);
+    await expect(timeLeftOf(toastWithText('Stays'))).toBeNull();
+    await expect(timeLeftOf(toastWithText('Loading'))).toBeNull();
+    await expect(timeLeftBar('Nine seconds')).toHaveAttribute('aria-hidden', 'true');
+  },
+};
+
+/** The toasts shown before the Toaster is there have their bar too. */
+export const TimeLeftOfToastsShownBeforeTheToaster: Story = {
+  ...timeLeftTest,
+  beforeEach: () => {
+    toast.dismiss();
+    const ids = [
+      toast('First', { duration: 9000 }),
+      toast('Second', { duration: 7000 }),
+      toast('Third', { duration: 5000 }),
+    ];
+    return () => ids.forEach((id) => toast.dismiss(id));
+  },
+  render: () => <Toaster showTimeLeft />,
+  play: async () => {
+    await waitForToasts(3);
+    const durationOf = (text: string) =>
+      timeLeftBar(text).getAnimations()[0]?.effect?.getTiming().duration;
+    await waitFor(() => expect(durationOf('Third')).toBe(5000));
+    await expect(durationOf('Second')).toBe(7000);
+    await expect(durationOf('First')).toBe(9000);
+  },
+};
+
+/** Two Toasters told apart by their `id` draw the bars of their own toasts. */
+export const TimeLeftOfTwoToasters: Story = {
+  ...timeLeftTest,
+  render: function Render() {
+    useEffect(
+      () =>
+        keepOpen(() => [
+          toast('On the left', { duration: 9000, toasterId: 'left' }),
+          toast('On the right', { duration: 5000, toasterId: 'right' }),
+        ]),
+      []
+    );
+    return (
+      <>
+        <Toaster showTimeLeft id="left" position="bottom-left" labels={{ region: 'Left' }} />
+        <Toaster showTimeLeft id="right" position="bottom-right" labels={{ region: 'Right' }} />
+      </>
+    );
+  },
+  play: async () => {
+    await waitForToasts(2);
+    const durationOf = (text: string) =>
+      timeLeftBar(text).getAnimations()[0]?.effect?.getTiming().duration;
+    await waitFor(() => expect(durationOf('On the right')).toBe(5000));
+    await expect(durationOf('On the left')).toBe(9000);
+    await expect(document.querySelectorAll('[data-time-left]')).toHaveLength(2);
+  },
+};
+
+// Holds the toast past its time, then lets it go: the bar stands still meanwhile, and is empty when
+// the toast leaves, which it would not be if sonner's timer and the bar had stopped apart.
+const holdsAndLetsGo = async (hold: () => Promise<void>, letGo: () => Promise<void>) => {
+  await waitForToasts(1);
+  const bar = await waitFor(() => timeLeftBar('Held'));
+  await waitFor(() => expect(shareLeft(bar)).toBeLessThan(0.8));
+  await hold();
+  await pause(50);
+  const held = shareLeft(bar);
+  await expect(held).toBeGreaterThan(0.2);
+  await pause(1700);
+  await expect(toastWithText('Held').dataset.removed).toBe('false');
+  await expect(Math.abs(shareLeft(bar) - held)).toBeLessThan(0.01);
+  await letGo();
+  await expect(await shareLeftAtTheEnd('Held')).toBeLessThan(0.15);
+};
+
+const heldByThePointer = async () => {
+  const user = userEvent.setup();
+  await holdsAndLetsGo(
+    () => user.hover(toastWithText('Held')),
+    () => user.unhover(toastWithText('Held'))
+  );
+};
+
+/** The pointer over the stack stops the bar with sonner's timer, and both go on from there. */
+export const TimeLeftStopsUnderThePointer: Story = {
+  ...timeLeftTest,
+  render: withToasts(() => [toast('Held', { duration: 2000 })], { showTimeLeft: true }),
+  play: heldByThePointer,
+};
+
+/** The same with `expand`, where sonner says the stack is expanded the whole time. */
+export const TimeLeftStopsUnderThePointerWhenExpanded: Story = {
+  ...timeLeftTest,
+  render: withToasts(() => [toast('Held', { duration: 2000 })], {
+    showTimeLeft: true,
+    expand: true,
+  }),
+  play: heldByThePointer,
+};
+
+/** A tab in the background stops both as well. */
+export const TimeLeftStopsInTheBackground: Story = {
+  ...timeLeftTest,
+  render: withToasts(() => [toast('Held', { duration: 2000 })], { showTimeLeft: true }),
+  play: async () => {
+    const setHidden = async (hidden: boolean) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    try {
+      await holdsAndLetsGo(
+        () => setHidden(true),
+        () => setHidden(false)
+      );
+    } finally {
+      Reflect.deleteProperty(document, 'hidden');
+    }
+  },
+};
+
+/** The stack opened from the keyboard waits until Escape, and the bar with it. */
+export const TimeLeftStopsOnTheHotkey: Story = {
+  ...timeLeftTest,
+  render: withToasts(() => [toast('Held', { duration: 2000 })], { showTimeLeft: true }),
+  play: async () => {
+    const user = userEvent.setup();
+    await holdsAndLetsGo(
+      () => user.keyboard('{Alt>}{t}{/Alt}'),
+      () => user.keyboard('{Escape}')
+    );
+  },
+};
+
+/** Updating a toast gives it its time back, and the bar says so. */
+export const TimeLeftStartsAgainOnAnUpdate: Story = {
+  ...timeLeftTest,
+  render: withToasts(() => [toast('Uploading 1 of 2', { id: 'upload', duration: 2500 })], {
+    showTimeLeft: true,
+  }),
+  play: async () => {
+    await waitForToasts(1);
+    await waitFor(() => expect(shareLeft(timeLeftBar('Uploading 1 of 2'))).toBeLessThan(0.6));
+    toast('Uploading 2 of 2', { id: 'upload' });
+    await waitFor(() => expect(shareLeft(timeLeftBar('Uploading 2 of 2'))).toBeGreaterThan(0.8));
+    await expect(await shareLeftAtTheEnd('Uploading 2 of 2')).toBeLessThan(0.15);
+  },
+};
+
+/** A promise has no bar while it is pending, and one as soon as it is settled. */
+export const TimeLeftOfAPromiseStartsWhenItSettles: Story = {
+  ...timeLeftTest,
+  render: function Render() {
+    const [settle] = useState(() => {
+      let resolve = () => {};
+      const promise = new Promise<void>((done) => (resolve = done));
+      return { promise, resolve: () => resolve() };
+    });
+    useEffect(() => {
+      toast.promise(settle.promise, { loading: 'Syncing', success: 'Synced', duration: 2000 });
+    }, [settle]);
+    return (
+      <>
+        <Button onClick={settle.resolve}>Settle</Button>
+        <Toaster showTimeLeft />
+      </>
+    );
+  },
+  play: async ({ canvas }) => {
+    await waitForToasts(1);
+    await pause(300);
+    await expect(timeLeftOf(toastWithText('Syncing'))).toBeNull();
+    fireEvent.click(canvas.getByRole('button', { name: 'Settle' }));
+    await waitFor(() => expect(shareLeft(timeLeftBar('Synced'))).toBeGreaterThan(0.8));
+    await expect(await shareLeftAtTheEnd('Synced')).toBeLessThan(0.15);
+  },
+};
+
+/** The bar empties towards the start of the line, clear of the rounded corners. */
+export const TimeLeftEmptiesTowardsTheStart: Story = {
+  ...timeLeftTest,
+  render: withToasts(() => [toast('Backup completed', { duration: 4000 })], { showTimeLeft: true }),
+  play: async () => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      await inDirection(dir, async () => {
+        // The stack changes corner with the direction, and sonner gives the toast its time back.
+        await waitFor(() => toasterAt(dir === 'ltr' ? 'right' : 'left'));
+        await waitFor(() => expect(shareLeft(timeLeftBar('Backup completed'))).toBeLessThan(0.7));
+        const card = toastWithText('Backup completed').getBoundingClientRect();
+        const bar = timeLeftBar('Backup completed').getBoundingClientRect();
+        const start = dir === 'ltr' ? bar.left - card.left : card.right - bar.right;
+        const end = dir === 'ltr' ? card.right - bar.right : bar.left - card.left;
+        await expect(start).toBeGreaterThanOrEqual(12);
+        await expect(start).toBeLessThan(15);
+        await expect(end).toBeGreaterThan(60);
+        await expect(bar.height).toBeCloseTo(2, 0);
+        await expect(card.bottom - bar.bottom).toBeLessThan(2);
+      });
+    }
+  },
+};
+
+/** With reduced motion there is no bar: one that stands still would say nothing. */
+export const NoTimeLeftWithReducedMotion: Story = {
+  ...timeLeftTest,
+  globals: { motion: 'reduced' },
+  render: withToasts(() => [toast('Backup completed', { duration: 10_000 })], {
+    showTimeLeft: true,
+  }),
+  play: async () => {
+    await waitForToasts(1);
+    await waitFor(() => expect(timeLeftBar('Backup completed')).not.toBeVisible());
+  },
+};
+
+/** The bar takes the color of the toast, softened, in every theme. */
+export const TimeLeftTakesTheIntentColor: Story = {
+  ...timeLeftTest,
+  render: withToasts(
+    () => [
+      toast('Plain toast', { duration: 60_000 }),
+      toast.success('success', { duration: 60_000 }),
+      toast.info('info', { duration: 60_000 }),
+      toast.warning('warning', { duration: 60_000 }),
+      toast.error('error', { duration: 60_000 }),
+    ],
+    { showTimeLeft: true, expand: true, visibleToasts: 5 }
+  ),
+  play: async () => {
+    await waitForToasts(5);
+    await waitFor(() => expect(document.querySelectorAll('[data-time-left]')).toHaveLength(5));
+    await eachTheme(() => {
+      for (const toastEl of document.querySelectorAll<HTMLElement>('[data-sonner-toast]')) {
+        const text = rgba(getComputedStyle(toastEl).color);
+        const bar = rgba(getComputedStyle(timeLeftOf(toastEl)!).backgroundColor);
+        expect(near(bar, text, 6), `${toastEl.textContent}: ${bar} is not ${text}`).toBe(true);
+        expect(Math.abs(bar[3] - 102), `${toastEl.textContent}: ${bar[3]}`).toBeLessThan(3);
+      }
+    });
   },
 };
