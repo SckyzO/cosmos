@@ -65,7 +65,8 @@ import { AlertBanner, Button } from '@sckyzo/cosmos-react';
 ```
 
 It interrupts a screen reader by default (`role="alert"`). Give a state that can wait
-`role="status"`. `onDismiss` shows the close button, and the host removes the banner.
+`role="status"`. `onDismiss` shows the close button, and the host removes the banner. In a banner too
+narrow for the message and the `action`, the action goes under the message.
 
 ## Progress
 

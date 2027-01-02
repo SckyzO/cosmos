@@ -441,11 +441,12 @@ import { FormFooter } from '@sckyzo/cosmos-react';
 Storybook: [Form Row](https://sckyzo.github.io/cosmos/?path=/docs/forms-form-row--docs).
 
 `FormRow` puts a label and its description at the start of a row and the control at the end. The
-Cosmos controls inside read the row: it names them and describes them. That now includes `Input`
-and `Textarea` (and so `PasswordInput`), after `Toggle`, `NumberInput`, `SearchInput`, `Select` and
-`SegmentedControl`. A control with a name of its own keeps it: an `aria-label`, or a `label` for
-`Input` and `Textarea`. The row's description comes last among the ids a field is described by,
-after its own message and the `aria-describedby` you pass.
+control goes under the label below `sm`, and wherever the row is too narrow for the two; a switch
+stays at the end. The Cosmos controls inside read the row: it names them and describes them. That
+now includes `Input` and `Textarea` (and so `PasswordInput`), after `Toggle`, `NumberInput`,
+`SearchInput`, `Select` and `SegmentedControl`. A control with a name of its own keeps it: an
+`aria-label`, or a `label` for `Input` and `Textarea`. The row's description comes last among the
+ids a field is described by, after its own message and the `aria-describedby` you pass.
 
 For any other control, `children` may be a function. It gets `{ labelId, descriptionId }`, and the
 control puts them where they belong. There is no `cloneElement`: a wrapper component between the row

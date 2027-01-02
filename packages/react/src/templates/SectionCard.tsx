@@ -12,6 +12,7 @@ import { iconButtonClass } from '../ui/IconButton';
 import type { Intent } from '../ui/intent';
 import { INTENT_BORDER, INTENT_TINT } from '../ui/intentSurface';
 import { SOLID, SOLID_TILE } from '../ui/solidIntent';
+import { TEXT_ROOM } from '../ui/textRoom';
 import { SECTION_CARD_LABELS, type SectionCardLabels } from './labels';
 
 export type SectionCardIconTone = 'brand' | 'blue' | 'violet' | 'green' | 'amber' | 'red' | 'gray';
@@ -219,13 +220,11 @@ const ACCENT_SIDE: Record<SectionCardAccentSide, string> = {
 
 // ── Header ──────────────────────────────────────────────────────────────────
 
-// The title block and the action share a row that wraps, and a row wraps on the width its items ask
-// for. What the block asks for: its title on one line, 12rem of it at most, so that a long title
-// breaks beside a short action instead of sending it under. The hidden copy of the title asks for
-// that, and the real lines for no more than their longest word; they still take the whole width.
+// The title block and the action share a row that wraps (`ui/textRoom.ts`). The block asks for its
+// title on one line, 12rem of it at most, and for nothing for the badge beside the title, which
+// wraps under it first. A hidden copy of the title asks for that, the real lines are `TEXT_ROOM`.
 const TITLE_ROOM =
   'before:invisible before:block before:h-0 before:max-w-48 before:overflow-hidden before:text-base before:font-semibold before:content-[attr(data-title)]';
-const TITLE_LINE = 'w-min min-w-full';
 
 export type SectionCardProps = {
   /** On the root `<section>`, so a link or a section list can jump to the card. */
@@ -689,7 +688,7 @@ export const SectionCard = ({
                 data-title={title}
                 className={clsx(iconPosition === 'top' ? 'w-full' : 'min-w-0 flex-1', TITLE_ROOM)}
               >
-                <div className={clsx('flex flex-wrap items-center gap-x-2 gap-y-1', TITLE_LINE)}>
+                <div className={clsx('flex flex-wrap items-center gap-x-2 gap-y-1', TEXT_ROOM)}>
                   <Heading
                     id={titleId}
                     ref={titleRef}
@@ -720,7 +719,7 @@ export const SectionCard = ({
                   <p
                     className={clsx(
                       'mt-0.5 text-sm',
-                      TITLE_LINE,
+                      TEXT_ROOM,
                       !solid && 'text-[var(--color-text-secondary)]'
                     )}
                   >

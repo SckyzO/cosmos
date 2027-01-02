@@ -2,6 +2,7 @@ import { clsx } from 'clsx';
 import { useId, type ReactNode } from 'react';
 import { TooltipHelp } from '../ui/Tooltip';
 import { FormRowContext, type FormRowIds } from '../ui/formRowContext';
+import { TEXT_ROOM, TITLE_ROOM } from '../ui/textRoom';
 
 export type FormRowProps = {
   /**
@@ -43,23 +44,31 @@ export const FormRow = ({ label, description, tooltip, children, className }: Fo
   return (
     <div
       className={clsx(
-        'flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4',
-        'has-[[role=switch]]:flex-row has-[[role=switch]]:items-center has-[[role=switch]]:justify-between has-[[role=switch]]:gap-4',
+        'flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4',
+        'has-[[role=switch]]:flex-row has-[[role=switch]]:flex-nowrap has-[[role=switch]]:items-center has-[[role=switch]]:justify-between has-[[role=switch]]:gap-4',
         className
       )}
     >
-      <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">
+      <div className="min-w-0 flex-1 sm:flex-auto">
+        <p
+          className={clsx(
+            'flex items-center gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-300',
+            TITLE_ROOM
+          )}
+        >
           <span id={labelId}>{label}</span>
           {tooltip && <TooltipHelp text={tooltip} />}
         </p>
         {description && (
-          <p id={descriptionId} className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+          <p
+            id={descriptionId}
+            className={clsx('mt-0.5 text-xs text-gray-500 dark:text-gray-400', TEXT_ROOM)}
+          >
             {description}
           </p>
         )}
       </div>
-      <div className="shrink-0">
+      <div className="max-w-full shrink-0">
         <FormRowContext.Provider value={ids}>
           {typeof children === 'function' ? children(ids) : children}
         </FormRowContext.Provider>

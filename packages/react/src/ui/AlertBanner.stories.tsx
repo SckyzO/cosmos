@@ -12,6 +12,7 @@ import {
   expectTextContrast,
   inEachTheme,
   startOffset,
+  expectPlace,
 } from '../storybook-helpers';
 import { LabelsProvider } from '../labels/LabelsProvider';
 
@@ -578,5 +579,83 @@ export const BodyAsDivLooksTheSame: Story = {
       await expect(div.getBoundingClientRect().height).toBe(p.getBoundingClientRect().height);
       await expect(getComputedStyle(div).margin).toBe(getComputedStyle(p).margin);
     }
+  },
+};
+
+// ── Narrow boxes in a wide window ───────────────────────────────────────────
+
+const laptop = { viewport: { value: 'laptop', isRotated: false } } as const;
+
+const STEPS = 'Run every remaining step of this host';
+
+/** The action goes under the message when the two do not fit in the banner; the close button stays. */
+export const NarrowBannersChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: laptop,
+  render: () =>
+    bothDirections(() => (
+      <div className="grid gap-4">
+        {[320, 515, 900].map((width) =>
+          ['Back to production', undefined].map((title) => (
+            <div key={`${width} ${title}`} data-banner={`${width} ${title}`} style={{ width }}>
+              <AlertBanner
+                role="none"
+                title={title}
+                onDismiss={() => {}}
+                action={
+                  <Button variant="secondary" size="sm" className="w-82.5 max-w-full">
+                    {STEPS}
+                  </Button>
+                }
+              >
+                Takes the host out of maintenance.
+              </AlertBanner>
+            </div>
+          ))
+        )}
+      </div>
+    )),
+  play: async ({ canvasElement }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      for (const width of [320, 515, 900]) {
+        for (const title of ['Back to production', undefined]) {
+          const name = `${width} ${title}`;
+          const box = directionBox(canvasElement, dir).querySelector(`[data-banner="${name}"]`)!;
+          const scope = within(box as HTMLElement);
+          const message = scope.getByText('Takes the host out of maintenance.');
+          const action = scope.getByRole('button', { name: STEPS });
+          expectPlace(width === 900 ? 'beside' : 'under', action, message, box);
+          // 20px of padding and 1px of border, the close button 8px into the padding.
+          const close = scope.getByRole('button', { name: 'Dismiss alert' });
+          await expect(endOffset(close, box), `${dir} ${name}`).toBeCloseTo(13, 0);
+        }
+      }
+    }
+  },
+};
+
+/** On a phone a short action stays at the end of the banner, and the message wraps beside it. */
+export const ActionKeepsItsLineWithRoomChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: laptop,
+  render: () => (
+    <div style={{ width: 343 }}>
+      <AlertBanner
+        role="none"
+        title="Failed to connect to Prometheus"
+        action={
+          <Button variant="secondary" size="sm">
+            Retry
+          </Button>
+        }
+      >
+        The last attempt timed out after 30 seconds.
+      </AlertBanner>
+    </div>
+  ),
+  play: ({ canvas, canvasElement }) => {
+    const text = canvas.getByText(/^The last attempt/);
+    const action = canvas.getByRole('button', { name: 'Retry' });
+    expectPlace('beside', action, text, canvasElement);
   },
 };
