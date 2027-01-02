@@ -262,6 +262,33 @@ export const expectBeyondEnd = (element: Element, anchor: Element, slack = 0) =>
 };
 
 /**
+ * Play-function assertion for an action next to a text in a row that wraps: `beside` the text, past
+ * its end, or `under` it, from the same start edge. Either way it stays inside `box`.
+ */
+export const expectPlace = (
+  place: 'beside' | 'under',
+  action: Element,
+  text: Element,
+  box: Element
+) => {
+  const top = action.getBoundingClientRect().top;
+  const bottom = text.getBoundingClientRect().bottom;
+  const name = `${text.textContent} (${Math.round(box.getBoundingClientRect().width)}px)`;
+  if (place === 'beside') {
+    expect(top, `${name}: top of the action`).toBeLessThan(bottom);
+    expectBeyondEnd(action, text);
+  } else {
+    expect(top, `${name}: top of the action`).toBeGreaterThanOrEqual(bottom);
+    expect(startOffset(action, box), `${name}: start of the action`).toBeCloseTo(
+      startOffset(text, box),
+      0
+    );
+  }
+  expect(startOffset(action, box), `${name}: inside the box`).toBeGreaterThanOrEqual(-0.5);
+  expect(endOffset(action, box), `${name}: inside the box`).toBeGreaterThanOrEqual(-0.5);
+};
+
+/**
  * Play-function assertion for a story rendered with `bothDirections`: the element `find` picks
  * in each box sits at the same distance from the start edge (so it moved to the other side when
  * the direction flipped), by `precision` decimal places. Returns both elements, for the

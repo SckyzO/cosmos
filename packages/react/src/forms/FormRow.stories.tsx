@@ -10,7 +10,10 @@ import {
   expectNoHorizontalOverflow,
   mobileViewport,
   startOffset,
+  directionBox,
+  expectPlace,
 } from '../storybook-helpers';
+import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
 import { Popover } from '../ui/Popover';
 import { FormRow } from './FormRow';
@@ -370,5 +373,92 @@ export const DesktopKeepsTheControlBesideTheLabel: Story = {
       label.getBoundingClientRect().bottom
     );
     expectBeyondEnd(toggle, label);
+  },
+};
+
+// ── Narrow boxes in a wide window ───────────────────────────────────────────
+
+const laptop = { viewport: { value: 'laptop', isRotated: false } } as const;
+
+const STEPS = 'Run every remaining step of this host';
+
+/** The row follows its own width: the control goes under the label when the two do not fit. */
+export const NarrowRowsChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: laptop,
+  render: () =>
+    bothDirections(() => (
+      <div className="grid gap-4">
+        {[320, 460, 515, 900].map((width) => (
+          <div key={width} data-width={width} style={{ width }}>
+            <FormRow
+              label="Back to production"
+              description="Takes the host out of maintenance and back in the scheduler."
+            >
+              <Button variant="secondary" size="sm" className="w-82.5 max-w-full">
+                {STEPS}
+              </Button>
+            </FormRow>
+          </div>
+        ))}
+      </div>
+    )),
+  play: async ({ canvasElement }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      for (const width of [320, 460, 515, 900]) {
+        const box = directionBox(canvasElement, dir).querySelector(`[data-width="${width}"]`)!;
+        const scope = within(box as HTMLElement);
+        const label = scope.getByText('Back to production');
+        // The label takes about 130px on its line, the control 330px: together they fit in 515px.
+        expectPlace(
+          width >= 515 ? 'beside' : 'under',
+          scope.getByRole('button', { name: STEPS }),
+          scope.getByText(/^Takes the host/),
+          box
+        );
+        // On one line: the control takes nothing from the label.
+        await expect(label.getBoundingClientRect().height, `${dir} ${width}`).toBeLessThan(24);
+      }
+    }
+  },
+};
+
+/** With the room for it the control keeps the label's line, in a row as narrow as a panel's. */
+export const ControlKeepsItsLineWithRoomChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: laptop,
+  render: () => (
+    <div className="grid gap-4">
+      {[
+        { width: 260, label: 'Region', description: 'Where the cluster of this project runs' },
+        // A long label wraps beside the control rather than send it under.
+        { width: 340, label: 'Weekly report of every store of the region', description: undefined },
+      ].map(({ width, label, description }) => (
+        <div key={label} style={{ width }}>
+          <FormRow label={label} description={description}>
+            <Button variant="secondary" size="sm">
+              Change
+            </Button>
+          </FormRow>
+        </div>
+      ))}
+      <div style={{ width: 200 }}>
+        <FormRow label="Notifications by email" description="An email every Monday morning.">
+          <Toggle checked onChange={() => {}} />
+        </FormRow>
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const [region, report] = canvas.getAllByRole('button', { name: 'Change' });
+    for (const [control, text] of [
+      [region, 'Region'],
+      [report, 'Weekly report of every store of the region'],
+      [canvas.getByRole('switch'), 'Notifications by email'],
+    ] as const) {
+      const label = canvas.getByText(text).getBoundingClientRect();
+      const box = control.getBoundingClientRect();
+      await expect(box.left, text).toBeGreaterThanOrEqual(label.right);
+    }
   },
 };
