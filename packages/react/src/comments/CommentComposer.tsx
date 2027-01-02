@@ -292,7 +292,7 @@ export function CommentComposer({
           {error}
         </span>
       </div>
-      <div className="flex flex-wrap items-center justify-end gap-2">
+      <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
         {modes && (
           // Always on the page, so the words are announced when an internal mode is picked.
           <p
