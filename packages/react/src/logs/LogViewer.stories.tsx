@@ -636,6 +636,137 @@ export const LeavingTheEndAsItMovesChecks: Story = {
   },
 };
 
+const numberedLines = () =>
+  fakeLines(300).map((line, i) => ({
+    ...line,
+    message: `record ${i} ${i % 3 === 0 ? 'the collector could not reach the target. '.repeat(5) : ''}`,
+  }));
+/** The numbers of the records in view, the ones cut by an edge left out, in the order they are drawn. */
+const recordsInView = (log: HTMLElement) => {
+  const box = log.getBoundingClientRect();
+  return [...log.querySelectorAll<HTMLElement>('[data-index]')]
+    .filter((row) => {
+      const { top, bottom } = row.getBoundingClientRect();
+      return !row.closest('[aria-hidden="true"]') && top >= box.top - 1 && bottom <= box.bottom + 1;
+    })
+    .map((row) => Number(/record (\d+)/.exec(row.textContent)![1]));
+};
+
+/** A viewer laid out by its buttons, each in one render: a phone that turns, or the toolbar. */
+const LaidOutAgain = (props: LogViewerProps) => {
+  const [layout, setLayout] = useState<Partial<LogViewerProps>>({});
+  const [follow, setFollow] = useState(props.follow ?? true);
+  const change = (name: string, next: Partial<LogViewerProps>) => (
+    <button type="button" onClick={() => setLayout((previous) => ({ ...previous, ...next }))}>
+      {name}
+    </button>
+  );
+  return (
+    <div style={{ width: 420 }}>
+      {change('Upright', { order: 'newest-first', height: 'auto', wrap: true })}
+      {change('On its side', { order: 'newest-last', height: 300, wrap: false })}
+      {change('Newest first', { order: 'newest-first' })}
+      {change('Newest last', { order: 'newest-last' })}
+      {change('Wrapped', { wrap: true })}
+      {change('One line each', { wrap: false })}
+      {change('Comfortable', { density: 'comfortable' })}
+      {change('Narrow', { className: 'w-72' })}
+      {change('Wide', { className: 'w-full' })}
+      <LogViewer
+        {...props}
+        {...layout}
+        follow={follow}
+        onFollowChange={(next) => {
+          props.onFollowChange?.(next);
+          setFollow(next);
+        }}
+      />
+    </div>
+  );
+};
+
+/** Paused on its newest line while a phone turns, hidden: it is still there, at the other end. */
+export const TurnedStaysOnTheNewestLineChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    lines: numberedLines(),
+    order: 'newest-first',
+    height: 'auto',
+    wrap: true,
+    follow: false,
+    onFollowChange: fn(),
+  },
+  render: (args) => <LaidOutAgain {...args} />,
+  play: async ({ canvas, args }) => {
+    const log = canvas.getByRole('log');
+    await settled();
+    await userEvent.click(canvas.getByRole('button', { name: 'On its side' }));
+    await settled();
+    await expect(log.scrollHeight).toBeGreaterThan(log.clientHeight);
+    await expect(recordsInView(log).at(-1)).toBe(299);
+    await userEvent.click(canvas.getByRole('button', { name: 'Newest first' }));
+    await settled();
+    await expect(recordsInView(log)[0]).toBe(299);
+    await expect(args.onFollowChange).not.toHaveBeenCalled();
+  },
+};
+
+/**
+ * Paused further back, hidden: the order, the wrapping, the density or the width changes, not what
+ * is read.
+ */
+export const LaidOutAgainKeepsItsLinesChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    lines: numberedLines(),
+    height: 400,
+    // Their details are above the lines being read, then under them.
+    defaultExpandedIds: numberedLines()
+      .slice(0, 40)
+      .map((line) => line.id),
+    onFollowChange: fn(),
+  },
+  render: (args) => <LaidOutAgain {...args} />,
+  play: async ({ canvas, args }) => {
+    const log = canvas.getByRole('log');
+    await waitFor(() => expect(atEnd(log)).toBe(true));
+    log.scrollTop = log.scrollHeight - 3000;
+    await canvas.findByRole('button', { name: /Jump to latest/ });
+    await settled();
+    const read = recordsInView(log);
+    await expect(read.length).toBeGreaterThan(8);
+
+    // The same lines, the other way round, and back to the same place.
+    const top = log.scrollTop;
+    await userEvent.click(canvas.getByRole('button', { name: 'Newest first' }));
+    await settled();
+    await expect(recordsInView(log)).toEqual([...read].reverse());
+    await userEvent.click(canvas.getByRole('button', { name: 'Newest last' }));
+    await settled();
+    await expect(recordsInView(log)).toEqual(read);
+    await expect(Math.abs(log.scrollTop - top)).toBeLessThanOrEqual(1);
+
+    // The rows get taller or shorter: the line at the start of the view stays there.
+    for (const name of ['Wrapped', 'Narrow', 'Wide', 'One line each', 'Comfortable']) {
+      await userEvent.click(canvas.getByRole('button', { name }));
+      await settled();
+      await expect(Math.abs(recordsInView(log)[0]! - read[0]!), name).toBeLessThanOrEqual(1);
+    }
+
+    // All at once, as a phone that turns does it, from where the reader has scrolled to.
+    await userEvent.click(canvas.getByRole('button', { name: 'Wrapped' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Newest first' }));
+    await settled();
+    log.scrollTop -= 700;
+    await settled();
+    const upright = recordsInView(log)[0]!;
+    await userEvent.click(canvas.getByRole('button', { name: 'On its side' }));
+    await settled();
+    await expect(Math.abs(recordsInView(log).at(-1)! - upright)).toBeLessThanOrEqual(1);
+    await expect(args.onFollowChange).toHaveBeenCalledTimes(1);
+  },
+};
+
 /** A viewer that follows, hidden: it stays at its end, shorter or taller. */
 export const FollowingKeepsItsEndWhenItsHeightChangesChecks: Story = {
   tags: ['!dev', '!autodocs'],

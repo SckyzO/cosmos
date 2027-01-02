@@ -35,10 +35,11 @@ import {
 } from './log-lines';
 import { GROW_IN } from './growIn';
 import { type LogViewerLabels } from './labels';
-import { useFollowEnd } from './useFollowEnd';
+import { useFollowEnd, type LaidOutLines, type LineBox } from './useFollowEnd';
 import { LogViewerLabelsContext, useLogViewerLabels } from './useLogLabels';
 import {
   detailSlots,
+  lineAt,
   lineWindow,
   slotOf,
   totalSlots,
@@ -707,6 +708,52 @@ export const LogViewer = ({
   }, [density, columns, lineNumbers, tone]);
 
   // ── Following the end ─────────────────────────────────────────────────────
+  // Where the lines are. Windowed, most of them are not drawn: their place is worked out. Wrapped,
+  // they all are, each with a height of its own.
+  const boxAtDrawn = (d: number): LineBox | null => {
+    const content = contentRef.current;
+    if (!content) return null;
+    if (!wrap) {
+      const top = content.offsetTop + slotOf(d, blocks) * rowHeight;
+      const extra = blocks.find((block) => block.index === d)?.extra ?? 0;
+      return { top, bottom: top + (1 + extra) * rowHeight };
+    }
+    const topOf = (index: number) =>
+      content.querySelector<HTMLElement>(`[data-index="${index}"]`)?.offsetTop;
+    const top = topOf(d);
+    if (top === undefined) return null;
+    return { top, bottom: topOf(d + 1) ?? content.offsetTop + content.offsetHeight };
+  };
+  const laidOut: LaidOutLines = {
+    at: (top) => {
+      const content = contentRef.current;
+      if (!content || count === 0) return null;
+      let d: number;
+      if (wrap) {
+        // The last of the rows and details that starts at `top` or above it.
+        const parts = content.children;
+        let first = 0;
+        let last = parts.length - 1;
+        while (first < last) {
+          const middle = Math.ceil((first + last) / 2);
+          if ((parts[middle] as HTMLElement).offsetTop <= top) first = middle;
+          else last = middle - 1;
+        }
+        const part = parts[first] as HTMLElement;
+        // Details come right after their row.
+        const row = part.dataset.index ? part : (part.previousElementSibling as HTMLElement);
+        d = Number(row.dataset.index);
+      } else {
+        d = lineAt(Math.floor((top - content.offsetTop) / rowHeight), count, blocks);
+      }
+      const box = boxAtDrawn(d);
+      return box && { id: lineAtDrawn(d).id, box };
+    },
+    boxOf: (id) => {
+      const i = visible.findIndex((line) => line.id === id);
+      return i < 0 ? null : boxAtDrawn(drawnOf(i));
+    },
+  };
   const { sync, settle, goTo, onScroll } = useFollowEnd({
     scrollerRef,
     contentRef,
@@ -714,6 +761,8 @@ export const LogViewer = ({
     onFollow: setFollow,
     bottom: newest,
     rowHeight,
+    wrap,
+    lines: laidOut,
   });
   useLayoutEffect(() => {
     sync();
@@ -733,15 +782,14 @@ export const LogViewer = ({
   );
 
   // Newest first and paused: the lines that arrive push the ones being read down; keep them put.
-  const lastSeen = useRef<{ id: LogLine['id'] | null; lines: readonly LogLine[] }>({
-    id: newestId,
-    lines: visible,
-  });
+  // Not in the render that turned the order, which has found its line already.
+  const lastSeen = useRef({ id: newestId, lines: visible, newest });
   useLayoutEffect(() => {
     const el = scrollerRef.current;
     const before = lastSeen.current;
-    lastSeen.current = { id: newestId, lines: visible };
-    if (!el || newest || follow || wrap || before.id === null || before.id === newestId) return;
+    lastSeen.current = { id: newestId, lines: visible, newest };
+    if (!el || newest || before.newest || follow || wrap) return;
+    if (before.id === null || before.id === newestId) return;
     const added = newLinesSince(visible, before.id).length;
     if (added > 0 && added < visible.length) {
       el.scrollTop += added * rowHeight;
