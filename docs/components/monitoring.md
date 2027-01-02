@@ -365,7 +365,7 @@ const [matches, setMatches] = useState(0);
 
 - The "Jump to latest" button sits in a strip of its own under the lines (above them with
   `newest-first`), so it covers none. A filter that shortens the list or a new `height` does not
-  resume a paused viewer, which stays on the lines it shows. Opening a row's details pauses it too,
+  resume a paused viewer, which stays on the lines it shows, also when `order`, `wrap`, `density` or its width changes. Opening a row's details pauses it too,
   so the row stays where it is and its details open under it.
 - The row follows the width of the viewer, not the screen's: the viewer is a container. Under
   28rem the source column is hidden; with `wrap` the message goes on a line of its own under the
