@@ -844,11 +844,13 @@ export const LogViewer = ({
     onLineClick?.(line);
   };
   // Keys as a native button takes them: Enter on keydown; Space on keyup, its keydown only
-  // holding the page still. Not with a modifier, not repeated.
+  // holding the page still. Not with a modifier, not repeated. Enter's own effect is prevented:
+  // it would press what the click just focused, the Close button of a drawer that opens.
   const keyLine = (event: KeyboardEvent<HTMLElement>, line: LogLine) => {
     if (event.target !== event.currentTarget) return;
     if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
     if (event.key === 'Enter' && event.type === 'keydown') {
+      event.preventDefault();
       if (!event.repeat) onLineClick?.(line);
     } else if (event.key === ' ') {
       if (event.type === 'keydown') {
