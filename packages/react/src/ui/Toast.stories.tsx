@@ -858,15 +858,10 @@ const withToasts = (show: () => ToastId[], props: ComponentProps<typeof Toaster>
     return <Toaster {...props} />;
   };
 
-const timeLeftTest = {
-  beforeEach: dismissLeftovers,
-  tags: ['!dev', '!autodocs'],
-  parameters: { layout: 'fullscreen' },
-} satisfies Partial<Story>;
-
 /** The bar is an option: a Toaster that does not ask for it draws none. */
 export const NoTimeLeftByDefault: Story = {
-  ...timeLeftTest,
+  beforeEach: dismissLeftovers,
+  tags: ['!dev', '!autodocs'],
   render: withToasts(() => [toast('Settings updated', { duration: 10_000 })], {}),
   play: async () => {
     await waitForToasts(1);
@@ -877,7 +872,8 @@ export const NoTimeLeftByDefault: Story = {
 
 /** The bar is empty when the toast goes, for the Toaster's `duration` and for a toast's own. */
 export const TimeLeftEndsWithTheToast: Story = {
-  ...timeLeftTest,
+  beforeEach: dismissLeftovers,
+  tags: ['!dev', '!autodocs'],
   render: withToasts(() => [toast('Two seconds'), toast('A second more', { duration: 3000 })], {
     showTimeLeft: true,
     duration: 2000,
@@ -895,7 +891,8 @@ export const TimeLeftEndsWithTheToast: Story = {
 
 /** Each bar takes the time of its own toast, whatever else is on screen and wherever it stands. */
 export const TimeLeftIsThatOfEachToast: Story = {
-  ...timeLeftTest,
+  beforeEach: dismissLeftovers,
+  tags: ['!dev', '!autodocs'],
   render: withToasts(
     () => [
       toast('Stays', { duration: Infinity }),
@@ -923,7 +920,7 @@ export const TimeLeftIsThatOfEachToast: Story = {
 
 /** The toasts shown before the Toaster is there have their bar too. */
 export const TimeLeftOfToastsShownBeforeTheToaster: Story = {
-  ...timeLeftTest,
+  tags: ['!dev', '!autodocs'],
   beforeEach: () => {
     toast.dismiss();
     const ids = [
@@ -946,7 +943,8 @@ export const TimeLeftOfToastsShownBeforeTheToaster: Story = {
 
 /** Two Toasters told apart by their `id` draw the bars of their own toasts. */
 export const TimeLeftOfTwoToasters: Story = {
-  ...timeLeftTest,
+  beforeEach: dismissLeftovers,
+  tags: ['!dev', '!autodocs'],
   render: function Render() {
     useEffect(
       () =>
@@ -1000,14 +998,16 @@ const heldByThePointer = async () => {
 
 /** The pointer over the stack stops the bar with sonner's timer, and both go on from there. */
 export const TimeLeftStopsUnderThePointer: Story = {
-  ...timeLeftTest,
+  beforeEach: dismissLeftovers,
+  tags: ['!dev', '!autodocs'],
   render: withToasts(() => [toast('Held', { duration: 2000 })], { showTimeLeft: true }),
   play: heldByThePointer,
 };
 
 /** The same with `expand`, where sonner says the stack is expanded the whole time. */
 export const TimeLeftStopsUnderThePointerWhenExpanded: Story = {
-  ...timeLeftTest,
+  beforeEach: dismissLeftovers,
+  tags: ['!dev', '!autodocs'],
   render: withToasts(() => [toast('Held', { duration: 2000 })], {
     showTimeLeft: true,
     expand: true,
@@ -1017,7 +1017,8 @@ export const TimeLeftStopsUnderThePointerWhenExpanded: Story = {
 
 /** A tab in the background stops both as well. */
 export const TimeLeftStopsInTheBackground: Story = {
-  ...timeLeftTest,
+  beforeEach: dismissLeftovers,
+  tags: ['!dev', '!autodocs'],
   render: withToasts(() => [toast('Held', { duration: 2000 })], { showTimeLeft: true }),
   play: async () => {
     const setHidden = async (hidden: boolean) => {
@@ -1037,7 +1038,8 @@ export const TimeLeftStopsInTheBackground: Story = {
 
 /** The stack opened from the keyboard waits until Escape, and the bar with it. */
 export const TimeLeftStopsOnTheHotkey: Story = {
-  ...timeLeftTest,
+  beforeEach: dismissLeftovers,
+  tags: ['!dev', '!autodocs'],
   render: withToasts(() => [toast('Held', { duration: 2000 })], { showTimeLeft: true }),
   play: async () => {
     const user = userEvent.setup();
@@ -1050,7 +1052,8 @@ export const TimeLeftStopsOnTheHotkey: Story = {
 
 /** Updating a toast gives it its time back, and the bar says so. */
 export const TimeLeftStartsAgainOnAnUpdate: Story = {
-  ...timeLeftTest,
+  beforeEach: dismissLeftovers,
+  tags: ['!dev', '!autodocs'],
   render: withToasts(() => [toast('Uploading 1 of 2', { id: 'upload', duration: 2500 })], {
     showTimeLeft: true,
   }),
@@ -1065,7 +1068,8 @@ export const TimeLeftStartsAgainOnAnUpdate: Story = {
 
 /** A promise has no bar while it is pending, and one as soon as it is settled. */
 export const TimeLeftOfAPromiseStartsWhenItSettles: Story = {
-  ...timeLeftTest,
+  beforeEach: dismissLeftovers,
+  tags: ['!dev', '!autodocs'],
   render: function Render() {
     const [settle] = useState(() => {
       let resolve = () => {};
@@ -1094,7 +1098,9 @@ export const TimeLeftOfAPromiseStartsWhenItSettles: Story = {
 
 /** The bar empties towards the start of the line, clear of the rounded corners. */
 export const TimeLeftEmptiesTowardsTheStart: Story = {
-  ...timeLeftTest,
+  beforeEach: dismissLeftovers,
+  tags: ['!dev', '!autodocs'],
+  parameters: { layout: 'fullscreen' },
   render: withToasts(() => [toast('Backup completed', { duration: 4000 })], { showTimeLeft: true }),
   play: async () => {
     for (const dir of ['ltr', 'rtl'] as const) {
@@ -1118,7 +1124,8 @@ export const TimeLeftEmptiesTowardsTheStart: Story = {
 
 /** With reduced motion there is no bar: one that stands still would say nothing. */
 export const NoTimeLeftWithReducedMotion: Story = {
-  ...timeLeftTest,
+  beforeEach: dismissLeftovers,
+  tags: ['!dev', '!autodocs'],
   globals: { motion: 'reduced' },
   render: withToasts(() => [toast('Backup completed', { duration: 10_000 })], {
     showTimeLeft: true,
@@ -1131,7 +1138,8 @@ export const NoTimeLeftWithReducedMotion: Story = {
 
 /** The bar takes the color of the toast, softened, in every theme. */
 export const TimeLeftTakesTheIntentColor: Story = {
-  ...timeLeftTest,
+  beforeEach: dismissLeftovers,
+  tags: ['!dev', '!autodocs'],
   render: withToasts(
     () => [
       toast('Plain toast', { duration: 60_000 }),
