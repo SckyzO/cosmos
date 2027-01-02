@@ -38,7 +38,7 @@ export const NodeDown = ({ onOpen }: { onOpen?: () => void }) => (
 | `bodyTone` | `'intent'`, `'neutral'` | `'intent'` | Color of the body under the `title`. `intent` (default) = the intent color, as the title. `neutral` = gray, while the title keeps the intent color: for a long body. Without a `title` the body is the only line and keeps the intent color. |
 | `children` | `ReactNode` | **required** | The message, under the `title` when there is one. |
 | `bodyAs` | `'p'`, `'div'` | `'p'` | Element around `children`. `p` (default) holds text and inline elements only. `div` holds anything: a paragraph of its own, a list, a live line with its button. It looks the same. |
-| `action` | `ReactNode` | – | Slot at the end of the line: a Link or a Button. |
+| `action` | `ReactNode` | – | Slot at the end of the line: a Link or a Button. It goes under the message in a banner too narrow for the two. |
 | `onDismiss` | `() => void` | – | Shows a close button that calls this. The host removes the banner. |
 | `role` | `'alert'`, `'status'`, `'none'` | `'alert'` | How assistive technology announces the banner. `alert` (default) interrupts what is being read, for a problem the user has to deal with. `status` waits until the reader is idle, for a state the page reports (a backup done, a maintenance window). `none` announces nothing: for a notice read with what it sits in (a dialog), whose text may change, or a body that holds a live region of its own. |
 | `labels` | `Partial<AlertBannerLabels>` | – | The texts it writes (the close button), over `LabelsProvider`'s `alertBanner` and the English defaults. |

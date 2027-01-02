@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { useLabels } from '../labels/labelsContext';
 import { INTENT_ICON_SIZE, INTENT_STYLE, type Intent } from './intent';
 import { ALERT_BANNER_LABELS, type AlertBannerLabels } from './labels';
+import { MESSAGE_ROOM, TEXT_ROOM } from './textRoom';
 
 export type AlertBannerIntent = Extract<Intent, 'success' | 'danger' | 'warning' | 'info'>;
 export type AlertBannerAppearance = 'tinted' | 'accent';
@@ -32,7 +33,10 @@ export type AlertBannerProps = {
    * anything: a paragraph of its own, a list, a live line with its button. It looks the same.
    */
   bodyAs?: 'p' | 'div';
-  /** Slot at the end of the line: a Link or a Button. */
+  /**
+   * Slot at the end of the line: a Link or a Button. It goes under the message in a banner too
+   * narrow for the two.
+   */
   action?: ReactNode;
   /** Shows a close button that calls this. The host removes the banner. */
   onDismiss?: () => void;
@@ -82,19 +86,30 @@ export const AlertBanner = ({
       <Icon
         className={clsx(INTENT_ICON_SIZE.inline, 'shrink-0', hasTitle && 'mt-0.5', v.iconColor)}
       />
-      <div className="min-w-0 flex-1">
-        {hasTitle && (
-          <p className={clsx('text-sm font-semibold', v.text)}>
-            <bdi>{title}</bdi>
-          </p>
+      <div
+        className={clsx(
+          'flex min-w-0 flex-1 flex-wrap gap-x-3 gap-y-2',
+          hasTitle ? 'items-start' : 'items-center'
         )}
-        <Body
-          className={clsx('text-sm', hasTitle ? 'mt-0.5 font-normal' : 'font-medium', bodyText)}
-        >
-          {children}
-        </Body>
+      >
+        <div className="min-w-0 flex-auto">
+          {hasTitle && (
+            <p className={clsx('text-sm font-semibold', MESSAGE_ROOM, v.text)}>
+              <bdi>{title}</bdi>
+            </p>
+          )}
+          <Body
+            className={clsx(
+              'text-sm',
+              hasTitle ? ['mt-0.5 font-normal', TEXT_ROOM] : ['font-medium', MESSAGE_ROOM],
+              bodyText
+            )}
+          >
+            {children}
+          </Body>
+        </div>
+        {action && <div className="max-w-full shrink-0">{action}</div>}
       </div>
-      {action && <div className="shrink-0">{action}</div>}
       {onDismiss && (
         <button
           type="button"
