@@ -65,7 +65,7 @@ test('the docs are under the budget, and the budget under the limit', () => {
   const { status, stdout, stderr } = check();
   expect(stderr).toBe('');
   expect(status).toBe(0);
-  // At the 0.714 token per byte measured, with the 40,000 tokens a forecast was off by.
+  // At the 0.736 token per byte measured, with the 40,000 tokens a forecast was off by.
   const budget = Number(stdout.match(/The budget is ([\d,]+) bytes/)?.[1].replaceAll(',', ''));
-  expect(budget * 0.714 + 40_000).toBeLessThan(1_000_000);
+  expect(budget * 0.736 + 40_000).toBeLessThan(1_000_000);
 });

@@ -4,9 +4,10 @@
 //
 // Over 1,000,000 tokens Context7 refuses every refresh of a library, the one a release asks for
 // included, until someone asks for one in an issue of theirs. The size in tokens is only known once
-// they have read the docs, so this counts the bytes before the merge: 1,351,567 gave 964,376 tokens
-// on 2027-01-02, 0.71 each. What they store is not the files but extracts a model writes from them,
-// and a forecast made that way was 40,000 tokens off: the budget stays well under the limit.
+// they have read the docs, so this counts the bytes before the merge. On 2027-01-02, 1,357,512 gave
+// 965,808 tokens, 0.711 each, and 1,223,212 gave 899,872, 0.736 each. What they store is not the
+// files but extracts a model writes from them, and a forecast made that way was 40,000 tokens off:
+// the budget stays well under the limit.
 //
 // It needs no dependency: repo-hygiene.yml runs it on every pull request, the ones that only change
 // documentation included.
@@ -14,8 +15,8 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 /** In bytes. Before raising it, read `totalTokens` on https://context7.com/sckyzo/cosmos. */
-const BUDGET = 1_300_000;
-const TOKENS_PER_BYTE = 0.714;
+const BUDGET = 1_280_000;
+const TOKENS_PER_BYTE = 0.736;
 
 const DOCS = /\.(md|mdx|markdown|rst|txt|adoc|html|ipynb)$/;
 /** Never in the repository, but on the disk of who works on it. */

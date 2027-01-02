@@ -9,6 +9,9 @@ they follow it. There is no prop and no `data-` attribute:
 <html lang="ar" dir="rtl"></html>
 ```
 
+[`ArabicApp`](../api/foundations.md#labelsprovider) is a whole app that sets it and translates the
+texts the components write.
+
 What mirrors is what follows the reading direction: the side an icon, a ribbon, a floating
 panel or a status dot sits on, the padding and margins, the corners of a button group, a
 chevron that points forward, the `start` and `end` alignments of panels. A prop that names

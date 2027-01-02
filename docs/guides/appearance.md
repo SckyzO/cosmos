@@ -61,6 +61,36 @@ the accent (4.5:1), and 3:1 for the focus ring. In the repository,
 (`scripts/check-contrast.mjs`), and the CI runs axe on every story, with its color contrast rule in
 light, sand and deep blue.
 
+### A brand color of your own
+
+Give the `--color-brand-*` scale your color, after the theme's imports and outside any `@layer`. It
+takes the place of blue, the accent drawn when `data-accent` is not set:
+
+```css
+@import 'tailwindcss';
+@import '@sckyzo/cosmos-theme/tailwind';
+@import '@sckyzo/cosmos-theme/vars';
+
+:root {
+  --color-brand-25: #f2fbf9;
+  --color-brand-50: #e6f7f3;
+  --color-brand-100: #c9ece4;
+  --color-brand-200: #9bdccd;
+  --color-brand-300: #62c4b0;
+  --color-brand-400: #33a792; /* links and active labels on a dark theme */
+  --color-brand-500: #118272; /* filled buttons, under white text, and the focus ring */
+  --color-brand-600: #0b6557; /* links and active labels on a light theme */
+  --color-brand-700: #0a5147;
+  --color-brand-800: #0a4139;
+  --color-brand-900: #0a362f;
+  --color-brand-950: #041f1b;
+}
+```
+
+The contrast of your scale is yours to check: 4.5:1 for white on `500`, for `600` on the light
+surfaces and for `400` on the dark ones, and 3:1 for the focus ring, `500` on every surface. Leave
+the accents out of the pickers: picking one would replace it.
+
 ## Fonts
 
 `data-font` swaps `--font-sans`. Leave it off for Outfit. The others are `inter`, `plex` (IBM Plex
@@ -71,6 +101,32 @@ JetBrains Mono.
 ```css
 @import '@sckyzo/cosmos-theme/fonts'; /* Outfit + JetBrains Mono */
 @import '@sckyzo/cosmos-theme/fonts/inter';
+```
+
+Then set it on `<html>`, or from the app, here with a choice between the fonts imported:
+
+```tsx
+import { useState } from 'react';
+import { Select, type CosmosFont } from '@sckyzo/cosmos-react';
+
+export function FontSetting() {
+  const [font, setFont] = useState<CosmosFont>('inter');
+  const change = (next: CosmosFont) => {
+    setFont(next);
+    document.documentElement.dataset.font = next; // <html data-font="inter">
+  };
+  return (
+    <Select
+      label="Font"
+      value={font}
+      onChange={(event) => change(event.target.value as CosmosFont)}
+      options={[
+        { value: 'inter', label: 'Inter' },
+        { value: 'system', label: 'System font' },
+      ]}
+    />
+  );
+}
 ```
 
 ## Text size
@@ -173,8 +229,26 @@ applyAppearance({ theme: 'sand', accent: 'teal', motion: 'reduced' }); // data-m
 ```
 
 For `direction`, `'rtl'` sets `dir="rtl"` and `'ltr'` removes `dir`, like the other defaults.
-Saving the choice (local storage, a user profile) is up to your app. A server-rendered app writes
-the attributes in its root layout instead, as the
+
+### Remember the choice
+
+Saving the theme is up to your app. [`SavedAppearance`](../api/settings.md#appearancesettings) keeps it
+in `localStorage`. React draws after the first paint, so a saved dark theme would flash white: set
+it before, with a script in the `<head>` of `index.html`, ahead of the styles.
+
+```html
+<script>
+  try {
+    const { theme, accent } = JSON.parse(localStorage.getItem('appearance') ?? '{}');
+    if (theme && theme !== 'light') document.documentElement.classList.add(theme);
+    if (accent && accent !== 'blue') document.documentElement.dataset.accent = accent;
+  } catch {
+    // Storage blocked: the default theme.
+  }
+</script>
+```
+
+A server-rendered app writes the attributes in its root layout instead, as the
 [Next.js recipe](../getting-started.md#recipe-nextjs-app-router) does.
 
 ### Pickers
@@ -199,10 +273,11 @@ the attributes in its root layout instead, as the
 import { useEffect, useState } from 'react';
 import { applyAppearance, ThemeToggle, type CosmosThemeChoice } from '@sckyzo/cosmos-react';
 
-const [theme, setTheme] = useState<CosmosThemeChoice>('light');
-useEffect(() => applyAppearance({ theme, accent: 'blue' }), [theme]);
-
-<ThemeToggle theme={theme} themes={['light', 'dark', 'deep-blue']} onChange={setTheme} />;
+export function ThemeButton() {
+  const [theme, setTheme] = useState<CosmosThemeChoice>('light');
+  useEffect(() => applyAppearance({ theme, accent: 'blue' }), [theme]);
+  return <ThemeToggle theme={theme} themes={['light', 'dark', 'deep-blue']} onChange={setTheme} />;
+}
 ```
 
 `labels` renames the button for the theme a click goes to ("Switch to dark theme" by default), for
@@ -257,15 +332,27 @@ import {
   type CosmosAppearance,
 } from '@sckyzo/cosmos-react';
 
-const [appearance, setAppearance] = useState<CosmosAppearance>({ theme: 'system', accent: 'blue' });
-useEffect(() => {
-  applyAppearance(appearance);
-  return appearance.theme === 'system'
-    ? watchSystemTheme(() => applyAppearance(appearance))
-    : undefined;
-}, [appearance]);
-// …
-<AppearanceSettings {...appearance} themes={[COSMOS_SYSTEM_THEME, ...COSMOS_THEMES]} … />
+export function SystemAppearance() {
+  const [appearance, setAppearance] = useState<CosmosAppearance>({
+    theme: 'system',
+    accent: 'blue',
+  });
+  useEffect(() => {
+    applyAppearance(appearance);
+    return appearance.theme === 'system'
+      ? watchSystemTheme(() => applyAppearance(appearance))
+      : undefined;
+  }, [appearance]);
+  return (
+    <AppearanceSettings
+      {...appearance}
+      themes={[COSMOS_SYSTEM_THEME, ...COSMOS_THEMES]}
+      systemSwitch // leave it out to show System as a card next to the others
+      onThemeChange={(theme) => setAppearance({ ...appearance, theme })}
+      onAccentChange={(accent) => setAppearance({ ...appearance, accent })}
+    />
+  );
+}
 ```
 
 System is a card next to the others by default. With `systemSwitch`, `AppearanceSettings` shows it
@@ -273,19 +360,7 @@ as a switch at the end of the Theme heading's row instead, as the Customizer's `
 does. While it is on, the theme cards are dimmed and read only, the one the device resolves to
 marked; turning it off sets that theme, so the page does not change. Only the theme follows the
 switch: the accent, font, text size, density and animations groups stay usable. Pass the
-`systemThemes` you give `applyAppearance` so the switch marks and sets the right card:
-
-```tsx
-import { AppearanceSettings, COSMOS_SYSTEM_THEME, COSMOS_THEMES } from '@sckyzo/cosmos-react';
-
-<AppearanceSettings
-  {...appearance}
-  themes={[COSMOS_SYSTEM_THEME, ...COSMOS_THEMES]}
-  systemSwitch
-  onThemeChange={(theme) => setAppearance({ ...appearance, theme })}
-  …
-/>
-```
+`systemThemes` you give `applyAppearance` so the switch marks and sets the right card.
 
 ### Customizer
 
@@ -299,6 +374,7 @@ change:
 import { useEffect, useState } from 'react';
 import {
   applyAppearance,
+  Button,
   Customizer,
   CUSTOMIZER_DEFAULT_VALUE,
   Navbar,
@@ -307,30 +383,44 @@ import {
   Topbar,
   type CustomizerValue,
 } from '@sckyzo/cosmos-react';
+import { Server } from 'lucide-react';
 
-const [value, setValue] = useState<CustomizerValue>(CUSTOMIZER_DEFAULT_VALUE);
-const [open, setOpen] = useState(false);
-useEffect(() => applyAppearance(value), [value]);
-const { layout, sidebar, container } = { ...CUSTOMIZER_DEFAULT_VALUE, ...value };
+const navbar = (
+  <Navbar>
+    <Navbar.Items>
+      <Navbar.Item href="/hosts">Hosts</Navbar.Item>
+    </Navbar.Items>
+  </Navbar>
+);
 
-<Shell
-  container={container}
-  sidebarCollapsed={sidebar === 'collapsed' || sidebar === 'hover'}
-  topbar={layout === 'horizontal' ? <Navbar>…</Navbar> : <Topbar />}
-  sidebar={
-    layout === 'horizontal' ? undefined : (
-      <Sidebar
-        variant={sidebar === 'compact' ? 'compact' : 'default'}
-        expandOnHover={sidebar === 'hover' ? 'overlay' : false}
+export function App() {
+  const [value, setValue] = useState<CustomizerValue>(CUSTOMIZER_DEFAULT_VALUE);
+  const [open, setOpen] = useState(false);
+  useEffect(() => applyAppearance(value), [value]);
+  const { layout, sidebar, container } = { ...CUSTOMIZER_DEFAULT_VALUE, ...value };
+  return (
+    <>
+      <Shell
+        container={container}
+        sidebarCollapsed={sidebar === 'collapsed' || sidebar === 'hover'}
+        topbar={layout === 'horizontal' ? navbar : <Topbar />}
+        sidebar={
+          layout === 'horizontal' ? undefined : (
+            <Sidebar
+              variant={sidebar === 'compact' ? 'compact' : 'default'}
+              expandOnHover={sidebar === 'hover' ? 'overlay' : false}
+            >
+              <Sidebar.Item href="/hosts" icon={Server} label="Hosts" />
+            </Sidebar>
+          )
+        }
       >
-        …
-      </Sidebar>
-    )
-  }
->
-  …
-</Shell>
-<Customizer open={open} onClose={() => setOpen(false)} value={value} onChange={setValue} />
+        <Button onClick={() => setOpen(true)}>Customize</Button>
+      </Shell>
+      <Customizer open={open} onClose={() => setOpen(false)} value={value} onChange={setValue} />
+    </>
+  );
+}
 ```
 
 | Value                                                                             | What the host does                                                               |
