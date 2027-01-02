@@ -630,7 +630,7 @@ export function SchedulerLog() {
 | `activeSources` | `readonly string[]` | – | The sources to show. Left out or empty, all of them. Pair it with the toolbar's `activeSources`. |
 | `search` | `string` | `''` | The text to find in the messages and sources, highlighted in every line. Case-insensitive. Empty or left out, no search. |
 | `searchRegex` | `boolean` | `false` | Read `search` as a regular expression. A pattern that does not compile finds nothing. Default `false`. |
-| `activeMatch` | `number` | `0` | Which match is the active one, counted from 0 among the lines that match: it is drawn stronger and scrolled into view when it changes. Held by the host (`LogToolbar` moves it with previous and next, wrapping around); clamped to the matches there are. Default 0. |
+| `activeMatch` | `number` | – | Which match is the active one, counted from 0 among the lines that match: it is drawn stronger, and scrolled into view when this or the search changes, which pauses a viewer that follows. Held by the host (`LogToolbar` moves it with previous and next, wrapping around); clamped to the matches there are. Left out, the matches are highlighted and nothing scrolls. |
 | `onMatchCountChange` | `(count: number) => void` | – | Called with the number of lines that match, whenever it changes (also to 0). |
 | `expandedIds` | `readonly LogLineId[]` | – | Ids of the expanded lines, when controlled. |
 | `defaultExpandedIds` | `readonly LogLineId[]` | `[]` | Ids of the lines expanded at first, when uncontrolled. None by default. |

@@ -537,9 +537,10 @@ and to count the lines that arrived while it was paused.
 - `follow` / `defaultFollow` / `onFollowChange`: it stays at the newest line while lines arrive.
   Scrolling away from the end pauses it and shows "Jump to latest (12 new)" in a strip of its
   own under the lines (above them with `newest-first`), so it covers none; the button, or
-  scrolling back to the end, resumes it; a filter that shortens the list does not. Opening a row's
-  details pauses it too, so the row stays where it is and its details open under it. `order` puts
-  the newest line last (`newest-last`, the default, a tail) or first.
+  scrolling back to the end, resumes it; a filter that shortens the list or a new `height` does
+  not, and the viewer stays on the lines it shows. Opening a row's details pauses it too, so the
+  row stays where it is and its details open under it. `order` puts the newest line last
+  (`newest-last`, the default, a tail) or first.
 - The row follows the width of the viewer, not the screen's: the viewer is a container. Under
   28rem the source column is hidden; without `wrap` the row stays on one line and the viewer
   scrolls sideways inside itself, with `wrap` the message goes on a line of its own under the
@@ -552,11 +553,12 @@ and to count the lines that arrived while it was paused.
   or the browser's. `LogEntryDetail` takes it too, for its time and the lines of its context.
 - `activeLevels` and `activeSources` filter the lines (left out or, for sources, empty, shows
   all). `search` highlights a case-insensitive term in the messages and sources, `searchRegex`
-  reads it as a pattern (one that does not compile finds nothing). `activeMatch` is the active
-  match, counted from 0 among the lines that match; it is drawn stronger and scrolled into view
-  when it changes. `onMatchCountChange` reports how many lines match. Reset `activeMatch` to 0
-  when the search changes, as the example does; `LogToolbar` steps it with previous and next
-  (and Enter / Shift+Enter), wrapping around the ends.
+  reads it as a pattern (one that does not compile finds nothing). On its own, a search scrolls
+  nothing. `activeMatch` is the active match, counted from 0 among the lines that match: it is
+  drawn stronger, and scrolled into view when it or the search changes, which pauses a viewer that
+  follows. Lines that arrive or leave under it don't move the view. `onMatchCountChange` reports how
+  many lines match. Reset `activeMatch` to 0 when the search changes, as the example does;
+  `LogToolbar` steps it with previous and next (and Enter / Shift+Enter), wrapping around the ends.
 - A row with `fields` or a `stack` has a button that expands it in place
   (`expandedIds` / `defaultExpandedIds` / `onExpandedIdsChange`). `onOpenLine` adds an "Open
   details" button to the expanded row, to open a `LogEntryDetail` in a drawer. The details a reader

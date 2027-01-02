@@ -35,6 +35,7 @@ import {
 } from './log-lines';
 import { GROW_IN } from './growIn';
 import { type LogViewerLabels } from './labels';
+import { useFollowEnd } from './useFollowEnd';
 import { LogViewerLabelsContext, useLogViewerLabels } from './useLogLabels';
 import {
   detailSlots,
@@ -112,8 +113,9 @@ export type LogViewerProps = {
   searchRegex?: boolean;
   /**
    * Which match is the active one, counted from 0 among the lines that match: it is drawn
-   * stronger and scrolled into view when it changes. Held by the host (`LogToolbar` moves it with
-   * previous and next, wrapping around); clamped to the matches there are. Default 0.
+   * stronger, and scrolled into view when this or the search changes, which pauses a viewer that
+   * follows. Held by the host (`LogToolbar` moves it with previous and next, wrapping around);
+   * clamped to the matches there are. Left out, the matches are highlighted and nothing scrolls.
    */
   activeMatch?: number;
   /** Called with the number of lines that match, whenever it changes (also to 0). */
@@ -583,7 +585,7 @@ export const LogViewer = ({
   activeSources,
   search = '',
   searchRegex = false,
-  activeMatch = 0,
+  activeMatch,
   onMatchCountChange,
   expandedIds: expandedProp,
   defaultExpandedIds = NONE,
@@ -645,7 +647,9 @@ export const LogViewer = ({
   const matches = useMemo(() => findLogMatches(visible, expression), [visible, expression]);
   const matchCount = matches.length;
   const active =
-    matchCount > 0 ? Math.min(Math.max(0, Math.trunc(activeMatch)), matchCount - 1) : -1;
+    activeMatch !== undefined && matchCount > 0
+      ? Math.min(Math.max(0, Math.trunc(activeMatch)), matchCount - 1)
+      : -1;
   const activeIndex = active >= 0 ? matches[active]! : -1;
   const matchSet = useMemo(() => new Set(matches), [matches]);
 
@@ -703,45 +707,17 @@ export const LogViewer = ({
   }, [density, columns, lineNumbers, tone]);
 
   // ── Following the end ─────────────────────────────────────────────────────
-  // Where following last put the scroll position. Its scroll event comes a frame later, and wrapped
-  // text may have grown in between (a font that loads), which leaves the position short of the new
-  // end: an event that finds it there is not the reader leaving the end, and must not pause.
-  const stuckAt = useRef<number | null>(null);
-  const stick = useCallback(() => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    el.scrollTop = newest ? el.scrollHeight : 0;
-    stuckAt.current = el.scrollTop;
-  }, [newest]);
+  const { sync, settle, goTo, onScroll } = useFollowEnd({
+    scrollerRef,
+    contentRef,
+    follow,
+    onFollow: setFollow,
+    bottom: newest,
+    rowHeight,
+  });
   useLayoutEffect(() => {
-    if (follow) stick();
-  }, [follow, stick, visible, slots, rowHeight, wrap]);
-  // A wrapped line or a row that grows moves the end after the render: stay on it.
-  useLayoutEffect(() => {
-    const content = contentRef.current;
-    if (!follow || !content) return;
-    const observer = new ResizeObserver(stick);
-    observer.observe(content);
-    return () => observer.disconnect();
-  }, [follow, stick]);
-
-  // Where the scroll position was left by the last change of content or by our own code. A scroll
-  // event that finds it there is theirs, not the reader's: a filter that shortens the list makes
-  // the browser clamp the position, often to the end, and that must not resume a paused viewer.
-  const settled = useRef<number | null>(null);
-  useLayoutEffect(() => {
-    const el = scrollerRef.current;
-    if (el) settled.current = el.scrollTop;
-  }, [visible, slots, rowHeight, wrap, newest]);
-
-  const onScroll = () => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    const distance = newest ? el.scrollHeight - el.scrollTop - el.clientHeight : el.scrollTop;
-    const atEnd = distance <= Math.max(24, rowHeight);
-    if (follow && !atEnd && el.scrollTop !== stuckAt.current) setFollow(false);
-    else if (!follow && atEnd && el.scrollTop !== settled.current) setFollow(true);
-  };
+    sync();
+  }, [sync, visible, slots, rowHeight, wrap]);
 
   // Paused: remember the newest line, to count the ones that arrive after it.
   const newestId = count > 0 ? visible[count - 1]!.id : null;
@@ -769,22 +745,23 @@ export const LogViewer = ({
     const added = newLinesSince(visible, before.id).length;
     if (added > 0 && added < visible.length) {
       el.scrollTop += added * rowHeight;
-      settled.current = el.scrollTop;
+      settle();
     }
-  }, [visible, newestId, newest, follow, wrap, rowHeight]);
+  }, [visible, newestId, newest, follow, wrap, rowHeight, settle]);
 
   // ── The active match ──────────────────────────────────────────────────────
-  // Scrolled into view when the active line changes (a new search, a click on next), not on every
-  // line that arrives: the effect reads the latest state through a ref.
-  const latest = useRef({ activeIndex, drawnOf, blocks, rowHeight, wrap });
+  // Scrolled into view when the caller asks for one (another match, another search), not when the
+  // lines move under it: one that leaves a full buffer makes another line the first match. A search
+  // that is there before the lines waits for them. The effect reads the latest state through a ref.
+  const latest = useRef({ activeIndex, drawnOf, blocks, rowHeight, wrap, follow, goTo });
   useLayoutEffect(() => {
-    latest.current = { activeIndex, drawnOf, blocks, rowHeight, wrap };
+    latest.current = { activeIndex, drawnOf, blocks, rowHeight, wrap, follow, goTo };
   });
-  const activeId = activeIndex >= 0 ? visible[activeIndex]!.id : null;
+  const empty = count === 0;
   useLayoutEffect(() => {
     const el = scrollerRef.current;
     const state = latest.current;
-    if (!el || activeId === null) return;
+    if (!el || empty || state.activeIndex < 0) return;
     const drawn = state.drawnOf(state.activeIndex);
     let top: number;
     if (state.wrap) {
@@ -794,9 +771,9 @@ export const LogViewer = ({
     } else {
       top = slotOf(drawn, state.blocks) * state.rowHeight - (el.clientHeight - state.rowHeight) / 2;
     }
-    el.scrollTop = Math.max(0, top);
-    settled.current = el.scrollTop;
-  }, [activeId, expression]);
+    const atEnd = state.goTo(top);
+    if (state.follow && !atEnd) setFollow(false);
+  }, [activeMatch, expression, empty, setFollow]);
 
   // ── Announcing the errors ─────────────────────────────────────────────────
   const [announced, setAnnounced] = useState<{ last: LogLine['id'] | null; text: string }>({
@@ -968,7 +945,7 @@ export const LogViewer = ({
           aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : labels.log)}
           aria-labelledby={ariaLabelledBy}
           tabIndex={0}
-          onScroll={onScroll}
+          onScroll={() => onScroll()}
           // A log is output: its records keep their column order and scroll from the left,
           // whatever the page reads. The toolbar and the jump button around it follow the page.
           dir="ltr"

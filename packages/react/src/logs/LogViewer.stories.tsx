@@ -17,7 +17,7 @@ import {
 import { InEachDensity, expectDensitySteps } from '../storybook-density';
 import { SlowFolds, finishAnimations, rotationOf } from '../storybook-folds';
 import { LogEntryDetail } from './LogEntryDetail';
-import { LogViewer } from './LogViewer';
+import { LogViewer, type LogViewerProps } from './LogViewer';
 import { LogConsole, SOURCES, fakeLine, fakeLines } from './storybook-logs';
 import type { LogLevelKey, LogLine } from './types';
 import { LabelsProvider } from '../labels/LabelsProvider';
@@ -486,7 +486,7 @@ export const GoingToAMatchPausesFollow: Story = {
         <button type="button" onClick={() => setSearch('needle')}>
           Find
         </button>
-        <LogViewer {...args} search={search} />
+        <LogViewer {...args} search={search} activeMatch={0} />
       </div>
     );
   },
@@ -497,6 +497,305 @@ export const GoingToAMatchPausesFollow: Story = {
     await canvas.findByRole('button', { name: /Jump to latest/ });
     expect(args.onFollowChange).toHaveBeenLastCalledWith(false);
     expect(atEnd(log)).toBe(false);
+  },
+};
+
+/** Two frames: the one that lays the page out, and the one its scroll events come in. */
+const settled = async () => {
+  for (let i = 0; i < 2; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
+  await new Promise((resolve) => setTimeout(resolve, 50));
+};
+
+const fromEnd = (el: HTMLElement) => el.scrollHeight - el.scrollTop - el.clientHeight;
+
+/** A viewer as tall as its box, which the checks below resize, and a button that pauses it. */
+const InABox = ({ height = 400, ...props }: LogViewerProps & { height?: number | string }) => {
+  const [follow, setFollow] = useState(props.follow ?? true);
+  return (
+    <div>
+      <button type="button" onClick={() => setFollow(false)}>
+        Pause
+      </button>
+      <div data-testid="box" style={{ height }}>
+        <LogViewer
+          {...props}
+          height="100%"
+          follow={follow}
+          onFollowChange={(next) => {
+            props.onFollowChange?.(next);
+            setFollow(next);
+          }}
+        />
+      </div>
+    </div>
+  );
+};
+
+/**
+ * A viewer that changes height, hidden: the browser brings the position within the new end, which
+ * is not the reader scrolling. Paused at its end, it stays paused there, and comes back to the
+ * same lines with the same height.
+ */
+export const PausedStaysPausedWhenItsHeightChangesChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { lines: fakeLines(200), onFollowChange: fn() },
+  render: (args) => <InABox {...args} />,
+  play: async ({ canvas, args }) => {
+    const log = canvas.getByRole('log');
+    const box = canvas.getByTestId('box');
+    await waitFor(() => expect(atEnd(log)).toBe(true));
+    await userEvent.click(canvas.getByRole('button', { name: 'Pause' }));
+    await canvas.findByRole('button', { name: /Jump to latest/ });
+    await settled();
+    const position = log.scrollTop;
+    const left = fromEnd(log);
+
+    for (const height of [600, 300, 401]) {
+      box.style.height = `${height}px`;
+      await settled();
+      await expect(args.onFollowChange, `${height}px`).not.toHaveBeenCalled();
+      await expect(fromEnd(log), `${height}px`).toBeCloseTo(left, 0);
+    }
+    // Tall enough to show every line: nothing to scroll, and still paused.
+    box.style.height = '6000px';
+    await settled();
+    await expect(log.scrollTop).toBe(0);
+    await expect(args.onFollowChange).not.toHaveBeenCalled();
+    await expect(canvas.getByRole('button', { name: /Jump to latest/ })).toBeVisible();
+    box.style.height = '400px';
+    await settled();
+    await expect(log.scrollTop).toBeCloseTo(position, 0);
+
+    // The reader still resumes it, by scrolling up and back to the end.
+    log.scrollTop = position - 500;
+    await settled();
+    log.scrollTop = log.scrollHeight;
+    await waitFor(() => expect(args.onFollowChange).toHaveBeenLastCalledWith(true));
+  },
+};
+
+/** Paused further up, hidden: the first line in view stays the first, whatever the height. */
+export const PausedKeepsItsLinesWhenItsHeightChangesChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { lines: fakeLines(200), onFollowChange: fn() },
+  render: (args) => <InABox {...args} />,
+  play: async ({ canvas, args }) => {
+    const log = canvas.getByRole('log');
+    const box = canvas.getByTestId('box');
+    await waitFor(() => expect(atEnd(log)).toBe(true));
+    log.scrollTop = 1200;
+    await canvas.findByRole('button', { name: /Jump to latest/ });
+    await settled();
+    await expect(args.onFollowChange).toHaveBeenCalledTimes(1);
+    for (const height of [600, 250, 400]) {
+      box.style.height = `${height}px`;
+      await settled();
+      await expect(log.scrollTop, `${height}px`).toBe(1200);
+    }
+    // Taller than the lines, then back: everything was in view, and the place is found again.
+    box.style.height = '6000px';
+    await settled();
+    await expect(log.scrollTop).toBe(0);
+    box.style.height = '400px';
+    await settled();
+    await expect(log.scrollTop).toBe(1200);
+    await expect(args.onFollowChange).toHaveBeenCalledTimes(1);
+  },
+};
+
+/**
+ * The reader leaves the end in the frame a row grows in, hidden: the pause is not rendered yet when
+ * the end moves, and the viewer does not take the reader back to it.
+ */
+export const LeavingTheEndAsItMovesChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { lines: longLines(), wrap: true, height: 300, onFollowChange: fn() },
+  play: async ({ canvas, args }) => {
+    const log = canvas.getByRole('log');
+    await waitFor(() => expect(atEnd(log)).toBe(true));
+    await settled();
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => {
+        log.scrollTop = 200;
+        log.dispatchEvent(new Event('scroll'));
+        firstRow(log).style.paddingBottom = '40px';
+        resolve();
+      })
+    );
+    await canvas.findByRole('button', { name: /Jump to latest/ });
+    await settled();
+    await expect(log.scrollTop).toBe(200);
+    await expect(args.onFollowChange).toHaveBeenCalledTimes(1);
+
+    // Scrolled again once paused, the button still goes back to the end.
+    log.scrollTop = 100;
+    await settled();
+    await userEvent.click(canvas.getByRole('button', { name: /Jump to latest/ }));
+    await waitFor(() => expect(atEnd(log)).toBe(true));
+    await expect(canvas.queryByRole('button', { name: /Jump to latest/ })).toBeNull();
+  },
+};
+
+/** A viewer that follows, hidden: it stays at its end, shorter or taller. */
+export const FollowingKeepsItsEndWhenItsHeightChangesChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { lines: fakeLines(200), onFollowChange: fn() },
+  render: (args) => <InABox {...args} />,
+  play: async ({ canvas, args }) => {
+    const log = canvas.getByRole('log');
+    const box = canvas.getByTestId('box');
+    await waitFor(() => expect(atEnd(log)).toBe(true));
+    for (const height of [300, 600, 500]) {
+      box.style.height = `${height}px`;
+      await settled();
+      await expect(fromEnd(log), `${height}px`).toBeLessThanOrEqual(1);
+    }
+    await expect(args.onFollowChange).not.toHaveBeenCalled();
+  },
+};
+
+/** From `height="auto"` to a number, hidden: a viewer paused at its end shows its newest lines. */
+export const PausedKeepsItsEndFromAutoChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { lines: fakeLines(200), onFollowChange: fn() },
+  render: (args) => {
+    const [height, setHeight] = useState<number | 'auto'>('auto');
+    const [follow, setFollow] = useState(true);
+    return (
+      <div>
+        <button type="button" onClick={() => setFollow(false)}>
+          Pause
+        </button>
+        <button type="button" onClick={() => setHeight(400)}>
+          Shorter
+        </button>
+        <LogViewer {...args} height={height} follow={follow} />
+      </div>
+    );
+  },
+  play: async ({ canvas, args }) => {
+    const log = canvas.getByRole('log');
+    await userEvent.click(canvas.getByRole('button', { name: 'Pause' }));
+    await settled();
+    await userEvent.click(canvas.getByRole('button', { name: 'Shorter' }));
+    await settled();
+    await expect(log.scrollHeight).toBeGreaterThan(log.clientHeight);
+    await expect(fromEnd(log)).toBeLessThan(60);
+    await expect(args.onFollowChange).not.toHaveBeenCalled();
+  },
+};
+
+/** Wrapped and paused, hidden: a wider viewer has fewer rows, which is not a scroll either. */
+export const PausedStaysPausedWhenItGetsWiderChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { lines: longLines(), wrap: true, onFollowChange: fn() },
+  render: (args) => (
+    <div data-testid="frame" style={{ width: 360 }}>
+      <InABox {...args} />
+    </div>
+  ),
+  play: async ({ canvas, args }) => {
+    const log = canvas.getByRole('log');
+    await waitFor(() => expect(atEnd(log)).toBe(true));
+    await userEvent.click(canvas.getByRole('button', { name: 'Pause' }));
+    await settled();
+    const before = log.scrollHeight;
+    canvas.getByTestId('frame').style.width = '900px';
+    await settled();
+    await expect(log.scrollHeight).toBeLessThan(before);
+    await expect(args.onFollowChange).not.toHaveBeenCalled();
+  },
+};
+
+const withNeedles = (...at: number[]) =>
+  fakeLines(200).map((line, i) => (at.includes(i) ? { ...line, message: 'needle' } : line));
+
+/** A `search` with no `activeMatch`, hidden: the matches are marked, and the viewer follows on. */
+export const SearchAloneDoesNotScrollChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    lines: withNeedles(20, 198),
+    height: 300,
+    onFollowChange: fn(),
+    onMatchCountChange: fn(),
+  },
+  render: (args) => {
+    const [search, setSearch] = useState('');
+    return (
+      <div>
+        <button type="button" onClick={() => setSearch('needle')}>
+          Find
+        </button>
+        <LogViewer {...args} search={search} />
+      </div>
+    );
+  },
+  play: async ({ canvas, canvasElement, args }) => {
+    const log = canvas.getByRole('log');
+    await waitFor(() => expect(atEnd(log)).toBe(true));
+    await userEvent.click(canvas.getByRole('button', { name: 'Find' }));
+    await settled();
+    await expect(args.onMatchCountChange).toHaveBeenLastCalledWith(2);
+    await expect(canvasElement.querySelectorAll('mark')).toHaveLength(1);
+    await expect(args.onFollowChange).not.toHaveBeenCalled();
+    await expect(atEnd(log)).toBe(true);
+  },
+};
+
+/**
+ * A buffer that drops its oldest lines under an active match, hidden: the view went to the match
+ * when the search asked for it, and does not go to the next one when that line leaves.
+ */
+export const LinesThatLeaveDoNotMoveTheViewChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { lines: withNeedles(5, 60), height: 300, onFollowChange: fn() },
+  render: (args) => {
+    const [dropped, setDropped] = useState(0);
+    return (
+      <div>
+        <button type="button" onClick={() => setDropped(10)}>
+          Drop
+        </button>
+        <LogViewer {...args} lines={args.lines.slice(dropped)} search="needle" activeMatch={0} />
+      </div>
+    );
+  },
+  play: async ({ canvas, args }) => {
+    const log = canvas.getByRole('log');
+    await userEvent.click(await canvas.findByRole('button', { name: /Jump to latest/ }));
+    await waitFor(() => expect(atEnd(log)).toBe(true));
+    await settled();
+    await expect(args.onFollowChange).toHaveBeenLastCalledWith(true);
+    await userEvent.click(canvas.getByRole('button', { name: 'Drop' }));
+    await settled();
+    await expect(args.onFollowChange).toHaveBeenLastCalledWith(true);
+    await expect(atEnd(log)).toBe(true);
+  },
+};
+
+/** A search set before the lines are there, hidden: the viewer goes to the match once they come. */
+export const SearchWaitsForTheLinesChecks: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { lines: withNeedles(20), height: 300, onFollowChange: fn() },
+  render: (args) => {
+    const [loaded, setLoaded] = useState(false);
+    return (
+      <div>
+        <button type="button" onClick={() => setLoaded(true)}>
+          Load
+        </button>
+        <LogViewer {...args} lines={loaded ? args.lines : []} search="needle" activeMatch={0} />
+      </div>
+    );
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Load' }));
+    await canvas.findByRole('button', { name: /Jump to latest/ });
+    await waitFor(() => expect(canvasElement.querySelector('mark')).not.toBeNull());
+    const match = canvasElement.querySelector('mark')!.getBoundingClientRect();
+    const log = canvas.getByRole('log').getBoundingClientRect();
+    await expect(match.top).toBeGreaterThanOrEqual(log.top);
+    await expect(match.bottom).toBeLessThanOrEqual(log.bottom);
   },
 };
 
