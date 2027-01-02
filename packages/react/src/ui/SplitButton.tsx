@@ -15,11 +15,17 @@ import { Menu } from './Menu';
 export type SplitButtonVariant = Exclude<ButtonVariant, 'link'>;
 export type SplitButtonShape = Extract<ButtonShape, 'rounded' | 'pill'>;
 
-export type SplitButtonProps = Omit<ButtonProps, 'variant' | 'shape'> & {
+export type SplitButtonProps = Omit<ButtonProps, 'variant' | 'shape' | 'loading' | 'children'> & {
   /** Emphasis of the two halves, as on `Button`. Default `primary`. */
   variant?: SplitButtonVariant;
   /** Corners of the whole: `rounded` (default) or `pill`. */
   shape?: SplitButtonShape;
+  /**
+   * The action is running: a spinner takes the place of its `icon`, and the two halves are off. Keep
+   * the label, or change it to say what is running ("Saving…"): the spinner is not read aloud.
+   * Default `false`.
+   */
+  loading?: boolean;
   /**
    * The name of the arrow, which shows no text: what its menu offers ("More ways to add Load"). It
    * names the menu too.
@@ -47,7 +53,7 @@ export type SplitButtonProps = Omit<ButtonProps, 'variant' | 'shape'> & {
   onOpenChange?: (open: boolean) => void;
   /** Classes added to the frame around the two halves. The other props go to the action. */
   className?: string;
-  /** The label of the action. */
+  /** The label of the action, which has one even with an `icon`. */
   children: ReactNode;
 };
 

@@ -249,15 +249,14 @@ export const MergeButton = ({ merge }: { merge?: (how: string) => void }) => (
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `className` | `string` | – | Classes added to the frame around the two halves. The other props go to the action. |
-| `children` | `ReactNode` | **required** | The label. Leave it out for an icon alone, with `shape="square"` or `"circle"` and an `aria-label`. |
 | `icon` | `ElementType` | – | An icon component that takes a `className` (a lucide-react icon, not an element): `icon={Plus}`. Drawn at the size that goes with `size`, on the side of `iconPosition`. Default: none. |
 | `ref` | `Ref<HTMLButtonElement>` | – | Ref to the `<button>`. |
 | `size` | `'xs'`, `'sm'`, `'md'`, `'lg'`, `'xl'`, `'2xl'`, `'3xl'` | `'md'` | Seven steps, `xs` (28px) to `3xl` (64px), `md` (36px) by default. The height follows `data-density`: 4px less in `compact`, 4px more in `comfortable`. |
 | `intent` | `'brand'`, `'success'`, `'warning'`, `'danger'` | `'brand'` | Meaning. Default `brand`: the accent on `primary`, `soft` and `link`, the neutral gray on `secondary` and `ghost`. `success` turns any variant green, `warning` amber, `danger` red. |
-| `loading` | `boolean` | `false` | The action is running: a spinner takes the place of the `icon`, at the start of the label, and the button is `disabled`. Keep the label, or change it to say what is running ("Saving…"): the spinner is not read aloud. Default `false`. |
 | `iconPosition` | `'start'`, `'end'` | `'start'`\* | `start` leads the label, `end` follows it. Both follow the reading direction. Default `start`. |
 | `variant` | `'primary'`, `'secondary'`, `'ghost'`, `'soft'` | `'primary'` | Emphasis of the two halves, as on `Button`. Default `primary`. |
 | `shape` | `'rounded'`, `'pill'` | `'rounded'` | Corners of the whole: `rounded` (default) or `pill`. |
+| `loading` | `boolean` | `false` | The action is running: a spinner takes the place of its `icon`, and the two halves are off. Keep the label, or change it to say what is running ("Saving…"): the spinner is not read aloud. Default `false`. |
 | `menuLabel` | `string` | **required** | The name of the arrow, which shows no text: what its menu offers ("More ways to add Load"). It names the menu too. |
 | `menu` | `ReactNode` | **required** | The other ways to do the action: `Menu.Item`, and the rest of what a `Menu.Content` holds. An item that is off says why in its `description`. |
 | `menuDisabled` | `boolean` | `false` | Turns the arrow off. `disabled` turns the action off. Each leaves the other half on. Default `false`. |
@@ -266,6 +265,7 @@ export const MergeButton = ({ merge }: { merge?: (how: string) => void }) => (
 | `open` | `boolean` | – | Whether the menu is open, when controlled. |
 | `defaultOpen` | `boolean` | `false` | Whether the menu is open at first, when uncontrolled. Default `false`. |
 | `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
+| `children` | `ReactNode` | **required** | The label of the action, which has one even with an `icon`. |
 | `onClick` | `MouseEventHandler<HTMLButtonElement>` | – | |
 
 Also takes the other props of `<button>`.
