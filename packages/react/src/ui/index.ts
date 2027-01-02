@@ -27,6 +27,7 @@ export * from './NotificationsPanel';
 export * from './NotificationRow';
 export * from './NotificationCard';
 export * from './Menu';
+export * from './SplitButton';
 export * from './UserMenu';
 export * from './ThemeToggle';
 export { IconButton, iconButtonClass, type IconButtonProps } from './IconButton';

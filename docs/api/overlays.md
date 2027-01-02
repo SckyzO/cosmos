@@ -492,6 +492,7 @@ export function HostMenu({ run }: { run?: (action: string) => void }) {
 | `defaultOpen` | `boolean` | `false` | Whether the menu is open at first, when uncontrolled. |
 | `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
 | `align` | `'start'`, `'end'` | `'start'` | Edge of the trigger the menu lines up with: where the text starts or ends, so the right under `dir="rtl"` for `start`. Default `start`. |
+| `anchorRef` | `RefObject<HTMLElement \| null>` | – | What the menu is placed against, when it isn't the trigger: a frame the trigger shares with other controls, as in `SplitButton`. Default: the trigger. |
 | `children` | `ReactNode` | **required** | A `Menu.Trigger` and a `Menu.Content`. |
 
 ### Menu.Trigger

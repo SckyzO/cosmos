@@ -6,7 +6,7 @@ Every component of `@sckyzo/cosmos-react` and `@sckyzo/cosmos-charts`, with its 
 
 ## Actions
 
-[`IconButton`](actions.md#iconbutton), [`PageActionButton`](actions.md#pageactionbutton), [`PageActionIconButton`](actions.md#pageactioniconbutton), [`RefreshButton`](actions.md#refreshbutton), [`RowActionButton`](actions.md#rowactionbutton), [`StatefulSaveButton`](actions.md#statefulsavebutton) and [`UnsavedIndicator`](actions.md#unsavedindicator).
+[`IconButton`](actions.md#iconbutton), [`PageActionButton`](actions.md#pageactionbutton), [`PageActionIconButton`](actions.md#pageactioniconbutton), [`RefreshButton`](actions.md#refreshbutton), [`RowActionButton`](actions.md#rowactionbutton), [`SplitButton`](actions.md#splitbutton), [`StatefulSaveButton`](actions.md#statefulsavebutton) and [`UnsavedIndicator`](actions.md#unsavedindicator).
 
 ## Atoms
 

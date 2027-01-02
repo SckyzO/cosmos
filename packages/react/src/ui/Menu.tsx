@@ -40,6 +40,7 @@ type Ctx = {
   setOpen: (v: boolean) => void;
   triggerRef: RefObject<HTMLButtonElement | null>;
   triggerId: string;
+  anchorRef: RefObject<HTMLElement | null> | undefined;
   align: 'start' | 'end';
   /** Item to focus when the menu opens: `last` after ArrowUp on the trigger. */
   initialItemRef: MutableRefObject<'first' | 'last'>;
@@ -69,6 +70,11 @@ export type MenuProps = {
   onOpenChange?: (open: boolean) => void;
   /** Edge of the trigger the menu lines up with: where the text starts or ends, so the right under `dir="rtl"` for `start`. Default `start`. */
   align?: 'start' | 'end';
+  /**
+   * What the menu is placed against, when it isn't the trigger: a frame the trigger shares with
+   * other controls, as in `SplitButton`. Default: the trigger.
+   */
+  anchorRef?: RefObject<HTMLElement | null>;
   /** A `Menu.Trigger` and a `Menu.Content`. */
   children: ReactNode;
 };
@@ -78,6 +84,7 @@ const MenuRoot = ({
   defaultOpen = false,
   onOpenChange,
   align = 'start',
+  anchorRef,
   children,
 }: MenuProps) => {
   const [open, setOpen] = useControllableState({
@@ -91,7 +98,9 @@ const MenuRoot = ({
   const triggerId = useId();
 
   return (
-    <MenuContext.Provider value={{ open, setOpen, triggerRef, triggerId, align, initialItemRef }}>
+    <MenuContext.Provider
+      value={{ open, setOpen, triggerRef, triggerId, anchorRef, align, initialItemRef }}
+    >
       {children}
     </MenuContext.Provider>
   );
@@ -215,13 +224,14 @@ const MenuContent = ({
   className,
   children,
 }: MenuContentProps) => {
-  const { open, setOpen, triggerRef, triggerId, align, initialItemRef } = useCtx();
+  const { open, setOpen, triggerRef, triggerId, anchorRef, align, initialItemRef } = useCtx();
   const typed = useRef({ text: '', at: 0 });
   return (
     <FloatingPanel
       open={open}
       onClose={() => setOpen(false)}
       triggerRef={triggerRef}
+      anchorRef={anchorRef}
       placement={{ side: 'bottom', align, offset: 8 }}
       initialFocus={(menu) => {
         const items = menuItems(menu);

@@ -899,13 +899,14 @@ const RADIUS_ALLOWED: { file: string; token: string; in?: string; reason: string
   ...[
     'packages/react/src/ui/Button.tsx',
     'packages/react/src/ui/Menu.tsx',
+    'packages/react/src/ui/SplitButton.tsx',
     'packages/react/src/logs/LogToolbar.tsx',
   ].map((file) => ({
     file,
     token: 'rounded',
     in: "'rounded'",
     reason:
-      'the `rounded` value of the `shape` prop (the Button and Menu.Trigger default), not a class: its class is `rounded-lg`',
+      'the `rounded` value of the `shape` prop (the Button, Menu.Trigger and SplitButton default), not a class: its class is `rounded-lg`',
   })),
 ];
 

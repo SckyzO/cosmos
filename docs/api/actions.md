@@ -209,6 +209,67 @@ Also takes the other props of `<button>`.
 
 Types: [`RowActionButtonLabels`](labels/actions.md#rowactionbuttonlabels-type).
 
+## SplitButton
+
+An action, and an arrow beside it that opens a `Menu` of the other ways to do it:
+Save and "Save as…", Merge and "Squash and merge". Two buttons in one frame, so two stops for
+Tab: the action, then the arrow.
+
+It takes the props of a `Button`, which go to the action. While `loading`, the spinner is on the
+action and the arrow is off. For unrelated actions, use a `Menu` on its own.
+
+An action, and the other ways to do it behind the arrow. One is off, and says why.
+
+```tsx
+import { Menu, SplitButton } from '@sckyzo/cosmos-react';
+
+export const MergeButton = ({ merge }: { merge?: (how: string) => void }) => (
+  <SplitButton
+    onClick={() => merge?.('merge')}
+    menuLabel="More ways to merge"
+    menuWidth="w-64"
+    menu={
+      <>
+        <Menu.Item description="One commit on main" onSelect={() => merge?.('squash')}>
+          Squash and merge
+        </Menu.Item>
+        <Menu.Item description="Off: main asks for signed commits" disabled>
+          Rebase and merge
+        </Menu.Item>
+      </>
+    }
+  >
+    Merge
+  </SplitButton>
+);
+```
+
+[Actions/Split Button in Storybook](https://sckyzo.github.io/cosmos/?path=/docs/actions-split-button--docs)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `className` | `string` | – | Classes added to the frame around the two halves. The other props go to the action. |
+| `icon` | `ElementType` | – | An icon component that takes a `className` (a lucide-react icon, not an element): `icon={Plus}`. Drawn at the size that goes with `size`, on the side of `iconPosition`. Default: none. |
+| `ref` | `Ref<HTMLButtonElement>` | – | Ref to the `<button>`. |
+| `size` | `'xs'`, `'sm'`, `'md'`, `'lg'`, `'xl'`, `'2xl'`, `'3xl'` | `'md'` | Seven steps, `xs` (28px) to `3xl` (64px), `md` (36px) by default. The height follows `data-density`: 4px less in `compact`, 4px more in `comfortable`. |
+| `intent` | `'brand'`, `'success'`, `'warning'`, `'danger'` | `'brand'` | Meaning. Default `brand`: the accent on `primary`, `soft` and `link`, the neutral gray on `secondary` and `ghost`. `success` turns any variant green, `warning` amber, `danger` red. |
+| `iconPosition` | `'start'`, `'end'` | `'start'`\* | `start` leads the label, `end` follows it. Both follow the reading direction. Default `start`. |
+| `variant` | `'primary'`, `'secondary'`, `'ghost'`, `'soft'` | `'primary'` | Emphasis of the two halves, as on `Button`. Default `primary`. |
+| `shape` | `'rounded'`, `'pill'` | `'rounded'` | Corners of the whole: `rounded` (default) or `pill`. |
+| `loading` | `boolean` | `false` | The action is running: a spinner takes the place of its `icon`, and the two halves are off. Keep the label, or change it to say what is running ("Saving…"): the spinner is not read aloud. Default `false`. |
+| `menuLabel` | `string` | **required** | The name of the arrow, which shows no text: what its menu offers ("More ways to add Load"). It names the menu too. |
+| `menu` | `ReactNode` | **required** | The other ways to do the action: `Menu.Item`, and the rest of what a `Menu.Content` holds. An item that is off says why in its `description`. |
+| `menuDisabled` | `boolean` | `false` | Turns the arrow off. `disabled` turns the action off. Each leaves the other half on. Default `false`. |
+| `menuWidth` | `string` | `w-56`\* | Tailwind width class of the menu. Default `w-56` (224px). |
+| `align` | `'start'`, `'end'` | `'end'` | Edge of the button the menu lines up with. `end` (default) is the edge of the arrow, `start` the one of the action. |
+| `open` | `boolean` | – | Whether the menu is open, when controlled. |
+| `defaultOpen` | `boolean` | `false` | Whether the menu is open at first, when uncontrolled. Default `false`. |
+| `onOpenChange` | `(open: boolean) => void` | – | Called with the open state to move to. |
+| `children` | `ReactNode` | **required** | The label of the action, which has one even with an `icon`. |
+| `onClick` | `MouseEventHandler<HTMLButtonElement>` | – | |
+
+Also takes the other props of `<button>`.
+
 ## StatefulSaveButton
 
 A `Button` with 5 visual states cycling
